@@ -1,6 +1,9 @@
-﻿<Table TItem="Column" DataSource="data" RowKey="c => c.Key">
+<Table TItem="Column" DataSource="data" RowKey="c => c.Key">
     <PropertyColumn Property="c=>c.Name" Width="150">
-        <a>@context.Name</a>
+        <CellRender Context="cell">
+        <a>@(((dynamic)cell.RowData).Data.Name)</a>
+
+        </CellRender>
     </PropertyColumn>
     <PropertyColumn Property="c=>c.Age" Width="80" />
     <PropertyColumn Property="c=>c.Address" Title="Address" Ellipsis />

@@ -1,4 +1,4 @@
-﻿@namespace AntDesign
+@namespace AntDesign
 @inherits AntDomComponentBase
 @using AntDesign.TableModels
 
@@ -112,5 +112,8 @@ else if (IsHeader)
 
     [CascadingParameter(Name = "AntDesign.TableRow.HasFixRight")]
     public bool HasFixRight { get; set; }
+
+    [CascadingParameter]
+    public ColumnContext Context { get; set; }
 
 }

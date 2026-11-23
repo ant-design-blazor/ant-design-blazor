@@ -1,18 +1,34 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
+// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using AntDesign.Core.Documentation;
 using AntDesign.TableModels;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Rendering;
 
 namespace AntDesign
 {
     public class ColumnBase : AntDomComponentBase, IColumn
     {
+        private readonly Dictionary<string, object> _registeredParameters = new(StringComparer.Ordinal);
+
+        internal IReadOnlyDictionary<string, object> RegisteredParameters => _registeredParameters;
+
+        public override Task SetParametersAsync(ParameterView parameters)
+        {
+            foreach (var parameter in parameters)
+            {
+                _registeredParameters[parameter.Name] = parameter.Value;
+            }
+
+            return base.SetParametersAsync(parameters);
+        }
+
         [CascadingParameter]
         public ITable Table { get; set; }
 
@@ -99,11 +115,27 @@ namespace AntDesign
         public int RowSpan { get; set; } = 1;
 
         /// <summary>
+        /// Gets the row span for each data row. Use this when the span depends on the current row.
+        /// </summary>
+        [Parameter]
+        public Func<RowData, int> RowSpanFunc { get; set; }
+
+        /// <summary>
         /// Column span
         /// </summary>
         /// <default value="1" />
         [Parameter]
         public int ColSpan { get; set; } = 1;
+
+        /// <summary>
+        /// Gets the column span for each data row. Use this when the span depends on the current row.
+        /// </summary>
+        [Parameter]
+        public Func<RowData, int> ColSpanFunc { get; set; }
+
+        public int GetRowSpan(RowData rowData) => RowSpanFunc?.Invoke(rowData) ?? RowSpan;
+
+        public int GetColSpan(RowData rowData) => ColSpanFunc?.Invoke(rowData) ?? ColSpan;
 
         /// <summary>
         /// Header column span
@@ -279,6 +311,10 @@ namespace AntDesign
 
         private string _fixedStyle;
 
+        private bool _quickHeaderInitialized;
+
+        protected bool QuickHeaderInitialized => _quickHeaderInitialized;
+
         private ColumnAlign _align = ColumnAlign.Left;
         private bool _alignSpecified;
         private bool _ellipsis;
@@ -286,6 +322,12 @@ namespace AntDesign
         private bool _columnInitialized;
 
         protected string FixedStyle => _fixedStyle;
+
+        // Quick rendering reuses each registered column instance for both the
+        // header and body. InitializeQuickHeader leaves IsHeader set on that
+        // instance, so calculate body sticky offsets explicitly without the
+        // extra scrollbar gutter that only belongs to the fixed header.
+        protected string QuickFixedStyle => CalcFixedStyle(isHeader: false);
 
         private int ActualColumnSpan => IsHeader ? HeaderColSpan : ColSpan;
 
@@ -373,6 +415,10 @@ namespace AntDesign
             {
                 Context?.AddHeaderColumn(this);
             }
+            else if (IsMeasure)
+            {
+                // Measurement columns render markup only; they are not row columns.
+            }
             else
             {
                 Context?.AddRowColumn(this);
@@ -406,11 +452,54 @@ namespace AntDesign
                 if (ShouldShowEllipsis)
                     Table?.TableLayoutIsFixed();
             }
+
+            // ColumnRegistrationHost starts a fresh registration pass whenever
+            // the column definition fragment changes. Re-register existing
+            // component instances as they receive their updated parameters so
+            // removed and reordered dynamic columns are reflected in Quick mode.
+            if (IsInitialize)
+            {
+                Context?.AddColumn(this);
+            }
+        }
+
+        protected void InitializeQuickHeader()
+        {
+            if (!_quickHeaderInitialized)
+            {
+                _quickHeaderInitialized = true;
+                IsHeader = true;
+            }
+
+            Context?.AddHeaderColumn(this);
+            _fixedStyle = CalcFixedStyle();
+        }
+
+        protected void RenderQuickColGroup(RenderTreeBuilder builder)
+        {
+            Context?.AddColGroup(this);
+            if (Hidden)
+            {
+                return;
+            }
+            if (AppendExpandColumn)
+            {
+                builder.OpenElement(0, "col");
+                builder.AddAttribute(1, "class", "ant-table-expand-icon-col");
+                builder.CloseElement();
+            }
+
+            builder.OpenElement(2, "col");
+            if (Width != null)
+            {
+                builder.AddAttribute(3, "style", $"width: {(CssSizeLength)Width}; min-width: {(CssSizeLength)Width};");
+            }
+            builder.CloseElement();
         }
 
         protected override void Dispose(bool disposing)
         {
-            //Context?.Columns.Remove(this);
+            Context?.RemoveColumn(this);
             if (IsInitialize)
             {
                 Table?.RebuildColumns(false);
@@ -418,7 +507,7 @@ namespace AntDesign
             base.Dispose(disposing);
         }
 
-        private string CalcFixedStyle()
+        private string CalcFixedStyle(bool? isHeader = null)
         {
             CssStyleBuilder cssStyleBuilder = new CssStyleBuilder();
             if (Align != ColumnAlign.Left || _alignSpecified)
@@ -529,8 +618,13 @@ namespace AntDesign
 
         protected void ToggleTreeNode()
         {
-            RowData.Expanded = !RowData.Expanded;
-            Table?.OnExpandChange(RowData);
+            ToggleTreeNode(RowData);
+        }
+
+        protected void ToggleTreeNode(RowData rowData)
+        {
+            rowData.Expanded = !rowData.Expanded;
+            Table?.OnExpandChange(rowData);
         }
 
         void IColumn.UpdateFixedStyle()

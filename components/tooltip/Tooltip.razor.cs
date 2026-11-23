@@ -97,6 +97,10 @@ namespace AntDesign
 
         protected override void OnParametersSet()
         {
+            // Overlay content can cascade its own PrefixCls (for example,
+            // Dropdown cascades ant-dropdown-menu). A Tooltip must keep its
+            // own prefix so its placement and arrow styles continue to match.
+            PrefixCls = "ant-tooltip";
             base.OnParametersSet();
 
             if (AutoAdjustOverflow.HasValue)

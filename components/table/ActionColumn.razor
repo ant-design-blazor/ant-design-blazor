@@ -1,12 +1,13 @@
 ﻿@namespace AntDesign
 @using AntDesign.TableModels
+@using Microsoft.AspNetCore.Components.Rendering
 @inherits ColumnBase
 
 @if (IsInitialize)
 {
     return;
 }
-else if (Hidden || Table.IsResponsiveColumnHidden(this))
+else if (Hidden)
 {
     return;
 }
@@ -16,7 +17,7 @@ else if (IsPlaceholder)
 }
 else if (IsMeasure)
 {
-    <td style="padding-top: 0px; padding-bottom: 0px; border-top: 0px; border-bottom: 0px; height: 0px;"><div style="height: 0px; overflow: hidden; font-weight: bold;">@Title</div></td>
+    <td style="padding: 0px; border: 0px; height: 0px;"><div style="height: 0px; overflow: hidden;">&nbsp;</div></td>
 }
 else if (IsColGroup)
 {
@@ -27,9 +28,9 @@ else if (IsColGroup)
 
     if (Width != null)
     {
-        <col style="width: @((CssSizeLength)Width);">
+        <col style="width: @((CssSizeLength)Width); min-width: @((CssSizeLength)Width);">
     }
-    else if (Fixed != null)
+    else
     {
         <col />
     }
@@ -41,16 +42,8 @@ else if (IsHeader && HeaderColSpan != 0)
         <th class="ant-table-cell ant-table-row-expand-icon-cell"></th>
     }
 
-	<th class="@ClassMapper.Class" scope="@(HeaderColSpan > 1 ? "colgroup" : string.IsNullOrWhiteSpace(Title) && TitleTemplate is null ? null : "col")" style="@(string.IsNullOrWhiteSpace($"{FixedStyle}{HeaderStyle}") ? null : $"{FixedStyle}{HeaderStyle}")" colspan="@(HeaderColSpan > 1 ? HeaderColSpan : false)" rowspan="@(RowSpan > 1 ? RowSpan : false)"
-		aria-description="@(Sortable ? Table.Locale.Sortable : null)" aria-label="@(Sortable ? Title ?? string.Empty : null)" tabindex="@(Sortable ? "0" : null)" aria-sort="@(Sortable ? AriaSort : null)" @onkeydown="HandleSortKeyDown">
-		@if (Sortable)
-		{
-			<div class="ant-table-column-sorters" @onclick="HandleSort">
-				<span class="ant-table-column-title">@if (TitleTemplate != null) { @TitleTemplate } else { @Title }</span>
-				@SorterIcon()
-			</div>
-		}
-		else if (TitleTemplate != null)
+	<th @attributes="AdditionalAttributes" class="@ClassMapper.Class" style="@FixedStyle @HeaderStyle" colspan="@HeaderColSpan" rowspan="@(RowSpan > 1 ? RowSpan : false)">
+		@if (TitleTemplate != null)
 		{
 			@TitleTemplate
 		}
@@ -60,78 +53,61 @@ else if (IsHeader && HeaderColSpan != 0)
 		}
 	</th>
 }
-else if (!IsHeader && RowSpan != 0 && ColSpan != 0)
+else if (!IsHeader && GetRowSpan(RowData) != 0 && GetColSpan(RowData) != 0)
 {
-	@if (AppendExpandColumn)
-	{
-		<td class="ant-table-cell ant-table-row-expand-icon-cell">
-			@if (Table.RowExpandable(RowData) && (!Table.TreeMode || !DataItem.HasChildren))
-			{
-				<button type="button" @onclick="ToggleTreeNode"
-			class="ant-table-row-expand-icon @(RowData.Expanded?"ant-table-row-expand-icon-expanded":"ant-table-row-expand-icon-collapsed")"
-			aria-label="@(RowData.Expanded?Table.Locale.Collapse:Table.Locale.Expand)"
-			aria-expanded="@(RowData.Expanded ? "true" : "false")"></button>
-			}
-			else if (!Table.TreeMode)
-			{
-				<button type="button" class="ant-table-row-expand-icon ant-table-row-expand-icon-spaced"
-				        aria-label="@Table.Locale.Expand" aria-expanded="false"></button>
-			}
-        </td>
-    }
-
-    var title = Context.HeaderColumns.LastOrDefault(x => x.ColIndex <= ColIndex && x.ColIndex + x.HeaderColSpan > ColIndex)?.Title;
-    @if (Table.IsVirtual)
-    {
-            <div class="@ClassMapper.Class" style="@GetVirtualCellStyle()" rowspan="@(RowSpan > 1 ? RowSpan : false)" colspan="@(ColSpan > 1 ? ColSpan : false)" data-label="@(Table.Responsive ? title : false)" data-virtual-column="@VirtualColumnIndex">
-		    @if (CellRender != null)
-		    {
-                var cellData = new CellData(RowData);
-                @CellRender(cellData)
-		    }
-		    else
-		    {
-		        @ChildContent
-		    }
-        </div>
-    }
-    else
-    {
-    <td class="@ClassMapper.Class" style="@(string.IsNullOrWhiteSpace($"{FixedStyle}{Style}") ? null : $"{FixedStyle}{Style}")" rowspan="@(RowSpan > 1 ? RowSpan : false)" colspan="@(ColSpan > 1 ? ColSpan : false)" data-label="@(Table.Responsive ? title : false)">
-		@if (ColIndex == Table.TreeExpandIconColumnIndex && Table.TreeMode)
-		{
-			<span class="ant-table-row-indent indent-level-@RowData.Level" style="padding-left: @((CssSizeLength)(RowData.Level * Table.IndentSize));"></span>
-			@if (DataItem.HasChildren)
-			{
-				<button type="button" @onclick="ToggleTreeNode" class="ant-table-row-expand-icon @(RowData?.Expanded==true?"ant-table-row-expand-icon-expanded":"ant-table-row-expand-icon-collapsed")" aria-label="@(RowData?.Expanded==true?Table.Locale.Collapse:Table.Locale.Expand)"></button>
-			}
-			else
-			{
-				<button type="button" class="ant-table-row-expand-icon ant-table-row-expand-icon-spaced" aria-label="@Table.Locale.Expand"></button>
-			}
-		}
-
-        @if (CellRender != null)
-        {
-            var cellData = new CellData(RowData);
-            @CellRender(cellData)
-        }
-        else
-        {
-            @ChildContent
-        }
-    </td>
-    }
+    RenderBody(__builder, RowData, quick: false);
 }
 
 @code {
-    private string GetVirtualCellStyle()
+    void RenderBody(RenderTreeBuilder __builder, RowData rowData, bool quick)
     {
-        var width = Width != null ? ((CssSizeLength)Width).ToString() : null;
-        var virtualStyle = width == null
-            ? "flex: 0 0 auto; margin-right: 0px; pointer-events: auto;"
-            : $"flex: 0 0 {width}; width: {width}; margin-right: 0px; pointer-events: auto;";
-        var customStyle = $"{FixedStyle}{Style}".Trim();
-        return string.IsNullOrWhiteSpace(customStyle) ? virtualStyle : $"{customStyle.TrimEnd(';')}; {virtualStyle}";
+        var rowSpan = GetRowSpan(rowData);
+        var colSpan = GetColSpan(rowData);
+        if (Hidden || rowSpan == 0 || colSpan == 0)
+        {
+            return;
+        }
+
+        var cellData = new CellData(rowData);
+        var title = Context?.HeaderColumns.LastOrDefault(x => x.ColIndex <= ColIndex && x.ColIndex + x.HeaderColSpan > ColIndex)?.Title;
+
+        @if (AppendExpandColumn)
+        {
+            <td class="ant-table-cell ant-table-row-expand-icon-cell">
+                @if (quick
+                    ? Table.RowExpandable(rowData) && !Table.TreeMode
+                    : Table.RowExpandable(rowData) && (!Table.TreeMode || !rowData.TableDataItem.HasChildren))
+                {
+                    <button type="button" @onclick="() => ToggleTreeNode(rowData)" @onclick:stopPropagation
+                            class="ant-table-row-expand-icon @(rowData.Expanded ? "ant-table-row-expand-icon-expanded" : "ant-table-row-expand-icon-collapsed")"
+                            aria-label="@(rowData.Expanded ? Table.Locale.Collapse : Table.Locale.Expand)"></button>
+                }
+            </td>
+        }
+
+        <td @attributes="@(quick ? GetAdditionalAttributes(null) : AdditionalAttributes)" class="@ClassMapper.Class" style="@($"{(quick ? QuickFixedStyle : FixedStyle)} {Style}")"
+            rowspan="@(quick ? (rowSpan > 1 ? rowSpan : false) : rowSpan)" colspan="@(quick ? (colSpan > 1 ? colSpan : false) : colSpan)" data-label="@(quick ? false : title)">
+			@if (!quick && ColIndex == Table.TreeExpandIconColumnIndex && Table.TreeMode)
+			{
+				<span class="ant-table-row-indent indent-level-@rowData.Level" style="padding-left: @((CssSizeLength)(rowData.Level * Table.IndentSize));"></span>
+				@if (rowData.TableDataItem.HasChildren)
+				{
+					<button type="button" @onclick="() => ToggleTreeNode(rowData)" class="ant-table-row-expand-icon @(rowData.Expanded ? "ant-table-row-expand-icon-expanded" : "ant-table-row-expand-icon-collapsed")" aria-label="@(rowData.Expanded ? Table.Locale.Collapse : Table.Locale.Expand)"></button>
+				}
+				else
+				{
+					<button type="button" class="ant-table-row-expand-icon ant-table-row-expand-icon-spaced" aria-label="@Table.Locale.Expand"></button>
+				}
+			}
+
+            @if (CellRender != null)
+            {
+                @CellRender(cellData)
+            }
+            else if (ChildContent != null)
+            {
+                @ChildContent
+            }
+        </td>
     }
 }

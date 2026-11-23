@@ -1,4 +1,4 @@
-﻿@using AntDesign.TableModels
+@using AntDesign.TableModels
 @using System.ComponentModel.DataAnnotations
 
 <Table @ref="_table" TItem="ItemData" PageSize="5" Total="_total" DataSource="_dataSource" @bind-SelectedRows="_selectedRows" OnChange="OnChange">
@@ -12,8 +12,11 @@
         <Selection />
         <GenerateColumns Definitions="@((n,c) => { c.Filterable = true; c.Sortable = true; })" />
         <ActionColumn Title="Action">
+            <CellRender Context="cell">
             <a @onclick="() => StartEdit(row)">Edit</a>
             <a @onclick="() => Delete(row)">Delete</a>
+
+            </CellRender>
         </ActionColumn>
     </ColumnDefinitions>
 </Table>
