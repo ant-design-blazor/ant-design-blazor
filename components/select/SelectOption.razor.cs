@@ -25,6 +25,19 @@ namespace AntDesign
         [CascadingParameter] internal SelectBase<TItemValue, TItem> SelectParent { get; set; }
 
         /// <summary>
+<<<<<<< HEAD
+=======
+        /// Optional child content of the SelectOption, used as label template for the option.
+        /// If provided it will be used for rendering the option content (when ItemTemplate is not present)
+        /// and it will be assigned to the underlying SelectOptionItem.LabelTemplate so the Select's
+        /// selected-item display can reuse it when Select.LabelTemplate is not set.
+        /// </summary>
+        [PublicApi("1.5.0")]
+        [Parameter]
+        public RenderFragment<TItem> ChildContent { get; set; }
+
+        /// <summary>
+>>>>>>> 855051618 (feat(tree): add virtualized tree rendering)
         /// Disable this option
         /// The parameter should only be used if the SelectOption was created directly.
         /// </summary>

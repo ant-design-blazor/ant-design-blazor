@@ -8,10 +8,7 @@
             <CascadingValue Value="this" Name="Tree" IsFixed="@true">
                 @if (DataSource != null)
                 {
-                    foreach (var item in DataSource)
-                    {
-                        <TreeNode DataItem="@item" @key="item.GetHashCode()"></TreeNode>
-				    }
+                    @DataSourceContent
                 }
                 else if (ChildContent!=null)
 				{
@@ -21,7 +18,27 @@
 				{
                     @Nodes
                 }
+
             </CascadingValue>
         </div>
     </div>
 </div>
+
+@code {
+    private RenderFragment<TreeNodeRenderContext<TItem>> RenderDataSourceNode => context => @<TreeNodeView TItem="TItem" Context="context" />;
+
+    private RenderFragment DataSourceContent => Virtualize ? VirtualizedDataSourceContent : VisibleRenderItems.ForeachLoop(RenderDataSourceNode);
+
+#if NET5_0_OR_GREATER
+    private RenderFragment VirtualizedDataSourceContent => builder =>
+    {
+        builder.OpenComponent<Microsoft.AspNetCore.Components.Web.Virtualization.Virtualize<TreeNodeRenderContext<TItem>>>(0);
+        builder.AddAttribute(1, "Items", VisibleRenderItems);
+        builder.AddAttribute(2, "ItemSize", ItemSize);
+        builder.AddAttribute(3, "ItemContent", RenderDataSourceNode);
+        builder.CloseComponent();
+    };
+#else
+    private RenderFragment VirtualizedDataSourceContent => VisibleRenderItems.ForeachLoop(RenderDataSourceNode);
+#endif
+}
