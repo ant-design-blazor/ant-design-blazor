@@ -1134,8 +1134,8 @@ namespace AntDesign
                 }
                 else
                 {
-                    DomEventListener.AddShared<KeyboardEventArgs>("document", "keydown", OnKeyDown);
-                    DomEventListener.AddShared<KeyboardEventArgs>("document", "keyup", OnKeyUp);
+                    DomEventListener.AddSharedAot<KeyboardEventArgs>("document", "keydown", OnKeyDown);
+                    DomEventListener.AddSharedAot<KeyboardEventArgs>("document", "keyup", OnKeyUp);
                 }
             }
             if (_updateAllKeysAfterRender)

@@ -8,10 +8,5 @@ namespace AntDesign.Core.Helpers;
 
 internal partial class JsonSerializerHelper
 {
-    public static JsonSerializerOptions DefaultOptions { get; }
-#if NET9_0_OR_GREATER
-    = JsonSerializerOptions.Web;
-#else
-    = new(JsonSerializerDefaults.Web);
-#endif
+    public static JsonSerializerOptions DefaultOptions { get; } = new(JsonSerializerDefaults.Web);
 }

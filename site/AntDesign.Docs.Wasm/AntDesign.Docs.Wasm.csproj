@@ -4,18 +4,41 @@
     <TargetFramework>net11.0</TargetFramework>
     <ServiceWorkerAssetsManifest>service-worker-assets.js</ServiceWorkerAssetsManifest>
     <BlazorWebAssemblyLoadAllGlobalizationData>false</BlazorWebAssemblyLoadAllGlobalizationData>
+    <SatelliteResourceLanguages>en-US;zh-CN;zh-Hans;zh-Hant</SatelliteResourceLanguages>
     <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
     <RequiresAspNetWebAssets>true</RequiresAspNetWebAssets>
   </PropertyGroup>
 
-  <PropertyGroup Condition="$(EnableAOT) == 'true'">
+  <PropertyGroup Condition="'$(EnableAOT)' == 'true'">
     <RunAOTCompilation>true</RunAOTCompilation>
-    <WasmStripILAfterAOT>true</WasmStripILAfterAOT>
+    <!-- .NET 11.0.0 ILStrip fails on the empty compiled-methods list generated for aot-instances.dll. -->
+    <WasmStripILAfterAOT>false</WasmStripILAfterAOT>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.0" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="11.0.0" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <BlazorWebAssemblyLazyLoad Include="Microsoft.CodeAnalysis.dll" />
+    <BlazorWebAssemblyLazyLoad Include="Microsoft.CodeAnalysis.CSharp.dll" />
+    <BlazorWebAssemblyLazyLoad Include="Microsoft.CodeAnalysis.Razor.dll" />
+    <BlazorWebAssemblyLazyLoad Include="Microsoft.AspNetCore.Razor.Language.dll" />
+    <BlazorWebAssemblyLazyLoad Include="System.Collections.Immutable.dll" />
+    <BlazorWebAssemblyLazyLoad Include="System.Reflection.Metadata.dll" />
+    <BlazorWebAssemblyLazyLoad Include="System.Memory.dll" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Roslyn compiles user-provided demo source after these assemblies are loaded dynamically. -->
+    <TrimmerRootAssembly Include="Microsoft.CodeAnalysis" />
+    <TrimmerRootAssembly Include="Microsoft.CodeAnalysis.CSharp" />
+    <TrimmerRootAssembly Include="Microsoft.CodeAnalysis.Razor" />
+    <TrimmerRootAssembly Include="Microsoft.AspNetCore.Razor.Language" />
+    <TrimmerRootAssembly Include="System.Collections.Immutable" />
+    <TrimmerRootAssembly Include="System.Reflection.Metadata" />
+    <TrimmerRootAssembly Include="System.Memory" />
   </ItemGroup>
   
   <PropertyGroup>
@@ -48,5 +71,9 @@
 
   <Target Name="CopyDocs" BeforeTargets="Build">
     <Copy SourceFiles="@(DocFiles)" DestinationFolder="$(ProjectDir)\wwwroot\docs\%(RecursiveDir)" ContinueOnError="true" />
+  </Target>
+
+  <Target Name="RemoveChartSourceMapFromPublishOutput" AfterTargets="Publish">
+    <Delete Files="$(PublishDir)/wwwroot/_content/AntDesign.Charts/g2plot.min.js.map;$(PublishDir)/wwwroot/_content/AntDesign.Charts/g2plot.min.js.map.br;$(PublishDir)/wwwroot/_content/AntDesign.Charts/g2plot.min.js.map.gz" />
   </Target>
 </Project>

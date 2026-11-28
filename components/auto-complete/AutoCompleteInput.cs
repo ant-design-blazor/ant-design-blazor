@@ -8,7 +8,11 @@ using Microsoft.AspNetCore.Components.Web;
 
 namespace AntDesign
 {
+#if NETCOREAPP3_1_OR_GREATER
+    public class AutoCompleteInput<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] TValue> : Input<TValue>, IAutoCompleteInput
+#else
     public class AutoCompleteInput<TValue> : Input<TValue>, IAutoCompleteInput
+#endif
     {
         public AutoCompleteInput()
         {

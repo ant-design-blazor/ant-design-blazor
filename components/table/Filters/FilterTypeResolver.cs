@@ -15,6 +15,9 @@ public interface IFieldFilterTypeResolver
 
 public class DefaultFieldFilterTypeResolver : IFieldFilterTypeResolver
 {
+#if NETCOREAPP3_1_OR_GREATER
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2091", Justification = "The generic resolver retains compatibility for caller-selected enum fields and reads their names/display attributes through EnumHelper<T>. Applications must preserve public enum fields; callers needing a trim-safe route can provide an IFieldFilterTypeResolver with statically closed filter types.")]
+#endif
     public IFieldFilterType Resolve<T>()
     {
         var underlyingType = THelper.GetUnderlyingType<T>();
@@ -34,6 +37,9 @@ public class DefaultFieldFilterTypeResolver : IFieldFilterTypeResolver
 
 internal static class InternalFieldFilterTypeResolver
 {
+#if NETCOREAPP3_1_OR_GREATER
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2091", Justification = "This internal compatibility resolver closes enum filter helpers for runtime-selected field types. Enum public fields must be preserved; statically closed application resolvers avoid this generic reflection path.")]
+#endif
     public static IFieldFilterType Resolve<T>()
     {
         var underlyingType = THelper.GetUnderlyingType<T>();

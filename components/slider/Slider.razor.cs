@@ -4,6 +4,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
 using System.Text.Json;
@@ -27,7 +28,11 @@ namespace AntDesign
     <seealso cref="SliderMark"/>
     */
     [Documentation(DocumentationCategory.Components, DocumentationType.DataEntry, "https://gw.alipayobjects.com/zos/alicdn/HZ3meFc6W/Silder.svg", Title = "Slider", SubTitle = "滑动输入条")]
+#if NETCOREAPP3_1_OR_GREATER
+    public partial class Slider<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TValue> : AntInputComponentBase<TValue>
+#else
     public partial class Slider<TValue> : AntInputComponentBase<TValue>
+#endif
     {
         private const string PreFixCls = "ant-slider";
         private HtmlElement _sliderDom;
@@ -501,9 +506,9 @@ namespace AntDesign
         {
             if (firstRender)
             {
-                DomEventListener.AddShared<JsonElement>("window", "pointermove", OnPointerMove);
-                DomEventListener.AddShared<JsonElement>("window", "pointerup", OnPointerUp);
-                DomEventListener.AddShared<JsonElement>("window", "pointercancel", OnPointerCancel);
+                DomEventListener.AddSharedAot<JsonElement>("window", "pointermove", OnPointerMove);
+                DomEventListener.AddSharedAot<JsonElement>("window", "pointerup", OnPointerUp);
+                DomEventListener.AddSharedAot<JsonElement>("window", "pointercancel", OnPointerCancel);
             }
 
             base.OnAfterRender(firstRender);

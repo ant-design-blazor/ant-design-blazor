@@ -18,7 +18,6 @@ using AntDesign.Core.Services;
 using AntDesign.Filters;
 using AntDesign.Internal;
 using AntDesign.JsInterop;
-using AntDesign.Table.Internal;
 using AntDesign.TableModels;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Logging;
@@ -65,8 +64,7 @@ namespace AntDesign
         private static readonly ConcurrentDictionary<Type, PropertyInfo[]> _columnRenderParameters = new();
         private readonly Dictionary<IColumn, RenderFragment> _registeredColumnRenderers = new();
 
-        private static TItem _fieldModel = typeof(TItem).IsInterface ? DispatchProxy.Create<TItem, TItemProxy>()
-            : !typeof(TItem).IsAbstract ? ExpressionActivator<TItem>.CreateInstance()
+        private static TItem _fieldModel = !typeof(TItem).IsInterface && !typeof(TItem).IsAbstract ? ExpressionActivator<TItem>.CreateInstance()
             ?? (TItem)RuntimeHelpers.GetUninitializedObject(typeof(TItem))
             : default;
 
@@ -769,6 +767,10 @@ namespace AntDesign
             return renderer;
         }
 
+#if NETCOREAPP3_1_OR_GREATER
+        [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2072", Justification = "The compatibility renderer accepts arbitrary caller-defined IColumn implementations selected at runtime. Built-in quick columns and typed renderer registrations use static OpenComponent<TColumn> calls instead.")]
+        [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2070", Justification = "The compatibility renderer reflects [Parameter] properties from arbitrary caller-defined IColumn implementations. Typed renderer registrations avoid this reflection and callers using this fallback must preserve component parameter metadata.")]
+#endif
         private static RenderFragment RenderRegisteredColumn(IColumn column) => builder =>
         {
             builder.OpenComponent(0, column.GetType());
@@ -881,10 +883,18 @@ namespace AntDesign
             {
                 if (_dataSource != null)
                 {
-                    var query = queryModel.ExecuteQuery(_dataSource.AsQueryable());
-
-                    _total = query.Count();
-                    _showItems = queryModel.CurrentPagedRecords(query).ToList();
+                    if (_dataSource is IQueryable<TItem> queryableDataSource)
+                    {
+                        var query = queryModel.ExecuteQuery(queryableDataSource);
+                        _total = query.Count();
+                        _showItems = queryModel.CurrentPagedRecords(query).ToList();
+                    }
+                    else
+                    {
+                        var query = queryModel.ExecuteEnumerable(_dataSource);
+                        _total = query.Count();
+                        _showItems = queryModel.CurrentPagedRecords(query).ToList();
+                    }
                 }
                 else
                 {
@@ -1118,7 +1128,7 @@ namespace AntDesign
             if (firstRender)
             {
                 _afterFirstRender = true;
-                DomEventListener.AddShared<JsonElement>("window", "beforeunload", Reloading);
+                DomEventListener.AddSharedAot<JsonElement>("window", "beforeunload", Reloading);
 
                 if (ScrollY != null || ScrollX != null || Resizable || AutoHeight)
                 {
@@ -1257,7 +1267,12 @@ namespace AntDesign
                 return children;
             }
 
-            var query = children.AsQueryable();
+            if (children is not IQueryable<TItem> queryableChildren)
+            {
+                return _currentQueryModel.ExecuteEnumerable(children);
+            }
+
+            var query = queryableChildren;
             foreach (var sort in _currentQueryModel.SortModel.OrderBy(x => x.Priority))
             {
                 query = sort.SortList(query);

@@ -24,7 +24,11 @@
             @<Input Value="(Guid?)filter.Value" TValue="Guid?" ValueChanged="value => filter.Value = value" @ref="@filter.InputRef" @attributes="filter.Attributes" />;
     }
 
-    public RenderFragment<TableFilterInputRenderOptions> GetDatePicker<TData>() => filter =>
+    public RenderFragment<TableFilterInputRenderOptions> GetDatePicker<
+#if NETCOREAPP3_1_OR_GREATER
+        [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)]
+#endif
+        TData>() => filter =>
     {
         if (filter.FilterCompareOperator == TableFilterCompareOperator.Between)
         {
@@ -35,7 +39,11 @@
                     @attributes="filter.Attributes" />;
     };
 
-    public RenderFragment<TableFilterInputRenderOptions> GetEnumInput<TData>() => filter =>
+    public RenderFragment<TableFilterInputRenderOptions> GetEnumInput<
+#if NETCOREAPP3_1_OR_GREATER
+        [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)]
+#endif
+        TData>() => filter =>
         @<text>
             <EnumSelect TEnum="TData" Mode="@SelectMode.Multiple"
                 Value="(TData)filter.Value"
@@ -45,10 +53,18 @@
          </text>
     ;
 
-    public RenderFragment<TableFilterInputRenderOptions> GetNumberInput<TData>() where TData : struct => filter =>
+    public RenderFragment<TableFilterInputRenderOptions> GetNumberInput<
+#if NETCOREAPP3_1_OR_GREATER
+        [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)]
+#endif
+        TData>() where TData : struct => filter =>
          @<InputNumber Value="(TData?)filter.Value" TValue="TData?" ValueChanged="value => filter.Value = (object)value" @ref="@filter.InputRef" @attributes="filter.Attributes" />;
 
-    public RenderFragment<TableFilterInputRenderOptions> GetInput<TData>() => filter =>
+    public RenderFragment<TableFilterInputRenderOptions> GetInput<
+#if NETCOREAPP3_1_OR_GREATER
+        [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)]
+#endif
+        TData>() => filter =>
         @<Input TValue="TData" Value="(TData)filter.Value" ValueChanged="value => filter.Value = value" @ref="@filter.InputRef" OnPressEnter="()=> filter.Confirm()" @attributes="filter.Attributes" />;
 
     // https://github.com/dotnet/aspnetcore/issues/24655

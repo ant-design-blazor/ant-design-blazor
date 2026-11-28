@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using System.Threading.Tasks;
 using AntDesign.JsInterop;
 using Bunit;
@@ -365,14 +366,14 @@ namespace AntDesign.Tests.Slider
             Func<JsonElement, Task> pointerCancel = null!;
 
             MockedDomEventListener
-                .Setup(x => x.AddShared<JsonElement>("window", "pointermove", It.IsAny<Func<JsonElement, Task>>(), false))
-                .Callback<object, string, Func<JsonElement, Task>, bool>((_, _, callback, _) => pointerMove = callback);
+                .Setup(x => x.AddShared<JsonElement>("window", "pointermove", It.IsAny<Func<JsonElement, Task>>(), It.IsAny<JsonTypeInfo<JsonElement>>(), false))
+                .Callback<object, string, Func<JsonElement, Task>, JsonTypeInfo<JsonElement>, bool>((_, _, callback, _, _) => pointerMove = callback);
             MockedDomEventListener
-                .Setup(x => x.AddShared<JsonElement>("window", "pointerup", It.IsAny<Func<JsonElement, Task>>(), false))
-                .Callback<object, string, Func<JsonElement, Task>, bool>((_, _, callback, _) => pointerUp = callback);
+                .Setup(x => x.AddShared<JsonElement>("window", "pointerup", It.IsAny<Func<JsonElement, Task>>(), It.IsAny<JsonTypeInfo<JsonElement>>(), false))
+                .Callback<object, string, Func<JsonElement, Task>, JsonTypeInfo<JsonElement>, bool>((_, _, callback, _, _) => pointerUp = callback);
             MockedDomEventListener
-                .Setup(x => x.AddShared<JsonElement>("window", "pointercancel", It.IsAny<Func<JsonElement, Task>>(), false))
-                .Callback<object, string, Func<JsonElement, Task>, bool>((_, _, callback, _) => pointerCancel = callback);
+                .Setup(x => x.AddShared<JsonElement>("window", "pointercancel", It.IsAny<Func<JsonElement, Task>>(), It.IsAny<JsonTypeInfo<JsonElement>>(), false))
+                .Callback<object, string, Func<JsonElement, Task>, JsonTypeInfo<JsonElement>, bool>((_, _, callback, _, _) => pointerCancel = callback);
 
             JSInterop.Setup<HtmlElement>(JSInteropConstants.GetDomInfo, _ => true)
                 .SetResult(new HtmlElement { AbsoluteLeft = 0, ClientWidth = 100 });

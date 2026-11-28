@@ -98,7 +98,7 @@ public sealed class PropsGenerator : ISourceGenerator
         source.Append("namespace ").Append(component.ContainingNamespace.ToDisplayString()).AppendLine();
         source.AppendLine("{");
         source.Append("    public sealed class ").Append(propsName);
-        AppendTypeParameters(source, component);
+        AppendTypeParameters(source, component, declarations: true, copyAnnotations: true);
         source.AppendLine(" : global::AntDesign.ComponentProps");
         AppendConstraints(source, component);
         source.AppendLine("    {");
@@ -114,7 +114,7 @@ public sealed class PropsGenerator : ISourceGenerator
         source.AppendLine("    }");
         source.AppendLine();
         source.Append("    public partial class ").Append(component.Name);
-        AppendTypeParameters(source, component);
+        AppendTypeParameters(source, component, declarations: true);
         source.Append(" : global::AntDesign.IComponentPropsReceiver");
         AppendConstraints(source, component);
         source.AppendLine();
@@ -167,11 +167,35 @@ public sealed class PropsGenerator : ISourceGenerator
         return source.ToString();
     }
 
-    private static void AppendTypeParameters(StringBuilder source, INamedTypeSymbol component)
+    private static void AppendTypeParameters(StringBuilder source, INamedTypeSymbol component, bool declarations = false, bool copyAnnotations = false)
     {
         if (component.TypeParameters.Length > 0)
         {
-            source.Append('<').Append(string.Join(", ", component.TypeParameters.Select(parameter => parameter.Name))).Append('>');
+            source.Append('<');
+            for (var index = 0; index < component.TypeParameters.Length; index++)
+            {
+                if (index > 0)
+                {
+                    source.Append(", ");
+                }
+
+                var parameter = component.TypeParameters[index];
+                if (copyAnnotations)
+                {
+                    var dynamicallyAccessedMembers = parameter.GetAttributes().FirstOrDefault(attribute =>
+                        attribute.AttributeClass?.ToDisplayString() == "System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembersAttribute");
+                    if (dynamicallyAccessedMembers?.ConstructorArguments.FirstOrDefault().Value is int memberTypes)
+                    {
+                        source.Append("[global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembersAttribute((global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes)")
+                            .Append('(').Append(memberTypes).Append(')')
+                            .Append(")] ");
+                    }
+                }
+
+                source.Append(parameter.Name);
+            }
+
+            source.Append('>');
         }
     }
 

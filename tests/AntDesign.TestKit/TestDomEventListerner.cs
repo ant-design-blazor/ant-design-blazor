@@ -5,6 +5,9 @@
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
+#if NET6_0_OR_GREATER
+using System.Text.Json.Serialization.Metadata;
+#endif
 using System.Threading.Tasks;
 using AntDesign.Core.JsInterop.ObservableApi;
 using AntDesign.JsInterop;
@@ -24,6 +27,13 @@ namespace AntDesign.Tests
             return;
         }
 
+#if NET6_0_OR_GREATER
+        public void AddEventListenerToFirstChild<T>(object dom, string eventName, Action<T> callback, JsonTypeInfo<T> jsonTypeInfo, bool preventDefault = false)
+        {
+            return;
+        }
+#endif
+
         public void AddExclusive<T>(object dom, string eventName, Action<T> callback, bool preventDefault = false, bool stopPropagation = false)
         {
             return;
@@ -39,10 +49,24 @@ namespace AntDesign.Tests
             return;
         }
 
+#if NET6_0_OR_GREATER
+        public void AddShared<T>(object dom, string eventName, Action<T> callback, JsonTypeInfo<T> jsonTypeInfo, bool preventDefault = false)
+        {
+            return;
+        }
+#endif
+
         public void AddShared<T>(object dom, string eventName, Func<T, Task> callback, bool preventDefault = false)
         {
             return;
         }
+
+#if NET6_0_OR_GREATER
+        public void AddShared<T>(object dom, string eventName, Func<T, Task> callback, JsonTypeInfo<T> jsonTypeInfo, bool preventDefault = false)
+        {
+            return;
+        }
+#endif
 
         public void Dispose()
         {

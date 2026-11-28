@@ -11,6 +11,13 @@ const cacheNamePrefix = 'offline-cache-{version}';
 const cacheName = `${cacheNamePrefix}${self.assetsManifest.version}`;
 const offlineAssetsInclude = [ /\.dll$/, /\.pdb$/, /\.wasm/, /\.html/, /\.js$/, /\.json$/, /\.css$/, /\.woff$/, /\.png$/, /\.jpe?g$/, /\.gif$/, /\.ico$/ ];
 const offlineAssetsExclude = [ /^service-worker\.js$/, /^version\.json$/ ];
+// Compiler and chart assets are loaded only when their Docs features are used.
+// Keep them out of the install-time download and cache them after first use.
+const deferredAssetUrl = /\/(?:(?:[a-z]{2,3}(?:-[A-Za-z0-9]+)?\/)?(?:Microsoft\.CodeAnalysis(?:\.CSharp|\.Razor)?|Microsoft\.AspNetCore\.Razor\.Language|System\.(?:Collections\.Immutable|Reflection\.Metadata|Memory))(?:\.resources)?\.[^/]+\.wasm(?:\.br)?|_content\/AntDesign\.Charts\/(?:g2plot\.min|ant-design-charts-blazor)\.js|_content\/AntDesign\.Docs\/meta\/components\.[^/]+\.json)$/i;
+
+function isDeferredAssetRequest(request) {
+    return deferredAssetUrl.test(new URL(request.url).pathname);
+}
 
 async function onInstall(event) {
     console.info('Service worker: Install');
@@ -19,6 +26,7 @@ async function onInstall(event) {
     const assetsRequests = self.assetsManifest.assets
         .filter(asset => offlineAssetsInclude.some(pattern => pattern.test(asset.url)))
         .filter(asset => !offlineAssetsExclude.some(pattern => pattern.test(asset.url)))
+        .filter(asset => !deferredAssetUrl.test(new URL(asset.url, self.location).pathname))
         .map(asset => {
             // Avoid setting integrity for HTML files or external URLs because they may be altered or redirected
             const init = {};
@@ -66,7 +74,17 @@ async function onFetch(event) {
         cachedResponse = await cache.match(request);
     }
 
-    return cachedResponse || fetch(event.request);
+    if (cachedResponse) {
+        return cachedResponse;
+    }
+
+    const response = await fetch(event.request);
+    if (event.request.method === 'GET' && isDeferredAssetRequest(event.request) && response.ok) {
+        const cache = await caches.open(cacheName);
+        await cache.put(event.request, response.clone());
+    }
+
+    return response;
 }
 
 function onMessage(event) {

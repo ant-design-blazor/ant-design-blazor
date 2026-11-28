@@ -4,6 +4,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
@@ -19,7 +20,11 @@ using OneOf;
 
 namespace AntDesign
 {
+#if NETCOREAPP3_1_OR_GREATER
+    public abstract class DatePickerBase<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TValue> : AntInputComponentBase<TValue>, IDatePicker
+#else
     public abstract class DatePickerBase<TValue> : AntInputComponentBase<TValue>, IDatePicker
+#endif
     {
         protected readonly IInputMaskConverter InputMaskConverter = new DateTimeInputMaskConverter();
         DateTime? IDatePicker.HoverDateTime { get; set; }

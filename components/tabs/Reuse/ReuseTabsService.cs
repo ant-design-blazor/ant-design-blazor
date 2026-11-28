@@ -246,12 +246,6 @@ namespace AntDesign
             {
                 return;
             }
-
-            if (scanAssemblies is null || !scanAssemblies.Any())
-            {
-                return;
-            }
-
             ScanPinnedPageAttribute(scanAssemblies);
         }
 
@@ -330,26 +324,39 @@ namespace AntDesign
                 pageItem.Title = resuse.GetPageTitle();
             }
 
-            var attributes = pageType.GetCustomAttributes(true);
-
-            if (attributes.FirstOrDefault(x => x is ReuseTabsPageTitleAttribute) is ReuseTabsPageTitleAttribute titleAttr && titleAttr is { Title.Length: > 0 })
+            if (ReuseTabsPageRegistry.TryGet(pageType, out var options))
             {
-                pageItem.Title ??= titleAttr.Title?.ToRenderFragment();
+                pageItem.Title ??= options.Title?.ToRenderFragment();
+                pageItem.Ignore = options.Ignore;
+                pageItem.Closable = options.Closable;
+                pageItem.Pin = options.Pin;
+                pageItem.KeepAlive = options.KeepAlive;
+                pageItem.Order = options.Order;
+                pageItem.Singleton = options.Singleton;
             }
-
-            if (attributes.FirstOrDefault(x => x is ReuseTabsPageAttribute) is ReuseTabsPageAttribute attr && attr != null)
+            else
             {
-                if (!string.IsNullOrWhiteSpace(attr.Title))
+                var attributes = pageType.GetCustomAttributes(true);
+
+                if (attributes.FirstOrDefault(x => x is ReuseTabsPageTitleAttribute) is ReuseTabsPageTitleAttribute titleAttr && titleAttr is { Title.Length: > 0 })
                 {
-                    pageItem.Title ??= attr.Title?.ToRenderFragment();
+                    pageItem.Title ??= titleAttr.Title?.ToRenderFragment();
                 }
 
-                pageItem.Ignore = attr.Ignore;
-                pageItem.Closable = attr.Closable;
-                pageItem.Pin = attr.Pin;
-                pageItem.KeepAlive = attr.KeepAlive;
-                pageItem.Order = attr.Order;
-                pageItem.Singleton = attr.Singleton;
+                if (attributes.FirstOrDefault(x => x is ReuseTabsPageAttribute) is ReuseTabsPageAttribute attr && attr != null)
+                {
+                    if (!string.IsNullOrWhiteSpace(attr.Title))
+                    {
+                        pageItem.Title ??= attr.Title?.ToRenderFragment();
+                    }
+
+                    pageItem.Ignore = attr.Ignore;
+                    pageItem.Closable = attr.Closable;
+                    pageItem.Pin = attr.Pin;
+                    pageItem.KeepAlive = attr.KeepAlive;
+                    pageItem.Order = attr.Order;
+                    pageItem.Singleton = attr.Singleton;
+                }
             }
 
             pageItem.Title ??= b =>
@@ -363,6 +370,9 @@ namespace AntDesign
         /// <summary>
         /// Get exported types from assembly
         /// </summary>
+#if NETCOREAPP3_1_OR_GREATER
+        [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Assembly scanning is retained for backward compatibility with unregistered pinned pages. Trimmed applications should register pages with ReuseTabsPageRegistry, which bypasses this scan.")]
+#endif
         protected virtual Type[] GetExportedTypes(Assembly assembly)
         {
             return assembly.ExportedTypes.ToArray();
@@ -373,39 +383,42 @@ namespace AntDesign
         /// </summary>
         private void ScanPinnedPageAttribute(IEnumerable<Assembly> scanAssemblies)
         {
-            if (scanAssemblies is null || !scanAssemblies.Any())
+            foreach (var registeredPage in ReuseTabsPageRegistry.GetPinnedPages())
             {
-                return;
+                AddPinnedPageItem(registeredPage.Key, registeredPage.Value);
             }
 
-            foreach (var item in scanAssemblies)
+            if (scanAssemblies != null)
             {
-                if (item.IsDynamic)
-                    continue;
+                foreach (var item in scanAssemblies)
+                {
+                    if (item.IsDynamic)
+                        continue;
 
-                Type[] exportedTypes;
-                try
-                {
-                    exportedTypes = GetExportedTypes(item);
-                }
-                catch (NotSupportedException)
-                {
-                    continue;
-                }
-                catch (FileNotFoundException)
-                {
-                    continue;
-                }
-                catch (ReflectionTypeLoadException ex)
-                {
-                    exportedTypes = ex.Types.Where(t => t != null).ToArray()!;
-                }
+                    Type[] exportedTypes;
+                    try
+                    {
+                        exportedTypes = GetExportedTypes(item);
+                    }
+                    catch (NotSupportedException)
+                    {
+                        continue;
+                    }
+                    catch (FileNotFoundException)
+                    {
+                        continue;
+                    }
+                    catch (ReflectionTypeLoadException ex)
+                    {
+                        exportedTypes = ex.Types.Where(t => t != null).ToArray()!;
+                    }
 
-                var allClass = exportedTypes
-                    .Where(w => w.GetCustomAttribute<ReuseTabsPageAttribute>()?.Pin == true);
-                foreach (var pageType in allClass)
-                {
-                    this.AddPinnedPageItem(pageType);
+                    var allClass = exportedTypes
+                        .Where(w => w.GetCustomAttribute<ReuseTabsPageAttribute>()?.Pin == true);
+                    foreach (var pageType in allClass)
+                    {
+                        this.AddPinnedPageItem(pageType);
+                    }
                 }
             }
             if (CurrentUrl == null)
@@ -414,10 +427,25 @@ namespace AntDesign
 
         private void AddPinnedPageItem(Type pageType)
         {
-            var routeAttribute = pageType.GetCustomAttribute<RouteAttribute>();
             var reuseTabsAttribute = pageType.GetCustomAttribute<ReuseTabsPageAttribute>();
-
+            var routeAttribute = pageType.GetCustomAttribute<RouteAttribute>();
             var url = reuseTabsAttribute?.PinUrl ?? routeAttribute.Template;
+            AddPinnedPageItem(pageType, url);
+        }
+
+        private void AddPinnedPageItem(Type pageType, ReuseTabsPageRegistry.PageOptions options)
+        {
+            var url = options.PinUrl ?? options.RouteTemplate;
+            if (string.IsNullOrEmpty(url))
+            {
+                throw new InvalidOperationException($"A route template or pin URL must be registered for pinned ReuseTabs page '{pageType}'.");
+            }
+
+            AddPinnedPageItem(pageType, url);
+        }
+
+        private void AddPinnedPageItem(Type pageType, string url)
+        {
             if (_pages.Any(p => p.Url == url || (p.Singleton && p.TypeName == pageType.FullName)))
             {
                 return;
@@ -429,7 +457,7 @@ namespace AntDesign
                 CreatedAt = DateTime.MinValue,
                 TypeName = pageType.FullName
             };
-            GetPageInfo(reuseTabsPageItem, pageType, url, Activator.CreateInstance(pageType));
+            GetPageInfo(reuseTabsPageItem, pageType, url, page: null);
             AddPage(reuseTabsPageItem);
         }
 

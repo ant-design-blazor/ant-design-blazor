@@ -20,7 +20,7 @@ using Microsoft.CodeAnalysis.Razor;
 
 namespace AntDesign.Docs.Services
 {
-    public class CompilerService
+    public class CompilerService : IDemoCompiler
     {
         class CollectibleAssemblyLoadContext : AssemblyLoadContext
         {

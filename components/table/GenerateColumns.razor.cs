@@ -4,6 +4,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using AntDesign.Core.Documentation;
@@ -12,16 +13,24 @@ using Microsoft.AspNetCore.Components.Rendering;
 
 namespace AntDesign
 {
+#if NETCOREAPP3_1_OR_GREATER
+    public partial class GenerateColumns<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] TItem> : ComponentBase
+#else
     public partial class GenerateColumns<TItem> : ComponentBase
+#endif
     {
         private static readonly PropertyInfo[] _typeProperties = typeof(TItem).GetProperties();
         private static readonly Dictionary<(string PropertyName, Type PropertyType), ColumnTypeInfo> _columnTypeCache = new();
 
         private class ColumnTypeInfo
         {
+#if NETCOREAPP3_1_OR_GREATER
+            [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)]
+#endif
             public Type ColumnType { get; set; }
             public PropertyInfo[] Parameters { get; set; }
             public Func<IFieldColumn> CreateInstance { get; set; }
+            public Action<RenderTreeBuilder, int, string, IFieldColumn> Render { get; set; }
         }
 
         /// <summary>
@@ -51,6 +60,10 @@ namespace AntDesign
         [PublicApi("1.1.0")]
         public int StartColumnIndex { get; set; }
 
+#if NETCOREAPP3_1_OR_GREATER
+        [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2110", Justification = "The fallback discovers parameter metadata on a runtime-closed Column<T>. TableColumnTypeRegistry supplies a statically closed renderer and bypasses this reflection path.")]
+        [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2111", Justification = "The fallback discovers parameter metadata on a runtime-closed Column<T>. TableColumnTypeRegistry supplies a statically closed renderer and bypasses this reflection path.")]
+#endif
         private static ColumnTypeInfo GetColumnTypeInfo(string propertyName, Type propertyType)
         {
             var cacheKey = (propertyName, propertyType);
@@ -59,16 +72,33 @@ namespace AntDesign
                 return cached;
             }
 
-            var underlyingType = propertyType.GetUnderlyingType();
-            var columnType = typeof(Column<>).MakeGenericType(underlyingType);
+            Type columnType;
+            Func<IFieldColumn> createInstance;
+            if (TableColumnTypeRegistry.TryGet(typeof(TItem), propertyName, out var registeredColumn))
+            {
+                return new ColumnTypeInfo
+                {
+                    CreateInstance = registeredColumn.CreateInstance,
+                    Render = registeredColumn.Render
+                };
+            }
+            else
+            {
+#if NET6_0_OR_GREATER
+                if (!System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported)
+                {
+                    throw new NotSupportedException($"Register the generated column type for '{typeof(TItem)}.{propertyName}' with {nameof(TableColumnTypeRegistry)} before using GenerateColumns with trimming or Native AOT.");
+                }
+#endif
+                var underlyingType = propertyType.GetUnderlyingType();
+                columnType = typeof(Column<>).MakeGenericType(underlyingType);
+                var constructor = columnType.GetConstructor(Type.EmptyTypes);
+                createInstance = () => (IFieldColumn)constructor.Invoke(null);
+            }
             var parameters = columnType.GetProperties()
                 .Where(x => x.GetCustomAttribute<ParameterAttribute>() != null)
                 .Where(x => !x.Name.IsIn("DataIndex"))
                 .ToArray();
-
-            // Create a compiled factory delegate
-            var constructor = columnType.GetConstructor(Type.EmptyTypes);
-            var createInstance = () => (IFieldColumn)constructor.Invoke(null);
 
             var result = new ColumnTypeInfo
             {
@@ -103,15 +133,20 @@ namespace AntDesign
 
                 Definitions?.Invoke(property.Name, instance);
 
-                var attributes = typeInfo.Parameters
-                    .ToDictionary(x => x.Name, x => x.GetValue(instance))
-                    .Where(x => x.Value != null);
-
-                builder.OpenComponent(++i, typeInfo.ColumnType);
-                builder.AddAttribute(++i, "DataIndex", property.Name);
-                builder.AddMultipleAttributes(++i, attributes);
-
-                builder.CloseComponent();
+                if (typeInfo.Render != null)
+                {
+                    typeInfo.Render(builder, ++i, property.Name, instance);
+                }
+                else
+                {
+                    var attributes = typeInfo.Parameters
+                        .ToDictionary(x => x.Name, x => x.GetValue(instance))
+                        .Where(x => x.Value != null);
+                    builder.OpenComponent(++i, typeInfo.ColumnType);
+                    builder.AddAttribute(++i, "DataIndex", property.Name);
+                    builder.AddMultipleAttributes(++i, attributes);
+                    builder.CloseComponent();
+                }
             }
         }
     }

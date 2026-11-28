@@ -15,6 +15,8 @@
 
 <body>
     <noscript>Out-of-the-box mid-stage front/design solution!</noscript>
+    <!-- AntDesign.Charts checks for its interop script before loading chart scripts in its initializer. -->
+    <script type="application/json" src="_content/AntDesign.Charts/ant-design-charts-blazor.js"></script>
     <app>
         <div id="root">
             <style>
@@ -202,9 +204,36 @@
     <script src="decode.js"></script>
     <script src="_framework/blazor.webassembly.js" autostart="false"></script>
     <script>
-        Blazor.start({
-            loadBootResource: function (type, name, defaultUri, integrity) {
-                if (type === 'dotnetjs' || type === 'configuration' || type === 'manifest') {
+        (async function () {
+            const assetsResponse = await fetch('service-worker-assets.js', { cache: 'no-cache' });
+            if (!assetsResponse.ok) {
+                throw new Error('Unable to load the WebAssembly asset manifest.');
+            }
+
+            const assetsManifest = await assetsResponse.text();
+            const dotnetAssets = {};
+            for (const match of assetsManifest.matchAll(/"url"\s*:\s*"(_framework\/dotnet(?:\.(?:native|runtime))?\.[a-z0-9]+\.js)"/gi)) {
+                const logicalName = match[1].replace(/\.[a-z0-9]+\.js$/i, '.js').split('/').pop();
+                dotnetAssets[logicalName] = match[1];
+            }
+
+            await Blazor.start({
+                loadBootResource: function (type, name, defaultUri, integrity) {
+                if (type === 'dotnetjs') {
+                    const assetName = name.split('/').pop();
+                    if (/^dotnet(?:\.(?:native|runtime))?\.[a-z0-9]+\.js$/i.test(assetName)) {
+                        return defaultUri;
+                    }
+
+                    const scriptUrl = dotnetAssets[assetName];
+                    if (!scriptUrl) {
+                        throw new Error(`Unable to find the fingerprinted '${name}' asset.`);
+                    }
+
+                    return scriptUrl;
+                }
+
+                if (type === 'configuration' || type === 'manifest') {
                     return null;
                 }
 
@@ -223,10 +252,31 @@
                     });
                 })();
             }
-        });
+            });
+        })().catch(error => console.error('Failed to start Blazor WebAssembly.', error));
     </script>
-    <script src="_content/AntDesign.Charts/g2plot.min.js"></script>
-    <script src="_content/AntDesign.Charts/ant-design-charts-blazor.js"></script>
+    <script>
+        window.loadAntDesignCharts = function () {
+            if (!window.antDesignChartsLoadTask) {
+                window.antDesignChartsLoadTask = (async function () {
+                    for (const src of [
+                        '_content/AntDesign.Charts/g2plot.min.js',
+                        '_content/AntDesign.Charts/ant-design-charts-blazor.js'
+                    ]) {
+                        await new Promise((resolve, reject) => {
+                            const script = document.createElement('script');
+                            script.src = src;
+                            script.onload = resolve;
+                            script.onerror = () => reject(new Error(`Failed to load ${src}`));
+                            document.head.appendChild(script);
+                        });
+                    }
+                })();
+            }
+
+            return window.antDesignChartsLoadTask;
+        };
+    </script>
 
     <script src="_content/AntDesign.Docs/js/prism.js"></script>
     <script>

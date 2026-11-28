@@ -9,6 +9,8 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Microsoft.Extensions.DependencyInjection;
+using AntDesign.Docs.Services;
+using AntDesign.Docs.Wasm.Services;
 
 namespace AntDesign.Docs.Wasm
 {
@@ -37,6 +39,7 @@ namespace AntDesign.Docs.Wasm
         {
             services.AddTransient(sp => new HttpClient { BaseAddress = new Uri(hostEnvironment.BaseAddress) });
             services.AddAntDesignDocs();
+            services.AddScoped<IDemoCompiler, LazyDemoCompiler>();
             Environment.SetEnvironmentVariable("DOTNET_ENVIRONMENT", hostEnvironment.Environment);
         }
     }

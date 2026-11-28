@@ -395,7 +395,7 @@ else if (IsBody && GetRowSpan(RowData) != 0 && GetColSpan(RowData) != 0)
                             _fieldFilterType.InputAttributes.TryAdd("Format", Format);
                             _fieldFilterType.InputAttributes.TryAdd("Style",$"min-width: 120px;");
                             <SpaceItem>
-                                @_fieldFilterType.FilterInput(new TableFilterInputRenderOptions(filter, _fieldFilterType.InputAttributes, Expression.Field(Expression.Constant(this), nameof(_filterInputRef)), FilterConfirm))
+                                @_fieldFilterType.FilterInput(new TableFilterInputRenderOptions(filter, _fieldFilterType.InputAttributes, Expression.Field(Expression.Constant(this), _filterInputRefField), FilterConfirm))
                             </SpaceItem>
                         }
                         @if (filterCount > 1)

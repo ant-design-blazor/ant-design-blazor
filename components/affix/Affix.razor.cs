@@ -119,8 +119,8 @@ namespace AntDesign
             await RenderAffixAsync();
             if (!_rootListened && string.IsNullOrEmpty(TargetSelector))
             {
-                DomEventListener.AddShared<JsonElement>(RootScollSelector, "scroll", OnWindowScroll);
-                DomEventListener.AddShared<JsonElement>(RootScollSelector, "resize", OnWindowResize);
+                DomEventListener.AddSharedAot<JsonElement>(RootScollSelector, "scroll", OnWindowScroll);
+                DomEventListener.AddSharedAot<JsonElement>(RootScollSelector, "resize", OnWindowResize);
                 _rootListened = true;
             }
             else if (!string.IsNullOrEmpty(TargetSelector))

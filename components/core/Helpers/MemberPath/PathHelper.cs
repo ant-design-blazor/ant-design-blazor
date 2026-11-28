@@ -4,6 +4,7 @@
 
 using System;
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq.Expressions;
@@ -70,7 +71,7 @@ namespace AntDesign.Core.Helpers.MemberPath
             return func;
         }
 
-        private static readonly Func<PathGetConfig, Delegate> _getDelegateFactory = key => GetLambda(key.Path, key.ItemType, key.ParamType, key.ValueType, key.CheckNull).Compile();
+        private static readonly Func<PathGetConfig, Delegate> _getDelegateFactory = key => GetLambda(key.Path, key.ItemType, key.ParamType, key.ValueType, key.CheckNull).Compile(preferInterpretation: true);
 
         /// <summary>
         /// Get a get value lambda expression, the type of the lambda expression depends on <paramref name="paramType"/> and <paramref name="valueType"/>:<br/>
@@ -94,12 +95,15 @@ namespace AntDesign.Core.Helpers.MemberPath
             return lambdaExp;
         }
 
-        private static readonly Func<PathGetConfig, LambdaExpression> _getLambdaFactory = key =>
+        private static readonly Func<PathGetConfig, LambdaExpression> _getLambdaFactory = CreateGetLambda;
+
+        [UnconditionalSuppressMessage("AOT", "IL3050", Justification = "This compatibility factory creates an expression delegate whose shape comes from the caller's runtime Type arguments. Registered typed accessors bypass this factory; arbitrary runtime delegate shapes cannot be guaranteed under Native AOT.")]
+        private static LambdaExpression CreateGetLambda(PathGetConfig key)
         {
             var (body, parameterExp) = GetExpression(key.Path, key.ItemType, key.ParamType, key.ValueType, key.CheckNull);
             var lambda = Expression.Lambda(body, parameterExp);
             return lambda;
-        };
+        }
 
         /// <summary>
         /// Get the get value expression
@@ -132,7 +136,6 @@ namespace AntDesign.Core.Helpers.MemberPath
             exp = body;
             if (checkNull)
             {
-                var nullableType = exp.Type.IsClass || Nullable.GetUnderlyingType(exp.Type) != null ? exp.Type : typeof(Nullable<>).MakeGenericType(exp.Type);
                 if (test != null)
                 {
                     if (Nullable.GetUnderlyingType(exp.Type) != null && Nullable.GetUnderlyingType(valueType) == null) // Nullable<VT> to VT
@@ -144,10 +147,6 @@ namespace AntDesign.Core.Helpers.MemberPath
                     {
                         exp = Expression.Condition(test, exp.Type != valueType ? Expression.Convert(exp, valueType) : exp, Expression.Default(valueType));
                     }
-                }
-                else
-                {
-                    exp = exp.Type != nullableType ? Expression.Convert(exp, nullableType) : exp;
                 }
             }
 
@@ -162,10 +161,6 @@ namespace AntDesign.Core.Helpers.MemberPath
         #endregion
 
         #region Set value
-
-        private static readonly MethodInfo _createActionLambdaMethod =
-            typeof(Expression).GetMethod(nameof(Expression.Lambda), 1, new[] { typeof(Expression), typeof(ParameterExpression[]) })
-         ?? throw new NullReferenceException("Expression.Lambda<T>([Expression], [ParameterExpression]) method not found");
 
         /// <summary>
         /// Get a set value delegate, the type of the delegate depends on <paramref name="paramType"/> and <paramref name="valueType"/>:<br/>
@@ -184,7 +179,7 @@ namespace AntDesign.Core.Helpers.MemberPath
             return action;
         }
 
-        private static readonly Func<PathSetConfig, Delegate> _setDelegateFactory = key => SetLambda(key.Path, key.ItemType, key.ParamType, key.ValueType).Compile();
+        private static readonly Func<PathSetConfig, Delegate> _setDelegateFactory = key => SetLambda(key.Path, key.ItemType, key.ParamType, key.ValueType).Compile(preferInterpretation: true);
 
         /// <summary>
         /// Get a set value lambda expression, the type of the lambda expression depends on <paramref name="paramType"/> and <paramref name="valueType"/>:<br/>
@@ -203,12 +198,14 @@ namespace AntDesign.Core.Helpers.MemberPath
             return lambda;
         }
 
-        private static readonly Func<PathSetConfig, LambdaExpression> _setLambdaFactory = key =>
+        private static readonly Func<PathSetConfig, LambdaExpression> _setLambdaFactory = CreateSetLambda;
+
+        [UnconditionalSuppressMessage("AOT", "IL3050", Justification = "This compatibility factory creates an expression delegate whose shape comes from the caller's runtime Type arguments. Registered typed accessors bypass this factory; arbitrary runtime delegate shapes cannot be guaranteed under Native AOT.")]
+        private static LambdaExpression CreateSetLambda(PathSetConfig key)
         {
             var (body, itemParam, valueParam) = SetExpression(key.Path, key.ItemType, key.ParamType, key.ValueType);
-            var actionType = typeof(Action<,>).MakeGenericType(key.ParamType, key.ValueType);
-            return (LambdaExpression)_createActionLambdaMethod.MakeGenericMethod(actionType).Invoke(null, new object[] { body, new[] { itemParam, valueParam } })!;
-        };
+            return Expression.Lambda(Expression.Block(body, Expression.Empty()), itemParam, valueParam);
+        }
 
         /// <summary>
         /// Get the set value expression
@@ -254,6 +251,8 @@ namespace AntDesign.Core.Helpers.MemberPath
 
         #region Common Method
 
+        [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Arbitrary string paths require runtime PropertyOrField and indexer member lookup. Callers can use PathAccessorRegistry registrations to avoid this compatibility path.")]
+        [UnconditionalSuppressMessage("Trimming", "IL2075", Justification = "Member types reached while walking an expression tree are not statically annotated. This method backs the arbitrary runtime-path compatibility API; generated accessors bypass its reflection.")]
         private static (Expression body, Expression? test) BuildExpression(IEnumerable<PathNode> pathLink, Expression exp, bool checkNull)
         {
             Expression? test = null;
@@ -263,11 +262,11 @@ namespace AntDesign.Core.Helpers.MemberPath
                 {
                     if (checkNull)
                     {
-                        var notNull = Expression.Property(exp, NullableHasValue);
+                        var notNull = Expression.NotEqual(exp, Expression.Constant(null, exp.Type));
                         test = test != null ? Expression.AndAlso(test, notNull) : notNull;
                     }
 
-                    exp = Expression.Property(exp, NullableValue);
+                    exp = Expression.Convert(exp, Nullable.GetUnderlyingType(exp.Type)!);
                 }
 
                 if (checkNull && exp.Type.IsClass)

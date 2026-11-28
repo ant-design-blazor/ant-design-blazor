@@ -39,7 +39,11 @@ namespace AntDesign
     [CascadingTypeParameter(nameof(TItemValue))]
 #endif
 
+#if NETCOREAPP3_1_OR_GREATER
+    public partial class Select<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] TItemValue, TItem> : SelectBase<TItemValue, TItem>
+#else
     public partial class Select<TItemValue, TItem> : SelectBase<TItemValue, TItem>
+#endif
     {
         #region Parameters
 
@@ -70,20 +74,16 @@ namespace AntDesign
         /// the DataSource shallow copy (which is a new list of DataSource
         /// items with shallow copy of each item).
         /// </summary>
-        private MethodInfo _dataSourceItemShallowCopyMehtod;
+        private static readonly MethodInfo _dataSourceItemShallowCopyMethod = typeof(object)
+            .GetMethod("MemberwiseClone", BindingFlags.Instance | BindingFlags.NonPublic);
 
         private MethodInfo GetDataSourceItemCloneMethod()
         {
-            if (_dataSourceItemShallowCopyMehtod is null)
+            if (DataSourceEqualityComparer is null)
             {
-                _dataSourceItemShallowCopyMehtod = typeof(TItem)
-                    .GetMethod("MemberwiseClone", BindingFlags.Instance | BindingFlags.NonPublic);
-                if (DataSourceEqualityComparer is null)
-                {
-                    DataSourceEqualityComparer = this;
-                }
+                DataSourceEqualityComparer = this;
             }
-            return _dataSourceItemShallowCopyMehtod;
+            return _dataSourceItemShallowCopyMethod;
         }
 
         /// <summary>
@@ -574,7 +574,7 @@ namespace AntDesign
             {
                 _defaultValueApplied = !(_defaultValueIsNotNull || _defaultValuesHasItems);
 
-                DomEventListener.AddShared<JsonElement>("window", "resize", OnWindowResize);
+                DomEventListener.AddSharedAot<JsonElement>("window", "resize", OnWindowResize);
                 await SetDropdownStyleAsync();
                 _defaultActiveFirstOptionApplied = !(_defaultActiveFirstOption && SelectedOptionItems.Count == 0);
             }

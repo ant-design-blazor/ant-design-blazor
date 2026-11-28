@@ -242,7 +242,11 @@ namespace AntDesign
         /// <param name="config"></param>
         /// <param name="componentOptions"></param>
         /// <returns></returns>
+#if NETCOREAPP3_1_OR_GREATER
+        public ConfirmRef<TResult> CreateConfirm<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] TComponent, TComponentOptions, TResult>(ConfirmOptions config, TComponentOptions componentOptions) where TComponent : FeedbackComponent<TComponentOptions, TResult>
+#else
         public ConfirmRef<TResult> CreateConfirm<TComponent, TComponentOptions, TResult>(ConfirmOptions config, TComponentOptions componentOptions) where TComponent : FeedbackComponent<TComponentOptions, TResult>
+#endif
         {
             CheckConfirmOptionsIsNull(config);
             config.CreateByService = true;
@@ -254,7 +258,11 @@ namespace AntDesign
             return confirmRef;
         }
 
+#if NETCOREAPP3_1_OR_GREATER
+        public ConfirmRef CreateConfirm<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] TComponent, TComponentOptions>(ConfirmOptions config, TComponentOptions componentOptions) where TComponent : FeedbackComponent<TComponentOptions>
+#else
         public ConfirmRef CreateConfirm<TComponent, TComponentOptions>(ConfirmOptions config, TComponentOptions componentOptions) where TComponent : FeedbackComponent<TComponentOptions>
+#endif
         {
             CheckConfirmOptionsIsNull(config);
             config.CreateByService = true;
@@ -300,7 +308,11 @@ namespace AntDesign
         /// <param name="config"></param>
         /// <param name="componentOptions"></param>
         /// <returns>ConfirmRef with initialized TaskCompletionSource</returns>
+#if NETCOREAPP3_1_OR_GREATER
+        public async Task<ConfirmResult> CreateConfirmAsync<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] TComponent, TComponentOptions, TResult>(ConfirmOptions config, TComponentOptions componentOptions) where TComponent : FeedbackComponent<TComponentOptions, TResult>
+#else
         public async Task<ConfirmResult> CreateConfirmAsync<TComponent, TComponentOptions, TResult>(ConfirmOptions config, TComponentOptions componentOptions) where TComponent : FeedbackComponent<TComponentOptions, TResult>
+#endif
         {
             CheckConfirmOptionsIsNull(config);
             config.CreateByService = true;
@@ -336,7 +348,11 @@ namespace AntDesign
         /// <param name="config"></param>
         /// <param name="componentOptions"></param>
         /// <returns>ConfirmRef with initialized TaskCompletionSource</returns>
+#if NETCOREAPP3_1_OR_GREATER
+        public async Task<ConfirmRef> CreateConfirmAsync<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] TComponent, TComponentOptions>(ConfirmOptions config, TComponentOptions componentOptions) where TComponent : FeedbackComponent<TComponentOptions>
+#else
         public async Task<ConfirmRef> CreateConfirmAsync<TComponent, TComponentOptions>(ConfirmOptions config, TComponentOptions componentOptions) where TComponent : FeedbackComponent<TComponentOptions>
+#endif
         {
             CheckConfirmOptionsIsNull(config);
             config.CreateByService = true;
@@ -390,7 +406,11 @@ namespace AntDesign
         /// <param name="feedbackRef">FeedbackRef to pass to component</param>
         /// <param name="componentOptions">Component options</param>
         /// <returns>RenderFragment for component</returns>
+#if NETCOREAPP3_1_OR_GREATER
+        private RenderFragment CreateChildRenderFragment<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] TComponent, TComponentOptions>(FeedbackRefBase feedbackRef, TComponentOptions componentOptions) where TComponent : IComponent
+#else
         private RenderFragment CreateChildRenderFragment<TComponent, TComponentOptions>(FeedbackRefBase feedbackRef, TComponentOptions componentOptions) where TComponent : IComponent
+#endif
         {
             return (builder) =>
             {

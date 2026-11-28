@@ -39,6 +39,7 @@ namespace Microsoft.Extensions.DependencyInjection
             //services.AddLocalization(options => options.ResourcesPath = "Resources");
 
             services.AddScoped<CompilerService>();
+            services.AddScoped<IDemoCompiler>(serviceProvider => serviceProvider.GetRequiredService<CompilerService>());
             return services;
         }
     }

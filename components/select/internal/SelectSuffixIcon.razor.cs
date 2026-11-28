@@ -10,7 +10,11 @@ using Microsoft.AspNetCore.Components.Web;
 
 namespace AntDesign.Select.Internal
 {
+#if NETCOREAPP3_1_OR_GREATER
+    public partial class SelectSuffixIcon<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] TItemValue, TItem>
+#else
     public partial class SelectSuffixIcon<TItemValue, TItem>
+#endif
     {
         [Parameter] public bool IsOverlayShow { get; set; }
 

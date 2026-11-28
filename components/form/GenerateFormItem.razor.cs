@@ -12,9 +12,14 @@ using Microsoft.AspNetCore.Components.Rendering;
 
 namespace AntDesign;
 
+#if NETCOREAPP3_1_OR_GREATER
+public partial class GenerateFormItem<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicProperties)] TModel> : ComponentBase
+#else
 public partial class GenerateFormItem<TModel> : ComponentBase
+#endif
 {
     private PropertyInfo[] _propertyInfos = { };
+    private RenderFragment<TModel>? _registeredTemplate;
 
     [CascadingParameter(Name = "Form")] private IForm Form { get; set; }
 
@@ -28,13 +33,25 @@ public partial class GenerateFormItem<TModel> : ComponentBase
 
     protected override void OnInitialized()
     {
-        _propertyInfos = typeof(TModel).GetProperties();
+        if (!GenerateFormItemTemplateRegistry.TryGet(out _registeredTemplate))
+        {
+            _propertyInfos = typeof(TModel).GetProperties();
+        }
 
         base.OnInitialized();
     }
 
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
+        if (_registeredTemplate != null)
+        {
+            if (Form?.Model is TModel model)
+            {
+                builder.AddContent(0, _registeredTemplate(model));
+            }
+            return;
+        }
+
         foreach (var property in _propertyInfos)
         {
             // Not Generate
@@ -184,6 +201,9 @@ public partial class GenerateFormItem<TModel> : ComponentBase
         };
     }
 
+#if NETCOREAPP3_1_OR_GREATER
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2070", Justification = "The legacy nested-form renderer enumerates properties on caller model types discovered at runtime. GenerateFormItemTemplateRegistry supplies a typed template and bypasses this fallback; unregistered models must preserve public properties.")]
+#endif
     private void MakeSubformWithBlockStyle(PropertyInfo property, RenderTreeBuilder builder, object model,
         string structurePath, Type underlyingType, int sequenceIndex)
     {
@@ -213,6 +233,9 @@ public partial class GenerateFormItem<TModel> : ComponentBase
         builder.CloseElement();
     }
 
+#if NETCOREAPP3_1_OR_GREATER
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2070", Justification = "The legacy nested-form renderer enumerates properties on caller model types discovered at runtime. GenerateFormItemTemplateRegistry supplies a typed template and bypasses this fallback; unregistered models must preserve public properties.")]
+#endif
     private void MakeSubformWithCollapseStyle(PropertyInfo property, RenderTreeBuilder builder, object model,
         string structurePath, Type underlyingType, int sequenceIndex)
     {
@@ -248,6 +271,9 @@ public partial class GenerateFormItem<TModel> : ComponentBase
         builder.CloseComponent();
     }
 
+#if NETCOREAPP3_1_OR_GREATER
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("AOT", "IL3050", Justification = "The legacy form generator closes EventCallback<T> from a runtime model property type. GenerateFormItemTemplateRegistry supplies callbacks through statically typed templates and bypasses this path.")]
+#endif
     private object? CreateEventCallback(Type callbackType, object receiver, Action<object> callback)
     {
         var createMethod = typeof(EventCallbackFactory)
@@ -285,10 +311,18 @@ public partial class GenerateFormItem<TModel> : ComponentBase
         return MakeFormItem(property, typeof(EnumSelect<>), model);
     }
 
-    private RenderFragment MakeFormItem(PropertyInfo property, Type formItemChildContent, object model)
+#if NETCOREAPP3_1_OR_GREATER
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2055", Justification = "The legacy form generator closes input components from caller model property types discovered at runtime. GenerateFormItemTemplateRegistry provides statically typed controls and bypasses this dynamic fallback.")]
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("AOT", "IL3050", Justification = "The legacy form generator closes input components and Func<T> expression shapes from caller model property types discovered at runtime. GenerateFormItemTemplateRegistry provides statically typed controls and bypasses this path.")]
+#endif
+    private RenderFragment MakeFormItem(PropertyInfo property,
+#if NETCOREAPP3_1_OR_GREATER
+        [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)]
+#endif
+        Type formItemChildContent, object model)
     {
         var constant = Expression.Constant(model, model.GetType());
-        var exp = Expression.Property(constant, property.Name);
+        var exp = Expression.MakeMemberAccess(constant, property);
         var genericType = formItemChildContent;
         var constructedType = genericType.MakeGenericType(property.PropertyType);
 

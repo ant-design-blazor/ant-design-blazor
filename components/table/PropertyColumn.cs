@@ -27,7 +27,7 @@ namespace AntDesign
                 }
                 else if (IsBody)
                 {
-                    var compliedProperty = Property.Compile();
+                    var compliedProperty = Property.Compile(preferInterpretation: true);
                     GetValue = rowData =>
                     {
                         var data = ((RowData<TItem>)rowData).DataItem.Data;

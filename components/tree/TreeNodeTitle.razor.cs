@@ -139,7 +139,7 @@ namespace AntDesign
             if (TreeComponent.DragItem == SelfNode) return;
             _dragTargetClientX = e.ClientX;
 
-            System.Diagnostics.Debug.WriteLine($"OnDragEnter {SelfNode.Title}  {System.Text.Json.JsonSerializer.Serialize(e)}");
+            System.Diagnostics.Debug.WriteLine($"OnDragEnter {SelfNode.Title}  {e}");
 
             if (TreeComponent.OnDragEnter.HasDelegate)
                 TreeComponent.OnDragEnter.InvokeAsync(new TreeEventArgs<TItem>(TreeComponent, SelfNode));
