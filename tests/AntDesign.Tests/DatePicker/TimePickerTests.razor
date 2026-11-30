@@ -15,8 +15,9 @@
         cut.Instance.Value.Should().Be(defaultValue);
     }
 
+#if NET6_0_OR_GREATER
     [Fact]
-    public void Time_picker_renders_hour_minute_and_second_steps()
+    public async Task Time_picker_renders_hour_minute_and_second_steps()
     {
         JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
         JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true)
@@ -26,6 +27,8 @@
             @<TimePicker TValue="TimeOnly?" Open="true" Format="HH:mm:ss"
                          HourStep="2" MinuteStep="15" SecondStep="20" />);
 
+        await cut.Find("input").ClickAsync(new MouseEventArgs());
+
         var columns = cut.FindAll(".ant-picker-time-panel-column");
         columns[0].QuerySelectorAll("li").Should().HaveCount(12);
         columns[1].QuerySelectorAll("li").Should().HaveCount(4);
@@ -34,6 +37,7 @@
             .Should().Equal("0", "15", "30", "45");
 
     }
+#endif
 
 #if NET6_0_OR_GREATER
     [Theory]

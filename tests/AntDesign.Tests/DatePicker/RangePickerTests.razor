@@ -342,6 +342,7 @@
         }
     }
 
+#if NET6_0_OR_GREATER
     [Fact]
     public async Task Clear_button_clears_both_time_range_values()
     {
@@ -357,6 +358,7 @@
         cut.FindAll("input").Should().OnlyContain(input => string.IsNullOrEmpty(input.GetAttribute("value")));
         cut.Instance.ShowClear().Should().BeFalse();
     }
+#endif
     
     [Theory]
     [InlineData("11", "11/")]
