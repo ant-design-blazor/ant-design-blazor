@@ -52,7 +52,11 @@ sed -i "s/{version}/${VERSION}/g" site/AntDesign.Docs.Wasm/wwwroot/version.json
 sed -i "s/{version}/${VERSION}/g" site/AntDesign.Docs.Wasm/wwwroot/index.html
 sed -i "s/{version}/${VERSION}/g" site/AntDesign.Docs.Wasm/wwwroot/service-worker.published.js
 
-dotnet build
+# Building Docs.Build runs its Gulp targets to generate the component JS/CSS and
+# docs assets, then runs RunCli to generate the JSON data consumed by the site.
+# Build only this project instead of every project and target framework in the solution.
+dotnet build ./site/AntDesign.Docs.Build/AntDesign.Docs.Build.csproj -c Debug
+
 PUBLISH_ARGS=(./site/AntDesign.Docs.Wasm -c Release -o "${PUBLISH_DIR}")
 if [[ "${ENABLE_AOT}" == "true" ]]; then
   PUBLISH_ARGS+=("-p:EnableAOT=true")
@@ -60,7 +64,9 @@ fi
 dotnet publish "${PUBLISH_ARGS[@]}"
 cp -rf "${PUBLISH_DIR}/wwwroot/." "${OUTPUT_DIR}/"
 cp -f "${PUBLISH_DIR}/staticwebapp.config.json" "${OUTPUT_DIR}/" 2>/dev/null || true
-echo "/* /index.html 200" > "${OUTPUT_DIR}/_redirects"
+cp -f "${SCRIPT_DIR}/cloudflare-pages/_routes.json" "${OUTPUT_DIR}/_routes.json"
+cp -f "${SCRIPT_DIR}/cloudflare-pages/_redirects" "${OUTPUT_DIR}/_redirects"
+cp -f "${SCRIPT_DIR}/cloudflare-pages/_headers" "${OUTPUT_DIR}/_headers"
 
 find "${OUTPUT_DIR}" -type f -name '*.html' -exec bash -c \
   'if [ "$(grep -o "<title>" "$1" | wc -l)" -gt 1 ]; then perl -0777 -i -pe "s/<title>.*?<\/title>//s" "$1"; fi' _ {} \;

@@ -1,0 +1,14 @@
+# The matching _redirects rules serve the .br file contents under the original
+# Blazor resource URL. Tell the browser to decode Brotli before SRI validation.
+/_framework/*.wasm
+  Content-Type: application/wasm
+  Content-Encoding: br
+/_framework/*.dll
+  Content-Type: application/octet-stream
+  Content-Encoding: br
+/_framework/*.pdb
+  Content-Type: application/octet-stream
+  Content-Encoding: br
+/_framework/*.dat
+  Content-Type: application/octet-stream
+  Content-Encoding: br
