@@ -69,9 +69,15 @@ jobs:
 
       - name: Use publish-generated Brotli resources
         run: |
+          set -euo pipefail
+          test -s cargo/wwwroot/_redirects
+          test -s cargo/wwwroot/_headers
           while IFS= read -r -d '' file; do
             if [ -f "${file}.br" ]; then
               rm "${file}"
+            else
+              echo "Missing Brotli resource: ${file}.br" >&2
+              exit 1
             fi
           done < <(find cargo/wwwroot/_framework -type f \( -name '*.wasm' -o -name '*.dll' -o -name '*.pdb' -o -name '*.dat' \) -print0)
 

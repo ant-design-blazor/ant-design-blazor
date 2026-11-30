@@ -1,0 +1,6 @@
+# Serve the publish-generated Brotli payload for Blazor's original framework
+# URLs. Keep the original URL so boot-manifest integrity hashes still apply.
+/_framework/*.wasm /_framework/:splat.br 200
+/_framework/*.dll /_framework/:splat.br 200
+/_framework/*.pdb /_framework/:splat.br 200
+/_framework/*.dat /_framework/:splat.br 200
