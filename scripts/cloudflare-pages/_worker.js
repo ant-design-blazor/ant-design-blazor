@@ -35,6 +35,24 @@ export default {
       }
     }
 
+    const lastSlash = url.pathname.lastIndexOf("/");
+    const lastDot = url.pathname.lastIndexOf(".");
+    if (
+      (request.method === "GET" || request.method === "HEAD") &&
+      !url.pathname.endsWith("/") &&
+      lastDot < lastSlash
+    ) {
+      const directoryUrl = new URL(url);
+      directoryUrl.pathname += "/";
+      const directoryResponse = await env.ASSETS.fetch(
+        new Request(directoryUrl, request),
+      );
+
+      if (directoryResponse.ok) {
+        return directoryResponse;
+      }
+    }
+
     return env.ASSETS.fetch(request);
   },
 };
