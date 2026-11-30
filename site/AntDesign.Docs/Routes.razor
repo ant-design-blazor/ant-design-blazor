@@ -6,7 +6,7 @@
 
 <CascadingValue Value="this" IsFixed>
     <ConfigProvider>
-        <Router AppAssembly="typeof(App).Assembly" AdditionalAssemblies="_routeAssemblies" OnNavigateAsync="OnNavigateAsync">
+        <Router AppAssembly="RouterAppAssembly" AdditionalAssemblies="_routeAssemblies" OnNavigateAsync="OnNavigateAsync">
             <Found Context="routeData">
 
                 @if (CascadingRouteData)
@@ -38,8 +38,10 @@
 @code {
     public bool CascadingRouteData { get; set; } = true;
 #if ANTDESIGN_WASM_AOT
+    private Assembly RouterAppAssembly => typeof(AntDesign.Docs.Pages.Index).Assembly;
     private Assembly[] _routeAssemblies = [typeof(AntDesign.Docs.Pages.Index).Assembly];
 #else
+    private Assembly RouterAppAssembly => typeof(App).Assembly;
     private Assembly[] _routeAssemblies = Array.Empty<Assembly>();
 #endif
 
