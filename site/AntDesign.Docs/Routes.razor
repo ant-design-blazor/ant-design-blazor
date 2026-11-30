@@ -1,4 +1,4 @@
-﻿@using System.Reflection
+@using System.Reflection
 @using System.Globalization
 @using Microsoft.AspNetCore.Components.Rendering
 @using Microsoft.AspNetCore.Components.WebAssembly.Services
@@ -44,6 +44,12 @@
     async Task OnNavigateAsync(NavigationContext navigationContext)
     {
         var relativeUri = navigationContext.Path.TrimStart('/');
+        if (relativeUri.Length > 0 && relativeUri.EndsWith('/', StringComparison.Ordinal))
+        {
+            NavigationManager.NavigateTo($"/{relativeUri.TrimEnd('/')}", replace: true);
+            return;
+        }
+
         var normalizedPath = relativeUri.Trim('/');
         var isHome = normalizedPath.Length == 0
             || normalizedPath.Equals("en-US", StringComparison.OrdinalIgnoreCase)
