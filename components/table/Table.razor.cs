@@ -1,4 +1,4 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
+// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
@@ -768,8 +768,12 @@ namespace AntDesign
         }
 
 #if NETCOREAPP3_1_OR_GREATER
+#if NET6_0_OR_GREATER
         [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2072", Justification = "The compatibility renderer accepts arbitrary caller-defined IColumn implementations selected at runtime. Built-in quick columns and typed renderer registrations use static OpenComponent<TColumn> calls instead.")]
+#endif
+#if NET6_0_OR_GREATER
         [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2070", Justification = "The compatibility renderer reflects [Parameter] properties from arbitrary caller-defined IColumn implementations. Typed renderer registrations avoid this reflection and callers using this fallback must preserve component parameter metadata.")]
+#endif
 #endif
         private static RenderFragment RenderRegisteredColumn(IColumn column) => builder =>
         {

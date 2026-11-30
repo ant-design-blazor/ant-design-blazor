@@ -1,4 +1,4 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
+// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
@@ -373,8 +373,12 @@ namespace AntDesign
         }
 
 #if NETCOREAPP3_1_OR_GREATER
+#if NET6_0_OR_GREATER
         [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("AOT", "IL3050", Justification = "Legacy Column.Field expressions are rebound to the runtime ItemType supplied by Table. PropertyColumn or registered path accessors provide statically typed alternatives; arbitrary runtime model types cannot guarantee native delegate code.")]
+#endif
+#if NET6_0_OR_GREATER
         [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2091", Justification = "The legacy enum-filter path reads enum names and display attributes through EnumHelper<TData>. Applications using unregistered enum columns must preserve the enum's public fields; a typed column/filter registration is the static alternative.")]
+#endif
 #endif
         private void InitializeQuickHeaderState()
         {
@@ -552,8 +556,12 @@ namespace AntDesign
         private bool _preventClose = false;
 
 #if NETCOREAPP3_1_OR_GREATER
+#if NET6_0_OR_GREATER
         [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("AOT", "IL3050", Justification = "Legacy Column.Field expressions are rebound to the runtime ItemType supplied by Table. PropertyColumn or registered path accessors provide statically typed alternatives; arbitrary runtime model types cannot guarantee native delegate code.")]
+#endif
+#if NET6_0_OR_GREATER
         [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2091", Justification = "The legacy enum-filter path reads enum names and display attributes through EnumHelper<TData>. Applications using unregistered enum columns must preserve the enum's public fields; a typed column/filter registration is the static alternative.")]
+#endif
 #endif
         protected override void OnInitialized()
         {

@@ -1,3 +1,4 @@
+#if NET8_0_OR_GREATER
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
@@ -94,3 +95,5 @@ public sealed class DraftTestPayload
 internal partial class DraftTestJsonContext : JsonSerializerContext
 {
 }
+
+#endif

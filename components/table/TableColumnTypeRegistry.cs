@@ -32,8 +32,12 @@ public static class TableColumnTypeRegistry
     }
 
 #if NET7_0_OR_GREATER
+#if NET6_0_OR_GREATER
     [UnconditionalSuppressMessage("Trimming", "IL2110", Justification = "The typed OpenComponent call roots the closed Column<TValue>; the containing Table<TItem> preserves all model members for its ItemType cascading parameter.")]
+#endif
+#if NET6_0_OR_GREATER
     [UnconditionalSuppressMessage("Trimming", "IL2111", Justification = "The typed OpenComponent call roots the closed Column<TValue>; the containing Table<TItem> preserves all model members for its ItemType cascading parameter.")]
+#endif
 #endif
     private static Action<RenderTreeBuilder, int, string, IFieldColumn> CreateRenderer<TValue>(
         Func<Column<TValue>, IEnumerable<KeyValuePair<string, object>>> parameterSelector)

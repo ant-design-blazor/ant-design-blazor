@@ -1,4 +1,4 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
+// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
@@ -371,7 +371,9 @@ namespace AntDesign
         /// Get exported types from assembly
         /// </summary>
 #if NETCOREAPP3_1_OR_GREATER
+#if NET6_0_OR_GREATER
         [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Assembly scanning is retained for backward compatibility with unregistered pinned pages. Trimmed applications should register pages with ReuseTabsPageRegistry, which bypasses this scan.")]
+#endif
 #endif
         protected virtual Type[] GetExportedTypes(Assembly assembly)
         {

@@ -1,3 +1,4 @@
+#if NET8_0_OR_GREATER
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
@@ -25,3 +26,5 @@ public class ValueLabelSerializerTests
 internal partial class ValueLabelTestJsonContext : JsonSerializerContext
 {
 }
+
+#endif
