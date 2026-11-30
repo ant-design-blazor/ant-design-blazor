@@ -360,6 +360,12 @@ namespace AntDesign.Internal
 
         protected async Task OnUnboundClick(JsonElement jsonElement)
         {
+            if (!IsButton)
+            {
+                await OnTriggerClick();
+                return;
+            }
+
 #if NET7_0_OR_GREATER
             var eventArgs = JsonSerializer.Deserialize(jsonElement, MouseEventArgsJsonContext.WebDefault.MouseEventArgs);
 #else
@@ -711,7 +717,7 @@ namespace AntDesign.Internal
     [JsonSerializable(typeof(MouseEventArgs))]
     internal partial class MouseEventArgsJsonContext : JsonSerializerContext
     {
-        internal static MouseEventArgsJsonContext WebDefault { get; } = new(JsonSerializerHelper.DefaultOptions);
+        internal static MouseEventArgsJsonContext WebDefault { get; } = new(new JsonSerializerOptions(JsonSerializerHelper.DefaultOptions));
     }
 #endif
 }

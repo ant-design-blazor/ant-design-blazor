@@ -201,31 +201,54 @@
     <script>
         window.DocSearchInit = window.DocSearchInit || function () { };
     </script>
-    <script src="decode.js"></script>
-    <script src="_framework/blazor.webassembly.js" autostart="false"></script>
     <script>
-        (async function () {
+        window.docsStaticLandingPage = /^\/(?:en-US|zh-CN)?\/?$/i.test(window.location.pathname);
+        window.docsWasmStartTask = null;
+
+        function loadDocsScript(src, attributes) {
+            return new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = src;
+                Object.entries(attributes || {}).forEach(([name, value]) => script.setAttribute(name, value));
+                script.onload = resolve;
+                script.onerror = () => reject(new Error(`Failed to load ${src}.`));
+                document.head.appendChild(script);
+            });
+        }
+
+        window.startDocsWasm = function () {
+            if (!window.docsWasmStartTask) {
+                window.docsWasmStartTask = (async function () {
+                    await loadDocsScript('decode.js');
+                    await loadDocsScript('_framework/blazor.webassembly.js', { autostart: 'false' });
             const assetsResponse = await fetch('service-worker-assets.js', { cache: 'no-cache' });
             if (!assetsResponse.ok) {
                 throw new Error('Unable to load the WebAssembly asset manifest.');
             }
 
             const assetsManifest = await assetsResponse.text();
-            const dotnetAssets = {};
-            for (const match of assetsManifest.matchAll(/"url"\s*:\s*"(_framework\/dotnet(?:\.(?:native|runtime))?\.[a-z0-9]+\.js)"/gi)) {
-                const logicalName = match[1].replace(/\.[a-z0-9]+\.js$/i, '.js').split('/').pop();
-                dotnetAssets[logicalName] = match[1];
+            const manifestStart = assetsManifest.indexOf('{');
+            const manifestEnd = assetsManifest.lastIndexOf('}');
+            if (manifestStart < 0 || manifestEnd < manifestStart) {
+                throw new Error('The WebAssembly asset manifest is invalid.');
             }
 
-            await Blazor.start({
+            const manifest = JSON.parse(assetsManifest.slice(manifestStart, manifestEnd + 1));
+            const dotnetAssets = {};
+            for (const asset of manifest.assets || []) {
+                const assetName = asset.url.split('/').pop();
+                if (/^dotnet(?:\.(?:native|runtime))?\.[a-z0-9]+\.js$/i.test(assetName)) {
+                    const logicalName = assetName.replace(/\.[a-z0-9]+\.js$/i, '.js');
+                    dotnetAssets[logicalName] = asset.url;
+                }
+            }
+
+                    await Blazor.start({
                 loadBootResource: function (type, name, defaultUri, integrity) {
                 if (type === 'dotnetjs') {
                     const assetName = name.split('/').pop();
-                    if (/^dotnet(?:\.(?:native|runtime))?\.[a-z0-9]+\.js$/i.test(assetName)) {
-                        return defaultUri;
-                    }
-
-                    const scriptUrl = dotnetAssets[assetName];
+                    const logicalName = assetName.replace(/\.[a-z0-9]+\.js$/i, '.js');
+                    const scriptUrl = dotnetAssets[logicalName];
                     if (!scriptUrl) {
                         throw new Error(`Unable to find the fingerprinted '${name}' asset.`);
                     }
@@ -253,7 +276,49 @@
                 })();
             }
             });
-        })().catch(error => console.error('Failed to start Blazor WebAssembly.', error));
+
+                })().catch(error => {
+                    window.docsWasmStartTask = null;
+                    console.error('Failed to start Blazor WebAssembly.', error);
+                    throw error;
+                });
+            }
+
+            return window.docsWasmStartTask;
+        };
+
+        if (!window.docsStaticLandingPage) {
+            window.startDocsWasm();
+        }
+
+        document.addEventListener('click', event => {
+            if (!window.docsStaticLandingPage) return;
+            const target = event.target instanceof Element ? event.target.closest('button') : null;
+            if (!target || target.closest('a[href]')) return;
+
+            const buttonText = target.textContent.trim();
+            if (buttonText === '简体中文' || buttonText === 'English') {
+                event.preventDefault();
+                const language = buttonText === 'English' ? 'en-US' : 'zh-CN';
+                const relativePath = window.location.pathname.replace(/^\/(?:en-US|zh-CN)(?=\/|$)/i, '').replace(/^\/+/, '');
+                window.location.assign(`/${language}${relativePath ? `/${relativePath}` : ''}`);
+            }
+            else if (buttonText === 'RTL' || buttonText === 'LTR') {
+                event.preventDefault();
+                document.documentElement.dir = buttonText.toLowerCase();
+                document.body.dir = buttonText.toLowerCase();
+            }
+        }, true);
+
+        document.addEventListener('change', event => {
+            if (!window.docsStaticLandingPage) return;
+            const target = event.target;
+            if (!(target instanceof HTMLInputElement) || target.type !== 'color') return;
+
+            window.ensureDocsLessTheme()
+                .then(() => window.less.modifyVars({ '@primary-color': target.value }))
+                .catch(error => console.error('Failed to apply the theme color.', error));
+        }, true);
     </script>
     <script>
         window.loadAntDesignCharts = function () {
@@ -278,39 +343,103 @@
         };
     </script>
 
-    <script src="_content/AntDesign.Docs/js/prism.js"></script>
     <script>
+        window.docsPrismTask = null;
+        window.ensureDocsPrism = function () {
+            if (!window.docsPrismTask) {
+                window.docsPrismTask = new Promise((resolve, reject) => {
+                    const prismScript = document.createElement('script');
+                    prismScript.src = '_content/AntDesign.Docs/js/prism.js';
+                    prismScript.onload = resolve;
+                    prismScript.onerror = () => reject(new Error('Failed to load Prism.'));
+                    document.head.appendChild(prismScript);
+                });
+            }
+
+            return window.docsPrismTask;
+        };
+
         window.XPrism = {};
-        window.XPrism.highlight = function (code, language) {
+        window.XPrism.highlight = async function (code, language) {
+            await window.ensureDocsPrism();
             return Prism.highlight(code, Prism.languages[language], language);
         }
 
-        window.XPrism.highlightAll = function () {
+        window.XPrism.highlightAll = async function () {
+            await window.ensureDocsPrism();
             Prism.highlightAll();
         }
 
-        window.changeColor = function (hex, ref) {
-            window.less
-                .modifyVars({
-                    '@primary-color': hex
-                }).then(() => ref.invokeMethodAsync('OnColorChanged'))
+        window.docsLessThemeTask = null;
+        window.ensureDocsLessTheme = function () {
+            if (!window.docsLessThemeTask) {
+                window.docsLessThemeTask = new Promise((resolve, reject) => {
+                    const lessStylesheet = document.createElement('link');
+                    lessStylesheet.rel = 'stylesheet/less';
+                    lessStylesheet.href = '_content/AntDesign.Docs/color.less';
+                    document.head.appendChild(lessStylesheet);
+
+                    const lessScript = document.createElement('script');
+                    lessScript.src = 'https://cdnjs.cloudflare.com/ajax/libs/less.js/2.7.2/less.min.js';
+                    lessScript.crossOrigin = 'anonymous';
+                    lessScript.referrerPolicy = 'no-referrer';
+                    lessScript.onload = resolve;
+                    lessScript.onerror = reject;
+                    document.head.appendChild(lessScript);
+                });
+            }
+
+            return window.docsLessThemeTask;
+        };
+
+        window.changeColor = async function (hex, ref) {
+            await window.ensureDocsLessTheme();
+            await window.less.modifyVars({ '@primary-color': hex });
+            await ref.invokeMethodAsync('OnColorChanged');
         }
     </script>
 
     <link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/@docsearch/css@3" />
-    <link rel="stylesheet/less" type="text/css" href="_content/AntDesign.Docs/color.less">
-    <link rel="stylesheet" data-name="vs/editor/editor.main" href="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs/editor/editor.main.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/less.js/2.7.2/less.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="https://fastly.jsdelivr.net/npm/@docsearch/js@3"></script>
     <script src="_content/AntDesign.Docs/js/docsearch.js"></script>
+    <script>
+        if (window.docsStaticLandingPage) {
+            const language = /^\/zh-CN(?:\/|$)/i.test(window.location.pathname) ? 'zh-CN' : 'en-US';
+            window.DocSearchInit(language);
+        }
+    </script>
 
-    <script>var require = { paths: { 'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs' } }</script>
-    <script async src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs/loader.min.js"></script>
-    <script async src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs/editor/editor.main.nls.js"></script>
-    <script async src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs/editor/editor.main.js"></script>
     <script>
         var instances = {};
-        function createEditor(element, id, ref, options) {
+        window.monacoLoadTask = null;
+        window.ensureMonacoLoaded = function () {
+            if (!window.monacoLoadTask) {
+                window.monacoLoadTask = new Promise((resolve, reject) => {
+                    const css = document.createElement('link');
+                    css.rel = 'stylesheet';
+                    css.href = 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs/editor/editor.main.min.css';
+                    const cssReady = new Promise((resolveCss, rejectCss) => {
+                        css.onload = resolveCss;
+                        css.onerror = resolveCss;
+                    });
+                    document.head.appendChild(css);
+
+                    const loader = document.createElement('script');
+                    loader.src = 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs/loader.min.js';
+                    loader.onload = () => {
+                        window.require.config({ paths: { vs: 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs' } });
+                        window.require(['vs/editor/editor.main'], () => cssReady.then(resolve, reject), reject);
+                    };
+                    loader.onerror = () => reject(new Error('Failed to load the Monaco editor loader.'));
+                    document.head.appendChild(loader);
+                });
+            }
+
+            return window.monacoLoadTask;
+        };
+
+        async function createEditor(element, id, ref, options) {
+            await window.ensureMonacoLoaded();
             console.log(id);
             var instance = monaco.editor.create(element, options);
             instance.onDidChangeModelContent(function () {

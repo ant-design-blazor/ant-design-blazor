@@ -135,7 +135,8 @@ namespace AntDesign.Docs.Pages
             }
             else
             {
-                if (fullPageName.StartsWith("charts/", StringComparison.OrdinalIgnoreCase))
+                if (OperatingSystem.IsBrowser()
+                    && fullPageName.StartsWith("charts/", StringComparison.OrdinalIgnoreCase))
                 {
                     await JSRuntime.InvokeVoidAsync("loadAntDesignCharts");
                 }

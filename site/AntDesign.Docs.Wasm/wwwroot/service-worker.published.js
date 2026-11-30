@@ -11,9 +11,10 @@ const cacheNamePrefix = 'offline-cache-{version}';
 const cacheName = `${cacheNamePrefix}${self.assetsManifest.version}`;
 const offlineAssetsInclude = [ /\.dll$/, /\.pdb$/, /\.wasm/, /\.html/, /\.js$/, /\.json$/, /\.css$/, /\.woff$/, /\.png$/, /\.jpe?g$/, /\.gif$/, /\.ico$/ ];
 const offlineAssetsExclude = [ /^service-worker\.js$/, /^version\.json$/ ];
-// Compiler and chart assets are loaded only when their Docs features are used.
-// Keep them out of the install-time download and cache them after first use.
-const deferredAssetUrl = /\/(?:(?:[a-z]{2,3}(?:-[A-Za-z0-9]+)?\/)?(?:Microsoft\.CodeAnalysis(?:\.CSharp|\.Razor)?|Microsoft\.AspNetCore\.Razor\.Language|System\.(?:Collections\.Immutable|Reflection\.Metadata|Memory))(?:\.resources)?\.[^/]+\.wasm(?:\.br)?|_content\/AntDesign\.Charts\/(?:g2plot\.min|ant-design-charts-blazor)\.js|_content\/AntDesign\.Docs\/meta\/components\.[^/]+\.json)$/i;
+// Keep feature data and media out of the install-time offline cache; cache them
+// after the app requests them. This also avoids downloading both docs image copies
+// when the service worker is installed.
+const deferredAssetUrl = /\/(?:_framework\/)?(?:(?:[a-z]{2,3}(?:-[A-Za-z0-9]+)?\/)?(?:AntDesign\.Charts|AntDesign\.Docs\.Pages|Microsoft\.CSharp|Microsoft\.CodeAnalysis(?:\.CSharp|\.Razor)?|Microsoft\.AspNetCore\.(?:Razor\.Language|Components\.Forms)|Microsoft\.Extensions\.Validation|System\.(?:ComponentModel\.Annotations|Data\.Common|Diagnostics\.(?:StackTrace|TraceSource|Tracing)|Drawing\.Primitives|IO\.(?:Compression|MemoryMappedFiles)|Linq\.Queryable|Private\.Xml(?:\.Linq)?|Reflection\.Metadata|Runtime\.(?:Numerics|Serialization\.(?:Formatters|Primitives))|Security\.Claims|Text\.Encoding\.CodePages|Threading\.Tasks\.Parallel|Transactions\.Local|Web\.HttpUtility|Xml\.(?:Linq|ReaderWriter|XDocument|XPath\.XDocument)))(?:\.resources)?\.[^/]+\.wasm(?:\.br)?|_content\/AntDesign\.Charts\/(?:AntDesign\.Charts\.lib\.module|g2plot\.min|ant-design-charts-blazor)\.js|_content\/AntDesign\.Docs\/meta\/components\.[^/]+\.json|(?:docs\/assets|_content\/AntDesign\.Docs\/docs\/assets)\/.+)$/i;
 
 function isDeferredAssetRequest(request) {
     return deferredAssetUrl.test(new URL(request.url).pathname);

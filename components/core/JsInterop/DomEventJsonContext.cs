@@ -16,6 +16,6 @@ namespace AntDesign;
 [JsonSerializable(typeof(List<ResizeObserverEntry>), TypeInfoPropertyName = "ResizeObserverEntries")]
 internal partial class DomEventJsonContext : JsonSerializerContext
 {
-    internal static DomEventJsonContext WebDefault { get; } = new(AntDesign.Core.Helpers.JsonSerializerHelper.DefaultOptions);
+    internal static DomEventJsonContext WebDefault { get; } = new(new JsonSerializerOptions(AntDesign.Core.Helpers.JsonSerializerHelper.DefaultOptions));
 }
 #endif
