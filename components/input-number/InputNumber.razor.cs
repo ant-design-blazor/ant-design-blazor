@@ -4,6 +4,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
 using System.Linq.Expressions;
@@ -34,7 +35,11 @@ namespace AntDesign
     </summary>
     */
     [Documentation(DocumentationCategory.Components, DocumentationType.DataEntry, "https://gw.alipayobjects.com/zos/alicdn/XOS8qZ0kU/InputNumber.svg", Title = "InputNumber", SubTitle = "数字输入框")]
+#if NETCOREAPP3_1_OR_GREATER
+    public partial class InputNumber<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TValue> : AntInputComponentBase<TValue>
+#else
     public partial class InputNumber<TValue> : AntInputComponentBase<TValue>
+#endif
     {
         /// <summary>
         /// Number of decimal places to use for number and display
@@ -327,16 +332,7 @@ namespace AntDesign
             _parseFunc = lambdaParse.Compile();
 
             //格式化 format
-            ParameterExpression format = Expression.Parameter(typeof(string), "format");
-            ParameterExpression value = Expression.Parameter(_surfaceType, "value");
-            Expression expValue;
-            if (_isNullable)
-                expValue = Expression.Property(value, "Value");
-            else
-                expValue = value;
-            MethodCallExpression expToString = Expression.Call(expValue, expValue.Type.GetMethod("ToString", [typeof(string), typeof(IFormatProvider)]), format, Expression.Constant(CultureInfo));
-            var lambdaToString = Expression.Lambda<Func<TValue, string, string>>(expToString, value, format);
-            _toStringFunc = lambdaToString.Compile();
+            _toStringFunc = FormatValue;
 
             SetClass();
 
@@ -344,6 +340,18 @@ namespace AntDesign
             {
                 CurrentValue = _defaultValue;
             }
+        }
+
+        private string FormatValue(TValue value, string format)
+        {
+            if (value is null)
+            {
+                return null;
+            }
+
+            return value is IFormattable formattable
+                ? formattable.ToString(format, CultureInfo)
+                : value.ToString();
         }
 
         /// <summary>

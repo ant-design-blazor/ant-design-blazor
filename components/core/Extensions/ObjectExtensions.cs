@@ -6,12 +6,6 @@ namespace AntDesign.Core.Extensions
 {
     internal static class ObjectExtensions
     {
-        public static void SetValue(this object obj, string name, object value)
-        {
-            var property = obj.GetType().GetProperty(name);
-            property?.SetValue(obj, value);
-        }
-
         public static bool AllNullOrEquals(this object obj, object other)
         {
             if (obj == null && other == null) return true;

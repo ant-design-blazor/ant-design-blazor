@@ -1,10 +1,12 @@
 ﻿@using System.Reflection
 @using System.Globalization
 @using Microsoft.AspNetCore.Components.Rendering
+@using Microsoft.AspNetCore.Components.WebAssembly.Services
+@using Microsoft.Extensions.DependencyInjection
 
 <CascadingValue Value="this" IsFixed>
     <ConfigProvider>
-        <Router AppAssembly="typeof(App).Assembly" OnNavigateAsync="OnNavigateAsync">
+        <Router AppAssembly="typeof(App).Assembly" AdditionalAssemblies="_routeAssemblies" OnNavigateAsync="OnNavigateAsync">
             <Found Context="routeData">
 
                 @if (CascadingRouteData)
@@ -31,18 +33,94 @@
 @inject NavigationManager NavigationManager;
 @inject NotificationService _notice
 @inject IStringLocalizer<Routes> L;
+@inject IServiceProvider ServiceProvider
 
 @code {
     public bool CascadingRouteData { get; set; } = true;
+    private Assembly[] _routeAssemblies = Array.Empty<Assembly>();
 
     static string[] avaliableRoutes = new[] { "/Docs", "/Components", "/Charts", "/Experimental" };
 
-    void OnNavigateAsync(NavigationContext navigationContext)
+    async Task OnNavigateAsync(NavigationContext navigationContext)
     {
-        var relativeUri = navigationContext.Path;
+        var relativeUri = navigationContext.Path.TrimStart('/');
+        var normalizedPath = relativeUri.Trim('/');
+        var isHome = normalizedPath.Length == 0
+            || normalizedPath.Equals("en-US", StringComparison.OrdinalIgnoreCase)
+            || normalizedPath.Equals("zh-CN", StringComparison.OrdinalIgnoreCase);
+        var lazyAssemblyLoader = ServiceProvider.GetService<LazyAssemblyLoader>();
+        var pagesAssembly = AppDomain.CurrentDomain.GetAssemblies()
+            .FirstOrDefault(assembly => assembly.GetName().Name == "AntDesign.Docs.Pages");
+#if ANTDESIGN_WASM_AOT
+        if (!isHome)
+        {
+            pagesAssembly ??= Assembly.Load("AntDesign.Docs.Pages");
+            var chartAssembly = AppDomain.CurrentDomain.GetAssemblies()
+                .FirstOrDefault(assembly => assembly.GetName().Name == "AntDesign.Charts");
+            var routeAssemblies = new List<Assembly> { pagesAssembly };
+            if (chartAssembly is not null)
+            {
+                routeAssemblies.Add(chartAssembly);
+            }
+
+            _routeAssemblies = _routeAssemblies
+                .Concat(routeAssemblies)
+                .Distinct()
+                .ToArray();
+        }
+#else
+        if (!isHome && lazyAssemblyLoader is not null)
+        {
+            var assemblyNames = new List<string>
+            {
+                "AntDesign.Docs.Pages.dll",
+                "System.Runtime.Numerics.dll", "System.ComponentModel.Annotations.dll",
+                "Microsoft.AspNetCore.Components.Forms.dll", "System.Drawing.Primitives.dll",
+                "System.IO.Compression.dll", "System.IO.MemoryMappedFiles.dll",
+                "System.Linq.Queryable.dll", "System.Threading.Tasks.Parallel.dll",
+                "System.Diagnostics.TraceSource.dll", "System.Security.Claims.dll",
+                "System.Web.HttpUtility.dll", "System.Runtime.Serialization.Formatters.dll",
+                "System.Runtime.Serialization.Primitives.dll", "System.Transactions.Local.dll",
+                "System.Xml.XPath.XDocument.dll", "System.Xml.ReaderWriter.dll",
+                "System.Xml.XDocument.dll", "System.Xml.Linq.dll",
+                "System.Diagnostics.Tracing.dll", "System.Diagnostics.StackTrace.dll",
+                "Microsoft.Extensions.Validation.dll"
+            };
+            var loadedAssemblyNames = AppDomain.CurrentDomain.GetAssemblies()
+                .Select(assembly => assembly.GetName().Name + ".dll")
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            assemblyNames.RemoveAll(loadedAssemblyNames.Contains);
+            if (assemblyNames.Count > 0)
+            {
+                var loadedAssemblies = await lazyAssemblyLoader.LoadAssembliesAsync(assemblyNames);
+                _routeAssemblies = _routeAssemblies.Concat(loadedAssemblies).Distinct().ToArray();
+            }
+        }
+        else if (!isHome && lazyAssemblyLoader is null)
+        {
+            if (pagesAssembly is null)
+            {
+                try
+                {
+                    pagesAssembly = Assembly.Load("AntDesign.Docs.Pages");
+                }
+                catch
+                {
+                    // The server host can run the home page without the optional pages assembly.
+                }
+            }
+
+            if (pagesAssembly is not null)
+            {
+                _routeAssemblies = [pagesAssembly];
+            }
+        }
+#endif
+
         var currentCulture = LocalizationService.CurrentCulture;
 
         var segment = relativeUri.IndexOf('/') > 0 ? relativeUri.Substring(0, relativeUri.IndexOf('/')) : relativeUri;
+
 
         try
         {
@@ -79,6 +157,7 @@
 
         }
     }
+
 
     public void SetCascadingRouteData(bool value)
     {

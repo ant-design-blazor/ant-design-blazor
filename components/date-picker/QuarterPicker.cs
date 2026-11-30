@@ -4,7 +4,11 @@
 
 namespace AntDesign
 {
+#if NETCOREAPP3_1_OR_GREATER
+    public class QuarterPicker<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] TValue> : DatePicker<TValue>
+#else
     public class QuarterPicker<TValue> : DatePicker<TValue>
+#endif
     {
         public QuarterPicker()
         {

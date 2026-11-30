@@ -9,7 +9,7 @@ using System.Linq.Expressions;
 namespace AntDesign.Core.Reflection
 {
 #if NETCOREAPP3_1_OR_GREATER
-    internal static class ExpressionActivator<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] T>
+    internal static class ExpressionActivator<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] T>
 #else
     internal static class ExpressionActivator<T>
 #endif

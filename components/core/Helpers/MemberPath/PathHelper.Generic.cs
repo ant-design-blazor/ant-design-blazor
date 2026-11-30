@@ -18,6 +18,11 @@ namespace AntDesign.Core.Helpers.MemberPath
         /// <returns></returns>
         public static Func<TItem, TValue> GetDelegate<TItem, TValue>(string path)
         {
+            if (PathAccessorRegistry.TryGet<TItem, TValue>(path, out var registeredGetter))
+            {
+                return registeredGetter;
+            }
+
             var func = GetDelegate(path, typeof(TItem), typeof(TItem), typeof(TValue), false);
             return (Func<TItem, TValue>)func;
         }
@@ -56,6 +61,11 @@ namespace AntDesign.Core.Helpers.MemberPath
         /// <returns></returns>
         public static Expression<Func<TItem, TValue>> GetLambda<TItem, TValue>(string path)
         {
+            if (PathAccessorRegistry.TryGetExpression<TItem, TValue>(path, out var registeredExpression))
+            {
+                return registeredExpression;
+            }
+
             var lambda = GetLambda(path, typeof(TItem), typeof(TItem), typeof(TValue), false);
             return (Expression<Func<TItem, TValue>>)lambda;
         }
@@ -94,6 +104,11 @@ namespace AntDesign.Core.Helpers.MemberPath
         /// <returns></returns>
         public static Func<TItem, TValue> GetDelegateDefault<TItem, TValue>(string path)
         {
+            if (PathAccessorRegistry.TryGetDefault<TItem, TValue>(path, out var registeredGetter))
+            {
+                return registeredGetter;
+            }
+
             var func = GetDelegate(path, typeof(TItem), typeof(TItem), typeof(TValue), true);
             return (Func<TItem, TValue>)func;
         }
@@ -170,6 +185,11 @@ namespace AntDesign.Core.Helpers.MemberPath
         /// <returns></returns>
         public static Action<TItem, TValue> SetDelegate<TItem, TValue>(string path)
         {
+            if (PathAccessorRegistry.TrySet<TItem, TValue>(path, out var registeredSetter))
+            {
+                return registeredSetter;
+            }
+
             var action = SetDelegate(path, typeof(TItem), typeof(TItem), typeof(TValue));
             return (Action<TItem, TValue>)action;
         }

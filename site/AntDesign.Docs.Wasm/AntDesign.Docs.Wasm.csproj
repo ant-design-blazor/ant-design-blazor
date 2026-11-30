@@ -5,20 +5,110 @@
     <ServiceWorkerAssetsManifest>service-worker-assets.js</ServiceWorkerAssetsManifest>
     <BlazorWebAssemblyLoadAllGlobalizationData>false</BlazorWebAssemblyLoadAllGlobalizationData>
     <BlazorIcuDataFileName>icudt_CJK.dat</BlazorIcuDataFileName>
+    <SatelliteResourceLanguages>en-US;zh-CN;zh-Hans;zh-Hant</SatelliteResourceLanguages>
     <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
     <RequiresAspNetWebAssets>true</RequiresAspNetWebAssets>
   </PropertyGroup>
 
-  <PropertyGroup Condition="$(EnableAOT) == 'true'">
+  <PropertyGroup Condition="'$(EnableAOT)' == 'true'">
     <RunAOTCompilation>true</RunAOTCompilation>
-    <WasmStripILAfterAOT>true</WasmStripILAfterAOT>
+    <DefineConstants>$(DefineConstants);ANTDESIGN_WASM_AOT</DefineConstants>
+    <!-- .NET 11.0.0 ILStrip fails on the empty compiled-methods list generated for aot-instances.dll. -->
+    <WasmStripILAfterAOT>false</WasmStripILAfterAOT>
   </PropertyGroup>
+
+  <ItemGroup>
+    <BlazorWebAssemblyLazyLoad Include="Microsoft.CodeAnalysis.dll" Condition="'$(EnableAOT)' != 'true'" />
+    <BlazorWebAssemblyLazyLoad Include="Microsoft.CodeAnalysis.CSharp.dll" Condition="'$(EnableAOT)' != 'true'" />
+    <BlazorWebAssemblyLazyLoad Include="Microsoft.CodeAnalysis.Razor.dll" Condition="'$(EnableAOT)' != 'true'" />
+    <BlazorWebAssemblyLazyLoad Include="Microsoft.AspNetCore.Razor.Language.dll" Condition="'$(EnableAOT)' != 'true'" />
+    <BlazorWebAssemblyLazyLoad Include="System.Reflection.Metadata.dll" Condition="'$(EnableAOT)' != 'true'" />
+    <!-- These framework assemblies are primarily pulled in by the on-demand Roslyn demo compiler. -->
+    <BlazorWebAssemblyLazyLoad Include="System.Private.Xml.dll" Condition="'$(EnableAOT)' != 'true'" />
+    <BlazorWebAssemblyLazyLoad Include="System.Private.Xml.Linq.dll" Condition="'$(EnableAOT)' != 'true'" />
+    <BlazorWebAssemblyLazyLoad Include="System.Data.Common.dll" Condition="'$(EnableAOT)' != 'true'" />
+    <BlazorWebAssemblyLazyLoad Include="System.Text.Encoding.CodePages.dll" Condition="'$(EnableAOT)' != 'true'" />
+    <BlazorWebAssemblyLazyLoad Include="AntDesign.Docs.Pages.dll" Condition="'$(EnableAOT)' != 'true'" />
+    <BlazorWebAssemblyLazyLoad Include="AntDesign.Charts.dll" Condition="'$(EnableAOT)' != 'true'" />
+    <BlazorWebAssemblyLazyLoad Include="Microsoft.CSharp.dll" Condition="'$(EnableAOT)' != 'true'" />
+    <BlazorWebAssemblyLazyLoad Include="System.Runtime.Numerics.dll" Condition="'$(EnableAOT)' != 'true'" />
+    <BlazorWebAssemblyLazyLoad Include="System.ComponentModel.Annotations.dll" Condition="'$(EnableAOT)' != 'true'" />
+    <BlazorWebAssemblyLazyLoad Include="Microsoft.AspNetCore.Components.Forms.dll" Condition="'$(EnableAOT)' != 'true'" />
+    <BlazorWebAssemblyLazyLoad Include="System.Drawing.Primitives.dll" Condition="'$(EnableAOT)' != 'true'" />
+    <BlazorWebAssemblyLazyLoad Include="System.IO.Compression.dll" Condition="'$(EnableAOT)' != 'true'" />
+    <BlazorWebAssemblyLazyLoad Include="System.IO.MemoryMappedFiles.dll" Condition="'$(EnableAOT)' != 'true'" />
+    <BlazorWebAssemblyLazyLoad Include="System.Linq.Queryable.dll" Condition="'$(EnableAOT)' != 'true'" />
+    <BlazorWebAssemblyLazyLoad Include="System.Threading.Tasks.Parallel.dll" Condition="'$(EnableAOT)' != 'true'" />
+    <BlazorWebAssemblyLazyLoad Include="System.Diagnostics.TraceSource.dll" Condition="'$(EnableAOT)' != 'true'" />
+    <BlazorWebAssemblyLazyLoad Include="System.Security.Claims.dll" Condition="'$(EnableAOT)' != 'true'" />
+    <BlazorWebAssemblyLazyLoad Include="System.Web.HttpUtility.dll" Condition="'$(EnableAOT)' != 'true'" />
+    <BlazorWebAssemblyLazyLoad Include="System.Runtime.Serialization.Formatters.dll" Condition="'$(EnableAOT)' != 'true'" />
+    <BlazorWebAssemblyLazyLoad Include="System.Runtime.Serialization.Primitives.dll" Condition="'$(EnableAOT)' != 'true'" />
+    <BlazorWebAssemblyLazyLoad Include="System.Transactions.Local.dll" Condition="'$(EnableAOT)' != 'true'" />
+    <BlazorWebAssemblyLazyLoad Include="System.Xml.XPath.XDocument.dll" Condition="'$(EnableAOT)' != 'true'" />
+    <BlazorWebAssemblyLazyLoad Include="System.Xml.ReaderWriter.dll" Condition="'$(EnableAOT)' != 'true'" />
+    <BlazorWebAssemblyLazyLoad Include="System.Xml.XDocument.dll" Condition="'$(EnableAOT)' != 'true'" />
+    <BlazorWebAssemblyLazyLoad Include="System.Xml.Linq.dll" Condition="'$(EnableAOT)' != 'true'" />
+    <BlazorWebAssemblyLazyLoad Include="System.Diagnostics.Tracing.dll" Condition="'$(EnableAOT)' != 'true'" />
+    <BlazorWebAssemblyLazyLoad Include="System.Diagnostics.StackTrace.dll" Condition="'$(EnableAOT)' != 'true'" />
+    <BlazorWebAssemblyLazyLoad Include="Microsoft.Extensions.Validation.dll" Condition="'$(EnableAOT)' != 'true'" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(EnableAOT)' == 'true'">
+    <!-- .NET 11 AOT startup is unstable with BlazorWebAssemblyLazyLoad; keep route and compiler assemblies eager. -->
+    <BlazorWebAssemblyLazyLoad Remove="@(BlazorWebAssemblyLazyLoad)" />
+    <Compile Remove="Services\LazyDemoCompiler.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Roslyn is loaded by LazyDemoCompiler when a code example is opened. -->
+    <TrimmerRootAssembly Include="Microsoft.CodeAnalysis" Condition="'$(EnableAOT)' != 'true'" />
+    <TrimmerRootAssembly Include="Microsoft.CodeAnalysis.CSharp" Condition="'$(EnableAOT)' != 'true'" />
+    <TrimmerRootAssembly Include="Microsoft.CodeAnalysis.Razor" Condition="'$(EnableAOT)' != 'true'" />
+    <TrimmerRootAssembly Include="Microsoft.AspNetCore.Razor.Language" Condition="'$(EnableAOT)' != 'true'" />
+    <TrimmerRootAssembly Include="System.Reflection.Metadata" Condition="'$(EnableAOT)' != 'true'" />
+    <TrimmerRootAssembly Include="System.Private.Xml" Condition="'$(EnableAOT)' != 'true'" />
+    <TrimmerRootAssembly Include="System.Private.Xml.Linq" Condition="'$(EnableAOT)' != 'true'" />
+    <TrimmerRootAssembly Include="System.Data.Common" Condition="'$(EnableAOT)' != 'true'" />
+    <TrimmerRootAssembly Include="System.Text.Encoding.CodePages" Condition="'$(EnableAOT)' != 'true'" />
+    <TrimmerRootAssembly Include="Microsoft.CSharp" />
+    <TrimmerRootAssembly Include="System.Text.RegularExpressions" />
+    <TrimmerRootAssembly Include="AntDesign.Docs.Pages" />
+    <TrimmerRootAssembly Include="AntDesign.Charts" />
+    <TrimmerRootAssembly Include="System.Collections.Immutable" />
+    <TrimmerRootAssembly Include="System.Runtime.Numerics" />
+    <TrimmerRootAssembly Include="System.ComponentModel.Annotations" />
+    <TrimmerRootAssembly Include="Microsoft.AspNetCore.Components.Forms" />
+    <TrimmerRootAssembly Include="System.Drawing.Primitives" />
+    <TrimmerRootAssembly Include="System.IO.Compression" />
+    <TrimmerRootAssembly Include="System.IO.MemoryMappedFiles" />
+    <TrimmerRootAssembly Include="System.Linq.Queryable" />
+    <TrimmerRootAssembly Include="System.Threading.Tasks.Parallel" />
+    <TrimmerRootAssembly Include="System.Diagnostics.TraceSource" />
+    <TrimmerRootAssembly Include="System.Security.Claims" />
+    <TrimmerRootAssembly Include="System.Web.HttpUtility" />
+    <TrimmerRootAssembly Include="System.Runtime.Serialization.Formatters" />
+    <TrimmerRootAssembly Include="System.Runtime.Serialization.Primitives" />
+    <TrimmerRootAssembly Include="System.Transactions.Local" />
+    <TrimmerRootAssembly Include="System.Xml.XPath.XDocument" />
+    <TrimmerRootAssembly Include="System.Xml.ReaderWriter" />
+    <TrimmerRootAssembly Include="System.Xml.XDocument" />
+    <TrimmerRootAssembly Include="System.Xml.Linq" />
+    <TrimmerRootAssembly Include="System.Diagnostics.Tracing" />
+    <TrimmerRootAssembly Include="System.Diagnostics.StackTrace" />
+    <TrimmerRootAssembly Include="Microsoft.Extensions.Validation" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(EnableAOT)' == 'true'">
+    <!-- Let the linker retain framework APIs by actual use instead of rooting every optional demo dependency. -->
+    <TrimmerRootAssembly Remove="Microsoft.CSharp;System.Collections.Immutable;System.ComponentModel.Annotations;Microsoft.AspNetCore.Components.Forms;System.Drawing.Primitives;System.IO.Compression;System.IO.MemoryMappedFiles;System.Linq.Queryable;System.Threading.Tasks.Parallel;System.Diagnostics.TraceSource;System.Security.Claims;System.Web.HttpUtility;System.Runtime.Serialization.Formatters;System.Runtime.Serialization.Primitives;System.Transactions.Local;System.Xml.XPath.XDocument;System.Xml.ReaderWriter;System.Xml.XDocument;System.Xml.Linq;System.Diagnostics.Tracing;System.Diagnostics.StackTrace;Microsoft.Extensions.Validation;Microsoft.CodeAnalysis;Microsoft.CodeAnalysis.CSharp;Microsoft.CodeAnalysis.Razor;Microsoft.AspNetCore.Razor.Language;System.Reflection.Metadata;System.Private.Xml;System.Private.Xml.Linq;System.Data.Common;System.Text.Encoding.CodePages" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.0" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="11.0.0" PrivateAssets="all" />
   </ItemGroup>
-  
+
   <PropertyGroup>
     <BlazorWasmPrerenderingLocale>en-US,zh-CN</BlazorWasmPrerenderingLocale>
     <BlazorWasmPrerenderingUrlPathToExplicitFetch>/en-US;/zh-CN</BlazorWasmPrerenderingUrlPathToExplicitFetch>
@@ -36,6 +126,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\AntDesign.Docs\AntDesign.Docs.csproj" />
+    <ProjectReference Include="..\AntDesign.Docs.Pages\AntDesign.Docs.Pages.csproj" />
     <ProjectReference Include="..\AntDesign.Docs.Build\AntDesign.Docs.Build.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
@@ -49,5 +140,9 @@
 
   <Target Name="CopyDocs" BeforeTargets="Build">
     <Copy SourceFiles="@(DocFiles)" DestinationFolder="$(ProjectDir)\wwwroot\docs\%(RecursiveDir)" ContinueOnError="true" />
+  </Target>
+
+  <Target Name="RemoveChartSourceMapFromPublishOutput" AfterTargets="Publish">
+    <Delete Files="$(PublishDir)/wwwroot/_content/AntDesign.Charts/g2plot.min.js.map;$(PublishDir)/wwwroot/_content/AntDesign.Charts/g2plot.min.js.map.br;$(PublishDir)/wwwroot/_content/AntDesign.Charts/g2plot.min.js.map.gz" />
   </Target>
 </Project>

@@ -206,7 +206,7 @@ namespace AntDesign
                     await Js.InvokeVoidAsync("AntDesign.interop.touchHelper.initializeTouch", new { element = Ref, dotNetHelper = _dotNetHelper, minSwipeDistance = 50, vertical = !IsHorizontal });
                 }
 
-                DomEventListener.AddShared<JsonElement>("window", "resize", Resize);
+                DomEventListener.AddSharedAot<JsonElement>("window", "resize", Resize);
             }
         }
 

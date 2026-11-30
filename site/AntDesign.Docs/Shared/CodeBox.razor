@@ -194,7 +194,11 @@
 
         if (_rendered && _demoType == null)
         {
-            _demoType = Type.GetType($"{Assembly.GetExecutingAssembly().GetName().Name}.{Demo.Type}");
+            var demoTypeName = $"{Assembly.GetExecutingAssembly().GetName().Name}.{Demo.Type}";
+            _demoType = Type.GetType($"{demoTypeName}, {Assembly.GetExecutingAssembly().GetName().Name}")
+                ?? AppDomain.CurrentDomain.GetAssemblies()
+                    .Select(assembly => assembly.GetType(demoTypeName, throwOnError: false))
+                    .FirstOrDefault(candidate => candidate != null);
             StateHasChanged();
         }
     }

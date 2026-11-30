@@ -40,14 +40,37 @@
     </script>
     <script src="@("https://fastly.jsdelivr.net/npm/@docsearch/js@3")"></script>
     <script src="_content/AntDesign.Docs/js/docsearch.js"></script>
-    <link rel="stylesheet" data-name="vs/editor/editor.main" href="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs/editor/editor.main.min.css">
-    <script>var require = { paths: { 'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs' } }</script>
-    <script async src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs/loader.min.js"></script>
-    <script async src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs/editor/editor.main.nls.js"></script>
-    <script async src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs/editor/editor.main.js"></script>
     <script>
         var instances = {};
-        function createEditor(element, id, ref, options) {
+        window.monacoLoadTask = null;
+        window.ensureMonacoLoaded = function () {
+            if (!window.monacoLoadTask) {
+                window.monacoLoadTask = new Promise((resolve, reject) => {
+                    const css = document.createElement('link');
+                    css.rel = 'stylesheet';
+                    css.href = 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs/editor/editor.main.min.css';
+                    const cssReady = new Promise((resolveCss, rejectCss) => {
+                        css.onload = resolveCss;
+                        css.onerror = resolveCss;
+                    });
+                    document.head.appendChild(css);
+
+                    const loader = document.createElement('script');
+                    loader.src = 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs/loader.min.js';
+                    loader.onload = () => {
+                        window.require.config({ paths: { vs: 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs' } });
+                        window.require(['vs/editor/editor.main'], () => cssReady.then(resolve, reject), reject);
+                    };
+                    loader.onerror = () => reject(new Error('Failed to load the Monaco editor loader.'));
+                    document.head.appendChild(loader);
+                });
+            }
+
+            return window.monacoLoadTask;
+        };
+
+        async function createEditor(element, id, ref, options) {
+            await window.ensureMonacoLoaded();
             console.log(id);
             var instance = monaco.editor.create(element, options);
             instance.onDidChangeModelContent(function () {

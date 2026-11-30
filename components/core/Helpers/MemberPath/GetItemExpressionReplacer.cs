@@ -2,6 +2,7 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
+using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 using System.Reflection;
 
@@ -20,6 +21,7 @@ namespace AntDesign.Core.Helpers.MemberPath
             ValueArgumentExpression = valueArgumentExpression;
         }
 
+        [UnconditionalSuppressMessage("Trimming", "IL2075", Justification = "The expression may contain an indexer on a runtime-selected model type. This method supports the arbitrary string-path setter fallback; PathAccessorRegistry registrations avoid runtime indexer lookup.")]
         protected override Expression VisitMethodCall(MethodCallExpression node)
         {
             if (node.Method.Name == GetItemMethod && node.Object != null)

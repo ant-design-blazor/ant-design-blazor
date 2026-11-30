@@ -77,6 +77,15 @@ namespace AntDesign.TableModels
             return source.Where(FilterExpression<TItem>());
         }
 
+        IEnumerable<TItem> ITableFilterModel.FilterList<TItem>(IEnumerable<TItem> source)
+        {
+            if (Filters?.Any() != true)
+            {
+                return source;
+            }
+            return source.Where(FilterExpression<TItem>().Compile(preferInterpretation: true));
+        }
+
         public Expression<Func<TItem, bool>> FilterExpression<TItem>()
         {
             var sourceExpression = _getFieldExpression.Parameters[0];
@@ -150,7 +159,7 @@ namespace AntDesign.TableModels
             try
             {
                 // Use PathHelper to build an expression for accessing the field
-                var lambda = PathHelper.GetLambda(FieldName, typeof(TItem), typeof(TItem), typeof(TField), false);
+                var lambda = PathHelper.GetLambda<TItem, TField>(FieldName);
                 _getFieldExpression = lambda;
             }
             catch (Exception ex)

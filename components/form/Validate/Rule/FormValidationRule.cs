@@ -58,6 +58,9 @@ namespace AntDesign
         /// <summary>
         /// Validate the value is in specified enum type.
         /// </summary>
+#if NETCOREAPP3_1_OR_GREATER
+        [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicFields)]
+#endif
         public Type Enum { get; set; }
 
         /// <summary>

@@ -7,8 +7,16 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
+#if NET8_0_OR_GREATER
+using System.Runtime.CompilerServices;
+#endif
 using System.Linq;
 using System.Text.Json;
+#if NET6_0_OR_GREATER || NETSTANDARD2_1
+using System.Text.Json.Serialization.Metadata;
+#endif
 using System.Threading.Tasks;
 using AntDesign.Core.Documentation;
 using AntDesign.Core.Extensions;
@@ -28,7 +36,11 @@ namespace AntDesign
     [CascadingTypeParameter(nameof(TItem))]
     [CascadingTypeParameter(nameof(TItemValue))]
 #endif
+#if NETCOREAPP3_1_OR_GREATER
+    public abstract partial class SelectBase<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TItemValue, TItem> : AntInputComponentBase<TItemValue>, IEqualityComparer<TItem>
+#else
     public abstract partial class SelectBase<TItemValue, TItem> : AntInputComponentBase<TItemValue>, IEqualityComparer<TItem>
+#endif
     {
         protected virtual string DefaultWidth => "width: 100%;";
         protected virtual bool UseChildContentAsTrigger => true;
@@ -490,6 +502,14 @@ namespace AntDesign
         [Parameter]
         public bool LabelInValue { get; set; }
 
+#if NET6_0_OR_GREATER || NETSTANDARD2_1
+        /// <summary>
+        /// Statically generated metadata for the value embedded when <see cref="LabelInValue"/> is enabled.
+        /// </summary>
+        [Parameter]
+        public JsonTypeInfo<TItemValue> LabelInValueValueJsonTypeInfo { get; set; }
+#endif
+
         /// <summary>
         ///     Max tag count to show. responsive will cost render performance.
         /// </summary>
@@ -930,7 +950,7 @@ namespace AntDesign
                         Label = selectOptionItem.Label
                     };
 
-                    var json = JsonSerializer.Serialize(valueLabel);
+                    var json = SerializeValueLabel(valueLabel);
 
                     OnSelectedItemChanged.InvokeAsync((TItem)Convert.ChangeType(json, typeof(TItem)));
                 }
@@ -943,6 +963,31 @@ namespace AntDesign
                     StateHasChanged();
                 }
             }
+        }
+
+#if NET8_0_OR_GREATER
+        [UnconditionalSuppressMessage(
+            "Trimming",
+            "IL2026",
+            Justification = "The reflection-based compatibility fallback is reached only when reflection JSON is enabled; trimmed and Native AOT callers can provide LabelInValueValueJsonTypeInfo to use the statically analyzable path.")]
+#endif
+        private string SerializeValueLabel(ValueLabel<TItemValue> valueLabel)
+        {
+#if NET6_0_OR_GREATER || NETSTANDARD2_1
+            if (LabelInValueValueJsonTypeInfo != null)
+            {
+                return ValueLabelSerializer.Serialize(valueLabel.Value, valueLabel.Label, LabelInValueValueJsonTypeInfo);
+            }
+#endif
+#if NET8_0_OR_GREATER
+            if (!RuntimeFeature.IsDynamicCodeSupported || !JsonSerializer.IsReflectionEnabledByDefault)
+            {
+                throw new InvalidOperationException(
+                    $"LabelInValue serialization for '{typeof(TItemValue)}' requires source-generated JSON metadata. " +
+                    $"Set {nameof(LabelInValueValueJsonTypeInfo)} on the Select component when trimming or Native AOT is enabled.");
+            }
+#endif
+            return JsonSerializer.Serialize(valueLabel);
         }
 
         /// <summary>
@@ -1252,7 +1297,7 @@ namespace AntDesign
         {
             try
             {
-                CustomTagLabelToValue ??= label => (TItemValue)TypeDescriptor.GetConverter(typeof(TItemValue)).ConvertFromInvariantString(label);
+                CustomTagLabelToValue ??= ConvertTagLabel;
                 return CustomTagLabelToValue.Invoke(label);
             }
             catch (NotSupportedException ex)
@@ -1261,6 +1306,52 @@ namespace AntDesign
             }
 
         }
+
+        private static TItemValue ConvertTagLabel(string label)
+        {
+            var valueType = Nullable.GetUnderlyingType(typeof(TItemValue)) ?? typeof(TItemValue);
+            if (valueType == typeof(string)) return (TItemValue)(object)label;
+            if (valueType.IsEnum) return (TItemValue)Enum.Parse(valueType, label, ignoreCase: true);
+            if (valueType == typeof(Guid)) return (TItemValue)(object)Guid.Parse(label);
+#if NET6_0_OR_GREATER
+            if (valueType == typeof(DateOnly)) return (TItemValue)(object)DateOnly.Parse(label, CultureInfo.InvariantCulture);
+            if (valueType == typeof(TimeOnly)) return (TItemValue)(object)TimeOnly.Parse(label, CultureInfo.InvariantCulture);
+#endif
+
+            switch (Type.GetTypeCode(valueType))
+            {
+                case TypeCode.Boolean:
+                case TypeCode.Byte:
+                case TypeCode.Char:
+                case TypeCode.DateTime:
+                case TypeCode.Decimal:
+                case TypeCode.Double:
+                case TypeCode.Int16:
+                case TypeCode.Int32:
+                case TypeCode.Int64:
+                case TypeCode.SByte:
+                case TypeCode.Single:
+                case TypeCode.UInt16:
+                case TypeCode.UInt32:
+                case TypeCode.UInt64:
+                    return (TItemValue)Convert.ChangeType(label, valueType, CultureInfo.InvariantCulture);
+            }
+
+#if NET5_0_OR_GREATER
+            if (!System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported)
+            {
+                throw new InvalidOperationException($"Register {nameof(CustomTagLabelToValue)} to convert tag labels for '{valueType}' when using trimming or Native AOT.");
+            }
+#endif
+            return (TItemValue)ConvertTagLabelWithTypeDescriptor(typeof(TItemValue), label);
+        }
+
+#if NET5_0_OR_GREATER
+        [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "This compatibility fallback is reached only when runtime dynamic code is supported; trimmed and Native AOT apps use the built-in conversions or provide CustomTagLabelToValue.")]
+#endif
+        [UnconditionalSuppressMessage("Trimming", "IL2067", Justification = "The helper is called with typeof(TItemValue), whose SelectBase generic parameter carries DynamicallyAccessedMembers(All); the compatibility path is guarded from Native AOT.")]
+        private static object ConvertTagLabelWithTypeDescriptor(Type valueType, string label)
+            => TypeDescriptor.GetConverter(valueType).ConvertFromInvariantString(label);
 
         /// <summary>
         ///     Clears the selectValue(s) property and send the null(default) value back through the two-way binding.

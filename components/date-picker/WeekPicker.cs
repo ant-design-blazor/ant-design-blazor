@@ -4,7 +4,11 @@
 
 namespace AntDesign
 {
+#if NETCOREAPP3_1_OR_GREATER
+    public class WeekPicker<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] TValue> : DatePicker<TValue>
+#else
     public class WeekPicker<TValue> : DatePicker<TValue>
+#endif
     {
         public WeekPicker()
         {

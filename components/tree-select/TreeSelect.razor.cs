@@ -34,7 +34,11 @@ namespace AntDesign
     [CascadingTypeParameter(nameof(TItemValue))]
 #endif
 
+#if NETCOREAPP3_1_OR_GREATER
+    public partial class TreeSelect<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] TItemValue, TItem> : SelectBase<TItemValue, TItem>, ITreeSelect
+#else
     public partial class TreeSelect<TItemValue, TItem> : SelectBase<TItemValue, TItem>, ITreeSelect
+#endif
     {
         /// <summary>
         /// Whether to allow multiple selections or not

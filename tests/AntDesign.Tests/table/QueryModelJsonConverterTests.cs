@@ -1,0 +1,102 @@
+// Licensed to the .NET Foundation under one or more agreements.
+// The .NET Foundation licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for more information.
+
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
+using AntDesign.TableModels;
+using AntDesign.TableModels.JsonConverters;
+using Xunit;
+
+namespace AntDesign.Tests.Table
+{
+    public class QueryModelJsonConverterTests
+    {
+        [Fact]
+        public void Deserialize_ReadsPaginationProperties_UnderTurkishCulture()
+        {
+            var originalCulture = CultureInfo.CurrentCulture;
+
+            try
+            {
+            RegisterAotMetadata();
+                CultureInfo.CurrentCulture = new CultureInfo("tr-TR");
+
+                var json = JsonSerializer.Serialize(
+                    new QueryModel<int>(3, 10, 25, new List<ITableSortModel>(), new List<ITableFilterModel>()));
+
+                var model = JsonSerializer.Deserialize<QueryModel<int>>(json);
+
+                Assert.Equal(3, model.PageIndex);
+                Assert.Equal(10, model.PageSize);
+                Assert.Equal(25, model.StartIndex);
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = originalCulture;
+            }
+        }
+
+        [Fact]
+        public void Deserialize_ReadsTypedSortAndFilterModels()
+        {
+            RegisterAotMetadata();
+            var query = new QueryModel<QueryItem>(
+                1,
+                20,
+                0,
+                new List<ITableSortModel>
+                {
+                    new SortModel<int>(0, 0, nameof(QueryItem.Value), SortDirection.Ascending)
+                },
+                new List<ITableFilterModel>
+                {
+                    new FilterModel<int>(0, nameof(QueryItem.Value), new[] { "1" }, new List<TableFilter>(), TableFilterType.List)
+                });
+
+            var json = JsonSerializer.Serialize(query);
+            var model = JsonSerializer.Deserialize<QueryModel<QueryItem>>(json);
+
+            Assert.IsType<SortModel<int>>(Assert.Single(model.SortModel));
+            Assert.Equal(nameof(QueryItem.Value), model.SortModel[0].FieldName);
+            Assert.IsType<FilterModel<int>>(Assert.Single(model.FilterModel));
+            Assert.Equal(nameof(QueryItem.Value), model.FilterModel[0].FieldName);
+        }
+
+        [Fact]
+        public void Serialize_RequiresClosedQueryTypeRegistration()
+        {
+            var query = new QueryModel<UnregisteredQueryItem>(
+                1, 10, 0, new List<ITableSortModel>(), new List<ITableFilterModel>());
+
+            Assert.Throws<System.NotSupportedException>(() => JsonSerializer.Serialize(query));
+        }
+
+        private sealed class QueryItem
+        {
+            public int Value { get; set; }
+        }
+
+        private sealed class UnregisteredQueryItem
+        {
+        }
+
+        private static void RegisterAotMetadata()
+        {
+            QueryModelJsonConverter.Register<int>();
+            QueryModelJsonConverter.Register<QueryItem>();
+            QueryModelJsonConverter.RegisterSortModel((JsonTypeInfo<SortModel<int>>)QueryModelTestJsonContext.Default.GetTypeInfo(typeof(SortModel<int>)));
+            QueryModelJsonConverter.RegisterFilterModel((JsonTypeInfo<FilterModel<int>>)QueryModelTestJsonContext.Default.GetTypeInfo(typeof(FilterModel<int>)));
+        }
+    }
+
+    [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
+    [JsonSerializable(typeof(SortModel<int>))]
+    [JsonSerializable(typeof(FilterModel<int>))]
+    internal partial class QueryModelTestJsonContext : JsonSerializerContext
+    {
+    }
+}

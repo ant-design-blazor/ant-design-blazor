@@ -4,13 +4,14 @@
 
 using System;
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 using AntDesign.Core.Helpers.MemberPath;
 using AntDesign.TableModels;
 
 namespace AntDesign.Internal
 {
-    internal static class ColumnDataIndexHelper<TProp>
+        internal static class ColumnDataIndexHelper<TProp>
     {
         private static readonly ConcurrentDictionary<ColumnCacheKey, ColumnCacheItem> _dataIndexCache = new();
 
@@ -29,17 +30,32 @@ namespace AntDesign.Internal
         {
             var (itemType, propType, dataIndex) = key;
 
-            var getFieldExpression = PathHelper.GetLambda(dataIndex, itemType, itemType, propType, true);
+            if (!PathAccessorRegistry.TryGetExpression(itemType, dataIndex, propType, out var getFieldExpression))
+            {
+                getFieldExpression = PathHelper.GetLambda(dataIndex, itemType, itemType, propType, true);
+            }
 
-            var rowDataType = typeof(RowData<>).MakeGenericType(itemType);
-            var path = dataIndex.StartsWith('[') ? $"Data{dataIndex}" : $"Data.{dataIndex}";
-            var getValue = (Func<RowData, TProp>)PathHelper.GetDelegate(path, rowDataType, typeof(RowData), propType, true);
+            Func<RowData, TProp> getValue;
+            if (PathAccessorRegistry.TryGet(itemType, dataIndex, out var registeredGetter))
+            {
+                getValue = rowData => rowData == null
+                    ? default
+                    : (TProp)registeredGetter(rowData.TableDataItem?.UntypedData);
+            }
+            else
+            {
+                var itemGetter = (Func<object, TProp>)PathHelper.GetDelegate(dataIndex, itemType, typeof(object), propType, true);
+                getValue = rowData => rowData == null ? default : itemGetter(rowData.TableDataItem?.UntypedData);
+            }
 
             return new ColumnCacheItem(getValue, getFieldExpression);
         }
 
         internal readonly struct ColumnCacheKey
         {
+#if NETCOREAPP3_1_OR_GREATER
+            [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)]
+#endif
             internal readonly Type ItemType;
 
             internal readonly Type PropType;
@@ -51,14 +67,22 @@ namespace AntDesign.Internal
                 return new(column.ItemType, typeof(TProp), column.DataIndex);
             }
 
-            internal ColumnCacheKey(Type itemType, Type propType, string dataIndex)
+            internal ColumnCacheKey(
+#if NETCOREAPP3_1_OR_GREATER
+                [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)]
+#endif
+                Type itemType, Type propType, string dataIndex)
             {
                 ItemType = itemType;
                 PropType = propType;
                 DataIndex = dataIndex;
             }
 
-            internal void Deconstruct(out Type itemType, out Type propType, out string dataIndex)
+            internal void Deconstruct(
+#if NETCOREAPP3_1_OR_GREATER
+                [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)]
+#endif
+                out Type itemType, out Type propType, out string dataIndex)
             {
                 itemType = ItemType;
                 propType = PropType;

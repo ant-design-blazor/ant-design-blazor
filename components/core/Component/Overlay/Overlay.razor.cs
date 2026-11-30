@@ -144,7 +144,7 @@ namespace AntDesign.Internal
             if (firstRender)
             {
                 _afterFirstRender = true;
-                DomEventListener.AddShared<JsonElement>("window", "beforeunload", Reloading);
+                DomEventListener.AddSharedAot<JsonElement>("window", "beforeunload", Reloading);
             }
 
             if (_lastDisabledState != Trigger.Disabled)

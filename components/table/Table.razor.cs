@@ -18,7 +18,6 @@ using AntDesign.Core.Services;
 using AntDesign.Filters;
 using AntDesign.Internal;
 using AntDesign.JsInterop;
-using AntDesign.Table.Internal;
 using AntDesign.TableModels;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Logging;
@@ -62,8 +61,10 @@ namespace AntDesign
     public partial class Table<TItem> : AntDomComponentBase, ITable, IEqualityComparer<TItem>, IAsyncDisposable
 #endif
     {
-        private static TItem _fieldModel = typeof(TItem).IsInterface ? DispatchProxy.Create<TItem, TItemProxy>()
-            : !typeof(TItem).IsAbstract ? ExpressionActivator<TItem>.CreateInstance()
+        private static readonly ConcurrentDictionary<Type, PropertyInfo[]> _columnRenderParameters = new();
+        private readonly Dictionary<IColumn, RenderFragment> _registeredColumnRenderers = new();
+
+        private static TItem _fieldModel = !typeof(TItem).IsInterface && !typeof(TItem).IsAbstract ? ExpressionActivator<TItem>.CreateInstance()
             ?? (TItem)RuntimeHelpers.GetUninitializedObject(typeof(TItem))
             : default;
 
@@ -126,6 +127,18 @@ namespace AntDesign
         /// </summary>
         [Parameter]
         public RenderFragment<RowData<TItem>> RowTemplate { get; set; }
+
+        /// <summary>
+        /// Renders cells directly from initialized column definitions to reduce component creation for each row.
+        /// Use <see cref="Column{TData}.CellRender"/> or <see cref="ActionColumn.CellRender"/> for row-specific content.
+        /// </summary>
+        /// <remarks>
+        /// Quick rendering is enabled by default. Columns using regular ChildContent
+        /// keep their existing per-row behavior through a compatibility rendering path.
+        /// </remarks>
+        /// <default value="true" />
+        [Parameter]
+        public bool Quick { get; set; } = true;
 
         /// <summary>
         /// Template for column definitions
@@ -405,6 +418,9 @@ namespace AntDesign
         private IList<SummaryRow> _summaryRows;
 
         private bool _hasInitialized;
+        private bool _quickCompatibilityWarningLogged;
+
+        private int _columnRegistrationVersion;
         private bool _waitingDataSourceReload;
         private bool _waitingReloadAndInvokeChange;
         private bool _treeMode;
@@ -460,6 +476,7 @@ namespace AntDesign
         bool ITable.HasExpandTemplate => ExpandTemplate != null;
         bool ITable.HasHeaderTemplate => HeaderTemplate != null;
         bool ITable.HasRowTemplate => RowTemplate != null;
+        bool ITable.Quick => Quick;
         bool ITable.ServerSide => ServerSide;
         bool ITable.IsSticky => IsSticky;
 
@@ -527,6 +544,7 @@ namespace AntDesign
             }
 
             _hasInitialized = true;
+            _ = HasQuickLegacyChildContent;
             ReloadAndInvokeChange();
         }
 
@@ -640,6 +658,148 @@ namespace AntDesign
             return queryModel;
         }
 
+        private RenderFragment RenderQuickCells(RowData rowData) => builder =>
+        {
+            var sequence = 0;
+            foreach (var column in ColumnContext.Columns.Cast<IQuickRenderColumn>())
+            {
+                builder.OpenRegion(sequence++);
+                column.RenderQuickBody(builder, rowData);
+                builder.CloseRegion();
+            }
+        };
+
+        // A plain column ChildContent is a RenderFragment that may close over the
+        // item passed to Table.ChildContent. The quick registration pass only has
+        // the field model, so re-render the original column definitions per row
+        // when such legacy content is present. CellRender remains on the quick path.
+        private bool HasQuickLegacyChildContent
+        {
+            get
+            {
+                var hasLegacyChildContent = Quick && ColumnContext.Columns
+                    .OfType<ColumnBase>()
+                    .Any(column => column.ChildContent != null
+                        && (!column.RegisteredParameters.TryGetValue("CellRender", out var cellRender) || cellRender == null));
+
+                if (hasLegacyChildContent && !_quickCompatibilityWarningLogged)
+                {
+                    Logger?.LogWarning("Table Quick mode is using the compatibility rendering path because a column defines ChildContent without CellRender. Use CellRender to avoid re-executing the column template for every row and improve rendering performance.");
+                    _quickCompatibilityWarningLogged = true;
+                }
+
+                return hasLegacyChildContent;
+            }
+        }
+
+        private RenderFragment RenderRegisteredColumns() => builder =>
+        {
+            var sequence = 0;
+            foreach (var column in ColumnContext.Columns)
+            {
+                builder.AddContent(sequence++, GetRegisteredColumnRenderer(column));
+            }
+        };
+
+        private RenderFragment RenderRegisteredHeaders() => builder =>
+        {
+            ColumnContext.BeginQuickHeaderRow();
+            var sequence = 0;
+            foreach (var column in ColumnContext.Columns)
+            {
+                if (column is IQuickRenderColumn quickColumn)
+                {
+                    builder.OpenRegion(sequence++);
+                    quickColumn.RenderQuickHeader(builder);
+                    builder.CloseRegion();
+                }
+                else
+                {
+                    builder.AddContent(sequence++, GetRegisteredColumnRenderer(column));
+                }
+            }
+        };
+
+        private RenderFragment RenderRegisteredColGroups() => builder =>
+        {
+            var sequence = 0;
+            foreach (var column in ColumnContext.Columns)
+            {
+                if (column is IQuickRenderColumn quickColumn)
+                {
+                    builder.OpenRegion(sequence++);
+                    quickColumn.RenderQuickColGroup(builder);
+                    builder.CloseRegion();
+                }
+                else
+                {
+                    builder.AddContent(sequence++, GetRegisteredColumnRenderer(column));
+                }
+            }
+        };
+
+        private RenderFragment RenderRegisteredBodyColumns(RowData rowData) => builder =>
+        {
+            var sequence = 0;
+            foreach (var column in ColumnContext.Columns)
+            {
+                if (column is IQuickRenderColumn quickColumn)
+                {
+                    builder.OpenRegion(sequence++);
+                    quickColumn.RenderQuickBody(builder, rowData);
+                    builder.CloseRegion();
+                }
+                else
+                {
+                    builder.AddContent(sequence++, GetRegisteredColumnRenderer(column));
+                }
+            }
+        };
+
+        private RenderFragment GetRegisteredColumnRenderer(IColumn column)
+        {
+            if (!_registeredColumnRenderers.TryGetValue(column, out var renderer))
+            {
+                renderer = RenderRegisteredColumn(column);
+                _registeredColumnRenderers.Add(column, renderer);
+            }
+
+            return renderer;
+        }
+
+#if NETCOREAPP3_1_OR_GREATER
+        [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2072", Justification = "The compatibility renderer accepts arbitrary caller-defined IColumn implementations selected at runtime. Built-in quick columns and typed renderer registrations use static OpenComponent<TColumn> calls instead.")]
+        [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2070", Justification = "The compatibility renderer reflects [Parameter] properties from arbitrary caller-defined IColumn implementations. Typed renderer registrations avoid this reflection and callers using this fallback must preserve component parameter metadata.")]
+#endif
+        private static RenderFragment RenderRegisteredColumn(IColumn column) => builder =>
+        {
+            builder.OpenComponent(0, column.GetType());
+            var parameters = _columnRenderParameters.GetOrAdd(column.GetType(), type => type
+                .GetProperties(BindingFlags.Instance | BindingFlags.Public)
+                .Where(property => property.GetCustomAttribute<ParameterAttribute>() != null)
+                .GroupBy(property => property.Name)
+                .Select(group => group.Last())
+                .ToArray());
+
+            var sequence = 1;
+            if (column is ColumnBase columnBase)
+            {
+                foreach (var parameter in columnBase.RegisteredParameters)
+                {
+                    builder.AddAttribute(sequence++, parameter.Key, parameter.Value);
+                }
+            }
+            else
+            {
+                foreach (var parameter in parameters)
+                {
+                    builder.AddAttribute(sequence++, parameter.Name, parameter.GetValue(column));
+                }
+            }
+
+            builder.CloseComponent();
+        };
+
         private void ForceReRender()
         {
             _shouldRender = true;
@@ -723,10 +883,18 @@ namespace AntDesign
             {
                 if (_dataSource != null)
                 {
-                    var query = queryModel.ExecuteQuery(_dataSource.AsQueryable());
-
-                    _total = query.Count();
-                    _showItems = queryModel.CurrentPagedRecords(query).ToList();
+                    if (_dataSource is IQueryable<TItem> queryableDataSource)
+                    {
+                        var query = queryModel.ExecuteQuery(queryableDataSource);
+                        _total = query.Count();
+                        _showItems = queryModel.CurrentPagedRecords(query).ToList();
+                    }
+                    else
+                    {
+                        var query = queryModel.ExecuteEnumerable(_dataSource);
+                        _total = query.Count();
+                        _showItems = queryModel.CurrentPagedRecords(query).ToList();
+                    }
                 }
                 else
                 {
@@ -907,6 +1075,7 @@ namespace AntDesign
         protected override void OnParametersSet()
         {
             base.OnParametersSet();
+            _columnRegistrationVersion++;
             if (_preventRender)
             {
                 _shouldRender = false;
@@ -959,7 +1128,7 @@ namespace AntDesign
             if (firstRender)
             {
                 _afterFirstRender = true;
-                DomEventListener.AddShared<JsonElement>("window", "beforeunload", Reloading);
+                DomEventListener.AddSharedAot<JsonElement>("window", "beforeunload", Reloading);
 
                 if (ScrollY != null || ScrollX != null || Resizable || AutoHeight)
                 {
@@ -1098,7 +1267,12 @@ namespace AntDesign
                 return children;
             }
 
-            var query = children.AsQueryable();
+            if (children is not IQueryable<TItem> queryableChildren)
+            {
+                return _currentQueryModel.ExecuteEnumerable(children);
+            }
+
+            var query = queryableChildren;
             foreach (var sort in _currentQueryModel.SortModel.OrderBy(x => x.Priority))
             {
                 query = sort.SortList(query);
@@ -1158,6 +1332,10 @@ namespace AntDesign
         /// <returns>Whether to start rebuilding</returns>
         protected virtual bool RebuildColumns(bool add)
         {
+            // Quick mode keeps the registered column components mounted in ColumnRegistrationHost.
+            // Clearing and restoring ChildContent would execute the column definitions again.
+            if (Quick) return false;
+
             // avoid rerender again before initialized (beacuse when we render the empty ChildContent, it will be called by Dispose)
             if (add && !_hasInitialized) return false;
             // avoid rerender again when the column are cleared

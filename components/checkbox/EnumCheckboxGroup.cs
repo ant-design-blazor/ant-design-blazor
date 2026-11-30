@@ -6,7 +6,11 @@ using System.Linq;
 
 namespace AntDesign
 {
+#if NETCOREAPP3_1_OR_GREATER
+    public class EnumCheckboxGroup<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicFields)] TEnum> : CheckboxGroup<TEnum>
+#else
     public class EnumCheckboxGroup<TEnum> : CheckboxGroup<TEnum>
+#endif
     {
         public EnumCheckboxGroup()
         {

@@ -4,6 +4,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
@@ -19,7 +20,11 @@ using OneOf;
 
 namespace AntDesign
 {
+#if NETCOREAPP3_1_OR_GREATER
+    public abstract class DatePickerBase<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TValue> : AntInputComponentBase<TValue>, IDatePicker
+#else
     public abstract class DatePickerBase<TValue> : AntInputComponentBase<TValue>, IDatePicker
+#endif
     {
         protected readonly IInputMaskConverter InputMaskConverter = new DateTimeInputMaskConverter();
         DateTime? IDatePicker.HoverDateTime { get; set; }
@@ -560,7 +565,7 @@ namespace AntDesign
                 if (_inputStart.IsOnFocused)
                 {
                     HtmlElement element = await JsInvokeAsync<HtmlElement>(JSInteropConstants.GetDomInfo, _inputStart.Ref);
-                    _activeBarStyle = $"width: {element.ClientWidth - 10}px; position: absolute; transform: translate3d(0px, 0px, 0px);";
+                    _activeBarStyle = FormattableString.Invariant($"width: {element.ClientWidth - 10}px; position: absolute; transform: translate3d(0px, 0px, 0px);");
                     _rangeArrowStyle = $"left: 12px";
                 }
                 else if (_inputEnd.IsOnFocused)
@@ -573,8 +578,8 @@ namespace AntDesign
                         translateDistance = -translateDistance;
                     }
 
-                    _activeBarStyle = $"width: {element.ClientWidth - 10}px; position: absolute; transform: translate3d({translateDistance}px, 0px, 0px);";
-                    _rangeArrowStyle = $"left: {element.ClientWidth + 30}px";
+                    _activeBarStyle = FormattableString.Invariant($"width: {element.ClientWidth - 10}px; position: absolute; transform: translate3d({translateDistance}px, 0px, 0px);");
+                    _rangeArrowStyle = FormattableString.Invariant($"left: {element.ClientWidth + 30}px");
                 }
                 else
                 {

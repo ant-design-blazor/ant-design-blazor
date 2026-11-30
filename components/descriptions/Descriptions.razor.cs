@@ -127,7 +127,7 @@ namespace AntDesign
         {
             if (firstRender && Column.IsT1)
             {
-                DomEventListener.AddShared<object>("window", "resize", OnResize);
+                DomEventListener.AddSharedAot<object>("window", "resize", OnResize);
             }
 
             base.OnAfterRender(firstRender);

@@ -38,7 +38,11 @@ namespace AntDesign
         /// <param name="config"></param>
         /// <param name="options"></param>
         /// <returns>The reference of drawer</returns>
+#if NETCOREAPP3_1_OR_GREATER
+        public async Task<DrawerRef<TResult>> CreateAsync<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] TComponent, TComponentOptions, TResult>(DrawerOptions config, TComponentOptions options) where TComponent : FeedbackComponent<TComponentOptions, TResult>
+#else
         public async Task<DrawerRef<TResult>> CreateAsync<TComponent, TComponentOptions, TResult>(DrawerOptions config, TComponentOptions options) where TComponent : FeedbackComponent<TComponentOptions, TResult>
+#endif
         {
             CheckIsNull(config);
 
@@ -76,7 +80,11 @@ namespace AntDesign
         /// <param name="config"></param>
         /// <param name="options"></param>
         /// <returns></returns>
+#if NETCOREAPP3_1_OR_GREATER
+        public async Task<TResult> CreateDialogAsync<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] TComponent, TComponentOptions, TResult>(DrawerOptions config, TComponentOptions options) where TComponent : FeedbackComponent<TComponentOptions, TResult>
+#else
         public async Task<TResult> CreateDialogAsync<TComponent, TComponentOptions, TResult>(DrawerOptions config, TComponentOptions options) where TComponent : FeedbackComponent<TComponentOptions, TResult>
+#endif
         {
             CheckIsNull(config);
             DrawerRef<TResult> drawerRef = new DrawerRef<TResult>(config, this);
@@ -96,7 +104,11 @@ namespace AntDesign
             return await drawerRef.TaskCompletionSource.Task;
         }
 
+#if NETCOREAPP3_1_OR_GREATER
+        public async Task<TResult> CreateDialogAsync<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] TComponent, TComponentOptions, TResult>(TComponentOptions options,
+#else
         public async Task<TResult> CreateDialogAsync<TComponent, TComponentOptions, TResult>(TComponentOptions options,
+#endif
             bool closable = true,
             bool maskClosable = true,
             string title = null,

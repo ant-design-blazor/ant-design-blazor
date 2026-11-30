@@ -6,6 +6,9 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+#if NET6_0_OR_GREATER || NETSTANDARD2_1
+using System.Text.Json.Serialization.Metadata;
+#endif
 
 namespace AntDesign.Core;
 
@@ -18,6 +21,11 @@ public class DictionaryConverter : JsonConverter<Dictionary<string, object>>
             throw new JsonException();
         }
 
+        return ReadObject(ref reader, options);
+    }
+
+    private static Dictionary<string, object> ReadObject(ref Utf8JsonReader reader, JsonSerializerOptions options)
+    {
         var dictionary = new Dictionary<string, object>();
 
         while (reader.Read())
@@ -66,7 +74,7 @@ public class DictionaryConverter : JsonConverter<Dictionary<string, object>>
             case JsonTokenType.False:
                 return reader.GetBoolean();
             case JsonTokenType.StartObject:
-                return JsonSerializer.Deserialize<Dictionary<string, object>>(ref reader, options);
+                return ReadObject(ref reader, options);
             case JsonTokenType.StartArray:
                 var list = new List<object>();
                 while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
@@ -83,6 +91,44 @@ public class DictionaryConverter : JsonConverter<Dictionary<string, object>>
 
     public override void Write(Utf8JsonWriter writer, Dictionary<string, object> value, JsonSerializerOptions options)
     {
-        JsonSerializer.Serialize(writer, value, typeof(Dictionary<string, object>), options);
+        WriteObject(writer, value, options);
+    }
+
+    private static void WriteObject(Utf8JsonWriter writer, Dictionary<string, object> value, JsonSerializerOptions options)
+    {
+        writer.WriteStartObject();
+        foreach (var pair in value)
+        {
+            writer.WritePropertyName(pair.Key);
+            WriteValue(writer, pair.Value, options);
+        }
+        writer.WriteEndObject();
+    }
+
+    private static void WriteValue(Utf8JsonWriter writer, object value, JsonSerializerOptions options)
+    {
+        if (value == null)
+        {
+            writer.WriteNullValue();
+            return;
+        }
+
+        if (value is Dictionary<string, object> dictionary)
+        {
+            WriteObject(writer, dictionary, options);
+            return;
+        }
+
+        if (value is JsonElement jsonElement)
+        {
+            jsonElement.WriteTo(writer);
+            return;
+        }
+
+#if NET8_0_OR_GREATER
+        JsonSerializer.Serialize(writer, value, options.GetTypeInfo(value.GetType()));
+#else
+        JsonSerializer.Serialize(writer, value, value.GetType(), options);
+#endif
     }
 }

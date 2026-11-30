@@ -9,6 +9,11 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using AntDesign.Docs.Services;
+#if !ANTDESIGN_WASM_AOT
+using AntDesign.Docs.Wasm.Services;
+#endif
 
 namespace AntDesign.Docs.Wasm
 {
@@ -16,7 +21,9 @@ namespace AntDesign.Docs.Wasm
     {
         public static async Task Main(string[] args)
         {
-            if (!CultureInfo.CurrentCulture.Name.IsIn("en-US", "zh-CN"))
+            var currentCultureName = CultureInfo.CurrentCulture.Name;
+            if (!string.Equals(currentCultureName, "en-US", StringComparison.OrdinalIgnoreCase)
+                && !string.Equals(currentCultureName, "zh-CN", StringComparison.OrdinalIgnoreCase))
             {
                 CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
                 CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
@@ -36,7 +43,16 @@ namespace AntDesign.Docs.Wasm
         private static void ConfigureServices(IServiceCollection services, IWebAssemblyHostEnvironment hostEnvironment)
         {
             services.AddTransient(sp => new HttpClient { BaseAddress = new Uri(hostEnvironment.BaseAddress) });
-            services.AddAntDesignDocs();
+#if ANTDESIGN_WASM_AOT
+            // Keep assemblies eager under AOT; the .NET 11 lazy-load runtime currently asserts during startup.
+            // Browser-side Roslyn compilation is unavailable in the AOT docs build.
+            services.AddAntDesignDocs(registerDemoCompiler: false);
+            services.AddScoped<IDemoCompiler, AotDemoCompiler>();
+#else
+            // Roslyn and its direct dependencies are lazy-loaded when a code sample is opened.
+            services.AddAntDesignDocs(registerDemoCompiler: false);
+            services.AddScoped<IDemoCompiler, LazyDemoCompiler>();
+#endif
             Environment.SetEnvironmentVariable("DOTNET_ENVIRONMENT", hostEnvironment.Environment);
         }
     }

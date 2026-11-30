@@ -1,0 +1,44 @@
+name: AOT validation
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/aot-validation.yml"
+      - "components/**"
+      - "site/AntDesign.Docs/**"
+      - "site/AntDesign.Docs.Wasm/**"
+      - "site/AntDesign.Docs.Build/**"
+      - "site/AntDesign.Docs.Build.CLI/**"
+      - "src/AntDesign.Extensions.Localization/**"
+      - "src/AntDesign.SourceGenerators/**"
+      - "scripts/verify-aot-publish.sh"
+      - "Directory.Build.props"
+      - "global.json"
+  workflow_dispatch:
+
+jobs:
+  docs-wasm-aot:
+    name: Publish Docs with WebAssembly AOT
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+          include-prerelease: true
+
+      - name: Verify AOT publish
+        run: bash ./scripts/verify-aot-publish.sh ./artifacts/docs-aot
+
+      - name: Upload AOT publish
+        uses: actions/upload-artifact@v4
+        with:
+          name: docs-wasm-aot-and-size-report
+          path: |
+            artifacts/docs-aot/wwwroot/_framework/dotnet.native.*.wasm
+            artifacts/docs-aot-keep-il/wwwroot/_framework/dotnet.native.*.wasm
+            artifacts/aot-size-report.md
