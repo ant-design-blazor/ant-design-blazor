@@ -1,4 +1,4 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
+// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
@@ -386,8 +386,12 @@ namespace AntDesign.Internal.Form.Validate
             return true;
         }
 
+#if NET6_0_OR_GREATER
         [UnconditionalSuppressMessage("Trimming", "IL2075", Justification = "Fields rules accept arbitrary object values and caller-defined string member names. When no statically registered accessor matches, the legacy compatibility path must inspect public members on the runtime model type; trimming applications must preserve those members.")]
+#endif
+#if NET6_0_OR_GREATER
         [UnconditionalSuppressMessage("Trimming", "IL2072", Justification = "The runtime type comes from an object-valued validation context and cannot carry static member annotations. Public members must be preserved for the legacy string-keyed Fields fallback; statically registered accessors bypass reflection.")]
+#endif
         private static bool FieldsIsValid(FormValidationContext validationContext, out ValidationResult result)
         {
             var rule = validationContext.Rule;
@@ -459,7 +463,10 @@ namespace AntDesign.Internal.Form.Validate
         // objects. There is no static model type or finite member set available at this boundary,
         // so the legacy API must retain its public-property/public-field lookup for trimming users.
         private static bool TryGetValidationMember(object value,
-            [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties | DynamicallyAccessedMemberTypes.PublicFields)] Type objectType,
+#if NET6_0_OR_GREATER
+            [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties | DynamicallyAccessedMemberTypes.PublicFields)]
+#endif
+            Type objectType,
             string memberName,
             out object memberValue,
             out Type memberType)

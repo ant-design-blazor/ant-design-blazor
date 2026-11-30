@@ -1,4 +1,4 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
+// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
@@ -61,8 +61,12 @@ namespace AntDesign
         public int StartColumnIndex { get; set; }
 
 #if NETCOREAPP3_1_OR_GREATER
+#if NET6_0_OR_GREATER
         [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2110", Justification = "The fallback discovers parameter metadata on a runtime-closed Column<T>. TableColumnTypeRegistry supplies a statically closed renderer and bypasses this reflection path.")]
+#endif
+#if NET6_0_OR_GREATER
         [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2111", Justification = "The fallback discovers parameter metadata on a runtime-closed Column<T>. TableColumnTypeRegistry supplies a statically closed renderer and bypasses this reflection path.")]
+#endif
 #endif
         private static ColumnTypeInfo GetColumnTypeInfo(string propertyName, Type propertyType)
         {

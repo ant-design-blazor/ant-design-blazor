@@ -1,4 +1,4 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
+// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
@@ -966,7 +966,9 @@ namespace AntDesign
         }
 
 #if NET8_0_OR_GREATER
+#if NET6_0_OR_GREATER
         [UnconditionalSuppressMessage(
+#endif
             "Trimming",
             "IL2026",
             Justification = "The reflection-based compatibility fallback is reached only when reflection JSON is enabled; trimmed and Native AOT callers can provide LabelInValueValueJsonTypeInfo to use the statically analyzable path.")]
@@ -1347,9 +1349,13 @@ namespace AntDesign
         }
 
 #if NET5_0_OR_GREATER
+#if NET6_0_OR_GREATER
         [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "This compatibility fallback is reached only when runtime dynamic code is supported; trimmed and Native AOT apps use the built-in conversions or provide CustomTagLabelToValue.")]
 #endif
+#endif
+#if NET6_0_OR_GREATER
         [UnconditionalSuppressMessage("Trimming", "IL2067", Justification = "The helper is called with typeof(TItemValue), whose SelectBase generic parameter carries DynamicallyAccessedMembers(All); the compatibility path is guarded from Native AOT.")]
+#endif
         private static object ConvertTagLabelWithTypeDescriptor(Type valueType, string label)
             => TypeDescriptor.GetConverter(valueType).ConvertFromInvariantString(label);
 

@@ -18,6 +18,7 @@ rm -rf "${UNTRIMMED_DIR}"
 rm -rf "${TRIMMED_DIR}"
 rm -rf "${AOT_KEEP_IL_DIR}"
 mkdir -p "$(dirname "${OUTPUT_DIR}")"
+cd "${REPO_ROOT}"
 
 dotnet workload install wasm-tools
 

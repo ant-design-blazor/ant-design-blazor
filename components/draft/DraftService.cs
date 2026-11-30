@@ -110,7 +110,9 @@ namespace AntDesign
 #endif
 
 #if NET8_0_OR_GREATER
+#if NET6_0_OR_GREATER
         [UnconditionalSuppressMessage(
+#endif
             "Trimming",
             "IL2026",
             Justification = "This reflection-based compatibility overload is guarded by the runtime JSON reflection switch; trimmed and Native AOT callers can use the JsonTypeInfo overload.")]
@@ -162,7 +164,9 @@ namespace AntDesign
 #endif
 
 #if NET8_0_OR_GREATER
+#if NET6_0_OR_GREATER
         [UnconditionalSuppressMessage(
+#endif
             "Trimming",
             "IL2026",
             Justification = "This reflection-based compatibility overload is guarded by the runtime JSON reflection switch; trimmed and Native AOT callers can use the JsonTypeInfo overload.")]

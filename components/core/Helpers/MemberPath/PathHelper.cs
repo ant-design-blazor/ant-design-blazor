@@ -1,4 +1,4 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
+// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
@@ -97,7 +97,9 @@ namespace AntDesign.Core.Helpers.MemberPath
 
         private static readonly Func<PathGetConfig, LambdaExpression> _getLambdaFactory = CreateGetLambda;
 
+#if NET6_0_OR_GREATER
         [UnconditionalSuppressMessage("AOT", "IL3050", Justification = "This compatibility factory creates an expression delegate whose shape comes from the caller's runtime Type arguments. Registered typed accessors bypass this factory; arbitrary runtime delegate shapes cannot be guaranteed under Native AOT.")]
+#endif
         private static LambdaExpression CreateGetLambda(PathGetConfig key)
         {
             var (body, parameterExp) = GetExpression(key.Path, key.ItemType, key.ParamType, key.ValueType, key.CheckNull);
@@ -200,7 +202,9 @@ namespace AntDesign.Core.Helpers.MemberPath
 
         private static readonly Func<PathSetConfig, LambdaExpression> _setLambdaFactory = CreateSetLambda;
 
+#if NET6_0_OR_GREATER
         [UnconditionalSuppressMessage("AOT", "IL3050", Justification = "This compatibility factory creates an expression delegate whose shape comes from the caller's runtime Type arguments. Registered typed accessors bypass this factory; arbitrary runtime delegate shapes cannot be guaranteed under Native AOT.")]
+#endif
         private static LambdaExpression CreateSetLambda(PathSetConfig key)
         {
             var (body, itemParam, valueParam) = SetExpression(key.Path, key.ItemType, key.ParamType, key.ValueType);
@@ -251,8 +255,12 @@ namespace AntDesign.Core.Helpers.MemberPath
 
         #region Common Method
 
+#if NET6_0_OR_GREATER
         [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Arbitrary string paths require runtime PropertyOrField and indexer member lookup. Callers can use PathAccessorRegistry registrations to avoid this compatibility path.")]
+#endif
+#if NET6_0_OR_GREATER
         [UnconditionalSuppressMessage("Trimming", "IL2075", Justification = "Member types reached while walking an expression tree are not statically annotated. This method backs the arbitrary runtime-path compatibility API; generated accessors bypass its reflection.")]
+#endif
         private static (Expression body, Expression? test) BuildExpression(IEnumerable<PathNode> pathLink, Expression exp, bool checkNull)
         {
             Expression? test = null;

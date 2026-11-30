@@ -1,4 +1,4 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
+// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
@@ -202,7 +202,9 @@ public partial class GenerateFormItem<TModel> : ComponentBase
     }
 
 #if NETCOREAPP3_1_OR_GREATER
+#if NET6_0_OR_GREATER
     [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2070", Justification = "The legacy nested-form renderer enumerates properties on caller model types discovered at runtime. GenerateFormItemTemplateRegistry supplies a typed template and bypasses this fallback; unregistered models must preserve public properties.")]
+#endif
 #endif
     private void MakeSubformWithBlockStyle(PropertyInfo property, RenderTreeBuilder builder, object model,
         string structurePath, Type underlyingType, int sequenceIndex)
@@ -234,7 +236,9 @@ public partial class GenerateFormItem<TModel> : ComponentBase
     }
 
 #if NETCOREAPP3_1_OR_GREATER
+#if NET6_0_OR_GREATER
     [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2070", Justification = "The legacy nested-form renderer enumerates properties on caller model types discovered at runtime. GenerateFormItemTemplateRegistry supplies a typed template and bypasses this fallback; unregistered models must preserve public properties.")]
+#endif
 #endif
     private void MakeSubformWithCollapseStyle(PropertyInfo property, RenderTreeBuilder builder, object model,
         string structurePath, Type underlyingType, int sequenceIndex)
@@ -272,7 +276,9 @@ public partial class GenerateFormItem<TModel> : ComponentBase
     }
 
 #if NETCOREAPP3_1_OR_GREATER
+#if NET6_0_OR_GREATER
     [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("AOT", "IL3050", Justification = "The legacy form generator closes EventCallback<T> from a runtime model property type. GenerateFormItemTemplateRegistry supplies callbacks through statically typed templates and bypasses this path.")]
+#endif
 #endif
     private object? CreateEventCallback(Type callbackType, object receiver, Action<object> callback)
     {
@@ -312,8 +318,12 @@ public partial class GenerateFormItem<TModel> : ComponentBase
     }
 
 #if NETCOREAPP3_1_OR_GREATER
+#if NET6_0_OR_GREATER
     [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2055", Justification = "The legacy form generator closes input components from caller model property types discovered at runtime. GenerateFormItemTemplateRegistry provides statically typed controls and bypasses this dynamic fallback.")]
+#endif
+#if NET6_0_OR_GREATER
     [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("AOT", "IL3050", Justification = "The legacy form generator closes input components and Func<T> expression shapes from caller model property types discovered at runtime. GenerateFormItemTemplateRegistry provides statically typed controls and bypasses this path.")]
+#endif
 #endif
     private RenderFragment MakeFormItem(PropertyInfo property,
 #if NETCOREAPP3_1_OR_GREATER
