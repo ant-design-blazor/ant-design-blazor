@@ -20,12 +20,15 @@ namespace AntDesign.JsInterop
             {
                 key = k;
 
-                foreach (var item in subscriptionList)
+                lock (subscriptionList)
                 {
-                    if (item.Id == id)
+                    foreach (var item in subscriptionList)
                     {
-                        subscription = item;
-                        break;
+                        if (item.Id == id)
+                        {
+                            subscription = item;
+                            break;
+                        }
                     }
                 }
 
