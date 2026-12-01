@@ -163,7 +163,13 @@ public class DomEventListener(IJSRuntime jsRuntime, DomEventSubscriptionStore do
                     if (!domEventSubscriptionStore.TryGetValue(key, out var tempList))
                         return;
 
-                    foreach (var subscription in tempList)
+                    DomEventSubscription[] subscriptions;
+                    lock (tempList)
+                    {
+                        subscriptions = tempList.ToArray();
+                    }
+
+                    foreach (var subscription in subscriptions)
                     {
                         await subscription.InvokeJsonAsync(p);
                     }
@@ -178,7 +184,10 @@ public class DomEventListener(IJSRuntime jsRuntime, DomEventSubscriptionStore do
                 _ = domEventSubscriptionStore.TryGetValue(key, out list);
             }
         }
-        list.Add(new DomEventSubscription(callback, type, _id, isAsync, invokeJsonAsync));
+        lock (list)
+        {
+            list.Add(new DomEventSubscription(callback, type, _id, isAsync, invokeJsonAsync));
+        }
     }
 
     public void RemoveShared<T>(object dom, string eventName, Action<T> callback)
@@ -186,10 +195,13 @@ public class DomEventListener(IJSRuntime jsRuntime, DomEventSubscriptionStore do
         var key = FormatKey(dom, eventName);
         if (domEventSubscriptionStore.TryGetValue(key, out var subscriptions))
         {
-            var index = subscriptions.FindIndex(s => s.Id == _id && s.Delegate == (Delegate)callback);
-            if (index >= 0)
+            lock (subscriptions)
             {
-                subscriptions.RemoveAt(index);
+                var index = subscriptions.FindIndex(s => s.Id == _id && s.Delegate == (Delegate)callback);
+                if (index >= 0)
+                {
+                    subscriptions.RemoveAt(index);
+                }
             }
         }
     }
@@ -199,10 +211,13 @@ public class DomEventListener(IJSRuntime jsRuntime, DomEventSubscriptionStore do
         var key = FormatKey(dom, eventName);
         if (domEventSubscriptionStore.TryGetValue(key, out var subscriptions))
         {
-            var index = subscriptions.FindIndex(s => s.Id == _id && s.Delegate == (Delegate)callback);
-            if (index >= 0)
+            lock (subscriptions)
             {
-                subscriptions.RemoveAt(index);
+                var index = subscriptions.FindIndex(s => s.Id == _id && s.Delegate == (Delegate)callback);
+                if (index >= 0)
+                {
+                    subscriptions.RemoveAt(index);
+                }
             }
         }
     }
@@ -217,9 +232,14 @@ public class DomEventListener(IJSRuntime jsRuntime, DomEventSubscriptionStore do
             if (key != null && subscription != null)
             {
                 var tempList = domEventSubscriptionStore[key];
-                tempList.Remove(subscription);
+                bool isEmpty;
+                lock (tempList)
+                {
+                    tempList.Remove(subscription);
+                    isEmpty = tempList.Count == 0;
+                }
 
-                if (tempList.Count == 0 && _sharedDotNetObjectStore.TryGetValue(key, out var dotNetObject))
+                if (isEmpty && _sharedDotNetObjectStore.TryGetValue(key, out var dotNetObject))
                 {
                     jsRuntime.InvokeVoidAsync(JSInteropConstants.RemoveDomEventListener, key.Selector, key.EventName, dotNetObject);
 
