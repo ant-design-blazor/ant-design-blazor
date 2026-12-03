@@ -64,8 +64,7 @@ fi
 dotnet publish "${PUBLISH_ARGS[@]}"
 cp -rf "${PUBLISH_DIR}/wwwroot/." "${OUTPUT_DIR}/"
 cp -f "${PUBLISH_DIR}/staticwebapp.config.json" "${OUTPUT_DIR}/" 2>/dev/null || true
-cp -f "${SCRIPT_DIR}/cloudflare-pages/_routes.json" "${OUTPUT_DIR}/_routes.json"
-cp -f "${SCRIPT_DIR}/cloudflare-pages/_worker.js" "${OUTPUT_DIR}/_worker.js"
+python3 "${SCRIPT_DIR}/cloudflare-pages/generate-redirects.py" "${OUTPUT_DIR}"
 
 find "${OUTPUT_DIR}" -type f -name '*.html' -exec bash -c \
   'if [ "$(grep -o "<title>" "$1" | wc -l)" -gt 1 ]; then perl -0777 -i -pe "s/<title>.*?<\/title>//s" "$1"; fi' _ {} \;
