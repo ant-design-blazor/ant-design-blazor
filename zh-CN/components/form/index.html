@@ -1,0 +1,3526 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=0"/>
+    <meta no-antblazor-css=""/>
+    <!-- %%-PRERENDERING-DEFAULT-TITLE-%% Ant%20Design%20Blazor -->
+    <meta name="author" content="James Yeung"/>
+    <meta name="description" content="🌈A set of enterprise-class UI components based on Ant Design and Blazor WebAssembly."/>
+    <base href="/"/>
+    <link rel="icon" href="logo.png" type="image/x-icon"/>
+    <link rel="preconnect" href="https://C9UTAZSOWW-dsn.algolia.net" crossorigin=""/>
+    <link href="_framework/dotnet.2z403fpwxn.js" rel="preload" as="script" fetchpriority="high" crossorigin="anonymous" integrity="sha256-0tfVsYWJGw7Q7xyKdkEEdAUVWda8PhTSY/FYtJ5tsm8="/>
+    <script type="importmap">{
+  "imports": {
+    "./_content/AntDesign/AntDesign.lib.module.js": "./_content/AntDesign/AntDesign.d05dnpfa5s.lib.module.js",
+    "./_framework/dotnet.js": "./_framework/dotnet.2z403fpwxn.js",
+    "./_framework/dotnet.native.js": "./_framework/dotnet.native.genuzwxutr.js",
+    "./_framework/dotnet.runtime.js": "./_framework/dotnet.runtime.uyfhwbfd13.js"
+  },
+  "scopes": {},
+  "integrity": {
+    "./_content/AntDesign/AntDesign.d05dnpfa5s.lib.module.js": "sha256-Y7oJ7/rOncGnhfBrDAPc045cW9bF4cp1INbpZClDsxM=",
+    "./_content/AntDesign/AntDesign.lib.module.js": "sha256-Y7oJ7/rOncGnhfBrDAPc045cW9bF4cp1INbpZClDsxM=",
+    "./_framework/dotnet.2z403fpwxn.js": "sha256-0tfVsYWJGw7Q7xyKdkEEdAUVWda8PhTSY/FYtJ5tsm8=",
+    "./_framework/dotnet.js": "sha256-0tfVsYWJGw7Q7xyKdkEEdAUVWda8PhTSY/FYtJ5tsm8=",
+    "./_framework/dotnet.native.genuzwxutr.js": "sha256-CBsPy98qHJGnTHFcSpmCOOptMGVuVicaaF1uwmj9cAg=",
+    "./_framework/dotnet.native.js": "sha256-CBsPy98qHJGnTHFcSpmCOOptMGVuVicaaF1uwmj9cAg=",
+    "./_framework/dotnet.runtime.js": "sha256-FsddKLA9kAdfVKI0lZFago0rrc/gNe0yrVtP7+D/qN0=",
+    "./_framework/dotnet.runtime.uyfhwbfd13.js": "sha256-FsddKLA9kAdfVKI0lZFago0rrc/gNe0yrVtP7+D/qN0="
+  }
+}</script>
+    <link href="_content/AntDesign.Docs/css/default.css?v=doc-fix" rel="stylesheet"/>
+    <link href="manifest.json" rel="manifest"/>
+
+
+
+<!-- %%-PRERENDERING-HEADOUTLET-BEGIN-%% -->
+<title>&#x8868;&#x5355; Form - Ant Design Blazor</title>
+<!-- %%-PRERENDERING-HEADOUTLET-END-%% -->
+</head>
+
+<body>
+    <noscript>Out-of-the-box mid-stage front/design solution!</noscript>
+    <app>
+<!-- %%-PRERENDERING-LOADER-BEGIN-%% -->
+    <div b-prerendering-loader style="position: fixed; inset: 0; z-index: 1; background: var(--bp-loader-background, Canvas);">
+<!-- %%-PRERENDERING-LOADER-END-%% -->
+
+        <div id="root">
+            <style>
+                html,
+                body,
+                #root {
+                    height: 100%;
+                    margin: 0;
+                    padding: 0;
+                }
+
+                #root {
+                    /* background-image: url("_content/AntDesign.Docs/home_bg.png"); */
+                    background-repeat: no-repeat;
+                    background-size: 100% auto;
+                }
+
+                .page-loading-warp {
+                    padding: 98px;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                }
+
+                .ant-spin {
+                    -webkit-box-sizing: border-box;
+                    box-sizing: border-box;
+                    margin: 0;
+                    padding: 0;
+                    color: rgba(0, 0, 0, 0.65);
+                    font-size: 14px;
+                    font-variant: tabular-nums;
+                    line-height: 1.5;
+                    list-style: none;
+                    -webkit-font-feature-settings: 'tnum';
+                    font-feature-settings: 'tnum';
+                    position: absolute;
+                    display: none;
+                    color: #1890ff;
+                    text-align: center;
+                    vertical-align: middle;
+                    opacity: 0;
+                    -webkit-transition: -webkit-transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86);
+                    transition: -webkit-transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86);
+                    transition: transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86);
+                    transition: transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86), -webkit-transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86);
+                }
+
+                .ant-spin-spinning {
+                    position: static;
+                    display: inline-block;
+                    opacity: 1;
+                }
+
+                .ant-spin-dot {
+                    position: relative;
+                    display: inline-block;
+                    font-size: 20px;
+                    width: 20px;
+                    height: 20px;
+                }
+
+                .ant-spin-dot-item {
+                    position: absolute;
+                    display: block;
+                    width: 9px;
+                    height: 9px;
+                    background-color: #1890ff;
+                    border-radius: 100%;
+                    -webkit-transform: scale(0.75);
+                    -ms-transform: scale(0.75);
+                    transform: scale(0.75);
+                    -webkit-transform-origin: 50% 50%;
+                    -ms-transform-origin: 50% 50%;
+                    transform-origin: 50% 50%;
+                    opacity: 0.3;
+                    -webkit-animation: antSpinMove 1s infinite linear alternate;
+                    animation: antSpinMove 1s infinite linear alternate;
+                }
+
+                .ant-spin-dot-item:nth-child(1) {
+                    top: 0;
+                    left: 0;
+                }
+
+                .ant-spin-dot-item:nth-child(2) {
+                    top: 0;
+                    right: 0;
+                    -webkit-animation-delay: 0.4s;
+                    animation-delay: 0.4s;
+                }
+
+                .ant-spin-dot-item:nth-child(3) {
+                    right: 0;
+                    bottom: 0;
+                    -webkit-animation-delay: 0.8s;
+                    animation-delay: 0.8s;
+                }
+
+                .ant-spin-dot-item:nth-child(4) {
+                    bottom: 0;
+                    left: 0;
+                    -webkit-animation-delay: 1.2s;
+                    animation-delay: 1.2s;
+                }
+
+                .ant-spin-dot-spin {
+                    -webkit-transform: rotate(45deg);
+                    -ms-transform: rotate(45deg);
+                    transform: rotate(45deg);
+                    -webkit-animation: antRotate 1.2s infinite linear;
+                    animation: antRotate 1.2s infinite linear;
+                }
+
+                .ant-spin-lg .ant-spin-dot {
+                    font-size: 32px;
+                    width: 32px;
+                    height: 32px;
+                }
+
+                .ant-spin-lg .ant-spin-dot i {
+                    width: 14px;
+                    height: 14px;
+                }
+
+                @media all and (-ms-high-contrast: none), (-ms-high-contrast: active) {
+                    .ant-spin-blur {
+                        background: #fff;
+                        opacity: 0.5;
+                    }
+                }
+
+                @-webkit-keyframes antSpinMove {
+                    to {
+                        opacity: 1;
+                    }
+                }
+
+                @keyframes antSpinMove {
+                    to {
+                        opacity: 1;
+                    }
+                }
+
+                @-webkit-keyframes antRotate {
+                    to {
+                        -webkit-transform: rotate(405deg);
+                        transform: rotate(405deg);
+                    }
+                }
+
+                @keyframes antRotate {
+                    to {
+                        -webkit-transform: rotate(405deg);
+                        transform: rotate(405deg);
+                    }
+                }
+
+                .loading-progress-text:after {
+                    content: var(--blazor-load-percentage-text, "Loading");
+                }
+            </style>
+            <div style="display: flex; justify-content: center; align-items: center; flex-direction: column; min-height: 420px; height: 100%;">
+                <img src="logo.png" alt="logo" width="256"/>
+                <div class="page-loading-warp">
+                    <div class="ant-spin ant-spin-lg ant-spin-spinning">
+                        <span class="ant-spin-dot ant-spin-dot-spin">
+                            <i class="ant-spin-dot-item"></i>
+                            <i class="ant-spin-dot-item"></i>
+                            <i class="ant-spin-dot-item"></i>
+                            <i class="ant-spin-dot-item"></i>
+                        </span>
+                    </div>
+                </div>
+                <div style="display: flex; justify-content: center; align-items: center;">
+                    <div class="loading-progress-text"></div>
+                </div>
+            </div>
+        </div>
+    
+<!-- %%-PRERENDERING-LOADER-BEGIN-%% -->
+</div>
+<div b-prerendering-container inert style="position: fixed; inset: 0; overflow: auto;">
+<!-- %%-PRERENDERING-LOADER-END-%% -->
+<!-- %%-PRERENDERING-BEGIN-%% -->
+
+    <div id="react-content"><header id="header" class="clearfix ">
+    <div class="ant-row ant-row-top ant-row-start" style="row-gap: 0px;  flex-flow: nowrap; height: 64px;" id="ant-blazor-8adbec7c-d3d4-4a79-8fff-88f65c3ba300">
+        <div class="ant-col ant-col-xs-24 ant-col-sm-24 ant-col-md-6 ant-col-lg-6 ant-col-xl-5 ant-col-xxl-4" style="  " id="ant-blazor-be8a4755-9af9-4f74-9752-f5654ea6aebc">
+    <h1><a id="logo" href="/"><img alt="logo" src="/docs/assets/logo.svg">Ant Design Blazor
+                </a></h1>
+</div><div class="menu-row ant-col ant-col-md-18 ant-col-lg-18 ant-col-xl-19 ant-col-xxl-20" style="  " id="ant-blazor-b484b157-7bab-48ed-8c41-bb2105d6af5d">
+    <div id="search-box"><div id="docsearch"></div></div>
+
+
+    <ul class="menu-site ant-menu ant-menu-root ant-menu-light ant-menu-horizontal" id="nav" direction="ltr" role="menu">
+        
+<li class="ant-menu-item-only-child ant-menu-item" role="menuitem" style=" ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/docs" class=""><span>&#x6587;&#x6863;</span></a>
+            </span>
+        </li>
+<li class="ant-menu-item-only-child ant-menu-item ant-menu-item-selected" role="menuitem" style=" ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components" class=" active"><span>&#x7EC4;&#x4EF6;</span></a>
+            </span>
+        </li>
+<li class="ant-menu-item-only-child ant-menu-item" role="menuitem" style=" ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/charts" class=""><span>&#x56FE;&#x8868;</span></a>
+            </span>
+        </li>
+<li class="ant-menu-item-only-child ant-menu-item" role="menuitem" style=" ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/experimental" class=""><span>&#x9AD8;&#x9636;&#x529F;&#x80FD;</span></a>
+            </span>
+        </li>
+<li class="ant-menu-item-only-child ant-menu-item" role="menuitem" style=" ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/support" class="">支持 & 服务</a>
+            </span>
+        </li>
+<li class="ant-menu-item-only-child ant-menu-item" role="menuitem" style=" ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="https://x.antblazor.com/zh-CN" class="">AI</a>
+            </span>
+        </li>
+    </ul>
+
+    <button class="header-button ant-btn ant-btn-default ant-btn-sm" id="ant-blazor-8598de7d-658f-4a71-9219-d3d97d559a4c" type="button" __internal_stopPropagation_onclick ant-click-animating-without-extra-node="false">
+                <span>doc-fix</span>
+    </button>
+
+    <button class="header-button header-lang-button ant-btn ant-btn-default ant-btn-sm" id="ant-blazor-725e4b2e-6c67-4e07-b78d-b0ceb2f7c2bc" type="button" __internal_stopPropagation_onclick ant-click-animating-without-extra-node="false">
+                <span>English</span>
+    </button>
+
+    <button class="header-button ant-btn ant-btn-default ant-btn-sm" id="ant-blazor-91355aea-10f7-47ba-898d-a3030ea6c382" type="button" __internal_stopPropagation_onclick ant-click-animating-without-extra-node="false">
+                <span>RTL</span>
+    </button>
+<span id="github-btn" class="github-btn"><a class="gh-btn" href="//github.com/ant-design-blazor/ant-design-blazor" target="_blank"><span class="gh-ico" aria-hidden="true"></span>
+        <span class="gh-text">Star</span></a></span>
+</div>
+    </div>
+</header>
+
+
+<style>            
+.DocSearch-Hit-content-wrapper {
+    overflow: hidden;
+}
+</style>    <div data-show="true" class="ant-alert ant-alert-warning ant-alert-banner" style="  " Id="ant-blazor-4a7c0c64-6c7f-4b3c-bad3-17ab1b64c0d4">
+                <div class="ant-alert-icon">
+                    <span role="img" class="anticon anticon-notification" id="ant-blazor-97777684-c02f-4ae3-bdec-5fb91fcb69f5">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M880 112c-3.8 0-7.7.7-11.6 2.3L292 345.9H128c-8.8 0-16 7.4-16 16.6v299c0 9.2 7.2 16.6 16 16.6h101.7c-3.7 11.6-5.7 23.9-5.7 36.4 0 65.9 53.8 119.5 120 119.5 55.4 0 102.1-37.6 115.9-88.4l408.6 164.2c3.9 1.5 7.8 2.3 11.6 2.3 16.9 0 32-14.2 32-33.2V145.2C912 126.2 897 112 880 112zM344 762.3c-26.5 0-48-21.4-48-47.8 0-11.2 3.9-21.9 11-30.4l84.9 34.1c-2 24.6-22.7 44.1-47.9 44.1zm496 58.4L318.8 611.3l-12.9-5.2H184V417.9h121.9l12.9-5.2L840 203.3v617.4z"/></svg>
+</span>
+                </div>
+        <div class="ant-alert-content">
+                <div class="ant-alert-message">
+               为了能更好地了解您的商业使用需求，请参与 <a href="https://wj.qq.com/s2/10306537/c332/">Ant Design Blazor 商业应用调查</a>，一起建设商业应用社区，为企业系统研发赋能！
+            </div>
+
+        </div>
+    </div>
+<div class="main-wrapper">
+    <div class="ant-row ant-row-top ant-row-start" style="row-gap: 0px;  " id="ant-blazor-fd5b765a-7d40-4d62-9633-f9fa8cdae585">
+        <div class="main-menu ant-col ant-col-xs-24 ant-col-sm-24 ant-col-md-6 ant-col-lg-6 ant-col-xl-5 ant-col-xxl-4" style="  " id="ant-blazor-912045a8-7117-4fe6-b3f2-48f4388a0f47">
+    <div>
+    <div class="">
+        <section class="main-menu-inner">
+    <ul class="aside-container menu-site ant-menu ant-menu-root ant-menu-light ant-menu-inline" id="ant-blazor-5d79eb6e-f50a-4e86-aae8-4cd406c37e7b" direction="ltr" role="menu">
+        
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/overview" class=""><span>&#x7EC4;&#x4EF6;&#x603B;&#x89C8;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+<li class="ant-menu-item-group">
+    <div class="ant-menu-item-group-title">
+&#x901A;&#x7528;    </div>
+    <ul class="ant-menu-item-group-list">
+        
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/button" class=""><span>Button</span><span class="chinese">&#x6309;&#x94AE;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/icon" class=""><span>Icon</span><span class="chinese">&#x56FE;&#x6807;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/typography" class=""><span>Typography</span><span class="chinese">&#x6392;&#x7248;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+    </ul>
+</li><li class="ant-menu-item-group">
+    <div class="ant-menu-item-group-title">
+&#x5E03;&#x5C40;    </div>
+    <ul class="ant-menu-item-group-list">
+        
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/divider" class=""><span>Divider</span><span class="chinese">&#x5206;&#x5272;&#x7EBF;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/flex" class=""><span>Flex</span><span class="chinese">&#x5F39;&#x6027;&#x5E03;&#x5C40;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/grid" class=""><span>Grid</span><span class="chinese">&#x6805;&#x683C;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/layout" class=""><span>Layout</span><span class="chinese">&#x5E03;&#x5C40;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/space" class=""><span>Space</span><span class="chinese">&#x95F4;&#x8DDD;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+    </ul>
+</li><li class="ant-menu-item-group">
+    <div class="ant-menu-item-group-title">
+&#x5BFC;&#x822A;    </div>
+    <ul class="ant-menu-item-group-list">
+        
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/affix" class=""><span>Affix</span><span class="chinese">&#x56FE;&#x9489;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/breadcrumb" class=""><span>Breadcrumb</span><span class="chinese">&#x9762;&#x5305;&#x5C51;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/dropdown" class=""><span>Dropdown</span><span class="chinese">&#x4E0B;&#x62C9;&#x83DC;&#x5355;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/menu" class=""><span>Menu</span><span class="chinese">&#x5BFC;&#x822A;&#x83DC;&#x5355;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/pageheader" class=""><span>PageHeader</span><span class="chinese">&#x9875;&#x5934;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/pagination" class=""><span>Pagination</span><span class="chinese">&#x5206;&#x9875;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/steps" class=""><span>Steps</span><span class="chinese">&#x6B65;&#x9AA4;&#x6761;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+    </ul>
+</li><li class="ant-menu-item-group">
+    <div class="ant-menu-item-group-title">
+&#x6570;&#x636E;&#x5F55;&#x5165;    </div>
+    <ul class="ant-menu-item-group-list">
+        
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/autocomplete" class=""><span>AutoComplete</span><span class="chinese">&#x81EA;&#x52A8;&#x5B8C;&#x6210;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/cascader" class=""><span>Cascader</span><span class="chinese">&#x7EA7;&#x8054;&#x9009;&#x62E9;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/checkbox" class=""><span>Checkbox</span><span class="chinese">&#x591A;&#x9009;&#x6846;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/datepicker" class=""><span>DatePicker</span><span class="chinese">&#x65E5;&#x671F;&#x9009;&#x62E9;&#x6846;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item ant-menu-item-selected" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/form" class=" active"><span>Form</span><span class="chinese">&#x8868;&#x5355;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/input" class=""><span>Input</span><span class="chinese">&#x8F93;&#x5165;&#x6846;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/inputnumber" class=""><span>InputNumber</span><span class="chinese">&#x6570;&#x5B57;&#x8F93;&#x5165;&#x6846;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/mentions" class=""><span>Mentions</span><span class="chinese">&#x63D0;&#x53CA;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/radio" class=""><span>Radio</span><span class="chinese">&#x5355;&#x9009;&#x6846;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/rate" class=""><span>Rate</span><span class="chinese">&#x8BC4;&#x5206;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/select" class=""><span>Select</span><span class="chinese">&#x9009;&#x62E9;&#x5668;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/slider" class=""><span>Slider</span><span class="chinese">&#x6ED1;&#x52A8;&#x8F93;&#x5165;&#x6761;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/switch" class=""><span>Switch</span><span class="chinese">&#x5F00;&#x5173;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/timepicker" class=""><span>TimePicker</span><span class="chinese">&#x65F6;&#x95F4;&#x9009;&#x62E9;&#x6846;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/transfer" class=""><span>Transfer</span><span class="chinese">&#x7A7F;&#x68AD;&#x6846;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/treeselect" class=""><span>TreeSelect</span><span class="chinese">&#x6811;&#x9009;&#x62E9;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/upload" class=""><span>Upload</span><span class="chinese">&#x4E0A;&#x4F20;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+    </ul>
+</li><li class="ant-menu-item-group">
+    <div class="ant-menu-item-group-title">
+&#x6570;&#x636E;&#x5C55;&#x793A;    </div>
+    <ul class="ant-menu-item-group-list">
+        
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/avatar" class=""><span>Avatar</span><span class="chinese">&#x5934;&#x50CF;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/badge" class=""><span>Badge</span><span class="chinese">&#x5FBD;&#x6807;&#x6570;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/calendar" class=""><span>Calendar</span><span class="chinese">&#x65E5;&#x5386;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/card" class=""><span>Card</span><span class="chinese">&#x5361;&#x7247;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/carousel" class=""><span>Carousel</span><span class="chinese">&#x8D70;&#x9A6C;&#x706F;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/collapse" class=""><span>Collapse</span><span class="chinese">&#x6298;&#x53E0;&#x9762;&#x677F;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/comment" class=""><span>Comment</span><span class="chinese">&#x8BC4;&#x8BBA;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/descriptions" class=""><span>Descriptions</span><span class="chinese">&#x63CF;&#x8FF0;&#x5217;&#x8868;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/empty" class=""><span>Empty</span><span class="chinese">&#x7A7A;&#x72B6;&#x6001;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/image" class=""><span>Image</span><span class="chinese">&#x56FE;&#x7247;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/list" class=""><span>List</span><span class="chinese">&#x5217;&#x8868;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/popover" class=""><span>Popover</span><span class="chinese">&#x6C14;&#x6CE1;&#x5361;&#x7247;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/segmented" class=""><span>Segmented</span><span class="chinese">&#x5206;&#x6BB5;&#x63A7;&#x5236;&#x5668;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/statistic" class=""><span>Statistic</span><span class="chinese">&#x7EDF;&#x8BA1;&#x6570;&#x503C;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/table" class=""><span>Table</span><span class="chinese">&#x8868;&#x683C;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/tabs" class=""><span>Tabs</span><span class="chinese">&#x6807;&#x7B7E;&#x9875;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/tag" class=""><span>Tag</span><span class="chinese">&#x6807;&#x7B7E;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/timeline" class=""><span>Timeline</span><span class="chinese">&#x65F6;&#x95F4;&#x8F74;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/tooltip" class=""><span>Tooltip</span><span class="chinese">&#x6587;&#x5B57;&#x63D0;&#x793A;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/tree" class=""><span>Tree</span><span class="chinese">&#x6811;&#x5F62;&#x63A7;&#x4EF6;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+    </ul>
+</li><li class="ant-menu-item-group">
+    <div class="ant-menu-item-group-title">
+&#x53CD;&#x9988;    </div>
+    <ul class="ant-menu-item-group-list">
+        
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/alert" class=""><span>Alert</span><span class="chinese">&#x8B66;&#x544A;&#x63D0;&#x793A;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/drawer" class=""><span>Drawer</span><span class="chinese">&#x62BD;&#x5C49;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/message" class=""><span>Message</span><span class="chinese">&#x5168;&#x5C40;&#x63D0;&#x793A;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/modal" class=""><span>Modal</span><span class="chinese">&#x5BF9;&#x8BDD;&#x6846;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/notification" class=""><span>Notification</span><span class="chinese">&#x901A;&#x77E5;&#x63D0;&#x9192;&#x6846;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/popconfirm" class=""><span>Popconfirm</span><span class="chinese">&#x6C14;&#x6CE1;&#x786E;&#x8BA4;&#x6846;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/progress" class=""><span>Progress</span><span class="chinese">&#x8FDB;&#x5EA6;&#x6761;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/result" class=""><span>Result</span><span class="chinese">&#x7ED3;&#x679C;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/skeleton" class=""><span>Skeleton</span><span class="chinese">&#x9AA8;&#x67B6;&#x5C4F;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/spin" class=""><span>Spin</span><span class="chinese">&#x52A0;&#x8F7D;&#x4E2D;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/watermark" class=""><span>Watermark</span><span class="chinese">&#x6C34;&#x5370;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+    </ul>
+</li><li class="ant-menu-item-group">
+    <div class="ant-menu-item-group-title">
+&#x5176;&#x4ED6;    </div>
+    <ul class="ant-menu-item-group-list">
+        
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/anchor" class=""><span>Anchor</span><span class="chinese">&#x951A;&#x70B9;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="zh-CN/components/backtop" class=""><span>BackTop</span><span class="chinese">&#x56DE;&#x5230;&#x9876;&#x90E8;</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+    </ul>
+</li>
+    </ul>
+</section>
+    </div>
+</div>
+</div><div class="ant-col ant-col-xs-24 ant-col-sm-24 ant-col-md-18 ant-col-lg-18 ant-col-xl-19 ant-col-xxl-20" style="  " id="ant-blazor-1c2ba86b-955e-4733-b058-6f6d1d8cdea1">
+    <section class="main-container main-container-component"><article><div class="toc-affix"><div>
+    <div class="">
+        <div class="ant-anchor-wrapper" style="max-height: 100vh;" id="ant-blazor-983b58e5-b7fb-429f-9bff-1f7ac14628f2">
+    <div class="ant-anchor">
+        <div class="ant-anchor-ink">
+            <span class="ant-anchor-ink-ball" style="">
+            </span>
+        </div>
+        
+            
+                <div class="ant-anchor-link" id="ant-blazor-80f25ea7-3b9c-4bd2-bab2-50a0a7fb7072">
+    <a title="&#x57FA;&#x672C;&#x4F7F;&#x7528;" class="ant-anchor-link-title">&#x57FA;&#x672C;&#x4F7F;&#x7528;</a>
+    
+        
+    
+</div><div class="ant-anchor-link" id="ant-blazor-4a343b50-273e-4f91-9a04-b9f8d805881e">
+    <a title="&#x8868;&#x5355;&#x65B9;&#x6CD5;&#x8C03;&#x7528;" class="ant-anchor-link-title">&#x8868;&#x5355;&#x65B9;&#x6CD5;&#x8C03;&#x7528;</a>
+    
+        
+    
+</div><div class="ant-anchor-link" id="ant-blazor-af2b0274-e112-4978-8767-a4ff099ace52">
+    <a title="&#x9759;&#x6001;&#x8868;&#x5355;" class="ant-anchor-link-title">&#x9759;&#x6001;&#x8868;&#x5355;</a>
+    
+        
+    
+</div><div class="ant-anchor-link" id="ant-blazor-96dbcede-2280-4e34-beab-cefa0f026914">
+    <a title="&#x8868;&#x5355;&#x5E03;&#x5C40;" class="ant-anchor-link-title">&#x8868;&#x5355;&#x5E03;&#x5C40;</a>
+    
+        
+    
+</div><div class="ant-anchor-link" id="ant-blazor-a18616b3-2755-4ae5-9a33-e48eac0c703f">
+    <a title="&#x5FC5;&#x9009;&#x6837;&#x5F0F;" class="ant-anchor-link-title">&#x5FC5;&#x9009;&#x6837;&#x5F0F;</a>
+    
+        
+    
+</div><div class="ant-anchor-link" id="ant-blazor-faae98f2-b7de-494b-ba41-c43c5fb75467">
+    <a title="&#x8868;&#x5355;&#x5C3A;&#x5BF8;" class="ant-anchor-link-title">&#x8868;&#x5355;&#x5C3A;&#x5BF8;</a>
+    
+        
+    
+</div><div class="ant-anchor-link" id="ant-blazor-ccac835e-414f-4c23-8171-56f80d6fe597">
+    <a title="&#x590D;&#x6742;&#x4E00;&#x70B9;&#x7684;&#x63A7;&#x4EF6;" class="ant-anchor-link-title">&#x590D;&#x6742;&#x4E00;&#x70B9;&#x7684;&#x63A7;&#x4EF6;</a>
+    
+        
+    
+</div><div class="ant-anchor-link" id="ant-blazor-bf755496-37e9-41d2-abae-f5ce6e608a6f">
+    <a title="&#x81EA;&#x5B9A;&#x4E49;&#x8868;&#x5355;&#x63A7;&#x4EF6;" class="ant-anchor-link-title">&#x81EA;&#x5B9A;&#x4E49;&#x8868;&#x5355;&#x63A7;&#x4EF6;</a>
+    
+        
+    
+</div><div class="ant-anchor-link" id="ant-blazor-d0bb65b9-a262-420f-9e56-071d68431f84">
+    <a title="&#x8868;&#x683C;&#x7F16;&#x8F91;&#x4E0E;&#x9A8C;&#x8BC1;" class="ant-anchor-link-title">&#x8868;&#x683C;&#x7F16;&#x8F91;&#x4E0E;&#x9A8C;&#x8BC1;</a>
+    
+        
+    
+</div><div class="ant-anchor-link" id="ant-blazor-ca023b8c-f925-4395-8ff6-1094b4713e6e">
+    <a title="&#x5224;&#x65AD;&#x8868;&#x5355;&#x662F;&#x5426;&#x88AB;&#x4FEE;&#x6539;" class="ant-anchor-link-title">&#x5224;&#x65AD;&#x8868;&#x5355;&#x662F;&#x5426;&#x88AB;&#x4FEE;&#x6539;</a>
+    
+        
+    
+</div><div class="ant-anchor-link" id="ant-blazor-6e67beeb-2fef-4bdf-96ad-feb8533c9ffc">
+    <a title="&#x81EA;&#x5B9A;&#x4E49;&#x8868;&#x5355;&#x9A8C;&#x8BC1;&#x5668;" class="ant-anchor-link-title">&#x81EA;&#x5B9A;&#x4E49;&#x8868;&#x5355;&#x9A8C;&#x8BC1;&#x5668;</a>
+    
+        
+    
+</div><div class="ant-anchor-link" id="ant-blazor-48d071ea-b96a-4b23-8196-b6180b0f3da4">
+    <a title="&#x672C;&#x5730;&#x5316;" class="ant-anchor-link-title">&#x672C;&#x5730;&#x5316;</a>
+    
+        
+    
+</div><div class="ant-anchor-link" id="ant-blazor-258660a6-93d6-4f5b-be6d-205c69505d09">
+    <a title="&#x591A;&#x8868;&#x5355;&#x8054;&#x52A8;" class="ant-anchor-link-title">&#x591A;&#x8868;&#x5355;&#x8054;&#x52A8;</a>
+    
+        
+    
+</div><div class="ant-anchor-link" id="ant-blazor-afc3c30f-23a7-4a6f-a17f-fad44a71836e">
+    <a title="&#x9AD8;&#x7EA7;&#x641C;&#x7D22;" class="ant-anchor-link-title">&#x9AD8;&#x7EA7;&#x641C;&#x7D22;</a>
+    
+        
+    
+</div><div class="ant-anchor-link" id="ant-blazor-742e0bdb-b8a4-49db-8819-f88a3cb7cc57">
+    <a title="&#x52A8;&#x6001;&#x6A21;&#x578B;" class="ant-anchor-link-title">&#x52A8;&#x6001;&#x6A21;&#x578B;</a>
+    
+        
+    
+</div><div class="ant-anchor-link" id="ant-blazor-f794b702-7dd7-44dc-b081-baff284661b5">
+    <a title="&#x52A8;&#x6001;&#x5C5E;&#x6027;" class="ant-anchor-link-title">&#x52A8;&#x6001;&#x5C5E;&#x6027;</a>
+    
+        
+    
+</div><div class="ant-anchor-link" id="ant-blazor-ae26f705-a3bd-4085-8c59-fd728dbbc61e">
+    <a title="&#x81EA;&#x52A8;&#x751F;&#x6210;&#x8868;&#x5355;" class="ant-anchor-link-title">&#x81EA;&#x52A8;&#x751F;&#x6210;&#x8868;&#x5355;</a>
+    
+        
+    
+</div><div class="ant-anchor-link" id="ant-blazor-24f12908-8568-453d-95ed-c90b8470a812">
+    <a title="&#x5F00;&#x542F;&#x7EC4;&#x4EF6;&#x503C;&#x53D8;&#x66F4;&#x65F6;&#x9A8C;&#x8BC1;" class="ant-anchor-link-title">&#x5F00;&#x542F;&#x7EC4;&#x4EF6;&#x503C;&#x53D8;&#x66F4;&#x65F6;&#x9A8C;&#x8BC1;</a>
+    
+        
+    
+</div><div class="ant-anchor-link" id="ant-blazor-3be6248f-ce15-4618-bec5-b7a2472980d0">
+    <a title="&#x81EA;&#x5B9A;&#x4E49;&#x5217;&#x5E03;&#x5C40;" class="ant-anchor-link-title">&#x81EA;&#x5B9A;&#x4E49;&#x5217;&#x5E03;&#x5C40;</a>
+    
+        
+    
+</div><div class="ant-anchor-link" id="ant-blazor-70c7364f-3538-46f5-899c-da52c513ccae">
+    <a title="&#x9A8C;&#x8BC1;&#x65B9;&#x5F0F;" class="ant-anchor-link-title">&#x9A8C;&#x8BC1;&#x65B9;&#x5F0F;</a>
+    
+        
+    
+</div><div class="ant-anchor-link" id="ant-blazor-9e98d895-2cad-4a91-85a9-5b0fb5b215f6">
+    <a title="&#x52A8;&#x6001;&#x6821;&#x9A8C;&#x89C4;&#x5219;" class="ant-anchor-link-title">&#x52A8;&#x6001;&#x6821;&#x9A8C;&#x89C4;&#x5219;</a>
+    
+        
+    
+</div><div class="ant-anchor-link" id="ant-blazor-fbb48933-8abc-4379-b697-e87818fa456e">
+    <a title="&#x81EA;&#x5B9A;&#x4E49;&#x6821;&#x9A8C;" class="ant-anchor-link-title">&#x81EA;&#x5B9A;&#x4E49;&#x6821;&#x9A8C;</a>
+    
+        
+    
+</div><div class="ant-anchor-link" id="ant-blazor-71610ce1-fc89-4dc1-a2a5-2f286367b341">
+    <a title="&#x9A8C;&#x8BC1;&#x63D0;&#x793A;" class="ant-anchor-link-title">&#x9A8C;&#x8BC1;&#x63D0;&#x793A;</a>
+    
+        
+    
+</div><div class="ant-anchor-link" id="ant-blazor-7ac525f5-c47d-4f67-a614-48dbfd7cc85f">
+    <a title="&#x8BBE;&#x7F6E;&#x9A8C;&#x8BC1;&#x4FE1;&#x606F;" class="ant-anchor-link-title">&#x8BBE;&#x7F6E;&#x9A8C;&#x8BC1;&#x4FE1;&#x606F;</a>
+    
+        
+    
+</div><div class="ant-anchor-link" id="ant-blazor-236eb9b5-8f0e-4541-bc58-d34452df331f">
+    <a title="API" class="ant-anchor-link-title">API</a>
+    
+        
+    
+</div>
+            
+        
+    </div>
+</div>
+    </div>
+</div></div><section class="markdown"><h1>Form<span class="subtitle">&#x8868;&#x5355;</span><span class="widget"></span>
+                    <a href="https://github.com/ant-design-blazor/ant-design-blazor/edit/master/site/AntDesign.Docs/Demos/Components/Form/doc/index.zh-CN.md" class="edit-button" rel="noopener noreferrer" target="_blank"><span role="img" class="anticon anticon-edit" id="ant-blazor-fc5198f2-26b1-4cae-9410-b3ac9757695f">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M257.7 752c2 0 4-.2 6-.5L431.9 722c2-.4 3.9-1.3 5.3-2.8l423.9-423.9a9.96 9.96 0 0 0 0-14.1L694.9 114.9c-1.9-1.9-4.4-2.9-7.1-2.9s-5.2 1-7.1 2.9L256.8 538.8c-1.5 1.5-2.4 3.3-2.8 5.3l-29.5 168.2a33.5 33.5 0 0 0 9.4 29.8c6.6 6.4 14.9 9.9 23.8 9.9zm67.4-174.4L687.8 215l73.3 73.3-362.7 362.6-88.9 15.7 15.6-89zM880 836H144c-17.7 0-32 14.3-32 32v36c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-36c0-17.7-14.3-32-32-32z"/></svg>
+</span></a>
+
+    
+        
+    
+
+                    <div style="float:right;"><script async type="text/javascript" src="//cdn.carbonads.com/carbon.js?serve=CW7I6K7I&placement=antblazorcom&format=cover" id="_carbonads_js"></script></div></h1>
+                <section class="markdown"><p>高性能表单控件，自带数据域管理。包含数据录入、校验以及对应样式。</p>
+<h2>何时使用</h2>
+<ul>
+<li>用于创建一个实体或收集信息。</li>
+<li>需要对输入的数据类型进行校验时。</li>
+</ul>
+</section><h2 data-scrollama-index="1">Examples
+                        <span class="all-code-box-controls"><span role="img" class="code-box-expand-trigger anticon anticon-code" id="ant-blazor-6cd84ced-6985-41de-9001-7fefd745d6d4">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M516 673c0 4.4 3.4 8 7.5 8h185c4.1 0 7.5-3.6 7.5-8v-48c0-4.4-3.4-8-7.5-8h-185c-4.1 0-7.5 3.6-7.5 8v48zm-194.9 6.1l192-161c3.8-3.2 3.8-9.1 0-12.3l-192-160.9A7.95 7.95 0 0 0 308 351v62.7c0 2.4 1 4.6 2.9 6.1L420.7 512l-109.8 92.2a8.1 8.1 0 0 0-2.9 6.1V673c0 6.8 7.9 10.5 13.1 6.1zM880 112H144c-17.7 0-32 14.3-32 32v736c0 17.7 14.3 32 32 32h736c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zm-40 728H184V184h656v656z"/></svg>
+</span></span></h2></section>
+    <div class="ant-row ant-row-top ant-row-start" style="row-gap: 0px;  margin-left: -8px; margin-right: -8px;" id="ant-blazor-422aaa73-a169-4614-b44a-54462571d482">
+        <div class="code-boxes-col-1-1 ant-col ant-col-24" style="  padding-left: 8px; padding-right: 8px;" id="ant-blazor-1bcd2999-f0dd-4660-9c05-3e496ded20e0">
+    <div class="code-box" id="components-form-demo-basic"><section class="code-box-demo"><div class="ant-skeleton ant-skeleton-active" id="ant-blazor-ab69b6a6-a8ed-4d80-892b-10138d32c3d1">
+
+        <div class="ant-skeleton-content">
+                <h3 class="ant-skeleton-title" style="width:38%"></h3>
+                <ul class="ant-skeleton-paragraph">
+                        <li style="width:"></li>
+                        <li style="width:"></li>
+                        <li style="width:61%"></li>
+                </ul>
+        </div>
+
+</div></section>
+    <section class="code-box-meta markdown"><div class="code-box-title"><a>&#x57FA;&#x672C;&#x4F7F;&#x7528;</a>
+            <a class="edit-button" href="https://github.com/ant-design-blazor/ant-design-blazor/edit/master/site/AntDesign.Docs/Demos/Components/Form/demo/Basic.razor" target="_blank" rel="noopener noreferrer"><span role="img" class="anticon anticon-edit" id="ant-blazor-27e9a907-08f2-4270-ad1f-e4d23c9d2ec3">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M257.7 752c2 0 4-.2 6-.5L431.9 722c2-.4 3.9-1.3 5.3-2.8l423.9-423.9a9.96 9.96 0 0 0 0-14.1L694.9 114.9c-1.9-1.9-4.4-2.9-7.1-2.9s-5.2 1-7.1 2.9L256.8 538.8c-1.5 1.5-2.4 3.3-2.8 5.3l-29.5 168.2a33.5 33.5 0 0 0 9.4 29.8c6.6 6.4 14.9 9.9 23.8 9.9zm67.4-174.4L687.8 215l73.3 73.3-362.7 362.6-88.9 15.7 15.6-89zM880 836H144c-17.7 0-32 14.3-32 32v36c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-36c0-17.7-14.3-32-32-32z"/></svg>
+</span></a>
+
+    
+        
+    
+</div>
+        <div class="code-box-description"><p>基本的表单数据域控制展示，包含布局、初始化、验证、提交。</p>
+</div>
+        <div class="code-box-actions"><span role="img" class="code-box-code-copy code-box-code-action anticon anticon-snippets" id="ant-blazor-b2cc8a97-86d5-4f0e-9d64-56fffc041161">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M832 112H724V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H500V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H320c-17.7 0-32 14.3-32 32v120h-96c-17.7 0-32 14.3-32 32v632c0 17.7 14.3 32 32 32h512c17.7 0 32-14.3 32-32v-96h96c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zM664 888H232V336h218v174c0 22.1 17.9 40 40 40h174v338zm0-402H514V336h.2L664 485.8v.2zm128 274h-56V456L544 264H360v-80h68v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h152v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h68v576z"/></svg>
+</span>
+
+    
+        
+    
+
+            <span class="code-expand-icon code-box-code-action"><img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/wSAkBuJFbdxsosKKpqyq.svg" class="code-expand-icon-show" />
+                        <img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/OpROPHYqWmrMDBFMZtKF.svg" class="code-expand-icon-hide" /></span>
+
+    
+        
+    
+
+            </div></section>
+    <section class="highlight-wrapper "></section>
+    <style></style></div>
+</div><div class="code-boxes-col-1-1 ant-col ant-col-24" style="  padding-left: 8px; padding-right: 8px;" id="ant-blazor-f3fe2ab5-0856-4bb4-8e5f-45ba4f04d649">
+    <div class="code-box" id="components-form-demo-control-hooks"><section class="code-box-demo"><div class="ant-skeleton ant-skeleton-active" id="ant-blazor-9ddddf37-c75f-4242-8d96-c3effd24c079">
+
+        <div class="ant-skeleton-content">
+                <h3 class="ant-skeleton-title" style="width:38%"></h3>
+                <ul class="ant-skeleton-paragraph">
+                        <li style="width:"></li>
+                        <li style="width:"></li>
+                        <li style="width:61%"></li>
+                </ul>
+        </div>
+
+</div></section>
+    <section class="code-box-meta markdown"><div class="code-box-title"><a>&#x8868;&#x5355;&#x65B9;&#x6CD5;&#x8C03;&#x7528;</a>
+            <a class="edit-button" href="https://github.com/ant-design-blazor/ant-design-blazor/edit/master/site/AntDesign.Docs/Demos/Components/Form/demo/ControlHooks.razor" target="_blank" rel="noopener noreferrer"><span role="img" class="anticon anticon-edit" id="ant-blazor-465e8462-08c1-4cdc-acc9-f906dd0e6b5c">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M257.7 752c2 0 4-.2 6-.5L431.9 722c2-.4 3.9-1.3 5.3-2.8l423.9-423.9a9.96 9.96 0 0 0 0-14.1L694.9 114.9c-1.9-1.9-4.4-2.9-7.1-2.9s-5.2 1-7.1 2.9L256.8 538.8c-1.5 1.5-2.4 3.3-2.8 5.3l-29.5 168.2a33.5 33.5 0 0 0 9.4 29.8c6.6 6.4 14.9 9.9 23.8 9.9zm67.4-174.4L687.8 215l73.3 73.3-362.7 362.6-88.9 15.7 15.6-89zM880 836H144c-17.7 0-32 14.3-32 32v36c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-36c0-17.7-14.3-32-32-32z"/></svg>
+</span></a>
+
+    
+        
+    
+</div>
+        <div class="code-box-description"><p>通过 <code>@ref</code> 获取Form引用。</p>
+</div>
+        <div class="code-box-actions"><span role="img" class="code-box-code-copy code-box-code-action anticon anticon-snippets" id="ant-blazor-b668b6c6-5abe-46e7-be83-2de7d9bfbec3">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M832 112H724V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H500V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H320c-17.7 0-32 14.3-32 32v120h-96c-17.7 0-32 14.3-32 32v632c0 17.7 14.3 32 32 32h512c17.7 0 32-14.3 32-32v-96h96c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zM664 888H232V336h218v174c0 22.1 17.9 40 40 40h174v338zm0-402H514V336h.2L664 485.8v.2zm128 274h-56V456L544 264H360v-80h68v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h152v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h68v576z"/></svg>
+</span>
+
+    
+        
+    
+
+            <span class="code-expand-icon code-box-code-action"><img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/wSAkBuJFbdxsosKKpqyq.svg" class="code-expand-icon-show" />
+                        <img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/OpROPHYqWmrMDBFMZtKF.svg" class="code-expand-icon-hide" /></span>
+
+    
+        
+    
+
+            </div></section>
+    <section class="highlight-wrapper "></section>
+    <style></style></div>
+</div><div class="code-boxes-col-1-1 ant-col ant-col-24" style="  padding-left: 8px; padding-right: 8px;" id="ant-blazor-32109588-797e-42a3-8f8d-0461e2d9cb13">
+    <div class="code-box" id="components-form-demo-static"><section class="code-box-demo"><div class="ant-skeleton ant-skeleton-active" id="ant-blazor-ae7a7d9e-0e5e-4488-86aa-e0b8cc391e57">
+
+        <div class="ant-skeleton-content">
+                <h3 class="ant-skeleton-title" style="width:38%"></h3>
+                <ul class="ant-skeleton-paragraph">
+                        <li style="width:"></li>
+                        <li style="width:"></li>
+                        <li style="width:61%"></li>
+                </ul>
+        </div>
+
+</div></section>
+    <section class="code-box-meta markdown"><div class="code-box-title"><a>&#x9759;&#x6001;&#x8868;&#x5355;</a>
+            <a class="edit-button" href="https://github.com/ant-design-blazor/ant-design-blazor/edit/master/site/AntDesign.Docs/Demos/Components/Form/demo/Static.razor" target="_blank" rel="noopener noreferrer"><span role="img" class="anticon anticon-edit" id="ant-blazor-0e66e436-be61-4dc7-b28c-4ac8c0b68c67">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M257.7 752c2 0 4-.2 6-.5L431.9 722c2-.4 3.9-1.3 5.3-2.8l423.9-423.9a9.96 9.96 0 0 0 0-14.1L694.9 114.9c-1.9-1.9-4.4-2.9-7.1-2.9s-5.2 1-7.1 2.9L256.8 538.8c-1.5 1.5-2.4 3.3-2.8 5.3l-29.5 168.2a33.5 33.5 0 0 0 9.4 29.8c6.6 6.4 14.9 9.9 23.8 9.9zm67.4-174.4L687.8 215l73.3 73.3-362.7 362.6-88.9 15.7 15.6-89zM880 836H144c-17.7 0-32 14.3-32 32v36c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-36c0-17.7-14.3-32-32-32z"/></svg>
+</span></a>
+
+    
+        
+    
+</div>
+        <div class="code-box-description"><p>Form 支持 .NET 8 静态服务端渲染的表单验证，但有如下限制：</p>
+<ol>
+<li>必须设置 Form 的 <code>Name</code> 属性, 另外也支持设置 <code>Method</code> 和 <code>Enhance</code> (分别对应 EditForm 的 <code>FormName</code>、<code>Method</code>、<code>Enhance</code>)。</li>
+<li>表单组件的属性绑定，必须要用 <code>Model.Field</code>, 不能用 <code>@context.Field</code>。</li>
+<li>绑定的 Model 实例，需要标注 [SupplyParameterFromForm] 特性，当有多个表单时，还需要指定 <code>FormName</code> 参数与 Form 的 <code>Name</code> 一致。</li>
+</ol>
+<p>注意：</p>
+<ol>
+<li>由于在静态页面失去交互性，支持的输入组件仅限 Input、InputPassword、TextArea、Checkbox、Radio 以及使用 InputFile 的 Upload。其他的输入组件请使用原生 html 元素代替，也欢迎贡献。
+2.由于Form组件内部封装了EditForm，因此<a href="https://learn.microsoft.com/zh-cn/aspnet/core/blazor/forms/?view=aspnetcore-8.0#antiforgery-support">防伪标记</a> 会默认设置，如需取消请参考文档。</li>
+</ol>
+</div>
+        <div class="code-box-actions"><span role="img" class="code-box-code-copy code-box-code-action anticon anticon-snippets" id="ant-blazor-97ba41fc-1e71-4af2-ac7a-61fee9ec84ac">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M832 112H724V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H500V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H320c-17.7 0-32 14.3-32 32v120h-96c-17.7 0-32 14.3-32 32v632c0 17.7 14.3 32 32 32h512c17.7 0 32-14.3 32-32v-96h96c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zM664 888H232V336h218v174c0 22.1 17.9 40 40 40h174v338zm0-402H514V336h.2L664 485.8v.2zm128 274h-56V456L544 264H360v-80h68v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h152v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h68v576z"/></svg>
+</span>
+
+    
+        
+    
+
+            <span class="code-expand-icon code-box-code-action"><img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/wSAkBuJFbdxsosKKpqyq.svg" class="code-expand-icon-show" />
+                        <img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/OpROPHYqWmrMDBFMZtKF.svg" class="code-expand-icon-hide" /></span>
+
+    
+        
+    
+
+            </div></section>
+    <section class="highlight-wrapper "></section>
+    <style></style></div>
+</div><div class="code-boxes-col-1-1 ant-col ant-col-24" style="  padding-left: 8px; padding-right: 8px;" id="ant-blazor-8abb50e4-86f6-4743-8ee3-fe0e2d12d459">
+    <div class="code-box" id="components-form-demo-layout"><section class="code-box-demo"><div class="ant-skeleton ant-skeleton-active" id="ant-blazor-0c0a5f5a-211c-4eeb-b7f6-35749f4ac2a5">
+
+        <div class="ant-skeleton-content">
+                <h3 class="ant-skeleton-title" style="width:38%"></h3>
+                <ul class="ant-skeleton-paragraph">
+                        <li style="width:"></li>
+                        <li style="width:"></li>
+                        <li style="width:61%"></li>
+                </ul>
+        </div>
+
+</div></section>
+    <section class="code-box-meta markdown"><div class="code-box-title"><a>&#x8868;&#x5355;&#x5E03;&#x5C40;</a>
+            <a class="edit-button" href="https://github.com/ant-design-blazor/ant-design-blazor/edit/master/site/AntDesign.Docs/Demos/Components/Form/demo/Layout.razor" target="_blank" rel="noopener noreferrer"><span role="img" class="anticon anticon-edit" id="ant-blazor-bbb9b00b-de0d-453d-b5a1-b7eb62159856">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M257.7 752c2 0 4-.2 6-.5L431.9 722c2-.4 3.9-1.3 5.3-2.8l423.9-423.9a9.96 9.96 0 0 0 0-14.1L694.9 114.9c-1.9-1.9-4.4-2.9-7.1-2.9s-5.2 1-7.1 2.9L256.8 538.8c-1.5 1.5-2.4 3.3-2.8 5.3l-29.5 168.2a33.5 33.5 0 0 0 9.4 29.8c6.6 6.4 14.9 9.9 23.8 9.9zm67.4-174.4L687.8 215l73.3 73.3-362.7 362.6-88.9 15.7 15.6-89zM880 836H144c-17.7 0-32 14.3-32 32v36c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-36c0-17.7-14.3-32-32-32z"/></svg>
+</span></a>
+
+    
+        
+    
+</div>
+        <div class="code-box-description"><p>表单有三种布局。</p>
+</div>
+        <div class="code-box-actions"><span role="img" class="code-box-code-copy code-box-code-action anticon anticon-snippets" id="ant-blazor-3396e46e-9bec-409f-8f34-fc90abc40822">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M832 112H724V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H500V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H320c-17.7 0-32 14.3-32 32v120h-96c-17.7 0-32 14.3-32 32v632c0 17.7 14.3 32 32 32h512c17.7 0 32-14.3 32-32v-96h96c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zM664 888H232V336h218v174c0 22.1 17.9 40 40 40h174v338zm0-402H514V336h.2L664 485.8v.2zm128 274h-56V456L544 264H360v-80h68v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h152v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h68v576z"/></svg>
+</span>
+
+    
+        
+    
+
+            <span class="code-expand-icon code-box-code-action"><img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/wSAkBuJFbdxsosKKpqyq.svg" class="code-expand-icon-show" />
+                        <img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/OpROPHYqWmrMDBFMZtKF.svg" class="code-expand-icon-hide" /></span>
+
+    
+        
+    
+
+            </div></section>
+    <section class="highlight-wrapper "></section>
+    <style></style></div>
+</div><div class="code-boxes-col-1-1 ant-col ant-col-24" style="  padding-left: 8px; padding-right: 8px;" id="ant-blazor-1998112c-f5ab-41c9-99b4-7400adb2dd8a">
+    <div class="code-box" id="components-form-demo-required-mark"><section class="code-box-demo"><div class="ant-skeleton ant-skeleton-active" id="ant-blazor-8a54b09e-5902-4fbf-bf1a-fe905e27eddb">
+
+        <div class="ant-skeleton-content">
+                <h3 class="ant-skeleton-title" style="width:38%"></h3>
+                <ul class="ant-skeleton-paragraph">
+                        <li style="width:"></li>
+                        <li style="width:"></li>
+                        <li style="width:61%"></li>
+                </ul>
+        </div>
+
+</div></section>
+    <section class="code-box-meta markdown"><div class="code-box-title"><a>&#x5FC5;&#x9009;&#x6837;&#x5F0F;</a>
+            <a class="edit-button" href="https://github.com/ant-design-blazor/ant-design-blazor/edit/master/site/AntDesign.Docs/Demos/Components/Form/demo/RequiredMark.razor" target="_blank" rel="noopener noreferrer"><span role="img" class="anticon anticon-edit" id="ant-blazor-a0a50eff-9cb6-418e-a887-10e6dcf5b92e">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M257.7 752c2 0 4-.2 6-.5L431.9 722c2-.4 3.9-1.3 5.3-2.8l423.9-423.9a9.96 9.96 0 0 0 0-14.1L694.9 114.9c-1.9-1.9-4.4-2.9-7.1-2.9s-5.2 1-7.1 2.9L256.8 538.8c-1.5 1.5-2.4 3.3-2.8 5.3l-29.5 168.2a33.5 33.5 0 0 0 9.4 29.8c6.6 6.4 14.9 9.9 23.8 9.9zm67.4-174.4L687.8 215l73.3 73.3-362.7 362.6-88.9 15.7 15.6-89zM880 836H144c-17.7 0-32 14.3-32 32v36c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-36c0-17.7-14.3-32-32-32z"/></svg>
+</span></a>
+
+    
+        
+    
+</div>
+        <div class="code-box-description"><p>通过 <code>RequiredMark</code> 切换必选与可选样式。</p>
+</div>
+        <div class="code-box-actions"><span role="img" class="code-box-code-copy code-box-code-action anticon anticon-snippets" id="ant-blazor-e8e3a94d-44df-444f-aa95-3e6ad470533f">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M832 112H724V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H500V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H320c-17.7 0-32 14.3-32 32v120h-96c-17.7 0-32 14.3-32 32v632c0 17.7 14.3 32 32 32h512c17.7 0 32-14.3 32-32v-96h96c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zM664 888H232V336h218v174c0 22.1 17.9 40 40 40h174v338zm0-402H514V336h.2L664 485.8v.2zm128 274h-56V456L544 264H360v-80h68v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h152v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h68v576z"/></svg>
+</span>
+
+    
+        
+    
+
+            <span class="code-expand-icon code-box-code-action"><img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/wSAkBuJFbdxsosKKpqyq.svg" class="code-expand-icon-show" />
+                        <img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/OpROPHYqWmrMDBFMZtKF.svg" class="code-expand-icon-hide" /></span>
+
+    
+        
+    
+
+            </div></section>
+    <section class="highlight-wrapper "></section>
+    <style></style></div>
+</div><div class="code-boxes-col-1-1 ant-col ant-col-24" style="  padding-left: 8px; padding-right: 8px;" id="ant-blazor-8a8598cf-a248-49e8-aa84-3df5918ac2d5">
+    <div class="code-box" id="components-form-demo-size"><section class="code-box-demo"><div class="ant-skeleton ant-skeleton-active" id="ant-blazor-1f937062-637d-4e99-adfd-6dec778abb79">
+
+        <div class="ant-skeleton-content">
+                <h3 class="ant-skeleton-title" style="width:38%"></h3>
+                <ul class="ant-skeleton-paragraph">
+                        <li style="width:"></li>
+                        <li style="width:"></li>
+                        <li style="width:61%"></li>
+                </ul>
+        </div>
+
+</div></section>
+    <section class="code-box-meta markdown"><div class="code-box-title"><a>&#x8868;&#x5355;&#x5C3A;&#x5BF8;</a>
+            <a class="edit-button" href="https://github.com/ant-design-blazor/ant-design-blazor/edit/master/site/AntDesign.Docs/Demos/Components/Form/demo/Size.razor" target="_blank" rel="noopener noreferrer"><span role="img" class="anticon anticon-edit" id="ant-blazor-f9ac4e4c-dc78-4b4e-b853-a1ad45e51b47">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M257.7 752c2 0 4-.2 6-.5L431.9 722c2-.4 3.9-1.3 5.3-2.8l423.9-423.9a9.96 9.96 0 0 0 0-14.1L694.9 114.9c-1.9-1.9-4.4-2.9-7.1-2.9s-5.2 1-7.1 2.9L256.8 538.8c-1.5 1.5-2.4 3.3-2.8 5.3l-29.5 168.2a33.5 33.5 0 0 0 9.4 29.8c6.6 6.4 14.9 9.9 23.8 9.9zm67.4-174.4L687.8 215l73.3 73.3-362.7 362.6-88.9 15.7 15.6-89zM880 836H144c-17.7 0-32 14.3-32 32v36c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-36c0-17.7-14.3-32-32-32z"/></svg>
+</span></a>
+
+    
+        
+    
+</div>
+        <div class="code-box-description"><p>设置表单组件尺寸，仅对 antd 组件有效。</p>
+</div>
+        <div class="code-box-actions"><span role="img" class="code-box-code-copy code-box-code-action anticon anticon-snippets" id="ant-blazor-1cc0a382-9f5d-4641-b7a3-6a89a6a5532b">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M832 112H724V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H500V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H320c-17.7 0-32 14.3-32 32v120h-96c-17.7 0-32 14.3-32 32v632c0 17.7 14.3 32 32 32h512c17.7 0 32-14.3 32-32v-96h96c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zM664 888H232V336h218v174c0 22.1 17.9 40 40 40h174v338zm0-402H514V336h.2L664 485.8v.2zm128 274h-56V456L544 264H360v-80h68v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h152v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h68v576z"/></svg>
+</span>
+
+    
+        
+    
+
+            <span class="code-expand-icon code-box-code-action"><img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/wSAkBuJFbdxsosKKpqyq.svg" class="code-expand-icon-show" />
+                        <img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/OpROPHYqWmrMDBFMZtKF.svg" class="code-expand-icon-hide" /></span>
+
+    
+        
+    
+
+            </div></section>
+    <section class="highlight-wrapper "></section>
+    <style></style></div>
+</div><div class="code-boxes-col-1-1 ant-col ant-col-24" style="  padding-left: 8px; padding-right: 8px;" id="ant-blazor-7579f38c-5f5e-41ab-b1aa-88f873d43749">
+    <div class="code-box" id="components-form-demo-complex-form-control"><section class="code-box-demo"><div class="ant-skeleton ant-skeleton-active" id="ant-blazor-3c46a76b-ff22-4cae-98e3-4aa16758f855">
+
+        <div class="ant-skeleton-content">
+                <h3 class="ant-skeleton-title" style="width:38%"></h3>
+                <ul class="ant-skeleton-paragraph">
+                        <li style="width:"></li>
+                        <li style="width:"></li>
+                        <li style="width:61%"></li>
+                </ul>
+        </div>
+
+</div></section>
+    <section class="code-box-meta markdown"><div class="code-box-title"><a>&#x590D;&#x6742;&#x4E00;&#x70B9;&#x7684;&#x63A7;&#x4EF6;</a>
+            <a class="edit-button" href="https://github.com/ant-design-blazor/ant-design-blazor/edit/master/site/AntDesign.Docs/Demos/Components/Form/demo/ComplexFormControl.razor" target="_blank" rel="noopener noreferrer"><span role="img" class="anticon anticon-edit" id="ant-blazor-c197efde-0e34-478d-9491-0d75e5596876">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M257.7 752c2 0 4-.2 6-.5L431.9 722c2-.4 3.9-1.3 5.3-2.8l423.9-423.9a9.96 9.96 0 0 0 0-14.1L694.9 114.9c-1.9-1.9-4.4-2.9-7.1-2.9s-5.2 1-7.1 2.9L256.8 538.8c-1.5 1.5-2.4 3.3-2.8 5.3l-29.5 168.2a33.5 33.5 0 0 0 9.4 29.8c6.6 6.4 14.9 9.9 23.8 9.9zm67.4-174.4L687.8 215l73.3 73.3-362.7 362.6-88.9 15.7 15.6-89zM880 836H144c-17.7 0-32 14.3-32 32v36c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-36c0-17.7-14.3-32-32-32z"/></svg>
+</span></a>
+
+    
+        
+    
+</div>
+        <div class="code-box-description"><p>这里演示 <code>FormItem</code> 内有多个元素的使用方式。</p>
+<p>这里展示了三种典型场景：</p>
+<ul>
+<li><p><code>Username</code>：输入框后面有描述文案或其他组件，在 <code>FormItem</code> 内只有使用了@bind-Value的组件才会绑定到FormItem，其他组件可任意添加。</p>
+</li>
+<li><p><code>Address</code>：有两个控件，在 <code>FormItem</code> 内使用两个 <code>&lt;FormItem NoStyle /&gt;</code> 分别绑定对应控件（一个FormItem下只能出现一个使用了@bing-Value的控件），对FormItem使用NoStyle，则FormItem的Grid布局会被忽略，就算主动使用了LabelCol或WrapperCol也不会产生效果。</p>
+<p>这个场景还展示了复杂类型的表单验证，Address 属性是一个包含了两个属性的类型，当级联表单项绑定了它的属性时，会继承这个属性的所有 Attributes，但由于表单未绑定这个属性，外部表单无法获取 Required 和 Label。</p>
+</li>
+<li><p><code>BirthDate</code>：有两个内联控件，错误信息展示各自控件下，使用两个 <code>&lt;FormItem /&gt;</code> 分别绑定对应控件，并修改 <code>style</code> 使其内联布局。</p>
+</li>
+</ul>
+<p>更复杂的封装复用方式可以参考下面的 <code>自定义表单控件</code> 。</p>
+</div>
+        <div class="code-box-actions"><span role="img" class="code-box-code-copy code-box-code-action anticon anticon-snippets" id="ant-blazor-ba167fb9-b302-4663-9552-bafdae1ccf92">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M832 112H724V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H500V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H320c-17.7 0-32 14.3-32 32v120h-96c-17.7 0-32 14.3-32 32v632c0 17.7 14.3 32 32 32h512c17.7 0 32-14.3 32-32v-96h96c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zM664 888H232V336h218v174c0 22.1 17.9 40 40 40h174v338zm0-402H514V336h.2L664 485.8v.2zm128 274h-56V456L544 264H360v-80h68v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h152v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h68v576z"/></svg>
+</span>
+
+    
+        
+    
+
+            <span class="code-expand-icon code-box-code-action"><img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/wSAkBuJFbdxsosKKpqyq.svg" class="code-expand-icon-show" />
+                        <img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/OpROPHYqWmrMDBFMZtKF.svg" class="code-expand-icon-hide" /></span>
+
+    
+        
+    
+
+            </div></section>
+    <section class="highlight-wrapper "></section>
+    <style></style></div>
+</div><div class="code-boxes-col-1-1 ant-col ant-col-24" style="  padding-left: 8px; padding-right: 8px;" id="ant-blazor-625d33f2-a2f0-4bd1-9569-d68111a4c7e1">
+    <div class="code-box" id="components-form-demo-customized-form-controls"><section class="code-box-demo"><div class="ant-skeleton ant-skeleton-active" id="ant-blazor-03620cdf-0e6f-485f-8ce0-dc25a1631d91">
+
+        <div class="ant-skeleton-content">
+                <h3 class="ant-skeleton-title" style="width:38%"></h3>
+                <ul class="ant-skeleton-paragraph">
+                        <li style="width:"></li>
+                        <li style="width:"></li>
+                        <li style="width:61%"></li>
+                </ul>
+        </div>
+
+</div></section>
+    <section class="code-box-meta markdown"><div class="code-box-title"><a>&#x81EA;&#x5B9A;&#x4E49;&#x8868;&#x5355;&#x63A7;&#x4EF6;</a>
+            <a class="edit-button" href="https://github.com/ant-design-blazor/ant-design-blazor/edit/master/site/AntDesign.Docs/Demos/Components/Form/demo/CustomizedFormControls.razor" target="_blank" rel="noopener noreferrer"><span role="img" class="anticon anticon-edit" id="ant-blazor-417f4ceb-7e90-4c28-a392-1b812a9af89f">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M257.7 752c2 0 4-.2 6-.5L431.9 722c2-.4 3.9-1.3 5.3-2.8l423.9-423.9a9.96 9.96 0 0 0 0-14.1L694.9 114.9c-1.9-1.9-4.4-2.9-7.1-2.9s-5.2 1-7.1 2.9L256.8 538.8c-1.5 1.5-2.4 3.3-2.8 5.3l-29.5 168.2a33.5 33.5 0 0 0 9.4 29.8c6.6 6.4 14.9 9.9 23.8 9.9zm67.4-174.4L687.8 215l73.3 73.3-362.7 362.6-88.9 15.7 15.6-89zM880 836H144c-17.7 0-32 14.3-32 32v36c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-36c0-17.7-14.3-32-32-32z"/></svg>
+</span></a>
+
+    
+        
+    
+</div>
+        <div class="code-box-description"><p>自定义或第三方的表单控件，也可以与 Form 组件一起使用。只要该组件遵循以下的约定：</p>
+<blockquote>
+<ul>
+<li>继承AntInputComponentBase</li>
+<li>当需要给控件值（Value）赋值时，改为给CurrentValue赋值（Value和CurrentValue均来自AntInputComponentBase）</li>
+<li>详情可参考：参考：<a href="https://github.com/ant-design-blazor/ant-design-blazor/wiki/%E5%A6%82%E4%BD%95%E5%AE%9E%E7%8E%B0%E6%94%AF%E6%8C%81Form%E8%A1%A8%E5%8D%95%E7%9A%84%E7%BB%84%E4%BB%B6%EF%BC%9F">如何实现支持Form表单的组件？</a></li>
+</ul>
+</blockquote>
+<p>Price:</p>
+<pre><code class="language-C#">public class Price
+{
+    public int Number { get; set; }
+    public string Currency { get; set; }
+}
+</code></pre>
+<p>PriceInput.razor:</p>
+<pre><code class="language-C#">@namespace AntDesign.Docs
+@inherits AntInputComponentBase&lt;Price&gt;
+
+&lt;span&gt;
+    &lt;Input @bind-Value=&quot;@Value.Number&quot;
+           style=&quot;width: 100px&quot; /&gt;
+  
+    &lt;RadioGroup @bind-Value=&quot;@Value.Currency&quot;
+                style=&quot;width: 280px; margin: 0 8px&quot;&gt;
+        &lt;Radio RadioButton Value=@(&quot;rmb&quot;)&gt;RMB&lt;/Radio&gt;
+        &lt;Radio RadioButton Value=@(&quot;dollar&quot;)&gt;Dollar&lt;/Radio&gt;
+    &lt;/RadioGroup&gt;
+&lt;/span&gt;
+</code></pre>
+</div>
+        <div class="code-box-actions"><span role="img" class="code-box-code-copy code-box-code-action anticon anticon-snippets" id="ant-blazor-1de950ed-6c33-43f3-8192-98237735b648">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M832 112H724V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H500V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H320c-17.7 0-32 14.3-32 32v120h-96c-17.7 0-32 14.3-32 32v632c0 17.7 14.3 32 32 32h512c17.7 0 32-14.3 32-32v-96h96c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zM664 888H232V336h218v174c0 22.1 17.9 40 40 40h174v338zm0-402H514V336h.2L664 485.8v.2zm128 274h-56V456L544 264H360v-80h68v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h152v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h68v576z"/></svg>
+</span>
+
+    
+        
+    
+
+            <span class="code-expand-icon code-box-code-action"><img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/wSAkBuJFbdxsosKKpqyq.svg" class="code-expand-icon-show" />
+                        <img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/OpROPHYqWmrMDBFMZtKF.svg" class="code-expand-icon-hide" /></span>
+
+    
+        
+    
+
+            </div></section>
+    <section class="highlight-wrapper "></section>
+    <style></style></div>
+</div><div class="code-boxes-col-1-1 ant-col ant-col-24" style="  padding-left: 8px; padding-right: 8px;" id="ant-blazor-d559b82c-cc10-4aa5-9011-9038b5f809be">
+    <div class="code-box" id="components-form-demo-nest-table"><section class="code-box-demo"><div class="ant-skeleton ant-skeleton-active" id="ant-blazor-297d4424-3813-456a-a486-d4d5cc17bf35">
+
+        <div class="ant-skeleton-content">
+                <h3 class="ant-skeleton-title" style="width:38%"></h3>
+                <ul class="ant-skeleton-paragraph">
+                        <li style="width:"></li>
+                        <li style="width:"></li>
+                        <li style="width:61%"></li>
+                </ul>
+        </div>
+
+</div></section>
+    <section class="code-box-meta markdown"><div class="code-box-title"><a>&#x8868;&#x683C;&#x7F16;&#x8F91;&#x4E0E;&#x9A8C;&#x8BC1;</a>
+            <a class="edit-button" href="https://github.com/ant-design-blazor/ant-design-blazor/edit/master/site/AntDesign.Docs/Demos/Components/Form/demo/NestTable.razor" target="_blank" rel="noopener noreferrer"><span role="img" class="anticon anticon-edit" id="ant-blazor-d3d2e5cf-5eca-471e-992e-4d9414194534">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M257.7 752c2 0 4-.2 6-.5L431.9 722c2-.4 3.9-1.3 5.3-2.8l423.9-423.9a9.96 9.96 0 0 0 0-14.1L694.9 114.9c-1.9-1.9-4.4-2.9-7.1-2.9s-5.2 1-7.1 2.9L256.8 538.8c-1.5 1.5-2.4 3.3-2.8 5.3l-29.5 168.2a33.5 33.5 0 0 0 9.4 29.8c6.6 6.4 14.9 9.9 23.8 9.9zm67.4-174.4L687.8 215l73.3 73.3-362.7 362.6-88.9 15.7 15.6-89zM880 836H144c-17.7 0-32 14.3-32 32v36c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-36c0-17.7-14.3-32-32-32z"/></svg>
+</span></a>
+
+    
+        
+    
+</div>
+        <div class="code-box-description"><p>支持使用表格作为表单组件，并验证单元格编辑。</p>
+</div>
+        <div class="code-box-actions"><span role="img" class="code-box-code-copy code-box-code-action anticon anticon-snippets" id="ant-blazor-6e70cd5b-82a5-443e-b0af-d62ff0b3fe61">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M832 112H724V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H500V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H320c-17.7 0-32 14.3-32 32v120h-96c-17.7 0-32 14.3-32 32v632c0 17.7 14.3 32 32 32h512c17.7 0 32-14.3 32-32v-96h96c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zM664 888H232V336h218v174c0 22.1 17.9 40 40 40h174v338zm0-402H514V336h.2L664 485.8v.2zm128 274h-56V456L544 264H360v-80h68v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h152v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h68v576z"/></svg>
+</span>
+
+    
+        
+    
+
+            <span class="code-expand-icon code-box-code-action"><img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/wSAkBuJFbdxsosKKpqyq.svg" class="code-expand-icon-show" />
+                        <img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/OpROPHYqWmrMDBFMZtKF.svg" class="code-expand-icon-hide" /></span>
+
+    
+        
+    
+
+            </div></section>
+    <section class="highlight-wrapper "></section>
+    <style></style></div>
+</div><div class="code-boxes-col-1-1 ant-col ant-col-24" style="  padding-left: 8px; padding-right: 8px;" id="ant-blazor-70165c4c-5aad-4fed-8363-54a2a111a61c">
+    <div class="code-box" id="components-form-demo-is-modified"><section class="code-box-demo"><div class="ant-skeleton ant-skeleton-active" id="ant-blazor-41fca5a6-43ef-49a5-a0d1-43f9b5491979">
+
+        <div class="ant-skeleton-content">
+                <h3 class="ant-skeleton-title" style="width:38%"></h3>
+                <ul class="ant-skeleton-paragraph">
+                        <li style="width:"></li>
+                        <li style="width:"></li>
+                        <li style="width:61%"></li>
+                </ul>
+        </div>
+
+</div></section>
+    <section class="code-box-meta markdown"><div class="code-box-title"><a>&#x5224;&#x65AD;&#x8868;&#x5355;&#x662F;&#x5426;&#x88AB;&#x4FEE;&#x6539;</a>
+            <a class="edit-button" href="https://github.com/ant-design-blazor/ant-design-blazor/edit/master/site/AntDesign.Docs/Demos/Components/Form/demo/IsModified.razor" target="_blank" rel="noopener noreferrer"><span role="img" class="anticon anticon-edit" id="ant-blazor-8ffc695d-d64c-49b2-8599-4a15636ab1d3">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M257.7 752c2 0 4-.2 6-.5L431.9 722c2-.4 3.9-1.3 5.3-2.8l423.9-423.9a9.96 9.96 0 0 0 0-14.1L694.9 114.9c-1.9-1.9-4.4-2.9-7.1-2.9s-5.2 1-7.1 2.9L256.8 538.8c-1.5 1.5-2.4 3.3-2.8 5.3l-29.5 168.2a33.5 33.5 0 0 0 9.4 29.8c6.6 6.4 14.9 9.9 23.8 9.9zm67.4-174.4L687.8 215l73.3 73.3-362.7 362.6-88.9 15.7 15.6-89zM880 836H144c-17.7 0-32 14.3-32 32v36c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-36c0-17.7-14.3-32-32-32z"/></svg>
+</span></a>
+
+    
+        
+    
+</div>
+        <div class="code-box-description"><p>通过 <code>IForm.IsModified</code> 判断表单修改。</p>
+</div>
+        <div class="code-box-actions"><span role="img" class="code-box-code-copy code-box-code-action anticon anticon-snippets" id="ant-blazor-0196a365-dcd1-4f52-a795-c518563e6917">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M832 112H724V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H500V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H320c-17.7 0-32 14.3-32 32v120h-96c-17.7 0-32 14.3-32 32v632c0 17.7 14.3 32 32 32h512c17.7 0 32-14.3 32-32v-96h96c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zM664 888H232V336h218v174c0 22.1 17.9 40 40 40h174v338zm0-402H514V336h.2L664 485.8v.2zm128 274h-56V456L544 264H360v-80h68v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h152v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h68v576z"/></svg>
+</span>
+
+    
+        
+    
+
+            <span class="code-expand-icon code-box-code-action"><img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/wSAkBuJFbdxsosKKpqyq.svg" class="code-expand-icon-show" />
+                        <img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/OpROPHYqWmrMDBFMZtKF.svg" class="code-expand-icon-hide" /></span>
+
+    
+        
+    
+
+            </div></section>
+    <section class="highlight-wrapper "></section>
+    <style></style></div>
+</div><div class="code-boxes-col-1-1 ant-col ant-col-24" style="  padding-left: 8px; padding-right: 8px;" id="ant-blazor-571298c0-2d0c-4b01-9529-250b432fc468">
+    <div class="code-box" id="components-form-demo-customized-form-validator"><section class="code-box-demo"><div class="ant-skeleton ant-skeleton-active" id="ant-blazor-4772a468-cca7-4b15-a2bc-ee6254e8a2ff">
+
+        <div class="ant-skeleton-content">
+                <h3 class="ant-skeleton-title" style="width:38%"></h3>
+                <ul class="ant-skeleton-paragraph">
+                        <li style="width:"></li>
+                        <li style="width:"></li>
+                        <li style="width:61%"></li>
+                </ul>
+        </div>
+
+</div></section>
+    <section class="code-box-meta markdown"><div class="code-box-title"><a>&#x81EA;&#x5B9A;&#x4E49;&#x8868;&#x5355;&#x9A8C;&#x8BC1;&#x5668;</a>
+            <a class="edit-button" href="https://github.com/ant-design-blazor/ant-design-blazor/edit/master/site/AntDesign.Docs/Demos/Components/Form/demo/CustomizedFormValidator.razor" target="_blank" rel="noopener noreferrer"><span role="img" class="anticon anticon-edit" id="ant-blazor-523b1d35-25bb-4e52-a899-d94d3572de1d">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M257.7 752c2 0 4-.2 6-.5L431.9 722c2-.4 3.9-1.3 5.3-2.8l423.9-423.9a9.96 9.96 0 0 0 0-14.1L694.9 114.9c-1.9-1.9-4.4-2.9-7.1-2.9s-5.2 1-7.1 2.9L256.8 538.8c-1.5 1.5-2.4 3.3-2.8 5.3l-29.5 168.2a33.5 33.5 0 0 0 9.4 29.8c6.6 6.4 14.9 9.9 23.8 9.9zm67.4-174.4L687.8 215l73.3 73.3-362.7 362.6-88.9 15.7 15.6-89zM880 836H144c-17.7 0-32 14.3-32 32v36c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-36c0-17.7-14.3-32-32-32z"/></svg>
+</span></a>
+
+    
+        
+    
+</div>
+        <div class="code-box-description"><p>使用Form Validator属性或<code>&lt;Validator&gt;</code>元素设置自定义验证器，会覆盖内置验证器。当不需要验证时，可以设置为 <code>null</code> 来提高表单的性能。</p>
+<p>注意：使用<code>&lt;Validator&gt;</code>元素设置验证器时，需要将Form内其他组件用<code>&lt;ChildContent&gt;</code>包起来。</p>
+<p>自定义验证组件开发见文档：<a href="https://docs.microsoft.com/zh-cn/aspnet/core/blazor/forms-validation?view=aspnetcore-5.0&amp;WT.mc_id=DT-MVP-5003987#validator-components">ASP.NET Core Blazor 窗体和验证 - 验证器组件</a></p>
+</div>
+        <div class="code-box-actions"><span role="img" class="code-box-code-copy code-box-code-action anticon anticon-snippets" id="ant-blazor-93d3f736-af12-4032-a076-81fb2d504914">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M832 112H724V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H500V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H320c-17.7 0-32 14.3-32 32v120h-96c-17.7 0-32 14.3-32 32v632c0 17.7 14.3 32 32 32h512c17.7 0 32-14.3 32-32v-96h96c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zM664 888H232V336h218v174c0 22.1 17.9 40 40 40h174v338zm0-402H514V336h.2L664 485.8v.2zm128 274h-56V456L544 264H360v-80h68v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h152v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h68v576z"/></svg>
+</span>
+
+    
+        
+    
+
+            <span class="code-expand-icon code-box-code-action"><img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/wSAkBuJFbdxsosKKpqyq.svg" class="code-expand-icon-show" />
+                        <img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/OpROPHYqWmrMDBFMZtKF.svg" class="code-expand-icon-hide" /></span>
+
+    
+        
+    
+
+            </div></section>
+    <section class="highlight-wrapper "></section>
+    <style></style></div>
+</div><div class="code-boxes-col-1-1 ant-col ant-col-24" style="  padding-left: 8px; padding-right: 8px;" id="ant-blazor-c75fa185-e36a-407e-b58c-8d3dfc862c60">
+    <div class="code-box" id="components-form-demo-localization"><section class="code-box-demo"><div class="ant-skeleton ant-skeleton-active" id="ant-blazor-e047fe0a-f572-42a5-b215-71820a7a056d">
+
+        <div class="ant-skeleton-content">
+                <h3 class="ant-skeleton-title" style="width:38%"></h3>
+                <ul class="ant-skeleton-paragraph">
+                        <li style="width:"></li>
+                        <li style="width:"></li>
+                        <li style="width:61%"></li>
+                </ul>
+        </div>
+
+</div></section>
+    <section class="code-box-meta markdown"><div class="code-box-title"><a>&#x672C;&#x5730;&#x5316;</a>
+            <a class="edit-button" href="https://github.com/ant-design-blazor/ant-design-blazor/edit/master/site/AntDesign.Docs/Demos/Components/Form/demo/Localization.razor" target="_blank" rel="noopener noreferrer"><span role="img" class="anticon anticon-edit" id="ant-blazor-9dcbda74-d039-4fe1-8606-8b913345d77e">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M257.7 752c2 0 4-.2 6-.5L431.9 722c2-.4 3.9-1.3 5.3-2.8l423.9-423.9a9.96 9.96 0 0 0 0-14.1L694.9 114.9c-1.9-1.9-4.4-2.9-7.1-2.9s-5.2 1-7.1 2.9L256.8 538.8c-1.5 1.5-2.4 3.3-2.8 5.3l-29.5 168.2a33.5 33.5 0 0 0 9.4 29.8c6.6 6.4 14.9 9.9 23.8 9.9zm67.4-174.4L687.8 215l73.3 73.3-362.7 362.6-88.9 15.7 15.6-89zM880 836H144c-17.7 0-32 14.3-32 32v36c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-36c0-17.7-14.3-32-32-32z"/></svg>
+</span></a>
+
+    
+        
+    
+</div>
+        <div class="code-box-description"><p>默认会尝试从内置的全球化资源文件中获取验证信息模板，这个语言包可以通过 Locale 统一替换。也可通过 数据声明特性 的 <code>ErrorMessage</code> 、Rules 的 <code>Message</code> 来修改。</p>
+<p>另外，也支持 <a href="https://learn.microsoft.com/zh-CN/aspnet/core/fundamentals/localization/make-content-localizable?view=aspnetcore-8.0&amp;WT.mc_id=DT-MVP-5003987#dataannotations-localization">数据声明特性（DataAnnotations）的本地化方式</a>。
+当 <code>FormItem.Label</code> 未指定时，会自动从 <code>DisplayAttribute</code> 或 <code>DisplayNameAttribute</code> 获取。</p>
+</div>
+        <div class="code-box-actions"><span role="img" class="code-box-code-copy code-box-code-action anticon anticon-snippets" id="ant-blazor-937f4fb4-f5ff-4ff3-a80b-d5738468ffca">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M832 112H724V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H500V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H320c-17.7 0-32 14.3-32 32v120h-96c-17.7 0-32 14.3-32 32v632c0 17.7 14.3 32 32 32h512c17.7 0 32-14.3 32-32v-96h96c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zM664 888H232V336h218v174c0 22.1 17.9 40 40 40h174v338zm0-402H514V336h.2L664 485.8v.2zm128 274h-56V456L544 264H360v-80h68v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h152v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h68v576z"/></svg>
+</span>
+
+    
+        
+    
+
+            <span class="code-expand-icon code-box-code-action"><img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/wSAkBuJFbdxsosKKpqyq.svg" class="code-expand-icon-show" />
+                        <img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/OpROPHYqWmrMDBFMZtKF.svg" class="code-expand-icon-hide" /></span>
+
+    
+        
+    
+
+            </div></section>
+    <section class="highlight-wrapper "></section>
+    <style></style></div>
+</div><div class="code-boxes-col-1-1 ant-col ant-col-24" style="  padding-left: 8px; padding-right: 8px;" id="ant-blazor-f27229ca-447d-490a-96ae-e41a021b49b9">
+    <div class="code-box" id="components-form-demo-form-context"><section class="code-box-demo"><div class="ant-skeleton ant-skeleton-active" id="ant-blazor-b4aa9052-9bd5-48f8-9970-1d930824f3d5">
+
+        <div class="ant-skeleton-content">
+                <h3 class="ant-skeleton-title" style="width:38%"></h3>
+                <ul class="ant-skeleton-paragraph">
+                        <li style="width:"></li>
+                        <li style="width:"></li>
+                        <li style="width:61%"></li>
+                </ul>
+        </div>
+
+</div></section>
+    <section class="code-box-meta markdown"><div class="code-box-title"><a>&#x591A;&#x8868;&#x5355;&#x8054;&#x52A8;</a>
+            <a class="edit-button" href="https://github.com/ant-design-blazor/ant-design-blazor/edit/master/site/AntDesign.Docs/Demos/Components/Form/demo/FormContext.razor" target="_blank" rel="noopener noreferrer"><span role="img" class="anticon anticon-edit" id="ant-blazor-044efea9-9357-4f73-9381-ff9535871e21">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M257.7 752c2 0 4-.2 6-.5L431.9 722c2-.4 3.9-1.3 5.3-2.8l423.9-423.9a9.96 9.96 0 0 0 0-14.1L694.9 114.9c-1.9-1.9-4.4-2.9-7.1-2.9s-5.2 1-7.1 2.9L256.8 538.8c-1.5 1.5-2.4 3.3-2.8 5.3l-29.5 168.2a33.5 33.5 0 0 0 9.4 29.8c6.6 6.4 14.9 9.9 23.8 9.9zm67.4-174.4L687.8 215l73.3 73.3-362.7 362.6-88.9 15.7 15.6-89zM880 836H144c-17.7 0-32 14.3-32 32v36c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-36c0-17.7-14.3-32-32-32z"/></svg>
+</span></a>
+
+    
+        
+    
+</div>
+        <div class="code-box-description"><p>通过 <code>FormProvider</code> 在表单间处理数据。本例子中，Modal 的确认按钮在 Form 之外，通过 <code>form.Submit</code> 方法调用表单提交功能。反之，则推荐使用 <code>&lt;Button HtmlType=&quot;submit&quot; /&gt;</code> 调用 web 原生提交逻辑。</p>
+</div>
+        <div class="code-box-actions"><span role="img" class="code-box-code-copy code-box-code-action anticon anticon-snippets" id="ant-blazor-d82d92f5-8987-47a6-9b84-f85347c90b15">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M832 112H724V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H500V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H320c-17.7 0-32 14.3-32 32v120h-96c-17.7 0-32 14.3-32 32v632c0 17.7 14.3 32 32 32h512c17.7 0 32-14.3 32-32v-96h96c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zM664 888H232V336h218v174c0 22.1 17.9 40 40 40h174v338zm0-402H514V336h.2L664 485.8v.2zm128 274h-56V456L544 264H360v-80h68v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h152v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h68v576z"/></svg>
+</span>
+
+    
+        
+    
+
+            <span class="code-expand-icon code-box-code-action"><img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/wSAkBuJFbdxsosKKpqyq.svg" class="code-expand-icon-show" />
+                        <img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/OpROPHYqWmrMDBFMZtKF.svg" class="code-expand-icon-hide" /></span>
+
+    
+        
+    
+
+            </div></section>
+    <section class="highlight-wrapper "></section>
+    <style></style></div>
+</div><div class="code-boxes-col-1-1 ant-col ant-col-24" style="  padding-left: 8px; padding-right: 8px;" id="ant-blazor-509e1f76-67c5-4fde-a80a-c0758891b748">
+    <div class="code-box" id="components-form-demo-advanced-search"><section class="code-box-demo"><div class="ant-skeleton ant-skeleton-active" id="ant-blazor-fd3a90b9-deb0-48e3-9bc3-2dbda84d370c">
+
+        <div class="ant-skeleton-content">
+                <h3 class="ant-skeleton-title" style="width:38%"></h3>
+                <ul class="ant-skeleton-paragraph">
+                        <li style="width:"></li>
+                        <li style="width:"></li>
+                        <li style="width:61%"></li>
+                </ul>
+        </div>
+
+</div></section>
+    <section class="code-box-meta markdown"><div class="code-box-title"><a>&#x9AD8;&#x7EA7;&#x641C;&#x7D22;</a>
+            <a class="edit-button" href="https://github.com/ant-design-blazor/ant-design-blazor/edit/master/site/AntDesign.Docs/Demos/Components/Form/demo/AdvancedSearch.razor" target="_blank" rel="noopener noreferrer"><span role="img" class="anticon anticon-edit" id="ant-blazor-6c73cdb2-add8-40af-8440-163a3b767540">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M257.7 752c2 0 4-.2 6-.5L431.9 722c2-.4 3.9-1.3 5.3-2.8l423.9-423.9a9.96 9.96 0 0 0 0-14.1L694.9 114.9c-1.9-1.9-4.4-2.9-7.1-2.9s-5.2 1-7.1 2.9L256.8 538.8c-1.5 1.5-2.4 3.3-2.8 5.3l-29.5 168.2a33.5 33.5 0 0 0 9.4 29.8c6.6 6.4 14.9 9.9 23.8 9.9zm67.4-174.4L687.8 215l73.3 73.3-362.7 362.6-88.9 15.7 15.6-89zM880 836H144c-17.7 0-32 14.3-32 32v36c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-36c0-17.7-14.3-32-32-32z"/></svg>
+</span></a>
+
+    
+        
+    
+</div>
+        <div class="code-box-description"><p>三列栅格式的表单排列方式，常用于数据表格的高级搜索。</p>
+<p>有部分定制的样式代码，由于输入标签长度不确定，需要根据具体情况自行调整。</p>
+</div>
+        <div class="code-box-actions"><span role="img" class="code-box-code-copy code-box-code-action anticon anticon-snippets" id="ant-blazor-8343c894-0c1d-4b71-a5a6-0104ad8adbb9">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M832 112H724V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H500V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H320c-17.7 0-32 14.3-32 32v120h-96c-17.7 0-32 14.3-32 32v632c0 17.7 14.3 32 32 32h512c17.7 0 32-14.3 32-32v-96h96c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zM664 888H232V336h218v174c0 22.1 17.9 40 40 40h174v338zm0-402H514V336h.2L664 485.8v.2zm128 274h-56V456L544 264H360v-80h68v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h152v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h68v576z"/></svg>
+</span>
+
+    
+        
+    
+
+            <span class="code-expand-icon code-box-code-action"><img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/wSAkBuJFbdxsosKKpqyq.svg" class="code-expand-icon-show" />
+                        <img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/OpROPHYqWmrMDBFMZtKF.svg" class="code-expand-icon-hide" /></span>
+
+    
+        
+    
+
+            </div></section>
+    <section class="highlight-wrapper "></section>
+    <style>&#xA;#components-form-demo-advanced-search .ant-form {&#xA;  max-width: none;&#xA;}&#xA;#components-form-demo-advanced-search .search-result-list {&#xA;  margin-top: 16px;&#xA;  border: 1px dashed #e9e9e9;&#xA;  border-radius: 2px;&#xA;  background-color: #fafafa;&#xA;  min-height: 200px;&#xA;  text-align: center;&#xA;  padding-top: 80px;&#xA;}&#xA;[data-theme=&quot;dark&quot;] .ant-advanced-search-form  {&#xA;  background: rgba(255,255,255,0.04);&#xA;  border: 1px solid #434343;&#xA;  padding: 24px;&#xA;  border-radius: 2px;&#xA;}&#xA;[data-theme=&quot;dark&quot;] #components-form-demo-advanced-search .search-result-list {&#xA;  border: 1px dashed #434343;&#xA;  background: rgba(255,255,255,0.04);&#xA;}&#xA;&#xA;</style></div>
+</div><div class="code-boxes-col-1-1 ant-col ant-col-24" style="  padding-left: 8px; padding-right: 8px;" id="ant-blazor-4f26cb1b-f377-4abd-b411-7868303b7f92">
+    <div class="code-box" id="components-form-demo-dynamic-model"><section class="code-box-demo"><div class="ant-skeleton ant-skeleton-active" id="ant-blazor-a657f173-078c-4a8b-b128-ca370da15800">
+
+        <div class="ant-skeleton-content">
+                <h3 class="ant-skeleton-title" style="width:38%"></h3>
+                <ul class="ant-skeleton-paragraph">
+                        <li style="width:"></li>
+                        <li style="width:"></li>
+                        <li style="width:61%"></li>
+                </ul>
+        </div>
+
+</div></section>
+    <section class="code-box-meta markdown"><div class="code-box-title"><a>&#x52A8;&#x6001;&#x6A21;&#x578B;</a>
+            <a class="edit-button" href="https://github.com/ant-design-blazor/ant-design-blazor/edit/master/site/AntDesign.Docs/Demos/Components/Form/demo/DynamicModel.razor" target="_blank" rel="noopener noreferrer"><span role="img" class="anticon anticon-edit" id="ant-blazor-b2d0601f-d9a7-4d1d-bd0b-42b1b3cede88">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M257.7 752c2 0 4-.2 6-.5L431.9 722c2-.4 3.9-1.3 5.3-2.8l423.9-423.9a9.96 9.96 0 0 0 0-14.1L694.9 114.9c-1.9-1.9-4.4-2.9-7.1-2.9s-5.2 1-7.1 2.9L256.8 538.8c-1.5 1.5-2.4 3.3-2.8 5.3l-29.5 168.2a33.5 33.5 0 0 0 9.4 29.8c6.6 6.4 14.9 9.9 23.8 9.9zm67.4-174.4L687.8 215l73.3 73.3-362.7 362.6-88.9 15.7 15.6-89zM880 836H144c-17.7 0-32 14.3-32 32v36c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-36c0-17.7-14.3-32-32-32z"/></svg>
+</span></a>
+
+    
+        
+    
+</div>
+        <div class="code-box-description"><p>使用 <code>FormItem.Name</code> 动态绑定模型属性，支持模型对象和字典。</p>
+</div>
+        <div class="code-box-actions"><span role="img" class="code-box-code-copy code-box-code-action anticon anticon-snippets" id="ant-blazor-43343879-739d-42de-96d1-3a58d4b5121d">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M832 112H724V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H500V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H320c-17.7 0-32 14.3-32 32v120h-96c-17.7 0-32 14.3-32 32v632c0 17.7 14.3 32 32 32h512c17.7 0 32-14.3 32-32v-96h96c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zM664 888H232V336h218v174c0 22.1 17.9 40 40 40h174v338zm0-402H514V336h.2L664 485.8v.2zm128 274h-56V456L544 264H360v-80h68v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h152v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h68v576z"/></svg>
+</span>
+
+    
+        
+    
+
+            <span class="code-expand-icon code-box-code-action"><img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/wSAkBuJFbdxsosKKpqyq.svg" class="code-expand-icon-show" />
+                        <img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/OpROPHYqWmrMDBFMZtKF.svg" class="code-expand-icon-hide" /></span>
+
+    
+        
+    
+
+            </div></section>
+    <section class="highlight-wrapper "></section>
+    <style></style></div>
+</div><div class="code-boxes-col-1-1 ant-col ant-col-24" style="  padding-left: 8px; padding-right: 8px;" id="ant-blazor-27ff6644-8846-4b7e-bc74-504b405b64d2">
+    <div class="code-box" id="components-form-demo-dynamic-field"><section class="code-box-demo"><div class="ant-skeleton ant-skeleton-active" id="ant-blazor-1d977bdf-db88-46ad-a8f5-432611343593">
+
+        <div class="ant-skeleton-content">
+                <h3 class="ant-skeleton-title" style="width:38%"></h3>
+                <ul class="ant-skeleton-paragraph">
+                        <li style="width:"></li>
+                        <li style="width:"></li>
+                        <li style="width:61%"></li>
+                </ul>
+        </div>
+
+</div></section>
+    <section class="code-box-meta markdown"><div class="code-box-title"><a>&#x52A8;&#x6001;&#x5C5E;&#x6027;</a>
+            <a class="edit-button" href="https://github.com/ant-design-blazor/ant-design-blazor/edit/master/site/AntDesign.Docs/Demos/Components/Form/demo/DynamicField.razor" target="_blank" rel="noopener noreferrer"><span role="img" class="anticon anticon-edit" id="ant-blazor-adcfe404-469e-467e-a4a2-ac47b79e2fb4">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M257.7 752c2 0 4-.2 6-.5L431.9 722c2-.4 3.9-1.3 5.3-2.8l423.9-423.9a9.96 9.96 0 0 0 0-14.1L694.9 114.9c-1.9-1.9-4.4-2.9-7.1-2.9s-5.2 1-7.1 2.9L256.8 538.8c-1.5 1.5-2.4 3.3-2.8 5.3l-29.5 168.2a33.5 33.5 0 0 0 9.4 29.8c6.6 6.4 14.9 9.9 23.8 9.9zm67.4-174.4L687.8 215l73.3 73.3-362.7 362.6-88.9 15.7 15.6-89zM880 836H144c-17.7 0-32 14.3-32 32v36c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-36c0-17.7-14.3-32-32-32z"/></svg>
+</span></a>
+
+    
+        
+    
+</div>
+        <div class="code-box-description"><p>绑定字典可以不必事先定义属性，因此能够方便地实现动态表单。</p>
+</div>
+        <div class="code-box-actions"><span role="img" class="code-box-code-copy code-box-code-action anticon anticon-snippets" id="ant-blazor-fc1f99b8-4806-4511-8950-bc44071d39fa">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M832 112H724V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H500V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H320c-17.7 0-32 14.3-32 32v120h-96c-17.7 0-32 14.3-32 32v632c0 17.7 14.3 32 32 32h512c17.7 0 32-14.3 32-32v-96h96c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zM664 888H232V336h218v174c0 22.1 17.9 40 40 40h174v338zm0-402H514V336h.2L664 485.8v.2zm128 274h-56V456L544 264H360v-80h68v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h152v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h68v576z"/></svg>
+</span>
+
+    
+        
+    
+
+            <span class="code-expand-icon code-box-code-action"><img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/wSAkBuJFbdxsosKKpqyq.svg" class="code-expand-icon-show" />
+                        <img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/OpROPHYqWmrMDBFMZtKF.svg" class="code-expand-icon-hide" /></span>
+
+    
+        
+    
+
+            </div></section>
+    <section class="highlight-wrapper "></section>
+    <style></style></div>
+</div><div class="code-boxes-col-1-1 ant-col ant-col-24" style="  padding-left: 8px; padding-right: 8px;" id="ant-blazor-8a0ea74c-16b4-4ad0-af2a-b68af5102bf1">
+    <div class="code-box" id="components-form-demo-generate-form-item"><section class="code-box-demo"><div class="ant-skeleton ant-skeleton-active" id="ant-blazor-3abe6e11-f9a4-473f-b781-289b67e5e997">
+
+        <div class="ant-skeleton-content">
+                <h3 class="ant-skeleton-title" style="width:38%"></h3>
+                <ul class="ant-skeleton-paragraph">
+                        <li style="width:"></li>
+                        <li style="width:"></li>
+                        <li style="width:61%"></li>
+                </ul>
+        </div>
+
+</div></section>
+    <section class="code-box-meta markdown"><div class="code-box-title"><a>&#x81EA;&#x52A8;&#x751F;&#x6210;&#x8868;&#x5355;</a>
+            <a class="edit-button" href="https://github.com/ant-design-blazor/ant-design-blazor/edit/master/site/AntDesign.Docs/Demos/Components/Form/demo/GenerateFormItem_.razor" target="_blank" rel="noopener noreferrer"><span role="img" class="anticon anticon-edit" id="ant-blazor-1a15b920-ca54-4139-8f5f-99a52b1b9e26">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M257.7 752c2 0 4-.2 6-.5L431.9 722c2-.4 3.9-1.3 5.3-2.8l423.9-423.9a9.96 9.96 0 0 0 0-14.1L694.9 114.9c-1.9-1.9-4.4-2.9-7.1-2.9s-5.2 1-7.1 2.9L256.8 538.8c-1.5 1.5-2.4 3.3-2.8 5.3l-29.5 168.2a33.5 33.5 0 0 0 9.4 29.8c6.6 6.4 14.9 9.9 23.8 9.9zm67.4-174.4L687.8 215l73.3 73.3-362.7 362.6-88.9 15.7 15.6-89zM880 836H144c-17.7 0-32 14.3-32 32v36c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-36c0-17.7-14.3-32-32-32z"/></svg>
+</span></a>
+
+    
+        
+    
+</div>
+        <div class="code-box-description"><p>可通过 <code>TModel</code> 类型自动生成表单元素。当前支持string、DateTime、number、enum类型成员自动生成，根据成员是否为可空控制是否为必填</p>
+<blockquote>
+<p><strong>注意:</strong> 此功能正在迭代中，后续本版可能会存在不兼容的变更。</p>
+</blockquote>
+</div>
+        <div class="code-box-actions"><span role="img" class="code-box-code-copy code-box-code-action anticon anticon-snippets" id="ant-blazor-8794c01b-1437-4ca1-bbc2-35a19cb2c17d">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M832 112H724V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H500V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H320c-17.7 0-32 14.3-32 32v120h-96c-17.7 0-32 14.3-32 32v632c0 17.7 14.3 32 32 32h512c17.7 0 32-14.3 32-32v-96h96c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zM664 888H232V336h218v174c0 22.1 17.9 40 40 40h174v338zm0-402H514V336h.2L664 485.8v.2zm128 274h-56V456L544 264H360v-80h68v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h152v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h68v576z"/></svg>
+</span>
+
+    
+        
+    
+
+            <span class="code-expand-icon code-box-code-action"><img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/wSAkBuJFbdxsosKKpqyq.svg" class="code-expand-icon-show" />
+                        <img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/OpROPHYqWmrMDBFMZtKF.svg" class="code-expand-icon-hide" /></span>
+
+    
+        
+    
+
+            </div></section>
+    <section class="highlight-wrapper "></section>
+    <style></style></div>
+</div><div class="code-boxes-col-1-1 ant-col ant-col-24" style="  padding-left: 8px; padding-right: 8px;" id="ant-blazor-9864cbf3-7ac2-4b58-a8ae-71e72c26f9d4">
+    <div class="code-box" id="components-form-demo-validate-onchange"><section class="code-box-demo"><div class="ant-skeleton ant-skeleton-active" id="ant-blazor-80971d8f-b4f8-464d-b90e-daee24965c70">
+
+        <div class="ant-skeleton-content">
+                <h3 class="ant-skeleton-title" style="width:38%"></h3>
+                <ul class="ant-skeleton-paragraph">
+                        <li style="width:"></li>
+                        <li style="width:"></li>
+                        <li style="width:61%"></li>
+                </ul>
+        </div>
+
+</div></section>
+    <section class="code-box-meta markdown"><div class="code-box-title"><a>&#x5F00;&#x542F;&#x7EC4;&#x4EF6;&#x503C;&#x53D8;&#x66F4;&#x65F6;&#x9A8C;&#x8BC1;</a>
+            <a class="edit-button" href="https://github.com/ant-design-blazor/ant-design-blazor/edit/master/site/AntDesign.Docs/Demos/Components/Form/demo/ValidateOnChange.razor" target="_blank" rel="noopener noreferrer"><span role="img" class="anticon anticon-edit" id="ant-blazor-30d92966-0ffd-48bf-9375-53385164b003">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M257.7 752c2 0 4-.2 6-.5L431.9 722c2-.4 3.9-1.3 5.3-2.8l423.9-423.9a9.96 9.96 0 0 0 0-14.1L694.9 114.9c-1.9-1.9-4.4-2.9-7.1-2.9s-5.2 1-7.1 2.9L256.8 538.8c-1.5 1.5-2.4 3.3-2.8 5.3l-29.5 168.2a33.5 33.5 0 0 0 9.4 29.8c6.6 6.4 14.9 9.9 23.8 9.9zm67.4-174.4L687.8 215l73.3 73.3-362.7 362.6-88.9 15.7 15.6-89zM880 836H144c-17.7 0-32 14.3-32 32v36c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-36c0-17.7-14.3-32-32-32z"/></svg>
+</span></a>
+
+    
+        
+    
+</div>
+        <div class="code-box-description"><p>（v0.5+）为了性能考虑，默认关闭内容变更验证，在调用 <code>form.Validate()</code> 时才验证。使用 <code>ValidateOnChange</code> 属性可开启。</p>
+</div>
+        <div class="code-box-actions"><span role="img" class="code-box-code-copy code-box-code-action anticon anticon-snippets" id="ant-blazor-efad5427-2eae-49e8-9356-5d778e441f79">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M832 112H724V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H500V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H320c-17.7 0-32 14.3-32 32v120h-96c-17.7 0-32 14.3-32 32v632c0 17.7 14.3 32 32 32h512c17.7 0 32-14.3 32-32v-96h96c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zM664 888H232V336h218v174c0 22.1 17.9 40 40 40h174v338zm0-402H514V336h.2L664 485.8v.2zm128 274h-56V456L544 264H360v-80h68v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h152v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h68v576z"/></svg>
+</span>
+
+    
+        
+    
+
+            <span class="code-expand-icon code-box-code-action"><img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/wSAkBuJFbdxsosKKpqyq.svg" class="code-expand-icon-show" />
+                        <img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/OpROPHYqWmrMDBFMZtKF.svg" class="code-expand-icon-hide" /></span>
+
+    
+        
+    
+
+            </div></section>
+    <section class="highlight-wrapper "></section>
+    <style></style></div>
+</div><div class="code-boxes-col-1-1 ant-col ant-col-24" style="  padding-left: 8px; padding-right: 8px;" id="ant-blazor-cd9d8224-8ffc-4224-a58e-db614ea3874d">
+    <div class="code-box" id="components-form-demo-colLayout"><section class="code-box-demo"><div class="ant-skeleton ant-skeleton-active" id="ant-blazor-3600dc62-49b5-46e4-99a5-75685487d201">
+
+        <div class="ant-skeleton-content">
+                <h3 class="ant-skeleton-title" style="width:38%"></h3>
+                <ul class="ant-skeleton-paragraph">
+                        <li style="width:"></li>
+                        <li style="width:"></li>
+                        <li style="width:61%"></li>
+                </ul>
+        </div>
+
+</div></section>
+    <section class="code-box-meta markdown"><div class="code-box-title"><a>&#x81EA;&#x5B9A;&#x4E49;&#x5217;&#x5E03;&#x5C40;</a>
+            <a class="edit-button" href="https://github.com/ant-design-blazor/ant-design-blazor/edit/master/site/AntDesign.Docs/Demos/Components/Form/demo/ColLayout.razor" target="_blank" rel="noopener noreferrer"><span role="img" class="anticon anticon-edit" id="ant-blazor-7957a8f5-f7b0-4d3e-8707-f0b9c83340e7">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M257.7 752c2 0 4-.2 6-.5L431.9 722c2-.4 3.9-1.3 5.3-2.8l423.9-423.9a9.96 9.96 0 0 0 0-14.1L694.9 114.9c-1.9-1.9-4.4-2.9-7.1-2.9s-5.2 1-7.1 2.9L256.8 538.8c-1.5 1.5-2.4 3.3-2.8 5.3l-29.5 168.2a33.5 33.5 0 0 0 9.4 29.8c6.6 6.4 14.9 9.9 23.8 9.9zm67.4-174.4L687.8 215l73.3 73.3-362.7 362.6-88.9 15.7 15.6-89zM880 836H144c-17.7 0-32 14.3-32 32v36c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-36c0-17.7-14.3-32-32-32z"/></svg>
+</span></a>
+
+    
+        
+    
+</div>
+        <div class="code-box-description"><p>使用<code>ColLayoutParam</code>对列宽度自定义设置</p>
+</div>
+        <div class="code-box-actions"><span role="img" class="code-box-code-copy code-box-code-action anticon anticon-snippets" id="ant-blazor-331e9a96-ade5-4a01-b8b4-97a709407066">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M832 112H724V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H500V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H320c-17.7 0-32 14.3-32 32v120h-96c-17.7 0-32 14.3-32 32v632c0 17.7 14.3 32 32 32h512c17.7 0 32-14.3 32-32v-96h96c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zM664 888H232V336h218v174c0 22.1 17.9 40 40 40h174v338zm0-402H514V336h.2L664 485.8v.2zm128 274h-56V456L544 264H360v-80h68v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h152v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h68v576z"/></svg>
+</span>
+
+    
+        
+    
+
+            <span class="code-expand-icon code-box-code-action"><img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/wSAkBuJFbdxsosKKpqyq.svg" class="code-expand-icon-show" />
+                        <img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/OpROPHYqWmrMDBFMZtKF.svg" class="code-expand-icon-hide" /></span>
+
+    
+        
+    
+
+            </div></section>
+    <section class="highlight-wrapper "></section>
+    <style></style></div>
+</div><div class="code-boxes-col-1-1 ant-col ant-col-24" style="  padding-left: 8px; padding-right: 8px;" id="ant-blazor-a26ab832-097b-4ae4-8d99-2ce74f88d648">
+    <div class="code-box" id="components-form-demo-validate-mode"><section class="code-box-demo"><div class="ant-skeleton ant-skeleton-active" id="ant-blazor-8b4dd82a-accb-4ffa-aa1b-6881286be322">
+
+        <div class="ant-skeleton-content">
+                <h3 class="ant-skeleton-title" style="width:38%"></h3>
+                <ul class="ant-skeleton-paragraph">
+                        <li style="width:"></li>
+                        <li style="width:"></li>
+                        <li style="width:61%"></li>
+                </ul>
+        </div>
+
+</div></section>
+    <section class="code-box-meta markdown"><div class="code-box-title"><a>&#x9A8C;&#x8BC1;&#x65B9;&#x5F0F;</a>
+            <a class="edit-button" href="https://github.com/ant-design-blazor/ant-design-blazor/edit/master/site/AntDesign.Docs/Demos/Components/Form/demo/ValidateMode.razor" target="_blank" rel="noopener noreferrer"><span role="img" class="anticon anticon-edit" id="ant-blazor-a0769efb-dc13-45a4-9700-a94c1b71973f">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M257.7 752c2 0 4-.2 6-.5L431.9 722c2-.4 3.9-1.3 5.3-2.8l423.9-423.9a9.96 9.96 0 0 0 0-14.1L694.9 114.9c-1.9-1.9-4.4-2.9-7.1-2.9s-5.2 1-7.1 2.9L256.8 538.8c-1.5 1.5-2.4 3.3-2.8 5.3l-29.5 168.2a33.5 33.5 0 0 0 9.4 29.8c6.6 6.4 14.9 9.9 23.8 9.9zm67.4-174.4L687.8 215l73.3 73.3-362.7 362.6-88.9 15.7 15.6-89zM880 836H144c-17.7 0-32 14.3-32 32v36c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-36c0-17.7-14.3-32-32-32z"/></svg>
+</span></a>
+
+    
+        
+    
+</div>
+        <div class="code-box-description"><p>表单支持两种校验方式：</p>
+<ul>
+<li><strong>Attribute</strong>：在模型属性上添加验证特性。适合复用模型校验规则，也支持自定义 <code>ValidationAttribute</code>。</li>
+<li><strong>Rules</strong>：通过 <code>FormItem.Rules</code> 设置规则。适合为不同表单配置不同规则，也支持枚举、可选值和子属性校验。</li>
+</ul>
+<p>.NET 11+ 支持 <code>AsyncValidationAttribute</code>。Form 走 <code>UseRulesValidator</code> 分支时使用内置 rules 校验；异步校验请走 <code>DataAnnotationsValidator</code> 分支。异步校验器可接收 <code>CancellationToken</code>，示例见 <code>ValidateMode.razor</code> 源码。</p>
+</div>
+        <div class="code-box-actions"><span role="img" class="code-box-code-copy code-box-code-action anticon anticon-snippets" id="ant-blazor-aebbb82c-8195-42ba-9b6c-b2719162a9f6">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M832 112H724V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H500V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H320c-17.7 0-32 14.3-32 32v120h-96c-17.7 0-32 14.3-32 32v632c0 17.7 14.3 32 32 32h512c17.7 0 32-14.3 32-32v-96h96c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zM664 888H232V336h218v174c0 22.1 17.9 40 40 40h174v338zm0-402H514V336h.2L664 485.8v.2zm128 274h-56V456L544 264H360v-80h68v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h152v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h68v576z"/></svg>
+</span>
+
+    
+        
+    
+
+            <span class="code-expand-icon code-box-code-action"><img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/wSAkBuJFbdxsosKKpqyq.svg" class="code-expand-icon-show" />
+                        <img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/OpROPHYqWmrMDBFMZtKF.svg" class="code-expand-icon-hide" /></span>
+
+    
+        
+    
+
+            </div></section>
+    <section class="highlight-wrapper "></section>
+    <style></style></div>
+</div><div class="code-boxes-col-1-1 ant-col ant-col-24" style="  padding-left: 8px; padding-right: 8px;" id="ant-blazor-94245a84-bc89-410f-b7ea-395c29dc7918">
+    <div class="code-box" id="components-form-demo-dynamic-rule"><section class="code-box-demo"><div class="ant-skeleton ant-skeleton-active" id="ant-blazor-48872960-3c41-4ea6-b95b-4a3802972f49">
+
+        <div class="ant-skeleton-content">
+                <h3 class="ant-skeleton-title" style="width:38%"></h3>
+                <ul class="ant-skeleton-paragraph">
+                        <li style="width:"></li>
+                        <li style="width:"></li>
+                        <li style="width:61%"></li>
+                </ul>
+        </div>
+
+</div></section>
+    <section class="code-box-meta markdown"><div class="code-box-title"><a>&#x52A8;&#x6001;&#x6821;&#x9A8C;&#x89C4;&#x5219;</a>
+            <a class="edit-button" href="https://github.com/ant-design-blazor/ant-design-blazor/edit/master/site/AntDesign.Docs/Demos/Components/Form/demo/DynamicRule.razor" target="_blank" rel="noopener noreferrer"><span role="img" class="anticon anticon-edit" id="ant-blazor-2c41fd44-be15-4517-b23c-f1a9c121c3d1">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M257.7 752c2 0 4-.2 6-.5L431.9 722c2-.4 3.9-1.3 5.3-2.8l423.9-423.9a9.96 9.96 0 0 0 0-14.1L694.9 114.9c-1.9-1.9-4.4-2.9-7.1-2.9s-5.2 1-7.1 2.9L256.8 538.8c-1.5 1.5-2.4 3.3-2.8 5.3l-29.5 168.2a33.5 33.5 0 0 0 9.4 29.8c6.6 6.4 14.9 9.9 23.8 9.9zm67.4-174.4L687.8 215l73.3 73.3-362.7 362.6-88.9 15.7 15.6-89zM880 836H144c-17.7 0-32 14.3-32 32v36c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-36c0-17.7-14.3-32-32-32z"/></svg>
+</span></a>
+
+    
+        
+    
+</div>
+        <div class="code-box-description"><p>根据不同情况执行不同的校验规则。</p>
+</div>
+        <div class="code-box-actions"><span role="img" class="code-box-code-copy code-box-code-action anticon anticon-snippets" id="ant-blazor-442d0111-20a9-4f97-897a-849aef5e462d">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M832 112H724V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H500V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H320c-17.7 0-32 14.3-32 32v120h-96c-17.7 0-32 14.3-32 32v632c0 17.7 14.3 32 32 32h512c17.7 0 32-14.3 32-32v-96h96c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zM664 888H232V336h218v174c0 22.1 17.9 40 40 40h174v338zm0-402H514V336h.2L664 485.8v.2zm128 274h-56V456L544 264H360v-80h68v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h152v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h68v576z"/></svg>
+</span>
+
+    
+        
+    
+
+            <span class="code-expand-icon code-box-code-action"><img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/wSAkBuJFbdxsosKKpqyq.svg" class="code-expand-icon-show" />
+                        <img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/OpROPHYqWmrMDBFMZtKF.svg" class="code-expand-icon-hide" /></span>
+
+    
+        
+    
+
+            </div></section>
+    <section class="highlight-wrapper "></section>
+    <style></style></div>
+</div><div class="code-boxes-col-1-1 ant-col ant-col-24" style="  padding-left: 8px; padding-right: 8px;" id="ant-blazor-817e4a9a-95bc-4213-8ce0-70eae919674f">
+    <div class="code-box" id="components-form-demo-validate-static"><section class="code-box-demo"><div class="ant-skeleton ant-skeleton-active" id="ant-blazor-86d9738d-dfb9-4ab9-99e9-ff9467efa5f7">
+
+        <div class="ant-skeleton-content">
+                <h3 class="ant-skeleton-title" style="width:38%"></h3>
+                <ul class="ant-skeleton-paragraph">
+                        <li style="width:"></li>
+                        <li style="width:"></li>
+                        <li style="width:61%"></li>
+                </ul>
+        </div>
+
+</div></section>
+    <section class="code-box-meta markdown"><div class="code-box-title"><a>&#x81EA;&#x5B9A;&#x4E49;&#x6821;&#x9A8C;</a>
+            <a class="edit-button" href="https://github.com/ant-design-blazor/ant-design-blazor/edit/master/site/AntDesign.Docs/Demos/Components/Form/demo/ValidateStatic.razor" target="_blank" rel="noopener noreferrer"><span role="img" class="anticon anticon-edit" id="ant-blazor-8b9a7d44-1c3a-48ff-815a-733605d50be8">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M257.7 752c2 0 4-.2 6-.5L431.9 722c2-.4 3.9-1.3 5.3-2.8l423.9-423.9a9.96 9.96 0 0 0 0-14.1L694.9 114.9c-1.9-1.9-4.4-2.9-7.1-2.9s-5.2 1-7.1 2.9L256.8 538.8c-1.5 1.5-2.4 3.3-2.8 5.3l-29.5 168.2a33.5 33.5 0 0 0 9.4 29.8c6.6 6.4 14.9 9.9 23.8 9.9zm67.4-174.4L687.8 215l73.3 73.3-362.7 362.6-88.9 15.7 15.6-89zM880 836H144c-17.7 0-32 14.3-32 32v36c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-36c0-17.7-14.3-32-32-32z"/></svg>
+</span></a>
+
+    
+        
+    
+</div>
+        <div class="code-box-description"><p>我们提供了 <code>validateStatus</code> <code>help</code> <code>hasFeedback</code> 等属性，你可以不通过 Form 自己定义校验的时机和内容。</p>
+<ol>
+<li><code>validateStatus</code>: 校验状态，可选 'success', 'warning', 'error', 'validating'。</li>
+<li><code>hasFeedback</code>：用于给输入框添加反馈图标。</li>
+<li><code>help</code>：设置校验文案。</li>
+</ol>
+</div>
+        <div class="code-box-actions"><span role="img" class="code-box-code-copy code-box-code-action anticon anticon-snippets" id="ant-blazor-053b41a8-1d9d-41aa-a6d3-8a4980383ae9">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M832 112H724V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H500V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H320c-17.7 0-32 14.3-32 32v120h-96c-17.7 0-32 14.3-32 32v632c0 17.7 14.3 32 32 32h512c17.7 0 32-14.3 32-32v-96h96c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zM664 888H232V336h218v174c0 22.1 17.9 40 40 40h174v338zm0-402H514V336h.2L664 485.8v.2zm128 274h-56V456L544 264H360v-80h68v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h152v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h68v576z"/></svg>
+</span>
+
+    
+        
+    
+
+            <span class="code-expand-icon code-box-code-action"><img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/wSAkBuJFbdxsosKKpqyq.svg" class="code-expand-icon-show" />
+                        <img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/OpROPHYqWmrMDBFMZtKF.svg" class="code-expand-icon-hide" /></span>
+
+    
+        
+    
+
+            </div></section>
+    <section class="highlight-wrapper "></section>
+    <style></style></div>
+</div><div class="code-boxes-col-1-1 ant-col ant-col-24" style="  padding-left: 8px; padding-right: 8px;" id="ant-blazor-f3b1d89b-ba87-4c7e-b16f-4a1e630abcd4">
+    <div class="code-box" id="components-form-demo-validate-with-feedback"><section class="code-box-demo"><div class="ant-skeleton ant-skeleton-active" id="ant-blazor-43b7e1db-fe8f-44be-b871-f01331fd3698">
+
+        <div class="ant-skeleton-content">
+                <h3 class="ant-skeleton-title" style="width:38%"></h3>
+                <ul class="ant-skeleton-paragraph">
+                        <li style="width:"></li>
+                        <li style="width:"></li>
+                        <li style="width:61%"></li>
+                </ul>
+        </div>
+
+</div></section>
+    <section class="code-box-meta markdown"><div class="code-box-title"><a>&#x9A8C;&#x8BC1;&#x63D0;&#x793A;</a>
+            <a class="edit-button" href="https://github.com/ant-design-blazor/ant-design-blazor/edit/master/site/AntDesign.Docs/Demos/Components/Form/demo/ValidateWithFeedback.razor" target="_blank" rel="noopener noreferrer"><span role="img" class="anticon anticon-edit" id="ant-blazor-9d6f54ad-65e6-4e89-9c07-0e5fc44b7342">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M257.7 752c2 0 4-.2 6-.5L431.9 722c2-.4 3.9-1.3 5.3-2.8l423.9-423.9a9.96 9.96 0 0 0 0-14.1L694.9 114.9c-1.9-1.9-4.4-2.9-7.1-2.9s-5.2 1-7.1 2.9L256.8 538.8c-1.5 1.5-2.4 3.3-2.8 5.3l-29.5 168.2a33.5 33.5 0 0 0 9.4 29.8c6.6 6.4 14.9 9.9 23.8 9.9zm67.4-174.4L687.8 215l73.3 73.3-362.7 362.6-88.9 15.7 15.6-89zM880 836H144c-17.7 0-32 14.3-32 32v36c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-36c0-17.7-14.3-32-32-32z"/></svg>
+</span></a>
+
+    
+        
+    
+</div>
+        <div class="code-box-description"><p>字段无效时，显示字段级错误指示器。此指示器将在表单验证时显示。</p>
+</div>
+        <div class="code-box-actions"><span role="img" class="code-box-code-copy code-box-code-action anticon anticon-snippets" id="ant-blazor-246e0983-7b17-43ed-a8c5-91c46d80bb4c">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M832 112H724V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H500V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H320c-17.7 0-32 14.3-32 32v120h-96c-17.7 0-32 14.3-32 32v632c0 17.7 14.3 32 32 32h512c17.7 0 32-14.3 32-32v-96h96c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zM664 888H232V336h218v174c0 22.1 17.9 40 40 40h174v338zm0-402H514V336h.2L664 485.8v.2zm128 274h-56V456L544 264H360v-80h68v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h152v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h68v576z"/></svg>
+</span>
+
+    
+        
+    
+
+            <span class="code-expand-icon code-box-code-action"><img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/wSAkBuJFbdxsosKKpqyq.svg" class="code-expand-icon-show" />
+                        <img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/OpROPHYqWmrMDBFMZtKF.svg" class="code-expand-icon-hide" /></span>
+
+    
+        
+    
+
+            </div></section>
+    <section class="highlight-wrapper "></section>
+    <style></style></div>
+</div><div class="code-boxes-col-1-1 ant-col ant-col-24" style="  padding-left: 8px; padding-right: 8px;" id="ant-blazor-738f3178-921b-46c4-9259-bd07a54cd860">
+    <div class="code-box" id="components-form-demo-set-validate-message"><section class="code-box-demo"><div class="ant-skeleton ant-skeleton-active" id="ant-blazor-08d85fbe-24ad-48d5-8d75-e945bc591dad">
+
+        <div class="ant-skeleton-content">
+                <h3 class="ant-skeleton-title" style="width:38%"></h3>
+                <ul class="ant-skeleton-paragraph">
+                        <li style="width:"></li>
+                        <li style="width:"></li>
+                        <li style="width:61%"></li>
+                </ul>
+        </div>
+
+</div></section>
+    <section class="code-box-meta markdown"><div class="code-box-title"><a>&#x8BBE;&#x7F6E;&#x9A8C;&#x8BC1;&#x4FE1;&#x606F;</a>
+            <a class="edit-button" href="https://github.com/ant-design-blazor/ant-design-blazor/edit/master/site/AntDesign.Docs/Demos/Components/Form/demo/SetValidateMessage.razor" target="_blank" rel="noopener noreferrer"><span role="img" class="anticon anticon-edit" id="ant-blazor-66c396ec-fb5b-4af2-8cdc-82d001943f38">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M257.7 752c2 0 4-.2 6-.5L431.9 722c2-.4 3.9-1.3 5.3-2.8l423.9-423.9a9.96 9.96 0 0 0 0-14.1L694.9 114.9c-1.9-1.9-4.4-2.9-7.1-2.9s-5.2 1-7.1 2.9L256.8 538.8c-1.5 1.5-2.4 3.3-2.8 5.3l-29.5 168.2a33.5 33.5 0 0 0 9.4 29.8c6.6 6.4 14.9 9.9 23.8 9.9zm67.4-174.4L687.8 215l73.3 73.3-362.7 362.6-88.9 15.7 15.6-89zM880 836H144c-17.7 0-32 14.3-32 32v36c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-36c0-17.7-14.3-32-32-32z"/></svg>
+</span></a>
+
+    
+        
+    
+</div>
+        <div class="code-box-description"><p>可在任何时候设置验证信息。</p>
+</div>
+        <div class="code-box-actions"><span role="img" class="code-box-code-copy code-box-code-action anticon anticon-snippets" id="ant-blazor-ef9a3466-b722-485a-accc-6c6fc16ef70c">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M832 112H724V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H500V72c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v40H320c-17.7 0-32 14.3-32 32v120h-96c-17.7 0-32 14.3-32 32v632c0 17.7 14.3 32 32 32h512c17.7 0 32-14.3 32-32v-96h96c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zM664 888H232V336h218v174c0 22.1 17.9 40 40 40h174v338zm0-402H514V336h.2L664 485.8v.2zm128 274h-56V456L544 264H360v-80h68v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h152v32c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-32h68v576z"/></svg>
+</span>
+
+    
+        
+    
+
+            <span class="code-expand-icon code-box-code-action"><img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/wSAkBuJFbdxsosKKpqyq.svg" class="code-expand-icon-show" />
+                        <img alt="expand code" src="https://gw.alipayobjects.com/zos/rmsportal/OpROPHYqWmrMDBFMZtKF.svg" class="code-expand-icon-hide" /></span>
+
+    
+        
+    
+
+            </div></section>
+    <section class="highlight-wrapper "></section>
+    <style></style></div>
+</div>
+    </div>
+<section class="markdown api-container"><h2 id="API"><span>Form API</span><a href="/zh-CN/components/form#API" class="anchor">#</a></h2>
+<table class="api properties-api">
+<thead>
+                    <tr>
+                        <th>属性</th>
+                        <th>描述</th>
+                        <th>类型</th>
+                        <th>默认值</th>
+                    </tr>
+                </thead>
+                <tbody>
+<tr class="">
+                    <td class="api-code-identifier">RequiredMark</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>更改必填/可选字段标签在表单上的显示方式。 <ul><li>Required - 将标记必填字段</li><li>Optional - 将标记可选字段</li><li>None - 将不标记任何字段，无论是必填还是可选</li></ UL></td>
+                    <td class="api-data-type">FormRequiredMark</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Layout</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>表单中表单项的布局</td>
+                    <td class="api-data-type">FormLayout</td>
+                    <td class="api-default">FormLayout.Horizontal</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">ChildContent</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>表格的内容。通常包含不同的表单输入和布局元素。</td>
+                    <td class="api-data-type">RenderFragment&lt;TModel&gt;</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">LabelCol</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>控制标签的布局。通常用于为不同的屏幕尺寸设置宽度。</td>
+                    <td class="api-data-type">ColLayoutParam</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">LabelAlign</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>将标签向左或向右对齐</td>
+                    <td class="api-data-type">AntLabelAlignType?</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">LabelColSpan</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>获取/设置 <code>AntDesign.Form`1.LabelCol</code> 的 <code>Span</code> 属性。</td>
+                    <td class="api-data-type">OneOf&lt;String, Int32&gt;</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">LabelColOffset</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>获取/设置 <code>AntDesign.Form`1.LabelCol</code> 的 <code>Offset</code> 属性。</td>
+                    <td class="api-data-type">OneOf&lt;String, Int32&gt;</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">WrapperCol</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>控制输入​​元素包装器的布局。通常用于为不同的屏幕尺寸设置宽度。</td>
+                    <td class="api-data-type">ColLayoutParam</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">WrapperColSpan</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>获取/设置 <code>AntDesign.Form`1.WrapperCol</code> 的 <code>Span</code> 属性。</td>
+                    <td class="api-data-type">OneOf&lt;String, Int32&gt;</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">WrapperColOffset</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>获取/设置 <code>AntDesign.Form`1.WrapperColOffset</code> 的 <code>Offset</code> 属性。</td>
+                    <td class="api-data-type">OneOf&lt;String, Int32&gt;</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Size</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>表单内ant组件的大小</td>
+                    <td class="api-data-type">FormSize?</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Name</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>获取或设置表单处理程序名称。这是将其发布到服务器端终端节点所必需的。或者使用 for 从 <code>FormProviderFinishEventArgs</code> 获取表单实例。</td>
+                    <td class="api-data-type">String</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Method</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>用于提交表单的 Http 方法</td>
+                    <td class="api-data-type">HttpMethod</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Model</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>将表单输入绑定到的模型</td>
+                    <td class="api-data-type">TModel</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Loading</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>表单是否正在加载</td>
+                    <td class="api-data-type">Boolean</td>
+                    <td class="api-default">false</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">OnFinish</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>提交表单并通过验证时执行的回调。</td>
+                    <td class="api-data-type">EventCallback&lt;EditContext&gt;</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">OnFinishFailed</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>提交表单且验证失败时执行的回调。</td>
+                    <td class="api-data-type">EventCallback&lt;EditContext&gt;</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">OnFieldChanged</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>当表单中的字段更改时执行的回调</td>
+                    <td class="api-data-type">EventCallback&lt;FieldChangedEventArgs&gt;</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">OnValidationRequested</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>请求验证时执行的回调</td>
+                    <td class="api-data-type">EventCallback&lt;ValidationRequestedEventArgs&gt;</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">OnValidationStateChanged</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>验证更改时执行的回调</td>
+                    <td class="api-data-type">EventCallback&lt;ValidationStateChangedEventArgs&gt;</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Validator</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>在表单中使用的验证器。当 <code>AntDesign.Form`1.ValidateMode</code> 为 <code>FormValidateMode.Default</code> 或 <code>FormValidateMode.Complex</code> 时使用</td>
+                    <td class="api-data-type">RenderFragment</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">ValidateOnChange</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>组件值更改时启用验证</td>
+                    <td class="api-data-type">Boolean</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="obsolete">
+                    <td class="api-code-identifier">ValidateMode</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>表单应使用哪种验证模式将同时使用 attributes 和 rules。<br /><br /><span class="ant-tag">Obsolete</span> 将在未来的版本中删除。</td>
+                    <td class="api-data-type">FormValidateMode</td>
+                    <td class="api-default">FormValidateMode.Complex</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Enhance</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>如果启用，则无需完全重新加载页面即可执行表单提交。这相当于将 data-enhance 添加到表单中。</td>
+                    <td class="api-data-type">Boolean</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Autocomplete</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>默认情况下，input 元素是否可以由浏览器自动完成其值</td>
+                    <td class="api-data-type">String</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Locale</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>本地化选项</td>
+                    <td class="api-data-type">FormLocale</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">IsModified</td>
+                    <td class="api-description">指示表单是否已修改的标志</td>
+                    <td class="api-data-type">Boolean</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">EditContext</td>
+                    <td class="api-description">在表单中获取 <code>AntDesign.Form'1.EditContext</code> 实例</td>
+                    <td class="api-data-type">EditContext</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">AdditionalAttributes</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>Additional HTML attributes for the component's DOM target. See the arbitrary attributes documentation for composite components and attribute precedence.</td>
+                    <td class="api-data-type">IReadOnlyDictionary&lt;String, Object&gt;</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Class</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>为 DOM 元素指定一个或多个类名。</td>
+                    <td class="api-data-type">String</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Style</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>指定 DOM 元素的内联样式。</td>
+                    <td class="api-data-type">String</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Id</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>ID for the component's HTML and its component props override entry.</td>
+                    <td class="api-data-type">String</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">RefBack</td>
+                    <td class="api-description"><span class="ant-tag">属性</span><code>一个 ForwardRef</code> 实例。您可以使用 <code>AntDesign.ForwardRef.Current</code> 获取对内部 DOM 的引用。</td>
+                    <td class="api-data-type">ForwardRef</td>
+                    <td class="api-default">--</td>
+                </tr>
+</tbody></table>
+<table class="api methods-api">
+                <thead>
+                    <tr>
+                        <th>方法签名</th>
+                        <th>返回类型</th>
+                        <th>描述</th>
+                    </tr>
+                </thead>
+                <tbody>
+<tr>
+                    <td class="api-signature">Reset()</td>
+                    <td class="api-data-type">void</td>
+                    <td class="api-description">重置表单中的所有值</td>
+                </tr>
+<tr>
+                    <td class="api-signature">Submit()</td>
+                    <td class="api-data-type">void</td>
+                    <td class="api-description">提交表格。将触发验证和 <code>AntDesign.Form`1.OnFinish</code> 或 <code>AntDesign.Form`1.OnFinishFailed</code>。</td>
+                </tr>
+<tr>
+                    <td class="api-signature">SubmitAsync(CancellationToken cancellationToken)</td>
+                    <td class="api-data-type">Task</td>
+                    <td class="api-description">Submit the form after asynchronous validation. Use this method when the model contains .NET 11 async validation attributes.</td>
+                </tr>
+<tr>
+                    <td class="api-signature">Validate()</td>
+                    <td class="api-data-type">Boolean</td>
+                    <td class="api-description">执行验证</td>
+                </tr>
+<tr>
+                    <td class="api-signature">ValidateAsync(CancellationToken cancellationToken)</td>
+                    <td class="api-data-type">Task&lt;Boolean&gt;</td>
+                    <td class="api-description">Execute validation asynchronously. On .NET 11 and later, this awaits async data annotation validation.</td>
+                </tr>
+<tr>
+                    <td class="api-signature">ValidationReset()</td>
+                    <td class="api-data-type">void</td>
+                    <td class="api-description">重置验证</td>
+                </tr>
+<tr>
+                    <td class="api-signature">SetValidationMessages(String field, String[] errorMessages)</td>
+                    <td class="api-data-type">void</td>
+                    <td class="api-description">将验证消息设置为特定字段。</td>
+                </tr>
+</tbody></table>
+<h2 id="API-FormValidateMode"><span>FormValidateMode API</span><a href="/zh-CN/components/form#API-FormValidateMode" class="anchor">#</a></h2>
+<p>基础类型: Int32</p>
+<table class="api enum-api">
+
+                    <thead>
+                        <tr>
+                            <th>名称</th>
+                            <th>描述</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+<tr class="">
+                    <td class="api-code-identifier">Default</td>
+                    <td class="api-description">验证将来自提供给 <code>AntDesign.Form`1.Model</code> 的模型上的数据属性</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Rules</td>
+                    <td class="api-description">验证将来自表单中 FormItems 的规则</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Complex</td>
+                    <td class="api-description">同时使用默认模式和规则模式</td>
+                </tr>
+</tbody></table>
+<h2 id="API-FormItem"><span>FormItem API</span><a href="/zh-CN/components/form#API-FormItem" class="anchor">#</a></h2>
+<table class="api properties-api">
+<thead>
+                    <tr>
+                        <th>属性</th>
+                        <th>描述</th>
+                        <th>类型</th>
+                        <th>默认值</th>
+                    </tr>
+                </thead>
+                <tbody>
+<tr class="">
+                    <td class="api-code-identifier">Name</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>指定表单项的名称。它也可以用作 Member Path 来绑定 Model 的属性。</td>
+                    <td class="api-data-type">String</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">ChildContent</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>表单项的内容。通常将包含输入元素之一</td>
+                    <td class="api-data-type">RenderFragment</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Label</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>项目的自定义标签。如果未提供 <code>AntDesign.FormItem.Label</code> 或 <code>AntDesign.FormItem.LabelTemplate</code>，则将使用 DisplayName 属性值或字段名称（按此顺序）。</td>
+                    <td class="api-data-type">String</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">LabelTemplate</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>项目的自定义标签内容。优先于 <code>AntDesign.FormItem.Label</code>。如果未提供 <code>AntDesign.FormItem.Label</code> 或 <code>AntDesign.FormItem.LabelTemplate</code>，则将使用 DisplayName 属性值或字段名称（按此顺序）。</td>
+                    <td class="api-data-type">RenderFragment</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">LabelCol</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>控制标签的布局。通常用于为不同的屏幕尺寸设置宽度。</td>
+                    <td class="api-data-type">ColLayoutParam</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">LabelAlign</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>将标签向左或向右对齐</td>
+                    <td class="api-data-type">AntLabelAlignType?</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">LabelColSpan</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>获取/设置 <code>AntDesign.FormItem.LabelCol</code> 的 <code>Span</code> 属性。</td>
+                    <td class="api-data-type">OneOf&lt;String, Int32&gt;</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">LabelColOffset</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>获取/设置 <code>AntDesign.FormItem.LabelCol</code> 的 <code>Offset</code> 属性。</td>
+                    <td class="api-data-type">OneOf&lt;String, Int32&gt;</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">WrapperCol</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>控制输入​​元素包装器的布局。通常用于为不同的屏幕尺寸设置宽度。</td>
+                    <td class="api-data-type">ColLayoutParam</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">WrapperColSpan</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>获取/设置 <code>AntDesign.FormItem.WrapperCol</code> 的 <code>Span</code> 属性。</td>
+                    <td class="api-data-type">OneOf&lt;String, Int32&gt;</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">WrapperColOffset</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>获取/设置 <code>AntDesign.FormItem.WrapperColOffset</code> 上的 <code>Offset</code> 属性。</td>
+                    <td class="api-data-type">OneOf&lt;String, Int32&gt;</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">NoStyle</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>true时无样式，用作纯字段控件</td>
+                    <td class="api-data-type">Boolean</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Required</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>将此项目标记为验证所需</td>
+                    <td class="api-data-type">Boolean</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">LabelStyle</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>仅应用于标签元素的样式。如果设置了 LabelTemplate，则不会应用。</td>
+                    <td class="api-data-type">String</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Rules</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>应用于此项目的验证规则</td>
+                    <td class="api-data-type">FormValidationRule[]</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">HasFeedback</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>与<code>AntDesign.FormItem.ValidateStatus</code> 配合使用，显示验证状态图标。建议仅与 Input 组件一起使用</td>
+                    <td class="api-data-type">Boolean</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">ShowFeedbackOnError</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>是否在出错时显示反馈图标。如果设置为 false，则即使字段处于错误状态，它也不会显示图标。</td>
+                    <td class="api-data-type">Boolean</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">ValidateStatus</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>验证状态，不设置则根据验证规则自动生成</td>
+                    <td class="api-data-type">FormValidateStatus</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Help</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>提示信息</td>
+                    <td class="api-data-type">String</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">ToolTip</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>设置表单字段的帮助提示信息</td>
+                    <td class="api-data-type">String</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">AdditionalAttributes</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>Additional HTML attributes for the component's DOM target. See the arbitrary attributes documentation for composite components and attribute precedence.</td>
+                    <td class="api-data-type">IReadOnlyDictionary&lt;String, Object&gt;</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Class</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>为 DOM 元素指定一个或多个类名。</td>
+                    <td class="api-data-type">String</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Style</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>指定 DOM 元素的内联样式。</td>
+                    <td class="api-data-type">String</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Id</td>
+                    <td class="api-description"><span class="ant-tag">属性</span>ID for the component's HTML and its component props override entry.</td>
+                    <td class="api-data-type">String</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">RefBack</td>
+                    <td class="api-description"><span class="ant-tag">属性</span><code>一个 ForwardRef</code> 实例。您可以使用 <code>AntDesign.ForwardRef.Current</code> 获取对内部 DOM 的引用。</td>
+                    <td class="api-data-type">ForwardRef</td>
+                    <td class="api-default">--</td>
+                </tr>
+</tbody></table>
+<h2 id="API-FormValidationRule"><span>FormValidationRule API</span><a href="/zh-CN/components/form#API-FormValidationRule" class="anchor">#</a></h2>
+<table class="api properties-api">
+<thead>
+                    <tr>
+                        <th>属性</th>
+                        <th>描述</th>
+                        <th>类型</th>
+                        <th>默认值</th>
+                    </tr>
+                </thead>
+                <tbody>
+<tr class="">
+                    <td class="api-code-identifier">Len</td>
+                    <td class="api-description">验证长度。有效的 <code>AntDesign.FormValidationRule.Type</code>：字符串、数字或数组。</td>
+                    <td class="api-data-type">Decimal?</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Min</td>
+                    <td class="api-description">验证长度是否大于或等于此数字。有效的 <code>AntDesign.FormValidationRule.Type</code>：字符串、数字或数组。</td>
+                    <td class="api-data-type">Decimal?</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Max</td>
+                    <td class="api-description">验证长度是否小于或等于此数字。有效的 <code>AntDesign.FormValidationRule.Type</code>：字符串、数字或数组。</td>
+                    <td class="api-data-type">Decimal?</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Required</td>
+                    <td class="api-description">填写必填字段</td>
+                    <td class="api-data-type">Boolean?</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Pattern</td>
+                    <td class="api-description">验证值是否传递正则表达式模式</td>
+                    <td class="api-data-type">String</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Message</td>
+                    <td class="api-description">自定义错误信息。如果没有提供，将自动生成。</td>
+                    <td class="api-data-type">String</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Range</td>
+                    <td class="api-description">验证值是否在指定范围内</td>
+                    <td class="api-data-type">ValueTuple&lt;Double, Double??</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">DefaultField</td>
+                    <td class="api-description">验证所有数组元素的规则。有效的 <code>AntDesign.FormValidationRule.Type</code>：数组。 （现在不支持 <code>FormItem</code>）</td>
+                    <td class="api-data-type">FormValidationRule</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">OneOf</td>
+                    <td class="api-description">该值是否在指定值内</td>
+                    <td class="api-data-type">Object[]</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Enum</td>
+                    <td class="api-description">验证该值是否在指定的枚举类型中。</td>
+                    <td class="api-data-type">Type</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Fields</td>
+                    <td class="api-description">Validate rule for child elements. Valid <code>AntDesign.FormValidationRule.Type</code>s: Array, Object</td>
+                    <td class="api-data-type">Dictionary&lt;Object, FormValidationRule&gt;</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Validator</td>
+                    <td class="api-description">自定义验证函数</td>
+                    <td class="api-data-type">Func&lt;FormValidationContext, ValidationResult&gt;</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Transform</td>
+                    <td class="api-description">在执行验证之前调用的转换函数。返回值将对其运行验证。</td>
+                    <td class="api-data-type">Func&lt;Object, Object&gt;</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Type</td>
+                    <td class="api-description">表单域的类型。有关所有可能的值，请参阅 <code>FormFieldType</code>。</td>
+                    <td class="api-data-type">FormFieldType?</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">ValidationAttribute</td>
+                    <td class="api-description">使用指定的属性验证值。</td>
+                    <td class="api-data-type">ValidationAttribute</td>
+                    <td class="api-default">--</td>
+                </tr>
+</tbody></table>
+<h2 id="API-FormValidateErrorMessages"><span>FormValidateErrorMessages API</span><a href="/zh-CN/components/form#API-FormValidateErrorMessages" class="anchor">#</a></h2>
+<table class="api properties-api">
+<thead>
+                    <tr>
+                        <th>属性</th>
+                        <th>描述</th>
+                        <th>类型</th>
+                        <th>默认值</th>
+                    </tr>
+                </thead>
+                <tbody>
+<tr class="">
+                    <td class="api-code-identifier">Default</td>
+                    <td class="api-description">默认通用验证错误消息</td>
+                    <td class="api-data-type">String</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Required</td>
+                    <td class="api-description">Required 规则的默认验证消息</td>
+                    <td class="api-data-type">String</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Enum</td>
+                    <td class="api-description">Enum 规则的默认验证消息</td>
+                    <td class="api-data-type">String</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Whitespace</td>
+                    <td class="api-description">空白规则的默认验证消息</td>
+                    <td class="api-data-type">String</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Date</td>
+                    <td class="api-description">日期类型的消息</td>
+                    <td class="api-data-type">DateMessage</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Types</td>
+                    <td class="api-description">字段类型与预期类型不匹配时的消息</td>
+                    <td class="api-data-type">TypesMessage</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">String</td>
+                    <td class="api-description">字符串类型的消息</td>
+                    <td class="api-data-type">CompareMessage</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Number</td>
+                    <td class="api-description">字符串类型的消息</td>
+                    <td class="api-data-type">CompareMessage</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Array</td>
+                    <td class="api-description">数组类型的消息</td>
+                    <td class="api-data-type">CompareMessage</td>
+                    <td class="api-default">--</td>
+                </tr>
+<tr class="">
+                    <td class="api-code-identifier">Pattern</td>
+                    <td class="api-description">模式验证规则的消息</td>
+                    <td class="api-data-type">PatternMessage</td>
+                    <td class="api-default">--</td>
+                </tr>
+</tbody></table>
+</section><section class="markdown api-container"></section></article>
+    <ul class="contributors-list" style="display: flex; list-style: none; margin: 0px; padding: 0px;"><div class="ant-skeleton ant-skeleton-element ant-skeleton-active" style="width: Truepx, height: Truepx, &#x27;line-height&#x27;: Truepx;">
+    <span class="ant-skeleton-avatar ant-skeleton-avatar-circle" style=""></span>
+</div><div class="ant-skeleton ant-skeleton-element ant-skeleton-active" style="width: Truepx, height: Truepx, &#x27;line-height&#x27;: Truepx;">
+    <span class="ant-skeleton-avatar ant-skeleton-avatar-circle" style=""></span>
+</div><div class="ant-skeleton ant-skeleton-element ant-skeleton-active" style="width: Truepx, height: Truepx, &#x27;line-height&#x27;: Truepx;">
+    <span class="ant-skeleton-avatar ant-skeleton-avatar-circle" style=""></span>
+</div></ul></section>
+
+<style>
+    html {
+        scroll-behavior: smooth;
+    }
+</style>
+                        <div class="fixed-widgets">
+<div class="ant-avatar ant-avatar-circle ant-avatar-icon fixed-widgets-avatar" style="width: 44px; height: 44px; line-height: 44px; font-size: 22px;"><svg class="anticon" role="img" width="21" height="21" viewBox="0 0 21 21" fill="currentColor"><g fill-rule="evenodd"><g fill-rule="nonzero"><path d="M7.02 3.635l12.518 12.518a1.863 1.863 0 010 2.635l-1.317 1.318a1.863 1.863 0 01-2.635 0L3.068 7.588A2.795 2.795 0 117.02 3.635zm2.09 14.428a.932.932 0 110 1.864.932.932 0 010-1.864zm-.043-9.747L7.75 9.635l9.154 9.153 1.318-1.317-9.154-9.155zM3.52 12.473c.514 0 .931.417.931.931v.932h.932a.932.932 0 110 1.864h-.932v.931a.932.932 0 01-1.863 0l-.001-.931h-.93a.932.932 0 010-1.864h.93v-.932c0-.514.418-.931.933-.931zm15.374-3.727a1.398 1.398 0 110 2.795 1.398 1.398 0 010-2.795zM4.385 4.953a.932.932 0 000 1.317l2.046 2.047L7.75 7 5.703 4.953a.932.932 0 00-1.318 0zM14.701.36a.932.932 0 01.931.932v.931h.932a.932.932 0 010 1.864h-.933l.001.932a.932.932 0 11-1.863 0l-.001-.932h-.93a.932.932 0 110-1.864h.93v-.931a.932.932 0 01.933-.932z"></path></g></g></svg></div>
+
+    
+        
+    
+</div>
+
+<link type="text/css" rel="stylesheet" id="docs-theme" />
+                    <section class="prev-next-nav"></section>
+                <footer class="rc-footer rc-footer-dark"><section class="rc-footer-container"><section class="rc-footer-columns"><div class="rc-footer-column"><h2>Resources</h2>
+                <div class="rc-footer-item"><a href="https://ant.design" target="_blank">Ant Design</a></div>
+                <div class="rc-footer-item"><a href="https://ng.ant.design" target="_blank">NG-ZORRO</a>
+                    <span class="rc-footer-item-separator">-</span>
+                    <span class="rc-footer-item-description">Ant Design of Angular</span></div>
+                <div class="rc-footer-item"><a href="https://vue.ant.design" target="_blank">Ant Design Vue</a></div>
+                <div class="rc-footer-item"><a href="https://pro.antblazor.com/" target="_blank">Ant Design Pro Blazor</a></div>
+                <div class="rc-footer-item"><a href="http://www.blazor.zone/" target="_blank">Bootstrap Blazor</a>
+                    <span class="rc-footer-item-separator">-</span>
+                    <span class="rc-footer-item-description">Bootstrap of Blazor</span></div>
+                <div class="rc-footer-item"><a href="https://bulmarazor.loogn.net/" target="_blank">BulmaRazor</a>
+                    <span class="rc-footer-item-separator">-</span>
+                    <span class="rc-footer-item-description">Bulma of Blazor</span></div></div>
+            <div class="rc-footer-column"><h2>Community</h2>
+                <div class="rc-footer-item"><a href="https://github.com/websemantics/awesome-ant-design" target="_blank"><span class="rc-footer-item-icon"><span role="img" aria-label="ant-design" class="anticon anticon-ant-design"><svg viewBox="64 64 896 896" focusable="false" class data-icon="ant-design" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M716.3 313.8c19-18.9 19-49.7 0-68.6l-69.9-69.9.1.1c-18.5-18.5-50.3-50.3-95.3-95.2-21.2-20.7-55.5-20.5-76.5.5L80.9 474.2a53.84 53.84 0 000 76.4L474.6 944a54.14 54.14 0 0076.5 0l165.1-165c19-18.9 19-49.7 0-68.6a48.7 48.7 0 00-68.7 0l-125 125.2c-5.2 5.2-13.3 5.2-18.5 0L189.5 521.4c-5.2-5.2-5.2-13.3 0-18.5l314.4-314.2c.4-.4.9-.7 1.3-1.1 5.2-4.1 12.4-3.7 17.2 1.1l125.2 125.1c19 19 49.8 19 68.7 0zM408.6 514.4a106.3 106.2 0 10212.6 0 106.3 106.2 0 10-212.6 0zm536.2-38.6L821.9 353.5c-19-18.9-49.8-18.9-68.7.1a48.4 48.4 0 000 68.6l83 82.9c5.2 5.2 5.2 13.3 0 18.5l-81.8 81.7a48.4 48.4 0 000 68.6 48.7 48.7 0 0068.7 0l121.8-121.7a53.93 53.93 0 00-.1-76.4z"></path></svg></span></span>
+                        Awesome Ant Design
+                    </a></div>
+                <div class="rc-footer-item"><a href="https://github.com/AdrienTorris/awesome-blazor" target="_blank"><span class="rc-footer-item-icon"><span role="img" aria-label="ant-design" class="anticon"><svg viewBox="0 0 1133 1024" width="1em" height="1em" fill="currentColor"><path d="M1016.452929 325.008051a563.029686 563.029686 0 0 1-552.102137 474.312222 408.956599 408.956599 0 0 1-80.701003-4.895699 247.31566 247.31566 0 0 1-205.677843-233.140565 240.162284 240.162284 0 0 1 480.256301-3.388954c1.009372 39.804368-16.237724 74.72279-51.682775 75.727285-37.863643 0-55.617863-27.014112-55.617864-63.429525v-101.181016a61.971544 61.971544 0 0 0-61.493676-62.025182H404.612545a147.641388 147.641388 0 1 0 109.056069 246.028345l2.969601-4.422708 2.964726 4.905451a104.443189 104.443189 0 0 0 89.063675 42.413131 117.721064 117.721064 0 0 0 109.056068-123.050744 320.200125 320.200125 0 0 0-8.7869-78.209268A299.651845 299.651845 0 0 0 116.483145 559.543208a303.406514 303.406514 0 0 0 295.711881 299.651845s22.215938 2.018744 47.260068 1.443353a639.542039 639.542039 0 0 0 342.967072-102.322045c1.453106-1.009372 2.906211 1.009372 1.940725 2.486859a503.413344 503.413344 0 0 1-392.158113 160.363377A353.875117 353.875117 0 0 1 52.029619 558.075474a366.216763 366.216763 0 0 1 147.105007-293.288413A358.702549 358.702549 0 0 1 410.746797 194.930713h113.839614a320.302525 320.302525 0 0 0 236.290586-104.321285 4.422708 4.422708 0 0 1 2.403963-1.37021 4.515355 4.515355 0 0 1 4.832308 2.106515 4.57387 4.57387 0 0 1 0.629029 2.71604 321.107097 321.107097 0 0 1-49.673783 143.642909 4.354441 4.354441 0 0 0-0.536382 2.462478 4.442212 4.442212 0 0 0 2.930593 3.827812 4.412955 4.412955 0 0 0 2.506363 0.131657 344.210502 344.210502 0 0 0 239.313826-197.3298 6.29029 6.29029 0 0 1 2.213792-2.130896 6.056232 6.056232 0 0 1 5.948956 0 6.212271 6.212271 0 0 1 2.208916 2.130896 436.224273 436.224273 0 0 1 42.793475 278.211222zM411.902454 467.748865a88.551675 88.551675 0 1 0 88.537046 88.537046V473.629554a6.382937 6.382937 0 0 0-6.061108-6.061108l-82.475938 0.180419z" p-id="3785"></path></svg></span></span>
+                        Awesome Blazor
+                    </a></div>
+                <div class="rc-footer-item"><a href="https://dotnet9.com/" target="_blank"><span class="rc-footer-item-icon"><span role="img" aria-label="dotnet9" class="anticon"><svg viewBox="64 64 896 896" width="1em" height="1em" fill="currentColor"><path d="M574 665.4a8.03 8.03 0 00-11.3 0L446.5 781.6c-53.8 53.8-144.6 59.5-204 0-59.5-59.5-53.8-150.2 0-204l116.2-116.2c3.1-3.1 3.1-8.2 0-11.3l-39.8-39.8a8.03 8.03 0 00-11.3 0L191.4 526.5c-84.6 84.6-84.6 221.5 0 306s221.5 84.6 306 0l116.2-116.2c3.1-3.1 3.1-8.2 0-11.3L574 665.4zm258.6-474c-84.6-84.6-221.5-84.6-306 0L410.3 307.6a8.03 8.03 0 000 11.3l39.7 39.7c3.1 3.1 8.2 3.1 11.3 0l116.2-116.2c53.8-53.8 144.6-59.5 204 0 59.5 59.5 53.8 150.2 0 204L665.3 562.6a8.03 8.03 0 000 11.3l39.8 39.8c3.1 3.1 8.2 3.1 11.3 0l116.2-116.2c84.5-84.6 84.5-221.5 0-306.1zM610.1 372.3a8.03 8.03 0 00-11.3 0L372.3 598.7a8.03 8.03 0 000 11.3l39.6 39.6c3.1 3.1 8.2 3.1 11.3 0l226.4-226.4c3.1-3.1 3.1-8.2 0-11.3l-39.5-39.6z"></path></svg></span></span>
+                        Dotnet9
+                    </a></div></div>
+            <div class="rc-footer-column"><h2>Help</h2>
+                <div class="rc-footer-item"><a href="https://github.com/ant-design-blazor/ant-design-blazor" target="_blank" rel="noopener noreferrer"><span class="rc-footer-item-icon"><span role="img" aria-label="github" class="anticon anticon-github"><svg viewBox="64 64 896 896" focusable="false" data-icon="github" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M511.6 76.3C264.3 76.2 64 276.4 64 523.5 64 718.9 189.3 885 363.8 946c23.5 5.9 19.9-10.8 19.9-22.2v-77.5c-135.7 15.9-141.2-73.9-150.3-88.9C215 726 171.5 718 184.5 703c30.9-15.9 62.4 4 98.9 57.9 26.4 39.1 77.9 32.5 104 26 5.7-23.5 17.9-44.5 34.7-60.8-140.6-25.2-199.2-111-199.2-213 0-49.5 16.3-95 48.3-131.7-20.4-60.5 1.9-112.3 4.9-120 58.1-5.2 118.5 41.6 123.2 45.3 33-8.9 70.7-13.6 112.9-13.6 42.4 0 80.2 4.9 113.5 13.9 11.3-8.6 67.3-48.8 121.3-43.9 2.9 7.7 24.7 58.3 5.5 118 32.4 36.8 48.9 82.7 48.9 132.3 0 102.2-59 188.1-200 212.9a127.5 127.5 0 0138.1 91v112.5c.8 9 0 17.9 15 17.9 177.1-59.7 304.6-227 304.6-424.1 0-247.2-200.4-447.3-447.5-447.3z"></path></svg></span></span>
+                        GitHub
+                    </a></div>
+                <div class="rc-footer-item"><a href="https://docs.microsoft.com/en-us/aspnet/core/blazor/?WT.mc_id=DT-MVP-5003987" target="_blank"><span class="rc-footer-item-icon"><span role="img" aria-label="dotnet9" class="anticon"><svg viewBox="64 64 896 896" width="1em" height="1em" fill="currentColor"><path d="M574 665.4a8.03 8.03 0 00-11.3 0L446.5 781.6c-53.8 53.8-144.6 59.5-204 0-59.5-59.5-53.8-150.2 0-204l116.2-116.2c3.1-3.1 3.1-8.2 0-11.3l-39.8-39.8a8.03 8.03 0 00-11.3 0L191.4 526.5c-84.6 84.6-84.6 221.5 0 306s221.5 84.6 306 0l116.2-116.2c3.1-3.1 3.1-8.2 0-11.3L574 665.4zm258.6-474c-84.6-84.6-221.5-84.6-306 0L410.3 307.6a8.03 8.03 0 000 11.3l39.7 39.7c3.1 3.1 8.2 3.1 11.3 0l116.2-116.2c53.8-53.8 144.6-59.5 204 0 59.5 59.5 53.8 150.2 0 204L665.3 562.6a8.03 8.03 0 000 11.3l39.8 39.8c3.1 3.1 8.2 3.1 11.3 0l116.2-116.2c84.5-84.6 84.5-221.5 0-306.1zM610.1 372.3a8.03 8.03 0 00-11.3 0L372.3 598.7a8.03 8.03 0 000 11.3l39.6 39.6c3.1 3.1 8.2 3.1 11.3 0l226.4-226.4c3.1-3.1 3.1-8.2 0-11.3l-39.5-39.6z"></path></svg></span></span>
+                        ASP.NET Blazor Docs
+                    </a></div>
+                <div class="rc-footer-item"><a href="https://docs.microsoft.com/en-us/learn/modules/build-blazor-webassembly-visual-studio-code/?WT.mc_id=DT-MVP-5003987" target="_blank"><span class="rc-footer-item-icon"><span role="img" aria-label="Blazor Tutorial" class="anticon"><svg viewBox="64 64 896 896" width="1em" height="1em" fill="currentColor"><path d="M574 665.4a8.03 8.03 0 00-11.3 0L446.5 781.6c-53.8 53.8-144.6 59.5-204 0-59.5-59.5-53.8-150.2 0-204l116.2-116.2c3.1-3.1 3.1-8.2 0-11.3l-39.8-39.8a8.03 8.03 0 00-11.3 0L191.4 526.5c-84.6 84.6-84.6 221.5 0 306s221.5 84.6 306 0l116.2-116.2c3.1-3.1 3.1-8.2 0-11.3L574 665.4zm258.6-474c-84.6-84.6-221.5-84.6-306 0L410.3 307.6a8.03 8.03 0 000 11.3l39.7 39.7c3.1 3.1 8.2 3.1 11.3 0l116.2-116.2c53.8-53.8 144.6-59.5 204 0 59.5 59.5 53.8 150.2 0 204L665.3 562.6a8.03 8.03 0 000 11.3l39.8 39.8c3.1 3.1 8.2 3.1 11.3 0l116.2-116.2c84.5-84.6 84.5-221.5 0-306.1zM610.1 372.3a8.03 8.03 0 00-11.3 0L372.3 598.7a8.03 8.03 0 000 11.3l39.6 39.6c3.1 3.1 8.2 3.1 11.3 0l226.4-226.4c3.1-3.1 3.1-8.2 0-11.3l-39.5-39.6z"></path></svg></span></span>
+                        Blazor Tutorial
+                    </a></div></div>
+            <div class="rc-footer-column"><h2><span class="rc-footer-column-icon"><img src="https://gw.alipayobjects.com/zos/rmsportal/nBVXkrFdWHxbZlmMbsaH.svg" alt="Ant XTech"></span>
+                    More Products</h2>
+                <div class="rc-footer-item" style="margin-top: 20px;"><div class="theme-pick-wrap"><input type="color" class="theme-pick" name="head" style="width:100%;" value="#1890ff" /></div></div></div></section></section>
+    <section class="rc-footer-bottom"><div class="rc-footer-bottom-container">
+            This project is supported by the <a href="https://dotnetfoundation.org">.NET Foundation</a>.
+            Made with <span style="color: rgb(255, 255, 255);">❤</span> by <a target="_blank" rel="noopener noreferrer" href="https://github.com/ant-design-blazor">Ant Design Blazor Team</a></div></section></footer>
+</div>
+    </div>
+</div></div><blazor-focus-on-navigate selector="h1"></blazor-focus-on-navigate>
+        
+
+
+
+
+
+
+
+<!-- %%-PRERENDERING-END-%% -->
+<!-- %%-PRERENDERING-LOADER-BEGIN-%% -->
+</div>
+<!-- %%-PRERENDERING-LOADER-END-%% -->
+</app>
+    <div id="toast-zh" class="toast ">文档已更新，请点击 <a class="reload" onclick="reload()">此处</a> 更新。</div>
+    <div id="toast-en" class="toast ">A new version of this app is available. Click <a class="reload" onclick="reload()">here</a> to update.</div>
+
+    <!-- Start Single Page Apps for GitHub Pages -->
+    <script type="text/javascript">
+        // Single Page Apps for GitHub Pages
+        // https://github.com/rafrex/spa-github-pages
+        // Copyright (c) 2016 Rafael Pedicini, licensed under the MIT License
+        // ----------------------------------------------------------------------
+        // This script checks to see if a redirect is present in the query string
+        // and converts it back into the correct url and adds it to the
+        // browser's history using window.history.replaceState(...),
+        // which won't cause the browser to attempt to load the new url.
+        // When the single page app is loaded further down in this file,
+        // the correct url will be waiting in the browser's history for
+        // the single page app to route accordingly.
+        (function (l) {
+            if (l.search) {
+                var q = {};
+                l.search.slice(1).split('&').forEach(function (v) {
+                    var a = v.split('=');
+                    q[a[0]] = a.slice(1).join('=').replace(/~and~/g, '&');
+                });
+                if (q.p !== undefined) {
+                    window.history.replaceState(null, null,
+                        l.pathname.slice(0, -1) + (q.p || '') +
+                        (q.q ? ('?' + q.q) : '') +
+                        l.hash
+                    );
+                }
+            }
+        }(window.location))
+
+        window.DocSearchInit = window.DocSearchInit || function () { };
+    </script>
+    <!-- End Single Page Apps for GitHub Pages -->
+
+    <script src="decode.js"></script>
+    <script src="_framework/blazor.webassembly.js" autostart="false"></script>
+    <script>
+        (async function () {
+            const assetsResponse = await fetch('service-worker-assets.js', { cache: 'no-cache' });
+            if (!assetsResponse.ok) {
+                throw new Error('Unable to load the WebAssembly asset manifest.');
+            }
+
+            const assetsManifest = await assetsResponse.text();
+            const manifestStart = assetsManifest.indexOf('{');
+            const manifestEnd = assetsManifest.lastIndexOf('}');
+            if (manifestStart < 0 || manifestEnd < manifestStart) {
+                throw new Error('The WebAssembly asset manifest is invalid.');
+            }
+
+            const manifest = JSON.parse(assetsManifest.slice(manifestStart, manifestEnd + 1));
+            const dotnetAssets = {};
+            for (const asset of manifest.assets || []) {
+                const assetName = asset.url.split('/').pop();
+                if (/^dotnet(?:\.(?:native|runtime))?\.[a-z0-9]+\.js$/i.test(assetName)) {
+                    const logicalName = assetName.replace(/\.[a-z0-9]+\.js$/i, '.js');
+                    dotnetAssets[logicalName] = asset.url;
+                }
+            }
+
+            await Blazor.start({
+            loadBootResource: function (type, name, defaultUri, integrity) {
+                if (type === 'dotnetjs') {
+                    const assetName = name.split('/').pop();
+                    const logicalName = assetName.replace(/\.[a-z0-9]+\.js$/i, '.js');
+                    const scriptUrl = dotnetAssets[logicalName];
+                    if (!scriptUrl) {
+                        throw new Error(`Unable to find the fingerprinted '${name}' asset.`);
+                    }
+
+                    return scriptUrl;
+                }
+
+                if (type === 'configuration' || type === 'manifest') {
+                    return null;
+                }
+
+                return (async function () {
+                    const compressedResponse = await fetch(defaultUri + '.br', { cache: 'no-cache' });
+                    if (!compressedResponse.ok) {
+                        return fetch(defaultUri, { cache: 'no-cache', integrity: integrity });
+                    }
+
+                    const compressedBuffer = await compressedResponse.arrayBuffer();
+                    const decompressedBytes = BrotliDecode(new Int8Array(compressedBuffer));
+                    const contentType = type === 'dotnetwasm' ? 'application/wasm' : 'application/octet-stream';
+
+                    return new Response(decompressedBytes, {
+                        headers: { 'content-type': contentType }
+                    });
+                })();
+            }
+            });
+        })().catch(error => console.error('Failed to start Blazor WebAssembly.', error));
+    </script>
+    <script src="/_content/AntDesign.Charts/g2plot.min.js?v=doc-fix"></script>
+    <script src="/_content/AntDesign.Charts/ant-design-charts-blazor.js?v=doc-fix"></script>
+    <script src="/_content/AntDesign.Docs/js/prism.js?v=doc-fix"></script>
+
+    <script>
+        window.XPrism = {};
+        window.XPrism.highlight = function (code, language) {
+            return Prism.highlight(code, Prism.languages[language], language);
+        }
+
+        window.XPrism.highlightAll = function () {
+            Prism.highlightAll();
+        }
+
+        window.docsLessThemeTask = null;
+        window.ensureDocsLessTheme = function () {
+            if (!window.docsLessThemeTask) {
+                window.docsLessThemeTask = new Promise((resolve, reject) => {
+                    const lessStylesheet = document.createElement('link');
+                    lessStylesheet.rel = 'stylesheet/less';
+                    lessStylesheet.href = '_content/AntDesign.Docs/color.less?v=doc-fix';
+                    document.head.appendChild(lessStylesheet);
+
+                    const lessScript = document.createElement('script');
+                    lessScript.src = 'https://cdnjs.cloudflare.com/ajax/libs/less.js/2.7.2/less.min.js';
+                    lessScript.crossOrigin = 'anonymous';
+                    lessScript.referrerPolicy = 'no-referrer';
+                    lessScript.onload = resolve;
+                    lessScript.onerror = reject;
+                    document.head.appendChild(lessScript);
+                });
+            }
+
+            return window.docsLessThemeTask;
+        };
+
+        window.changeColor = async function (hex, ref) {
+            await window.ensureDocsLessTheme();
+            await window.less.modifyVars({ '@primary-color': hex });
+            await ref.invokeMethodAsync('OnColorChanged');
+        }
+
+        //fetch("/version.json?t=" + new Date().getTime())
+        //    .then(response => response.json())
+        //    .then(data => {
+        //        console.log('Latest version is:' + data.version);
+        //        if (data.version != 'doc-fix') {
+        //            showUpdateBar();
+        //        }
+        //    });
+    </script>
+
+    <link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/@docsearch/css@3" crossorigin=""/>
+    <link rel="stylesheet" type="text/css" href="./css/toast.css"/>
+    <link rel="stylesheet" data-name="vs/editor/editor.main" href="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs/editor/editor.main.min.css"/>
+    <script src="https://fastly.jsdelivr.net/npm/@docsearch/js@3" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="_content/AntDesign.Docs/js/docsearch.js"></script>
+    <script>
+        let newWorker;
+
+        function showUpdateBar() {
+            var lang = navigator.language || navigator.userLanguage;
+            lang = lang.substr(0, 2);
+            let toast = lang == 'zh' ? document.getElementById('toast-zh') : document.getElementById('toast-en');
+            toast.classList.add('show');
+        }
+
+        function hideUpdateBar() {
+            var lang = navigator.language || navigator.userLanguage;
+            lang = lang.substr(0, 2);
+            let toast = lang == 'zh' ? document.getElementById('toast-zh') : document.getElementById('toast-en');
+            toast.classList.remove('show');
+        }
+
+        function reload() {
+            if (newWorker) {
+                newWorker.postMessage({ action: 'skipWaiting' });
+            } else {
+                navigator.serviceWorker.getRegistration().then(reg => {
+                    if (reg.waiting) {
+                        reg.waiting.postMessage({ action: 'skipWaiting' });
+                    }
+                });
+            }
+            hideUpdateBar();
+        }
+
+        if ('serviceWorker' in navigator) {
+            // The click event on the pop up notification
+
+            navigator.serviceWorker.register('/service-worker.js').then(reg => {
+                if (reg.waiting) {
+                    newWorker = reg.waiting;
+                    showUpdateBar();
+                    return;
+                }
+
+                reg.onupdatefound = function () {
+                    newWorker = reg.installing;
+                    newWorker.onstatechange = function () {
+                        switch (newWorker.state) {
+                            case 'installed':
+                                if (navigator.serviceWorker.controller) {
+                                    showUpdateBar();
+                                }
+                                break;
+                        }
+                    };
+                };
+            });
+
+            let refreshing;
+            navigator.serviceWorker.addEventListener('controllerchange', function () {
+                if (refreshing) return;
+                window.location.reload();
+                refreshing = true;
+            });
+        }
+    </script>
+    <script>var require = { paths: { 'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs' } }</script>
+    <script async="" src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs/loader.min.js"></script>
+    <script async="" src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs/editor/editor.main.nls.js"></script>
+    <script async="" src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs/editor/editor.main.js"></script>
+    <script>
+        var instances = {};
+        function createEditor(element, id, ref, options) {
+            console.log(id);
+            var instance = monaco.editor.create(element, options);
+            instance.onDidChangeModelContent(function () {
+                ref.invokeMethodAsync('OnChangeAsync', instance.getValue());
+            });
+            instances[id] = instance;
+            return instance;
+        }
+
+        function copy(id) {
+            var text = instances[id].getValue();
+            navigator.clipboard.writeText(text);
+        }
+    </script>
+
+    <!-- Popup prompt for slow loads in Chinese locales -->
+    <script>
+    (function () {
+        function isChineseLang() {
+            var lang = (navigator.language || navigator.userLanguage || '').toLowerCase();
+            if (lang && lang.indexOf('zh') === 0) return true;
+            if (navigator.languages) {
+                for (var i = 0; i < navigator.languages.length; i++) {
+                    if (navigator.languages[i] && navigator.languages[i].toLowerCase().indexOf('zh') === 0) return true;
+                }
+            }
+            return false;
+        }
+
+        function stillShowingLoading() {
+            var root = document.getElementById('root');
+            if (!root) return false;
+            // Common loading markers in this page
+            if (root.querySelector('.page-loading-warp')) return true;
+            if (root.querySelector('.loading-progress-text')) return true;
+            // If root is empty or only contains the initial spinner text/settings
+            var text = (root.innerText || '').trim();
+            if (text.length === 0) return true;
+            if (/loading|加载/i.test(text)) return true;
+            return false;
+        }
+
+        function showGiteePrompt() {
+            if (document.getElementById('gitee-redirect-prompt')) return;
+            var box = document.createElement('div');
+            box.id = 'gitee-redirect-prompt';
+            box.setAttribute('role', 'dialog');
+            box.setAttribute('aria-modal', 'true');
+            box.style = 'position:fixed;left:50%;top:20%;transform:translateX(-50%);z-index:99999;background:#fff;border:1px solid #ddd;padding:16px;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.12);max-width:420px;width:90%;font-family:inherit;color:#333;';
+
+            box.innerHTML = '\n                <div style="font-size:16px;margin-bottom:8px;">页面加载较慢，是否跳转至国内镜像？</div>\n                <div style="display:flex;justify-content:flex-end;gap:8px;">\n                    <a href="https://ant-design-blazor.gitee.io" style="background:#1890ff;color:#fff;padding:8px 12px;border-radius:4px;text-decoration:none;" target="_blank" rel="noopener">前往国内站点</a>\n                    <button id="gitee-close" style="background:#f5f5f5;border:1px solid #ddd;padding:8px 12px;border-radius:4px;cursor:pointer;">取消</button>\n                </div>';
+
+            document.body.appendChild(box);
+            document.getElementById('gitee-close').addEventListener('click', function () {
+                if (box && box.parentNode) box.parentNode.removeChild(box);
+            });
+        }
+
+        window.addEventListener('load', function () {
+            if (!isChineseLang()) return;
+            setTimeout(function () {
+                if (stillShowingLoading()) {
+                    showGiteePrompt();
+                }
+            }, 10000);
+        });
+    })();
+    </script>
+
+
+
+</body></html>

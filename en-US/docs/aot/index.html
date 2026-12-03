@@ -1,0 +1,991 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=0"/>
+    <meta no-antblazor-css=""/>
+    <!-- %%-PRERENDERING-DEFAULT-TITLE-%% Ant%20Design%20Blazor -->
+    <meta name="author" content="James Yeung"/>
+    <meta name="description" content="🌈A set of enterprise-class UI components based on Ant Design and Blazor WebAssembly."/>
+    <base href="/"/>
+    <link rel="icon" href="logo.png" type="image/x-icon"/>
+    <link rel="preconnect" href="https://C9UTAZSOWW-dsn.algolia.net" crossorigin=""/>
+    <link href="_framework/dotnet.2z403fpwxn.js" rel="preload" as="script" fetchpriority="high" crossorigin="anonymous" integrity="sha256-0tfVsYWJGw7Q7xyKdkEEdAUVWda8PhTSY/FYtJ5tsm8="/>
+    <script type="importmap">{
+  "imports": {
+    "./_content/AntDesign/AntDesign.lib.module.js": "./_content/AntDesign/AntDesign.d05dnpfa5s.lib.module.js",
+    "./_framework/dotnet.js": "./_framework/dotnet.2z403fpwxn.js",
+    "./_framework/dotnet.native.js": "./_framework/dotnet.native.genuzwxutr.js",
+    "./_framework/dotnet.runtime.js": "./_framework/dotnet.runtime.uyfhwbfd13.js"
+  },
+  "scopes": {},
+  "integrity": {
+    "./_content/AntDesign/AntDesign.d05dnpfa5s.lib.module.js": "sha256-Y7oJ7/rOncGnhfBrDAPc045cW9bF4cp1INbpZClDsxM=",
+    "./_content/AntDesign/AntDesign.lib.module.js": "sha256-Y7oJ7/rOncGnhfBrDAPc045cW9bF4cp1INbpZClDsxM=",
+    "./_framework/dotnet.2z403fpwxn.js": "sha256-0tfVsYWJGw7Q7xyKdkEEdAUVWda8PhTSY/FYtJ5tsm8=",
+    "./_framework/dotnet.js": "sha256-0tfVsYWJGw7Q7xyKdkEEdAUVWda8PhTSY/FYtJ5tsm8=",
+    "./_framework/dotnet.native.genuzwxutr.js": "sha256-CBsPy98qHJGnTHFcSpmCOOptMGVuVicaaF1uwmj9cAg=",
+    "./_framework/dotnet.native.js": "sha256-CBsPy98qHJGnTHFcSpmCOOptMGVuVicaaF1uwmj9cAg=",
+    "./_framework/dotnet.runtime.js": "sha256-FsddKLA9kAdfVKI0lZFago0rrc/gNe0yrVtP7+D/qN0=",
+    "./_framework/dotnet.runtime.uyfhwbfd13.js": "sha256-FsddKLA9kAdfVKI0lZFago0rrc/gNe0yrVtP7+D/qN0="
+  }
+}</script>
+    <link href="_content/AntDesign.Docs/css/default.css?v=doc-fix" rel="stylesheet"/>
+    <link href="manifest.json" rel="manifest"/>
+
+
+
+<!-- %%-PRERENDERING-HEADOUTLET-BEGIN-%% -->
+<title>Ahead-of-time compilation - Ant Design of Blazor</title>
+<!-- %%-PRERENDERING-HEADOUTLET-END-%% -->
+</head>
+
+<body>
+    <noscript>Out-of-the-box mid-stage front/design solution!</noscript>
+    <app>
+<!-- %%-PRERENDERING-LOADER-BEGIN-%% -->
+    <div b-prerendering-loader style="position: fixed; inset: 0; z-index: 1; background: var(--bp-loader-background, Canvas);">
+<!-- %%-PRERENDERING-LOADER-END-%% -->
+
+        <div id="root">
+            <style>
+                html,
+                body,
+                #root {
+                    height: 100%;
+                    margin: 0;
+                    padding: 0;
+                }
+
+                #root {
+                    /* background-image: url("_content/AntDesign.Docs/home_bg.png"); */
+                    background-repeat: no-repeat;
+                    background-size: 100% auto;
+                }
+
+                .page-loading-warp {
+                    padding: 98px;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                }
+
+                .ant-spin {
+                    -webkit-box-sizing: border-box;
+                    box-sizing: border-box;
+                    margin: 0;
+                    padding: 0;
+                    color: rgba(0, 0, 0, 0.65);
+                    font-size: 14px;
+                    font-variant: tabular-nums;
+                    line-height: 1.5;
+                    list-style: none;
+                    -webkit-font-feature-settings: 'tnum';
+                    font-feature-settings: 'tnum';
+                    position: absolute;
+                    display: none;
+                    color: #1890ff;
+                    text-align: center;
+                    vertical-align: middle;
+                    opacity: 0;
+                    -webkit-transition: -webkit-transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86);
+                    transition: -webkit-transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86);
+                    transition: transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86);
+                    transition: transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86), -webkit-transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86);
+                }
+
+                .ant-spin-spinning {
+                    position: static;
+                    display: inline-block;
+                    opacity: 1;
+                }
+
+                .ant-spin-dot {
+                    position: relative;
+                    display: inline-block;
+                    font-size: 20px;
+                    width: 20px;
+                    height: 20px;
+                }
+
+                .ant-spin-dot-item {
+                    position: absolute;
+                    display: block;
+                    width: 9px;
+                    height: 9px;
+                    background-color: #1890ff;
+                    border-radius: 100%;
+                    -webkit-transform: scale(0.75);
+                    -ms-transform: scale(0.75);
+                    transform: scale(0.75);
+                    -webkit-transform-origin: 50% 50%;
+                    -ms-transform-origin: 50% 50%;
+                    transform-origin: 50% 50%;
+                    opacity: 0.3;
+                    -webkit-animation: antSpinMove 1s infinite linear alternate;
+                    animation: antSpinMove 1s infinite linear alternate;
+                }
+
+                .ant-spin-dot-item:nth-child(1) {
+                    top: 0;
+                    left: 0;
+                }
+
+                .ant-spin-dot-item:nth-child(2) {
+                    top: 0;
+                    right: 0;
+                    -webkit-animation-delay: 0.4s;
+                    animation-delay: 0.4s;
+                }
+
+                .ant-spin-dot-item:nth-child(3) {
+                    right: 0;
+                    bottom: 0;
+                    -webkit-animation-delay: 0.8s;
+                    animation-delay: 0.8s;
+                }
+
+                .ant-spin-dot-item:nth-child(4) {
+                    bottom: 0;
+                    left: 0;
+                    -webkit-animation-delay: 1.2s;
+                    animation-delay: 1.2s;
+                }
+
+                .ant-spin-dot-spin {
+                    -webkit-transform: rotate(45deg);
+                    -ms-transform: rotate(45deg);
+                    transform: rotate(45deg);
+                    -webkit-animation: antRotate 1.2s infinite linear;
+                    animation: antRotate 1.2s infinite linear;
+                }
+
+                .ant-spin-lg .ant-spin-dot {
+                    font-size: 32px;
+                    width: 32px;
+                    height: 32px;
+                }
+
+                .ant-spin-lg .ant-spin-dot i {
+                    width: 14px;
+                    height: 14px;
+                }
+
+                @media all and (-ms-high-contrast: none), (-ms-high-contrast: active) {
+                    .ant-spin-blur {
+                        background: #fff;
+                        opacity: 0.5;
+                    }
+                }
+
+                @-webkit-keyframes antSpinMove {
+                    to {
+                        opacity: 1;
+                    }
+                }
+
+                @keyframes antSpinMove {
+                    to {
+                        opacity: 1;
+                    }
+                }
+
+                @-webkit-keyframes antRotate {
+                    to {
+                        -webkit-transform: rotate(405deg);
+                        transform: rotate(405deg);
+                    }
+                }
+
+                @keyframes antRotate {
+                    to {
+                        -webkit-transform: rotate(405deg);
+                        transform: rotate(405deg);
+                    }
+                }
+
+                .loading-progress-text:after {
+                    content: var(--blazor-load-percentage-text, "Loading");
+                }
+            </style>
+            <div style="display: flex; justify-content: center; align-items: center; flex-direction: column; min-height: 420px; height: 100%;">
+                <img src="logo.png" alt="logo" width="256"/>
+                <div class="page-loading-warp">
+                    <div class="ant-spin ant-spin-lg ant-spin-spinning">
+                        <span class="ant-spin-dot ant-spin-dot-spin">
+                            <i class="ant-spin-dot-item"></i>
+                            <i class="ant-spin-dot-item"></i>
+                            <i class="ant-spin-dot-item"></i>
+                            <i class="ant-spin-dot-item"></i>
+                        </span>
+                    </div>
+                </div>
+                <div style="display: flex; justify-content: center; align-items: center;">
+                    <div class="loading-progress-text"></div>
+                </div>
+            </div>
+        </div>
+    
+<!-- %%-PRERENDERING-LOADER-BEGIN-%% -->
+</div>
+<div b-prerendering-container inert style="position: fixed; inset: 0; overflow: auto;">
+<!-- %%-PRERENDERING-LOADER-END-%% -->
+<!-- %%-PRERENDERING-BEGIN-%% -->
+
+    <div id="react-content"><header id="header" class="clearfix ">
+    <div class="ant-row ant-row-top ant-row-start" style="row-gap: 0px;  flex-flow: nowrap; height: 64px;" id="ant-blazor-08ec980f-c26f-4178-af56-895b95d44736">
+        <div class="ant-col ant-col-xs-24 ant-col-sm-24 ant-col-md-6 ant-col-lg-6 ant-col-xl-5 ant-col-xxl-4" style="  " id="ant-blazor-f7b72445-dd73-4e9c-adb5-0051cab6d7ab">
+    <h1><a id="logo" href="/"><img alt="logo" src="/docs/assets/logo.svg">Ant Design Blazor
+                </a></h1>
+</div><div class="menu-row ant-col ant-col-md-18 ant-col-lg-18 ant-col-xl-19 ant-col-xxl-20" style="  " id="ant-blazor-75ff6e60-06a0-4f44-aece-a6be9a94b13b">
+    <div id="search-box"><div id="docsearch"></div></div>
+
+
+    <ul class="menu-site ant-menu ant-menu-root ant-menu-light ant-menu-horizontal" id="nav" direction="ltr" role="menu">
+        
+<li class="ant-menu-item-only-child ant-menu-item ant-menu-item-selected" role="menuitem" style=" ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="en-US/docs" class=" active"><span>Docs</span></a>
+            </span>
+        </li>
+<li class="ant-menu-item-only-child ant-menu-item" role="menuitem" style=" ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="en-US/components" class=""><span>Components</span></a>
+            </span>
+        </li>
+<li class="ant-menu-item-only-child ant-menu-item" role="menuitem" style=" ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="en-US/charts" class=""><span>Charts</span></a>
+            </span>
+        </li>
+<li class="ant-menu-item-only-child ant-menu-item" role="menuitem" style=" ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="en-US/experimental" class=""><span>Experimental</span></a>
+            </span>
+        </li>
+<li class="ant-menu-item-only-child ant-menu-item" role="menuitem" style=" ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="https://x.antblazor.com/en-US" class="">AI</a>
+            </span>
+        </li>
+    </ul>
+
+    <button class="header-button ant-btn ant-btn-default ant-btn-sm" id="ant-blazor-396c9653-758a-4e4c-9b0f-6bb1bf4f8dfa" type="button" __internal_stopPropagation_onclick ant-click-animating-without-extra-node="false">
+                <span>doc-fix</span>
+    </button>
+
+    <button class="header-button header-lang-button ant-btn ant-btn-default ant-btn-sm" id="ant-blazor-bc67a40f-e7e7-4fa5-af33-cd1165ff6d7f" type="button" __internal_stopPropagation_onclick ant-click-animating-without-extra-node="false">
+                <span>简体中文</span>
+    </button>
+
+    <button class="header-button ant-btn ant-btn-default ant-btn-sm" id="ant-blazor-7f15b4fa-2d3d-47fe-ab8b-ba4fb0d6cf2c" type="button" __internal_stopPropagation_onclick ant-click-animating-without-extra-node="false">
+                <span>RTL</span>
+    </button>
+<span id="github-btn" class="github-btn"><a class="gh-btn" href="//github.com/ant-design-blazor/ant-design-blazor" target="_blank"><span class="gh-ico" aria-hidden="true"></span>
+        <span class="gh-text">Star</span></a></span>
+</div>
+    </div>
+</header>
+
+
+<style>            
+.DocSearch-Hit-content-wrapper {
+    overflow: hidden;
+}
+</style><div class="main-wrapper">
+    <div class="ant-row ant-row-top ant-row-start" style="row-gap: 0px;  " id="ant-blazor-1d25cf87-559d-4f9c-8e2f-741a2dc7d9fa">
+        <div class="main-menu ant-col ant-col-xs-24 ant-col-sm-24 ant-col-md-6 ant-col-lg-6 ant-col-xl-5 ant-col-xxl-4" style="  " id="ant-blazor-92c788bb-259c-424b-9626-1bd5ce93a3cf">
+    <div>
+    <div class="">
+        <section class="main-menu-inner">
+    <ul class="aside-container menu-site ant-menu ant-menu-root ant-menu-light ant-menu-inline" id="ant-blazor-d30c4147-c206-431a-b4d3-2754f82f35b3" direction="ltr" role="menu">
+        
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="en-US/docs/introduce" class=""><span>Ant Design of Blazor</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="en-US/docs/getting-started" class=""><span>Getting Started</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="en-US/docs/mcp" class=""><span>MCP Documentation</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="en-US/docs/i18n" class=""><span>Internationalization</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="en-US/docs/localization" class=""><span>Localization</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="en-US/docs/faq" class=""><span>FAQ</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="en-US/docs/member-path-helper" class=""><span>Member path helper</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="en-US/docs/customize-theme" class=""><span>Customize Theme</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="en-US/docs/test-kit" class=""><span>TestKit</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="en-US/docs/2-0-preview" class=""><span>Try 2.0 preview (antd v5)</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="en-US/docs/nightly-build" class=""><span>Getting nightly builds</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="en-US/docs/table-quick-render-benchmark" class=""><span>Table Quick Rendering Benchmarks</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item ant-menu-item-selected" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="en-US/docs/aot" class=" active"><span>Ahead-of-time compilation</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="en-US/docs/CHANGELOG" class=""><span>Change Log</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+        
+                <li class="ant-menu-item" role="menuitem" style="padding-left:24px; ">
+            
+            <span class="ant-menu-title-content">
+                    <a href="en-US/docs/contributing" class=""><span>How to Contribute</span></a>
+            </span>
+        </li>
+            
+
+    
+        
+    
+
+
+    </ul>
+</section>
+    </div>
+</div>
+</div><div class="ant-col ant-col-xs-24 ant-col-sm-24 ant-col-md-18 ant-col-lg-18 ant-col-xl-19 ant-col-xxl-20" style="  " id="ant-blazor-1ce50283-36f9-4d0d-ab6d-991f68e45117">
+    <section class="main-container"><article class="markdown">
+            <h1>Ahead-of-time compilation
+                <a class="edit-button" href="https://github.com/ant-design-blazor/ant-design-blazor/edit/master/docs/aot.en-US.md" target="_blank" rel="noopener noreferrer"><span role="img" class="anticon anticon-edit" id="ant-blazor-a0e535a5-3bab-4ead-bb48-7e7397f767bd">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M257.7 752c2 0 4-.2 6-.5L431.9 722c2-.4 3.9-1.3 5.3-2.8l423.9-423.9a9.96 9.96 0 0 0 0-14.1L694.9 114.9c-1.9-1.9-4.4-2.9-7.1-2.9s-5.2 1-7.1 2.9L256.8 538.8c-1.5 1.5-2.4 3.3-2.8 5.3l-29.5 168.2a33.5 33.5 0 0 0 9.4 29.8c6.6 6.4 14.9 9.9 23.8 9.9zm67.4-174.4L687.8 215l73.3 73.3-362.7 362.6-88.9 15.7 15.6-89zM880 836H144c-17.7 0-32 14.3-32 32v36c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-36c0-17.7-14.3-32-32-32z"/></svg>
+</span></a>
+
+    
+        
+    
+
+                <div style="float:right;"><script async type="text/javascript" src="//cdn.carbonads.com/carbon.js?serve=CW7I6K7I&placement=antblazorcom&format=cover" id="_carbonads_js"></script></div></h1><h1>Ahead-of-time compilation</h1>
+<p>AntDesign Blazor can be used by Blazor WebAssembly applications published with WebAssembly AOT. The AntDesign package reports trimming and Native AOT compatibility diagnostics for its .NET 8 and later target frameworks. Review these diagnostics in the consuming application because application code and other dependencies also participate in trimming.</p>
+<h2>Publish the documentation site with WebAssembly AOT</h2>
+<p>The documentation site is a Blazor WebAssembly application hosted as static files. Install the WebAssembly build tools for the .NET SDK used by the repository, then publish the WASM project in Release mode:</p>
+<pre><code class="language-sh">dotnet workload install wasm-tools
+dotnet publish ./site/AntDesign.Docs.Wasm -c Release -p:EnableAOT=true -o ./cargo
+</code></pre>
+<p>The repository's <code>scripts/build-cloudflare-pages.sh</code> script also enables AOT by default. Set <code>ENABLE_AOT=false</code> to make a smaller, faster-to-build non-AOT publish. AOT compilation runs during publish, not during development builds, and can take several minutes. It improves execution speed for CPU-heavy work while increasing the download size, so compare the published artifacts and real workloads before choosing it for an application. The Docs WASM project retains linked IL after AOT because the .NET 11.0.0 <code>ILStrip</code> task fails on the SDK-generated empty method list for <code>aot-instances.dll</code>; AOT native code is still emitted.</p>
+<p>Run <code>bash ./scripts/verify-aot-publish.sh</code> to build untrimmed IL, trimmed IL, and AOT variants; verify the AOT WebAssembly artifact; and write total <code>wwwroot</code> byte counts and size changes to <code>artifacts/aot-size-report.md</code>. Pre-rendering is disabled for these size comparisons so the check measures the client publish consistently. The CI workflow publishes the same report in the job summary and as an artifact.</p>
+<p>The Docs WASM site defers the Roslyn assemblies until a user runs an editable demo, and defers the Charts JavaScript until a chart page opens. The published service worker skips these assets during installation and caches them after first use. This lowers the first visit download; users need to visit a chart page or run a demo while online before using those features offline.</p>
+<h2>Trimming and AOT diagnostics in dynamic APIs</h2>
+<p>The component library now avoids runtime expression compilation in enum helpers, in-memory table queries, and QuickTable property getters, uses source-generated JSON metadata for known event and locale payloads, and removes an unused reflection-based <code>HttpClient</code> helper. The table's in-memory path no longer creates an <code>IQueryable</code> wrapper, while existing <code>IQueryable</code> providers remain supported. The component test suite covers these paths.</p>
+<p>For application-defined models, add <code>[GeneratePathAccessors]</code> to a non-generic model class or struct. The source generator registers typed getters and setters for its public properties at module initialization. <code>PathHelper</code>'s generic getter and setter methods use these registrations before their reflection-based compatibility path. Table <code>DataIndex</code> resolution also looks up the generated getter by model type and path before using its dynamic fallback. Call <code>PathAccessorRegistry.RegisterGet</code> and <code>RegisterSet</code> directly when a manually selected property path needs registration. Dynamic <code>Type</code> and object-parameter overloads keep their compatibility behavior.</p>
+<p>For runtime-selected components, call <code>ComponentTypeRegistry.Register&lt;TComponent&gt;(name)</code> from application startup and set <code>Component.TypeName</code> to that name. For auto-generated table columns, register every model property with <code>TableColumnTypeRegistry.Register&lt;TModel, TValue&gt;(nameof(TModel.Property), parameterSelector)</code>. The selector returns the configured column parameters as name/value pairs; the registry renders <code>Column&lt;TValue&gt;</code> through a closed generic component call and skips runtime component-Type reflection. For form models, register a <code>RenderFragment&lt;TModel&gt;</code> with <code>GenerateFormItemTemplateRegistry.Register&lt;TModel&gt;(template)</code>; the template supplies typed controls and labels, and <code>GenerateFormItem&lt;TModel&gt;</code> skips model-property reflection when one is registered. For pinned <code>ReuseTabs</code> pages and route snapshot restoration, use <code>ReuseTabsPageRegistry.Register&lt;TPage&gt;(..., routeTemplate: &quot;/route&quot;)</code>. On .NET 6 and later, restoring a route snapshot requires a registered page type; the .NET Standard JIT compatibility path can still resolve an unregistered page by assembly name. The registration lets the library create <code>RouteData</code> through a closed generic factory.</p>
+<p>For JSON payloads, use <code>UploadFileItem.GetResponse(JsonTypeInfo&lt;T&gt;)</code>, <code>SelectBase.LabelInValueValueJsonTypeInfo</code>, and the <code>JsonTypeInfo&lt;T&gt;</code> overloads on <code>IDraftService</code>. <code>QueryModelJsonConverter.Register&lt;TItem&gt;()</code> registers the closed query converter; register each closed <code>SortModel&lt;TField&gt;</code> and <code>FilterModel&lt;TField&gt;</code> with their generated <code>JsonTypeInfo</code> as well. The legacy query wire format contains assembly-qualified <code>$type</code> values; unregistered values fail with a clear exception under Native AOT rather than attempting runtime type construction. <code>DictionaryConverter</code> uses metadata from the caller's options for non-dictionary leaf values.</p>
+<p>The Docs WASM service worker defers the large component metadata JSON files until a component detail page requests them. The WASM publish removes the Charts package's JavaScript source map, which is used by developer tools and is not needed at runtime. The demo compiler loads seven Roslyn and framework assemblies on demand; each is listed as both <code>BlazorWebAssemblyLazyLoad</code> and <code>TrimmerRootAssembly</code>. <code>LazyDemoCompiler.CompileAsync</code> has a targeted IL2026 suppression because those assemblies are explicitly retained for later dynamic loading. The AOT publish contains all seven assemblies in <code>_framework</code>.</p>
+<p>The .NET 11 analyzer baseline contained 80 distinct IL2xxx/IL3xxx source locations. The final component analyzer build and Docs WASM analyzer build on 2026-11-28 both succeeded with zero IL warnings and zero errors. Counts use unique source location and diagnostic ID pairs rather than repeated target-framework output. The APIs below still have documented dynamic compatibility paths; narrow method-level suppressions describe only those fallback bodies and do not preserve application-defined runtime types automatically.</p>
+<table>
+<thead>
+<tr>
+<th>Compatibility path (previous diagnostic IDs)</th>
+<th>Call path and impact</th>
+<th>AOT-safe route or limitation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PathHelper</code> (<code>IL2026</code>, <code>IL2075</code>, <code>IL3050</code>)</td>
+<td>Runtime string paths create expressions, resolve member/indexer accessors from <code>Expression.Type</code>, and infer lambda delegate types. Trimming can remove named members and Native AOT cannot guarantee arbitrary runtime delegate shapes.</td>
+<td>Prefer source-generated <code>PathAccessorRegistry</code> mappings. Registered paths use typed accessors; arbitrary unregistered paths remain a compatibility fallback whose referenced members must be preserved.</td>
+</tr>
+<tr>
+<td><code>ReuseTabsService</code> (<code>IL2026</code>)</td>
+<td>Pinned-page discovery scans <code>Assembly.ExportedTypes</code> and reads page attributes; trimming can remove pages discovered only by scanning.</td>
+<td>Register pages through <code>ReuseTabsPageRegistry</code>. Assembly scanning remains available for unregistered JIT applications.</td>
+</tr>
+<tr>
+<td><code>GenerateFormItem</code> (<code>IL2055</code>, <code>IL2070</code>, <code>IL3050</code>)</td>
+<td>Default form generation recursively reflects nested model properties and closes input, callback, and expression types from runtime property types. Trimmed models may lose properties and Native AOT may not contain closed controls.</td>
+<td>Register <code>GenerateFormItemTemplateRegistry.Register&lt;TModel&gt;</code> with a fully typed template. Unregistered auto-generated forms retain the dynamic compatibility path.</td>
+</tr>
+<tr>
+<td><code>FormItem</code> / <code>FormValidateHelper</code> (<code>IL2077</code>, <code>IL2075</code>, <code>IL2072</code>)</td>
+<td>Attribute validation obtains enum and member metadata from caller model types; arbitrary <code>Fields</code> strings can select runtime properties or fields.</td>
+<td>Register generated/manual path accessors and preserve enum fields used by validation. The legacy string-keyed fallback remains supported and requires caller-preserved public members.</td>
+</tr>
+<tr>
+<td><code>Column&lt;TData&gt;</code> / <code>FilterTypeResolver</code> (<code>IL2091</code>)</td>
+<td>Legacy enum filters read enum names and display attributes via generic helpers.</td>
+<td>Provide a typed <code>IFieldFilterTypeResolver</code> or statically registered column renderer; if using the compatibility path, preserve enum public fields and display metadata.</td>
+</tr>
+<tr>
+<td><code>Table.RenderRegisteredColumn</code> (<code>IL2072</code>, <code>IL2070</code>)</td>
+<td>Custom <code>IColumn</code> implementations are opened and their <code>[Parameter]</code> properties discovered from runtime types.</td>
+<td>Built-in quick-render columns and typed renderer registrations use static component calls. Custom components using the fallback must preserve component type and parameter metadata.</td>
+</tr>
+<tr>
+<td><code>GenerateColumns</code> (<code>IL2110</code>, <code>IL2111</code>)</td>
+<td>The fallback reflects parameter metadata on a runtime-closed <code>Column&lt;TData&gt;</code>.</td>
+<td>Use <code>TableColumnTypeRegistry</code> to register statically closed column renderers.</td>
+</tr>
+<tr>
+<td><code>Column&lt;TData&gt;</code> legacy expressions (<code>IL3050</code>)</td>
+<td>Field expressions are rebound to the runtime <code>ItemType</code> supplied by <code>Table</code>, which can require a runtime delegate shape.</td>
+<td>Prefer <code>PropertyColumn&lt;TItem,TProp&gt;</code> or generated path accessors. Legacy runtime-selected field expressions remain dynamic.</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>PathHelper</code> constructs expressions from runtime <code>Type</code> and string paths, including nullable and indexer access (IL2026, IL2075, IL3050). Other delegate shapes and accessed members are not statically knowable for this compatibility API. Applications using it with trimming should preserve referenced members and avoid requiring runtime-generated closed delegate types under Native AOT.</li>
+<li><code>QueryModelJsonConverter</code> no longer resolves <code>$type</code> names or constructs closed generic converters dynamically on .NET 6 and later. Register every closed query model type and each sort/filter type with generated JSON metadata before serialization; an unregistered closed query model now fails with a clear <code>NotSupportedException</code>.</li>
+<li>Dynamic component, table-column, and page APIs still have compatibility fallbacks that accept runtime types: <code>DynamicComponent</code>, <code>ReuseTabs</code> page-attribute scanning, table relation columns, and <code>GenerateFormItem</code> (IL2026, IL2070, IL2072, IL3050). <code>RelationColumnAttribute</code> propagates <code>DynamicallyAccessedMembers(All)</code> from its <code>typeof(...)</code> constructor argument to the component type it renders. Use the static registries above where available. <code>GenerateFormItem</code> still reflects over caller model properties and constructs generic input controls dynamically, so its model and control types must be preserved by consuming applications. Its runtime <code>MakeGenericType</code> path remains an IL2055/IL3050 boundary. <code>FilterInputs</code> and enum columns also carry generic model/value types into components that reflect over their members (IL2091). <code>GenerateColumns</code> reflects over runtime-created column component metadata; its <code>Column.ItemType</code> DAM annotations are accessed through that reflection path (IL2110/IL2111). The table enum value path also carries model DAM requirements (IL2077).</li>
+<li>Built-in <code>DomEventListener</code> event types use source-generated JSON metadata and typed callbacks. Use <code>AddSharedAot</code> or the overload accepting <code>JsonTypeInfo&lt;T&gt;</code> for other event payload types; the compatibility overload is marked as requiring unreferenced members and runtime code generation.</li>
+<li>Draft serialization offers <code>DraftMonitor.DataJsonTypeInfo</code> and <code>IDraftService</code> overloads that accept <code>JsonTypeInfo&lt;T&gt;</code>. Use these with generated metadata in trimmed or AOT applications. Original overloads retain reflection-based behavior when runtime JSON reflection is enabled; Native AOT or disabled-reflection runtimes now fail with a targeted message directing callers to the metadata overload. Their IL2026 compatibility fallback suppressions are scoped to the guarded serializer call.</li>
+<li><code>FormValidationRule.Fields</code> first checks <code>PathAccessorRegistry</code> for a statically registered getter and declared value type. Annotate a model with <code>[GeneratePathAccessors]</code> to generate public-property accessors; manual <code>RegisterGet&lt;TModel,TValue&gt;</code> registration can cover other members. The legacy fallback accepts arbitrary string member names and uses runtime public property/field reflection. That specific fallback carries DAM requirements and narrowly scoped IL2075/IL2072 suppressions; trimmed applications should register accessors or preserve the model's public members.</li>
+<li>Select value-label serialization accepts caller-provided JSON metadata through <code>LabelInValueValueJsonTypeInfo</code>. When dynamic code is unavailable or reflection JSON is disabled, it throws a configuration error instead of entering reflection serialization. The compatibility fallback remains available when reflection JSON is enabled and has a narrowly scoped IL2026 suppression. <code>SelectBase.GetItemValueFromLabel</code> uses static conversion for built-in scalar values, enums, <code>Guid</code>, <code>DateOnly</code>, and <code>TimeOnly</code>; custom <code>TypeConverter</code> fallback is retained for JIT hosts. Native AOT subclasses that use this helper with custom value types should set <code>CustomTagLabelToValue</code>. Dictionary leaf values still need caller-provided JSON metadata. The reflection-based <code>UploadFileItem.GetResponse&lt;T&gt;(JsonSerializerOptions)</code> overload is annotated with <code>RequiresUnreferencedCode</code> and <code>RequiresDynamicCode</code>; use its <code>JsonTypeInfo&lt;T&gt;</code> overload. Docs upload examples use a shared source-generated response context. <code>FormValidateHelper</code> reads DataAnnotations, display attributes, enum names, and properties from caller-defined models (IL2075); retain the metadata used by validation.</li>
+<li><code>HtmlRenderer</code> accepts a runtime component type and annotates it with <code>DynamicallyAccessedMembers(All)</code> before passing it to Blazor's renderer. Runtime-selected component types still need to be preserved by the caller.</li>
+<li>The current Docs deployment path is WebAssembly AOT and publishes successfully. A NativeAOT publish of <code>AntDesign.Docs.WebApp</code> is not supported because it references the <code>browser-wasm</code> project (<code>NETSDK1203</code>). Publishing the separate <code>AntDesign.Docs.Server</code> with <code>PublishAot=true</code> reaches <code>NETSDK1207</code> in transitive <code>netstandard2.0</code>/<code>netstandard2.1</code> projects, so this repository does not currently provide a verified NativeAOT Docs server configuration. NativeAOT server validation requires isolating the host's AOT property from non-AOT project references or using a host graph that targets supported frameworks only.</li>
+</ul>
+<p>The analyzer suppressions are limited to method bodies that implement these documented compatibility paths; they do not prove runtime preservation or AOT support for arbitrary caller-selected types. The static registrations are opt-in and must cover all application-specific runtime-selected model and component types. <code>GenerateFormItem</code> and arbitrary nested path shapes not emitted by the current accessor generator remain limits that need caller preservation or additional generated mappings.</p>
+<p>WebAssembly AOT is distinct from ASP.NET Core Native AOT (<code>PublishAot</code>). The Docs site uses Blazor WebAssembly; enabling <code>PublishAot</code> on the server or WebApp host is not supported by the Blazor Server hosting model.</p>
+</article>
+    <ul class="contributors-list" style="display: flex; list-style: none; margin: 0px; padding: 0px;"><div class="ant-skeleton ant-skeleton-element ant-skeleton-active" style="width: Truepx, height: Truepx, &#x27;line-height&#x27;: Truepx;">
+    <span class="ant-skeleton-avatar ant-skeleton-avatar-circle" style=""></span>
+</div><div class="ant-skeleton ant-skeleton-element ant-skeleton-active" style="width: Truepx, height: Truepx, &#x27;line-height&#x27;: Truepx;">
+    <span class="ant-skeleton-avatar ant-skeleton-avatar-circle" style=""></span>
+</div><div class="ant-skeleton ant-skeleton-element ant-skeleton-active" style="width: Truepx, height: Truepx, &#x27;line-height&#x27;: Truepx;">
+    <span class="ant-skeleton-avatar ant-skeleton-avatar-circle" style=""></span>
+</div></ul></section>
+                        <div class="fixed-widgets">
+<div class="ant-avatar ant-avatar-circle ant-avatar-icon fixed-widgets-avatar" style="width: 44px; height: 44px; line-height: 44px; font-size: 22px;"><svg class="anticon" role="img" width="21" height="21" viewBox="0 0 21 21" fill="currentColor"><g fill-rule="evenodd"><g fill-rule="nonzero"><path d="M7.02 3.635l12.518 12.518a1.863 1.863 0 010 2.635l-1.317 1.318a1.863 1.863 0 01-2.635 0L3.068 7.588A2.795 2.795 0 117.02 3.635zm2.09 14.428a.932.932 0 110 1.864.932.932 0 010-1.864zm-.043-9.747L7.75 9.635l9.154 9.153 1.318-1.317-9.154-9.155zM3.52 12.473c.514 0 .931.417.931.931v.932h.932a.932.932 0 110 1.864h-.932v.931a.932.932 0 01-1.863 0l-.001-.931h-.93a.932.932 0 010-1.864h.93v-.932c0-.514.418-.931.933-.931zm15.374-3.727a1.398 1.398 0 110 2.795 1.398 1.398 0 010-2.795zM4.385 4.953a.932.932 0 000 1.317l2.046 2.047L7.75 7 5.703 4.953a.932.932 0 00-1.318 0zM14.701.36a.932.932 0 01.931.932v.931h.932a.932.932 0 010 1.864h-.933l.001.932a.932.932 0 11-1.863 0l-.001-.932h-.93a.932.932 0 110-1.864h.93v-.931a.932.932 0 01.933-.932z"></path></g></g></svg></div>
+
+    
+        
+    
+</div>
+
+<link type="text/css" rel="stylesheet" id="docs-theme" />
+                    <section class="prev-next-nav"><a href="en-US/docs/table-quick-render-benchmark" class="prev-page"><span role="img" class="footer-nav-icon-before anticon anticon-left" id="ant-blazor-fd867d95-a9e5-4f1b-8da3-67247204e721">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M724 218.3V141c0-6.7-7.7-10.4-12.9-6.3L260.3 486.8a31.86 31.86 0 0 0 0 50.3l450.8 352.1c5.3 4.1 12.9.4 12.9-6.3v-77.3c0-4.9-2.3-9.6-6.1-12.6l-360-281 360-281.1c3.8-3 6.1-7.7 6.1-12.6z"/></svg>
+</span>
+            <span>Table Quick Rendering Benchmarks</span><span role="img" class="footer-nav-icon-after anticon anticon-right" id="ant-blazor-2c731dd8-ddf3-42ce-b359-13ae8e606505">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M765.7 486.8L314.9 134.7A7.97 7.97 0 0 0 302 141v77.3c0 4.9 2.3 9.6 6.1 12.6l360 281.1-360 281.1c-3.9 3-6.1 7.7-6.1 12.6V883c0 6.7 7.7 10.4 12.9 6.3l450.8-352.1a31.96 31.96 0 0 0 0-50.4z"/></svg>
+</span></a><a href="en-US/docs/CHANGELOG" class="next-page"><span role="img" class="footer-nav-icon-before anticon anticon-left" id="ant-blazor-8d2f55dc-2bd6-4ebf-ab15-a8709c28e81e">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M724 218.3V141c0-6.7-7.7-10.4-12.9-6.3L260.3 486.8a31.86 31.86 0 0 0 0 50.3l450.8 352.1c5.3 4.1 12.9.4 12.9-6.3v-77.3c0-4.9-2.3-9.6-6.1-12.6l-360-281 360-281.1c3.8-3 6.1-7.7 6.1-12.6z"/></svg>
+</span>
+            <span>Change Log</span><span role="img" class="footer-nav-icon-after anticon anticon-right" id="ant-blazor-23eb233c-e0ba-45e2-9361-aa3b8684d7f3">
+<svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;"  xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024"><path d="M765.7 486.8L314.9 134.7A7.97 7.97 0 0 0 302 141v77.3c0 4.9 2.3 9.6 6.1 12.6l360 281.1-360 281.1c-3.9 3-6.1 7.7-6.1 12.6V883c0 6.7 7.7 10.4 12.9 6.3l450.8-352.1a31.96 31.96 0 0 0 0-50.4z"/></svg>
+</span></a></section>
+                <footer class="rc-footer rc-footer-dark"><section class="rc-footer-container"><section class="rc-footer-columns"><div class="rc-footer-column"><h2>Resources</h2>
+                <div class="rc-footer-item"><a href="https://ant.design" target="_blank">Ant Design</a></div>
+                <div class="rc-footer-item"><a href="https://ng.ant.design" target="_blank">NG-ZORRO</a>
+                    <span class="rc-footer-item-separator">-</span>
+                    <span class="rc-footer-item-description">Ant Design of Angular</span></div>
+                <div class="rc-footer-item"><a href="https://vue.ant.design" target="_blank">Ant Design Vue</a></div>
+                <div class="rc-footer-item"><a href="https://pro.antblazor.com/" target="_blank">Ant Design Pro Blazor</a></div>
+                <div class="rc-footer-item"><a href="http://www.blazor.zone/" target="_blank">Bootstrap Blazor</a>
+                    <span class="rc-footer-item-separator">-</span>
+                    <span class="rc-footer-item-description">Bootstrap of Blazor</span></div>
+                <div class="rc-footer-item"><a href="https://bulmarazor.loogn.net/" target="_blank">BulmaRazor</a>
+                    <span class="rc-footer-item-separator">-</span>
+                    <span class="rc-footer-item-description">Bulma of Blazor</span></div></div>
+            <div class="rc-footer-column"><h2>Community</h2>
+                <div class="rc-footer-item"><a href="https://github.com/websemantics/awesome-ant-design" target="_blank"><span class="rc-footer-item-icon"><span role="img" aria-label="ant-design" class="anticon anticon-ant-design"><svg viewBox="64 64 896 896" focusable="false" class data-icon="ant-design" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M716.3 313.8c19-18.9 19-49.7 0-68.6l-69.9-69.9.1.1c-18.5-18.5-50.3-50.3-95.3-95.2-21.2-20.7-55.5-20.5-76.5.5L80.9 474.2a53.84 53.84 0 000 76.4L474.6 944a54.14 54.14 0 0076.5 0l165.1-165c19-18.9 19-49.7 0-68.6a48.7 48.7 0 00-68.7 0l-125 125.2c-5.2 5.2-13.3 5.2-18.5 0L189.5 521.4c-5.2-5.2-5.2-13.3 0-18.5l314.4-314.2c.4-.4.9-.7 1.3-1.1 5.2-4.1 12.4-3.7 17.2 1.1l125.2 125.1c19 19 49.8 19 68.7 0zM408.6 514.4a106.3 106.2 0 10212.6 0 106.3 106.2 0 10-212.6 0zm536.2-38.6L821.9 353.5c-19-18.9-49.8-18.9-68.7.1a48.4 48.4 0 000 68.6l83 82.9c5.2 5.2 5.2 13.3 0 18.5l-81.8 81.7a48.4 48.4 0 000 68.6 48.7 48.7 0 0068.7 0l121.8-121.7a53.93 53.93 0 00-.1-76.4z"></path></svg></span></span>
+                        Awesome Ant Design
+                    </a></div>
+                <div class="rc-footer-item"><a href="https://github.com/AdrienTorris/awesome-blazor" target="_blank"><span class="rc-footer-item-icon"><span role="img" aria-label="ant-design" class="anticon"><svg viewBox="0 0 1133 1024" width="1em" height="1em" fill="currentColor"><path d="M1016.452929 325.008051a563.029686 563.029686 0 0 1-552.102137 474.312222 408.956599 408.956599 0 0 1-80.701003-4.895699 247.31566 247.31566 0 0 1-205.677843-233.140565 240.162284 240.162284 0 0 1 480.256301-3.388954c1.009372 39.804368-16.237724 74.72279-51.682775 75.727285-37.863643 0-55.617863-27.014112-55.617864-63.429525v-101.181016a61.971544 61.971544 0 0 0-61.493676-62.025182H404.612545a147.641388 147.641388 0 1 0 109.056069 246.028345l2.969601-4.422708 2.964726 4.905451a104.443189 104.443189 0 0 0 89.063675 42.413131 117.721064 117.721064 0 0 0 109.056068-123.050744 320.200125 320.200125 0 0 0-8.7869-78.209268A299.651845 299.651845 0 0 0 116.483145 559.543208a303.406514 303.406514 0 0 0 295.711881 299.651845s22.215938 2.018744 47.260068 1.443353a639.542039 639.542039 0 0 0 342.967072-102.322045c1.453106-1.009372 2.906211 1.009372 1.940725 2.486859a503.413344 503.413344 0 0 1-392.158113 160.363377A353.875117 353.875117 0 0 1 52.029619 558.075474a366.216763 366.216763 0 0 1 147.105007-293.288413A358.702549 358.702549 0 0 1 410.746797 194.930713h113.839614a320.302525 320.302525 0 0 0 236.290586-104.321285 4.422708 4.422708 0 0 1 2.403963-1.37021 4.515355 4.515355 0 0 1 4.832308 2.106515 4.57387 4.57387 0 0 1 0.629029 2.71604 321.107097 321.107097 0 0 1-49.673783 143.642909 4.354441 4.354441 0 0 0-0.536382 2.462478 4.442212 4.442212 0 0 0 2.930593 3.827812 4.412955 4.412955 0 0 0 2.506363 0.131657 344.210502 344.210502 0 0 0 239.313826-197.3298 6.29029 6.29029 0 0 1 2.213792-2.130896 6.056232 6.056232 0 0 1 5.948956 0 6.212271 6.212271 0 0 1 2.208916 2.130896 436.224273 436.224273 0 0 1 42.793475 278.211222zM411.902454 467.748865a88.551675 88.551675 0 1 0 88.537046 88.537046V473.629554a6.382937 6.382937 0 0 0-6.061108-6.061108l-82.475938 0.180419z" p-id="3785"></path></svg></span></span>
+                        Awesome Blazor
+                    </a></div>
+                <div class="rc-footer-item"><a href="https://dotnet9.com/" target="_blank"><span class="rc-footer-item-icon"><span role="img" aria-label="dotnet9" class="anticon"><svg viewBox="64 64 896 896" width="1em" height="1em" fill="currentColor"><path d="M574 665.4a8.03 8.03 0 00-11.3 0L446.5 781.6c-53.8 53.8-144.6 59.5-204 0-59.5-59.5-53.8-150.2 0-204l116.2-116.2c3.1-3.1 3.1-8.2 0-11.3l-39.8-39.8a8.03 8.03 0 00-11.3 0L191.4 526.5c-84.6 84.6-84.6 221.5 0 306s221.5 84.6 306 0l116.2-116.2c3.1-3.1 3.1-8.2 0-11.3L574 665.4zm258.6-474c-84.6-84.6-221.5-84.6-306 0L410.3 307.6a8.03 8.03 0 000 11.3l39.7 39.7c3.1 3.1 8.2 3.1 11.3 0l116.2-116.2c53.8-53.8 144.6-59.5 204 0 59.5 59.5 53.8 150.2 0 204L665.3 562.6a8.03 8.03 0 000 11.3l39.8 39.8c3.1 3.1 8.2 3.1 11.3 0l116.2-116.2c84.5-84.6 84.5-221.5 0-306.1zM610.1 372.3a8.03 8.03 0 00-11.3 0L372.3 598.7a8.03 8.03 0 000 11.3l39.6 39.6c3.1 3.1 8.2 3.1 11.3 0l226.4-226.4c3.1-3.1 3.1-8.2 0-11.3l-39.5-39.6z"></path></svg></span></span>
+                        Dotnet9
+                    </a></div></div>
+            <div class="rc-footer-column"><h2>Help</h2>
+                <div class="rc-footer-item"><a href="https://github.com/ant-design-blazor/ant-design-blazor" target="_blank" rel="noopener noreferrer"><span class="rc-footer-item-icon"><span role="img" aria-label="github" class="anticon anticon-github"><svg viewBox="64 64 896 896" focusable="false" data-icon="github" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M511.6 76.3C264.3 76.2 64 276.4 64 523.5 64 718.9 189.3 885 363.8 946c23.5 5.9 19.9-10.8 19.9-22.2v-77.5c-135.7 15.9-141.2-73.9-150.3-88.9C215 726 171.5 718 184.5 703c30.9-15.9 62.4 4 98.9 57.9 26.4 39.1 77.9 32.5 104 26 5.7-23.5 17.9-44.5 34.7-60.8-140.6-25.2-199.2-111-199.2-213 0-49.5 16.3-95 48.3-131.7-20.4-60.5 1.9-112.3 4.9-120 58.1-5.2 118.5 41.6 123.2 45.3 33-8.9 70.7-13.6 112.9-13.6 42.4 0 80.2 4.9 113.5 13.9 11.3-8.6 67.3-48.8 121.3-43.9 2.9 7.7 24.7 58.3 5.5 118 32.4 36.8 48.9 82.7 48.9 132.3 0 102.2-59 188.1-200 212.9a127.5 127.5 0 0138.1 91v112.5c.8 9 0 17.9 15 17.9 177.1-59.7 304.6-227 304.6-424.1 0-247.2-200.4-447.3-447.5-447.3z"></path></svg></span></span>
+                        GitHub
+                    </a></div>
+                <div class="rc-footer-item"><a href="https://docs.microsoft.com/en-us/aspnet/core/blazor/?WT.mc_id=DT-MVP-5003987" target="_blank"><span class="rc-footer-item-icon"><span role="img" aria-label="dotnet9" class="anticon"><svg viewBox="64 64 896 896" width="1em" height="1em" fill="currentColor"><path d="M574 665.4a8.03 8.03 0 00-11.3 0L446.5 781.6c-53.8 53.8-144.6 59.5-204 0-59.5-59.5-53.8-150.2 0-204l116.2-116.2c3.1-3.1 3.1-8.2 0-11.3l-39.8-39.8a8.03 8.03 0 00-11.3 0L191.4 526.5c-84.6 84.6-84.6 221.5 0 306s221.5 84.6 306 0l116.2-116.2c3.1-3.1 3.1-8.2 0-11.3L574 665.4zm258.6-474c-84.6-84.6-221.5-84.6-306 0L410.3 307.6a8.03 8.03 0 000 11.3l39.7 39.7c3.1 3.1 8.2 3.1 11.3 0l116.2-116.2c53.8-53.8 144.6-59.5 204 0 59.5 59.5 53.8 150.2 0 204L665.3 562.6a8.03 8.03 0 000 11.3l39.8 39.8c3.1 3.1 8.2 3.1 11.3 0l116.2-116.2c84.5-84.6 84.5-221.5 0-306.1zM610.1 372.3a8.03 8.03 0 00-11.3 0L372.3 598.7a8.03 8.03 0 000 11.3l39.6 39.6c3.1 3.1 8.2 3.1 11.3 0l226.4-226.4c3.1-3.1 3.1-8.2 0-11.3l-39.5-39.6z"></path></svg></span></span>
+                        ASP.NET Blazor Docs
+                    </a></div>
+                <div class="rc-footer-item"><a href="https://docs.microsoft.com/en-us/learn/modules/build-blazor-webassembly-visual-studio-code/?WT.mc_id=DT-MVP-5003987" target="_blank"><span class="rc-footer-item-icon"><span role="img" aria-label="Blazor Tutorial" class="anticon"><svg viewBox="64 64 896 896" width="1em" height="1em" fill="currentColor"><path d="M574 665.4a8.03 8.03 0 00-11.3 0L446.5 781.6c-53.8 53.8-144.6 59.5-204 0-59.5-59.5-53.8-150.2 0-204l116.2-116.2c3.1-3.1 3.1-8.2 0-11.3l-39.8-39.8a8.03 8.03 0 00-11.3 0L191.4 526.5c-84.6 84.6-84.6 221.5 0 306s221.5 84.6 306 0l116.2-116.2c3.1-3.1 3.1-8.2 0-11.3L574 665.4zm258.6-474c-84.6-84.6-221.5-84.6-306 0L410.3 307.6a8.03 8.03 0 000 11.3l39.7 39.7c3.1 3.1 8.2 3.1 11.3 0l116.2-116.2c53.8-53.8 144.6-59.5 204 0 59.5 59.5 53.8 150.2 0 204L665.3 562.6a8.03 8.03 0 000 11.3l39.8 39.8c3.1 3.1 8.2 3.1 11.3 0l116.2-116.2c84.5-84.6 84.5-221.5 0-306.1zM610.1 372.3a8.03 8.03 0 00-11.3 0L372.3 598.7a8.03 8.03 0 000 11.3l39.6 39.6c3.1 3.1 8.2 3.1 11.3 0l226.4-226.4c3.1-3.1 3.1-8.2 0-11.3l-39.5-39.6z"></path></svg></span></span>
+                        Blazor Tutorial
+                    </a></div></div>
+            <div class="rc-footer-column"><h2><span class="rc-footer-column-icon"><img src="https://gw.alipayobjects.com/zos/rmsportal/nBVXkrFdWHxbZlmMbsaH.svg" alt="Ant XTech"></span>
+                    More Products</h2>
+                <div class="rc-footer-item" style="margin-top: 20px;"><div class="theme-pick-wrap"><input type="color" class="theme-pick" name="head" style="width:100%;" value="#1890ff" /></div></div></div></section></section>
+    <section class="rc-footer-bottom"><div class="rc-footer-bottom-container">
+            This project is supported by the <a href="https://dotnetfoundation.org">.NET Foundation</a>.
+            Made with <span style="color: rgb(255, 255, 255);">❤</span> by <a target="_blank" rel="noopener noreferrer" href="https://github.com/ant-design-blazor">Ant Design Blazor Team</a></div></section></footer>
+</div>
+    </div>
+</div></div><blazor-focus-on-navigate selector="h1"></blazor-focus-on-navigate>
+        
+
+
+
+
+
+
+
+<!-- %%-PRERENDERING-END-%% -->
+<!-- %%-PRERENDERING-LOADER-BEGIN-%% -->
+</div>
+<!-- %%-PRERENDERING-LOADER-END-%% -->
+</app>
+    <div id="toast-zh" class="toast ">文档已更新，请点击 <a class="reload" onclick="reload()">此处</a> 更新。</div>
+    <div id="toast-en" class="toast ">A new version of this app is available. Click <a class="reload" onclick="reload()">here</a> to update.</div>
+
+    <!-- Start Single Page Apps for GitHub Pages -->
+    <script type="text/javascript">
+        // Single Page Apps for GitHub Pages
+        // https://github.com/rafrex/spa-github-pages
+        // Copyright (c) 2016 Rafael Pedicini, licensed under the MIT License
+        // ----------------------------------------------------------------------
+        // This script checks to see if a redirect is present in the query string
+        // and converts it back into the correct url and adds it to the
+        // browser's history using window.history.replaceState(...),
+        // which won't cause the browser to attempt to load the new url.
+        // When the single page app is loaded further down in this file,
+        // the correct url will be waiting in the browser's history for
+        // the single page app to route accordingly.
+        (function (l) {
+            if (l.search) {
+                var q = {};
+                l.search.slice(1).split('&').forEach(function (v) {
+                    var a = v.split('=');
+                    q[a[0]] = a.slice(1).join('=').replace(/~and~/g, '&');
+                });
+                if (q.p !== undefined) {
+                    window.history.replaceState(null, null,
+                        l.pathname.slice(0, -1) + (q.p || '') +
+                        (q.q ? ('?' + q.q) : '') +
+                        l.hash
+                    );
+                }
+            }
+        }(window.location))
+
+        window.DocSearchInit = window.DocSearchInit || function () { };
+    </script>
+    <!-- End Single Page Apps for GitHub Pages -->
+
+    <script src="decode.js"></script>
+    <script src="_framework/blazor.webassembly.js" autostart="false"></script>
+    <script>
+        (async function () {
+            const assetsResponse = await fetch('service-worker-assets.js', { cache: 'no-cache' });
+            if (!assetsResponse.ok) {
+                throw new Error('Unable to load the WebAssembly asset manifest.');
+            }
+
+            const assetsManifest = await assetsResponse.text();
+            const manifestStart = assetsManifest.indexOf('{');
+            const manifestEnd = assetsManifest.lastIndexOf('}');
+            if (manifestStart < 0 || manifestEnd < manifestStart) {
+                throw new Error('The WebAssembly asset manifest is invalid.');
+            }
+
+            const manifest = JSON.parse(assetsManifest.slice(manifestStart, manifestEnd + 1));
+            const dotnetAssets = {};
+            for (const asset of manifest.assets || []) {
+                const assetName = asset.url.split('/').pop();
+                if (/^dotnet(?:\.(?:native|runtime))?\.[a-z0-9]+\.js$/i.test(assetName)) {
+                    const logicalName = assetName.replace(/\.[a-z0-9]+\.js$/i, '.js');
+                    dotnetAssets[logicalName] = asset.url;
+                }
+            }
+
+            await Blazor.start({
+            loadBootResource: function (type, name, defaultUri, integrity) {
+                if (type === 'dotnetjs') {
+                    const assetName = name.split('/').pop();
+                    const logicalName = assetName.replace(/\.[a-z0-9]+\.js$/i, '.js');
+                    const scriptUrl = dotnetAssets[logicalName];
+                    if (!scriptUrl) {
+                        throw new Error(`Unable to find the fingerprinted '${name}' asset.`);
+                    }
+
+                    return scriptUrl;
+                }
+
+                if (type === 'configuration' || type === 'manifest') {
+                    return null;
+                }
+
+                return (async function () {
+                    const compressedResponse = await fetch(defaultUri + '.br', { cache: 'no-cache' });
+                    if (!compressedResponse.ok) {
+                        return fetch(defaultUri, { cache: 'no-cache', integrity: integrity });
+                    }
+
+                    const compressedBuffer = await compressedResponse.arrayBuffer();
+                    const decompressedBytes = BrotliDecode(new Int8Array(compressedBuffer));
+                    const contentType = type === 'dotnetwasm' ? 'application/wasm' : 'application/octet-stream';
+
+                    return new Response(decompressedBytes, {
+                        headers: { 'content-type': contentType }
+                    });
+                })();
+            }
+            });
+        })().catch(error => console.error('Failed to start Blazor WebAssembly.', error));
+    </script>
+    <script src="/_content/AntDesign.Charts/g2plot.min.js?v=doc-fix"></script>
+    <script src="/_content/AntDesign.Charts/ant-design-charts-blazor.js?v=doc-fix"></script>
+    <script src="/_content/AntDesign.Docs/js/prism.js?v=doc-fix"></script>
+
+    <script>
+        window.XPrism = {};
+        window.XPrism.highlight = function (code, language) {
+            return Prism.highlight(code, Prism.languages[language], language);
+        }
+
+        window.XPrism.highlightAll = function () {
+            Prism.highlightAll();
+        }
+
+        window.docsLessThemeTask = null;
+        window.ensureDocsLessTheme = function () {
+            if (!window.docsLessThemeTask) {
+                window.docsLessThemeTask = new Promise((resolve, reject) => {
+                    const lessStylesheet = document.createElement('link');
+                    lessStylesheet.rel = 'stylesheet/less';
+                    lessStylesheet.href = '_content/AntDesign.Docs/color.less?v=doc-fix';
+                    document.head.appendChild(lessStylesheet);
+
+                    const lessScript = document.createElement('script');
+                    lessScript.src = 'https://cdnjs.cloudflare.com/ajax/libs/less.js/2.7.2/less.min.js';
+                    lessScript.crossOrigin = 'anonymous';
+                    lessScript.referrerPolicy = 'no-referrer';
+                    lessScript.onload = resolve;
+                    lessScript.onerror = reject;
+                    document.head.appendChild(lessScript);
+                });
+            }
+
+            return window.docsLessThemeTask;
+        };
+
+        window.changeColor = async function (hex, ref) {
+            await window.ensureDocsLessTheme();
+            await window.less.modifyVars({ '@primary-color': hex });
+            await ref.invokeMethodAsync('OnColorChanged');
+        }
+
+        //fetch("/version.json?t=" + new Date().getTime())
+        //    .then(response => response.json())
+        //    .then(data => {
+        //        console.log('Latest version is:' + data.version);
+        //        if (data.version != 'doc-fix') {
+        //            showUpdateBar();
+        //        }
+        //    });
+    </script>
+
+    <link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/@docsearch/css@3" crossorigin=""/>
+    <link rel="stylesheet" type="text/css" href="./css/toast.css"/>
+    <link rel="stylesheet" data-name="vs/editor/editor.main" href="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs/editor/editor.main.min.css"/>
+    <script src="https://fastly.jsdelivr.net/npm/@docsearch/js@3" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="_content/AntDesign.Docs/js/docsearch.js"></script>
+    <script>
+        let newWorker;
+
+        function showUpdateBar() {
+            var lang = navigator.language || navigator.userLanguage;
+            lang = lang.substr(0, 2);
+            let toast = lang == 'zh' ? document.getElementById('toast-zh') : document.getElementById('toast-en');
+            toast.classList.add('show');
+        }
+
+        function hideUpdateBar() {
+            var lang = navigator.language || navigator.userLanguage;
+            lang = lang.substr(0, 2);
+            let toast = lang == 'zh' ? document.getElementById('toast-zh') : document.getElementById('toast-en');
+            toast.classList.remove('show');
+        }
+
+        function reload() {
+            if (newWorker) {
+                newWorker.postMessage({ action: 'skipWaiting' });
+            } else {
+                navigator.serviceWorker.getRegistration().then(reg => {
+                    if (reg.waiting) {
+                        reg.waiting.postMessage({ action: 'skipWaiting' });
+                    }
+                });
+            }
+            hideUpdateBar();
+        }
+
+        if ('serviceWorker' in navigator) {
+            // The click event on the pop up notification
+
+            navigator.serviceWorker.register('/service-worker.js').then(reg => {
+                if (reg.waiting) {
+                    newWorker = reg.waiting;
+                    showUpdateBar();
+                    return;
+                }
+
+                reg.onupdatefound = function () {
+                    newWorker = reg.installing;
+                    newWorker.onstatechange = function () {
+                        switch (newWorker.state) {
+                            case 'installed':
+                                if (navigator.serviceWorker.controller) {
+                                    showUpdateBar();
+                                }
+                                break;
+                        }
+                    };
+                };
+            });
+
+            let refreshing;
+            navigator.serviceWorker.addEventListener('controllerchange', function () {
+                if (refreshing) return;
+                window.location.reload();
+                refreshing = true;
+            });
+        }
+    </script>
+    <script>var require = { paths: { 'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs' } }</script>
+    <script async="" src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs/loader.min.js"></script>
+    <script async="" src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs/editor/editor.main.nls.js"></script>
+    <script async="" src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs/editor/editor.main.js"></script>
+    <script>
+        var instances = {};
+        function createEditor(element, id, ref, options) {
+            console.log(id);
+            var instance = monaco.editor.create(element, options);
+            instance.onDidChangeModelContent(function () {
+                ref.invokeMethodAsync('OnChangeAsync', instance.getValue());
+            });
+            instances[id] = instance;
+            return instance;
+        }
+
+        function copy(id) {
+            var text = instances[id].getValue();
+            navigator.clipboard.writeText(text);
+        }
+    </script>
+
+    <!-- Popup prompt for slow loads in Chinese locales -->
+    <script>
+    (function () {
+        function isChineseLang() {
+            var lang = (navigator.language || navigator.userLanguage || '').toLowerCase();
+            if (lang && lang.indexOf('zh') === 0) return true;
+            if (navigator.languages) {
+                for (var i = 0; i < navigator.languages.length; i++) {
+                    if (navigator.languages[i] && navigator.languages[i].toLowerCase().indexOf('zh') === 0) return true;
+                }
+            }
+            return false;
+        }
+
+        function stillShowingLoading() {
+            var root = document.getElementById('root');
+            if (!root) return false;
+            // Common loading markers in this page
+            if (root.querySelector('.page-loading-warp')) return true;
+            if (root.querySelector('.loading-progress-text')) return true;
+            // If root is empty or only contains the initial spinner text/settings
+            var text = (root.innerText || '').trim();
+            if (text.length === 0) return true;
+            if (/loading|加载/i.test(text)) return true;
+            return false;
+        }
+
+        function showGiteePrompt() {
+            if (document.getElementById('gitee-redirect-prompt')) return;
+            var box = document.createElement('div');
+            box.id = 'gitee-redirect-prompt';
+            box.setAttribute('role', 'dialog');
+            box.setAttribute('aria-modal', 'true');
+            box.style = 'position:fixed;left:50%;top:20%;transform:translateX(-50%);z-index:99999;background:#fff;border:1px solid #ddd;padding:16px;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.12);max-width:420px;width:90%;font-family:inherit;color:#333;';
+
+            box.innerHTML = '\n                <div style="font-size:16px;margin-bottom:8px;">页面加载较慢，是否跳转至国内镜像？</div>\n                <div style="display:flex;justify-content:flex-end;gap:8px;">\n                    <a href="https://ant-design-blazor.gitee.io" style="background:#1890ff;color:#fff;padding:8px 12px;border-radius:4px;text-decoration:none;" target="_blank" rel="noopener">前往国内站点</a>\n                    <button id="gitee-close" style="background:#f5f5f5;border:1px solid #ddd;padding:8px 12px;border-radius:4px;cursor:pointer;">取消</button>\n                </div>';
+
+            document.body.appendChild(box);
+            document.getElementById('gitee-close').addEventListener('click', function () {
+                if (box && box.parentNode) box.parentNode.removeChild(box);
+            });
+        }
+
+        window.addEventListener('load', function () {
+            if (!isChineseLang()) return;
+            setTimeout(function () {
+                if (stillShowingLoading()) {
+                    showGiteePrompt();
+                }
+            }, 10000);
+        });
+    })();
+    </script>
+
+
+
+</body></html>
