@@ -29,7 +29,9 @@ def main() -> int:
 
         route = relative[: -len("/index.html")]
         encoded_route = encode_path(route)
-        redirects.append(f"/{encoded_route} /{encoded_route}/index.html 200")
+        # Rewrite to the canonical directory URL instead of index.html. Pages
+        # redirects direct index.html requests back to the directory URL.
+        redirects.append(f"/{encoded_route} /{encoded_route}/ 200")
 
     # Cloudflare Pages allows at most 2,000 static redirects per _redirects file.
     if len(redirects) > 2000:
