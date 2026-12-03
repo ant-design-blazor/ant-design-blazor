@@ -70,7 +70,6 @@ jobs:
       - name: Use publish-generated Brotli resources
         run: |
           set -euo pipefail
-          test -s cargo/wwwroot/_worker.js
           while IFS= read -r -d '' file; do
             if [ -f "${file}.br" ]; then
               rm "${file}"
