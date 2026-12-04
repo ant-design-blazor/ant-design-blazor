@@ -4,7 +4,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace AntDesign
 {
@@ -14,9 +13,9 @@ namespace AntDesign
         {
             var allIcons = new Dictionary<IconThemeType, string[]>
             {
-                { IconThemeType.Fill, GetIconNamesFromType(typeof(IconType.Fill)) },
-                { IconThemeType.Outline, GetIconNamesFromType(typeof(IconType.Outline)) },
-                { IconThemeType.TwoTone, GetIconNamesFromType(typeof(IconType.TwoTone)) }
+                { IconThemeType.Fill, IconTypeNames.Fill },
+                { IconThemeType.Outline, IconTypeNames.Outline },
+                { IconThemeType.TwoTone, IconTypeNames.TwoTone }
             };
 
             return allIcons;
@@ -3996,15 +3995,6 @@ namespace AntDesign
             #endregion
 
             return null;
-        }
-
-        private static string[] GetIconNamesFromType(Type type)
-        {
-            return type
-                .GetProperties()
-                .Select(x => (string)x.GetValue(null))
-                .Where(x => x is not null)
-                .ToArray();
         }
     }
 }

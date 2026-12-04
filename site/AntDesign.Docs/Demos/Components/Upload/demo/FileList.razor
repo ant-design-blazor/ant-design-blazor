@@ -38,7 +38,7 @@
             fileList.RemoveRange(0, fileList.Count - 2);
         }
         fileList.Where(file => file.State == UploadState.Success && !string.IsNullOrWhiteSpace(file.Response)).ForEach(file => {
-            var result = file.GetResponse<ResponseModel>();
+            var result = file.GetResponse(global::AntDesign.Docs.Demos.Components.Upload.UploadDemoJsonContext.Default.UploadDemoResponse);
             file.Url = result.url;
         });
     }

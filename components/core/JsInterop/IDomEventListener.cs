@@ -15,6 +15,10 @@ namespace AntDesign.JsInterop
     {
         void AddEventListenerToFirstChild(object dom, string eventName, Action<JsonElement> callback, bool preventDefault = false);
 
+#if NET7_0_OR_GREATER
+        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("The event argument type must be preserved for JSON deserialization. Use the overload that accepts JsonTypeInfo<T>.")]
+        [System.Diagnostics.CodeAnalysis.RequiresDynamicCode("JSON deserialization may require runtime code generation. Use the overload that accepts JsonTypeInfo<T>.")]
+#endif
         void AddEventListenerToFirstChild<T>(object dom, string eventName, Action<T> callback, bool preventDefault = false);
 
         void AddExclusive<T>(object dom, string eventName, Action<T> callback, bool preventDefault = false, bool stopPropagation = false);
@@ -47,4 +51,5 @@ namespace AntDesign.JsInterop
 
         void DisposeShared();
     }
+
 }

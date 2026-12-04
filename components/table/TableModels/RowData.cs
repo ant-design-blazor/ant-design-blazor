@@ -4,13 +4,18 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Microsoft.AspNetCore.Components;
 
 namespace AntDesign.TableModels
 {
     /// <inheritdoc />
+#if NETCOREAPP3_1_OR_GREATER
+    public class RowData<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TItem> : RowData
+#else
     public class RowData<TItem> : RowData
+#endif
     {
         public TableDataItem<TItem> DataItem { get; set; }
 
@@ -113,9 +118,15 @@ namespace AntDesign.TableModels
     }
 
     /// <inheritdoc />
+#if NETCOREAPP3_1_OR_GREATER
+    public class TableDataItem<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TItem> : TableDataItem
+#else
     public class TableDataItem<TItem> : TableDataItem
+#endif
     {
         public TItem Data { get; set; }
+
+        internal override object UntypedData => Data;
 
         public Table<TItem> Table { get; set; }
 
@@ -159,6 +170,8 @@ namespace AntDesign.TableModels
         public bool Disabled { get; set; }
 
         public virtual bool HasChildren { get; }
+
+        internal virtual object UntypedData => null;
 
         public event Action<TableDataItem, bool> SelectedChanged;
 

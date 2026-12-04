@@ -6,20 +6,25 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
-using System.Linq.Expressions;
 using System.Reflection;
+using System.Diagnostics.CodeAnalysis;
 
 namespace AntDesign
 {
+#if NETCOREAPP3_1_OR_GREATER
+    public static class EnumHelper<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicFields)] T>
+#else
     public static class EnumHelper<T>
+#endif
     {
-        private static readonly MethodInfo _enumHasFlag = typeof(Enum).GetMethod(nameof(Enum.HasFlag));
-
         private static readonly Func<T, T, T> _aggregateFunction;
         private static readonly Func<T, T, bool> _hasFlagFunction;
 
         private static readonly IEnumerable<T> _valueList;
         private static readonly IEnumerable<(T Value, string Label)> _valueLabelList;
+#if NETCOREAPP3_1_OR_GREATER
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicFields)]
+#endif
         private static readonly Type _enumType;
         private static readonly bool _isFlags;
 
@@ -27,12 +32,18 @@ namespace AntDesign
 
         static EnumHelper()
         {
-            _enumType = THelper.GetUnderlyingType<T>();
-            _aggregateFunction = BuildAggregateFunction();
+            _enumType = Nullable.GetUnderlyingType(typeof(T)) ?? typeof(T);
+            _aggregateFunction = CombineFlags;
+#if NET8_0_OR_GREATER
+            _valueList = Enum.GetValuesAsUnderlyingType(_enumType)
+                .Cast<object>()
+                .Select(value => (T)Enum.ToObject(_enumType, value));
+#else
             _valueList = Enum.GetValues(_enumType).Cast<T>();
+#endif
             _valueLabelList = _valueList.Select(value => (value, EnumHelper.GetDisplayName(_enumType, value)));
             _isFlags = _enumType.GetCustomAttribute<FlagsAttribute>() != null;
-            _hasFlagFunction = BuildHasFlagFunction();
+            _hasFlagFunction = HasFlag;
         }
 
         // There is no constraint or type check for type parameter T, be sure that T is an enumeration type
@@ -73,48 +84,57 @@ namespace AntDesign
             return EnumHelper.GetDisplayName(_enumType, item);
         }
 
-        private static Func<T, T, T> BuildAggregateFunction()
+        private static T CombineFlags(T left, T right)
         {
-            var type = typeof(T);
             var underlyingType = Enum.GetUnderlyingType(_enumType);
-            var param1 = Expression.Parameter(type);
-            var param2 = Expression.Parameter(type);
-            var body = Expression.Convert(
-                Expression.Or(
-                    Expression.Convert(param1, underlyingType),
-                    Expression.Convert(param2, underlyingType)),
-                type);
-            return Expression.Lambda<Func<T, T, T>>(body, param1, param2).Compile();
+            var leftValue = ToUInt64((Enum)(object)left, underlyingType);
+            var rightValue = ToUInt64((Enum)(object)right, underlyingType);
+            return (T)Enum.ToObject(_enumType, FromUInt64(leftValue | rightValue, underlyingType));
         }
 
-        private static Func<T, T, bool> BuildHasFlagFunction()
+        private static object FromUInt64(ulong value, Type underlyingType)
         {
-            var type = typeof(T);
-            var param1 = Expression.Parameter(type);
-            var param2 = Expression.Parameter(type);
-
-            if (THelper.IsTypeNullable(type))
+            return Type.GetTypeCode(underlyingType) switch
             {
-                Expression notNull = Expression.NotEqual(param1, Expression.Constant(null));
-                var param1Value = Expression.MakeMemberAccess(param1, param1.Type.GetMember(nameof(Nullable<int>.Value))[0]);
-                var param1ValueHasFlags = Expression.Call(param1Value, _enumHasFlag, Expression.Convert(param2, typeof(Enum)));
-                var notNullAndParam1ValueHasFlags = Expression.AndAlso(notNull, param1ValueHasFlags);
+                TypeCode.SByte => unchecked((sbyte)value),
+                TypeCode.Int16 => unchecked((short)value),
+                TypeCode.Int32 => unchecked((int)value),
+                TypeCode.Int64 => unchecked((long)value),
+                TypeCode.Byte => unchecked((byte)value),
+                TypeCode.UInt16 => unchecked((ushort)value),
+                TypeCode.UInt32 => unchecked((uint)value),
+                _ => value,
+            };
+        }
 
-                return Expression.Lambda<Func<T, T, bool>>(notNullAndParam1ValueHasFlags, param1, param2).Compile();
-            }
-            else
+        private static ulong ToUInt64(Enum value, Type underlyingType)
+        {
+            return Type.GetTypeCode(underlyingType) switch
             {
-                var body = Expression.Call(param1, _enumHasFlag, Expression.Convert(param2, typeof(Enum)));
-                return Expression.Lambda<Func<T, T, bool>>(body, param1, param2).Compile();
-            }
+                TypeCode.SByte => unchecked((ulong)Convert.ToSByte(value)),
+                TypeCode.Int16 => unchecked((ulong)Convert.ToInt16(value)),
+                TypeCode.Int32 => unchecked((ulong)Convert.ToInt32(value)),
+                TypeCode.Int64 => unchecked((ulong)Convert.ToInt64(value)),
+                _ => Convert.ToUInt64(value),
+            };
+        }
+
+        private static bool HasFlag(T value, T flag)
+        {
+            return value is Enum enumValue && flag is Enum enumFlag && enumValue.HasFlag(enumFlag);
         }
     }
 
     internal static class EnumHelper
     {
+#if NETCOREAPP3_1_OR_GREATER
+        public static string GetDisplayName([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicFields)] Type enumType, object enumValue)
+#else
         public static string GetDisplayName(Type enumType, object enumValue)
+#endif
         {
             var enumName = Enum.GetName(enumType, enumValue);
+            if (enumName == null) return null;
             var fieldInfo = enumType.GetField(enumName);
             return fieldInfo.GetCustomAttribute<DisplayAttribute>(true)?.GetName() ?? enumName;
         }

@@ -5,6 +5,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace AntDesign.JsInterop
 {
@@ -19,12 +20,15 @@ namespace AntDesign.JsInterop
             {
                 key = k;
 
-                foreach (var item in subscriptionList)
+                lock (subscriptionList)
                 {
-                    if (item.Id == id)
+                    foreach (var item in subscriptionList)
                     {
-                        subscription = item;
-                        break;
+                        if (item.Id == id)
+                        {
+                            subscription = item;
+                            break;
+                        }
                     }
                 }
 
@@ -42,12 +46,20 @@ namespace AntDesign.JsInterop
         public string Id { get; }
         public bool IsAsync { get; }
 
+        internal Func<string, Task> InvokeJsonAsync { get; }
+
         public DomEventSubscription(Delegate @delegate, Type type, string id, bool isAsync = false)
+            : this(@delegate, type, id, isAsync, null)
+        {
+        }
+
+        internal DomEventSubscription(Delegate @delegate, Type type, string id, bool isAsync, Func<string, Task> invokeJsonAsync)
         {
             Delegate = @delegate;
             Type = type;
             Id = id;
             IsAsync = isAsync;
+            InvokeJsonAsync = invokeJsonAsync;
         }
     }
 

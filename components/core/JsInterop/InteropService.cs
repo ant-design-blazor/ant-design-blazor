@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Threading.Tasks;
 using Microsoft.JSInterop;
 
@@ -22,7 +23,11 @@ namespace AntDesign.JsInterop
             await this.JsInvokeAsync(JSInteropConstants.Copy, text);
         }
 
+#if NETCOREAPP3_1_OR_GREATER
+        public async Task<T> JsInvokeAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors | DynamicallyAccessedMemberTypes.PublicFields | DynamicallyAccessedMemberTypes.PublicProperties)] T>(string code, params object[] args)
+#else
         public async Task<T> JsInvokeAsync<T>(string code, params object[] args)
+#endif
         {
             try
             {

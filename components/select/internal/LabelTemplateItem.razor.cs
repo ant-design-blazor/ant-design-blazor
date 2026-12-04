@@ -8,7 +8,11 @@ using Microsoft.AspNetCore.Components;
 
 namespace AntDesign.Select
 {
+#if NETCOREAPP3_1_OR_GREATER
+    public partial class LabelTemplateItem<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] TItemValue, TItem>
+#else
     public partial class LabelTemplateItem<TItemValue, TItem>
+#endif
     {
         [CascadingParameter(Name = "ParentSelect")] internal SelectBase<TItemValue, TItem> ParentSelect { get; set; }
         [CascadingParameter(Name = "SelectContent")] private SelectContent<TItemValue, TItem> ParentSelectContent { get; set; }

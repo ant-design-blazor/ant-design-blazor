@@ -1,10 +1,12 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
+// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
 using System;
 using System.ComponentModel.DataAnnotations;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using AntDesign.Core.Helpers.MemberPath;
 
 namespace AntDesign.Internal.Form.Validate
 {
@@ -155,14 +157,14 @@ namespace AntDesign.Internal.Form.Validate
 
                 if (fieldType == typeof(string))
                 {
-                    attribute = new MinLengthAttribute((int)rule.Min)
+                    attribute = new EnumerableLengthAttribute((int)rule.Min, isMinimum: true)
                     {
                         ErrorMessage = validationContext.ValidateMessages.String.Min
                     };
                 }
                 else if (THelper.IsEnumerable(fieldType))
                 {
-                    attribute = new MinLengthAttribute((int)rule.Min)
+                    attribute = new EnumerableLengthAttribute((int)rule.Min, isMinimum: true)
                     {
                         ErrorMessage = validationContext.ValidateMessages.Array.Min
                     };
@@ -205,14 +207,14 @@ namespace AntDesign.Internal.Form.Validate
 
                 if (fieldType == typeof(string))
                 {
-                    attribute = new MaxLengthAttribute((int)rule.Max)
+                    attribute = new EnumerableLengthAttribute((int)rule.Max, isMinimum: false)
                     {
                         ErrorMessage = validationContext.ValidateMessages.String.Max
                     };
                 }
                 else if (THelper.IsEnumerable(fieldType))
                 {
-                    attribute = new MaxLengthAttribute((int)rule.Max)
+                    attribute = new EnumerableLengthAttribute((int)rule.Max, isMinimum: false)
                     {
                         ErrorMessage = validationContext.ValidateMessages.Array.Max
                     };
@@ -384,6 +386,12 @@ namespace AntDesign.Internal.Form.Validate
             return true;
         }
 
+#if NET6_0_OR_GREATER
+        [UnconditionalSuppressMessage("Trimming", "IL2075", Justification = "Fields rules accept arbitrary object values and caller-defined string member names. When no statically registered accessor matches, the legacy compatibility path must inspect public members on the runtime model type; trimming applications must preserve those members.")]
+#endif
+#if NET6_0_OR_GREATER
+        [UnconditionalSuppressMessage("Trimming", "IL2072", Justification = "The runtime type comes from an object-valued validation context and cannot carry static member annotations. Public members must be preserved for the legacy string-keyed Fields fallback; statically registered accessors bypass reflection.")]
+#endif
         private static bool FieldsIsValid(FormValidationContext validationContext, out ValidationResult result)
         {
             var rule = validationContext.Rule;
@@ -425,25 +433,14 @@ namespace AntDesign.Internal.Form.Validate
                 }
                 else
                 {
-                    var propertyValue = objectType.GetProperty(key.ToString());
-                    if (propertyValue != null)
+                    if (!TryGetValidationMember(validationContext.Value, objectType, key.ToString(), out var memberValue, out var memberType))
                     {
-                        context.Value = propertyValue.GetValue(validationContext.Value);
-                        context.FieldType = propertyValue.GetType();
-                    }
-                    else
-                    {
-                        var fieldValue = objectType.GetField(key.ToString());
-
                         // field not exists, ignore validation
-                        if (fieldValue == null)
-                        {
-                            continue;
-                        }
-
-                        context.FieldType = fieldValue.GetType();
-                        context.Value = fieldValue.GetValue(validationContext.Value);
+                        continue;
                     }
+
+                    context.Value = memberValue;
+                    context.FieldType = memberType;
 
                     context.DisplayName = $"{validationContext.DisplayName}.{key}";
                 }
@@ -462,6 +459,46 @@ namespace AntDesign.Internal.Form.Validate
             return true;
         }
 
+        // FormValidationRule.Fields is keyed by caller-provided strings and accepts arbitrary model
+        // objects. There is no static model type or finite member set available at this boundary,
+        // so the legacy API must retain its public-property/public-field lookup for trimming users.
+        private static bool TryGetValidationMember(object value,
+#if NET6_0_OR_GREATER
+            [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties | DynamicallyAccessedMemberTypes.PublicFields)]
+#endif
+            Type objectType,
+            string memberName,
+            out object memberValue,
+            out Type memberType)
+        {
+            if (PathAccessorRegistry.TryGet(objectType, memberName, out var getter) &&
+                PathAccessorRegistry.TryGetValueType(objectType, memberName, out memberType))
+            {
+                memberValue = getter(value);
+                return true;
+            }
+
+            var property = objectType.GetProperty(memberName);
+            if (property != null)
+            {
+                memberValue = property.GetValue(value);
+                memberType = property.PropertyType;
+                return true;
+            }
+
+            var field = objectType.GetField(memberName);
+            if (field != null)
+            {
+                memberValue = field.GetValue(value);
+                memberType = field.FieldType;
+                return true;
+            }
+
+            memberValue = null;
+            memberType = null;
+            return false;
+        }
+
         private static bool OneOfIsValid(FormValidationContext validationContext, out ValidationResult result)
         {
             var rule = validationContext.Rule;
@@ -477,8 +514,12 @@ namespace AntDesign.Internal.Form.Validate
                 }
                 else if (rule.Enum != null)
                 {
-                    var enumValues = Enum.GetValues(rule.Enum);
-                    values = [.. enumValues.Cast<object>()];
+#if NET8_0_OR_GREATER
+                    var enumValues = Enum.GetValuesAsUnderlyingType(rule.Enum);
+                    values = [.. enumValues.Cast<object>().Select(value => Enum.ToObject(rule.Enum, value))];
+#else
+                    values = [.. Enum.GetValues(rule.Enum).Cast<object>()];
+#endif
                     labels = values.Select(v => EnumHelper.GetDisplayName(rule.Enum, v)).ToArray();
                 }
             }
@@ -513,7 +554,15 @@ namespace AntDesign.Internal.Form.Validate
                 validationContext.Value = null;
             }
 
-            result = validationAttribute?.GetValidationResult(validationContext.Value, new ValidationContext(validationContext.Model));
+#if NET11_0_OR_GREATER
+            var annotationContext = new ValidationContext(validationContext.Model, validationContext.DisplayName, null, null);
+#else
+            var annotationContext = new ValidationContext(validationContext.Model, serviceProvider: null, items: null)
+            {
+                DisplayName = validationContext.DisplayName
+            };
+#endif
+            result = validationAttribute?.GetValidationResult(validationContext.Value, annotationContext);
             if (result == null)
             {
                 return true;

@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
@@ -14,7 +15,11 @@ namespace AntDesign.Core.HashCodes
     /// Represents a parameter descriptor for a component
     /// </summary>
     /// <typeparam name="TComponent"></typeparam>
+#if NETCOREAPP3_1_OR_GREATER
+    internal class ParameterDescriptor<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] TComponent>
+#else
     internal class ParameterDescriptor<TComponent>
+#endif
     {
         private readonly bool _isParameter;
 
