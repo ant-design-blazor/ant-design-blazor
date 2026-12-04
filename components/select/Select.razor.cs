@@ -574,7 +574,7 @@ namespace AntDesign
             {
                 _defaultValueApplied = !(_defaultValueIsNotNull || _defaultValuesHasItems);
 
-                DomEventListener.AddSharedAot<JsonElement>("window", "resize", OnWindowResize);
+                DomEventListener.AddShared<JsonElement>("window", "resize", OnWindowResize);
                 await SetDropdownStyleAsync();
                 _defaultActiveFirstOptionApplied = !(_defaultActiveFirstOption && SelectedOptionItems.Count == 0);
             }

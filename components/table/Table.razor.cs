@@ -1132,7 +1132,7 @@ namespace AntDesign
             if (firstRender)
             {
                 _afterFirstRender = true;
-                DomEventListener.AddSharedAot<JsonElement>("window", "beforeunload", Reloading);
+                DomEventListener.AddShared<JsonElement>("window", "beforeunload", Reloading);
 
                 if (ScrollY != null || ScrollX != null || Resizable || AutoHeight)
                 {

@@ -187,7 +187,7 @@ namespace AntDesign
             if (firstRender && Breakpoint != null)
             {
                 var dimensions = await JsInvokeAsync<Window>(JSInteropConstants.GetWindow);
-                DomEventListener.AddSharedAot<Window>("window", "resize", OnResize);
+                DomEventListener.AddShared<Window>("window", "resize", OnResize);
                 OptimizeSize(dimensions.InnerWidth);
             }
         }

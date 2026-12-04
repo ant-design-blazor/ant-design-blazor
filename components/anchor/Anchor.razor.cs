@@ -150,7 +150,7 @@ namespace AntDesign
             {
                 if (GetCurrentAnchor is null)
                 {
-                    DomEventListener.AddSharedAot<JsonElement>("window", "scroll", OnScroll);
+                    DomEventListener.AddShared<JsonElement>("window", "scroll", OnScroll);
                 }
             }
 

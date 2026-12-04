@@ -24,6 +24,9 @@ namespace AntDesign
     /// Draft service implementation
     /// </summary>
     public class DraftService : IDraftService
+#if NET6_0_OR_GREATER || NETSTANDARD2_1
+        , IDraftServiceJsonMetadata
+#endif
     {
         private readonly IJSRuntime _jsRuntime;
         private readonly IDraftStorageProvider _defaultStorageProvider;

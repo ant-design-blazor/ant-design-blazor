@@ -306,7 +306,7 @@ namespace AntDesign.Internal
         {
             if (firstRender)
             {
-                DomEventListener.AddSharedAot<JsonElement>("document", "mouseup", OnMouseUp);
+                DomEventListener.AddShared<JsonElement>("document", "mouseup", OnMouseUp);
             }
 
             base.OnAfterRender(firstRender);

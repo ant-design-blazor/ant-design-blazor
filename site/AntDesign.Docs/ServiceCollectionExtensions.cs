@@ -11,7 +11,12 @@ namespace Microsoft.Extensions.DependencyInjection
 {
     public static class ServiceCollectionExtensions
     {
-        public static IServiceCollection AddAntDesignDocs(this IServiceCollection services, bool registerDemoCompiler = true)
+        public static IServiceCollection AddAntDesignDocs(this IServiceCollection services)
+        {
+            return AddAntDesignDocs(services, registerDemoCompiler: true);
+        }
+
+        public static IServiceCollection AddAntDesignDocs(this IServiceCollection services, bool registerDemoCompiler)
         {
             services.AddAntDesign();
             services.AddSingleton<DemoServiceCache>();

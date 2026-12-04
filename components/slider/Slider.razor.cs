@@ -506,9 +506,9 @@ namespace AntDesign
         {
             if (firstRender)
             {
-                DomEventListener.AddSharedAot<JsonElement>("window", "pointermove", OnPointerMove);
-                DomEventListener.AddSharedAot<JsonElement>("window", "pointerup", OnPointerUp);
-                DomEventListener.AddSharedAot<JsonElement>("window", "pointercancel", OnPointerCancel);
+                DomEventListener.AddShared<JsonElement>("window", "pointermove", OnPointerMove);
+                DomEventListener.AddShared<JsonElement>("window", "pointerup", OnPointerUp);
+                DomEventListener.AddShared<JsonElement>("window", "pointercancel", OnPointerCancel);
             }
 
             base.OnAfterRender(firstRender);

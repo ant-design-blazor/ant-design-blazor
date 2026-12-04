@@ -5,6 +5,9 @@
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
+#if NET7_0_OR_GREATER
+using System.Runtime.CompilerServices;
+#endif
 #if NET6_0_OR_GREATER || NETSTANDARD2_1
 using System.Text.Json.Serialization.Metadata;
 #endif
@@ -88,36 +91,41 @@ public class DomEventListener(IJSRuntime jsRuntime, DomEventSubscriptionStore do
 
     #region SharedEventListerner
 
-#if NET7_0_OR_GREATER
-    [RequiresUnreferencedCode("The event argument type must be preserved for JSON deserialization. Use the overload that accepts JsonTypeInfo<T>.")]
-    [RequiresDynamicCode("JSON deserialization may require runtime code generation. Use the overload that accepts JsonTypeInfo<T>.")]
-#endif
     public virtual void AddShared<T>(object dom, string eventName, Action<T> callback, bool preventDefault = false)
     {
-#if NET7_0_OR_GREATER
-        AddSharedReflection<T>(dom, eventName, callback, preventDefault);
-#else
-        AddSharedReflection<T>(dom, eventName, callback, preventDefault);
-#endif
-    }
-
 #if NET6_0_OR_GREATER || NETSTANDARD2_1
-    public virtual void AddShared<T>(object dom, string eventName, Action<T> callback, JsonTypeInfo<T> jsonTypeInfo, bool preventDefault = false)
-    {
-        AddSharedCore(dom, eventName, callback, typeof(T), false, preventDefault, json =>
+        var jsonTypeInfo = DomEventJsonContext.GetTypeInfo<T>();
+        if (jsonTypeInfo != null)
         {
-            callback(JsonSerializer.Deserialize(json, jsonTypeInfo));
-            return Task.CompletedTask;
-        });
-    }
+            AddSharedCore(dom, eventName, callback, typeof(T), false, preventDefault, json =>
+            {
+                callback(JsonSerializer.Deserialize(json, jsonTypeInfo));
+                return Task.CompletedTask;
+            });
+            return;
+        }
 #endif
 
+        AddSharedReflection<T>(dom, eventName, callback, preventDefault);
+    }
+
 #if NET7_0_OR_GREATER
-    [RequiresUnreferencedCode("The event argument type must be preserved for JSON deserialization. Use the overload that accepts JsonTypeInfo<T>.")]
-    [RequiresDynamicCode("JSON deserialization may require runtime code generation. Use the overload that accepts JsonTypeInfo<T>.")]
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The reflection fallback runs only when dynamic code and reflection JSON are available; AOT callers use registered JsonTypeInfo metadata.")]
+    [UnconditionalSuppressMessage("Aot", "IL3050", Justification = "The reflection fallback runs only when dynamic code and reflection JSON are available; AOT callers use registered JsonTypeInfo metadata.")]
 #endif
     private void AddSharedReflection<T>(object dom, string eventName, Action<T> callback, bool preventDefault)
     {
+#if NET8_0_OR_GREATER
+        if (!RuntimeFeature.IsDynamicCodeSupported || !JsonSerializer.IsReflectionEnabledByDefault)
+        {
+            throw new NotSupportedException($"No source-generated JSON metadata is registered for DOM event type '{typeof(T)}'. Register it with DomEventJsonTypeInfoRegistry before calling AddShared.");
+        }
+#elif NET7_0_OR_GREATER
+        if (!RuntimeFeature.IsDynamicCodeSupported)
+        {
+            throw new NotSupportedException($"No source-generated JSON metadata is registered for DOM event type '{typeof(T)}'. Register it with DomEventJsonTypeInfoRegistry before calling AddShared.");
+        }
+#endif
         AddSharedCore(dom, eventName, callback, typeof(T), false, preventDefault, json =>
         {
             callback((T)JsonSerializer.Deserialize(json, typeof(T), JsonSerializerHelper.DefaultOptions));
@@ -125,28 +133,37 @@ public class DomEventListener(IJSRuntime jsRuntime, DomEventSubscriptionStore do
         });
     }
 
-#if NET7_0_OR_GREATER
-    [RequiresUnreferencedCode("The event argument type must be preserved for JSON deserialization. Use the overload that accepts JsonTypeInfo<T>.")]
-    [RequiresDynamicCode("JSON deserialization may require runtime code generation. Use the overload that accepts JsonTypeInfo<T>.")]
-#endif
     public virtual void AddShared<T>(object dom, string eventName, Func<T, Task> callback, bool preventDefault = false)
     {
+#if NET6_0_OR_GREATER || NETSTANDARD2_1
+        var jsonTypeInfo = DomEventJsonContext.GetTypeInfo<T>();
+        if (jsonTypeInfo != null)
+        {
+            AddSharedCore(dom, eventName, callback, typeof(T), true, preventDefault, json => callback(JsonSerializer.Deserialize(json, jsonTypeInfo)));
+            return;
+        }
+#endif
+
         AddSharedReflection<T>(dom, eventName, callback, preventDefault);
     }
 
-#if NET6_0_OR_GREATER || NETSTANDARD2_1
-    public virtual void AddShared<T>(object dom, string eventName, Func<T, Task> callback, JsonTypeInfo<T> jsonTypeInfo, bool preventDefault = false)
-    {
-        AddSharedCore(dom, eventName, callback, typeof(T), true, preventDefault, json => callback(JsonSerializer.Deserialize(json, jsonTypeInfo)));
-    }
-#endif
-
 #if NET7_0_OR_GREATER
-    [RequiresUnreferencedCode("The event argument type must be preserved for JSON deserialization. Use the overload that accepts JsonTypeInfo<T>.")]
-    [RequiresDynamicCode("JSON deserialization may require runtime code generation. Use the overload that accepts JsonTypeInfo<T>.")]
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The reflection fallback runs only when dynamic code and reflection JSON are available; AOT callers use registered JsonTypeInfo metadata.")]
+    [UnconditionalSuppressMessage("Aot", "IL3050", Justification = "The reflection fallback runs only when dynamic code and reflection JSON are available; AOT callers use registered JsonTypeInfo metadata.")]
 #endif
     private void AddSharedReflection<T>(object dom, string eventName, Func<T, Task> callback, bool preventDefault)
     {
+#if NET8_0_OR_GREATER
+        if (!RuntimeFeature.IsDynamicCodeSupported || !JsonSerializer.IsReflectionEnabledByDefault)
+        {
+            throw new NotSupportedException($"No source-generated JSON metadata is registered for DOM event type '{typeof(T)}'. Register it with DomEventJsonTypeInfoRegistry before calling AddShared.");
+        }
+#elif NET7_0_OR_GREATER
+        if (!RuntimeFeature.IsDynamicCodeSupported)
+        {
+            throw new NotSupportedException($"No source-generated JSON metadata is registered for DOM event type '{typeof(T)}'. Register it with DomEventJsonTypeInfoRegistry before calling AddShared.");
+        }
+#endif
         AddSharedCore(dom, eventName, callback, typeof(T), true, preventDefault, json => callback((T)JsonSerializer.Deserialize(json, typeof(T), JsonSerializerHelper.DefaultOptions)));
     }
 
@@ -166,6 +183,7 @@ public class DomEventListener(IJSRuntime jsRuntime, DomEventSubscriptionStore do
                     DomEventSubscription[] subscriptions;
                     lock (tempList)
                     {
+                        // Take a snapshot so callbacks can safely remove or add subscriptions during dispatch.
                         subscriptions = tempList.ToArray();
                     }
 
@@ -262,11 +280,7 @@ public class DomEventListener(IJSRuntime jsRuntime, DomEventSubscriptionStore do
         var key = FormatKey(dom.Id, nameof(JSInteropConstants.ObserverConstants.Resize));
         if (!await IsResizeObserverSupported())
         {
-#if NET6_0_OR_GREATER || NETSTANDARD2_1
-            AddShared<JsonElement>("window", "resize", Callback, DomEventJsonContext.WebDefault.JsonElement, false);
-#else
             AddShared<JsonElement>("window", "resize", Callback, false);
-#endif
 
             void Callback(JsonElement _) => callback.Invoke([new ResizeObserverEntry()]);
         }
@@ -301,11 +315,7 @@ public class DomEventListener(IJSRuntime jsRuntime, DomEventSubscriptionStore do
         var key = FormatKey(dom.Id, nameof(JSInteropConstants.ObserverConstants.Resize));
         if (!await IsResizeObserverSupported())
         {
-#if NET6_0_OR_GREATER || NETSTANDARD2_1
-            AddShared<JsonElement>("window", "resize", AsyncCallback, DomEventJsonContext.WebDefault.JsonElement, false);
-#else
             AddShared<JsonElement>("window", "resize", AsyncCallback, false);
-#endif
 
             async void AsyncCallback(JsonElement _) => await callback.Invoke([new ResizeObserverEntry()]);
         }

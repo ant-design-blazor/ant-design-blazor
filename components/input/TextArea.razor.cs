@@ -196,7 +196,7 @@ namespace AntDesign
 
             if (AutoSize)
             {
-                DomEventListener.AddSharedAot<JsonElement>("window", "beforeunload", Reloading);
+                DomEventListener.AddShared<JsonElement>("window", "beforeunload", Reloading);
             }
             await RegisterResizeEvents();
         }

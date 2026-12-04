@@ -121,7 +121,7 @@ namespace AntDesign.Select.Internal
                 _firstRender = true;
                 if (ParentSelect.IsSearchEnabled)
                 {
-                    DomEventListener.AddSharedAot<JsonElement>("window", "beforeunload", Reloading);
+                    DomEventListener.AddShared<JsonElement>("window", "beforeunload", Reloading);
                     await Js.InvokeVoidAsync(JSInteropConstants.AddPreventKeys, ParentSelect._inputRef, new[] { "ArrowUp", "ArrowDown" });
                     await Js.InvokeVoidAsync(JSInteropConstants.AddPreventEnterOnOverlayVisible, ParentSelect._inputRef, ParentSelect._dropDownRef);
                 }

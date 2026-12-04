@@ -4,9 +4,6 @@
 
 using System;
 using System.Collections.Generic;
-#if NET6_0_OR_GREATER || NETSTANDARD2_1
-using System.Text.Json.Serialization.Metadata;
-#endif
 using System.Text.Json;
 using System.Threading.Tasks;
 using AntDesign.Core.JsInterop.ObservableApi;
@@ -32,25 +29,9 @@ namespace AntDesign.JsInterop
 
         ValueTask AddResizeObserver(ElementReference dom, Func<List<ResizeObserverEntry>, Task> callback);
 
-#if NET7_0_OR_GREATER
-        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("The event argument type must be preserved for JSON deserialization. Use AddSharedAot or the overload that accepts JsonTypeInfo<T>.")]
-        [System.Diagnostics.CodeAnalysis.RequiresDynamicCode("JSON deserialization may require runtime code generation. Use AddSharedAot or the overload that accepts JsonTypeInfo<T>.")]
-#endif
         void AddShared<T>(object dom, string eventName, Action<T> callback, bool preventDefault = false);
 
-#if NET7_0_OR_GREATER
-        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("The event argument type must be preserved for JSON deserialization. Use AddSharedAot or the overload that accepts JsonTypeInfo<T>.")]
-        [System.Diagnostics.CodeAnalysis.RequiresDynamicCode("JSON deserialization may require runtime code generation. Use AddSharedAot or the overload that accepts JsonTypeInfo<T>.")]
-#endif
         void AddShared<T>(object dom, string eventName, Func<T, Task> callback, bool preventDefault = false);
-
-#if NET6_0_OR_GREATER || NETSTANDARD2_1
-        void AddEventListenerToFirstChild<T>(object dom, string eventName, Action<T> callback, JsonTypeInfo<T> jsonTypeInfo, bool preventDefault = false);
-
-        void AddShared<T>(object dom, string eventName, Action<T> callback, JsonTypeInfo<T> jsonTypeInfo, bool preventDefault = false);
-
-        void AddShared<T>(object dom, string eventName, Func<T, Task> callback, JsonTypeInfo<T> jsonTypeInfo, bool preventDefault = false);
-#endif
 
         ValueTask DisconnectResizeObserver(ElementReference dom);
 
@@ -70,4 +51,5 @@ namespace AntDesign.JsInterop
 
         void DisposeShared();
     }
+
 }

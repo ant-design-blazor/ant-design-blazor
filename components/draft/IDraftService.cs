@@ -2,6 +2,7 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
+using System;
 using System.Threading.Tasks;
 #if NET6_0_OR_GREATER || NETSTANDARD2_1
 using System.Text.Json.Serialization.Metadata;
@@ -23,13 +24,6 @@ namespace AntDesign
         /// <param name="options">The configuration options</param>
         public Task SaveDraftAsync<T>(string key, T data, DraftOptions options = null);
 
-#if NET6_0_OR_GREATER || NETSTANDARD2_1
-        /// <summary>
-        /// Save draft with delay using statically generated JSON metadata.
-        /// </summary>
-        public Task SaveDraftAsync<T>(string key, T data, JsonTypeInfo<T> jsonTypeInfo, DraftOptions options = null);
-#endif
-
         /// <summary>
         /// Save draft immediately without delay.
         /// </summary>
@@ -39,13 +33,6 @@ namespace AntDesign
         /// <param name="options">The configuration options</param>
         public Task SaveDraftImmediateAsync<T>(string key, T data, DraftOptions options = null);
 
-#if NET6_0_OR_GREATER || NETSTANDARD2_1
-        /// <summary>
-        /// Save draft immediately using statically generated JSON metadata.
-        /// </summary>
-        public Task SaveDraftImmediateAsync<T>(string key, T data, JsonTypeInfo<T> jsonTypeInfo, DraftOptions options = null);
-#endif
-
         /// <summary>
         /// Load draft.
         /// </summary>
@@ -54,13 +41,6 @@ namespace AntDesign
         /// <param name="options">The configuration options</param>
         /// <returns>Draft data, or null if not exists or version mismatch</returns>
         public Task<DraftData<T>> LoadDraftAsync<T>(string key, DraftOptions options = null);
-
-#if NET6_0_OR_GREATER || NETSTANDARD2_1
-        /// <summary>
-        /// Load draft using statically generated JSON metadata.
-        /// </summary>
-        public Task<DraftData<T>> LoadDraftAsync<T>(string key, JsonTypeInfo<T> jsonTypeInfo, DraftOptions options = null);
-#endif
 
         /// <summary>
         /// Remove draft.
@@ -83,4 +63,51 @@ namespace AntDesign
         /// <param name="key">The draft key</param>
         public void CancelPendingSave(string key);
     }
+
+#if NET6_0_OR_GREATER || NETSTANDARD2_1
+    /// <summary>
+    /// Optional JSON metadata-aware operations for draft services.
+    /// Implement this interface to support trimmed and Native AOT applications
+    /// without adding members to <see cref="IDraftService"/>.
+    /// </summary>
+    public interface IDraftServiceJsonMetadata
+    {
+        Task SaveDraftAsync<T>(string key, T data, JsonTypeInfo<T> jsonTypeInfo, DraftOptions options = null);
+
+        Task SaveDraftImmediateAsync<T>(string key, T data, JsonTypeInfo<T> jsonTypeInfo, DraftOptions options = null);
+
+        Task<DraftData<T>> LoadDraftAsync<T>(string key, JsonTypeInfo<T> jsonTypeInfo, DraftOptions options = null);
+    }
+
+    /// <summary>
+    /// Convenience methods for draft services that support generated JSON metadata.
+    /// </summary>
+    public static class DraftServiceJsonMetadataExtensions
+    {
+        public static Task SaveDraftAsync<T>(this IDraftService service, string key, T data, JsonTypeInfo<T> jsonTypeInfo, DraftOptions options = null)
+        {
+            return GetMetadataService(service).SaveDraftAsync(key, data, jsonTypeInfo, options);
+        }
+
+        public static Task SaveDraftImmediateAsync<T>(this IDraftService service, string key, T data, JsonTypeInfo<T> jsonTypeInfo, DraftOptions options = null)
+        {
+            return GetMetadataService(service).SaveDraftImmediateAsync(key, data, jsonTypeInfo, options);
+        }
+
+        public static Task<DraftData<T>> LoadDraftAsync<T>(this IDraftService service, string key, JsonTypeInfo<T> jsonTypeInfo, DraftOptions options = null)
+        {
+            return GetMetadataService(service).LoadDraftAsync(key, jsonTypeInfo, options);
+        }
+
+        private static IDraftServiceJsonMetadata GetMetadataService(IDraftService service)
+        {
+            if (service is IDraftServiceJsonMetadata metadataService)
+            {
+                return metadataService;
+            }
+
+            throw new NotSupportedException($"The registered draft service '{service?.GetType().FullName}' does not support generated JSON metadata. Implement {nameof(IDraftServiceJsonMetadata)} to use this overload.");
+        }
+    }
+#endif
 }

@@ -48,7 +48,12 @@ namespace AntDesign.JsInterop
 
         internal Func<string, Task> InvokeJsonAsync { get; }
 
-        public DomEventSubscription(Delegate @delegate, Type type, string id, bool isAsync = false, Func<string, Task> invokeJsonAsync = null)
+        public DomEventSubscription(Delegate @delegate, Type type, string id, bool isAsync = false)
+            : this(@delegate, type, id, isAsync, null)
+        {
+        }
+
+        internal DomEventSubscription(Delegate @delegate, Type type, string id, bool isAsync, Func<string, Task> invokeJsonAsync)
         {
             Delegate = @delegate;
             Type = type;
