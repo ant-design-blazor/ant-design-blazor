@@ -1,5 +1,5 @@
 ---
-order: 10
+order: 19
 title:
   zh-CN: 自定义进度条
   en-US: Customize Progress Bar

@@ -9,7 +9,7 @@ namespace AntDesign
     public partial class CarouselSlick : AntDomComponentBase
     {
         private const string PreFixCls = "slick";
-        internal bool Active => Parent.ActiveSlick == this;
+        internal bool Active => Parent.IsSlideActive(this);
         internal new string Class => ClassMapper.Class;
         internal new string Style
         {
@@ -17,11 +17,16 @@ namespace AntDesign
             {
                 if (Parent.Effect == CarouselEffect.Fade)
                 {
-                    return $"outline: none; width: {Parent.SlickWidth}px; position: relative; left: {-Parent.SlickWidth * Parent.IndexOfSlick(this)}px; opacity: {(Active ? 1 : 0)}; z-index: {(Active ? 999 : 998)}; transition: opacity 500ms, visibility 500ms;";
+                    var offset = Parent.IsHorizontal
+                        ? $"width: {Parent.SlickWidth}px; left: {-Parent.SlickWidth * Parent.IndexOfSlick(this)}px;"
+                        : $"height: {Parent.SlickHeight}px; top: {-Parent.SlickHeight * Parent.IndexOfSlick(this)}px;";
+                    return $"outline: none; {offset} position: relative; opacity: {(Active ? 1 : 0)}; z-index: {(Active ? 999 : 998)}; transition: opacity {Parent.Speed}ms {Parent.Easing}, visibility {Parent.Speed}ms {Parent.Easing};";
                 }
                 else
                 {
-                    return $"outline: none; width: {Parent.SlickWidth}px;";
+                    return Parent.IsHorizontal
+                        ? $"outline: none; width: {Parent.SlickWidth}px;"
+                        : $"outline: none; height: {Parent.SlickHeight}px;";
                 }
             }
         }

@@ -1,4 +1,5 @@
 ---
+order: 1006
 title:
   en-US: Nested Table in Tabs Debug
   zh-CN: Tabs 中的嵌套表格调试

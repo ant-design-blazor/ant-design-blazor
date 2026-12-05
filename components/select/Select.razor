@@ -42,29 +42,30 @@
     protected override RenderFragment RenderOptionDropdown()
     {
         var empty = AllOptionsHidden();
+        var usesVirtualWindow = UsesVirtualWindow;
         return @<Template>
+        <CascadingValue Value="@usesVirtualWindow" Name="SelectUsesVirtualWindow">
         @if (SelectOptions != null || !empty)
         {
             @if (!empty && UsesVirtualAccessibility)
             {
-                var options = SortedSelectOptionItems.Where(option => !option.IsHidden).ToList();
-                var activeIndex = options.FindIndex(option => option == ActiveOption);
+                // UsesVirtualWindow assigns RenderIndex during its one option
+                // count pass. Reuse that index to render only adjacent a11y
+                // options rather than allocating a second full-size list.
+                var activeIndex = ActiveOption?.RenderIndex ?? -1;
                 <div role="listbox" id="@ListboxId" style="height: 0px; width: 0px; overflow: hidden;">
-                    @for (var index = activeIndex - 1; index <= activeIndex + 1; index++)
+                    @foreach (var option in GetVisibleOptionRange(activeIndex - 1, activeIndex + 2))
                     {
-                        if (index >= 0 && index < options.Count)
-                        {
-                            var option = options[index];
-                            <div aria-label="@option.Label" role="option" id="@GetOptionId(option.InternalId)"
-                                 aria-selected="@(IsVirtualOptionSelected(option) ? "true" : "false")"
-                                 aria-disabled="@(option.HasExplicitDisabled ? option.IsDisabled ? "true" : "false" : null)">@option.Value</div>
-                        }
+                        <div aria-label="@option.Label" role="option" id="@GetOptionId(option.InternalId)"
+                             aria-selected="@(IsVirtualOptionSelected(option) ? "true" : "false")"
+                             aria-posinset="@(option.RenderIndex + 1)" aria-setsize="@VirtualListOptionCount"
+                             aria-disabled="@(option.HasExplicitDisabled ? option.IsDisabled ? "true" : "false" : null)">@option.Value</div>
                     }
                 </div>
             }
             <div class="@GetSemanticClass("popup.list", "ant-select-dropdown-list")" style="@GetSemanticStyle("popup.list", empty ? "position: relative;display:none;" : "position: relative;")">
               <div class="ant-select-dropdown-list-holder" style="max-height: @PopupContainerMaxHeight; overflow-y: @(UsesVirtualAccessibility ? "hidden" : "auto"); overflow-anchor: none;" @onscroll="OnPopupScrollAsync" @ref="_scrollableSelectDiv">
-                    @if (UsesVirtualWindow)
+                    @if (usesVirtualWindow)
                     {
                         <div style="@VirtualListSpacerStyle">
                             <div class="ant-select-dropdown-list-holder-inner" style="@VirtualListInnerStyle">
@@ -130,7 +131,7 @@
                     </div>
                     }
               </div>
-              @if (UsesVirtualWindow)
+              @if (usesVirtualWindow)
               {
                   <div class="ant-select-dropdown-list-scrollbar ant-select-dropdown-list-scrollbar-vertical @(IsDropdownShown() ? "ant-select-dropdown-list-scrollbar-visible" : null)" style="position: absolute; width: 8px; top: 0px; bottom: 0px; right: 0px; visibility: hidden;">
                       <div class="ant-select-dropdown-list-scrollbar-thumb" style="position: absolute; border-radius: 99px; background: var(--rc-virtual-list-scrollbar-bg, rgba(0, 0, 0, 0.5)); cursor: pointer; user-select: none; width: 100%; height: 20px; top: 0px;"></div>
@@ -151,6 +152,7 @@
                 }
             </div>
         }
+        </CascadingValue>
         </Template>;
     }
 

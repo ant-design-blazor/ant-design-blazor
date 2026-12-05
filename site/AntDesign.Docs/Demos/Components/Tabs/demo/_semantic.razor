@@ -1,0 +1,40 @@
+@using AntDesign.Docs.Components
+
+<SemanticDomPreview Component="tabs" Language="@EffectiveLanguage">
+    <Tabs ActiveKey="@_activeKey" ActiveKeyChanged="OnActiveKeyChanged" Type="TabType.EditableCard"
+          ClassNames="_classes" Styles="_styles" Style="height:220px;position:relative;width:100%">
+        @foreach (var index in Enumerable.Range(0, 30))
+        {
+            <TabPane @key="index" Key="@index.ToString()" Tab="@($"Tab-{index}")" Closable>
+                Content of tab @index
+            </TabPane>
+        }
+    </Tabs>
+</SemanticDomPreview>
+
+@code {
+    [Parameter] public string Language { get; set; }
+    [Inject] private AntDesign.Extensions.Localization.ILocalizationService LocalizationService { get; set; }
+
+    private string EffectiveLanguage => string.IsNullOrWhiteSpace(Language) ? LocalizationService.CurrentCulture.Name : Language;
+    private string _activeKey = "1";
+
+    private Task OnActiveKeyChanged(string key)
+    {
+        _activeKey = key;
+        return Task.CompletedTask;
+    }
+
+    private static readonly IReadOnlyDictionary<string, string> _classes = new Dictionary<string, string>
+    {
+        ["root"] = "semantic-mark-root",
+        ["header"] = "semantic-mark-header",
+        ["item"] = "semantic-mark-item",
+        ["remove"] = "semantic-mark-remove",
+        ["indicator"] = "semantic-mark-indicator",
+        ["body"] = "semantic-mark-body",
+        ["content"] = "semantic-mark-content",
+        ["popup.root"] = "semantic-mark-popup-root"
+    };
+    private static readonly IReadOnlyDictionary<string, string> _styles = new Dictionary<string, string>();
+}

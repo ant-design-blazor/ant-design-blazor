@@ -8,19 +8,48 @@ using AntDesign.Extensions.Localization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.JSInterop;
 
 namespace AntDesign.Docs.Shared;
 
-public partial class DocsSearch
+public partial class DocsSearch : IAsyncDisposable
 {
     [Inject] private ILocalizationService LocalizationService { get; set; } = default!;
     [Inject] private NavigationManager NavigationManager { get; set; } = default!;
+    [Inject] private IJSRuntime JS { get; set; } = default!;
+
+    private IJSObjectReference? _searchModule;
 
     private string _query = string.Empty;
     private bool _focused;
     private bool _popoverVisible;
     private int _activeIndex = -1;
     private IReadOnlyList<SearchResult> _results = Array.Empty<SearchResult>();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        _searchModule ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/AntDesign.Docs/js/docs-search.js");
+        await _searchModule.InvokeVoidAsync("updatePopoverArrow");
+        if (firstRender)
+        {
+            await _searchModule.InvokeVoidAsync("observePopoverArrow");
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_searchModule is null) return;
+
+        try
+        {
+            await _searchModule.InvokeVoidAsync("disconnectPopoverArrow");
+            await _searchModule.DisposeAsync();
+        }
+        catch (JSDisconnectedException)
+        {
+            // The circuit is already gone.
+        }
+    }
 
     private string Language => LocalizationService.CurrentCulture.Name;
     private string Placeholder => Language == "zh-CN" ? "输入关键词搜索..." : "Type keywords...";

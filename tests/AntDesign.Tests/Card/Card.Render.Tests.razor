@@ -1,6 +1,12 @@
 ﻿@inherits AntDesignTestBase
 @code {
 
+    private IReadOnlyDictionary<string, string> GetCardClassNames(Card card) =>
+        new Dictionary<string, string> { ["root"] = card.Loading ? "loading-root" : "ready-root" };
+
+    private IReadOnlyDictionary<string, string> GetCardStyles(Card card) =>
+        new Dictionary<string, string> { ["root"] = card.Loading ? "opacity: .5" : "opacity: 1" };
+
     [Fact]
     public void Render_basic_card()
     {
@@ -23,6 +29,25 @@
             </div>
         <div class=""ant-card-body""><p>Card content</p></div>
     </div>");
+    }
+
+    [Fact]
+    public void Card_forwards_unmatched_event_attributes_to_its_root()
+    {
+        var clickCount = 0;
+        var cut = Render<AntDesign.Card>(@<Card @onclick="() => clickCount++">Click me</Card>);
+
+        cut.Find(".ant-card").Click();
+
+        clickCount.Should().Be(1);
+    }
+
+    [Fact]
+    public void Card_grid_is_hoverable_by_default_like_react()
+    {
+        var cut = Render<AntDesign.Card>(@<Card><CardGrid>Grid content</CardGrid></Card>);
+
+        cut.Find(".ant-card-grid").ClassList.Should().Contain("ant-card-hoverable");
     }
 
     [Fact]
@@ -167,5 +192,81 @@
 
         var legacy = Render<AntDesign.Card>(@<Card Bordered="false" />);
         legacy.Find(".ant-card").ClassList.Should().NotContain("ant-card-bordered");
+    }
+
+    [Fact]
+    public void Card_root_class_name_is_appended_to_the_root()
+    {
+        var cut = Render<AntDesign.Card>(@<Card RootClassName="custom-card-root" />);
+
+        cut.Find(".ant-card.custom-card-root").Should().NotBeNull();
+    }
+
+    [Fact]
+    public void Card_semantic_callbacks_receive_current_parameters()
+    {
+        var cut = Render<AntDesign.Card>(@<Card RootClassName="custom-card-root" ClassNamesFunc="@(GetCardClassNames)" StylesFunc="@(GetCardStyles)" />);
+
+        var root = cut.Find(".ant-card.custom-card-root.ready-root");
+        root.GetAttribute("style").Should().Contain("opacity: 1");
+    }
+
+    [Fact]
+    public void Card_data_tab_list_renders_tabs_and_calls_card_callback()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var callbackOrder = new List<string>();
+        var tabList = new[]
+        {
+            new CardTabListItem { Key = "first", Label = builder => builder.AddContent(0, "First tab") },
+            new CardTabListItem { Key = "second", Label = builder => builder.AddContent(0, "Second tab") },
+        };
+
+        var cut = Context.RenderComponent<AntDesign.Card>(parameters => parameters
+            .Add(x => x.Title, "Tabbed card")
+            .Add(x => x.TabList, tabList)
+            .Add(x => x.DefaultActiveTabKey, "first")
+            .Add(x => x.TabBarExtraContent, builder => builder.AddContent(0, "Tab tools"))
+            .Add(x => x.TabProps, new CardTabsOptions
+            {
+                Type = TabType.EditableCard,
+                TabBarExtraContentLeft = builder => builder.AddContent(0, "Left tools"),
+            })
+            .Add(x => x.OnTabChange, EventCallback.Factory.Create<string>(this, key => callbackOrder.Add($"card:{key}")))
+            .Add(x => x.ChildContent, builder => builder.AddContent(0, "Card body")));
+
+        cut.Find(".ant-card").ClassList.Should().Contain("ant-card-contain-tabs");
+        cut.Find(".ant-tabs").ClassList.Should().Contain("ant-tabs-card");
+        cut.FindAll(".ant-tabs-tab-btn").Select(x => x.TextContent.Trim()).Should().Equal("First tab", "Second tab");
+        cut.FindAll(".ant-tabs-extra-content").Select(x => x.TextContent.Trim()).Should().Equal("Left tools", "Tab tools");
+        cut.Find(".ant-card-body").TextContent.Should().Contain("Card body");
+
+        // Tabs reports its initially selected key during initialization; assert only the user change here.
+        callbackOrder.Clear();
+        cut.FindAll(".ant-tabs-tab-btn")[1].Click();
+
+        callbackOrder.Should().Equal("card:second");
+        cut.FindAll(".ant-tabs-tab")[1].ClassList.Should().Contain("ant-tabs-tab-active");
+    }
+
+    [Fact]
+    public void Card_active_tab_key_is_controlled_when_supplied()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var changedKeys = new List<string>();
+        var cut = Context.RenderComponent<AntDesign.Card>(parameters => parameters
+            .Add(x => x.TabList, new[]
+            {
+                new CardTabListItem { Key = "first", Label = builder => builder.AddContent(0, "First tab") },
+                new CardTabListItem { Key = "second", Label = builder => builder.AddContent(0, "Second tab") },
+            })
+            .Add(x => x.ActiveTabKey, "first")
+            .Add(x => x.OnTabChange, EventCallback.Factory.Create<string>(this, key => changedKeys.Add(key))));
+
+        cut.FindAll(".ant-tabs-tab-btn")[1].Click();
+
+        changedKeys.Should().NotBeEmpty();
+        cut.FindAll(".ant-tabs-tab")[0].ClassList.Should().Contain("ant-tabs-tab-active");
+        cut.FindAll(".ant-tabs-tab")[1].ClassList.Should().NotContain("ant-tabs-tab-active");
     }
 }

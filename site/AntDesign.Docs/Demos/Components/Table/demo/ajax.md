@@ -1,7 +1,7 @@
 ---
-order: 10
+order: 11
 title:
-  en-US: AJAX
+  en-US: Ajax
   zh-CN: 远程加载数据
 ---
 

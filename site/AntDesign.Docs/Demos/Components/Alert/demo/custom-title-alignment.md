@@ -1,5 +1,5 @@
 ---
-order: 14
+order: 10
 title:
   zh-CN: 自定义标题对齐
   en-US: Custom title alignment

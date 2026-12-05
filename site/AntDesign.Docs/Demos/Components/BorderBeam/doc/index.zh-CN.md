@@ -5,6 +5,7 @@ type: Other
 title: BorderBeam
 subtitle: 动态边框光束
 description: 沿容器边框移动的装饰光束。
+tag: 6.4.0
 ---
 
 ## 何时使用
@@ -26,16 +27,16 @@ BorderBeam 可为功能卡片或重点面板添加装饰性的移动高光。它
 
 ## API
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| Count | 均匀分布的光束数量 | int | 1 |
-| Color | 光束纯色或渐变色阶，尾部会渐隐为透明 | `OneOf<string, IReadOnlyList<BorderBeamGradientStop>>` | - |
-| Duration | 光束绕行一圈的秒数 | double? | 6 |
-| LineWidth | 光束线宽，例如 `2px` | string | 1px |
-| Outset | 相对容器边框向外扩展的距离 | string | 根据容器边框计算 |
-| Size | 可见光束线段的长度 | string | 100px |
+| 参数 | 说明 | 类型 | 默认值 | 版本 |
+| --- | --- | --- | --- | --- |
+| Count | 均匀分布的光束数量 | int | 1 | 6.6.0 |
+| Color | 光束纯色或渐变色阶，尾部会渐隐为透明 | `OneOf<string, IReadOnlyList<BorderBeamGradientStop>>` | - | 6.4.0 |
+| Duration | 光束绕行一圈的秒数 | double? | 6 | 6.5.0 |
+| LineWidth | 光束线宽；数值按像素处理 | `OneOf<double, string>?` | 全局 lineWidth | 6.5.0 |
+| Outset | 相对容器边框向外扩展的距离；数值按像素处理 | `OneOf<double, string>?` | 根据容器边框计算 | 6.4.0 |
+| Size | 可见光束线段的长度；数值按像素处理 | `OneOf<double, string>?` | 100px | 6.5.0 |
 
-将 `<BorderBeam />` 放在需要装饰的定位容器中。容器需要定位上下文，通常设置 `position: relative`。
+将 `<BorderBeam />` 放在容器的装饰插槽中，例如 `Card.Decoration`。容器需要定位上下文，通常设置 `position: relative`。与 React 不同，Blazor 当前通过宿主插槽渲染装饰，尚不支持用 `ChildContent` 包裹任意内容。
 
 ```razor
 <div style="position:relative; overflow:hidden; border:1px solid #eee; border-radius:12px; padding:24px">

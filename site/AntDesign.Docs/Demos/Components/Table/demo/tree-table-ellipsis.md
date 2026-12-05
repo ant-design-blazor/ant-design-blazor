@@ -1,4 +1,5 @@
 ---
+order: 1010
 title:
   en-US: Tree Table Ellipsis
   zh-CN: 树形表格省略

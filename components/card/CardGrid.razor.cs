@@ -17,9 +17,9 @@ namespace AntDesign
         /// <summary>
         /// If the section should be hoverable. Adds dropshadow and lifts up when hovered if true.
         /// </summary>
-        /// <default value="false"/>
+        /// <default value="true"/>
         [Parameter]
-        public bool Hoverable { get; set; }
+        public bool Hoverable { get; set; } = true;
 
         [CascadingParameter]
         private Card Parent { get; set; }

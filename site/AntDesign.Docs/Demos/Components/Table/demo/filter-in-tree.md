@@ -1,4 +1,5 @@
 ---
+order: 6
 title:
   en-US: Filter in Tree
   zh-CN: 树形筛选

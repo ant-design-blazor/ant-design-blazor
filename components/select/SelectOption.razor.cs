@@ -24,6 +24,8 @@ namespace AntDesign
         [CascadingParameter(Name = "OptionTemplate")] internal RenderFragment<SelectOptionRenderInfo<TItemValue, TItem>> OptionTemplate { get; set; }
         [CascadingParameter(Name = "Model")] internal SelectOptionItem<TItemValue, TItem> Model { get; set; }
         [CascadingParameter] internal SelectBase<TItemValue, TItem> SelectParent { get; set; }
+        [CascadingParameter(Name = "SelectUsesVirtualWindow")] internal bool? SelectUsesVirtualWindow { get; set; }
+        private bool UsesVirtualWindow => SelectUsesVirtualWindow ?? SelectParent?.UsesVirtualWindow ?? false;
 
         /// <summary>
         /// Disable this option
@@ -403,7 +405,7 @@ namespace AntDesign
 
         protected void OnMouseEnter()
         {
-            if ((!SelectParent.UsesVirtualAccessibility || !SelectParent.UsesVirtualWindow) && !IsDisabled && !IsHidden)
+            if ((!SelectParent.UsesVirtualAccessibility || !UsesVirtualWindow) && !IsDisabled && !IsHidden)
                 SelectParent.ActiveOption = Model;
         }
 
@@ -419,7 +421,7 @@ namespace AntDesign
                 if (model?.ChildComponent == this)
                     model.ChildComponent = null;
 
-                if (SelectParent is Select<TItemValue, TItem> select && select.UsesVirtualWindow)
+                if (SelectParent is Select<TItemValue, TItem> && UsesVirtualWindow)
                 {
                     base.Dispose(disposing);
                     return;

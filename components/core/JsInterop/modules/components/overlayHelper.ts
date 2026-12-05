@@ -80,6 +80,33 @@ export class overlayHelper {
     return this.overlayRegistry[blazorId]?.getCurrentPlacement() ?? null;
   }
 
+  /** Reuse the pointerdown measurement in one interop call during managed show. */
+  static getImmediateOverlayState(overlaySelector: string): {
+    position: overlayPosition;
+    width: string;
+    inheritedTokenStyle: string;
+  } | null {
+    const overlay = domInfoHelper.get(overlaySelector) as HTMLElement;
+    if (!overlay?.hasAttribute('data-ant-immediate-positioned')) return null;
+
+    const positionedOverlay = this.overlayRegistry[overlay.id];
+    if (!positionedOverlay?.sanitizedPosition) return null;
+
+    const inheritedTokenStyle: string[] = [];
+    for (let index = 0; index < overlay.style.length; index++) {
+      const property = overlay.style.item(index);
+      if (property.startsWith('--ant-')) {
+        inheritedTokenStyle.push(`${property}:${overlay.style.getPropertyValue(property).trim()}`);
+      }
+    }
+
+    return {
+      position: positionedOverlay.sanitizedPosition,
+      width: overlay.style.width,
+      inheritedTokenStyle: inheritedTokenStyle.join(';')
+    };
+  }
+
   static setPlacementClass(overlaySelector: string, placementClass: string): void {
     const overlay = domInfoHelper.get(overlaySelector) as HTMLElement;
     if (!overlay || !placementClass) return;
@@ -425,7 +452,17 @@ export class overlayHelper {
       element.style.maxWidth = 'none';
     });
 
-    const measuredWidth = overlay.getBoundingClientRect().width;
+    const measuredRectWidth = overlay.getBoundingClientRect().width;
+    // An overlay can retain its enter transform while it is being measured.
+    // getBoundingClientRect includes that scale (for example, a 540px search
+    // panel can measure as 432px at scale(.8)), which then locks the smaller
+    // width into the visible popup. offsetWidth is the untransformed layout
+    // width; use it only when the rect proves a transform changed the size.
+    const untransformedWidth = overlay.offsetWidth;
+    const measuredWidth = measuredRectWidth > 0 && untransformedWidth > 0
+      && Math.abs(measuredRectWidth - untransformedWidth) > 1
+      ? untransformedWidth
+      : measuredRectWidth;
     const resolvedWidth = measuredWidth > 0 ? measuredWidth : triggerWidth;
     overlay.style.width = `${resolvedWidth}px`;
     intrinsicWidthStyles.forEach(({ element, width: originalWidth, minWidth, maxWidth: originalMaxWidth }) => {
@@ -463,6 +500,19 @@ export class overlayHelper {
     const selectRoot = trigger.matches('.ant-select')
       ? trigger
       : trigger.querySelector<HTMLElement>('.ant-select') ?? trigger.closest<HTMLElement>('.ant-select');
+    // pointerdown already moved the Select popup into its final container and
+    // locked its measured width before Blazor's open callback. That fast path
+    // also copies scoped tokens to the popup, so do not repeat the expensive
+    // hidden-popup preparation during the managed show callback.
+    if (overlay.hasAttribute('data-ant-immediate-positioned')) {
+      if (mode === 'match-trigger') {
+        return String((selectRoot ?? trigger).getBoundingClientRect().width);
+      }
+      const immediateWidth = Number.parseFloat(overlay.style.width);
+      if (Number.isFinite(immediateWidth) && immediateWidth > 0) {
+        return String(immediateWidth);
+      }
+    }
     if (mode === 'match-trigger') {
       // Keep the original fractional trigger measurement across the Blazor
       // rerender. CSSStyleDeclaration serializes widths to three decimals, so

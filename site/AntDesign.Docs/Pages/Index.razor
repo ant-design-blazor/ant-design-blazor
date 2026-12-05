@@ -25,13 +25,42 @@
                         <a href="/@Language.CurrentCulture.Name/docs">
                             <Button Type="ButtonType.Primary" Size="ButtonSize.Large">@Localizer["app.home.getting-started"]</Button>
                         </a>
-                        <a href="https://github.com/ant-design-blazor/ant-design-blazor/stargazers">
-                            <Button Size="ButtonSize.Large" Icon="@IconType.Outline.Github">@Localizer["app.home.star-on-github"]</Button>
+                        <a href="/@Language.CurrentCulture.Name/docs/spec/introduce">
+                            <Button Size="ButtonSize.Large">@Localizer["app.home.design-language"]</Button>
                         </a>
                     </div>
                 </div>
             </div>
         </div>
+        <section class="@_styles["homeNews"]" aria-label="@Localizer["app.home.news"]">
+            @foreach (var item in _announcements)
+            {
+                @if (item.Hot)
+                {
+                    <BadgeRibbon Text="HOT" Color="BadgeColor.Red" Class="@_styles["newsRibbon"]" Style="font-family:AlibabaSans, -apple-system, 'system-ui', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif">
+                        @RenderNewsCard(item)
+                    </BadgeRibbon>
+                }
+                else
+                {
+                    @RenderNewsCard(item)
+                }
+            }
+        </section>
+        <nav class="@_styles["sponsorRail"]" aria-label="@Localizer["app.home.sponsors"]">
+            <span class="@_styles["sponsorRailLabel"]">Sponsors</span>
+            @foreach (var sponsor in _homeSponsors)
+            {
+                <a class="@_styles["sponsorRailItem"]" href="@sponsor.Href" target="_blank" rel="noopener noreferrer" title="@sponsor.Name">
+                    <img src="@sponsor.Logo" alt="" draggable="false" />
+                    <span>@sponsor.Name</span>
+                </a>
+                @if (sponsor != _homeSponsors[^1])
+                {
+                    <span class="@_styles["sponsorSeparator"]" aria-hidden="true"></span>
+                }
+            }
+        </nav>
             <HomeThemePreview />
             <HomeRichComponents />
             <section class="home-framework">
@@ -88,47 +117,6 @@
                 </div>
             </section>
 
-        <div class="@_styles["contentWidth"]">
-            @if (_sponsors.Any())
-            {
-                <div class="home-block-content">
-                    <h2 class="ant-typography @_styles["sectionTitle"]" direction="ltr">
-                        @Localizer["app.home.sponsors"]
-                        <div class="home-block-content-extra"><a href="@(Localizer["app.home.sponsor-us-href"])" target="_blank">@Localizer["app.home.sponsor-us"]</a></div>
-                    </h2>
-                    <div class="ant-row @_styles["sponsorRow"]">
-                        @foreach (var item in _sponsors)
-                        {
-                            <div class="ant-col ant-col-xs-24 ant-col-sm-12 @_styles["sponsorColumn"]">
-                                <a href="@item.Href" target="_blank" rel="noopener noreferrer">
-                                  @*   <Card Class="more-card" Hoverable>
-                                        <Cover>
-                                            <img alt="@item.Title" src="@item.Img">
-                                        </Cover>
-                                        <Body>
-                                            <CardMeta Title="@item.Title" Description="@item.Description" />
-                                            <div>
-                                                @item.Date
-                                                <span class="more-card-source">
-                                                    <img src="https://gw.alipayobjects.com/zos/basement_prod/5f4e1fd0-d255-4309-b181-a3715a720ebe.svg" alt="zhihu">
-                                                </span>
-                                            </div>
-                                        </Body>
-                                    </Card> *@
-                                    <Card Class="@_styles["sponsorCard"]">
-                                        <CardMeta Avatar="@item.Logo"
-                                                    Title="@item.Name"
-                                                    Description="@item.Comment" />
-                                    </Card>
-                                </a>
-                            </div>
-                        }
-                    </div>
-                </div>
-            }
-
-        </div>
-
     <MainFooter />
     </div>
 </div>
@@ -141,3 +129,34 @@
     .home-framework-content{position:relative;z-index:1;max-width:1256px;margin-inline:auto;display:flow-root}
     [data-theme=dark] .home-framework{background:#393f4a}
 </style>
+
+@code {
+    private sealed record HomeAnnouncement(string TitleKey, string DescriptionKey, string Date, string Href, bool Hot);
+    private sealed record HomeSponsor(string Name, string Logo, string Href);
+
+    private RenderFragment RenderNewsCard(HomeAnnouncement item) => @<a class="@_styles["newsCard"] @(item.Hot ? _styles["newsHotCard"] : string.Empty)" href="@item.Href" target="_blank" rel="noopener noreferrer">
+        <div>
+            <h2>@Localizer[item.TitleKey]</h2>
+            <p>@Localizer[item.DescriptionKey]</p>
+        </div>
+        @if (!string.IsNullOrEmpty(item.Date))
+        {
+            <time datetime="@item.Date">@item.Date</time>
+        }
+    </a>;
+
+    private static readonly HomeAnnouncement[] _announcements =
+    {
+        new("app.home.news.pro.title", "app.home.news.pro.description", "2026-05-08", "https://pro.ant.design/", true),
+        new("app.home.news.cli.title", "app.home.news.cli.description", "2026-05-08", "https://github.com/ant-design/ant-design-cli", false),
+        new("app.home.news.antd.title", "app.home.news.antd.description", "", "https://ant.design/docs/react/migration-v6", false)
+    };
+
+    private static readonly HomeSponsor[] _homeSponsors =
+    {
+        new("YouMind", "https://mdn.alipayobjects.com/huamei_vmgq1x/afts/img/A*SXcuQYBZ6oQAAAAAQJAAAAgAeh6VAQ/original", "https://youmind.com/?utm_source=ant-design"),
+        new("TRACTIAN", "https://mdn.alipayobjects.com/huamei_vmgq1x/afts/img/A*Z4-4Q67SG5UAAAAAQLAAAAgAeh6VAQ/original", "https://tractian.com/?utm_source=ant-design"),
+        new("LobeHub", "https://unpkg.com/%40lobehub/icons-static-svg@1.79.0/icons/lobehub-color.svg", "https://lobehub.com/?utm_source=ant-design"),
+        new("CodeRabbit", "https://mdn.alipayobjects.com/huamei_vmgq1x/afts/img/A*yHnhRL4x1DEAAAAAQBAAAAgAeh6VAQ/original", "https://coderabbit.ai/?utm_source=ant-design")
+    };
+}

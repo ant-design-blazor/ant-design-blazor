@@ -1,5 +1,5 @@
 ---
-order: 23
+order: 22
 title:
   zh-CN: 自定义样式
   en-US: Custom Styles

@@ -1,5 +1,5 @@
 ---
-order: 14
+order: 13
 title:
   zh-CN: 自定义主题
   en-US: Customize Addon with theme

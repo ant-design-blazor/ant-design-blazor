@@ -107,6 +107,10 @@ public partial class Splitter : AntDomComponentBase
     [Parameter]
     public bool Lazy { get; set; }
 
+    /// <summary>Removes panel content from the render tree while the panel is collapsed.</summary>
+    [Parameter]
+    public bool DestroyOnHidden { get; set; }
+
     /// <summary>Raised when a dragger is double-clicked.</summary>
     [Parameter]
     public EventCallback<int> OnDraggerDoubleClick { get; set; }

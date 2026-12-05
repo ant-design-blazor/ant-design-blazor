@@ -6,6 +6,7 @@ using System;
 using System.Globalization;
 using AntDesign.JsInterop;
 using AntDesign.Core.JsInterop.Modules.Components;
+using AntDesign.Internal;
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
@@ -32,6 +33,8 @@ namespace AntDesign.Tests
             Services.AddScoped<DomEventService>(sp => new TestDomEventService(Context.JSInterop.JSRuntime, MockedDomEventListener));
             JSInterop.SetupVoid(JSInteropConstants.OverlayComponentHelper.DeleteOverlayFromContainer, _ => true);
             JSInterop.SetupVoid(JSInteropConstants.OverlayComponentHelper.BindImmediateOpen, _ => true);
+            JSInterop.Setup<Overlay.ImmediateOverlayState>(JSInteropConstants.OverlayComponentHelper.GetImmediateOverlayState, _ => true)
+                .SetResult(new Overlay.ImmediateOverlayState());
             // Overlay width is prepared in JavaScript before an animated popup
             // is revealed. Most bUnit tests do not model layout, so return no
             // measured width unless a test supplies a more specific result.

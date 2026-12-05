@@ -69,6 +69,10 @@ namespace AntDesign
         [Parameter]
         public bool ArrowPointAtCenter { get; set; } = false;
 
+        /// <summary>Whether to render the popover arrow.</summary>
+        [Parameter]
+        public bool Arrow { get; set; } = true;
+
         public Popover()
         {
             PrefixCls = "ant-popover";

@@ -73,13 +73,15 @@
 }
 
 .docs-search-overlay.ant-popover {
-  // Popover adds 12px around its content; keep the panel 18px below the 40px input.
-  margin-top: -6px;
+  // Position the panel at the header edge; the arrow extends upward from it.
+  margin: 0;
+  padding: 0 !important;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none !important;
 }
 
-.docs-search-overlay .ant-popover-arrow {
-  display: none;
-}
 .docs-search-overlay .ant-popover-inner,
 .docs-search-overlay .ant-popover-inner-content {
   padding: 0;
@@ -89,6 +91,43 @@
   overflow: visible;
   box-shadow: none;
   background: transparent;
+}
+
+.docs-search-overlay .ant-popover-container {
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.docs-search-overlay .ant-popover-arrow {
+  display: none;
+}
+
+.docs-search-overlay .ant-popover-container::before {
+  position: absolute;
+  z-index: 1;
+  top: -16px;
+  left: var(--docs-search-arrow-left, 110px);
+  width: 0;
+  height: 0;
+  border: 8px solid transparent;
+  border-bottom-color: var(--ant-color-bg-elevated, #fff);
+  transform: translateX(-50%);
+  content: '';
+  pointer-events: none;
+}
+
+[data-theme="dark"] .docs-search-overlay .ant-popover-container::before {
+  border-bottom-color: var(--ant-color-bg-elevated, #1f1f1f);
+}
+
+.docs-search-overlay .ant-popover-content {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .docs-search-popover {
@@ -103,26 +142,32 @@
   box-shadow: 0 4px 30px rgba(0, 0, 0, .2);
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-gutter: stable;
+  scrollbar-color: rgba(0, 0, 0, .2) transparent;
 }
 
-.docs-search-overlay .ant-popover-container {
-  position: relative;
+.docs-search-popover::-webkit-scrollbar {
+  width: 6px;
 }
 
-.docs-search-overlay .ant-popover-container::before {
-  position: absolute;
-  z-index: 1;
-  top: 4px;
-  inset-inline-end: 112px;
-  width: 0;
-  height: 0;
-  border: 8px solid transparent;
-  border-bottom-color: var(--ant-color-bg-elevated, #fff);
-  content: '';
-  pointer-events: none;
+.docs-search-popover::-webkit-scrollbar-track {
+  background: transparent;
 }
 
+.docs-search-popover::-webkit-scrollbar-thumb {
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, .2);
+  background-clip: padding-box;
+}
+
+[data-theme="dark"] .docs-search-popover {
+  scrollbar-color: rgba(255, 255, 255, .3) transparent;
+}
+
+[data-theme="dark"] .docs-search-popover::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, .3);
+  background-clip: padding-box;
+}
 
 .docs-search-popover > .docs-search-group {
   margin: 2px 0;
@@ -277,10 +322,6 @@
 [data-theme="dark"] .docs-search-result mark {
   color: rgb(147, 145, 71);
   background-color: rgb(56, 37, 6);
-}
-
-[data-theme="dark"] .docs-search-overlay .ant-popover-container::before {
-  border-bottom-color: var(--ant-color-bg-elevated, #1f1f1f);
 }
 
 @media only screen and (max-width: 767.99px) {

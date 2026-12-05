@@ -420,6 +420,14 @@ namespace AntDesign
         }
 
         /// <summary>
+        /// Configures the estimated height, in pixels, of each option when virtual scrolling is enabled.
+        /// Set this when custom option content changes the row height. Values less than one use the default height.
+        /// </summary>
+        /// <default value="32"/>
+        [Parameter]
+        public int? ListItemHeight { get; set; }
+
+        /// <summary>
         /// Whether to show the drop-down arrow
         /// </summary>
         /// <default value="true"/>
@@ -630,19 +638,42 @@ namespace AntDesign
 
         internal ElementReference DropDownRef => _dropDown.GetOverlayComponent().Ref;
         private ElementReference _scrollableSelectDiv;
-        private const int VirtualListItemHeight = 32;
+        private const int DefaultVirtualListItemHeight = 32;
+        private int VirtualListItemHeight => ListItemHeight is > 0 ? ListItemHeight.Value : DefaultVirtualListItemHeight;
         private const int VirtualListRowsRendered = 10;
         private int _virtualListStartIndex;
         private int _virtualListEndIndex = VirtualListRowsRendered;
         private DotNetObjectReference<Select<TItemValue, TItem>> _virtualListReference;
         private ElementReference _attachedVirtualListHolder;
+        private int _attachedVirtualListItemHeight;
         private bool _virtualListAttached;
         private bool _virtualScrollbarFlashedForOpen;
 
-        internal override bool UsesVirtualWindow => UsesVirtualAccessibility
-                                                    && SortedSelectOptionItems.Count(option => !option.IsHidden) > 8;
+        internal override bool UsesVirtualWindow => UsesVirtualAccessibility && VirtualListOptionCount > 8;
 
-        internal int VirtualListOptionCount => SortedSelectOptionItems.Count(option => !option.IsHidden);
+        internal int VirtualListOptionCount
+        {
+            get
+            {
+                // The common data-source case has no active filtering, sorting,
+                // groups, or hidden selected values. Its option collection is
+                // already the visible list, so avoid repeatedly walking a very
+                // large collection while opening and measuring the popup.
+                if (string.IsNullOrEmpty(_searchValue)
+                    && !HideSelected
+                    && SortByGroup == SortDirection.None
+                    && SortByLabel == SortDirection.None
+                    && !IsGroupingEnabled
+                    && Mode != SelectMode.Tags
+                    && CustomTagSelectOptionItem is null
+                    && AddedTags.Count == 0)
+                {
+                    return SelectOptionItems.Count;
+                }
+
+                return SortedSelectOptionItems.Count(option => !option.IsHidden);
+            }
+        }
 
         internal string VirtualListSpacerStyle
         {
@@ -666,10 +697,31 @@ namespace AntDesign
 
         internal IEnumerable<SelectOptionItem<TItemValue, TItem>> GetVirtualWindowOptions()
         {
-            var options = SortedSelectOptionItems.Where(option => !option.IsHidden).ToList();
-            var start = Math.Clamp(_virtualListStartIndex, 0, options.Count);
-            var end = Math.Clamp(_virtualListEndIndex, start, options.Count);
-            return options.Skip(start).Take(end - start);
+            return GetVisibleOptionRange(_virtualListStartIndex, _virtualListEndIndex);
+        }
+
+        private IEnumerable<SelectOptionItem<TItemValue, TItem>> GetVisibleOptionRange(int startIndex, int endIndex)
+        {
+            var visibleIndex = 0;
+            foreach (var option in SortedSelectOptionItems)
+            {
+                if (option.IsHidden)
+                {
+                    continue;
+                }
+
+                if (visibleIndex >= endIndex)
+                {
+                    yield break;
+                }
+
+                if (visibleIndex >= startIndex)
+                {
+                    yield return option;
+                }
+
+                visibleIndex++;
+            }
         }
 
         private static string FormatVirtualListPixels(int value)
@@ -1017,6 +1069,15 @@ namespace AntDesign
             await base.OnAfterRenderAsync(firstRender);
             _afterFirstRender = true;
 
+            // Keep a controlled-open Select visible when an outside interaction
+            // dismisses its OverlayTrigger. React treats `open` as authoritative;
+            // when a parent accepts the close request it will render Open=false,
+            // otherwise the next render restores the popup.
+            if (Open && _dropDown != null && !_dropDown.IsOverlayShow() && !_dropDown.IsOverlayOpening())
+            {
+                await _dropDown.Show();
+            }
+
             var virtualListHolderChanged = _virtualListAttached
                                            && _attachedVirtualListHolder.Id != _scrollableSelectDiv.Id;
             if (UsesVirtualWindow && _scrollableSelectDiv.Id != null
@@ -1031,7 +1092,14 @@ namespace AntDesign
                 await JsInvokeAsync(JSInteropConstants.SelectHelper.AttachVirtualList,
                     _scrollableSelectDiv, _virtualListReference, VirtualListItemHeight, VirtualListRowsRendered, VirtualListOptionCount);
                 _attachedVirtualListHolder = _scrollableSelectDiv;
+                _attachedVirtualListItemHeight = VirtualListItemHeight;
                 _virtualListAttached = true;
+            }
+            else if (UsesVirtualWindow && _virtualListAttached && _attachedVirtualListItemHeight != VirtualListItemHeight)
+            {
+                await JsInvokeAsync(JSInteropConstants.SelectHelper.UpdateVirtualListItemHeight,
+                    _scrollableSelectDiv, VirtualListItemHeight, VirtualListOptionCount, _virtualListStartIndex);
+                _attachedVirtualListItemHeight = VirtualListItemHeight;
             }
             else if (!UsesVirtualWindow && _virtualListAttached)
             {

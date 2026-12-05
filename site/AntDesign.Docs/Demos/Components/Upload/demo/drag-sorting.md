@@ -1,5 +1,5 @@
 ---
-order: 20
+order: 17
 title:
   zh-CN: 拖拽排序
   en-US: Drag sorting of upload list

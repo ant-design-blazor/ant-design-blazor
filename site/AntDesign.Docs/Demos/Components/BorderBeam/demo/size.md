@@ -1,5 +1,6 @@
 ---
 order: 7
+version: 6.5.0
 title:
   en-US: Beam size
   zh-CN: 流光长度

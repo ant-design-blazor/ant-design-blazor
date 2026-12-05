@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using AntDesign.JsInterop;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.AspNetCore.Components.Rendering;
 
 namespace AntDesign;
 
@@ -18,10 +19,26 @@ public partial class ColorPicker : AntDomComponentBase
     [Parameter] public RenderFragment ChildContent { get; set; }
     [Parameter] public bool Open { get; set; }
     [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+    /// <summary>Popup placement relative to the trigger.</summary>
+    [Parameter] public Placement Placement { get; set; } = AntDesign.Placement.BottomLeft;
+    /// <summary>Events that open the popup.</summary>
+    [Parameter] public Trigger[] Trigger { get; set; } = [AntDesign.Trigger.Click];
+    /// <summary>Whether to render the popup arrow.</summary>
+    [Parameter] public bool Arrow { get; set; } = true;
+    /// <summary>Place the popup arrow at the center of the trigger.</summary>
+    [Parameter] public bool ArrowPointAtCenter { get; set; }
+    /// <summary>Resolve the popup container from the trigger element.</summary>
+    [Parameter] public Func<ElementReference, ElementReference> GetPopupContainer { get; set; }
+    /// <summary>Whether to adjust popup placement to stay within the viewport.</summary>
+    [Parameter] public bool AutoAdjustOverflow { get; set; } = true;
+    /// <summary>Whether to remove popup content after it is hidden.</summary>
+    [Parameter] public bool DestroyOnHidden { get; set; }
     /// <summary>Trigger size: small, middle, or large.</summary>
     /// <default value="middle" />
     [Parameter] public string Size { get; set; } = "middle";
     [Parameter] public bool ShowText { get; set; }
+    /// <summary>Custom trigger text derived from the current color. Takes precedence over <see cref="ShowText"/>.</summary>
+    [Parameter] public Func<string, string> ShowTextFormatter { get; set; }
     [Parameter] public bool Disabled { get; set; }
     /// <summary>Whether to show controls that clear the selected color.</summary>
     [Parameter] public bool AllowClear { get; set; }
@@ -81,6 +98,49 @@ public partial class ColorPicker : AntDomComponentBase
 
     private string DisplayValue => IsCleared ? "Transparent" : ToFormatString(Hsva, _format);
 
+    private RenderFragment<ForwardRef> BuildTrigger => trigger => builder =>
+    {
+        builder.OpenElement(0, "div");
+        builder.AddAttribute(1, "class", TriggerClass);
+        builder.AddAttribute(2, "style", TriggerStyle);
+        builder.AddElementReferenceCapture(3, element => trigger.Current = element);
+        if (ChildContent is not null)
+        {
+            builder.AddContent(4, ChildContent);
+        }
+        else if (IsCleared)
+        {
+            builder.OpenElement(5, "div");
+            builder.AddAttribute(6, "class", "ant-color-picker-clear");
+            builder.AddAttribute(7, "role", "button");
+            builder.AddAttribute(8, "aria-label", "Clear color");
+            builder.AddAttribute(9, "tabindex", Disabled ? -1 : 0);
+            builder.AddAttribute(10, "aria-disabled", Disabled);
+            builder.AddAttribute(11, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, Clear));
+            builder.AddEventStopPropagationAttribute(12, "onclick", true);
+            builder.AddAttribute(13, "onkeydown", EventCallback.Factory.Create<KeyboardEventArgs>(this, OnClearKeyDown));
+            builder.CloseElement();
+        }
+        else
+        {
+            builder.OpenElement(14, "div");
+            builder.AddAttribute(15, "class", "ant-color-picker-color-block");
+            builder.OpenElement(16, "div");
+            builder.AddAttribute(17, "class", "ant-color-picker-color-block-inner");
+            builder.AddAttribute(18, "style", $"background:{CurrentValue}");
+            builder.CloseElement();
+            builder.CloseElement();
+        }
+        if (ShowText || ShowTextFormatter is not null)
+        {
+            builder.OpenElement(19, "div");
+            builder.AddAttribute(20, "class", "ant-color-picker-trigger-text");
+            builder.AddContent(21, ShowTextFormatter?.Invoke(CurrentValue) ?? DisplayValue);
+            builder.CloseElement();
+        }
+        builder.CloseElement();
+    };
+
     protected override void OnParametersSet()
     {
         if (Format is "hex" or "rgb" or "hsb") _format = Format;
@@ -111,13 +171,10 @@ public partial class ColorPicker : AntDomComponentBase
         return true;
     }
 
-    private async Task Toggle(MouseEventArgs _)
+    private async Task HandleVisibleChanged(bool visible)
     {
-        if (!Disabled)
-        {
-            Open = !Open;
-            await OpenChanged.InvokeAsync(Open);
-        }
+        Open = visible;
+        await OpenChanged.InvokeAsync(visible);
     }
 
     private Task OnHexInput(ChangeEventArgs args)

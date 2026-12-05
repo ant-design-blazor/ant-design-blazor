@@ -47,35 +47,35 @@
 
   h1&,
   div&-h1,
-  div&-h1 > textarea,
+  div&-h1 textarea,
   h1 {
     .typography-title-1();
   }
 
   h2&,
   div&-h2,
-  div&-h2 > textarea,
+  div&-h2 textarea,
   h2 {
     .typography-title-2();
   }
 
   h3&,
   div&-h3,
-  div&-h3 > textarea,
+  div&-h3 textarea,
   h3 {
     .typography-title-3();
   }
 
   h4&,
   div&-h4,
-  div&-h4 > textarea,
+  div&-h4 textarea,
   h4 {
     .typography-title-4();
   }
 
   h5&,
   div&-h5,
-  div&-h5 > textarea,
+  div&-h5 textarea,
   h5 {
     .typography-title-5();
   }
@@ -223,6 +223,11 @@
       // https://stackoverflow.com/a/7695964/3040605
       height: 1em;
       margin: 0 !important;
+      // The shared v6 input reset can remove the leading edge of this textarea.
+      // Restore the complete outline while the editor is shifted to align with
+      // the original heading text.
+      border: @border-width-base @border-style-base @primary-color !important;
+      border-inline: @border-width-base @border-style-base @primary-color !important;
       /* stylelint-disable-next-line property-no-vendor-prefix */
       -moz-transition: none;
     }

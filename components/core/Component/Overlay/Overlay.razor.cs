@@ -462,6 +462,19 @@ namespace AntDesign.Internal
                 await Trigger.OnOpenChange.InvokeAsync(false);
             }
 
+            // The overlay node is moved out of Blazor's render tree when it is
+            // portaled into the popup container. DestroyOnHidden therefore
+            // cannot remove it through the normal render diff; explicitly
+            // dispose the portal after its leave animation has completed.
+            if (Trigger.DestroyOnHidden && _hasAddOverlayToBody && Ref.Id is not null)
+            {
+                await JsInvokeAsync(JSInteropConstants.OverlayComponentHelper.DeleteOverlayFromContainer, Ref.Id);
+                _hasAddOverlayToBody = false;
+                _overlayStyle = string.Empty;
+                _overlayMeasuredWidthStyle = string.Empty;
+                _overlayInheritedTokenStyle = string.Empty;
+            }
+
             await InvokeAsync(StateHasChanged);
 
             if (OnHide.HasDelegate)
@@ -535,6 +548,17 @@ namespace AntDesign.Internal
 
         private OverlayPosition _position;
 
+        internal sealed class ImmediateOverlayState
+        {
+            public ImmediateOverlayState()
+            {
+            }
+
+            public OverlayPosition Position { get; set; }
+            public string Width { get; set; }
+            public string InheritedTokenStyle { get; set; }
+        }
+
         private void Reloading(JsonElement jsonElement) => _isReloading = true;
 
         private int _recurenceGuard = 0;
@@ -544,6 +568,37 @@ namespace AntDesign.Internal
             if (!_afterFirstRender)
             {
                 return;
+            }
+
+            if (!string.IsNullOrWhiteSpace(Trigger.EffectivePopupWidthMode)
+                && Ref.Id is not null && Trigger.Ref.Id is not null)
+            {
+                var immediateState = await JsInvokeAsync<ImmediateOverlayState>(
+                    JSInteropConstants.OverlayComponentHelper.GetImmediateOverlayState, Ref);
+                if (immediateState?.Position is not null)
+                {
+                    _position = immediateState.Position;
+                    _overlayInheritedTokenStyle = immediateState.InheritedTokenStyle ?? string.Empty;
+                    if (double.TryParse(immediateState.Width, System.Globalization.NumberStyles.Float,
+                        System.Globalization.CultureInfo.InvariantCulture, out var parsedWidth) && parsedWidth > 0)
+                    {
+                        var maxWidth = string.IsNullOrWhiteSpace(Trigger.EffectivePopupMaxWidth)
+                            || Trigger.EffectivePopupMaxWidth.Equals("auto", StringComparison.OrdinalIgnoreCase)
+                            ? string.Empty
+                            : $";max-width:{Trigger.EffectivePopupMaxWidth}";
+                        var minWidth = Trigger.EffectivePopupWidthMode == "content" ? immediateState.Width : "0";
+                        _overlayMeasuredWidthStyle = $"box-sizing:border-box;width:{immediateState.Width}px;min-width:{minWidth}px{maxWidth}";
+                    }
+                    _hasAddOverlayToBody = true;
+                    _overlayStyle = (UseCssZIndex ? _position.PositionCssWithoutZIndex : _position.PositionCss)
+                                    + GetOverlayTransformOrigin();
+                    if (_position.Placement != Trigger.GetPlacementType().Placement)
+                    {
+                        Trigger.ChangePlacementForShow(PlacementType.Create(_position.Placement));
+                    }
+                    _recurenceGuard = 0;
+                    return;
+                }
             }
 
             if (!string.IsNullOrWhiteSpace(Trigger.EffectivePopupWidthMode) && Ref.Id is not null && Trigger.Ref.Id is not null)

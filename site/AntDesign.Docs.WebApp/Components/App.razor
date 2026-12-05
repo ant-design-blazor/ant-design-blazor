@@ -8,8 +8,9 @@
 
     <link rel="icon" href="logo.png" type="image/x-icon" />
     <link id="docs-theme-v6" href="_content/AntDesign/css/antd-v6/light.css" rel="stylesheet" />
+    <link href="_content/AntDesign/css/antd-v6/component-parity.css" rel="stylesheet" />
     <link href="_content/AntDesign.Docs/css/docs-layout.css" rel="stylesheet" />
-    <link href="_content/AntDesign.Docs/css/dumi-docs.css" rel="stylesheet" />
+    <link href="_content/AntDesign.Docs/css/dumi-docs.css?v=20261202" rel="stylesheet" />
 
     <link rel="stylesheet" href="app.css" />
     <link rel="stylesheet" href="AntDesign.Docs.WebApp.styles.css" />
@@ -41,27 +42,7 @@
         }
     </script>
     <link rel="stylesheet" data-name="vs/editor/editor.main" href="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs/editor/editor.main.min.css">
-    <script>var require = { paths: { 'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs' } }</script>
-    <script async src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs/loader.min.js"></script>
-    <script async src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs/editor/editor.main.nls.js"></script>
-    <script async src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs/editor/editor.main.js"></script>
-    <script>
-        var instances = {};
-        function createEditor(element, id, ref, options) {
-            console.log(id);
-            var instance = monaco.editor.create(element, options);
-            instance.onDidChangeModelContent(function () {
-                ref.invokeMethodAsync('OnChangeAsync', instance.getValue());
-            });
-            instances[id] = instance;
-            return instance;
-        }
-
-        function copy(id) {
-            var text = instances[id].getValue();
-            navigator.clipboard.writeText(text);
-        }
-    </script>
+    <script src="_content/AntDesign.Docs/js/monaco-loader.js"></script>
     <script antblazor-js></script>
     <script src="/_framework/blazor.web.js" autostart="false"></script>
     <script>

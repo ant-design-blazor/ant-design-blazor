@@ -44,11 +44,30 @@ namespace AntDesign
             {
                 return;
             }
+
+            var headerCellAttributes = new System.Collections.Generic.Dictionary<string, object>();
+            headerCellAttributes.TryAdd("scope", HeaderColSpan > 1 ? "colgroup" : "col");
+            if (Sortable)
+            {
+                headerCellAttributes.TryAdd("aria-description", Table.Locale.Sortable);
+                headerCellAttributes.TryAdd("aria-label", Title ?? string.Empty);
+                headerCellAttributes.TryAdd("tabindex", "0");
+                if (_sortDirection == SortDirection.Ascending)
+                {
+                    headerCellAttributes.TryAdd("aria-sort", "ascending");
+                }
+                else if (_sortDirection == SortDirection.Descending)
+                {
+                    headerCellAttributes.TryAdd("aria-sort", "descending");
+                }
+            }
+
+            var headerStyle = $"{FixedStyle}{HeaderStyle}".Trim();
             builder.OpenElement(0, "th");
-            builder.AddMultipleAttributes(1, AdditionalAttributes);
+            builder.AddMultipleAttributes(1, GetAdditionalAttributes(headerCellAttributes));
             builder.AddAttribute(2, "class", ClassMapper.Class);
-            builder.AddAttribute(3, "style", $"{FixedStyle} {HeaderStyle}");
-            builder.AddAttribute(4, "colspan", HeaderColSpan);
+            if (!string.IsNullOrWhiteSpace(headerStyle)) builder.AddAttribute(3, "style", headerStyle);
+            if (HeaderColSpan > 1) builder.AddAttribute(4, "colspan", HeaderColSpan);
             if (RowSpan > 1) builder.AddAttribute(5, "rowspan", RowSpan);
             builder.AddContent(6, TitleTemplate ?? (RenderFragment)(contentBuilder => contentBuilder.AddContent(0, Title)));
             builder.CloseElement();

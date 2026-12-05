@@ -1,4 +1,4 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
+// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
@@ -17,6 +17,31 @@ namespace AntDesign.Tests.Typography
                 .AddChildContent("Something"));
 
             systemUnderTest.MarkupMatches($@"<span class=""ant-typography"">Something</span>");
+        }
+
+        [Fact]
+        public void Shimmer_renders_busy_state_and_animation_variables()
+        {
+            var systemUnderTest = RenderComponent<Text>(parameters => parameters
+                .Add(x => x.Shimmer, true)
+                .AddChildContent("Thinking..."));
+
+            var text = systemUnderTest.Find(".ant-typography-shimmer");
+            text.GetAttribute("aria-busy").Should().Be("true");
+            text.GetAttribute("style").Should().Contain("--ant-typography-shimmer-motion-time: 1")
+                .And.Contain("--ant-typography-shimmer-wait-time: 1");
+        }
+
+        [Fact]
+        public void Shimmer_accepts_custom_motion_and_wait_times()
+        {
+            var systemUnderTest = RenderComponent<Text>(parameters => parameters
+                .Add(x => x.ShimmerConfig, new TypographyShimmerConfig { MotionTime = 2.5, WaitTime = 3 })
+                .AddChildContent("Thinking..."));
+
+            systemUnderTest.Find(".ant-typography-shimmer").GetAttribute("style")
+                .Should().Contain("--ant-typography-shimmer-motion-time: 2.5")
+                .And.Contain("--ant-typography-shimmer-wait-time: 3");
         }
 
         [Theory]
@@ -43,7 +68,7 @@ namespace AntDesign.Tests.Typography
         }
 
         [Fact]
-        public void Ellipsis_uses_single_line_overflow_and_preserves_user_style()
+        public void Ellipsis_uses_single_line_class_and_preserves_user_style()
         {
             var systemUnderTest = RenderComponent<Text>(parameters => parameters
                 .Add(x => x.Ellipsis, true)
@@ -51,10 +76,7 @@ namespace AntDesign.Tests.Typography
                 .AddChildContent("A long inline text that should be truncated."));
 
             systemUnderTest.Find("span.ant-typography").ClassList.Should().Contain("ant-typography-ellipsis-single-line");
-            systemUnderTest.Find("span.ant-typography").GetAttribute("style").Should().Contain("width: 200px;")
-                .And.Contain("display: inline-block")
-                .And.Contain("max-width: 100%")
-                .And.Contain("text-overflow: ellipsis");
+            systemUnderTest.Find("span.ant-typography").GetAttribute("style").Should().Be("width: 200px;");
         }
 
         [Fact]
@@ -70,13 +92,28 @@ namespace AntDesign.Tests.Typography
         [Fact]
         public void Ellipsis_suffix_keeps_the_text_ending_visible()
         {
+            JSInterop.SetupVoid(JSInteropConstants.TypographyComponentHelper.UpdateEllipsisMiddle, _ => true);
             var systemUnderTest = RenderComponent<Text>(parameters => parameters
                 .Add(x => x.EllipsisConfig, new TypographyEllipsisConfig { Suffix = "preserved ending" })
                 .AddChildContent("A long prefix that should be clipped"));
 
-            systemUnderTest.Find(".ant-typography-ellipsis-content").TextContent.Should().Be("A long prefix that should be clipped");
-            systemUnderTest.Find(".ant-typography-ellipsis-content").GetAttribute("style").Should().Contain("text-overflow: ellipsis");
-            systemUnderTest.Find(".ant-typography-ellipsis-suffix").TextContent.Should().Be("preserved ending");
+            systemUnderTest.Find(".ant-typography").ClassList.Should().Contain("ant-typography-ellipsis-single-line");
+            var hiddenSpans = systemUnderTest.FindAll(".ant-typography > span[aria-hidden='true']");
+            hiddenSpans.Should().HaveCount(2);
+            hiddenSpans[0].TextContent.Should().Be("A long prefix that should be clipped");
+            hiddenSpans[0].GetAttribute("style").Should().BeNull();
+            hiddenSpans[1].TextContent.Should().Be("...");
+            systemUnderTest.Find(".ant-typography").TextContent.Should().EndWith("...preserved ending");
+        }
+
+        [Fact]
+        public void ItShouldForwardAdditionalAttributesToTheRootElement()
+        {
+            var systemUnderTest = RenderComponent<Text>(parameters => parameters
+                .AddUnmatched("aria-label", "accessible text")
+                .AddChildContent("Text"));
+
+            systemUnderTest.Find(".ant-typography").GetAttribute("aria-label").Should().Be("accessible text");
         }
 
         [Fact]
@@ -155,18 +192,11 @@ namespace AntDesign.Tests.Typography
             var systemUnderTest = RenderComponent<Text>(parameters => parameters
                 .Add(x => x.Copyable, true)
                 .AddChildContent("Something"));
-
-            systemUnderTest.MarkupMatches($@"
-                    <span class=""ant-typography"">Something<div  style=""border: 0px; background: transparent; padding: 0px; line-height: inherit; display: inline-block;"" class=""ant-typography-copy"" tabindex=""0"" role=""button"">
-                        <span role=""img"" class=""anticon anticon-copy"" id:ignore >
-                          <svg focusable=""false"" width=""1em"" height=""1em"" fill=""currentColor"" style=""pointer-events: none;"" xmlns=""http://www.w3.org/2000/svg"" class=""icon"" viewBox=""0 0 1024 1024"">
-                            <path d=""M832 64H296c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h496v688c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8V96c0-17.7-14.3-32-32-32zM704 192H192c-17.7 0-32 14.3-32 32v530.7c0 8.5 3.4 16.6 9.4 22.6l173.3 173.3c2.2 2.2 4.7 4 7.4 5.5v1.9h4.2c3.5 1.3 7.2 2 11 2H704c17.7 0 32-14.3 32-32V224c0-17.7-14.3-32-32-32zM350 856.2L263.9 770H350v86.2zM664 888H414V746c0-22.1-17.9-40-40-40H232V264h432v624z""></path>
-                          </svg>
-                        </span>
-                      </div>
-                    </span>");
+            var copyButton = systemUnderTest.Find("button.ant-typography-copy");
+            copyButton.GetAttribute("type").Should().Be("button");
+            copyButton.GetAttribute("aria-label").Should().Be("Copy");
+            systemUnderTest.Find(".ant-typography-actions").Contains(copyButton).Should().BeTrue();
         }
-
         #region Copy functionality
 
         [Fact]

@@ -2,7 +2,7 @@
     <Segmented TValue="string" Options="@_paletteOptions" Block @bind-Value="_selectedPalette" />
     <Card Title="@CurrentPalette.Name" Style="max-width:480px">
         <Decoration>
-            <BorderBeam Color="@(OneOf.OneOf<string, IReadOnlyList<BorderBeamGradientStop>>.FromT1(CurrentPalette.Color))" LineWidth="2px" Size="140px" Duration="6" />
+            <BorderBeam Color="@BeamColor" LineWidth="@(OneOf.OneOf<double, string>.FromT1("2px"))" Size="@(OneOf.OneOf<double, string>.FromT1("140px"))" Duration="6" />
         </Decoration>
         <ChildContent><div style="display:flex; flex-direction:column; gap:16px">
             <span>@CurrentPalette.Description</span>
@@ -19,6 +19,8 @@
 
 @code {
     private string _selectedPalette = "ocean";
+
+    private OneOf.OneOf<string, IReadOnlyList<BorderBeamGradientStop>> BeamColor => OneOf.OneOf<string, IReadOnlyList<BorderBeamGradientStop>>.FromT1(CurrentPalette.Color);
 
     private Palette CurrentPalette => Palettes.First(item => item.Key == _selectedPalette);
 

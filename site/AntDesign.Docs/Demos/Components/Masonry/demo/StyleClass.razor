@@ -1,14 +1,32 @@
-﻿<div style="display: flex; flex-direction: column; gap: 24px;">
+﻿<style>
+    .masonry-demo-root {
+        border: 1px solid #d9d9d9;
+        border-radius: 8px;
+        padding: 16px;
+        height: 260px;
+        background-color: #fafafa;
+    }
+
+    .masonry-demo-item {
+        transform: scale(0.98);
+        transition: transform 0.2s ease;
+        border-radius: 12px;
+        border: 1px solid #ccc;
+        overflow: hidden;
+    }
+</style>
+
+<div style="display: flex; flex-direction: column; gap: 24px;">
     <div>
         <Title Level="4">classNames and styles Object</Title>
-        <Masonry T="int" Columns="4" Gutter="16" Items="_items" ItemRender="RenderItem" Styles="_objectStyles" />
+        <Masonry T="int" Columns="4" Gutter="16" Items="_items" ItemRender="RenderItem" ClassNames="_classNames" Styles="_objectStyles" />
     </div>
 
     <Divider />
 
     <div>
         <Title Level="4">classNames and styles Function</Title>
-        <Masonry T="int" Columns="3" Gutter="12" Items="_functionItems" ItemRender="RenderItem" Styles="_functionStyles" />
+        <Masonry T="int" Columns="3" Gutter="12" Items="_functionItems" ItemRender="RenderItem" ClassNames="_classNames" Styles="_functionStyles" />
     </div>
 </div>
 
@@ -18,10 +36,16 @@
 
     private IEnumerable<MasonryItem<int>> _functionItems => _items.Take(6);
 
+    private readonly IDictionary<string, string> _classNames = new Dictionary<string, string>
+    {
+        ["root"] = "masonry-demo-root",
+        ["item"] = "masonry-demo-item",
+    };
+
     private readonly IDictionary<string, string> _objectStyles = new Dictionary<string, string>
     {
-        ["root"] = "border: 1px solid #d9d9d9; border-radius: 12px; padding: 20px; height: 260px; background-color: rgba(250, 250, 250, 0.5);",
-        ["item"] = "transform: scale(0.98); transition: transform 0.2s ease; border: 1px solid #ccc; border-radius: 12px; overflow: hidden;",
+        ["root"] = "border-radius: 12px; padding: 20px; height: 260px; background-color: rgba(250, 250, 250, 0.5);",
+        ["item"] = "transform: scale(0.98); transition: transform 0.2s ease; border: 1px solid #ccc;",
     };
 
     private readonly IDictionary<string, string> _functionStyles = new Dictionary<string, string>
@@ -30,5 +54,5 @@
         ["item"] = "box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); border: 1px solid #1890ff;",
     };
 
-    private RenderFragment<MasonryItemRenderContext<int>> RenderItem => item => @<Card Size="CardSize.Small" Style="@($"height: {item.Data}px; transform: scale(0.98); border: 1px solid #ccc;")">@(item.Index + 1)</Card>;
+    private RenderFragment<MasonryItemRenderContext<int>> RenderItem => item => @<Card Size="CardSize.Small" Style="@($"height: {item.Data}px")">@(item.Index + 1)</Card>;
 }

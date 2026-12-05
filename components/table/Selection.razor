@@ -42,25 +42,17 @@ else if (IsHeader && HeaderColSpan != 0)
 	}
 
     <th class="@ClassMapper.Class ant-table-selection-column" scope="@(Table.IsVirtual ? null : "col")" style="@(string.IsNullOrWhiteSpace($"{FixedStyle}{HeaderStyle}") ? null : $"{FixedStyle}{HeaderStyle}")" @key="@Key" colspan="@(HeaderColSpan > 1 ? HeaderColSpan : false)">
-		@if (Type == SelectionType.Checkbox)
-		{
-			<div class="ant-table-selection">
-				<Checkbox aria-label="Select all" Checked="Table.AllSelected" CheckedChange="OnCheckedChange" Indeterminate="Indeterminate" Disabled="IsHeaderDisabled" HideEmptyLabel="true" />
-			</div>
-		}
+		@HeaderTitleContent
 	</th>
 }
 else if (!IsHeader && RowSpan != 0 && ColSpan != 0)
 {
 	@if (AppendExpandColumn)
 	{
-		<td class="ant-table-cell ant-table-row-expand-icon-cell">
+		<td class="@Table.GetSemanticClass("body.cell", "ant-table-cell ant-table-row-expand-icon-cell")" style="@Table.GetSemanticStyle("body.cell")">
 			@if (RowExpandable && !Table.TreeMode)
 			{
-				<button type="button" @onclick="ToggleTreeNode" @onclick:stopPropagation
-						class="ant-table-row-expand-icon @(RowData.Expanded ? "ant-table-row-expand-icon-expanded" : "ant-table-row-expand-icon-collapsed")"
-						aria-label="@(RowData.Expanded ? Table.Locale.Collapse : Table.Locale.Expand)"
-						aria-expanded="@(RowData.Expanded ? "true" : "false")"></button>
+				@Table.GetExpandIconContent(RowData)
 			}
 			else if (!Table.TreeMode)
 			{
@@ -88,7 +80,8 @@ else if (!IsHeader && RowSpan != 0 && ColSpan != 0)
 
                 @if (Type == SelectionType.Checkbox)
                 {
-                    <Checkbox aria-label="@(_selected.Value ? $"Row {RowData.RowIndex} selected" : $"Select row {RowData.RowIndex}")" Checked="_selected.Value" Disabled="Disabled" CheckedChange="OnCheckedChange" HideEmptyLabel="true" @attributes="CheckboxProps" />
+                    var checkboxProps = GetRowCheckboxProps(RowData, out var checkboxDisabled);
+                    <Checkbox aria-label="@(_selected.Value ? $"Row {RowData.RowIndex} selected" : $"Select row {RowData.RowIndex}")" Checked="_selected.Value" Disabled="checkboxDisabled" CheckedChange="OnCheckedChange" HideEmptyLabel="true" @attributes="checkboxProps" />
                 }
                 else if (Type == SelectionType.Radio)
                 {
@@ -99,7 +92,7 @@ else if (!IsHeader && RowSpan != 0 && ColSpan != 0)
     }
     else
     {
-    <td class="@ClassMapper.Class ant-table-selection-column" style="@(string.IsNullOrWhiteSpace($"{FixedStyle}{Style}") ? null : $"{FixedStyle}{Style}")" @key="@Key" rowspan="@(RowSpan > 1 ? RowSpan : false)" colspan="@(ColSpan > 1 ? ColSpan : false)">
+    <td class="@Table.GetSemanticClass("body.cell", $"{ClassMapper.Class} ant-table-selection-column")" style="@Table.GetSemanticStyle("body.cell", string.IsNullOrWhiteSpace($"{FixedStyle}{Style}") ? null : $"{FixedStyle}{Style}")" @key="@Key" rowspan="@(RowSpan > 1 ? RowSpan : false)" colspan="@(ColSpan > 1 ? ColSpan : false)">
 
 		@if (CellRender != null)
 		{
@@ -116,7 +109,8 @@ else if (!IsHeader && RowSpan != 0 && ColSpan != 0)
 
 			@if (Type == SelectionType.Checkbox)
 			{
-				<Checkbox aria-label="@(_selected.Value ? $"Row {RowData.RowIndex} selected" : $"Select row {RowData.RowIndex}")" Checked="_selected.Value" Disabled="Disabled" CheckedChange="OnCheckedChange" HideEmptyLabel="true" @attributes="CheckboxProps" />
+				var checkboxProps = GetRowCheckboxProps(RowData, out var checkboxDisabled);
+				<Checkbox aria-label="@(_selected.Value ? $"Row {RowData.RowIndex} selected" : $"Select row {RowData.RowIndex}")" Checked="_selected.Value" Disabled="checkboxDisabled" CheckedChange="OnCheckedChange" HideEmptyLabel="true" @attributes="checkboxProps" />
 			}
 			else if (Type == SelectionType.Radio)
 			{

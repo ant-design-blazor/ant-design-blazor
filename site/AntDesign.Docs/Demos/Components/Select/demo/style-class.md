@@ -1,5 +1,5 @@
 ---
-order: 26
+order: 13
 title:
   zh-CN: 语义节点样式
   en-US: Custom semantic dom styling

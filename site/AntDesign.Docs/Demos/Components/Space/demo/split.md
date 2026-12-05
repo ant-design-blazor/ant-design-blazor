@@ -1,5 +1,5 @@
 ---
-order: 16
+order: 15
 title:
   zh-CN: 分隔符
   en-US: Split

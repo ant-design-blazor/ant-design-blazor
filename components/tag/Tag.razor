@@ -1,4 +1,5 @@
 @namespace AntDesign
+@using AntDesign.Icons
 @inherits AntDomComponentBase
 
 @if (!string.IsNullOrEmpty(Href))
@@ -90,25 +91,21 @@ else
             }
             else
             {
-                builder.OpenElement(sequence++, "span");
-                builder.AddAttribute(sequence++, "class", SemanticClass("close", "ant-tag-close-icon"));
-                builder.AddAttribute(sequence++, "style", SemanticStyle("close"));
-                builder.AddAttribute(sequence++, "role", "button");
-                builder.AddAttribute(sequence++, "aria-label", "Close");
+                builder.OpenComponent<AntDesign.Icon>(sequence++);
+                builder.AddAttribute(sequence++, nameof(AntDesign.Icon.Class), SemanticClass("close", "ant-tag-close-icon"));
+                builder.AddAttribute(sequence++, nameof(AntDesign.Icon.Type), "close");
+                builder.AddAttribute(sequence++, nameof(AntDesign.Icon.Style), SemanticStyle("close"));
+                builder.AddAttribute(sequence++, nameof(AntDesign.Icon.Role), "button");
+                builder.AddAttribute(sequence++, nameof(AntDesign.Icon.AriaLabel), "Close");
                 if (Disabled)
                 {
                     builder.AddAttribute(sequence++, "aria-disabled", "true");
                 }
-                builder.AddAttribute(sequence++, "tabindex", Disabled ? "-1" : "0");
-                builder.AddAttribute(sequence++, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, CloseTag));
-                builder.AddEventStopPropagationAttribute(sequence++, "onclick", true);
-                builder.AddEventPreventDefaultAttribute(sequence++, "onclick", !string.IsNullOrEmpty(Href));
-                builder.AddAttribute(sequence++, "onkeydown", EventCallback.Factory.Create<KeyboardEventArgs>(this, CloseTagFromKeyboard));
-                builder.AddEventStopPropagationAttribute(sequence++, "onkeydown", true);
-                builder.OpenComponent<AntDesign.Icon>(sequence++);
-                builder.AddAttribute(sequence++, nameof(AntDesign.Icon.Type), "close");
+                builder.AddAttribute(sequence++, nameof(AntDesign.Icon.TabIndex), Disabled ? "-1" : "0");
+                builder.AddAttribute(sequence++, nameof(AntDesign.Icon.StopPropagation), true);
+                builder.AddAttribute(sequence++, nameof(AntDesign.Icon.OnClick), EventCallback.Factory.Create<MouseEventArgs>(this, CloseTag));
+                builder.AddAttribute(sequence++, nameof(AntDesign.Icon.OnKeyDown), EventCallback.Factory.Create<KeyboardEventArgs>(this, CloseTagFromKeyboard));
                 builder.CloseComponent();
-                builder.CloseElement();
             }
         }
     };

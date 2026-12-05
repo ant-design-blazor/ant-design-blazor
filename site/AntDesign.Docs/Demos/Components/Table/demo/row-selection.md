@@ -1,6 +1,7 @@
 ---
+order: 2
 title:
-  en-US: Row Selection
+  en-US: selection
   zh-CN: 行选择
 ---
 

@@ -27,6 +27,7 @@ There are 2 rendering approaches for `Popover`:
 | ------- | ------------------- | ---------------------------------- | ------------- | ------- |
 | content | Content of the card | string\|ReactNode\|() => ReactNode | -             |         |
 | title   | Title of the card   | string\|ReactNode\|() => ReactNode | -             |         |
+| Arrow   | Whether to render the popup arrow | bool | true |         |
 
 Consult [Tooltip's documentation](/components/tooltip/#API) to find more APIs.
 

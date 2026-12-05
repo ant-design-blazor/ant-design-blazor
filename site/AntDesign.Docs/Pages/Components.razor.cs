@@ -6,7 +6,9 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Net;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using AntDesign.Docs.Services;
 using AntDesign.Docs.Shared;
@@ -19,6 +21,9 @@ namespace AntDesign.Docs.Pages
 {
     public partial class Components : ComponentBase, IDisposable
     {
+        private static readonly Regex ApiHeadingRegex = new("<h3\\b[^>]*\\bid=\"(?<id>[^\"]+)\"[^>]*>(?<title>.*?)</h3>", RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.CultureInvariant);
+        private static readonly Regex HtmlTagRegex = new("<[^>]+>", RegexOptions.CultureInvariant);
+
         [Parameter]
         public string Locale { get; set; }
         [Parameter]
@@ -71,6 +76,8 @@ namespace AntDesign.Docs.Pages
         private List<DemoItem> _extensionDemos = [];
 
         private (string Name, string Title)[] _anchors = [];
+
+        private (string Id, string Title)[] _apiAnchors = [];
 
         private string _currentPageName;
         private string _currentLocale;
@@ -170,6 +177,7 @@ namespace AntDesign.Docs.Pages
                 _currentPageName = fullPageName;
                 _currentLocale = Locale;
                 _demoComponent = GeneratedComponent ?? await DemoService.GetComponentAsync($"{fullPageName}");
+                _apiAnchors = GetApiAnchors(_demoComponent?.ApiDoc);
                 StateHasChanged();
 
                 _filePath = $"site/AntDesign.Docs/Demos/Components/{_demoComponent?.Title}/doc/index.{CurrentLanguage}.md";
@@ -187,7 +195,8 @@ namespace AntDesign.Docs.Pages
         {
             var version = ++_demoLoadVersion;
             var showDemos = _demoComponent?.DemoList?
-                .Where(x => (_showDebugDemos || !x.Debug) && !x.Docs.HasValue)
+                .Where(x => (_showDebugDemos || !x.Debug) && !x.Docs.HasValue &&
+                    !string.Equals(x.Name, "_semantic", StringComparison.OrdinalIgnoreCase))
                 .OrderBy(x => x.Order)
                 .ToList() ?? [];
 
@@ -210,6 +219,21 @@ namespace AntDesign.Docs.Pages
             // during interactive hydration.
             StateHasChanged();
             return Task.CompletedTask;
+        }
+
+        private static (string Id, string Title)[] GetApiAnchors(string apiDoc)
+        {
+            if (string.IsNullOrWhiteSpace(apiDoc))
+            {
+                return [];
+            }
+
+            return ApiHeadingRegex.Matches(apiDoc)
+                .Select(match => (
+                    Id: WebUtility.HtmlDecode(match.Groups["id"].Value),
+                    Title: WebUtility.HtmlDecode(HtmlTagRegex.Replace(match.Groups["title"].Value, string.Empty)).Trim()))
+                .Where(anchor => !string.IsNullOrWhiteSpace(anchor.Id) && !string.IsNullOrWhiteSpace(anchor.Title))
+                .ToArray();
         }
 
         private bool _showDebugDemos;

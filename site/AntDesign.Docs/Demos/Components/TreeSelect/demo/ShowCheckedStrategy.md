@@ -1,5 +1,5 @@
 ---
-order: 22
+order: 17
 title:
   zh-CN: 勾选回填策略
   en-US: Checked Strategy

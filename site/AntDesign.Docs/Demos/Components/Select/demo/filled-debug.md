@@ -1,5 +1,5 @@
 ---
-order: 92
+order: 19
 debug: true
 title:
   zh-CN: 填充变体状态检查

@@ -3,11 +3,17 @@
 // See the LICENSE file in the project root for more information.
 
 using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
+using AntDesign.Core.Documentation;
+using AntDesign.Core.JsInterop.ObservableApi;
+using AntDesign.JsInterop;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.JSInterop;
 
 namespace AntDesign
 {
@@ -118,6 +124,21 @@ namespace AntDesign
         public bool Strong { get; set; } = false;
 
         /// <summary>
+        /// Show a shimmer effect while the text is being generated.
+        /// </summary>
+        /// <default value="false" />
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public bool Shimmer { get; set; }
+
+        /// <summary>
+        /// Customize the shimmer animation timing.
+        /// </summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public TypographyShimmerConfig ShimmerConfig { get; set; }
+
+        /// <summary>
         /// Italic style
         /// </summary>
         [Parameter]
@@ -156,6 +177,11 @@ namespace AntDesign
         private bool _copyCompleted;
         private int _copyFeedbackVersion;
         private string _editingOriginalText;
+        private bool _ellipsisMiddleInteractive;
+        private IDomEventListener _ellipsisMiddleResizeListener;
+
+        [Inject]
+        private DomEventService DomEventService { get; set; }
 
         protected abstract string HtmlType { get; }
 
@@ -174,6 +200,11 @@ namespace AntDesign
         protected override void OnParametersSet()
         {
             base.OnParametersSet();
+
+            if (EditConfig?.Editing is bool editing)
+            {
+                _editing = editing;
+            }
 
             if (!ReferenceEquals(_lastEllipsisConfig, EllipsisConfig))
             {
@@ -195,15 +226,35 @@ namespace AntDesign
                 .GetIf(() => $"{PrefixName}-{HtmlType}", () => Editing)
                 .If($"{PrefixName}-disabled", () => Disabled)
                 .If($"{PrefixName}-ellipsis", () => IsEllipsisEnabled && !IsEllipsisExpanded)
-                .If($"{PrefixName}-ellipsis-single-line", () => IsEllipsisEnabled && !IsEllipsisExpanded && HtmlType == "span")
-                .If($"{PrefixName}-ellipsis-multiple-line", () => IsEllipsisEnabled && !IsEllipsisExpanded && HtmlType != "span")
+                .If($"{PrefixName}-ellipsis-single-line", () => IsCssSingleLineEllipsis)
+                .If($"{PrefixName}-ellipsis-multiple-line", () => IsCssMultiLineEllipsis)
                 .If($"{PrefixName}-edit-content", () => Editing)
+                .If($"{PrefixName}-shimmer", () => IsShimmerEnabled)
                 .If($"{PrefixName}-rtl", () => RTL);
         }
+
+        private bool IsShimmerEnabled => Shimmer || ShimmerConfig != null;
+
+        private double ShimmerMotionTime => ShimmerConfig?.MotionTime ?? 1;
+
+        private double ShimmerWaitTime => ShimmerConfig?.WaitTime ?? 1;
 
         private bool IsEllipsisEnabled => Ellipsis || EllipsisConfig != null;
 
         private bool IsEllipsisExpanded => EllipsisConfig?.Expanded ?? _ellipsisExpanded;
+
+        private int EllipsisRows => Math.Max(1, EllipsisConfig?.Rows ?? 1);
+
+        private bool IsCssSingleLineEllipsis => IsEllipsisEnabled
+            && !IsEllipsisExpanded
+            && !HasCustomEllipsisSuffix
+            && EllipsisRows == 1;
+
+        private bool IsCssMultiLineEllipsis => IsEllipsisEnabled
+            && !IsEllipsisExpanded
+            && !HasCustomEllipsisSuffix
+            && !CanToggleEllipsis
+            && EllipsisRows > 1;
 
         private bool HasCustomEllipsisSuffix => !string.IsNullOrWhiteSpace(EllipsisConfig?.Suffix)
             && EllipsisConfig.Suffix != "...";
@@ -212,25 +263,26 @@ namespace AntDesign
         {
             get
             {
-                if (!IsEllipsisEnabled || IsEllipsisExpanded)
+                var style = Style;
+
+                if (IsCssMultiLineEllipsis)
                 {
-                    return HasCustomEllipsisSuffix && HtmlType == "span"
-                        ? AppendStyle(Style, "display: inline-flex; min-width: 0; max-width: 100%; vertical-align: bottom;")
-                        : Style;
+                    style = AppendStyle(style, $"-webkit-line-clamp: {EllipsisRows};");
+                }
+                else if (HasCustomEllipsisSuffix && HtmlType != "span" && !IsEllipsisExpanded)
+                {
+                    style = AppendStyle(style, "position: relative;");
                 }
 
-                var ellipsisStyle = HasCustomEllipsisSuffix && HtmlType == "span"
-                    ? "display: inline-flex; min-width: 0; max-width: 100%; vertical-align: bottom;"
-                    : HtmlType == "span"
-                        ? "display: inline-block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;"
-                        : $"-webkit-line-clamp: {Math.Max(1, EllipsisConfig?.Rows ?? 1)}; -webkit-box-orient: vertical; overflow: hidden;";
-
-                if (HasCustomEllipsisSuffix && HtmlType != "span")
+                if (IsShimmerEnabled)
                 {
-                    ellipsisStyle += " position: relative;";
+                    style = AppendStyle(style, $"--ant-typography-shimmer-motion-time: {ShimmerMotionTime.ToString(CultureInfo.InvariantCulture)}; --ant-typography-shimmer-wait-time: {ShimmerWaitTime.ToString(CultureInfo.InvariantCulture)};");
                 }
 
-                return AppendStyle(Style, ellipsisStyle);
+                // React renders an empty style attribute for expandable
+                // ellipsis roots; preserve that DOM detail when no inline
+                // typography style is supplied.
+                return CanToggleEllipsis && style == null ? string.Empty : style;
             }
         }
 
@@ -259,26 +311,26 @@ namespace AntDesign
                     buttonBuilder.AddAttribute(2, "aria-label", tooltipTitle ?? "Copy");
                     buttonBuilder.AddAttribute(3, "onclick", EventCallback.Factory.Create(this, Copy));
                     buttonBuilder.AddAttribute(4, "class", $"{PrefixName}-copy{(_copyCompleted ? $" {PrefixName}-copy-success" : string.Empty)}");
+                    buttonBuilder.AddEventStopPropagationAttribute(5, "onclick", true);
                     if (CopyConfig?.TabIndex is int tabIndex)
                     {
-                        buttonBuilder.AddAttribute(5, "tabindex", tabIndex);
+                        buttonBuilder.AddAttribute(6, "tabindex", tabIndex);
                     }
-                    buttonBuilder.AddElementReferenceCapture(6, reference => forwardRef.Current = reference);
+                    buttonBuilder.AddElementReferenceCapture(7, reference => forwardRef.Current = reference);
                     if ((_copyCompleted ? CopyConfig?.CopiedIcon : CopyConfig?.Icon) is RenderFragment customIcon)
                     {
-                        buttonBuilder.AddContent(7, customIcon);
+                        buttonBuilder.AddContent(8, customIcon);
                     }
                     else
                     {
-                        buttonBuilder.OpenComponent<Icon>(7);
-                        buttonBuilder.AddAttribute(8, "Type", _copyCompleted ? "check" : "copy");
-                        buttonBuilder.AddAttribute(9, "Theme", IconThemeType.Outline);
+                        buttonBuilder.OpenComponent<Icon>(8);
+                        buttonBuilder.AddAttribute(9, "Type", _copyCompleted ? "check" : "copy");
+                        buttonBuilder.AddAttribute(10, "Theme", IconThemeType.Outline);
                         buttonBuilder.CloseComponent();
                     }
                     buttonBuilder.CloseElement();
                 }));
                 builder.CloseComponent();
-                builder.CloseElement();
             };
         }
 
@@ -286,18 +338,35 @@ namespace AntDesign
         {
             return builder =>
             {
-                builder.OpenElement(21, "div");
-                builder.AddAttribute(22, "class", $"{PrefixName}-edit {PrefixName}-action");
-                builder.AddAttribute(23, "role", "button");
-                builder.AddAttribute(24, "tabindex", 0);
-                builder.AddAttribute(25, "aria-label", "edit");
-                builder.AddAttribute(26, "style", "border: 0px; background: transparent; padding: 0px; line-height: inherit; display: inline-block;");
-                builder.AddAttribute(27, "onclick", ToggleEditing);
-                builder.OpenComponent<Icon>(28);
-                builder.AddAttribute(29, "Type", "edit");
-                builder.AddAttribute(30, "Theme", IconThemeType.Outline);
+                var tooltipTitle = EditConfig?.TooltipEnabled == false ? null : EditConfig?.Tooltip ?? "Edit";
+                builder.OpenComponent<Tooltip>(20);
+                builder.AddAttribute(21, nameof(Tooltip.Title), tooltipTitle);
+                builder.AddAttribute(22, nameof(Tooltip.Disabled), string.IsNullOrWhiteSpace(tooltipTitle));
+                builder.AddAttribute(23, nameof(Tooltip.Unbound), (RenderFragment<ForwardRef>)(forwardRef => buttonBuilder =>
+                {
+                    buttonBuilder.OpenElement(0, "div");
+                    buttonBuilder.AddAttribute(1, "class", $"{PrefixName}-edit {PrefixName}-action");
+                    buttonBuilder.AddAttribute(2, "role", "button");
+                    buttonBuilder.AddAttribute(3, "tabindex", EditConfig?.TabIndex ?? 0);
+                    buttonBuilder.AddAttribute(4, "aria-label", tooltipTitle ?? "Edit");
+                    buttonBuilder.AddAttribute(5, "style", "border: 0px; background: transparent; padding: 0px; line-height: inherit; display: inline-block;");
+                    buttonBuilder.AddAttribute(6, "onclick", EventCallback.Factory.Create(this, ToggleEditing));
+                    buttonBuilder.AddEventStopPropagationAttribute(7, "onclick", true);
+                    buttonBuilder.AddElementReferenceCapture(11, reference => forwardRef.Current = reference);
+                    if (EditConfig?.Icon is RenderFragment customIcon)
+                    {
+                        buttonBuilder.AddContent(8, customIcon);
+                    }
+                    else
+                    {
+                        buttonBuilder.OpenComponent<Icon>(8);
+                        buttonBuilder.AddAttribute(9, "Type", "edit");
+                        buttonBuilder.AddAttribute(10, "Theme", IconThemeType.Outline);
+                        buttonBuilder.CloseComponent();
+                    }
+                    buttonBuilder.CloseElement();
+                }));
                 builder.CloseComponent();
-                builder.CloseElement();
             };
         }
 
@@ -312,21 +381,39 @@ namespace AntDesign
                 builder.AddAttribute(8, nameof(TextArea.MaxLength), EditConfig.MaxLength);
                 builder.AddAttribute(9, nameof(TextArea.AutoFocus), true);
                 builder.AddAttribute(10, nameof(TextArea.BindOnInput), true);
-                builder.AddAttribute(11, "Value", _editingText);
-                builder.AddAttribute(12, nameof(TextArea.OnInput), EventCallback.Factory.Create<ChangeEventArgs>(this, OnEditableInput));
-                builder.AddAttribute(13, "ValueChanged", EventCallback.Factory.Create<string>(this, OnEditableValueChange));
-                builder.AddAttribute(14, nameof(TextArea.OnBlur), EventCallback.Factory.Create<FocusEventArgs>(this, ConfirmEdit));
-                builder.AddAttribute(15, nameof(TextArea.OnKeyUp), EventCallback.Factory.Create<KeyboardEventArgs>(this, OnEditKeyUp));
+                if (EditConfig.MinRows.HasValue)
+                {
+                    builder.AddAttribute(11, nameof(TextArea.MinRows), EditConfig.MinRows.Value);
+                }
+                if (EditConfig.MaxRows.HasValue)
+                {
+                    builder.AddAttribute(12, nameof(TextArea.MaxRows), EditConfig.MaxRows.Value);
+                }
+                builder.AddAttribute(13, "Value", _editingText);
+                builder.AddAttribute(14, nameof(TextArea.OnInput), EventCallback.Factory.Create<ChangeEventArgs>(this, OnEditableInput));
+                builder.AddAttribute(15, "ValueChanged", EventCallback.Factory.Create<string>(this, OnEditableValueChange));
+                builder.AddAttribute(16, nameof(TextArea.OnBlur), EventCallback.Factory.Create<FocusEventArgs>(this, ConfirmEdit));
+                builder.AddAttribute(17, nameof(TextArea.OnKeyUp), EventCallback.Factory.Create<KeyboardEventArgs>(this, OnEditKeyUp));
                 builder.CloseComponent();
 
-                builder.OpenElement(16, "span");
-                builder.AddAttribute(17, "class", $"{PrefixName}-edit-content-confirm");
-                builder.AddAttribute(18, "onclick", EventCallback.Factory.Create(this, ConfirmEdit));
-                builder.OpenComponent<Icon>(19);
-                builder.AddAttribute(20, "Style", "border: 0px; background: transparent; padding: 0px; line-height: inherit;");
-                builder.AddAttribute(21, "Type", "enter");
-                builder.CloseComponent();
-                builder.CloseElement();
+                if (!EditConfig.HideEnterIcon)
+                {
+                    builder.OpenElement(18, "span");
+                    builder.AddAttribute(19, "class", $"{PrefixName}-edit-content-confirm");
+                    builder.AddAttribute(20, "onclick", EventCallback.Factory.Create(this, ConfirmEdit));
+                    if (EditConfig.EnterIcon is RenderFragment customEnterIcon)
+                    {
+                        builder.AddContent(21, customEnterIcon);
+                    }
+                    else
+                    {
+                        builder.OpenComponent<Icon>(21);
+                        builder.AddAttribute(22, "Style", "border: 0px; background: transparent; padding: 0px; line-height: inherit;");
+                        builder.AddAttribute(23, "Type", "enter");
+                        builder.CloseComponent();
+                    }
+                    builder.CloseElement();
+                }
             };
         }
 
@@ -360,27 +447,42 @@ namespace AntDesign
             {
                 if (HasCustomEllipsisSuffix && HtmlType == "span")
                 {
-                    builder.OpenElement(60, "span");
-                    builder.AddAttribute(61, "class", "ant-typography-ellipsis-content");
-                    if (!IsEllipsisExpanded)
+                    if (!_ellipsisMiddleInteractive || IsEllipsisExpanded)
                     {
-                        builder.AddAttribute(62, "style", "flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;");
+                        builder.AddContent(60, GetContent());
+                        builder.AddContent(61, EllipsisConfig.Suffix);
                     }
                     else
                     {
-                        builder.AddAttribute(62, "style", "flex: 1 1 auto; min-width: 0;");
+                        builder.OpenElement(62, "span");
+                        builder.AddAttribute(63, "aria-hidden", "true");
+                        builder.AddContent(64, GetContent());
+                        builder.CloseElement();
+                        builder.OpenElement(65, "span");
+                        builder.AddAttribute(66, "aria-hidden", "true");
+                        builder.AddContent(67, "...");
+                        builder.CloseElement();
+                        builder.AddContent(68, EllipsisConfig.Suffix);
                     }
-                    builder.AddContent(63, GetContent());
-                    builder.CloseElement();
-                    builder.OpenElement(64, "span");
-                    builder.AddAttribute(65, "class", "ant-typography-ellipsis-suffix");
-                    builder.AddAttribute(66, "style", "flex: none;");
-                    builder.AddContent(67, EllipsisConfig.Suffix);
-                    builder.CloseElement();
                     return;
                 }
 
-                builder.AddContent(60, GetContent());
+                if (CanToggleEllipsis && !IsEllipsisExpanded)
+                {
+                    builder.OpenElement(60, "span");
+                    builder.AddAttribute(61, "aria-hidden", "true");
+                    builder.AddContent(62, GetContent());
+                    builder.CloseElement();
+                    builder.OpenElement(63, "span");
+                    builder.AddAttribute(64, "aria-hidden", "true");
+                    builder.AddContent(65, "...");
+                    builder.CloseElement();
+                }
+                else
+                {
+                    builder.AddContent(60, GetContent());
+                }
+
                 if (HasCustomEllipsisSuffix)
                 {
                     builder.OpenElement(64, "span");
@@ -399,9 +501,16 @@ namespace AntDesign
         {
             builder.OpenElement(1, _editing ? "div" : HtmlType);
             AddElementAttributes(builder, 2);
+            builder.AddAttribute(3, "aria-busy", IsShimmerEnabled ? "true" : null);
             builder.AddAttribute(4, "class", ClassMapper.Class);
             builder.AddAttribute(5, "style", TypographyStyle);
             builder.AddAttribute(6, "title", Title);
+            builder.AddMultipleAttributes(7, GetAdditionalAttributes(null));
+            if (Editable && !Editing && EditConfig?.TriggerType is TypographyEditableTriggerType.Text or TypographyEditableTriggerType.Both)
+            {
+                builder.AddAttribute(8, "onclick", EventCallback.Factory.Create(this, ToggleEditing));
+            }
+            builder.AddElementReferenceCapture(47, r => Ref = r);
 
             if (Editing && EditConfig != null)
             {
@@ -413,22 +522,37 @@ namespace AntDesign
 
                 if (CanToggleEllipsis)
                 {
-                    builder.OpenElement(32, "button");
-                    builder.AddAttribute(33, "type", "button");
-                    builder.AddAttribute(34, "class", IsEllipsisExpanded ? "ant-typography-collapse" : "ant-typography-expand");
-                    builder.AddAttribute(35, "onclick", EventCallback.Factory.Create(this, ToggleEllipsis));
-                    builder.AddContent(36, IsEllipsisExpanded ? EllipsisConfig.CollapseSymbol : EllipsisConfig.Symbol);
+                    builder.OpenElement(32, "span");
+                    builder.AddAttribute(33, "class", $"{PrefixName}-actions");
+                    builder.OpenElement(34, "button");
+                    builder.AddAttribute(35, "type", "button");
+                    builder.AddAttribute(36, "class", IsEllipsisExpanded ? "ant-typography-collapse" : "ant-typography-expand");
+                    builder.AddAttribute(37, "aria-label", IsEllipsisExpanded
+                        ? LocaleProvider.CurrentLocale.Text.Collapse
+                        : LocaleProvider.CurrentLocale.Text.Expand);
+                    builder.AddAttribute(38, "onclick", EventCallback.Factory.Create(this, ToggleEllipsis));
+                    builder.AddEventStopPropagationAttribute(39, "onclick", true);
+                    builder.AddContent(40, IsEllipsisExpanded ? EllipsisConfig.CollapseSymbol : EllipsisConfig.Symbol);
+                    builder.CloseElement();
                     builder.CloseElement();
                 }
             }
 
             if (Editable && !Editing)
             {
-                builder.OpenElement(28, "span");
-                builder.AddAttribute(29, "class", $"{PrefixName}-actions");
-                builder.AddContent(30, EditIcon());
-                if (Copyable) builder.AddContent(31, CopyIcon());
-                builder.CloseElement();
+                var showEditIcon = EditConfig == null
+                    || EditConfig.TriggerType is TypographyEditableTriggerType.Icon or TypographyEditableTriggerType.Both;
+                if (showEditIcon || Copyable)
+                {
+                    builder.OpenElement(28, "span");
+                    builder.AddAttribute(29, "class", $"{PrefixName}-actions");
+                    if (showEditIcon)
+                    {
+                        builder.AddContent(30, EditIcon());
+                    }
+                    if (Copyable) builder.AddContent(31, CopyIcon());
+                    builder.CloseElement();
+                }
             }
             else if (Copyable && !Editing)
             {
@@ -442,8 +566,58 @@ namespace AntDesign
                 builder.CloseElement();
             }
 
-            builder.AddElementReferenceCapture(47, r => Ref = r);
             builder.CloseElement();
+        }
+
+        protected override async Task OnAfterRenderAsync(bool firstRender)
+        {
+            await base.OnAfterRenderAsync(firstRender);
+
+            if (EllipsisConfig?.Expandable == true)
+            {
+                await Js.InvokeVoidAsync(JSInteropConstants.TypographyComponentHelper.UpdateExpandableEllipsisLabel, Ref, EllipsisRows);
+            }
+
+            if (!HasCustomEllipsisSuffix || HtmlType != "span")
+            {
+                _ellipsisMiddleResizeListener?.Dispose();
+                _ellipsisMiddleResizeListener = null;
+                return;
+            }
+
+            if (IsEllipsisExpanded)
+            {
+                _ellipsisMiddleResizeListener?.Dispose();
+                _ellipsisMiddleResizeListener = null;
+                return;
+            }
+
+            if (!_ellipsisMiddleInteractive)
+            {
+                _ellipsisMiddleInteractive = true;
+                await InvokeAsync(StateHasChanged);
+                return;
+            }
+
+            await Js.InvokeVoidAsync(JSInteropConstants.TypographyComponentHelper.UpdateEllipsisMiddle, Ref, EllipsisConfig.Suffix);
+
+            if (_ellipsisMiddleResizeListener == null)
+            {
+                _ellipsisMiddleResizeListener = DomEventService.CreateDomEventListerner();
+                await _ellipsisMiddleResizeListener.AddResizeObserver(Ref, OnEllipsisMiddleResize);
+            }
+        }
+
+        private Task OnEllipsisMiddleResize(List<ResizeObserverEntry> entries)
+        {
+            return Js.InvokeVoidAsync(JSInteropConstants.TypographyComponentHelper.UpdateEllipsisMiddle, Ref, EllipsisConfig.Suffix).AsTask();
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            _ellipsisMiddleResizeListener?.Dispose();
+            _ellipsisMiddleResizeListener = null;
+            base.Dispose(disposing);
         }
 
         private async Task Copy()
@@ -486,8 +660,14 @@ namespace AntDesign
 
             _editingOriginalText = EditConfig.Text;
             _editingText = EditConfig.Text;
-            _editing = true;
+            SetEditing(true);
             EditConfig.OnStart?.Invoke();
+        }
+
+        private void SetEditing(bool editing)
+        {
+            _editing = editing;
+            EditConfig?.OnEditingChange?.Invoke(editing);
         }
 
         private bool CanToggleEllipsis => EllipsisConfig?.Expandable == true
@@ -537,7 +717,7 @@ namespace AntDesign
 
             var value = (_editingText ?? string.Empty).Trim();
             EditConfig.Text = value;
-            _editing = false;
+            SetEditing(false);
             EditConfig.OnChange?.Invoke(value);
 
             if (OnChange.HasDelegate)
@@ -552,7 +732,7 @@ namespace AntDesign
 
             EditConfig.Text = _editingOriginalText;
             _editingText = _editingOriginalText;
-            _editing = false;
+            SetEditing(false);
             EditConfig.OnCancel?.Invoke();
         }
     }
@@ -591,7 +771,31 @@ namespace AntDesign
     {
         public string Text { get; set; }
 
+        public RenderFragment Icon { get; set; }
+
+        public string Tooltip { get; set; } = "Edit";
+
+        public bool TooltipEnabled { get; set; } = true;
+
+        public TypographyEditableTriggerType TriggerType { get; set; } = TypographyEditableTriggerType.Icon;
+
+        public RenderFragment EnterIcon { get; set; }
+
+        public bool HideEnterIcon { get; set; }
+
+        public int? TabIndex { get; set; } = 0;
+
+        /// <summary>Control whether the text is currently being edited.</summary>
+        public bool? Editing { get; set; }
+
+        /// <summary>Called when the editing state changes.</summary>
+        public Action<bool> OnEditingChange { get; set; }
+
         public bool AutoSize { get; set; } = true;
+
+        public uint? MinRows { get; set; }
+
+        public uint? MaxRows { get; set; }
 
         public Action OnStart { get; set; }
 
@@ -602,6 +806,13 @@ namespace AntDesign
         public Action OnEnd { get; set; }
 
         public int MaxLength { get; set; } = -1;
+    }
+
+    public enum TypographyEditableTriggerType
+    {
+        Icon,
+        Text,
+        Both
     }
 
     public class TypographyEllipsisConfig
@@ -625,5 +836,14 @@ namespace AntDesign
         public Action OnExpand { get; set; }
 
         public EventCallback<bool> OnExpandedChange { get; set; }
+    }
+
+    public class TypographyShimmerConfig
+    {
+        /// <summary>Duration in seconds for the moving shimmer gradient.</summary>
+        public double MotionTime { get; set; } = 1;
+
+        /// <summary>Duration in seconds to wait before the next shimmer pass.</summary>
+        public double WaitTime { get; set; } = 1;
     }
 }

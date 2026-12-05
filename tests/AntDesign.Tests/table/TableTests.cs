@@ -3,12 +3,15 @@
 // See the LICENSE file in the project root for more information.
 
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Reflection;
 using System.Threading.Tasks;
 using AntDesign.Core.JsInterop.Modules.Components;
 using AntDesign.JsInterop;
+using AntDesign.TableModels;
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Xunit;
@@ -22,6 +25,7 @@ namespace AntDesign.Tests.Table
             public int Id { get; set; }
             public string Name { get; set; } = default!;
             public string Surname { get; set; } = default!;
+            public List<Person>? NestedRows { get; set; }
         }
 
         private IRenderedComponent<Table<Person>> CreatePersonsTable(
@@ -33,7 +37,9 @@ namespace AntDesign.Tests.Table
             bool filterOnClose = true,
             int? surnameMinWidth = null,
             bool sortableName = false,
-            RenderFragment<SortDirection?>? sortIcon = null)
+            RenderFragment<SortDirection?>? sortIcon = null,
+            Func<object, Microsoft.AspNetCore.Components.Web.MouseEventArgs, Task>? onCellClick = null,
+            Action<ComponentParameterCollectionBuilder<Selection>>? selectionCallback = null)
         {
             return Context.RenderComponent<Table<Person>>(x =>
             {
@@ -41,13 +47,17 @@ namespace AntDesign.Tests.Table
                     .Add(b => b.DataSource, persons)
                     .Add(b => b.ChildContent, p =>
                     {
-                        var selection = new ComponentParameterCollectionBuilder<Selection>()
-                                .Add(q => q.Key, p.Id.ToString())
-                                .Build()
-                                .ToRenderFragment<Selection>();
+                        var selectionBuilder = new ComponentParameterCollectionBuilder<Selection>()
+                                .Add(q => q.Key, p.Id.ToString());
+                        selectionCallback?.Invoke(selectionBuilder);
+                        var selection = selectionBuilder.Build().ToRenderFragment<Selection>();
 
                         var nameColumnBuilder = new ComponentParameterCollectionBuilder<Column<string>>()
                                 .Add(q => q.Field, p.Name);
+                        if (onCellClick != null)
+                        {
+                            nameColumnBuilder.Add(q => q.OnCellClick, onCellClick);
+                        }
                         if (nameFilters != null)
                         {
                             nameColumnBuilder.Add(q => q.Filters, nameFilters);
@@ -84,6 +94,302 @@ namespace AntDesign.Tests.Table
                 callback?.Invoke(x);
             }
             );
+        }
+
+        [Fact]
+        public void Selection_can_hide_select_all_checkbox()
+        {
+            JSInterop.SetupVoid(JSInteropConstants.TableComponentHelper.BindTableRowHover, _ => true).SetVoidResult();
+            var cut = CreatePersonsTable(
+                new[] { new Person { Id = 1, Name = "Ada", Surname = "Lovelace" } },
+                enableSelection: true,
+                selectionCallback: selection => selection.Add(parameter => parameter.HideSelectAll, true));
+
+            Assert.True(cut.FindComponent<Selection>().Instance.CheckStrictly);
+            Assert.Empty(cut.FindAll("thead th.ant-table-selection-column input[type='checkbox']"));
+        }
+
+        [Fact]
+        public void Selection_column_title_receives_default_checkbox_and_title_props()
+        {
+            JSInterop.SetupVoid(JSInteropConstants.TableComponentHelper.BindTableRowHover, _ => true).SetVoidResult();
+            var changed = false;
+            var cut = CreatePersonsTable(
+                new[] { new Person { Id = 1, Name = "Ada", Surname = "Lovelace" } },
+                enableSelection: true,
+                selectionCallback: selection => selection
+                    .Add(parameter => parameter.ColumnTitleTemplate, (RenderFragment<RenderFragment>)(defaultCheckbox => builder =>
+                    {
+                        builder.OpenElement(0, "span");
+                        builder.AddAttribute(1, "class", "custom-selection-title");
+                        builder.AddContent(2, "Select records");
+                        builder.AddContent(3, defaultCheckbox);
+                        builder.CloseElement();
+                    }))
+                    .Add(parameter => parameter.GetTitleCheckboxProps, () => new Dictionary<string, object>
+                    {
+                        ["aria-label"] = "Select every record",
+                        ["title"] = "Toggle all records",
+                        ["onChange"] = (Func<bool, Task>)(selected =>
+                        {
+                            changed = selected;
+                            return Task.CompletedTask;
+                        }),
+                    }));
+
+            Assert.Contains("Select records", cut.Find("thead th.ant-table-selection-column").TextContent);
+            var checkbox = cut.Find("thead th.ant-table-selection-column input[type='checkbox']");
+            Assert.Equal("Select every record", checkbox.GetAttribute("aria-label"));
+            Assert.Equal("Toggle all records", checkbox.GetAttribute("title"));
+            checkbox.Change(true);
+            Assert.True(changed);
+        }
+
+        [Fact]
+        public void Selection_checkbox_props_apply_in_quick_render_without_overriding_selection_state()
+        {
+            JSInterop.SetupVoid(JSInteropConstants.TableComponentHelper.BindTableRowHover, _ => true).SetVoidResult();
+            var cut = CreatePersonsTable(
+                new[] { new Person { Id = 1, Name = "Ada", Surname = "Lovelace" } },
+                enableSelection: true,
+                selectionCallback: selection => selection.Add(parameter => parameter.GetCheckboxProps, record => new Dictionary<string, object>
+                {
+                    ["disabled"] = true,
+                    ["title"] = "Selection is unavailable",
+                    ["checked"] = true,
+                }));
+
+            var checkbox = cut.Find("tbody tr input.ant-checkbox-input");
+
+            Assert.True(checkbox.HasAttribute("disabled"));
+            Assert.Equal("Selection is unavailable", checkbox.GetAttribute("title"));
+            Assert.False(checkbox.HasAttribute("checked"));
+        }
+
+        [Fact]
+        public async Task Selection_menu_invokes_custom_action_with_selectable_current_page_keys()
+        {
+            JSInterop.SetupVoid(JSInteropConstants.TableComponentHelper.BindTableRowHover, _ => true).SetVoidResult();
+            JSInterop.SetupVoid("AntDesign.interop.styleHelper.addClsToFirstChild", _ => true).SetVoidResult();
+            JSInterop.SetupVoid("AntDesign.interop.styleHelper.removeClsFromFirstChild", _ => true).SetVoidResult();
+            IReadOnlyList<string> selectedKeys = null;
+            var table = CreatePersonsTable(
+                new[]
+                {
+                    new Person { Id = 1, Name = "Ada", Surname = "Lovelace" },
+                    new Person { Id = 2, Name = "Grace", Surname = "Hopper" },
+                },
+                callback: parameters => parameters.Add(parameter => parameter.RowKey, person => person.Id),
+                enableSelection: true,
+                selectionCallback: selection => selection
+                    .Add(parameter => parameter.GetCheckboxProps, record => new Dictionary<string, object>
+                    {
+                        ["disabled"] = ((Person)record).Id == 2,
+                    })
+                    .Add(parameter => parameter.Selections, new[]
+                    {
+                        new TableSelectionMenuItem
+                        {
+                            Key = "archive",
+                            Text = "Archive selected",
+                            OnSelect = keys =>
+                            {
+                                selectedKeys = keys;
+                                return Task.CompletedTask;
+                            },
+                        },
+                    }));
+
+            var menu = table.FindComponent<AntDesign.Dropdown>().Instance.Menu;
+            Assert.Contains(menu.Items, item => item.Label == "Archive selected");
+            var clickInfo = (DropdownMenuClickInfo)Activator.CreateInstance(
+                typeof(DropdownMenuClickInfo),
+                BindingFlags.Instance | BindingFlags.NonPublic,
+                binder: null,
+                args: new object[] { "archive", new[] { "archive" }, new Microsoft.AspNetCore.Components.Web.MouseEventArgs() },
+                culture: null)!;
+            await table.InvokeAsync(() => menu.OnClick.InvokeAsync(clickInfo));
+
+            Assert.Equal(new[] { "1" }, selectedKeys);
+        }
+
+        [Fact]
+        public async Task Selection_menu_default_presets_select_invert_and_clear_while_preserving_disabled_rows()
+        {
+            JSInterop.SetupVoid(JSInteropConstants.TableComponentHelper.BindTableRowHover, _ => true).SetVoidResult();
+            JSInterop.SetupVoid("AntDesign.interop.styleHelper.addClsToFirstChild", _ => true).SetVoidResult();
+            JSInterop.SetupVoid("AntDesign.interop.styleHelper.removeClsFromFirstChild", _ => true).SetVoidResult();
+            IEnumerable<Person> selectedRows = Array.Empty<Person>();
+            var people = new[]
+            {
+                new Person { Id = 1, Name = "Ada", Surname = "Lovelace" },
+                new Person { Id = 2, Name = "Grace", Surname = "Hopper" },
+            };
+            var table = CreatePersonsTable(
+                people,
+                callback: parameters => parameters
+                    .Add(parameter => parameter.PageSize, 1)
+                    .Add(parameter => parameter.RowKey, person => person.Id)
+                    .Add(parameter => parameter.SelectedRowsChanged, rows => selectedRows = rows),
+                enableSelection: true,
+                selectionCallback: selection => selection
+                    .Add(parameter => parameter.GetCheckboxProps, record => new Dictionary<string, object>
+                    {
+                        ["disabled"] = ((Person)record).Id == 2,
+                    })
+                    .Add(parameter => parameter.Selections, true));
+
+            var menu = table.FindComponent<AntDesign.Dropdown>().Instance.Menu;
+            Assert.Equal(new[] { "Select all data", "Invert current page", "Select none" }, menu.Items.Select(item => item.Label));
+            await table.InvokeAsync(() => table.Instance.SetSelection(people[1]));
+
+            await InvokeSelectionMenuItem(table, "__selection_all");
+            Assert.Equal(new[] { 1, 2 }, selectedRows.Select(person => person.Id).OrderBy(id => id));
+
+            await InvokeSelectionMenuItem(table, "__selection_invert");
+            Assert.Equal(new[] { 2 }, selectedRows.Select(person => person.Id));
+
+            await InvokeSelectionMenuItem(table, "__selection_none");
+            Assert.Equal(new[] { 2 }, selectedRows.Select(person => person.Id));
+        }
+
+        private static Task InvokeSelectionMenuItem(IRenderedComponent<Table<Person>> table, string key)
+        {
+            var menu = table.FindComponent<AntDesign.Dropdown>().Instance.Menu;
+            var clickInfo = (DropdownMenuClickInfo)Activator.CreateInstance(
+                typeof(DropdownMenuClickInfo),
+                BindingFlags.Instance | BindingFlags.NonPublic,
+                binder: null,
+                args: new object[] { key, new[] { key }, new Microsoft.AspNetCore.Components.Web.MouseEventArgs() },
+                culture: null)!;
+            return table.InvokeAsync(() => menu.OnClick.InvokeAsync(clickInfo));
+        }
+
+        [Theory]
+        [InlineData(false, 0)]
+        [InlineData(true, 1)]
+        public async Task Selection_can_preserve_selected_records_when_the_data_source_removes_them(bool preserve, int expectedSelectedCount)
+        {
+            JSInterop.SetupVoid(JSInteropConstants.TableComponentHelper.BindTableRowHover, _ => true).SetVoidResult();
+            var table = CreatePersonsTable(
+                new[]
+                {
+                    new Person { Id = 1, Name = "Ada", Surname = "Lovelace" },
+                    new Person { Id = 2, Name = "Grace", Surname = "Hopper" },
+                },
+                callback: parameters => parameters.Add(parameter => parameter.RowKey, person => person.Id),
+                enableSelection: true,
+                selectionCallback: selection => selection.Add(parameter => parameter.PreserveSelectedRowKeys, preserve));
+
+            await table.Find("tbody tr[data-row-key='1'] input.ant-checkbox-input").ChangeAsync(new ChangeEventArgs { Value = true });
+            Assert.Single(table.Instance.SelectedRows);
+
+            table.SetParametersAndRender(parameters => parameters.Add(parameter => parameter.DataSource,
+                new[] { new Person { Id = 2, Name = "Grace", Surname = "Hopper" } }));
+
+            Assert.Equal(expectedSelectedCount, table.Instance.SelectedRows.Count());
+            if (preserve)
+            {
+                Assert.Equal(1, Assert.Single(table.Instance.SelectedRows).Id);
+            }
+        }
+
+        [Fact]
+        public void ShouldCellUpdate_can_keep_previous_cell_content_when_record_changes()
+        {
+            JSInterop.SetupVoid(JSInteropConstants.TableComponentHelper.BindTableRowHover, _ => true).SetVoidResult();
+            var previous = new Person { Id = 1, Name = "Ada", Surname = "Lovelace" };
+            var current = new Person { Id = 1, Name = "Grace", Surname = "Hopper" };
+            var table = Context.RenderComponent<Table<Person>>(parameters => parameters
+                .Add(p => p.DataSource, new[] { previous })
+                .Add(p => p.RowKey, person => person.Id)
+                .Add(p => p.ChildContent, _ => builder =>
+                {
+                    builder.OpenComponent<PropertyColumn<Person, string>>(0);
+                    builder.AddAttribute(1, nameof(PropertyColumn<Person, string>.Property), (Expression<Func<Person, string>>)(person => person.Name));
+                    builder.AddAttribute(2, nameof(Column<string>.ShouldCellUpdate), (Func<object, object, bool>)((_, _) => false));
+                    builder.CloseComponent();
+                }));
+
+            table.SetParametersAndRender(parameters => parameters.Add(x => x.DataSource, new[] { current }));
+
+            Assert.Contains("Ada", table.Find(".ant-table-tbody").TextContent);
+        }
+
+        [Fact]
+        public void ShouldCellUpdate_receives_current_and_previous_row_records()
+        {
+            JSInterop.SetupVoid(JSInteropConstants.TableComponentHelper.BindTableRowHover, _ => true).SetVoidResult();
+            var previous = new Person { Id = 1, Name = "Ada" };
+            var updatedRecord = new Person { Id = 1, Name = "Grace" };
+            var sawExpectedRecords = false;
+            var table = Context.RenderComponent<Table<Person>>(parameters => parameters
+                .Add(p => p.DataSource, new[] { previous })
+                .Add(p => p.RowKey, person => person.Id)
+                .Add(p => p.ChildContent, _ => builder =>
+                {
+                    builder.OpenComponent<PropertyColumn<Person, string>>(0);
+                    builder.AddAttribute(1, nameof(PropertyColumn<Person, string>.Property), (Expression<Func<Person, string>>)(person => person.Name));
+                    builder.AddAttribute(2, nameof(Column<string>.ShouldCellUpdate), (Func<object, object, bool>)((current, previousRecord) =>
+                    {
+                        sawExpectedRecords |= ReferenceEquals(current, updatedRecord) && ReferenceEquals(previousRecord, previous);
+                        return true;
+                    }));
+                    builder.CloseComponent();
+                }));
+
+            table.SetParametersAndRender(parameters => parameters.Add(p => p.DataSource, new[] { updatedRecord }));
+
+            Assert.True(sawExpectedRecords);
+            Assert.Contains("Grace", table.Find(".ant-table-tbody").TextContent);
+        }
+
+        [Fact]
+        public async Task OnCellClick_receives_the_row_record_and_mouse_event_in_quick_rendering()
+        {
+            JSInterop.SetupVoid(JSInteropConstants.TableComponentHelper.BindTableRowHover, _ => true).SetVoidResult();
+            object? clickedRecord = null;
+            Microsoft.AspNetCore.Components.Web.MouseEventArgs? receivedEvent = null;
+            var person = new Person { Id = 1, Name = "Ada", Surname = "Lovelace" };
+
+            var table = CreatePersonsTable(
+                new[] { person },
+                onCellClick: (record, args) =>
+                {
+                    clickedRecord = record;
+                    receivedEvent = args;
+                    return Task.CompletedTask;
+                });
+
+            await table.InvokeAsync(() => table.Find("tbody tr td").ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs { ClientX = 42 }));
+
+            Assert.Same(person, clickedRecord);
+            Assert.Equal(42, receivedEvent?.ClientX);
+        }
+
+        [Fact]
+        public void Summary_receives_currently_displayed_rows_and_renders_inside_summary_footer()
+        {
+            JSInterop.Mode = JSRuntimeMode.Loose;
+            IReadOnlyList<Person> receivedRows = null;
+            RenderFragment<IEnumerable<Person>> summary = rows => builder =>
+            {
+                receivedRows = rows.ToList();
+                builder.OpenElement(0, "tr");
+                builder.AddAttribute(1, "class", "custom-summary-row");
+                builder.OpenElement(2, "td");
+                builder.AddContent(3, receivedRows.Count.ToString());
+                builder.CloseElement();
+                builder.CloseElement();
+            };
+            var person = new Person { Id = 1, Name = "Ada", Surname = "Lovelace" };
+
+            var table = CreatePersonsTable(
+                new[] { person },
+                callback: parameters => parameters.Add(component => component.Summary, summary));
+
+            Assert.Same(person, Assert.Single(receivedRows));
+            Assert.Contains(table.Find("tfoot.ant-table-summary tr.custom-summary-row").TextContent, "1");
         }
 
         [Fact]
@@ -131,6 +437,233 @@ namespace AntDesign.Tests.Table
         }
 
         [Fact]
+        public async Task SortOrder_controls_the_column_and_reports_sort_requests()
+        {
+            JSInterop.SetupVoid(JSInteropConstants.TableComponentHelper.BindTableRowHover, _ => true).SetVoidResult();
+            var requestedSortOrders = new List<SortDirection>();
+            var data = new[]
+            {
+                new Person { Id = 1, Name = "Ada", Surname = "Lovelace" },
+                new Person { Id = 2, Name = "Grace", Surname = "Hopper" }
+            };
+
+            RenderFragment<Person> columns(SortDirection? sortOrder) => _ => builder =>
+            {
+                builder.OpenComponent<PropertyColumn<Person, string>>(0);
+                builder.AddAttribute(1, nameof(PropertyColumn<Person, string>.Property), (Expression<Func<Person, string>>)(person => person.Name));
+                builder.AddAttribute(2, nameof(Column<string>.Sortable), true);
+                builder.AddAttribute(3, nameof(Column<string>.SortOrder), sortOrder);
+                builder.CloseComponent();
+            };
+
+            var table = Context.RenderComponent<Table<Person>>(parameters => parameters
+                .Add(p => p.DataSource, data)
+                .Add(p => p.HidePagination, true)
+                .Add(p => p.OnChange, model => requestedSortOrders.Add(model.SortModel.Single().SortDirection))
+                .Add(p => p.ChildContent, columns(SortDirection.Ascending)));
+
+            Assert.Contains("active", table.Find(".ant-table-column-sorter-up").ClassList);
+
+            requestedSortOrders.Clear();
+            await table.Find(".ant-table-column-sorters").ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
+
+            Assert.Equal(new[] { SortDirection.Descending }, requestedSortOrders);
+            Assert.Contains("active", table.Find(".ant-table-column-sorter-up").ClassList);
+
+            table.SetParametersAndRender(parameters => parameters
+                .Add(p => p.ChildContent, columns(SortDirection.Descending)));
+            Assert.Contains("active", table.Find(".ant-table-column-sorter-down").ClassList);
+
+            table.SetParametersAndRender(parameters => parameters
+                .Add(p => p.ChildContent, columns(null)));
+            Assert.DoesNotContain("active", table.Find(".ant-table-column-sorter-up").ClassList);
+            Assert.DoesNotContain("active", table.Find(".ant-table-column-sorter-down").ClassList);
+        }
+
+        [Fact]
+        public void NonExpandableRow_renders_spaced_expand_icon_with_expanded_state()
+        {
+            JSInterop.SetupVoid(JSInteropConstants.TableComponentHelper.BindTableRowHover, _ => true).SetVoidResult();
+            var persons = new[]
+            {
+                new Person { Id = 1, Name = "Expandable", Surname = "Row" },
+                new Person { Id = 2, Name = "Not expandable", Surname = "Row" }
+            };
+            var table = Context.RenderComponent<Table<Person>>(parameters => parameters
+                .Add(p => p.DataSource, persons)
+                .Add(p => p.RowKey, person => person.Id)
+                .Add(p => p.RowExpandable, row => row.Data.Id == 1)
+                .Add(p => p.ExpandTemplate, _ => builder => builder.AddContent(0, "Details"))
+                .Add(p => p.ChildContent, _ => builder =>
+                {
+                    builder.OpenComponent<Column<string>>(0);
+                    builder.AddAttribute(1, nameof(Column<string>.Title), "Name");
+                    builder.AddAttribute(2, nameof(Column<string>.Field), "Name");
+                    builder.CloseComponent();
+                }));
+
+            var expandableIcon = table.Find("tbody tr[data-row-key='1'] .ant-table-row-expand-icon");
+            Assert.Equal("false", expandableIcon.GetAttribute("aria-expanded"));
+
+            var spacedIcon = table.Find("tbody tr[data-row-key='2'] .ant-table-row-expand-icon-spaced");
+            Assert.Equal("Expand row", spacedIcon.GetAttribute("aria-label"));
+            Assert.Equal("false", spacedIcon.GetAttribute("aria-expanded"));
+        }
+
+        [Fact]
+        public void ForceRender_renders_collapsed_expand_content_hidden()
+        {
+            JSInterop.SetupVoid(JSInteropConstants.TableComponentHelper.BindTableRowHover, _ => true).SetVoidResult();
+            var persons = new[]
+            {
+                new Person { Id = 1, Name = "Expandable", Surname = "Row" },
+                new Person { Id = 2, Name = "Also expandable", Surname = "Row" }
+            };
+
+            var table = Context.RenderComponent<Table<Person>>(parameters => parameters
+                .Add(p => p.DataSource, persons)
+                .Add(p => p.RowKey, person => person.Id)
+                .Add(p => p.HidePagination, true)
+                .Add(p => p.RowExpandable, _ => true)
+                .Add(p => p.ForceRender, true)
+                .Add(p => p.ExpandTemplate, row => builder => builder.AddMarkupContent(0, $"<span class=\"expanded-content\">{row.Data.Name} details</span>"))
+                .Add(p => p.ChildContent, _ => builder =>
+                {
+                    builder.OpenComponent<Column<string>>(0);
+                    builder.AddAttribute(1, nameof(Column<string>.Title), "Name");
+                    builder.AddAttribute(2, nameof(Column<string>.Field), "Name");
+                    builder.CloseComponent();
+                }));
+
+            var expandedRows = table.FindAll("tbody tr.ant-table-expanded-row");
+            Assert.Equal(2, expandedRows.Count);
+            Assert.All(expandedRows, row => Assert.Contains("display: none", row.GetAttribute("style")));
+            Assert.Contains(table.FindAll("tbody .expanded-content"), content => content.TextContent == "Expandable details");
+            Assert.Contains(table.FindAll("tbody .expanded-content"), content => content.TextContent == "Also expandable details");
+        }
+
+        [Fact]
+        public async Task ExpandIcon_renders_context_and_toggles_the_row()
+        {
+            JSInterop.SetupVoid(JSInteropConstants.TableComponentHelper.BindTableRowHover, _ => true).SetVoidResult();
+            Person expandedRecord = null;
+            RenderFragment<TableExpandIconContext<Person>> expandIcon = context => builder =>
+            {
+                builder.OpenElement(0, "button");
+                builder.AddAttribute(1, "type", "button");
+                builder.AddAttribute(2, "class", "custom-expand-icon");
+                builder.AddAttribute(3, "data-record", context.Record.Name);
+                builder.AddAttribute(4, "data-expanded", context.Expanded.ToString().ToLowerInvariant());
+                builder.AddAttribute(5, "onclick", context.OnExpand);
+                builder.CloseElement();
+            };
+            var person = new Person { Id = 1, Name = "Ada", Surname = "Lovelace" };
+
+            var table = Context.RenderComponent<Table<Person>>(parameters => parameters
+                .Add(p => p.DataSource, new[] { person })
+                .Add(p => p.RowKey, item => item.Id)
+                .Add(p => p.RowExpandable, _ => true)
+                .Add(p => p.ExpandIcon, expandIcon)
+                .Add(p => p.ExpandTemplate, row => builder => builder.AddMarkupContent(0, $"<span class=\"expanded-content\">{row.Data.Name} details</span>"))
+                .Add(p => p.OnExpand, row => expandedRecord = row.Data)
+                .Add(p => p.ChildContent, _ => builder =>
+                {
+                    builder.OpenComponent<Column<string>>(0);
+                    builder.AddAttribute(1, nameof(Column<string>.Title), "Name");
+                    builder.AddAttribute(2, nameof(Column<string>.Field), "Name");
+                    builder.CloseComponent();
+                }));
+
+            var icon = table.Find("tbody .custom-expand-icon");
+            Assert.Equal("Ada", icon.GetAttribute("data-record"));
+            Assert.Equal("false", icon.GetAttribute("data-expanded"));
+
+            await icon.ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
+
+            Assert.Equal("true", table.Find("tbody .custom-expand-icon").GetAttribute("data-expanded"));
+            Assert.Equal("Ada details", table.Find("tbody .expanded-content").TextContent);
+            Assert.Same(person, expandedRecord);
+        }
+
+        [Fact]
+        public void Caption_renders_once_before_table_columns_and_header()
+        {
+            JSInterop.SetupVoid(JSInteropConstants.TableComponentHelper.BindTableRowHover, _ => true).SetVoidResult();
+            var table = Context.RenderComponent<Table<Person>>(parameters => parameters
+                .Add(p => p.DataSource, new[] { new Person { Id = 1, Name = "Ada", Surname = "Lovelace" } })
+                .Add(p => p.HidePagination, true)
+                .Add(p => p.ScrollY, "200px")
+                .Add(p => p.Caption, builder => builder.AddContent(0, "People table"))
+                .Add(p => p.ChildContent, _ => builder =>
+                {
+                    builder.OpenComponent<Column<string>>(0);
+                    builder.AddAttribute(1, nameof(Column<string>.Title), "Name");
+                    builder.AddAttribute(2, nameof(Column<string>.Field), "Name");
+                    builder.CloseComponent();
+                }));
+
+            var captions = table.FindAll("table > caption");
+            Assert.Single(captions);
+            Assert.Equal("People table", captions[0].TextContent);
+            Assert.Equal("CAPTION", captions[0].ParentElement.Children[0].TagName);
+        }
+
+        [Fact]
+        public void Sticky_boolean_and_offsets_render_the_sticky_header_and_scrollbar()
+        {
+            JSInterop.SetupVoid(JSInteropConstants.TableComponentHelper.BindTableRowHover, _ => true).SetVoidResult();
+            JSInterop.SetupVoid(JSInteropConstants.TableComponentHelper.BindTableScroll, _ => true).SetVoidResult();
+            var stickyContainer = new ElementReference("sticky-container");
+            var table = Context.RenderComponent<Table<Person>>(parameters => parameters
+                .Add(p => p.DataSource, new[] { new Person { Id = 1, Name = "Ada", Surname = "Lovelace" } })
+                .Add(p => p.HidePagination, true)
+                .Add(p => p.ScrollX, "1200px")
+                .Add(p => p.Sticky, true)
+                .Add(p => p.StickyOffsetHeader, 32)
+                .Add(p => p.StickyOffsetScroll, 18)
+                .Add(p => p.StickyContainer, stickyContainer)
+                .Add(p => p.ChildContent, _ => builder =>
+                {
+                    builder.OpenComponent<PropertyColumn<Person, string>>(0);
+                    builder.AddAttribute(1, nameof(PropertyColumn<Person, string>.Property), (Expression<Func<Person, string>>)(person => person.Name));
+                    builder.CloseComponent();
+                }));
+
+            Assert.Contains("ant-table-sticky-holder", table.Find(".ant-table-header").ClassList);
+            Assert.Contains("top: 32px", table.Find(".ant-table-header").GetAttribute("style"));
+            Assert.Contains("bottom: 18px", table.Find(".ant-table-sticky-scroll").GetAttribute("style"));
+            Assert.Equal(stickyContainer, JSInterop.Invocations[JSInteropConstants.BindTableScroll][0].Arguments[8]);
+            Assert.Equal(18, JSInterop.Invocations[JSInteropConstants.BindTableScroll][0].Arguments[9]);
+        }
+
+        [Fact]
+        public void ChildrenColumnName_reads_nested_tree_rows_by_property_name()
+        {
+            JSInterop.SetupVoid(JSInteropConstants.TableComponentHelper.BindTableRowHover, _ => true).SetVoidResult();
+            JSInterop.SetupVoid(JSInteropConstants.TableComponentHelper.BindTableScroll, _ => true).SetVoidResult();
+            var root = new Person
+            {
+                Id = 1,
+                Name = "Root",
+                NestedRows = [new Person { Id = 2, Name = "Child" }]
+            };
+
+            var table = Context.RenderComponent<Table<Person>>(parameters => parameters
+                .Add(p => p.DataSource, new[] { root })
+                .Add(p => p.ChildrenColumnName, nameof(Person.NestedRows))
+                .Add(p => p.DefaultExpandAllRows, true)
+                .Add(p => p.HidePagination, true)
+                .Add(p => p.ChildContent, _ => builder =>
+                {
+                    builder.OpenComponent<PropertyColumn<Person, string>>(0);
+                    builder.AddAttribute(1, nameof(PropertyColumn<Person, string>.Property), (Expression<Func<Person, string>>)(person => person.Name));
+                    builder.CloseComponent();
+                }));
+
+            Assert.Equal(new[] { "Root", "Child" }, table.FindAll("tbody .ant-table-row").Select(row => row.TextContent.Trim()).ToArray());
+        }
+
+        [Fact]
         public async Task ShowExpandAll_toggles_expandable_rows_and_reports_state()
         {
             JSInterop.SetupVoid(JSInteropConstants.TableComponentHelper.BindTableRowHover, _ => true).SetVoidResult();
@@ -172,6 +705,115 @@ namespace AntDesign.Tests.Table
 
             await table.Find("tbody .ant-table-row-expand-icon-collapsed").ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
             Assert.Equal(new[] { "1" }, expandedKeys[2]);
+        }
+
+        [Fact]
+        public async Task ExpandRowByClick_toggles_expandable_rows_and_reports_keys()
+        {
+            JSInterop.SetupVoid(JSInteropConstants.TableComponentHelper.BindTableRowHover, _ => true).SetVoidResult();
+            var expandedRows = new List<RowData<Person>>();
+            var expandedKeys = new List<string[]>();
+            var people = new[]
+            {
+                new Person { Id = 1, Name = "John", Surname = "Smith" },
+                new Person { Id = 2, Name = "Jane", Surname = "Doe" }
+            };
+
+            var table = Context.RenderComponent<Table<Person>>(parameters => parameters
+                .Add(p => p.DataSource, people)
+                .Add(p => p.RowKey, person => person.Id)
+                .Add(p => p.HidePagination, true)
+                .Add(p => p.ExpandRowByClick, true)
+                .Add(p => p.ExpandTemplate, row => builder => builder.AddMarkupContent(0, $"<span class=\"expanded-content\">{row.Data.Name} details</span>"))
+                .Add(p => p.OnExpand, row => expandedRows.Add(row))
+                .Add(p => p.OnExpandedRowsChange, keys => expandedKeys.Add(keys.ToArray()))
+                .Add(p => p.ChildContent, _ => builder =>
+                {
+                    builder.OpenComponent<Column<string>>(0);
+                    builder.AddAttribute(1, nameof(Column<string>.Title), "Name");
+                    builder.AddAttribute(2, nameof(Column<string>.Field), "Name");
+                    builder.CloseComponent();
+                }));
+
+            var firstRow = table.Find("tbody tr.ant-table-row");
+            await table.InvokeAsync(() => firstRow.ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs()));
+
+            Assert.Contains(table.FindAll("tbody .expanded-content"), content => content.TextContent == "John details");
+            Assert.Single(expandedRows);
+            Assert.Equal(new[] { "1" }, expandedKeys[0]);
+
+            await table.InvokeAsync(() => table.Find("tbody tr.ant-table-row").ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs()));
+
+            Assert.Equal(0, table.FindAll("tbody .ant-table-expanded-row:not([style*=display]) .expanded-content").Count);
+            Assert.Equal(2, expandedRows.Count);
+            Assert.Empty(expandedKeys[1]);
+        }
+
+        [Fact]
+        public async Task ExpandedRowKeys_controls_expansion_and_reports_requested_keys()
+        {
+            JSInterop.SetupVoid(JSInteropConstants.TableComponentHelper.BindTableRowHover, _ => true).SetVoidResult();
+            var expandedKeys = new List<string[]>();
+            var people = new[]
+            {
+                new Person { Id = 1, Name = "John", Surname = "Smith" },
+                new Person { Id = 2, Name = "Jane", Surname = "Doe" }
+            };
+            var table = Context.RenderComponent<Table<Person>>(parameters => parameters
+                .Add(p => p.DataSource, people)
+                .Add(p => p.RowKey, person => person.Id)
+                .Add(p => p.HidePagination, true)
+                .Add(p => p.ExpandedRowKeys, new[] { "1" })
+                .Add(p => p.OnExpandedRowsChange, keys => expandedKeys.Add(keys.ToArray()))
+                .Add(p => p.ExpandTemplate, _ => builder => builder.AddMarkupContent(0, "<span>Details</span>"))
+                .Add(p => p.ChildContent, _ => builder =>
+                {
+                    builder.OpenComponent<Column<string>>(0);
+                    builder.AddAttribute(1, nameof(Column<string>.Title), "Name");
+                    builder.AddAttribute(2, nameof(Column<string>.Field), "Name");
+                    builder.CloseComponent();
+                }));
+
+            Assert.Equal("true", table.Find("tbody tr[data-row-key='1'] .ant-table-row-expand-icon").GetAttribute("aria-expanded"));
+            Assert.Equal("false", table.Find("tbody tr[data-row-key='2'] .ant-table-row-expand-icon").GetAttribute("aria-expanded"));
+
+            await table.Find("tbody tr[data-row-key='2'] .ant-table-row-expand-icon").ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
+
+            Assert.Equal(new[] { "1", "2" }, Assert.Single(expandedKeys));
+            Assert.Equal("false", table.Find("tbody tr[data-row-key='2'] .ant-table-row-expand-icon").GetAttribute("aria-expanded"));
+
+            table.SetParametersAndRender(parameters => parameters.Add(p => p.ExpandedRowKeys, new[] { "2" }));
+
+            Assert.Equal("false", table.Find("tbody tr[data-row-key='1'] .ant-table-row-expand-icon").GetAttribute("aria-expanded"));
+            Assert.Equal("true", table.Find("tbody tr[data-row-key='2'] .ant-table-row-expand-icon").GetAttribute("aria-expanded"));
+        }
+
+        [Fact]
+        public void ExpandedRowKeys_null_controls_all_rows_to_collapsed()
+        {
+            JSInterop.SetupVoid(JSInteropConstants.TableComponentHelper.BindTableRowHover, _ => true).SetVoidResult();
+            var people = new[]
+            {
+                new Person { Id = 1, Name = "John", Surname = "Smith" },
+                new Person { Id = 2, Name = "Jane", Surname = "Doe" }
+            };
+            var table = Context.RenderComponent<Table<Person>>(parameters => parameters
+                .Add(p => p.DataSource, people)
+                .Add(p => p.RowKey, person => person.Id)
+                .Add(p => p.HidePagination, true)
+                .Add(p => p.DefaultExpandAllRows, true)
+                .Add(p => p.ExpandedRowKeys, (IEnumerable<string>)null!)
+                .Add(p => p.ExpandTemplate, _ => builder => builder.AddMarkupContent(0, "<span>Details</span>"))
+                .Add(p => p.ChildContent, _ => builder =>
+                {
+                    builder.OpenComponent<Column<string>>(0);
+                    builder.AddAttribute(1, nameof(Column<string>.Title), "Name");
+                    builder.AddAttribute(2, nameof(Column<string>.Field), "Name");
+                    builder.CloseComponent();
+                }));
+
+            Assert.All(table.FindAll("tbody tr[data-row-key] .ant-table-row-expand-icon"),
+                icon => Assert.Equal("false", icon.GetAttribute("aria-expanded")));
         }
 
         [Theory]
@@ -250,6 +892,35 @@ namespace AntDesign.Tests.Table
                 nameFilters: filters);
 
             Assert.Contains(cut.FindComponents<AntDesign.Dropdown>(), dropdown => dropdown.Instance.GetPopupContainer == getPopupContainer);
+        }
+
+        [Fact]
+        public void FilterDropdownProps_are_forwarded_to_the_popup()
+        {
+            var popupContainer = new ElementReference();
+            Func<ElementReference, ElementReference> getPopupContainer = _ => popupContainer;
+            RenderFragment<RenderFragment> popupRender = content => builder => builder.AddContent(0, content);
+            var options = new TableFilterDropdownOptions
+            {
+                Placement = Placement.TopLeft,
+                Arrow = true,
+                ArrowPointAtCenter = true,
+                AutoAdjustOverflow = false,
+                RootClassName = "custom-filter-popup",
+                GetPopupContainer = getPopupContainer,
+                PopupRender = popupRender,
+            };
+
+            var cut = CreateFilterableTable(filterDropdownProps: options);
+
+            var dropdown = Assert.Single(cut.FindComponents<AntDesign.Dropdown>()).Instance;
+            Assert.Equal(Placement.TopLeft, dropdown.Placement);
+            Assert.True(dropdown.Arrow);
+            Assert.True(dropdown.ArrowPointAtCenter);
+            Assert.False(dropdown.AutoAdjustOverflow);
+            Assert.Equal("custom-filter-popup", dropdown.RootClassName);
+            Assert.Same(getPopupContainer, dropdown.GetPopupContainer);
+            Assert.Same(popupRender, dropdown.PopupRender);
         }
 
         [Fact]
@@ -474,6 +1145,19 @@ namespace AntDesign.Tests.Table
         }
 
         [Fact]
+        public async Task Filter_dropdown_open_change_callback_reports_open_and_close()
+        {
+            var openStates = new List<bool>();
+            var cut = CreateFilterableTable(onFilterDropdownOpenChange: openStates.Add);
+
+            await cut.Find(".ant-table-filter-trigger").ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
+            Assert.Equal(new[] { true }, openStates);
+
+            await cut.InvokeAsync(() => cut.FindComponent<AntDesign.Dropdown>().Instance.OnMaskClick.InvokeAsync());
+            Assert.Equal(new[] { true, false }, openStates);
+        }
+
+        [Fact]
         public async Task Filter_dropdown_can_remain_open_on_outside_click()
         {
             var cut = CreateFilterableTable(closeOnOutsideClick: false);
@@ -542,11 +1226,72 @@ namespace AntDesign.Tests.Table
             cut.WaitForAssertion(() => Assert.Single(cut.FindAll(".ant-table-tbody > tr")));
         }
 
+        [Fact]
+        public void FilteredValue_applies_external_controlled_value_changes()
+        {
+            var cut = CreateFilterableTable(filteredValue: new[] { "John" });
+
+            cut.WaitForAssertion(() =>
+            {
+                Assert.Contains("John", cut.Find(".ant-table-tbody").TextContent);
+                Assert.DoesNotContain("Jane", cut.Find(".ant-table-tbody").TextContent);
+            });
+
+            cut.FindComponent<PropertyColumn<Person, string>>().SetParametersAndRender(parameters =>
+                parameters.Add(column => column.FilteredValue, new[] { "Jane" }));
+
+            cut.WaitForAssertion(() =>
+            {
+                Assert.Contains("Jane", cut.Find(".ant-table-tbody").TextContent);
+                Assert.DoesNotContain("John", cut.Find(".ant-table-tbody").TextContent);
+                Assert.Equal("Jane", Assert.Single(GetFilterableHeaderColumn(cut).Filters.Where(filter => filter.Selected)).Value);
+            });
+        }
+
+        [Fact]
+        public void FilteredValue_notifies_binding_and_restores_value_when_owner_does_not_update()
+        {
+            IEnumerable? requestedValues = null;
+            var cut = CreateFilterableTable(
+                filteredValue: new[] { "John" },
+                filteredValueChanged: values => requestedValues = values);
+
+            cut.Find(".ant-table-filter-trigger").Click();
+            cut.FindAll(".ant-dropdown-menu-item").Single(item => item.TextContent.Contains("John")).Click();
+            cut.Find(".ant-table-filter-dropdown-btns .ant-btn-primary").Click();
+
+            cut.WaitForAssertion(() => Assert.NotNull(requestedValues));
+            Assert.Empty(requestedValues!.Cast<object>());
+            cut.WaitForAssertion(() =>
+            {
+                Assert.Contains("John", cut.Find(".ant-table-tbody").TextContent);
+                Assert.DoesNotContain("Jane", cut.Find(".ant-table-tbody").TextContent);
+            });
+        }
+
+        [Fact]
+        public void FilteredValue_null_controls_the_column_to_no_selected_values()
+        {
+            var cut = CreateFilterableTable(filteredValue: null, filteredValueSupplied: true);
+
+            cut.WaitForAssertion(() =>
+            {
+                Assert.Contains("John", cut.Find(".ant-table-tbody").TextContent);
+                Assert.Contains("Jane", cut.Find(".ant-table-tbody").TextContent);
+                Assert.Empty(GetFilterableHeaderColumn(cut).Filters.Where(filter => filter.Selected));
+            });
+        }
+
         private IRenderedComponent<Table<Person>> CreateFilterableTable(
             bool closeOnOutsideClick = true,
             bool filterOnClose = true,
             bool filterResetToDefaultFilteredValue = false,
-            IEnumerable<string>? defaultFilteredValue = null)
+            IEnumerable<string>? defaultFilteredValue = null,
+            IEnumerable? filteredValue = null,
+            bool filteredValueSupplied = false,
+            Action<IEnumerable>? filteredValueChanged = null,
+            Action<bool>? onFilterDropdownOpenChange = null,
+            TableFilterDropdownOptions? filterDropdownProps = null)
         {
             var persons = new[]
             {
@@ -572,15 +1317,34 @@ namespace AntDesign.Tests.Table
                 .Add(q => q.DataSource, persons)
                 .Add(q => q.ChildContent, _ => builder =>
                 {
-                    new ComponentParameterCollectionBuilder<PropertyColumn<Person, string>>()
+                    var columnParameters = new ComponentParameterCollectionBuilder<PropertyColumn<Person, string>>()
                         .Add(q => q.Property, person => person.Name)
                         .Add(q => q.Filters, filters)
                         .Add(q => q.FilterDropdownAutoClose, closeOnOutsideClick)
                         .Add(q => q.FilterOnClose, filterOnClose)
                         .Add(q => q.FilterResetToDefaultFilteredValue, filterResetToDefaultFilteredValue)
-                        .Add(q => q.DefaultFilteredValue, defaultFilteredValue)
-                        .Build()
-                        .ToRenderFragment<PropertyColumn<Person, string>>()(builder);
+                        .Add(q => q.DefaultFilteredValue, defaultFilteredValue);
+                    if (filterDropdownProps != null)
+                    {
+                        columnParameters.Add(q => q.FilterDropdownProps, filterDropdownProps);
+                    }
+                    if (filteredValue != null || filteredValueSupplied)
+                    {
+                        columnParameters.Add(q => q.FilteredValue, filteredValue);
+                    }
+
+                    if (filteredValueChanged != null)
+                    {
+                        columnParameters.Add(q => q.FilteredValueChanged,
+                            EventCallback.Factory.Create<IEnumerable>(this, filteredValueChanged));
+                    }
+
+                    if (onFilterDropdownOpenChange != null)
+                    {
+                        columnParameters.Add(q => q.OnFilterDropdownOpenChange, onFilterDropdownOpenChange);
+                    }
+
+                    columnParameters.Build().ToRenderFragment<PropertyColumn<Person, string>>()(builder);
                 }));
         }
 

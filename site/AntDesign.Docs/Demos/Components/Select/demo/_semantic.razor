@@ -5,9 +5,9 @@
     <Flex RefBack="@_popupContainerRef" Direction="FlexDirection.Vertical" Gap="FlexGap.Middle" Align="FlexAlign.Center"
           Style="position:absolute; margin-bottom:80px;">
         <Segmented TValue="string" Options="@_modes" AriaLabel="segmented control" AriaOrientation="horizontal" Role="radiogroup" TabIndex="0" @bind-Value="_mode" />
-        @if (_mode == "multiple")
+        @if (IsMultiple)
         {
-                    <Select TItemValue="string" TItem="string" Mode="SelectMode.Multiple" Open="true"
+            <Select TItemValue="string" TItem="string" Mode="SelectMode.Multiple" Open="@_semanticPopupOpen" OpenChanged="@OnSemanticOpenChanged"
                     Placement="AntDesign.Placement.BottomLeft" DefaultValues="_selected" AllowClear
                     MaxTagCount="AntDesign.Select.ResponsiveTag.Responsive" Placeholder="Please select"
                     Style="width:300px" DataSource="_options" GetPopupContainer="@GetPopupContainerElement" ClassNames="_semanticClasses" Styles="_semanticStyles">
@@ -16,8 +16,8 @@
         }
         else
         {
-            <Select TItemValue="string" TItem="string" Open="true" Placement="AntDesign.Placement.BottomLeft"
-                    DefaultValue='@("aojunhao123")' AllowClear Placeholder="Please select"
+            <Select TItemValue="string" TItem="string" Open="@_semanticPopupOpen" OpenChanged="@OnSemanticOpenChanged"
+                    Placement="AntDesign.Placement.BottomLeft" DefaultValue='@("aojunhao123")' AllowClear Placeholder="Please select"
                     Style="width:300px" DataSource="_options" GetPopupContainer="@GetPopupContainerElement" ClassNames="_semanticClasses" Styles="_semanticStyles">
                 <PrefixIcon>prefix</PrefixIcon>
             </Select>
@@ -30,6 +30,13 @@
     [Inject] private AntDesign.Extensions.Localization.ILocalizationService LocalizationService { get; set; }
     private string EffectiveLanguage => string.IsNullOrWhiteSpace(Language) ? LocalizationService.CurrentCulture.Name : Language;
     private string _mode = "single";
+    private bool IsMultiple => _mode == "multiple";
+    private bool _semanticPopupOpen = true;
+    private Task OnSemanticOpenChanged(bool _)
+    {
+        _semanticPopupOpen = true;
+        return Task.CompletedTask;
+    }
     private static readonly string[] _singleNodeOrder = ["root", "prefix", "content", "placeholder", "clear", "input", "suffix", "popup.root", "popup.list", "popup.listItem"];
     private static readonly string[] _multipleNodeOrder = ["root", "prefix", "content", "placeholder", "clear", "item", "itemContent", "itemRemove", "input", "suffix", "popup.root", "popup.list", "popup.listItem"];
     private readonly ForwardRef _popupContainerRef = new();
@@ -68,7 +75,6 @@
     private static readonly IReadOnlyDictionary<string, string> _semanticStyles = new Dictionary<string, string>
     {
         ["clear"] = "opacity: 1",
-        ["popup.root"] = "z-index: 1",
         ["suffix"] = "margin-inline-end: 24px",
     };
 }

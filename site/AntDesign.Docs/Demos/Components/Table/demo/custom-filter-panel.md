@@ -1,7 +1,7 @@
-﻿---
-order: 6.6
+---
+order: 10
 title:
-  en-US: Custom Filter Dropdown
+  en-US: Customized filter panel
   zh-CN: 自定义筛选器模板
 ---
 

@@ -1,5 +1,6 @@
 ---
-order: 3
+order: 101
+debug: true
 title:
   zh-CN: 嵌套链接
   en-US: Nested links

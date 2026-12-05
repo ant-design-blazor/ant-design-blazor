@@ -1,5 +1,5 @@
 ---
-order: 28
+order: 3
 title:
   zh-CN: 确认后提交
   en-US: Confirm to Apply

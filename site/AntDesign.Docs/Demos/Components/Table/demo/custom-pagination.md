@@ -1,5 +1,5 @@
 ---
-order: 99.1
+order: 1033
 title:
   en-US: Custom Pagination
   zh-CN: 自定义分页

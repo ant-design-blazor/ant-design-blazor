@@ -1,5 +1,5 @@
 ---
-order: 27
+order: 1028
 title:
   en-US: Resizable Column
   zh-CN: 可伸缩列

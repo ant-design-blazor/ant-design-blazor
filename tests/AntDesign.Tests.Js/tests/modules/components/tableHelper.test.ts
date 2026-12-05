@@ -47,3 +47,20 @@ describe('tableHelper.scrollTo', () => {
     }
   });
 });
+
+describe('tableHelper.isStickyScrollbarHidden', () => {
+  it('uses the supplied sticky container bottom instead of the window viewport', () => {
+    const table = { getBoundingClientRect: () => ({ top: 600, bottom: 900 }) } as HTMLElement;
+    const container = { getBoundingClientRect: () => ({ bottom: 700 }) } as HTMLElement;
+
+    expect(tableHelper.isStickyScrollbarHidden(table, container)).to.equal(false);
+  });
+
+  it('hides the scrollbar when the table is above or below the active viewport', () => {
+    const above = { getBoundingClientRect: () => ({ top: -100, bottom: 0 }) } as HTMLElement;
+    const below = { getBoundingClientRect: () => ({ top: window.innerHeight, bottom: window.innerHeight + 300 }) } as HTMLElement;
+
+    expect(tableHelper.isStickyScrollbarHidden(above)).to.equal(true);
+    expect(tableHelper.isStickyScrollbarHidden(below)).to.equal(true);
+  });
+});

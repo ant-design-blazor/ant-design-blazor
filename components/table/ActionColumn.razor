@@ -73,20 +73,23 @@ else if (!IsHeader && GetRowSpan(RowData) != 0 && GetColSpan(RowData) != 0)
 
         @if (AppendExpandColumn)
         {
-            <td class="ant-table-cell ant-table-row-expand-icon-cell">
+            <td class="@Table.GetSemanticClass("body.cell", "ant-table-cell ant-table-row-expand-icon-cell")" style="@Table.GetSemanticStyle("body.cell")">
                 @if (quick
                     ? Table.RowExpandable(rowData) && !Table.TreeMode
                     : Table.RowExpandable(rowData) && (!Table.TreeMode || !rowData.TableDataItem.HasChildren))
                 {
-                    <button type="button" @onclick="() => ToggleTreeNode(rowData)" @onclick:stopPropagation
-                            class="ant-table-row-expand-icon @(rowData.Expanded ? "ant-table-row-expand-icon-expanded" : "ant-table-row-expand-icon-collapsed")"
-                            aria-label="@(rowData.Expanded ? Table.Locale.Collapse : Table.Locale.Expand)"></button>
+                    @Table.GetExpandIconContent(rowData)
+                }
+                else if (!Table.TreeMode)
+                {
+                    <button type="button" class="ant-table-row-expand-icon ant-table-row-expand-icon-spaced"
+                            aria-label="@Table.Locale.Expand" aria-expanded="false"></button>
                 }
             </td>
         }
 
-        <td @attributes="@(quick ? GetAdditionalAttributes(null) : AdditionalAttributes)" class="@ClassMapper.Class" style="@($"{(quick ? QuickFixedStyle : FixedStyle)} {Style}")"
-            rowspan="@(quick ? (rowSpan > 1 ? rowSpan : false) : rowSpan)" colspan="@(quick ? (colSpan > 1 ? colSpan : false) : colSpan)" data-label="@(quick ? false : title)">
+        <td @attributes="@(quick ? GetAdditionalAttributes(null) : AdditionalAttributes)" class="@Table.GetSemanticClass("body.cell", ClassMapper.Class)" style="@GetBodyCellStyle(quick)"
+            rowspan="@(rowSpan > 1 ? rowSpan : false)" colspan="@(colSpan > 1 ? colSpan : false)" data-label="@(Table.Responsive ? title : false)">
 			@if (!quick && ColIndex == Table.TreeExpandIconColumnIndex && Table.TreeMode)
 			{
 				<span class="ant-table-row-indent indent-level-@rowData.Level" style="padding-left: @((CssSizeLength)(rowData.Level * Table.IndentSize));"></span>
@@ -109,5 +112,11 @@ else if (!IsHeader && GetRowSpan(RowData) != 0 && GetColSpan(RowData) != 0)
                 @ChildContent
             }
         </td>
+    }
+
+    string GetBodyCellStyle(bool quick)
+    {
+        var baseStyle = $"{(quick ? QuickFixedStyle : FixedStyle)} {Style}";
+        return Table.GetSemanticStyle("body.cell", string.IsNullOrWhiteSpace(baseStyle) ? null : baseStyle.Trim());
     }
 }

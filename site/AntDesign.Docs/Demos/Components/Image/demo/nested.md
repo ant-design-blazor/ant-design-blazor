@@ -1,5 +1,5 @@
 ---
-order: 8
+order: 11
 title:
   zh-CN: 嵌套预览
   en-US: Nested image preview

@@ -134,6 +134,10 @@
             // into the demo's horizontal padding, as it does in the React docs.
             // The generic scroll wrapper clips that final few pixels on narrow screens.
             ["& .code-box-demo:has(.ant-list-vertical) > .demo"] = new System.Collections.Generic.Dictionary<string, object> { ["overflow"] = "visible" },
+            // Typography's editable heading input is shifted left to align its
+            // text with the static heading. Keep that leading border outside
+            // the demo viewport instead of clipping it at the scroll wrapper.
+            ["&:has(.ant-typography-edit-content) .code-box-demo, &:has(.ant-typography-edit-content) .code-box-demo > .demo"] = new System.Collections.Generic.Dictionary<string, object> { ["overflow"] = "visible" },
             ["&[id^='components-grid-demo-'] .code-box-demo .ant-row > div"] = new System.Collections.Generic.Dictionary<string, object>
             {
                 ["minHeight"] = 30, ["marginTop"] = 8, ["marginBottom"] = 8, ["color"] = "#fff", ["textAlign"] = "center", ["borderRadius"] = 0
@@ -250,7 +254,7 @@
     private bool _codeExpand;
     private string _activeFileTab; // 当前激活的文件Tab
 
-    public static string GetDemoId(string componentName, string demoName) => $"components-{componentName.ToLowerInvariant()}-demo-{demoName}";
+    public static string GetDemoId(string componentName, string demoName) => $"components-{componentName.ToLowerInvariant()}-demo-{demoName.ToLowerInvariant()}";
 
     protected string DemoId => GetDemoId(ComponentName, Demo.Name);
 

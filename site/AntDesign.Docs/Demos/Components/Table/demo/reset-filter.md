@@ -1,6 +1,7 @@
 ---
+order: 9
 title:
-  en-US: Reset Filter
+  en-US: Reset filters and sorters
   zh-CN: 重置筛选
 ---
 

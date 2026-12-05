@@ -1,5 +1,5 @@
 ---
-order: 20
+order: 10
 title:
   zh-CN: 自定义选中标签
   en-US: Custom Selected Label Render

@@ -1,5 +1,5 @@
 ---
-order: 8
+order: 7
 title:
   zh-CN: 自定义预览工具栏
   en-US: Custom toolbar render

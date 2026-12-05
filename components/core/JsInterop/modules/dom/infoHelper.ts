@@ -186,6 +186,10 @@ export class infoHelper {
     return infos;
   }
 
+  static getElementsInfoArray(elements: any[]): domTypes.domInfo[] {
+    return (elements || []).map(element => this.getInfo(element));
+  }
+
   /**
    * Get all scrollable parents of an element
    * @param element

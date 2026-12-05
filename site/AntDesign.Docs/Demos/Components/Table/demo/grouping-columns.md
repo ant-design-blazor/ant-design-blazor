@@ -1,7 +1,7 @@
 ---
-order: 22
+order: 25
 title:
-  en-US: Grouping Headers
+  en-US: Grouping table head
   zh-CN: 表头分组
 ---
 

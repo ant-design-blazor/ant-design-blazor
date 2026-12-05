@@ -1,5 +1,5 @@
 ---
-order: 8
+order: 6
 title:
   zh-CN: 自定义 Semantic DOM 样式
   en-US: Custom semantic DOM styling

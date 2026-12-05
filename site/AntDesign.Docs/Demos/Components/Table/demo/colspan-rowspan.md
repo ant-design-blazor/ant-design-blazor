@@ -1,7 +1,7 @@
 ---
-order: 22.1
+order: 17
 title:
-  en-US: ColSpan and RowSpan
+  en-US: colSpan and rowSpan
   zh-CN: 表格行/列合并
 ---
 

@@ -1,5 +1,5 @@
 ---
-order: 5
+order: 3
 title:
   zh-CN: 多张图片预览
   en-US: Multiple image preview

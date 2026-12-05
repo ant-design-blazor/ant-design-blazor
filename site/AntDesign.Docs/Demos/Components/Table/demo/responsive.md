@@ -1,6 +1,7 @@
 ---
+order: 38
 title:
-  en-US: Responsive columns
+  en-US: Responsive
   zh-CN: 响应式列
 ---
 

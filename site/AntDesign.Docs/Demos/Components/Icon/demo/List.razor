@@ -45,7 +45,14 @@ else
                     {
                         <span class="@galleryStyles["newIconVersion"]">6.5.0</span>
                     }
-                    <DynamicComponent Type="@icon.ComponentType" Parameters="@GetIconParameters(icon)" @key="@icon.ComponentType.Name" />
+                    @if (icon.Theme == "twotone")
+                    {
+                        <Icon Type="@icon.Name" Theme="IconThemeType.TwoTone" TwoToneColor='@(new[] { "#1677ff" })' @key="@icon.ComponentType.Name" />
+                    }
+                    else
+                    {
+                        <Icon Type="@icon.Name" Theme="@(icon.Theme == "filled" ? IconThemeType.Fill : IconThemeType.Outline)" @key="@icon.ComponentType.Name" />
+                    }
                     <span class="@galleryStyles["iconName"]">@icon.ComponentType.Name</span>
                 </li>
             }
@@ -130,14 +137,8 @@ else
         {
             ["display"] = "grid",
             ["gridGap"] = "var(--ant-margin, 16px)",
-            // React uses six fixed columns on desktop. Below the docs
-            // navigation breakpoint, reduce the column count so labels remain
-            // readable in the narrow article pane.
+            // Keep React's six-column icon grid at every viewport width.
             ["gridTemplateColumns"] = "repeat(6, minmax(0, 1fr))",
-            ["@media only screen and (max-width: 992px)"] = new Dictionary<string, object>
-            {
-                ["gridTemplateColumns"] = "repeat(auto-fill, minmax(77px, 1fr))"
-            },
             ["margin"] = "var(--ant-margin, 16px) 0",
             ["padding"] = 0,
             ["direction"] = "ltr",
@@ -156,8 +157,8 @@ else
             ["paddingInlineStart"] = "0 !important",
             ["paddingInlineEnd"] = "0 !important",
             ["width"] = "100%",
-            ["minWidth"] = 0,
-            ["minHeight"] = 100,
+            ["height"] = 100,
+            ["overflow"] = "hidden",
             ["color"] = "#555",
             ["textAlign"] = "center",
             ["listStyle"] = "none",
@@ -200,13 +201,11 @@ else
         ["iconName"] = new Dictionary<string, object>
         {
             ["display"] = "block",
-            ["width"] = "100%",
             ["fontFamily"] = "'Lucida Console', Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace",
             ["fontSize"] = 14,
-            // Keep wrapped full names readable within the 100px gallery cells.
-            ["lineHeight"] = 1.25,
-            ["whiteSpace"] = "normal",
-            ["overflowWrap"] = "anywhere",
+            ["lineHeight"] = 2,
+            ["whiteSpace"] = "nowrap",
+            ["overflowWrap"] = "normal",
             ["transform"] = "scale(0.8)",
             ["textAlign"] = "center"
         },
@@ -280,11 +279,6 @@ else
         "twotone" => "TwoTone",
         _ => "Outlined"
     };
-
-    private static IDictionary<string, object> GetIconParameters(AntDesign.Icons.IconCatalogItem icon)
-        => icon.Theme == "twotone"
-            ? new Dictionary<string, object> { ["TwoToneColor"] = new[] { "#1677ff" } }
-            : null;
 
     protected override async Task OnInitializedAsync()
     {

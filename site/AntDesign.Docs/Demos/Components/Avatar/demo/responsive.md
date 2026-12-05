@@ -1,8 +1,8 @@
 ---
-order: 7
+order: 6
 title:
   zh-CN: 响应式尺寸
-  en-US: Responsive size
+  en-US: Responsive Size
 ---
 
 ## zh-CN

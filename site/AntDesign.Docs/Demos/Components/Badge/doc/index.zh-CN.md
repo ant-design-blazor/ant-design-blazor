@@ -29,6 +29,9 @@ cover: https://gw.alipayobjects.com/zos/antfincdn/6%26GF9WHwvY/Badge.svg
 | Size | 在设置了 `count` 的前提下有效，设置小圆点的大小 | `default` \| `small` | - |  |
 | Text | 状态点旁边的显示文本 | string | '' |  |
 | Title | 设置鼠标放在状态点上时显示的文字 | string | `count` |  |
+| RootClassName | 添加到根元素的类名 | string | - | 6.7.0 |
+| ClassNames | 设置 `root` 和 `indicator` 语义类名；`ClassNamesFunc` 接收当前 Badge 实例 | `IReadOnlyDictionary<string, string>` / 回调 | - | 6.7.0 |
+| Styles | 设置 `root` 和 `indicator` 语义样式；`StylesFunc` 接收当前 Badge 实例 | `IReadOnlyDictionary<string, string>` / 回调 | - | 6.7.0 |
 
 ### Badge.Ribbon
 
@@ -37,3 +40,10 @@ cover: https://gw.alipayobjects.com/zos/antfincdn/6%26GF9WHwvY/Badge.svg
 | Color | 自定义缎带的颜色 | string | - |  |
 | Placement | 缎带的位置 | `start` \| `end` | `end` |  |
 | Text | 缎带中填入的内容 | ReactNode | - |  |
+| RootClassName | 添加到根元素的类名 | string | - | 6.7.0 |
+| ClassNames | 设置 `root`、`content` 和 `indicator` 语义类名；`ClassNamesFunc` 接收当前 BadgeRibbon 实例 | `IReadOnlyDictionary<string, string>` / 回调 | - | 6.7.0 |
+| Styles | 设置 `root`、`content` 和 `indicator` 语义样式；`StylesFunc` 接收当前 BadgeRibbon 实例 | `IReadOnlyDictionary<string, string>` / 回调 | - | 6.7.0 |
+
+## Semantic DOM
+
+Badge 提供 `root` 和 `indicator` 插槽；Badge.Ribbon 提供 `root`、`content` 和 `indicator` 插槽。可通过语义样式示例直接定制组件节点。

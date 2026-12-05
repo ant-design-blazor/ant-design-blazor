@@ -1,5 +1,5 @@
 ---
-order: 19
+order: 21
 title:
   en-US: Fixed Columns
   zh-CN: 固定列

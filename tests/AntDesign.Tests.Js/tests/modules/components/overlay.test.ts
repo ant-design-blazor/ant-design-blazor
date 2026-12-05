@@ -179,9 +179,70 @@ describe('Overlay page scroll handling for local containers', () => {
 
     expect(overlay.calculatePosition.calledOnceWithExactly(true, false, undefined)).to.equal(true);
   });
+
+  it('keeps body-mounted fixed and stuck triggers anchored during document scroll', () => {
+    const overlay: any = Object.create(Overlay.prototype);
+    overlay.isContainerBody = true;
+    overlay.isTriggerFixed = true;
+    overlay.scrollableContainers = [];
+    overlay.overlayPreset = undefined;
+    overlay.calculatePosition = sinon.stub();
+
+    overlay.onScroll();
+
+    expect(overlay.calculatePosition.notCalled).to.equal(true);
+  });
+
+  it('recalculates fixed triggers moved by a local scroll container', () => {
+    const overlay: any = Object.create(Overlay.prototype);
+    overlay.isContainerBody = true;
+    overlay.isTriggerFixed = true;
+    overlay.scrollableContainers = [document.createElement('div')];
+    overlay.overlayPreset = undefined;
+    overlay.calculatePosition = sinon.stub();
+
+    overlay.onScroll();
+
+    expect(overlay.calculatePosition.calledOnceWithExactly(true, false, undefined)).to.equal(true);
+  });
 });
 
 describe('Overlay configuration reuse', () => {
+  it('returns the cached pointerdown position, width, and scoped tokens together', () => {
+    const overlay = document.createElement('div');
+    overlay.id = 'overlay';
+    overlay.style.width = '224px';
+    overlay.style.setProperty('--ant-color-primary', '#123456');
+    overlay.setAttribute('data-ant-immediate-positioned', '');
+    const position = { placement: Placement.BottomLeft, useLeft: true, useTop: true, left: 10, top: 20, zIndex: 1050 };
+    const previous = overlayHelper.overlayRegistry.overlay;
+    overlayHelper.overlayRegistry.overlay = { overlay, sanitizedPosition: position } as Overlay;
+    const getElement = sinon.stub(domInfoHelper, 'get').returns(overlay);
+
+    try {
+      expect(overlayHelper.getImmediateOverlayState('#overlay')).to.deep.equal({
+        position,
+        width: '224px',
+        inheritedTokenStyle: '--ant-color-primary:#123456'
+      });
+    } finally {
+      getElement.restore();
+      if (previous) overlayHelper.overlayRegistry.overlay = previous;
+      else delete overlayHelper.overlayRegistry.overlay;
+    }
+  });
+
+  it('does not return cached state before an immediate pointer open', () => {
+    const overlay = document.createElement('div');
+    overlay.id = 'overlay';
+    const getElement = sinon.stub(domInfoHelper, 'get').returns(overlay);
+    try {
+      expect(overlayHelper.getImmediateOverlayState('#overlay')).to.equal(null);
+    } finally {
+      getElement.restore();
+    }
+  });
+
   it('locks a Select popup to the trigger width before it is revealed', () => {
     const trigger = document.createElement('div');
     const overlay = document.createElement('div');
@@ -281,6 +342,19 @@ describe('Overlay configuration reuse', () => {
     expect(overlay.style.maxWidth).to.equal('');
   });
 
+  it('uses the untransformed layout width when the hidden popup is scaled', () => {
+    const trigger = document.createElement('div');
+    const overlay = document.createElement('div');
+    trigger.getBoundingClientRect = () => ({ width: 220 } as DOMRect);
+    overlay.getBoundingClientRect = () => ({ width: 432 } as DOMRect);
+    Object.defineProperty(overlay, 'offsetWidth', { configurable: true, value: 540 });
+
+    const width = overlayHelper.prepareOverlayWidth(overlay, trigger, 'custom', '540px', 'calc(100vw - 32px)');
+
+    expect(width).to.equal(540);
+    expect(overlay.style.width).to.equal('540px');
+  });
+
   it('measures content width against the actual Select trigger before revealing the popup', () => {
     const container = document.createElement('div');
     const wrapper = document.createElement('div');
@@ -327,6 +401,23 @@ describe('Overlay configuration reuse', () => {
       expect(width).to.equal('224');
       expect(overlay.style.visibility).to.equal('');
       expect(overlay.style.width).to.equal('224px');
+    } finally {
+      getElement.restore();
+    }
+  });
+
+  it('reuses the pointerdown-measured width before the managed open callback', () => {
+    const trigger = document.createElement('div');
+    const overlay = document.createElement('div');
+    overlay.style.width = '184.5px';
+    overlay.setAttribute('data-ant-immediate-positioned', '');
+    const getElement = sinon.stub(domInfoHelper, 'get').callsFake((element: unknown) => element === '#overlay' ? overlay : trigger);
+    try {
+      const width = overlayHelper.prepareOverlayWidthForShow('#overlay', '#trigger', '#container', 'content', '', 'auto');
+
+      expect(width).to.equal('184.5');
+      expect(overlay.style.width).to.equal('184.5px');
+      expect(overlay.style.visibility).to.equal('');
     } finally {
       getElement.restore();
     }

@@ -135,6 +135,7 @@
     "filterReset": "Reset",
     "selectAll": "Select current page",
     "selectInvert": "Invert current page",
+    "selectNone": "Select none",
     "selectionAll": "Select all data",
     "sortTitle": "Sort",
     "expand": "Expand row",
@@ -199,7 +200,8 @@
     "edit": "Edit",
     "copy": "Copy",
     "copied": "Copied",
-    "expand": "Expand"
+    "expand": "Expand",
+    "collapse": "Collapse"
   },
   "PageHeader": { "back": "Back" },
   "Form": {

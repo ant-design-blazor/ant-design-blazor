@@ -1,4 +1,5 @@
 ---
+order: 1001
 title:
   en-US: Component tokens
   zh-CN: 组件 Token

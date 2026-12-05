@@ -176,6 +176,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="AntDesign.Tests" />
+    <InternalsVisibleTo Include="AntDesign.TestKit" />
     <!--<InternalsVisibleTo Include="AntDesign.Docs" />-->
   </ItemGroup>
 </Project>

@@ -42,6 +42,7 @@ cover: https://gw.alipayobjects.com/zos/alicdn/RT_USzA48/DatePicker.svg
 | --- | --- | --- | --- | --- |
 | allowClear（TODO） | 是否显示清除按钮 | boolean | true |  |
 | ChangeOnClose        | 关闭时绑定输入值，为 false 时需要按回车键  | boolean | false                                                                                                       |  |
+| Components | 使用自定义 `RenderFragment<DatePickerPanelContext>` 替换日期选择面板。上下文提供当前显示日期以及 `OnHover`/`OnSelect` 回调；其他面板和按钮/输入框覆盖暂不支持。 | `DatePickerComponents` | - | 5.14.0 |
 | autoFocus | 自动获取焦点 | boolean | false |  |
 | BoundaryAdjustMode | `Dropdown` adjustment strategy (when for example browser resize is happening)         | TriggerBoundaryAdjustMode    | TriggerBoundaryAdjustMode.InView         |
 | className | 选择器 className | string | '' |  |

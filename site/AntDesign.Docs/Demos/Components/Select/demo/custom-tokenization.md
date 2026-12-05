@@ -1,5 +1,5 @@
 ---
-order: 13
+order: 20
 title:
   zh-CN: 自定义分词
   en-US: Custom tokenization
@@ -11,4 +11,4 @@ title:
 
 ## en-US
 
-Return the input unchanged until it matches your tokenization rule. This example splits on commas while preserving commas inside double quotes.
+Customize tokenization logic to split input with your own rules.

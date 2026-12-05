@@ -124,9 +124,10 @@ namespace AntDesign.Internal
             if (string.IsNullOrWhiteSpace(Action))
                 return;
 
-            if (Upload?.Trigger == UploadTrigger.Click)
+            if (Upload?.Trigger == UploadTrigger.Click && Upload.OpenFileDialogOnClick)
                 await JSRuntime.InvokeVoidAsync(JSInteropConstants.AddFileClickEventListener, _btn);
-            else
+
+            if (Upload?.Trigger == UploadTrigger.Paste || Upload?.Pastable == true)
                 await JSRuntime.InvokeVoidAsync(JSInteropConstants.AddPasteEventListener, _btn, _file, _currentInstance);
         }
 
@@ -135,9 +136,10 @@ namespace AntDesign.Internal
             if (string.IsNullOrWhiteSpace(Action))
                 return;
 
-            if (Upload?.Trigger == UploadTrigger.Click)
+            if (Upload?.Trigger == UploadTrigger.Click && Upload.OpenFileDialogOnClick)
                 await JSRuntime.InvokeVoidAsync(JSInteropConstants.RemoveFileClickEventListener, _btn);
-            else
+
+            if (Upload?.Trigger == UploadTrigger.Paste || Upload?.Pastable == true)
                 await JSRuntime.InvokeVoidAsync(JSInteropConstants.RemovePasteEventListener, _btn);
         }
 

@@ -573,7 +573,7 @@ export class tableHelper {
     }
 
   }
-  static bindTableScroll(wrapperRef, bodyRef, tableRef, headerRef, scrollX, scrollY, resizable, autoHeight) {
+  static bindTableScroll(wrapperRef, bodyRef, tableRef, headerRef, scrollX, scrollY, resizable, autoHeight, stickyContainer = null, stickyOffsetScroll = 0) {
     const syncHeaderColumnWidths = () => {
       if (!scrollY || !bodyRef || !headerRef) {
         return;
@@ -948,7 +948,7 @@ export class tableHelper {
       const stickyRef = wrapperRef.querySelector('.ant-table-sticky-scroll');
       const stickyBarRef = wrapperRef.querySelector('.ant-table-sticky-scroll-bar');
       if (stickyRef && stickyBarRef) {
-        tableHelper.enableStickyScroll(wrapperRef, bodyRef, stickyRef, stickyBarRef);
+        tableHelper.enableStickyScroll(wrapperRef, bodyRef, stickyRef, stickyBarRef, stickyContainer, stickyOffsetScroll);
       }
     }
   }
@@ -1088,29 +1088,30 @@ export class tableHelper {
     });
   }
 
-  static isTableBottomVisible(tableElement) {
+  static isStickyScrollbarHidden(tableElement: HTMLElement, container: Window | HTMLElement = window, offsetScroll = 0, scrollbarSize = 15) {
     if (!tableElement) return true;
-
-    // Find the viewport height
-    const viewportHeight = window.innerHeight;
     const tableRect = tableElement.getBoundingClientRect();
+    const viewportBottom = container === window
+      ? window.innerHeight
+      : (container as HTMLElement).getBoundingClientRect().bottom;
 
-    // 检查表格底部是否在视口之外
-    return tableRect.bottom <= viewportHeight;
+    return tableRect.bottom - scrollbarSize <= viewportBottom
+      || tableRect.top >= viewportBottom - offsetScroll;
   }
 
-  static enableStickyScroll(wrapperRef, bodyRef, stickyRef, stickyBarRef) {
+  static enableStickyScroll(wrapperRef, bodyRef, stickyRef, stickyBarRef, stickyContainer: HTMLElement | null = null, offsetScroll = 0) {
     if (!stickyRef || !stickyBarRef || !bodyRef) return;
+    const container = stickyContainer || window;
 
     const updateStickyScroll = () => {
       const { clientWidth, scrollWidth, scrollLeft } = bodyRef;
       
       // Check both scroll width and table bottom visibility
       const isScrollable = scrollWidth > clientWidth;
-      const isBottomVisible = tableHelper.isTableBottomVisible(wrapperRef);
+      const isHiddenByContainer = tableHelper.isStickyScrollbarHidden(wrapperRef, container, offsetScroll);
       
       // Only show sticky scroll when content is scrollable AND table bottom is not visible
-      if (!isScrollable || isBottomVisible) {
+      if (!isScrollable || isHiddenByContainer) {
         if (stickyRef.style.display !== 'none') {
           stickyRef.style.display = 'none';
         }
@@ -1200,7 +1201,7 @@ export class tableHelper {
       },
       {
         threshold: [0, 1],
-        root: null
+        root: container === window ? null : container as HTMLElement
       }
     );
 
@@ -1215,24 +1216,25 @@ export class tableHelper {
     const scrollHandler = () => {
       requestAnimationFrame(updateStickyScroll);
     };
-    window.addEventListener('scroll', scrollHandler, { passive: true });
+    container.addEventListener('scroll', scrollHandler, { passive: true });
 
     // Bind events
     stickyBarRef.addEventListener('mousedown', onMouseDown);
     bodyRef.addEventListener('scroll', scrollHandler, { passive: true });
-    window.addEventListener('resize', () => {
+    const resizeHandler = () => {
       requestAnimationFrame(() => {
         updateStickyBarWidth();
         updateStickyScroll();
       });
-    });
+    };
+    window.addEventListener('resize', resizeHandler);
 
     // Store cleanup function
     stickyRef.cleanup = () => {
       stickyBarRef.removeEventListener('mousedown', onMouseDown);
       bodyRef.removeEventListener('scroll', scrollHandler);
-      window.removeEventListener('scroll', scrollHandler);
-      window.removeEventListener('resize', updateStickyScroll);
+      container.removeEventListener('scroll', scrollHandler);
+      window.removeEventListener('resize', resizeHandler);
       resizeObserver.disconnect();
       visibilityObserver.disconnect();
     };

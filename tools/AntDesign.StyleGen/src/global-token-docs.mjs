@@ -14,7 +14,31 @@ function escapeMarkdown(value) {
   return String(value ?? '').replace(/\|/g, '\\|').replace(/[\r\n]+/g, ' ').trim();
 }
 
-export function renderGlobalTokenReference(metadata, language) {
+function escapeHtml(value) {
+  return String(value ?? '').replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+}
+
+function renderTokenValue(token, value) {
+  const name = token.name;
+  const text = String(value ?? '—');
+  const motion = name.startsWith('motionEase') && text.match(/^cubic-bezier\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)$/i);
+  if (motion) {
+    const [, ...points] = motion;
+    const [x1, y1, x2, y2] = points.map(Number);
+    const n = number => Number(number.toFixed(3));
+    const id = `global-token-motion-${name.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
+    const point1 = `${n(x1 * 180)} ${n(180 - y1 * 180)}`;
+    const point2 = `${n(x2 * 180)} ${n(180 - y2 * 180)}`;
+    return `<span class="design-token-motion-value"><svg class="design-token-motion-curve" width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="Cubic bezier motion curve ${escapeHtml(text)}"><title>Cubic Bezier Visualizer</title><defs><pattern id="${id}" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M 0 0 H 36 M 0 0 V 36 M 36 0 V 36 M 0 36 H 36" stroke="var(--ant-color-border-secondary, #f0f0f0)" stroke-width="2" shape-rendering="crispEdges" /></pattern></defs><rect width="180" height="180" fill="var(--ant-color-bg-container, #fff)" /><rect width="180" height="180" fill="url(#${id})" /><path class="design-token-motion-path" d="M 0 180 C ${point1}, ${point2}, 180 0" /><path class="design-token-motion-control" d="M 0 180 L ${point1} L ${point2} L 180 0" /><circle class="design-token-motion-point-end" cx="${n(x1 * 180)}" cy="${n(180 - y1 * 180)}" r="5" /><circle class="design-token-motion-point-start" cx="${n(x2 * 180)}" cy="${n(180 - y2 * 180)}" r="5" /></svg><code>${escapeHtml(text)}</code></span>`;
+  }
+  const colorName = /color|(?:^|)(?:bg|border|outline)$/i.test(name) && !/shadow|gradient/i.test(name);
+  if ((colorName || /^(#(?:[\da-f]{3,8})|rgba?\(|hsla?\()/i.test(text)) && /^(#(?:[\da-f]{3,8})|rgba?\(|hsla?\(|transparent$|white$|black$)/i.test(text)) {
+    return `<span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:${escapeHtml(text)}" aria-hidden="true"></span><code>${escapeHtml(text)}</code></span>`;
+  }
+  return `<code>${escapeHtml(text)}</code>`;
+}
+
+export function renderGlobalTokenReference(metadata, language, defaultValues = {}) {
   if (!metadata || typeof metadata !== 'object' || !metadata.global || typeof metadata.global !== 'object') {
     throw new Error('React token metadata must contain a global token map');
   }
@@ -38,23 +62,28 @@ export function renderGlobalTokenReference(metadata, language) {
   for (const source of ['seed', 'map', 'alias', ...groups.keys()].filter((value, index, all) => all.indexOf(value) === index)) {
     const tokens = groups.get(source);
     if (!tokens?.length) continue;
-    lines.push('', `### ${sourceNames[source] ?? source}`, '', '| Token | ' + (chinese ? '说明' : 'Description') + ' | CSS ' + (chinese ? '变量' : 'variable') + ' | ' + (chinese ? '类型' : 'Type') + ' |', '| --- | --- | --- | --- |');
+    lines.push('', `### ${sourceNames[source] ?? source}`, '', '| ' + (chinese ? 'Token 名称' : 'Token Name') + ' | ' + (chinese ? '说明' : 'Description') + ' | ' + (chinese ? '类型' : 'Type') + ' | ' + (chinese ? '默认值' : 'Default Value') + ' | CSS ' + (chinese ? '变量' : 'variable') + ' |', '| --- | --- | --- | --- | --- |');
     for (const token of tokens.sort((left, right) => left.name.localeCompare(right.name))) {
       const description = chinese ? token.desc || token.name : token.descEn || token.nameEn || token.name;
-      lines.push(`| \`${token.name}\` | ${escapeMarkdown(description)} | \`--ant-${kebabCase(token.name)}\` | \`${escapeMarkdown(token.type || 'unknown')}\` |`);
+      lines.push(`| \`${token.name}\` | ${escapeMarkdown(description)} | \`${escapeMarkdown(token.type || 'unknown')}\` | ${renderTokenValue(token, defaultValues[token.name])} | \`--ant-${kebabCase(token.name)}\` |`);
     }
   }
   lines.push(END);
   return lines.join('\n');
 }
 
-export async function syncGlobalTokenDocs({ metadataPath, englishPath, chinesePath }) {
+export async function syncGlobalTokenDocs({ metadataPath, defaultValuesPath, englishPath, chinesePath, englishPaths, chinesePaths }) {
   const metadata = JSON.parse(await readFile(metadataPath, 'utf8'));
-  for (const [path, language] of [[englishPath, 'en-US'], [chinesePath, 'zh-CN']]) {
+  const defaults = defaultValuesPath ? JSON.parse(await readFile(defaultValuesPath, 'utf8')) : {};
+  const targets = [
+    ...[...(englishPaths ?? []), ...(englishPath ? [englishPath] : [])].map(path => [path, 'en-US']),
+    ...[...(chinesePaths ?? []), ...(chinesePath ? [chinesePath] : [])].map(path => [path, 'zh-CN']),
+  ];
+  for (const [path, language] of targets) {
     const source = await readFile(path, 'utf8');
     const start = source.indexOf(BEGIN);
     const end = source.indexOf(END);
-    const generated = renderGlobalTokenReference(metadata, language);
+    const generated = renderGlobalTokenReference(metadata, language, defaults);
     const next = start >= 0 && end >= start
       ? `${source.slice(0, start)}${generated}${source.slice(end + END.length)}`
       : `${source.trimEnd()}\n\n${generated}\n`;

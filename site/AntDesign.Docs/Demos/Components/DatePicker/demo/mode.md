@@ -1,5 +1,5 @@
 ---
-order: 29
+order: 1010
 title:
   zh-CN: 面板模式
   en-US: Panel Mode

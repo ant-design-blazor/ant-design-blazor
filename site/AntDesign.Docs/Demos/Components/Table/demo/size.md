@@ -1,7 +1,7 @@
 ---
-order: 11
+order: 12
 title:
-  en-US: Size
+  en-US: size
   zh-CN: 紧凑型
 ---
 

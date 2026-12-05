@@ -301,6 +301,21 @@ namespace AntDesign
         [Parameter]
         public bool Drag { get; set; }
 
+        /// <summary>Whether clicking the trigger opens the native file picker.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public bool OpenFileDialogOnClick { get; set; } = true;
+
+        /// <summary>Whether files can be uploaded by pasting them while the trigger is focused.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public bool Pastable { get; set; }
+
+        /// <summary>Callback invoked when files are dropped onto the Upload area.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public EventCallback<DragEventArgs> OnDrop { get; set; }
+
         /// <summary>
         /// HTTP method of upload request
         /// </summary>
@@ -381,6 +396,12 @@ namespace AntDesign
         private void HandleDrag(DragEventArgs args)
         {
             _dragHover = args.Type == "dragover";
+        }
+
+        private async Task HandleDrop(DragEventArgs args)
+        {
+            _dragHover = false;
+            await OnDrop.InvokeAsync(args);
         }
 
         private string DragSortClass(UploadFileItem file)

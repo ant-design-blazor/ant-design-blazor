@@ -16,10 +16,10 @@ namespace AntDesign.Tests.Docs;
 public sealed class IconDemoParityTests : DocumentationTestBase
 {
     [Theory]
-    [InlineData("Icon", "scriptUrl", "components-icon-demo-scriptUrl")]
+    [InlineData("Icon", "scriptUrl", "components-icon-demo-scripturl")]
     [InlineData("Icon", "iconfont", "components-icon-demo-iconfont")]
-    [InlineData("Select", "TrackItemChanges", "components-select-demo-TrackItemChanges")]
-    public void Demo_and_contents_links_share_one_case_preserving_ID(string component, string demo, string expected)
+    [InlineData("Select", "TrackItemChanges", "components-select-demo-trackitemchanges")]
+    public void Demo_and_contents_links_share_one_lowercase_ID(string component, string demo, string expected)
         => Assert.Equal(expected, AntDesign.Docs.Shared.CodeBox.GetDemoId(component, demo));
 
     [Fact]
@@ -40,18 +40,23 @@ public sealed class IconDemoParityTests : DocumentationTestBase
     [Theory]
     [InlineData("en-US")]
     [InlineData("zh-CN")]
-    public async Task Compiled_metadata_registers_the_extra_and_updated_sources_and_API(string language)
+    public async Task Compiled_metadata_registers_the_React_v6_examples_and_API(string language)
     {
         var locale = new Mock<ILocalizationService>();
         locale.SetupGet(x => x.CurrentCulture).Returns(CultureInfo.GetCultureInfo(language));
         var service = new DemoService(locale.Object, new HttpClient(), Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>());
         var page = await service.GetComponentAsync("components/icon");
-        var extra = Assert.Single(page.DemoList.Where(d => d.Name == "two-tone-color"));
-        Assert.NotNull(extra.Component);
+        Assert.Equal(new[] { "list", "basic", "two-tone", "custom", "iconfont", "scriptUrl" },
+            page.DemoList.OrderBy(demo => demo.Order).Select(demo => demo.Name));
+        Assert.NotNull(page.DemoList.Single(d => d.Name == "two-tone").Component);
         Assert.Contains("HomeOutlined", page.DemoList.Single(d => d.Name == "basic").Code);
+        Assert.Contains("custom", page.DemoList.Select(d => d.Name));
+        Assert.Contains("iconfont", page.DemoList.Select(d => d.Name));
+        Assert.Contains("scriptUrl", page.DemoList.Select(d => d.Name));
         Assert.Contains("ComponentTemplate", page.ApiDoc);
         Assert.Contains("ScriptUrl", page.ApiDoc);
-        Assert.Contains("AdditionalAttributes", page.Desc);
+        Assert.Contains("AdditionalAttributes", page.ApiDoc);
+        Assert.Contains("id=\"set-two-tone-color\"", page.ApiDoc);
     }
 
     [Fact]
@@ -100,37 +105,4 @@ public sealed class IconDemoParityTests : DocumentationTestBase
         Assert.Empty(cut.FindAll("[className],[p-id]"));
     }
 
-    [Fact]
-    public void Two_tone_extension_retains_dynamic_color_changes_inside_the_React_demo()
-    {
-        var cut = RenderComponent<IconDemos.Twotone>();
-        var initial = cut.FindAll(".anticon-check-circle").Select(icon => icon.InnerHtml).ToArray();
-        Assert.Equal(7, initial.Length);
-        Assert.Equal(new[] { "#52c41a", "#f6ffed", "#52c41a" }, cut.FindAll(".anticon-check-circle")[0]
-            .QuerySelectorAll("path").Select(path => path.GetAttribute("fill")));
-        Assert.Equal(new[] { "#333", "#E6E6E6", "#333" }, cut.FindAll(".anticon-check-circle")[1]
-            .QuerySelectorAll("path").Select(path => path.GetAttribute("fill")));
-        cut.Find("button").Click();
-        var changed = cut.FindAll(".anticon-check-circle").Select(icon => icon.InnerHtml).ToArray();
-        Assert.Equal(7, changed.Length);
-        Assert.NotEqual(initial[0], changed[0]);
-        Assert.Equal(initial[1], changed[1]);
-        Assert.Equal(initial[2], changed[2]);
-        Assert.NotEqual(initial[3], changed[3]);
-        Assert.NotEqual(initial[4], changed[4]);
-        Assert.NotEqual(initial[6], changed[6]);
-        var icons = cut.FindAll(".anticon-check-circle");
-        Assert.Equal(new[] { "#333", "#E6E6E6", "#333" },
-            icons[1].QuerySelectorAll("path").Select(path => path.GetAttribute("fill")));
-        Assert.Equal(new[] { "#333", "#E6E6E6", "#333" },
-            icons[2].QuerySelectorAll("path").Select(path => path.GetAttribute("fill")));
-        Assert.Equal(new[] { "#f759ab", "#fff0f5", "#f759ab" },
-            icons[3].QuerySelectorAll("path").Select(path => path.GetAttribute("fill")));
-        Assert.Equal(new[] { "#f759ab", "#fff0f5", "#f759ab" },
-            icons[4].QuerySelectorAll("path").Select(path => path.GetAttribute("fill")));
-        Assert.Equal(new[] { "#f759ab", "#1677ff", "#f759ab" },
-            icons[5].QuerySelectorAll("path").Select(path => path.GetAttribute("fill")));
-        Assert.Equal(new[] { "#f759ab", "#1677ff", "#f759ab" },
-            icons[6].QuerySelectorAll("path").Select(path => path.GetAttribute("fill")));
-    }
 }

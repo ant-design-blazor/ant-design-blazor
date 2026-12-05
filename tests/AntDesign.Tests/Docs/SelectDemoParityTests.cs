@@ -11,6 +11,28 @@ namespace AntDesign.Tests.Docs;
 public sealed class SelectDemoParityTests : DocumentationTestBase
 {
     [Fact]
+    public void Generated_select_demo_order_matches_react_v6()
+    {
+        var expected = new[]
+        {
+            "basic", "search-filter-option", "multiple", "option-render", "tags", "coordinate",
+            "automatic-tokenization", "select-users", "custom-dropdown-menu", "variant", "custom-label-render",
+            "big-data", "placement", "style-class", "search", "search-multi-field", "size", "search-sort",
+            "optgroup", "label-in-value", "custom-tokenization", "suffix", "hide-selected", "custom-tag-render",
+            "responsive", "status", "maxCount"
+        };
+        var select = AntDesign.Docs.GeneratedDemoIndex.GetComponents("en-US")
+            .Single(component => component.Title == "Select");
+        var actual = select.DemoList
+            .OrderBy(demo => demo.Order)
+            .Select(demo => demo.Name)
+            .Where(name => expected.Contains(name))
+            .ToArray();
+
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
     public void Semantic_style_demo_uses_real_prefix_placeholder_and_popup_slots()
     {
         JSInterop.Setup<AntDesign.JsInterop.DomRect>(JSInteropConstants.GetBoundingClientRect, _ => true)
@@ -56,8 +78,9 @@ public sealed class SelectDemoParityTests : DocumentationTestBase
     }
 
     [Fact]
-    public void Semantic_preview_matches_react_popup_root_layering()
+    public void Semantic_preview_uses_css_layering_for_popup_root()
     {
+        JSInterop.Mode = JSRuntimeMode.Loose;
         var locale = new Mock<ILocalizationService>();
         locale.SetupGet(service => service.CurrentCulture).Returns(CultureInfo.GetCultureInfo("en-US"));
         Services.AddSingleton(locale.Object);
@@ -77,8 +100,8 @@ public sealed class SelectDemoParityTests : DocumentationTestBase
             });
         var cut = RenderComponent<AntDesign.Docs.Demos.Components.Select.demo._semantic>();
 
-        Assert.Equal("z-index: 1", cut.Find(".ant-select-dropdown").GetAttribute("style")
-            ?.Split(';').Select(declaration => declaration.Trim())
-            .Single(declaration => declaration.StartsWith("z-index:", System.StringComparison.Ordinal)));
+        Assert.True(cut.FindComponent<AntDesign.Internal.Overlay>().Instance.UseCssZIndex);
+        Assert.DoesNotContain("z-index:", cut.Find(".ant-select-dropdown").GetAttribute("style"),
+            System.StringComparison.OrdinalIgnoreCase);
     }
 }

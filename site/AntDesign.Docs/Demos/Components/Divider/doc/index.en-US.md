@@ -17,25 +17,17 @@ A divider line separates different content.
 
 
 
-| Property | Description | Type | Default Value |
-| --- | --- | --- | --- |
-| Dashed   | whether line is dashed| boolean         |false|
-| Orientation | position of title inside divider `left`, `right`, `center` | string         |-       |
-| Style |style object of container| CSS properties  | -  |
-| Type |direction type of divider| string | -  |
-| Plain |divider text show as plain style| boolean  | -  |
-| Size |Spacing size for horizontal dividers: `small`, `middle`, or `large`| string | - |
-| ClassNames |Semantic CSS classes keyed by `root`, `rail`, and `content`| `IReadOnlyDictionary<string, string>` | - |
-| Styles |Semantic inline CSS keyed by `root`, `rail`, and `content`| `IReadOnlyDictionary<string, string>` | - |
-
-## Semantic DOM
-
-| Slot | Class |
-| --- | --- |
-| root | `.ant-divider` |
-| rail | `.ant-divider-rail` |
-| content | `.ant-divider-inner-text` |
-
-## Design Token
-
-Divider tokens can be customized through `ConfigProvider.ThemeConfig.Components["Divider"]`, including `textPaddingInline`, `orientationMargin`, and `verticalMarginInline`.
+| Property | Description | Type | Default | Version | Global Config |
+| --- | --- | --- | --- | --- | --- |
+| ChildContent | Content displayed inside the divider. | RenderFragment | - | - | × |
+| ClassNames | Customize classes for the `root`, `rail`, and `content` semantic nodes. | IReadOnlyDictionary&lt;string, string&gt; | - | 6.0.0 | × |
+| Dashed | Render the divider as a dashed line. | bool | false | - | × |
+| Orientation | Divider direction: `Horizontal` or `Vertical`. Legacy `Left`, `Right`, and `Center` values continue to align a title. | DividerOrientation | Center | - | × |
+| OrientationMargin | Distance between a title and the nearest edge; accept a 0–1 ratio or a CSS value such as `32px` or `10%`. | object | - | - | × |
+| Plain | Use regular text styling for a divider title. | bool | false | 4.2.0 | × |
+| Size | Horizontal divider spacing: `small`, `middle`, or `large`. | string | - | 5.25.0 | × |
+| Styles | Customize inline styles for the `root`, `rail`, and `content` semantic nodes. | IReadOnlyDictionary&lt;string, string&gt; | - | 6.0.0 | × |
+| TitlePlacement | Place the title at `start`, `end`, or `center`. | string | center | - | × |
+| Type | Divider direction: `horizontal` or `vertical`. | DividerType | Horizontal | - | × |
+| Variant | Line style: `solid`, `dashed`, or `dotted`. | string | solid | 5.20.0 | × |
+| Vertical | Render the divider vertically; takes precedence over `Type` and `Orientation`. | bool | false | - | × |

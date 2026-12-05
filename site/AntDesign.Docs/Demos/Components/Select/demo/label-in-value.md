@@ -1,5 +1,5 @@
 ---
-order: 11
+order: 19
 title:
   zh-CN: 获得选项的文本
   en-US: Get value of selected item

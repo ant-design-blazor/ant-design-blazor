@@ -17,7 +17,8 @@
       "normalization": {
         "runtimeIdPattern": "^(?:ant-blazor-[a-zA-Z0-9_-]+|_r_[a-zA-Z0-9_-]+)$",
         "removeAttributes": [
-          "_bl_*"
+          "_bl_*",
+          "stoppropagation"
         ],
         "removeClassPatterns": [
           "^css-dev-only-do-not-override-",

@@ -1,5 +1,5 @@
 ---
-order: 9
+order: 8
 title:
   zh-CN: 自定义预览内容
   en-US: Custom preview render

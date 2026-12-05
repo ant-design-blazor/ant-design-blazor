@@ -135,6 +135,34 @@ public sealed class TwoToneColorTests : AntDesignTestBase
     }
 
     [Fact]
+    public void Runtime_two_tone_icon_explicitly_colors_catalog_paths_that_omit_fill()
+    {
+        var cut = RenderComponent<AntDesign.Icon>(p => p
+            .Add(x => x.Type, "edit")
+            .Add(x => x.Theme, IconThemeType.TwoTone)
+            .Add(x => x.TwoToneColor, "#1677ff"));
+
+        Assert.All(cut.FindAll("path"), path => Assert.NotNull(path.GetAttribute("fill")));
+        Assert.Contains("fill=\"#1677ff\"", cut.Markup);
+        Assert.Contains("fill=\"#e6f4ff\"", cut.Markup);
+        Assert.Empty(JSInterop.Invocations);
+    }
+
+    [Fact]
+    public void Runtime_two_tone_icon_without_color_keeps_original_missing_path_fill()
+    {
+        var originalSvg = IconService.GetIconImg("edit", IconThemeType.TwoTone);
+        Assert.Matches("<path\\b(?![^>]*\\bfill=)[^>]*>", originalSvg);
+
+        var cut = RenderComponent<AntDesign.Icon>(p => p
+            .Add(x => x.Type, "edit")
+            .Add(x => x.Theme, IconThemeType.TwoTone));
+
+        Assert.Matches("<path\\b(?![^>]*\\bfill=)[^>]*>", cut.Markup);
+        Assert.Empty(JSInterop.Invocations);
+    }
+
+    [Fact]
     public void Generated_icon_uses_an_explicit_primary_secondary_pair()
     {
         var cut = RenderComponent<CheckCircleTwoTone>(p => p.Add(x => x.TwoToneColor, new[] { "#123456", "#abcdef" }));
@@ -164,6 +192,19 @@ public sealed class TwoToneColorTests : AntDesignTestBase
         Assert.Equal(2, cut.FindAll("g > path").Count);
         Assert.Equal("none", cut.Find("svg > path").GetAttribute("fill"));
         Assert.Empty(cut.FindAll("[onload]"));
+        Assert.Empty(JSInterop.Invocations);
+    }
+
+    [Fact]
+    public void Custom_two_tone_svg_keeps_paths_without_explicit_fill()
+    {
+        const string svg = "<svg><path d=\"M0 0\"/><path fill=\"#333\"/></svg>";
+        var cut = RenderComponent<AntDesign.Icon>(p => p
+            .Add(x => x.Type, svg)
+            .Add(x => x.TwoToneColor, "#1677ff"));
+
+        Assert.Null(cut.Find("path").GetAttribute("fill"));
+        Assert.Contains("fill=\"#1677ff\"", cut.Markup);
         Assert.Empty(JSInterop.Invocations);
     }
 

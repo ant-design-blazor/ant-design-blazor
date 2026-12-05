@@ -1,32 +1,9 @@
 @namespace AntDesign
 @inherits AntDomComponentBase
+@using AntDesign.Internal
 
-<div class="@TriggerClass" style="@TriggerStyle" @onclick="Toggle">
-    @if (ChildContent is not null)
-    {
-        @ChildContent
-    }
-    else if (IsCleared)
-    {
-        <div class="ant-color-picker-clear" role="button" aria-label="Clear color" tabindex="@(Disabled ? -1 : 0)"
-             aria-disabled="@Disabled" @onclick="Clear" @onclick:stopPropagation="true" @onkeydown="OnClearKeyDown"></div>
-    }
-    else
-    {
-        <div class="ant-color-picker-color-block">
-            <div class="ant-color-picker-color-block-inner" style="background:@CurrentValue"></div>
-        </div>
-    }
-    @if (ShowText)
-    {
-        <div class="ant-color-picker-trigger-text">@DisplayValue</div>
-    }
-</div>
-@if (Open && !Disabled)
-{
-    <div class="ant-popover ant-color-picker ant-color-picker-css-var" role="dialog" @onclick:stopPropagation="true">
-        <div class="ant-popover-container">
-            <div class="ant-popover-content">
+@{
+    RenderFragment panelOverlay = @<div role="dialog">
                 <div class="ant-color-picker-inner">
                     @if (AllowClear)
                     {
@@ -133,7 +110,11 @@
                     }
                     </div>
                 </div>
-            </div>
-        </div>
-    </div>
+    </div>;
 }
+
+<Popover Visible="Open" VisibleChanged="HandleVisibleChanged" ComplexAutoCloseAndVisible="true" DestroyOnHidden="DestroyOnHidden" Disabled="Disabled" Trigger="Trigger"
+         Placement="Placement" Arrow="Arrow" ArrowPointAtCenter="ArrowPointAtCenter" GetPopupContainer="GetPopupContainer"
+         BoundaryAdjustMode="@(AutoAdjustOverflow ? TriggerBoundaryAdjustMode.InView : TriggerBoundaryAdjustMode.None)"
+         OverlayClassName="ant-color-picker ant-color-picker-css-var" PopupWidthMode="content-only"
+         OverlayDisplayStyle="block" UseCssZIndex Unbound="@BuildTrigger" ContentTemplate="@panelOverlay" />

@@ -168,7 +168,7 @@ namespace AntDesign
         public int? TabIndex { get; set; }
 
         private IList<SegmentedItem<TValue>> _items = new List<SegmentedItem<TValue>>();
-        private Dictionary<string, HtmlElement> _itemRefs;
+        private HtmlElement[] _itemRefs;
 
         protected string PrefixCls => "ant-segmented";
 
@@ -297,25 +297,32 @@ namespace AntDesign
         private async Task GetItemElememt()
         {
             var refs = _items.Select(x => x.Ref).ToArray();
-            _itemRefs = await JsInvokeAsync<Dictionary<string, HtmlElement>>(JSInteropConstants.GetElementsDomInfo, refs);
+            _itemRefs = await JsInvokeAsync<HtmlElement[]>(JSInteropConstants.DomInfoHelper.GetElementsDomInfoArray, refs);
         }
 
         private async Task ThumbAnimation(SegmentedItem<TValue> item)
         {
-            if (_itemRefs == null)
+            if (_itemRefs == null || _itemRefs.Length < _items.Count || _items.Count == 0)
+            {
+                return;
+            }
+
+            var activeIndex = Math.Clamp(_activeIndex, 0, _items.Count - 1);
+            var targetIndex = _items.IndexOf(item);
+            if (targetIndex < 0)
             {
                 return;
             }
 
             _sliding = true;
             _slidingCls = "ant-segmented-thumb ant-segmented-thumb-motion ant-segmented-thumb-motion-appear ant-segmented-thumb-motion-appear-start";
-            _slidingStyle = FormattableString.Invariant($"transform: translateX({_itemRefs[_items[_activeIndex].Id].OffsetLeft}px); width: {_itemRefs[_items[_activeIndex].Id].ClientWidth}px;");
+            _slidingStyle = FormattableString.Invariant($"transform: translateX({_itemRefs[activeIndex].OffsetLeft}px); width: {_itemRefs[activeIndex].ClientWidth}px;");
 
             StateHasChanged();
             await Task.Delay(100);
 
             _slidingCls = "ant-segmented-thumb ant-segmented-thumb-motion ant-segmented-thumb-motion-appear ant-segmented-thumb-motion-appear-active ";
-            _slidingStyle = FormattableString.Invariant($"transform: translateX({_itemRefs[item.Id].OffsetLeft}px); width: {_itemRefs[item.Id].ClientWidth}px;");
+            _slidingStyle = FormattableString.Invariant($"transform: translateX({_itemRefs[targetIndex].OffsetLeft}px); width: {_itemRefs[targetIndex].ClientWidth}px;");
 
             StateHasChanged();
             await Task.Delay(300);

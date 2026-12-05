@@ -28,6 +28,12 @@ export function normalizeDemoId(id = '') {
   return id.replace(/^components-/i, '').replace(/[^a-z0-9]/gi, '').toLowerCase();
 }
 
+export function filterRoutesBySelection(routes, selectedSlugs, getSlug = (route) => route.slug) {
+  return selectedSlugs
+    ? routes.filter((route) => selectedSlugs.has(normalizeDemoId(getSlug(route))))
+    : routes;
+}
+
 export function isElementRenderedInCurrentState(element) {
   const view = element?.ownerDocument?.defaultView;
   if (!view) return true;
@@ -495,15 +501,34 @@ async function main() {
   });
   let browser = await launchBrowser();
   try {
-    const routePage = await browser.newPage();
-    // `/components` is a 404 on the React Dumi site; use the actual overview
-    // page so route discovery runs against a rendered component catalog.
-    const reactRoutes = await readRoutes(routePage, withLightTheme(`${reactBaseUrl}/components/overview`));
-    const blazorRoutes = await readRoutes(routePage, withLightTheme(`${blazorBaseUrl}/en-US/components/overview`));
-    await routePage.close();
-    const pairs = matchComponentRoutes(reactRoutes, blazorRoutes);
+    const onlySlugs = args.only ? new Set(args.only.split(',').map(normalizeDemoId)) : null;
+    let reactRoutes;
+    let blazorRoutes;
+    let pairs;
+    if (args.only) {
+      const focusedSlugs = [...new Set(args.only.split(',').map((slug) => slug.trim()).filter(Boolean))];
+      const focused = focusedSlugs.map((slug) => {
+        const normalizedSlug = slug.toLowerCase();
+        const routeName = normalizedSlug.split('-').map((part) => part[0]?.toUpperCase() + part.slice(1)).join('');
+        return {
+          react: { slug: normalizedSlug, name: routeName, path: `/components/${normalizedSlug}` },
+          blazor: { slug: normalizedSlug, name: routeName, path: `/en-US/components/${routeName}` },
+        };
+      });
+      reactRoutes = focused.map(({ react }) => react);
+      blazorRoutes = focused.map(({ blazor }) => blazor);
+      pairs = { matched: focused, missing: [], excluded: [], extra: [] };
+    } else {
+      const routePage = await browser.newPage();
+      // `/components` is a 404 on the React Dumi site; use the actual overview
+      // page so route discovery runs against a rendered component catalog.
+      reactRoutes = await readRoutes(routePage, withLightTheme(`${reactBaseUrl}/components/overview`));
+      blazorRoutes = await readRoutes(routePage, withLightTheme(`${blazorBaseUrl}/en-US/components/overview`));
+      await routePage.close();
+      pairs = matchComponentRoutes(reactRoutes, blazorRoutes);
+    }
     const missingReactRouteDemos = [];
-    for (const route of pairs.missing) {
+    for (const route of filterRoutesBySelection(pairs.missing, onlySlugs)) {
       const react = await readRouteDemos(browser, `${reactBaseUrl}${route.path}`);
       missingReactRouteDemos.push({
         name: route.name,
@@ -511,10 +536,7 @@ async function main() {
         blockers: react.errors,
       });
     }
-    const onlySlugs = args.only ? new Set(args.only.split(',').map(normalizeDemoId)) : null;
-    const selectedPairs = onlySlugs
-      ? pairs.matched.filter((pair) => onlySlugs.has(normalizeDemoId(pair.react.slug)))
-      : pairs.matched;
+    const selectedPairs = filterRoutesBySelection(pairs.matched, onlySlugs, (pair) => pair.react.slug);
     let resumedComponents = [];
     if (args.resume && args.report) {
       try {

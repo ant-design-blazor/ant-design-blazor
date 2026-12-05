@@ -1,0 +1,29 @@
+<Paragraph Copyable>This is a copyable text.</Paragraph>
+<Paragraph Copyable CopyConfig="@replaceText">Replace copy text.</Paragraph>
+<Paragraph Copyable CopyConfig="@customTooltips">Custom Copy icon and replace tooltips text.</Paragraph>
+<Paragraph Copyable CopyConfig="@hiddenTooltips">Hide copy tooltips.</Paragraph>
+<Paragraph Copyable CopyConfig="@asyncText">Request copy text.</Paragraph>
+<Paragraph Copyable Actions="@startActions">Copy action at the start.</Paragraph>
+<Text Copyable CopyConfig="@textCopy" />
+
+@code {
+    private readonly TypographyCopyableConfig replaceText = new() { Text = "Hello, Ant Design!" };
+    private RenderFragment copyIcon => @<Icon Type="smile" Theme="IconThemeType.Outline" />;
+    private RenderFragment copiedIcon => @<Icon Type="smile" Theme="IconThemeType.Fill" />;
+    private TypographyCopyableConfig customTooltips => new()
+    {
+        Icon = copyIcon,
+        CopiedIcon = copiedIcon,
+        Tooltips = ["click here", "you clicked!!"]
+    };
+    private readonly TypographyCopyableConfig hiddenTooltips = new() { TooltipsEnabled = false };
+    private readonly TypographyCopyableConfig asyncText = new() { TextProvider = GetAsyncText };
+    private readonly TypographyCopyableConfig textCopy = new() { Text = "text to be copied" };
+    private readonly TypographyActionsConfig startActions = new() { Placement = TypographyActionPlacement.Start };
+
+    private static async Task<string> GetAsyncText()
+    {
+        await Task.Delay(500);
+        return "Request text";
+    }
+}

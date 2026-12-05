@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using System.Collections.Generic;
+using AntDesign.Core.Documentation;
 using Microsoft.AspNetCore.Components;
 using OneOf;
 
@@ -31,8 +32,19 @@ namespace AntDesign
         /// Item flow direction
         /// </summary>
         /// <default value="SpaceDirection.Horizontal" />
+        [PublicApi("6.0.0")]
         [Parameter]
         public SpaceDirection Direction { get; set; } = SpaceDirection.Horizontal;
+
+        /// <summary>Preferred direction API. When set, it takes precedence over Vertical and Direction.</summary>
+        [PublicApi("6.0.0")]
+        [Parameter]
+        public SpaceDirection? Orientation { get; set; }
+
+        /// <summary>Vertical orientation alias; Orientation takes precedence when supplied.</summary>
+        [PublicApi("6.0.0")]
+        [Parameter]
+        public bool Vertical { get; set; }
 
         /// <summary>
         /// Size of space between items
@@ -62,6 +74,11 @@ namespace AntDesign
         [Parameter]
         public RenderFragment Split { get; set; }
 
+        /// <summary>Preferred separator API. When set, it takes precedence over Split.</summary>
+        [PublicApi("6.0.0")]
+        [Parameter]
+        public RenderFragment Separator { get; set; }
+
         /// <summary>
         /// Content of space - should contain SpaceItem elements
         /// </summary>
@@ -80,13 +97,17 @@ namespace AntDesign
 
         private readonly IList<SpaceItem> _items = new List<SpaceItem>();
 
-        private bool HasAlign => Align.IsIn(SpaceAlign.Start, SpaceAlign.End, SpaceAlign.Center, SpaceAlign.Baseline);
+        private bool HasAlign => Align.IsIn(SpaceAlign.Start, SpaceAlign.End, SpaceAlign.Center, SpaceAlign.Baseline, SpaceAlign.Stretch);
 
         private const string PrefixCls = "ant-space";
 
         private OneOf<SpaceSize, string, (string, string)> _size = SpaceSize.Small;
 
-        private string InnerStyle => Wrap && Direction == SpaceDirection.Horizontal ? "flex-wrap: wrap;" : "";
+        private SpaceDirection EffectiveDirection => Orientation ?? (Vertical ? SpaceDirection.Vertical : Direction);
+
+        internal RenderFragment EffectiveSeparator => Separator ?? Split;
+
+        private string InnerStyle => Wrap && EffectiveDirection == SpaceDirection.Horizontal ? "flex-wrap: wrap;" : "";
 
         private string _gapStyle = "";
 
@@ -104,16 +125,17 @@ namespace AntDesign
             [SpaceAlign.Start] = "start",
             [SpaceAlign.End] = "end",
             [SpaceAlign.Center] = "center",
-            [SpaceAlign.Baseline] = "baseline"
+            [SpaceAlign.Baseline] = "baseline",
+            [SpaceAlign.Stretch] = "stretch"
         };
 
         private void SetClass()
         {
-            ClassMapper
+            ClassMapper.Clear()
                 .Add(SemanticClass("root", PrefixCls))
-                .Get(() => $"{PrefixCls}-{Direction.ToString().ToLowerInvariant()}")
+                .Get(() => $"{PrefixCls}-{EffectiveDirection.ToString().ToLowerInvariant()}")
                 .GetIf(() => $"{PrefixCls}-align-{_alignMap[Align]}", () => HasAlign)
-                .If($"{PrefixCls}-align-center", () => !HasAlign && Direction == SpaceDirection.Horizontal)
+                .If($"{PrefixCls}-align-center", () => !HasAlign && EffectiveDirection == SpaceDirection.Horizontal)
                 .GetIf(() => $"{PrefixCls}-gap-row-{GetGapSizeName(_size.AsT0)}", () => _size.IsT0)
                 .GetIf(() => $"{PrefixCls}-gap-col-{GetGapSizeName(_size.AsT0)}", () => _size.IsT0)
                 .If($"{PrefixCls}-rtl", () => RTL);
@@ -168,6 +190,13 @@ namespace AntDesign
             SetClass();
             ChangeSize();
             base.OnInitialized();
+        }
+
+        protected override void OnParametersSet()
+        {
+            SetClass();
+            ChangeSize();
+            base.OnParametersSet();
         }
     }
 }

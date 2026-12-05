@@ -142,7 +142,7 @@ namespace AntDesign.Theming
             string Token(string name, string fallback = null) => tokens.TryGetValue(name, out var value) && !string.IsNullOrWhiteSpace(value) ? value : fallback;
             double Number(string name, double fallback = 0) => double.TryParse(Token(name), NumberStyles.Float, CultureInfo.InvariantCulture, out var value) && value != 0 ? value : fallback;
             double Value(string name, double fallback) => input.TryGetValue(name, out var value) && double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed) && parsed != 0 ? parsed : fallback;
-            string Format(double value) => value.ToString("0.####################", CultureInfo.InvariantCulture);
+            string Format(double value) => value.ToString("R", CultureInfo.InvariantCulture);
             double Round(double value) => Math.Round(value, 1, MidpointRounding.AwayFromZero);
 
             var fontSize = Value("inputFontSize", Number("fontSize", 14));
@@ -211,8 +211,8 @@ namespace AntDesign.Theming
             if (value is OneOf.IOneOf union) return SerializeScalar(union.Value);
             if (value is string text) return string.IsNullOrWhiteSpace(text) ? null : text;
             if (value is bool boolean) return boolean ? "true" : null;
-            if (value is double number) return number == 0 ? null : number.ToString("0.####################", CultureInfo.InvariantCulture);
-            if (value is float single) return single == 0 ? null : single.ToString("0.####################", CultureInfo.InvariantCulture);
+            if (value is double number) return number == 0 ? null : number.ToString("R", CultureInfo.InvariantCulture);
+            if (value is float single) return single == 0 ? null : single.ToString("R", CultureInfo.InvariantCulture);
             if (value is int integer) return integer == 0 ? null : integer.ToString(CultureInfo.InvariantCulture);
             return value.ToString();
         }

@@ -1,5 +1,5 @@
 ---
-order: 15
+order: 9
 title:
   zh-CN: 拖拽手柄排序
   en-US: Drag sorting with handle

@@ -1,6 +1,7 @@
 ---
+order: 22
 title:
-  en-US: Fixed Gapped Columns
+  en-US: Stack Fixed Columns
   zh-CN: 固定间隔列
 ---
 

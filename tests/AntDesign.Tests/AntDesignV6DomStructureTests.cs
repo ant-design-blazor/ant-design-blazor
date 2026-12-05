@@ -510,7 +510,7 @@ public sealed class AntDesignV6DomStructureTests : AntDesignTestBase
 
         Assert.NotNull(cut.Find(".ant-typography"));
         Assert.NotNull(cut.Find(".ant-typography-actions"));
-        Assert.Equal(2, cut.FindAll(".ant-typography-action").Count);
+        Assert.Equal(2, cut.FindAll(".ant-typography-edit, .ant-typography-copy").Count);
     }
 
     [Fact]
@@ -794,6 +794,249 @@ public sealed class AntDesignV6DomStructureTests : AntDesignTestBase
         Assert.NotNull(cut.Find(".slick-slider.slick-initialized"));
         Assert.NotNull(cut.Find(".slick-slide.slick-active.slick-current"));
         Assert.Equal("Slide 1", cut.Find(".slick-slide.slick-active").TextContent.Trim());
+    }
+
+    [Fact]
+    public void Carousel_root_class_name_is_appended_to_the_root()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+
+        var cut = Context.RenderComponent<AntDesign.Carousel>(parameters => parameters
+            .Add(x => x.RootClassName, "custom-carousel")
+            .AddChildContent<AntDesign.CarouselSlick>(slide => slide.AddChildContent("Slide 1")));
+
+        Assert.Equal("ant-carousel custom-carousel css-var-root", cut.Find(".ant-carousel").ClassName);
+    }
+
+    [Fact]
+    public void Carousel_initializes_desktop_dragging_when_enabled()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+
+        var cut = Context.RenderComponent<AntDesign.Carousel>(parameters => parameters
+            .Add(x => x.Draggable, true)
+            .Add(x => x.Swipe, false)
+            .AddChildContent<AntDesign.CarouselSlick>(slide => slide.AddChildContent("Slide 1")));
+
+        Assert.Contains(JSInterop.Invocations, invocation => invocation.Identifier == "AntDesign.interop.carouselDragHelper.initialize");
+    }
+
+    [Fact]
+    public void Carousel_initial_slide_selects_the_requested_slide_without_change_callbacks()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var changeCount = 0;
+
+        var cut = Context.RenderComponent<AntDesign.Carousel>(parameters => parameters
+            .Add(x => x.InitialSlide, 1)
+            .Add(x => x.BeforeChange, (_, _) => changeCount++)
+            .AddChildContent<AntDesign.CarouselSlick>(slide => slide.AddChildContent("Slide 1"))
+            .AddChildContent<AntDesign.CarouselSlick>(slide => slide.AddChildContent("Slide 2"))
+            .AddChildContent<AntDesign.CarouselSlick>(slide => slide.AddChildContent("Slide 3")));
+
+        Assert.Equal("Slide 2", cut.Find(".slick-slide.slick-active").TextContent.Trim());
+        Assert.Equal("slick-active", cut.FindAll(".slick-dots li")[1].ClassName);
+        Assert.Equal(0, changeCount);
+    }
+
+    [Fact]
+    public void Carousel_accepts_slide_changes_during_animation_by_default()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+
+        var cut = Context.RenderComponent<AntDesign.Carousel>(parameters => parameters
+            .Add(x => x.Swipe, false)
+            .AddChildContent<AntDesign.CarouselSlick>(slide => slide.AddChildContent("Slide 1"))
+            .AddChildContent<AntDesign.CarouselSlick>(slide => slide.AddChildContent("Slide 2"))
+            .AddChildContent<AntDesign.CarouselSlick>(slide => slide.AddChildContent("Slide 3")));
+
+        cut.Instance.GoTo(1);
+        cut.Instance.GoTo(2);
+
+        Assert.Equal("Slide 3", cut.Find(".slick-slide.slick-active").TextContent.Trim());
+    }
+
+    [Fact]
+    public void Carousel_shows_and_scrolls_multiple_slides_with_paged_dots()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+
+        var cut = Context.RenderComponent<AntDesign.Carousel>(parameters => parameters
+            .Add(x => x.Infinite, false)
+            .Add(x => x.Arrows, true)
+            .Add(x => x.Speed, 0)
+            .Add(x => x.SlidesToShow, 2)
+            .Add(x => x.SlidesToScroll, 2)
+            .AddChildContent<AntDesign.CarouselSlick>(slide => slide.AddChildContent("Slide 1"))
+            .AddChildContent<AntDesign.CarouselSlick>(slide => slide.AddChildContent("Slide 2"))
+            .AddChildContent<AntDesign.CarouselSlick>(slide => slide.AddChildContent("Slide 3"))
+            .AddChildContent<AntDesign.CarouselSlick>(slide => slide.AddChildContent("Slide 4"))
+            .AddChildContent<AntDesign.CarouselSlick>(slide => slide.AddChildContent("Slide 5")));
+
+        Assert.Equal(new[] { "Slide 1", "Slide 2" }, cut.FindAll(".slick-slide.slick-active").Select(x => x.TextContent.Trim()));
+        Assert.Equal(3, cut.FindAll(".slick-dots li").Count);
+
+        cut.Instance.Next();
+        Assert.Equal(new[] { "Slide 3", "Slide 4" }, cut.FindAll(".slick-slide.slick-active").Select(x => x.TextContent.Trim()));
+
+        cut.Instance.Next();
+        Assert.Equal(new[] { "Slide 4", "Slide 5" }, cut.FindAll(".slick-slide.slick-active").Select(x => x.TextContent.Trim()));
+        Assert.Equal("slick-active", cut.FindAll(".slick-dots li")[2].ClassName);
+        Assert.Contains("slick-disabled", cut.Find(".slick-next").ClassName);
+
+        cut.Instance.Previous();
+        Assert.Equal(new[] { "Slide 2", "Slide 3" }, cut.FindAll(".slick-slide.slick-active").Select(x => x.TextContent.Trim()));
+    }
+
+    [Fact]
+    public void Carousel_infinite_mode_clones_enough_slides_to_fill_the_viewport()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+
+        var cut = Context.RenderComponent<AntDesign.Carousel>(parameters => parameters
+            .Add(x => x.SlidesToShow, 2)
+            .Add(x => x.SlidesToScroll, 2)
+            .AddChildContent<AntDesign.CarouselSlick>(slide => slide.AddChildContent("Slide 1"))
+            .AddChildContent<AntDesign.CarouselSlick>(slide => slide.AddChildContent("Slide 2"))
+            .AddChildContent<AntDesign.CarouselSlick>(slide => slide.AddChildContent("Slide 3"))
+            .AddChildContent<AntDesign.CarouselSlick>(slide => slide.AddChildContent("Slide 4")));
+
+        Assert.Equal(4, cut.FindAll(".slick-slide.slick-cloned").Count);
+        Assert.Equal(new[] { "Slide 1", "Slide 2" }, cut.FindAll(".slick-slide.slick-active").Select(x => x.TextContent.Trim()));
+        Assert.Equal(2, cut.FindAll(".slick-dots li").Count);
+
+        cut.Instance.GoTo(3);
+        Assert.Equal(new[] { "Slide 4", "Slide 1" }, cut.FindAll(".slick-slide.slick-active").Select(x => x.TextContent.Trim()));
+    }
+
+    [Fact]
+    public void Carousel_fade_effect_keeps_infinite_navigation_without_track_clones()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+
+        var cut = Context.RenderComponent<AntDesign.Carousel>(parameters => parameters
+            .Add(x => x.Speed, 0)
+            .Add(x => x.Effect, AntDesign.CarouselEffect.Fade)
+            .AddChildContent<AntDesign.CarouselSlick>(slide => slide.AddChildContent("Slide 1"))
+            .AddChildContent<AntDesign.CarouselSlick>(slide => slide.AddChildContent("Slide 2")));
+
+        cut.Instance.GoTo(1);
+        Assert.Equal("Slide 2", cut.Find(".slick-slide.slick-active").TextContent.Trim());
+        cut.Instance.Next();
+
+        Assert.Equal("Slide 1", cut.Find(".slick-slide.slick-active").TextContent.Trim());
+        Assert.Empty(cut.FindAll(".slick-slide.slick-cloned"));
+    }
+
+    [Fact]
+    public async Task Carousel_uses_speed_and_notifies_before_and_after_slide_changes()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var changes = new List<(int Current, int Next)>();
+        var afterChange = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        var cut = Context.RenderComponent<AntDesign.Carousel>(parameters => parameters
+            .Add(x => x.Speed, 20)
+            .Add(x => x.Easing, "cubic-bezier(0.4, 0, 0.2, 1)")
+            .Add(x => x.BeforeChange, (current, next) => changes.Add((current, next)))
+            .Add(x => x.AfterChange, EventCallback.Factory.Create<int>(this, index => afterChange.TrySetResult(index)))
+            .AddChildContent<AntDesign.CarouselSlick>(slide => slide.AddChildContent("Slide 1"))
+            .AddChildContent<AntDesign.CarouselSlick>(slide => slide.AddChildContent("Slide 2")));
+
+        cut.Instance.GoTo(1);
+
+        Assert.Equal(new[] { (0, 1) }, changes);
+        Assert.Contains("transition: -webkit-transform 20ms cubic-bezier(0.4, 0, 0.2, 1)", cut.Find(".slick-track").GetAttribute("style"));
+        Assert.Equal(1, await afterChange.Task.WaitAsync(TimeSpan.FromSeconds(2)));
+    }
+
+    [Fact]
+    public async Task Carousel_wait_for_animate_ignores_changes_until_transition_finishes()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var changes = new List<(int Current, int Next)>();
+
+        var cut = Context.RenderComponent<AntDesign.Carousel>(parameters => parameters
+            .Add(x => x.Speed, 100)
+            .Add(x => x.WaitForAnimate, true)
+            .Add(x => x.BeforeChange, (current, next) => changes.Add((current, next)))
+            .AddChildContent<AntDesign.CarouselSlick>(slide => slide.AddChildContent("Slide 1"))
+            .AddChildContent<AntDesign.CarouselSlick>(slide => slide.AddChildContent("Slide 2"))
+            .AddChildContent<AntDesign.CarouselSlick>(slide => slide.AddChildContent("Slide 3")));
+
+        cut.Instance.GoTo(1);
+        cut.Instance.GoTo(2);
+
+        Assert.Equal("Slide 2", cut.Find(".slick-slide.slick-active").TextContent.Trim());
+        Assert.Equal(new[] { (0, 1) }, changes);
+
+        await Task.Delay(120);
+        cut.Instance.GoTo(2);
+
+        Assert.Equal("Slide 3", cut.Find(".slick-slide.slick-active").TextContent.Trim());
+        Assert.Equal(new[] { (0, 1), (1, 2) }, changes);
+    }
+
+    [Fact]
+    public void Carousel_side_dot_placement_infers_vertical_direction()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+
+        var cut = Context.RenderComponent<AntDesign.Carousel>(parameters => parameters
+            .Add(x => x.DotPlacement, AntDesign.CarouselDotPosition.Left)
+            .AddChildContent<AntDesign.CarouselSlick>(slide => slide.AddChildContent("Slide 1")));
+
+        Assert.Contains("ant-carousel-vertical", cut.Find(".ant-carousel").ClassList);
+        Assert.Contains("slick-vertical", cut.Find(".slick-slider").ClassList);
+        Assert.Contains("height:", cut.Find(".slick-slide").GetAttribute("style"));
+        Assert.NotNull(cut.Find(".slick-dots-start"));
+    }
+
+    [Fact]
+    public void Carousel_explicit_horizontal_direction_overrides_side_dot_inference()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+
+        var cut = Context.RenderComponent<AntDesign.Carousel>(parameters => parameters
+            .Add(x => x.DotPlacement, AntDesign.CarouselDotPosition.Start)
+            .Add(x => x.Vertical, false)
+            .AddChildContent<AntDesign.CarouselSlick>(slide => slide.AddChildContent("Slide 1")));
+
+        Assert.DoesNotContain("ant-carousel-vertical", cut.Find(".ant-carousel").ClassList);
+        Assert.DoesNotContain("slick-vertical", cut.Find(".slick-slider").ClassList);
+        Assert.Contains("width:", cut.Find(".slick-slide").GetAttribute("style"));
+        Assert.NotNull(cut.Find(".slick-dots-start"));
+    }
+
+    [Fact]
+    public void Carousel_vertical_parameter_controls_slide_direction()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+
+        var cut = Context.RenderComponent<AntDesign.Carousel>(parameters => parameters
+            .Add(x => x.Vertical, true)
+            .AddChildContent<AntDesign.CarouselSlick>(slide => slide.AddChildContent("Slide 1")));
+
+        Assert.Contains("ant-carousel-vertical", cut.Find(".ant-carousel").ClassList);
+        Assert.Contains("slick-vertical", cut.Find(".slick-slider").ClassList);
+        Assert.Contains("height:", cut.Find(".slick-slide").GetAttribute("style"));
+    }
+
+    [Fact]
+    public void Carousel_vertical_fade_uses_vertical_slide_geometry()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+
+        var cut = Context.RenderComponent<AntDesign.Carousel>(parameters => parameters
+            .Add(x => x.Vertical, true)
+            .Add(x => x.Effect, AntDesign.CarouselEffect.Fade)
+            .Add(x => x.Speed, 300)
+            .AddChildContent<AntDesign.CarouselSlick>(slide => slide.AddChildContent("Slide 1")));
+
+        var slideStyle = cut.Find(".slick-slide").GetAttribute("style");
+        Assert.Contains("height:", slideStyle);
+        Assert.Contains("top:", slideStyle);
+        Assert.Contains("transition: opacity 300ms", slideStyle);
     }
 
     [Fact]

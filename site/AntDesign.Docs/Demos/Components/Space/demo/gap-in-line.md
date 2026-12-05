@@ -1,5 +1,6 @@
 ---
 order: 12
+debug: true
 title:
   zh-CN: 换行临界间距
   en-US: Gap and wrapping

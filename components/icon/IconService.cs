@@ -66,7 +66,8 @@ namespace AntDesign
 
             if (string.IsNullOrEmpty(icon.Type)) return null;
 
-            var svg = icon.Type.EndsWith("</svg>", StringComparison.OrdinalIgnoreCase) ? icon.Type :
+            var isCustomSvg = icon.Type.EndsWith("</svg>", StringComparison.OrdinalIgnoreCase);
+            var svg = isCustomSvg ? icon.Type :
                 GetIconImg(icon.Type.ToLowerInvariant(), icon.Theme);
 
             if (string.IsNullOrEmpty(svg))
@@ -94,7 +95,7 @@ namespace AntDesign
             if (icon.Theme == IconThemeType.TwoTone
                 && (!string.IsNullOrWhiteSpace(icon.PrimaryColor) || !string.IsNullOrWhiteSpace(icon.SecondaryColor)))
             {
-                return GetTwoToneIconSvg(iconSvg, icon.PrimaryColor, icon.SecondaryColor);
+                return GetTwoToneIconSvg(iconSvg, icon.PrimaryColor, icon.SecondaryColor, isCustomSvg);
             }
 
             return iconSvg;
@@ -160,7 +161,7 @@ namespace AntDesign
         public Task<string> GetSecondaryColor(string primaryColor)
             => Task.FromResult(Colors.ColorPalette.Generate(string.IsNullOrWhiteSpace(primaryColor) ? "#1677ff" : primaryColor)[0]);
 
-        private static string GetTwoToneIconSvg(string iconSvg, string primaryColor, string secondaryColor)
+        private static string GetTwoToneIconSvg(string iconSvg, string primaryColor, string secondaryColor, bool isCustomSvg)
         {
             // Only replace the catalog's color slots; preserve nested groups,
             // explicit fill="none", and all unrelated SVG attributes.
@@ -169,6 +170,24 @@ namespace AntDesign
             {
                 var primary = WebUtility.HtmlEncode(primaryColor);
                 result = result.Replace("fill=\"#333\"", $"fill=\"{primary}\"");
+
+                // Some icon catalog entries omit fill on primary paths and rely
+                // on SVG inheritance. React's two-tone icon data emits the
+                // primary fill explicitly, so make those paths match when the
+                // caller supplied a primary color. Leave custom SVGs untouched.
+                if (!isCustomSvg)
+                {
+                    result = Regex.Replace(result, "<path\\b[^>]*>", match =>
+                    {
+                        if (Regex.IsMatch(match.Value, "(?<![\\w:-])fill\\s*=", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
+                        {
+                            return match.Value;
+                        }
+
+                        var insertAt = match.Value.EndsWith("/>", StringComparison.Ordinal) ? match.Value.Length - 2 : match.Value.Length - 1;
+                        return match.Value.Insert(insertAt, $" fill=\"{primary}\"");
+                    }, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+                }
             }
 
             if (!string.IsNullOrWhiteSpace(secondaryColor))

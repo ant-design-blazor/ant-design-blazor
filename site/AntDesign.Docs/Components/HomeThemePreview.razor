@@ -1,18 +1,21 @@
 @using AntDesign
 @using AntDesign.Docs.Services
 @using AntDesign.Theming
-@using System.Net.Http.Json
+@using System.Text.Json
 @using System.Text.Json.Serialization
+@using System.IO
+@using System.Threading
+@using System.Globalization
 @inject HttpClient HttpClient
 
 <style id="home-theme-preview-style">@((MarkupString)_styles.CssText)</style>
 <div class="@GetClass("home-theme-preview", "root")">
     <div class="@_styles["groupContainer"]"></div>
-    <div class="@_styles["groupMask"]">
+    <div class="@GetClass("home-theme-preview-group-mask", "groupMask", _promptVisible ? "groupMaskDrawerOpen" : null)">
       <div class="@_styles["typographyWrapper"]">
         <div class="@GetClass("home-theme-heading", "heading", SelectedTheme.DarkBackground ? "headingDark" : string.Empty)">
-            <div class="@_styles["headingTitle"]"><h1 class="ant-typography" style="font-weight:900">@Localizer["app.home.theme-title"]</h1></div>
-            <p>@Localizer["app.home.theme-description"]</p>
+            <div class="@_styles["headingTitle"]"><Title Level="1">@Localizer["app.home.theme-title"]</Title></div>
+            <Paragraph>@Localizer["app.home.theme-description"]</Paragraph>
         </div>
       </div>
       <div class="@_styles["groupChildren"]">
@@ -23,14 +26,15 @@
                 <SegmentedItem Value="@("components")" Label="Components" Class="@GetTabItemClass()" />
                 <SegmentedItem Value="@("dashboard")" Label="Dashboard" Class="@GetTabItemClass()" />
             </Segmented>
-            <div class="@GetClass("home-theme-swatches", "swatches")" role="tablist" aria-label="Theme">
+            <div class="@_styles["themeTools"]">
                 @foreach (var theme in Themes)
                 {
-                    <button class="@GetSwatchClass(theme.Key)"
-                            title="@theme.Name" aria-label="@theme.Name" role="tab"
+                    <Tooltip Title="@theme.Name" Placement="Placement.Top">
+                    <Unbound Context="trigger">
+                    <div @ref="trigger.Current" class="@GetSwatchClass(theme.Key)"
+                            role="tab"
                             data-theme-key="@theme.Key" tabindex="@(theme.Key == _selected ? 0 : -1)"
                             aria-selected="@((_selected == theme.Key).ToString().ToLowerInvariant())"
-                            @ref="_themeButtons[theme.Key]"
                             @onkeydown="args => ChangeThemeFromKeyboard(args)"
                             @onclick="() => SelectTheme(theme.Key)">
                         @if (theme.Icon == "SereneIcon")
@@ -39,27 +43,179 @@
                         }
                         else
                         {
-                            <img src="@theme.Icon" alt="@theme.Name" draggable="false" />
+                            <img src="@theme.Icon" alt="@theme.Name" title="@theme.Name" draggable="false" />
                         }
-                    </button>
+                    </div>
+                    </Unbound>
+                    </Tooltip>
                 }
-                <div class="@GetClass("home-theme-actions", "actions")">
-                <button title="@Localizer["app.home.theme-copy"]" @onclick="CopyThemeAsync">▣</button>
-                <a title="@Localizer["app.home.theme-edit"]" href="/theme-migration-preview" target="_blank" rel="noopener noreferrer">✎</a>
-                @if (_copied)
-                {
-                    <span role="status">@Localizer["app.home.theme-copied"]</span>
-                }
+              <div class="@GetClass("home-theme-actions", "actions")">
+                <div class="@_styles["actionCopy"]">
+                  <Tooltip Title="@Localizer["app.home.theme-copy"].Value" Placement="Placement.Top"><Button Type="ButtonType.Text" Icon="@IconType.Outline.Copy" AriaLabel="@Localizer["app.home.theme-copy"]" Title="@Localizer["app.home.theme-copy"].Value" OnClick="CopyThemeAsync" /></Tooltip>
                 </div>
-            </div>
+                <div class="@_styles["actionEdit"]"><Tooltip Title="@Localizer["app.home.theme-edit"].Value" Placement="Placement.Top"><a href="@GetThemeEditorUrl()" target="_blank" rel="noopener noreferrer" title="@Localizer["app.home.theme-edit"].Value"><Button Type="ButtonType.Text" Icon="@IconType.Outline.BgColors" AriaLabel="@Localizer["app.home.theme-edit"]" Title="@Localizer["app.home.theme-edit"].Value" /></a></Tooltip></div>
+                <div class="@_styles["actionAi"]">
+                  <Tooltip Title="@Localizer["app.home.theme-ai"].Value" Placement="Placement.Top">
+                    <Button Type="ButtonType.Text" AriaLabel="@Localizer["app.home.theme-ai"]" Title="@Localizer["app.home.theme-ai"].Value" OnClick="OpenPromptDrawerAsync">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" role="img" aria-hidden="true" focusable="false"><path d="M7.02 3.635 19.538 16.153a1.863 1.863 0 0 1 0 2.635l-1.317 1.318a1.863 1.863 0 0 1-2.635 0L3.068 7.588A2.795 2.795 0 1 1 7.02 3.635Zm2.09 14.428a.932.932 0 1 0 0 1.864.932.932 0 0 0 0-1.864Zm-.043-9.747L7.75 9.635l9.154 9.153 1.318-1.317-9.154-9.155ZM3.52 12.473c.514 0 .931.417.931.931v.932h.932a.932.932 0 1 1 0 1.864h-.932v.931a.932.932 0 0 1-1.863 0l-.001-.931h-.93a.932.932 0 0 1 0-1.864h.93v-.932c0-.514.418-.931.933-.931Zm15.374-3.727a1.398 1.398 0 1 1 0 2.795 1.398 1.398 0 0 1 0-2.795ZM4.385 4.953a.932.932 0 0 0 0 1.317l2.046 2.047L7.75 7 5.703 4.953a.932.932 0 0 0-1.318 0ZM14.701.36a.932.932 0 0 1 .931.932v.931h.932a.932.932 0 0 1 0 1.864h-.933l.001.932a.932.932 0 1 1-1.863 0l-.001-.932h-.93a.932.932 0 1 1 0-1.864h.93v-.931a.932.932 0 0 1 .933-.932Z" /></svg>
+                    </Button>
+                  </Tooltip>
+                </div>
+              </div>
+                </div>
         </div>
 
-    <ConfigProvider ThemeConfig="@_themeConfig" @key="_selected">
+        <ConfigProvider ThemeConfig="@_themeConfig" @key="_selected">
+        @if (_promptDrawerRendered)
+        {
+        <ConfigProvider ThemeConfig="@PromptDrawerThemeConfig">
+        <Drawer Class="@_styles["promptDrawerOverlay"]" Style="position:fixed;inset:0;overflow:visible" BodyStyle="padding:24px;overflow:hidden" Visible="@_promptVisible" Title="@PromptDrawerTitle" Width="80vw" OnClose="ClosePromptDrawer">
+            <Extra>
+                <Button Type="ButtonType.Text" Size="ButtonSize.Small" OnClick="ResetGeneratedThemeAsync">@Localizer["app.home.theme-ai-reset"]</Button>
+            </Extra>
+            <ChildContent>
+            <Splitter Class="@_styles["promptDrawerSplit"]" Style="height:100%;width:100%">
+                <SplitterPanel DefaultSize="50%" Min="30%">
+                    <div class="@_styles["promptPreviewPane"]" data-theme-preview-pane>
+                        <div class="@_styles["promptPreviewScroll"]">
+                            <Card Class="@_styles["promptPreviewCard"]">
+                                <ChildContent>
+                                <div class="ant-app @_styles["promptPreviewCanvas"]">
+                                    @if (_promptPreviewDialogVisible)
+                                    {
+                                        <Dialog PurePanel Visible Config="@PromptPreviewDialog"><div>Ant Design use CSS-in-JS technology to provide dynamic &amp; mix theme ability. And which use component level CSS-in-JS solution get your application a better performance.</div></Dialog>
+                                    }
+                                    <Alert Message="Info Text" Type="AlertType.Info" ShowIcon="false" />
+                                    <Flex Align="FlexAlign.Center" Gap="FlexGap.Middle">
+                                        <SpaceCompact Style="width:36.6%;flex:none"><Button>Dropdown</Button><Button Icon="down" AriaLabel="Open dropdown" /></SpaceCompact>
+                                        <ColorPicker Style="width:27.5%;flex:none" Value="@_previewColor" ValueChanged="OnPreviewColorChanged" ShowText />
+                                        <Select Mode="SelectMode.Multiple" TItemValue="string" TItem="string" Values="@_promptPreviewSummaryValues" MaxTagCount="1" Style="width:27%;height:32px;flex:none">
+                                            <SelectOptions><SelectOption TItemValue="string" TItem="string" Value="@("apple")" Label="Apple" /><SelectOption TItemValue="string" TItem="string" Value="@("banana")" Label="Banana" /><SelectOption TItemValue="string" TItem="string" Value="@("orange")" Label="Orange" /></SelectOptions>
+                                        </Select>
+                                    </Flex>
+                                    <Flex Align="FlexAlign.Center" Gap="FlexGap.Middle">
+                                        <DatePicker TValue="System.DateTime?" Placeholder="@("Select date")" Style="width:38%;flex:none" />
+                                        <Select Mode="SelectMode.Multiple" TItemValue="string" TItem="string" Values="@_promptPreviewSelectedValues" Style="width:57.6%;flex:none">
+                                            <SelectOptions><SelectOption TItemValue="string" TItem="string" Value="@("apple")" Label="Apple" /><SelectOption TItemValue="string" TItem="string" Value="@("banana")" Label="Banana" /></SelectOptions>
+                                        </Select>
+                                    </Flex>
+                                    <Progress Percent="60" />
+                                    <Steps Current="1"><Step Title="Finished" /><Step Title="In Progress" /><Step Title="Waiting" /></Steps>
+                                    <Slider TValue="double" Value="50" />
+                                    <Flex Gap="FlexGap.Middle"><Button Type="ButtonType.Primary">Primary</Button><Button Type="ButtonType.Primary" Danger>Danger</Button><Button>Default</Button><Button Type="ButtonType.Dashed">Dashed</Button></Flex>
+                                    <Flex Align="FlexAlign.Center" Gap="FlexGap.Middle">
+                                        <Switch @bind-Checked="_promptPreviewSwitchChecked" />
+                                        <CheckboxGroup TValue="string" Options="@(new[] { "Apple", "Banana", "Orange" })" @bind-Value="_promptPreviewCheckboxValues" />
+                                        <RadioGroup TValue="string" Options="@(new[] { "Apple", "Banana" })" @bind-Value="_promptPreviewFruit" />
+                                    </Flex>
+                                    <Flex Align="FlexAlign.Center" Gap="FlexGap.Middle">
+                                        <RadioGroup TValue="string" Options="@(new[] { "A", "B", "C" })" @bind-Value="_promptPreviewRadioButton" ButtonStyle="RadioButtonStyle.Solid" />
+                                        <Segmented TValue="string" Labels="@(new[] { "Daily", "Weekly", "Monthly" })" @bind-Value="_promptPreviewSegment" />
+                                    </Flex>
+                                </div>
+                                </ChildContent>
+                            </Card>
+                        </div>
+                    </div>
+                </SplitterPanel>
+                <SplitterPanel Min="30%">
+            <div class="home-theme-prompt-drawer @GetClass("home-theme-prompt-drawer", "promptDrawer")">
+                @if (string.IsNullOrWhiteSpace(_promptText))
+                {
+                    <div class="home-theme-prompt-content @_styles["promptContent"]">
+                    <Flex Align="FlexAlign.Center" Gap="FlexGap.Middle" Class="@GetClass("home-theme-prompt-welcome", "promptWelcome")">
+                        <Avatar Src="https://gw.alipayobjects.com/zos/rmsportal/KDpgvguMpGfqaHPjicRK.svg" Alt="Ant Design" Size="@("48px")" />
+                        <Flex Direction="FlexDirection.Vertical" Gap="FlexGap.Small" Class="@_styles["promptWelcomeCopy"]">
+                            <Title Level="5" Class="@_styles["promptWelcomeTitle"]">@Localizer["app.home.theme-ai-welcome-title"]</Title>
+                            <Text Type="TextElementType.Secondary" Class="@_styles["promptWelcomeDescription"]">@Localizer["app.home.theme-ai-description"]</Text>
+                        </Flex>
+                    </Flex>
+                    <div class="@_styles["recommendationsSection"]">
+                    <Divider Class="@_styles["recommendationsDivider"]">@Localizer["app.home.theme-ai-recommend-title"]</Divider>
+                    @if (_recommendationsLoading)
+                    {
+                        <Spin />
+                    }
+                    else
+                    {
+                        <Flex Wrap="FlexWrap.Wrap" Gap="FlexGap.Middle" Class="@_styles["recommendationsList"]">
+                            @foreach (var (recommendation, index) in _recommendations.Select((text, index) => (text, index)).Take(3))
+                            {
+                                <Button Class="@_styles["recommendation"]" OnClick="() => UseThemeRecommendationAsync(recommendation)" AriaLabel="@recommendation">@GetThemeEmoji(index) @recommendation</Button>
+                            }
+                            <Button Class="@_styles["recommendation"]" OnClick="RefreshThemeRecommendationsAsync" AriaLabel="@Localizer["app.home.theme-ai-refresh"]">🔄 @Localizer["app.home.theme-ai-refresh"]</Button>
+                        </Flex>
+                    }
+                    </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="home-theme-prompt-chat @GetClass("home-theme-prompt-chat", "promptChat")">
+                        <div class="@_styles["promptUserMessage"]">@_promptText</div>
+                        @if (_promptLoading && string.IsNullOrWhiteSpace(_promptResponse))
+                        {
+                            <div role="status"><Spin /> @Localizer["app.home.theme-ai-loading"]</div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(_promptResponse))
+                        {
+                            <div class="@_styles["promptResponseCard"]">
+                                <pre class="home-theme-prompt-response @_styles["promptResponse"]">@_promptResponse</pre>
+                            </div>
+                        }
+                        @if (!_promptLoading && _themeApplied)
+                        {
+                            <Alert Type="AlertType.Success" Message="@Localizer["app.home.theme-ai-applied"]" ShowIcon />
+                            <Divider>@Localizer["app.home.theme-ai-recommend-title"]</Divider>
+                            @if (_recommendationsLoading)
+                            {
+                                <Spin />
+                            }
+                            else
+                            {
+                                <Flex Wrap="FlexWrap.Wrap" Gap="FlexGap.Small">
+                                    @foreach (var (recommendation, index) in _recommendations.Select((text, index) => (text, index)).Take(4))
+                                    {
+                                        <Button OnClick="() => UseThemeRecommendationAsync(recommendation)">@GetThemeEmoji(index) @recommendation</Button>
+                                    }
+                                    <Button OnClick="RefreshThemeRecommendationsAsync">🔄 @Localizer["app.home.theme-ai-refresh"]</Button>
+                                </Flex>
+                            }
+                        }
+                    </div>
+                }
+                @if (!string.IsNullOrWhiteSpace(_promptError))
+                {
+                    <Alert Type="AlertType.Error" Message="@_promptError" ShowIcon />
+                }
+                <div class="@_styles["promptSender"]">
+                    <div class="@_styles["promptSenderContent"]">
+                <TextArea Class="@_styles["promptSenderInput"]" @bind-Value="_promptDraft" Rows="2" Placeholder="@Localizer["app.home.theme-ai-placeholder"]" Disabled="@_promptLoading" Variant="InputVariant.Borderless" />
+                <div class="@_styles["promptSenderActions"]">
+                    @if (_promptLoading)
+                    {
+                        <Button Type="ButtonType.Text" Size="ButtonSize.Small" OnClick="CancelThemeGeneration" AriaLabel="@Localizer["app.home.theme-ai-cancel"]" Icon="@IconType.Outline.Stop" />
+                    }
+                    @if (_themeApplied)
+                    {
+                        <Tooltip Title="@(_themeCopied ? Localizer["app.home.theme-copied"].Value : Localizer["app.home.theme-copy"].Value)"><Button Type="ButtonType.Text" Icon="@(_themeCopied ? IconType.Outline.Check : IconType.Outline.Copy)" OnClick="CopyGeneratedThemeAsync" /></Tooltip>
+                    }
+                    <Button Class="@_styles["promptSenderButton"]" Shape="ButtonShape.Circle" Type="ButtonType.Primary" Icon="@(_promptLoading ? IconType.Outline.Loading : IconType.Outline.ArrowUp)" Loading="@_promptLoading" Disabled="@string.IsNullOrWhiteSpace(_promptDraft)" OnClick="GenerateThemeAsync" AriaLabel="@Localizer["app.home.theme-ai-generate"]" />
+                </div></div>
+            </div>
+            </div>
+                </SplitterPanel>
+            </Splitter>
+            </ChildContent>
+        </Drawer>
+        </ConfigProvider>
+        }
+
     @if (!_dashboard)
     {
-        <div class="ant-app" style="width:100%">
+        <div class="ant-app @_styles["app"]">
         <Card Class="@_styles["mainCard"]" Styles="@_mainCardStyles">
-        <Decoration><BorderBeam LineWidth="2px" /></Decoration>
+        <Decoration><BorderBeam LineWidth="@(OneOf.OneOf<double, string>.FromT1("2px"))" /></Decoration>
         <ChildContent>
         <div class="@GetClass("home-theme-components", "components")">
             <div class="@GetClass("home-theme-preview-column", "previewColumn")">
@@ -122,11 +278,11 @@
                                 <Avatar AdditionalAttributes="@GetContributorAvatarAttributes(contributor.Login)" Size="@("46px")" Src="@contributor.AvatarUrl" Alt="@($"Contributor: {contributor.Login}")" />
                             }
                         }
-                        <Avatar AdditionalAttributes="@NonDraggableAvatarAttributes" Size="@("46px")"><span style="display:flex;width:100%;height:100%;align-items:center;justify-content:center">+5</span></Avatar>
+                        <Avatar AdditionalAttributes="@NonDraggableAvatarAttributes" Size="@("46px")"><span class="@_styles["contributorOverflow"]">+5</span></Avatar>
                     </AvatarGroup>
-                    <strong>Verify account</strong><small>We've sent a code to a****@@gmail.com</small>
+                    <Title Level="5">Verify account</Title><Text Type="TextElementType.Secondary">We've sent a code to a****@@gmail.com</Text>
                     <div class="@GetClass("home-theme-otp", "otp")"><InputOTP Size="InputSize.Large" Length="6" DefaultValue="4320" Variant="InputVariant.Filled" /></div>
-                    <small>@_verificationMessage <a href="#" @onclick="ResendVerification" @onclick:preventDefault="true">Resend</a></small>
+                    <Text Type="TextElementType.Secondary">@_verificationMessage <a href="#" @onclick="ResendVerification" @onclick:preventDefault="true">Resend</a></Text>
                 </div>
                 <Flex Direction="FlexDirection.Vertical" Gap="FlexGap.Large">
                     <Flex Justify="FlexJustify.Center" Gap="FlexGap.Middle"><Button Type="ButtonType.Primary" OnClick="PrimaryButtonClicked">Primary button</Button><Button Danger OnClick="DangerButtonClicked">Danger button</Button></Flex>
@@ -134,10 +290,20 @@
                 </Flex>
                 @if (_buttonFeedback is not null) { <Alert Type="AlertType.Info" Message="@_buttonFeedback" ShowIcon Closable OnClose="() => _buttonFeedback = null" /> }
                 <Card Variant="CardVariant.Borderless" Class="@_styles["profile"]"><Avatar Shape="AvatarShape.Square" Size="@("60px")" Src="https://gw.alipayobjects.com/zos/rmsportal/KDpgvguMpGfqaHPjicRK.svg" /><div><Title Level="5">Ant Design</Title><Text Type="TextElementType.Secondary">@@ant-design</Text><p>Building the future of UI for web &amp; mobile.</p></div></Card>
-                @if (_notificationVisible) { <div class="ant-notification-notice-pure-panel" style="width:100%"><NotificationItem Config="@PreviewNotification" PurePanel OnClose="CloseNotification" /></div> }
+                @if (_notificationVisible) { <div class="ant-notification-notice-pure-panel @_styles["notificationPanel"]"><NotificationItem Config="@PreviewNotification" PurePanel OnClose="CloseNotification" /></div> }
             </div>
             <div class="@GetClass("home-theme-preview-column", "previewColumn", "rightColumn")">
-                <Card Variant="CardVariant.Borderless" Class="@_styles["signup"]"><Avatar Src="https://github.com/ant-design.png?size=50" Size="AvatarSize.Large" /><Title Level="4">Create an account</Title><p>Start your free 7-day trial. No credit card required.</p><Button Type="ButtonType.Primary" Block Size="ButtonSize.Large" OnClick="StartAccountCreation">Get Started</Button><Divider>OR</Divider><Button Block Size="ButtonSize.Large" Icon="google" OnClick="SelectGoogleSignIn">Continue with Google</Button><Button Block Size="ButtonSize.Large" Icon="apple" OnClick="SelectAppleSignIn">Continue with Apple</Button></Card>
+                <Card Variant="CardVariant.Borderless" Class="@_styles["signup"]">
+                    <Avatar Src="https://github.com/ant-design.png?size=50" Size="@("50px")" />
+                    <Title Level="4" Style="font-size:20px;font-weight:600;line-height:28px;margin:0 0 10px">Create an account</Title>
+                    <Text Type="TextElementType.Secondary" Class="@_styles["signupDescription"]">Start your free 7-day trial. No credit card required.</Text>
+                    <Button Type="ButtonType.Primary" Block Size="ButtonSize.Large" Style="margin-bottom:16px" OnClick="StartAccountCreation">Get Started</Button>
+                    <Divider Style="font-size:12px;line-height:18.857px;margin:16px 0">OR</Divider>
+                    <Flex Vertical Gap="FlexGap.Small">
+                        <Button Block Size="ButtonSize.Large" Icon="google" OnClick="SelectGoogleSignIn">Continue with Google</Button>
+                        <Button Block Size="ButtonSize.Large" Icon="apple" OnClick="SelectAppleSignIn">Continue with Apple</Button>
+                    </Flex>
+                </Card>
                 @if (_signupFeedback is not null) { <Alert Type="AlertType.Success" Message="@_signupFeedback" ShowIcon Closable OnClose="() => _signupFeedback = null" /> }
                 @if (_dialogVisible)
                 {
@@ -224,14 +390,30 @@
 @code {
     [Inject] private Microsoft.Extensions.Localization.IStringLocalizer Localizer { get; set; } = default!;
     [Inject] private Microsoft.JSInterop.IJSRuntime JS { get; set; } = default!;
+    [Inject] private IMessageService Message { get; set; } = default!;
     [CascadingParameter] private DocsThemeProvider SiteTheme { get; set; }
     private string _siteAppearance;
+    private string PromptDrawerTitle => $"🎨 {Localizer["app.home.theme-ai-title"].Value}";
     private string _selected = "light";
     private ThemeConfig _themeConfig = CreateThemeConfig("light");
-    private readonly Dictionary<string, ElementReference> _themeButtons = new();
+    private ThemeConfig PromptDrawerThemeConfig { get; } = CreateThemeConfig("light");
     private bool _dashboard;
     private string PreviewMode { get => _dashboard ? "dashboard" : "components"; set => _dashboard = value == "dashboard"; }
-    private bool _copied;
+    private bool _promptVisible;
+    private bool _promptDrawerRendered;
+    private bool _promptPreviewDialogVisible = true;
+    private bool _promptLoading;
+    private bool _recommendationsLoading;
+    private bool _themeApplied;
+    private bool _themeCopied;
+    private bool _recommendationsLoaded;
+    private string _promptDraft = string.Empty;
+    private string _promptText = string.Empty;
+    private string _promptResponse = string.Empty;
+    private string _promptError;
+    private CancellationTokenSource _themeGenerationCancellation;
+    private CancellationTokenSource _recommendationsCancellation;
+    private IReadOnlyList<string> _recommendations = Array.Empty<string>();
     private bool _themeModeInitialized;
     private string _selectedFruit = "Apple";
     private bool _notifications = true;
@@ -240,6 +422,13 @@
     private string _dashboardSection = "Overview";
     private string _previewEmail = string.Empty;
     private IEnumerable<string> _selectedFoods = new[] { "apple", "banana" };
+    private IEnumerable<string> _promptPreviewSummaryValues = new[] { "apple", "banana", "orange" };
+    private IEnumerable<string> _promptPreviewSelectedValues = new[] { "apple", "banana" };
+    private bool _promptPreviewSwitchChecked = true;
+    private string[] _promptPreviewCheckboxValues = { "Apple" };
+    private string _promptPreviewFruit = "Apple";
+    private string _promptPreviewRadioButton = "A";
+    private string _promptPreviewSegment = "Daily";
     private string[] _checkedFruits = { "Apple" };
     private string _previewColor = "#1677ff";
     private DateTime? _previewDate;
@@ -247,14 +436,14 @@
     private string _verificationMessage = "Didn't receive a code?";
     private bool _contributorsLoading = true;
     private IReadOnlyList<ContributorAvatar> _contributors = Array.Empty<ContributorAvatar>();
-    private static readonly string[] FallbackContributorAvatars =
+    private static readonly (string Login, string AvatarUrl)[] FallbackContributors =
     {
-        "https://avatars.githubusercontent.com/u/507615?v=4",
-        "https://avatars.githubusercontent.com/u/5378891?v=4",
-        "https://avatars.githubusercontent.com/u/49217418?v=4",
-        "https://avatars.githubusercontent.com/u/117748716?v=4",
-        "https://avatars.githubusercontent.com/u/59312002?v=4",
-        "https://avatars.githubusercontent.com/u/82765353?v=4"
+        ("ElderJames", "https://avatars.githubusercontent.com/u/7550366?v=4"),
+        ("anddrzejb", "https://avatars.githubusercontent.com/u/6518006?v=4"),
+        ("zxyao145", "https://avatars.githubusercontent.com/u/24973084?v=4"),
+        ("anranruye", "https://avatars.githubusercontent.com/u/54608128?v=4"),
+        ("mutouzdl", "https://avatars.githubusercontent.com/u/3509249?v=4"),
+        ("pankey888", "https://avatars.githubusercontent.com/u/52560244?v=4")
     };
     private static readonly string[] ContributorBotExcludes =
     {
@@ -281,6 +470,14 @@
         OnOk = args => { ConfirmDialog(); return Task.CompletedTask; },
         OnCancel = args => { CloseDialog(); return Task.CompletedTask; }
     };
+    private DialogOptions PromptPreviewDialog => new()
+    {
+        Title = "Ant Design",
+        Footer = PromptPreviewDialogFooter,
+        OnOk = args => { _promptPreviewDialogVisible = false; return Task.CompletedTask; },
+        OnCancel = args => { _promptPreviewDialogVisible = false; return Task.CompletedTask; }
+    };
+    private RenderFragment PromptPreviewDialogFooter => @<Template><Button OnClick="() => _promptPreviewDialogVisible = false">Cancel</Button><Button Type="ButtonType.Primary" OnClick="() => _promptPreviewDialogVisible = false">OK</Button></Template>;
     private RenderFragment ModalPreviewFooter => @<Template><Button OnClick="CloseDialog">Cancel</Button><Button Type="ButtonType.Primary" OnClick="ConfirmDialog">OK</Button></Template>;
 
     private Task OnPreviewColorChanged(string value)
@@ -334,7 +531,6 @@
     private string GetTabClass(bool selected) => $"{(selected ? "selected" : string.Empty)} {_styles["tab"]}";
     private string GetTabItemClass() => $"{_styles["tab"]} {(SelectedTheme.DarkBackground ? _styles["tabsItemDark"] : string.Empty)}";
     private string GetSwatchClass(string key) => $"home-theme-swatch {_styles["themeBlock"]} {_styles[$"swatch-{key}"]} {(key == _selected ? _styles["active"] : string.Empty)}";
-
     private void SelectTheme(string key)
     {
         _selected = key;
@@ -385,7 +581,7 @@
         try
         {
             using var request = new HttpRequestMessage(HttpMethod.Get,
-                "https://api.github.com/repos/ant-design/ant-design/contributors?per_page=100");
+                "https://api.github.com/repos/ant-design-blazor/ant-design-blazor/contributors?per_page=100");
             request.Headers.UserAgent.ParseAdd("ant-design-blazor-docs");
             request.Headers.Accept.ParseAdd("application/vnd.github+json");
             using var response = await HttpClient.SendAsync(request);
@@ -394,7 +590,6 @@
             var eligible = (contributors ?? Array.Empty<GitHubContributor>())
                 .Where(contributor => !string.Equals(contributor.Type, "Bot", System.StringComparison.OrdinalIgnoreCase)
                     && !ContributorBotExcludes.Any(excluded => contributor.Login.Contains(excluded, System.StringComparison.OrdinalIgnoreCase)))
-                .OrderBy(_ => Random.Shared.Next())
                 .Take(6)
                 .Select(contributor => new ContributorAvatar(contributor.AvatarUrl, contributor.Login))
                 .ToArray();
@@ -412,8 +607,8 @@
         }
     }
 
-    private static IReadOnlyList<ContributorAvatar> GetFallbackContributors() => FallbackContributorAvatars
-        .Select(avatarUrl => new ContributorAvatar(avatarUrl, "Ant Design contributor"))
+    private static IReadOnlyList<ContributorAvatar> GetFallbackContributors() => FallbackContributors
+        .Select(contributor => new ContributorAvatar(contributor.AvatarUrl, contributor.Login))
         .ToArray();
 
     private static IReadOnlyDictionary<string, object> GetContributorAvatarAttributes(string login) =>
@@ -444,7 +639,7 @@
         var index = Array.IndexOf(keys, _selected);
         var next = keys[(index + (args.Key == "ArrowRight" ? 1 : -1) + keys.Length) % keys.Length];
         SelectTheme(next);
-        if (_themeButtons.TryGetValue(next, out var button)) await button.FocusAsync();
+        await JS.InvokeVoidAsync("focusDocsThemeSwatch", next);
     }
 
     private static ThemeConfig CreateThemeConfig(string key)
@@ -474,22 +669,64 @@
                 ("backgroundSize", "cover"), ("backgroundPosition", "50% 0%"), ("backgroundRepeat", "no-repeat"), ("color", "var(--preview-text)"),
                 ("boxShadow", "none"),
                 ("@media(max-width:600px)", Css(("maxWidth", "none")))),
+            ["app"] = Css(("width", "100%")),
+            ["notificationPanel"] = Css(("width", "100%")),
+            ["promptDrawer"] = Css(("display", "flex"), ("flexDirection", "column"), ("gap", 16), ("width", "100%"), ("maxWidth", 900), ("height", "100%"), ("marginInline", "auto"), ("paddingInline", 8), ("boxSizing", "border-box"),
+                ("@media(max-width:768px)", Css(("maxWidth", "100%")))),
+            ["promptDrawerOverlay"] = Css(("zIndex", "var(--ant-z-index-popup-base, 1000)"), ("width", "100vw"),
+                ("fontFamily", "AlibabaSans, -apple-system, 'system-ui', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif"),
+                ("--ant-font-family", "AlibabaSans, -apple-system, 'system-ui', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif")),
+            ["promptDrawerSplit"] = Css(("height", "100%"), ("minHeight", 0), ("width", "100%")),
+            ["promptPreviewPane"] = Css(("height", "100%"), ("paddingInline", 8), ("boxSizing", "border-box"), ("overflow", "hidden")),
+            ["promptPreviewScroll"] = Css(("height", "100%"), ("paddingInline", 8), ("overflow", "auto"), ("boxSizing", "border-box")),
+            ["promptPreviewCard"] = Css(("minHeight", "100%"), ("boxSizing", "border-box"), ("backgroundColor", "rgba(255,255,255,.7)")),
+            ["promptPreviewCanvas"] = Css(("display", "flex"), ("flexDirection", "column"), ("gap", 16), ("minHeight", "100%"), ("padding", 16), ("boxSizing", "border-box"),
+                ("& > .ant-flex-gap-middle:nth-child(3) .ant-select", Css(("overflow", "hidden"))),
+                ("& > .ant-flex-gap-middle:nth-child(3) .ant-select-content", Css(("display", "flex"), ("flexWrap", "nowrap"), ("alignItems", "center"), ("height", 24), ("overflow", "hidden")))),
+            ["promptContent"] = Css(("display", "flex"), ("flexDirection", "column"), ("gap", 16), ("flex", "1 1 0%"), ("minHeight", 0), ("paddingBottom", 16), ("overflow", "auto")),
+            ["promptWelcome"] = Css(("display", "flex"), ("gap", 16), ("padding", "12px 16px"), ("borderRadius", 8), ("background", "linear-gradient(97deg,#f2f9fe 0%,#f7f3ff 100%)"),
+                ("& .ant-avatar", Css(("flexShrink", 0))),
+                ("@media(max-width:768px)", Css(("alignItems", "flex-start")))),
+            ["promptWelcomeCopy"] = Css(("flex", "1 1 auto"), ("minWidth", 0), ("gap", 8), ("@media(max-width:768px)", Css(("minWidth", 48)))),
+            ["promptWelcomeTitle"] = Css(("display", "block"), ("margin", 0), ("fontSize", 20), ("fontWeight", 600)),
+            ["promptWelcomeDescription"] = Css(("display", "block"), ("fontSize", 14)),
+            ["recommendationsSection"] = Css(("display", "flex"), ("flexDirection", "column"), ("gap", 12), ("paddingBottom", 32)),
+            ["recommendationsDivider"] = Css(("&.ant-divider", Css(("margin", 0), ("fontSize", 12), ("lineHeight", 1.5714285714)))),
+            ["recommendationsList"] = Css(("marginTop", 4), ("width", "100%"), ("gap", 12)),
+            ["recommendation"] = Css(("flex", "0 0 auto"), ("padding", "12px 16px"), ("height", "auto"), ("whiteSpace", "normal"), ("textAlign", "start"), ("borderColor", "var(--ant-color-border-secondary, #f0f0f0)"), ("borderRadius", 8),
+                ("&:hover", Css(("borderColor", "var(--ant-color-primary-border)"))),
+                ("& > span", Css(("fontSize", 14), ("lineHeight", "22px")))),
+            ["promptSender"] = Css(("flex", "0 1 auto"), ("border", "1px solid var(--ant-color-border, rgba(0,0,0,.1))"), ("borderRadius", 12), ("background", "var(--ant-color-bg-container, #fff)")),
+            ["promptSenderContent"] = Css(("display", "flex"), ("alignItems", "flex-end"), ("gap", 8), ("padding", 12)),
+            ["promptSenderInput"] = Css(("flex", "1 1 auto"), ("minHeight", 54), ("maxHeight", 186), ("fieldSizing", "content"), ("padding", "5px 0"), ("resize", "none"), ("border", 0), ("boxShadow", "none")),
+            ["promptSenderActions"] = Css(("display", "flex"), ("flex", "0 0 auto"), ("alignItems", "center")),
+            ["promptSenderButton"] = Css(("width", 32), ("height", 32), ("padding", 0),
+                ("&.ant-btn-primary:disabled", Css(("color", "#fff"), ("background", "rgba(22,119,255,.45)"), ("borderColor", "transparent")))),
+            ["promptChat"] = Css(("display", "flex"), ("flexDirection", "column"), ("gap", 12), ("overflow", "auto"), ("flex", 1), ("minHeight", 0)),
+            ["promptUserMessage"] = Css(("alignSelf", "flex-end"), ("maxWidth", "85%"), ("padding", "12px 16px"), ("borderRadius", "16px 16px 4px 16px"), ("background", "var(--ant-color-primary)"), ("color", "#fff"), ("overflowWrap", "anywhere")),
+            ["promptResponseCard"] = Css(("maxWidth", "100%"), ("padding", 16), ("borderRadius", 12), ("background", "linear-gradient(135deg,rgba(22,119,255,.06),rgba(114,46,209,.06))")),
+            ["promptResponse"] = Css(("whiteSpace", "pre-wrap"), ("overflowWrap", "anywhere"), ("margin", 0), ("fontSize", 13), ("lineHeight", 1.6)),
+            ["contributorOverflow"] = Css(("display", "flex"), ("width", "100%"), ("height", "100%"), ("alignItems", "center"), ("justifyContent", "center")),
             ["groupContainer"] = Css(("position", "absolute"), ("inset", 0), ("overflow", "hidden")),
             ["groupMask"] = Css(("position", "relative"), ("zIndex", 1), ("paddingBlock", "var(--ant-margin-far-sm, 80px)")),
+            ["groupMaskDrawerOpen"] = Css(("zIndex", 1001)),
             ["typographyWrapper"] = Css(("textAlign", "center")),
             ["groupChildren"] = Css(("width", "100%"), ("display", "flex"), ("justifyContent", "center"), ("alignItems", "center")),
             ["themeContainer"] = Css(("width", "100%"), ("display", "flex"), ("flexDirection", "column"), ("alignItems", "center")),
             ["wrapper"] = Css(("width", "100%"), ("maxWidth", 1320), ("marginInline", "auto"), ("display", "flex"), ("flexDirection", "column"), ("gap", 16)),
             ["heading"] = Css(("width", "100%"), ("textAlign", "center"),
-                ("& h1", Css(("margin", 0), ("fontSize", "var(--ant-font-size-heading-1)"), ("fontWeight", 900), ("lineHeight", "var(--ant-line-height-heading-1)"), ("color", "var(--preview-text)"))),
-                ("& p", Css(("marginTop", "var(--ant-margin-sm)"), ("marginBottom", "calc(var(--ant-margin-xxl) * 7 / 6)"))),
-                ("@media(width < 768px)", Css(("& h1", Css(("fontSize", "var(--ant-font-size-heading-2)"))), ("& p", Css(("marginBottom", "var(--ant-margin-xxl)")))))),
-            ["headingDark"] = Css(("& h1, & p", Css(("color", "#fff")))),
+                ("&.home-theme-heading h1.ant-typography", Css(("margin", 0), ("fontSize", "var(--ant-font-size-heading-1)"), ("fontWeight", 900), ("lineHeight", "var(--ant-line-height-heading-1)"), ("color", "var(--preview-text)"))),
+                ("& .ant-typography:not(h1)", Css(("marginTop", "var(--ant-margin-sm)"), ("marginBottom", "calc(var(--ant-margin-xxl) * 7 / 6)"))),
+                ("@media(width < 768px)", Css(("&.home-theme-heading h1.ant-typography", Css(("fontSize", "var(--ant-font-size-heading-2)"))), ("& .ant-typography:not(h1)", Css(("marginBottom", "var(--ant-margin-xxl)")))))),
+            ["headingDark"] = Css(("& .ant-typography", Css(("color", "#fff")))),
             ["headingTitle"] = Css(("display", "flex"), ("alignItems", "center"), ("justifyContent", "center"), ("gap", 8)),
             ["controls"] = Css(("display", "flex"), ("width", "100%"), ("alignItems", "center"), ("justifyContent", "space-between"), ("gap", 16),
                 ("@media(max-width:1200px)", Css(("justifyContent", "center"), ("flexDirection", "column")))),
-            ["actions"] = Css(("display", "flex"), ("alignItems", "center"), ("gap", 12), ("& button, & a", Css(("display", "flex"), ("alignItems", "center"), ("justifyContent", "center"), ("height", 28), ("width", 28), ("borderRadius", "50%"), ("fontSize", 15), ("border", 0), ("background", "transparent"), ("color", "var(--ant-color-primary-border)"), ("cursor", "pointer"))),
-                ("@media(max-width:1200px)", Css(("display", "none")))),
+            ["themeTools"] = Css(("display", "flex"), ("alignItems", "center"), ("gap", 12)),
+            ["actions"] = Css(("display", "contents"), ("& button, & a", Css(("display", "flex"), ("alignItems", "center"), ("justifyContent", "center"), ("height", 28), ("width", 28), ("minWidth", 28), ("minInlineSize", 28), ("padding", 0), ("borderRadius", "50%"), ("fontSize", 15), ("border", 0), ("background", "transparent"), ("color", "var(--ant-color-primary-border)"), ("cursor", "pointer"))), ("& button.ant-btn-icon-only", Css(("width", 28), ("inlineSize", 28)))),
+            ["actionCopy"] = Css(("display", "contents"), ("@media(max-width:1200px)", Css(("display", "none")))),
+            ["actionEdit"] = Css(("display", "contents"), ("@media(max-width:1200px)", Css(("display", "none")))),
+            ["actionAi"] = Css(("display", "contents"), ("@media(max-width:1200px)", Css(("display", "none")))),
             ["previewTabs"] = Css(("display", "flex"), ("gap", 4), ("padding", 3), ("borderRadius", 100), ("background", "var(--ant-color-fill-quaternary, color-mix(in srgb,var(--home-theme-text) 7%,var(--home-theme-bg)))"),
                 ("& .ant-segmented-group", Css(("gap", 2))),
                 ("& .ant-segmented-item-label", Css(("minHeight", 30), ("lineHeight", "30px"))),
@@ -503,7 +740,6 @@
             ["tabsItemDark"] = Css(("color", "rgba(255,255,255,.78)"),
                 ("&:not(.ant-segmented-item-selected):not(.ant-segmented-item-disabled):hover", Css(("color", "#fff"), ("background", "rgba(255,255,255,.08)"))),
                 ("&.ant-segmented-item-selected", Css(("color", "var(--ant-color-text, var(--home-theme-text))")))),
-            ["swatches"] = Css(("display", "flex"), ("alignItems", "center"), ("gap", 12), ("maxWidth", "100%"), ("boxSizing", "border-box"), ("overflowX", "auto"), ("padding", 4)),
             ["themeBlock"] = Css(("display", "grid"), ("width", 20), ("height", 20), ("padding", 0), ("border", 0), ("borderRadius", "100%"),
                 ("background", "var(--ant-color-bg-layout)"), ("boxShadow", "0 4px 8px rgba(0,0,0,.15)"), ("cursor", "pointer"),
                 ("placeItems", "center"), ("flexShrink", 0), ("fontSize", 20), ("outline", "2px solid var(--ant-color-bg-layout)"), ("transition", "background-color .1s, transform .1s, opacity .1s"),
@@ -553,7 +789,9 @@
             ["confirmActions"] = Css(("display", "flex"), ("justifyContent", "flex-end"), ("gap", 6), ("marginTop", 12), ("& .ant-btn", Css(("height", 28), ("paddingInline", 8), ("fontSize", 12)))),
             ["segments"] = Css(("minWidth", 0)),
             ["verify"] = Css(("display", "flex"), ("alignItems", "center"), ("flexDirection", "column"), ("textAlign", "center"),
-                ("& strong", Css(("margin", "0 0 8px"), ("fontSize", 16), ("lineHeight", "24px"))), ("& small", Css(("color", "var(--home-theme-muted)"), ("fontSize", 14), ("lineHeight", "22px"))), ("& a", Css(("color", "var(--home-theme-primary)")))),
+                ("& h5.ant-typography", Css(("margin", "0 0 8px"), ("fontSize", 16), ("lineHeight", "24px"))),
+                ("& .ant-typography-secondary", Css(("color", "var(--home-theme-muted)"), ("fontSize", 14), ("lineHeight", "22px"))),
+                ("& a", Css(("color", "var(--home-theme-primary)")))),
             ["contributors"] = Css(("width", "100%"), ("display", "flex"), ("justifyContent", "center"), ("marginBlockEnd", 16),
                 ("& .ant-avatar", Css(("position", "relative"), ("width", 46), ("height", 46), ("lineHeight", "46px"))),
                 ("& .ant-avatar-string", Css(("position", "absolute"), ("left", "50%")))),
@@ -568,9 +806,10 @@
                 ("& > b", Css(("display", "grid"), ("flex", "0 0 24px"), ("width", 24), ("height", 24), ("placeItems", "center"), ("borderRadius", "50%"), ("background", "#389e0d"), ("color", "#fff"))),
                 ("& strong", Css(("fontSize", 14))), ("& button", Css(("float", "right"), ("border", 0), ("background", "transparent"), ("color", "var(--home-theme-muted)"))), ("& p", Css(("margin", "6px 0 0"), ("fontSize", 12), ("lineHeight", 1.5)))),
             ["signup"] = Css(("textAlign", "center"),
-                ("& .ant-card-body", Css(("display", "flex"), ("alignItems", "center"), ("flexDirection", "column"), ("width", "100%"), ("padding", "32px 24px"))),
-                ("& .ant-avatar", Css(("marginBottom", 14))), ("& .ant-typography", Css(("color", "var(--home-theme-text)"), ("fontSize", 18))), ("& p", Css(("margin", "8px 0 20px"), ("color", "var(--home-theme-muted)"), ("fontSize", 12), ("textAlign", "center"))),
-                ("& .ant-btn", Css(("width", "100%"), ("marginTop", 7)))),
+                ("& .ant-card-body", Css(("padding", "32px 24px"))),
+                ("& .ant-avatar", Css(("marginBottom", 16))),
+                ("& h4.ant-typography", Css(("color", "var(--home-theme-text)")))),
+            ["signupDescription"] = Css(("display", "block"), ("margin", "0 0 24px"), ("color", "var(--home-theme-muted)"), ("fontSize", 14), ("lineHeight", "22px"), ("textAlign", "center")),
             ["divider"] = Css(("display", "flex"), ("alignItems", "center"), ("gap", 10), ("width", "100%"), ("margin", "14px 0 4px"), ("color", "var(--home-theme-muted)"), ("fontSize", 11),
                 ("&::before, &::after", Css(("height", 1), ("flex", 1), ("background", "var(--preview-border)")))),
             ["dialog"] = Css(("border", 0), ("borderRadius", 8), ("background", "color-mix(in srgb,var(--home-theme-text) 9%,var(--home-theme-bg))"),
@@ -659,7 +898,231 @@
     {
         var code = PreviewThemeCodeFormatter.Format(_themeConfig);
         await JS.InvokeVoidAsync("navigator.clipboard.writeText", code);
-        _copied = true;
+        Message.Success(Localizer["app.home.theme-copied"].Value);
+    }
+
+    private static string GetThemeEditorUrl() => CultureInfo.CurrentUICulture.Name.StartsWith("zh", StringComparison.OrdinalIgnoreCase)
+        ? "https://ant.design/theme-editor-cn"
+        : "https://ant.design/theme-editor";
+
+    private static readonly string[] ThemeEmojis = { "🌅", "🌊", "🌿", "🍂", "🌸", "🌌", "🎨", "⚡", "🔮", "🪐" };
+    private static readonly string[] FallbackThemeRecommendationsEn =
+    {
+        "Warm sunny orange tones for energetic positive vibes", "Professional deep ocean blue business style",
+        "Fresh natural forest green eco-friendly theme", "Geek purple neon tech cutting-edge style",
+        "Soft pink-purple cherry blossom spring romantic theme", "High contrast cyberpunk dark tech style",
+        "Morandi gray tones, minimalist elegant modern feel", "Colorful macaron, lively and playful"
+    };
+    private static readonly string[] FallbackThemeRecommendationsZh =
+    {
+        "温暖阳光的橙色调，营造活力积极的氛围", "专业稳重的深海蓝商务风格", "清新自然的森林绿环保主题",
+        "极客紫霓虹感的科技前沿风格", "柔和粉紫的樱花春日浪漫主题", "高对比度的赛博朋克深色科技风",
+        "莫兰迪灰色调，简约优雅的现代感", "马卡龙多彩配色，活泼童趣"
+    };
+
+    private string GetThemeEmoji(int index) => ThemeEmojis[index % ThemeEmojis.Length];
+
+    private async Task OpenPromptDrawerAsync()
+    {
+        _promptDrawerRendered = true;
+        _promptVisible = true;
+        _promptError = null;
+        if (!_recommendationsLoaded) await RefreshThemeRecommendationsAsync();
+    }
+
+    private void ClosePromptDrawer()
+    {
+        _promptVisible = false;
+        _promptDrawerRendered = false;
+        CancelThemeGeneration();
+        _recommendationsCancellation?.Cancel();
+    }
+
+    private async Task UseThemeRecommendationAsync(string recommendation)
+    {
+        _promptDraft = recommendation;
+        await GenerateThemeAsync();
+    }
+
+    private Task HandleRecommendationKeyDownAsync(KeyboardEventArgs args, string recommendation) =>
+        args.Key is "Enter" or " " ? UseThemeRecommendationAsync(recommendation) : Task.CompletedTask;
+
+    private Task HandleRefreshKeyDownAsync(KeyboardEventArgs args) =>
+        args.Key is "Enter" or " " ? RefreshThemeRecommendationsAsync() : Task.CompletedTask;
+
+    private async Task RefreshThemeRecommendationsAsync()
+    {
+        _recommendationsCancellation?.Cancel();
+        _recommendationsCancellation?.Dispose();
+        var cancellation = new CancellationTokenSource();
+        _recommendationsCancellation = cancellation;
+        _recommendationsLoading = true;
+        await InvokeAsync(StateHasChanged);
+        var isChinese = CultureInfo.CurrentUICulture.Name.StartsWith("zh", StringComparison.OrdinalIgnoreCase);
+        var fallback = isChinese ? FallbackThemeRecommendationsZh : FallbackThemeRecommendationsEn;
+        var query = isChinese
+            ? "请生成 4 个 Tailwindcss 主题描述词，需要多样化的 UI 设计风格，用于 Ant Design 主题生成器推荐。参考官方内建风格：暗黑风格、类 MUI 风格、类 shadcn 风格、卡通风格、插画风格、类 Bootstrap 拟物化风格、玻璃风格、极客风格。回复格式：用逗号分隔。"
+            : "Generate 4 Tailwind CSS theme names featuring diverse UI design styles for an Ant Design theme generator recommendation. Reference the official built-in styles: Dark, MUI-like, shadcn-like, Cartoon, Illustration, Bootstrap-like Skeuomorphic, Glassmorphism, and Geek. Output format: comma-separated.";
+        try
+        {
+            var responseText = await StreamThemeAgentAsync(query, _ => { }, cancellation.Token);
+            var recommendations = responseText.Split(new[] { ',', '，', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(item => item.Trim()).Where(item => item.Length > 0).Take(4).ToArray();
+            _recommendations = recommendations.Length > 0 ? recommendations : fallback;
+        }
+        catch (OperationCanceledException) { }
+        catch
+        {
+            _recommendations = fallback;
+        }
+        finally
+        {
+            if (ReferenceEquals(_recommendationsCancellation, cancellation))
+            {
+                _recommendationsLoading = false;
+                if (!cancellation.IsCancellationRequested) _recommendationsLoaded = true;
+                await InvokeAsync(StateHasChanged);
+            }
+            cancellation.Dispose();
+        }
+    }
+
+    private async Task ResetGeneratedThemeAsync()
+    {
+        SelectTheme(_selected);
+        _themeApplied = false;
+        _themeCopied = false;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task CopyGeneratedThemeAsync()
+    {
+        await CopyThemeAsync();
+        _themeCopied = true;
+    }
+
+    private void CancelThemeGeneration()
+    {
+        _themeGenerationCancellation?.Cancel();
+        _promptLoading = false;
+    }
+
+    private async Task GenerateThemeAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_promptDraft) || _promptLoading) return;
+
+        _themeGenerationCancellation?.Dispose();
+        _themeGenerationCancellation = new CancellationTokenSource();
+        _promptLoading = true;
+        _themeApplied = false;
+        _promptError = null;
+        _promptResponse = string.Empty;
+        _promptText = _promptDraft.Trim();
+        _promptDraft = string.Empty;
+
+        try
+        {
+            var json = await StreamThemeAgentAsync(_promptText, content =>
+            {
+                _promptResponse = StripGeneratedJson(content, removeComments: false);
+                _ = InvokeAsync(StateHasChanged);
+            }, _themeGenerationCancellation.Token);
+            using var configDocument = JsonDocument.Parse(StripGeneratedJson(json, removeComments: true));
+            var root = configDocument.RootElement;
+            if (!root.TryGetProperty("token", out var tokens) || tokens.ValueKind != JsonValueKind.Object)
+                throw new JsonException("Generated theme did not contain a token object.");
+            var algorithmName = root.TryGetProperty("algorithm", out var algorithm) ? algorithm.GetString() : "default";
+            var generated = new ThemeConfig { Inherit = false, Algorithm = algorithmName is "dark" or "darkAlgorithm" ? "dark" : "default" };
+            foreach (var token in tokens.EnumerateObject()) generated.Token[token.Name] = token.Value.ToString();
+            _themeConfig = generated;
+            _styles = CreatePreviewStyles(CreateThemeShell(generated, SelectedTheme));
+            _themeApplied = true;
+        }
+        catch (OperationCanceledException)
+        {
+            // Cancellation is an expected action from the drawer.
+        }
+        catch (Exception exception)
+        {
+            _promptError = exception.Message;
+        }
+        finally
+        {
+            _promptLoading = false;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task<string> StreamThemeAgentAsync(string query, Action<string> onContent, CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "https://api.x.ant.design/api/agent_tbox_antd")
+        {
+            Content = System.Net.Http.Json.JsonContent.Create(new { query, userId = "AntDesignSite" })
+        };
+        using var response = await HttpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        if (!response.IsSuccessStatusCode)
+            throw new HttpRequestException($"HTTP error! status: {(int)response.StatusCode}");
+        await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+        using var reader = new StreamReader(stream);
+        var content = new System.Text.StringBuilder();
+        var eventName = string.Empty;
+        var dataLines = new List<string>();
+        while (await reader.ReadLineAsync(cancellationToken) is { } line)
+        {
+            if (line.Length == 0)
+            {
+                ProcessThemeStreamEvent(eventName, dataLines, content, onContent);
+                eventName = string.Empty;
+                dataLines.Clear();
+                continue;
+            }
+            if (line.StartsWith("event:", StringComparison.Ordinal)) eventName = line[6..].Trim();
+            else if (line.StartsWith("data:", StringComparison.Ordinal)) dataLines.Add(line[5..].TrimStart());
+        }
+        if (dataLines.Count > 0) ProcessThemeStreamEvent(eventName, dataLines, content, onContent);
+        return content.ToString();
+    }
+
+    private static void ProcessThemeStreamEvent(string eventName, IReadOnlyList<string> dataLines, System.Text.StringBuilder content, Action<string> onContent)
+    {
+        var data = string.Join("\n", dataLines).Trim();
+        if (data.Length == 0 || data == "[DONE]") return;
+        using var envelope = JsonDocument.Parse(data);
+        var root = envelope.RootElement;
+        var type = root.TryGetProperty("type", out var typeValue) ? typeValue.GetString() : null;
+        var isError = eventName == "error" || type == "error";
+        if (isError)
+        {
+            var errorMessage = "Failed to generate theme";
+            if (root.TryGetProperty("payload", out var errorPayload))
+            {
+                var raw = errorPayload.ValueKind == JsonValueKind.String ? errorPayload.GetString() : errorPayload.GetRawText();
+                try
+                {
+                    using var payload = JsonDocument.Parse(raw ?? "{}");
+                    if (payload.RootElement.TryGetProperty("errorMsg", out var errorText)) errorMessage = errorText.GetString() ?? errorMessage;
+                }
+                catch { if (!string.IsNullOrWhiteSpace(raw)) errorMessage = raw; }
+            }
+            throw new InvalidOperationException(errorMessage);
+        }
+        if (eventName != "message" || !root.TryGetProperty("payload", out var payloadValue)) return;
+        var payloadText = payloadValue.ValueKind == JsonValueKind.String ? payloadValue.GetString() : payloadValue.GetRawText();
+        if (string.IsNullOrWhiteSpace(payloadText)) return;
+        using var payloadDocument = JsonDocument.Parse(payloadText);
+        if (!payloadDocument.RootElement.TryGetProperty("text", out var textValue)) return;
+        content.Append(textValue.GetString());
+        onContent(content.ToString());
+    }
+
+    private static string StripGeneratedJson(string raw, bool removeComments)
+    {
+        var text = raw.Trim();
+        if (text.StartsWith("```json", StringComparison.OrdinalIgnoreCase)) text = text[7..].TrimStart();
+        else if (text.StartsWith("```", StringComparison.Ordinal)) text = text[3..].TrimStart();
+        if (text.EndsWith("```", StringComparison.Ordinal)) text = text[..^3].TrimEnd();
+        if (!removeComments) return text;
+        return System.Text.RegularExpressions.Regex.Replace(text, "//.*|/\\*[\\s\\S]*?\\*/", string.Empty).Trim();
     }
 
     private static readonly IReadOnlyList<PreviewThemeDefinition> Themes = GeneratedPreviewThemes.All;

@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using System.Threading.Tasks;
+using System.Collections.Generic;
 using AntDesign.JsInterop;
 using Microsoft.AspNetCore.Components;
 
@@ -23,6 +24,14 @@ namespace AntDesign
         /// </summary>
         [Parameter]
         public RenderFragment[] Actions { get; set; }
+
+        /// <summary>Customize the Semantic DOM classes of the actions and extra slots.</summary>
+        [Parameter]
+        public IReadOnlyDictionary<string, string> ClassNames { get; set; }
+
+        /// <summary>Customize the Semantic DOM styles of the actions and extra slots.</summary>
+        [Parameter]
+        public IReadOnlyDictionary<string, string> Styles { get; set; }
 
         /// <summary>
         /// Main content for the item
@@ -51,6 +60,18 @@ namespace AntDesign
         internal bool IsVerticalAndExtra => AntList?.ItemLayout == ListItemLayout.Vertical && this.Extra != null;
 
         private ListGridType Grid => AntList.Grid;
+
+        internal string SemanticClass(string slot, string baseClass)
+        {
+            if (ClassNames != null && ClassNames.TryGetValue(slot, out var className) && !string.IsNullOrWhiteSpace(className))
+            {
+                return $"{baseClass} {className}";
+            }
+
+            return baseClass;
+        }
+
+        internal string SemanticStyle(string slot) => Styles != null && Styles.TryGetValue(slot, out var style) ? style : null;
 
         protected override async Task OnInitializedAsync()
         {

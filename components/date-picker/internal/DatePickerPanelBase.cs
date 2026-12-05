@@ -16,6 +16,8 @@ namespace AntDesign
         [CascadingParameter]
         internal IDatePicker DatePicker { get; set; }
 
+        internal Calendar CalendarComponent => IsCalendar ? DatePicker as Calendar : null;
+
         [Parameter]
         public string PrefixCls { get; set; }
 

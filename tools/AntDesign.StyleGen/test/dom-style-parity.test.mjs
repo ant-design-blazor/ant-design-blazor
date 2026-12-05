@@ -54,13 +54,15 @@ test('scenario-specific semantic minimum counts support interactive table states
 test('Select Escape gate settles the open and close motions before capture', async () => {
   const manifest = JSON.parse(await readFile(new URL('../examples/select-basic-popup-dom-style-parity.json', import.meta.url), 'utf8'));
   validateParityManifest(manifest);
-  assert.equal(manifest.groups[0].captureReactBeforeBlazor, true);
-  assert.deepEqual(manifest.groups.find(group => group.id === 'select-basic-popup').semanticNodes.find(node => node.path === 'popup.root').geometryAnchor,
+  const group = manifest.groups.find(group => group.id === 'select-basic-popup');
+  assert.equal(group.captureBlazorBeforeReact, true);
+  assert.equal(group.comparisonPolicy.normalization.normalizeStyleAttributes, true);
+  assert.deepEqual(group.semanticNodes.find(node => node.path === 'popup.root').geometryAnchor,
     { mode: 'pixel-snap-to-trigger', verticalOffset: 4 });
   const scenario = manifest.groups[0].scenarios.find(scenario => scenario.id === 'escape-closed');
   assert.equal(scenario.actions[1].type, 'waitForSelector');
   assert.match(scenario.actions[1].blazorSelector, /aria-expanded='true'/);
-  assert.deepEqual(scenario.actions[2], { type: 'wait', milliseconds: 300 });
+  assert.equal(scenario.actions[2].type, 'focus');
   assert.equal(scenario.actions[3].type, 'press');
   assert.equal(scenario.actions[3].key, 'Escape');
   assert.deepEqual(scenario.actions[4], { type: 'wait', milliseconds: 300 });
@@ -78,6 +80,14 @@ test('Select semantic-style gate compares popup CSS and pixel geometry while ign
   assert.equal(closed.semanticNodes.find(node => node.path === 'input').minimumCount, 2);
   assert.ok(opened.styleProperties.includes('borderColor'));
   assert.match(opened.scenarios[0].actions[0].blazorSelector, /ant-select-filled/);
+});
+
+test('Select OptionRender parity ignores only unreferenced generated popup IDs', async () => {
+  const manifest = JSON.parse(await readFile(new URL('../examples/select-option-render-dom-style-parity.json', import.meta.url), 'utf8'));
+  validateParityManifest(manifest);
+  assert.equal(manifest.config.comparisonPolicy.normalization.removeUnreferencedRuntimeIds, true);
+  assert.equal(manifest.groups[0].comparisonPolicy.normalization.removeUnreferencedRuntimeIds, true);
+  assert.deepEqual(manifest.config.comparisonPolicy.normalization.removeAttributes, ['_bl_*']);
 });
 
 test('validates the Select parity manifest before launching either browser', async () => {

@@ -1,0 +1,33 @@
+@using AntDesign.TableModels
+
+<Table TItem="Contact" DataSource="data" RowKey="record => record.Key"
+       RowExpandable="@((record) => record.Data.Name != "Not Expandable")"
+       ShowExpandAll="true">
+    <ColumnDefinitions>
+        <PropertyColumn Property="record => record.Name" Title="Name" />
+        <PropertyColumn Property="record => record.Age" Title="Age" />
+        <PropertyColumn Property="record => record.Address" Title="Address" />
+    </ColumnDefinitions>
+    <ExpandTemplate>
+        <p style="margin: 0px;">@context.Data.Description</p>
+    </ExpandTemplate>
+</Table>
+
+@code {
+    private readonly Contact[] data =
+    [
+        new() { Key = "1", Name = "John Brown", Age = 32, Address = "New York No. 1 Lake Park", Description = "My name is John Brown, I am 32 years old, living in New York No. 1 Lake Park." },
+        new() { Key = "2", Name = "Jim Green", Age = 42, Address = "London No. 1 Lake Park", Description = "My name is Jim Green, I am 42 years old, living in London No. 1 Lake Park." },
+        new() { Key = "3", Name = "Not Expandable", Age = 29, Address = "Jiangsu No. 1 Lake Park", Description = "This not expandable" },
+        new() { Key = "4", Name = "Joe Black", Age = 32, Address = "Sydney No. 1 Lake Park", Description = "My name is Joe Black, I am 32 years old, living in Sydney No. 1 Lake Park." }
+    ];
+
+    private sealed class Contact
+    {
+        public string Key { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
+        public int Age { get; set; }
+        public string Address { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+    }
+}

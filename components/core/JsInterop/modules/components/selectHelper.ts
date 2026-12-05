@@ -26,6 +26,7 @@ type VirtualListState = {
   onMouseMove: (event: MouseEvent) => void;
   lastActiveOptionId?: string;
   flashScrollbar: () => void;
+  refreshRange: () => void;
 };
 
 export class selectHelper {
@@ -45,6 +46,7 @@ export class selectHelper {
       scrollbarFrame: 0,
       optionIds: new WeakMap<HTMLElement, string>(),
       flashScrollbar: () => {},
+      refreshRange: () => {},
       pending: false,
       queued: false,
       detached: false,
@@ -56,7 +58,7 @@ export class selectHelper {
         if (event.shiftKey || event.deltaY === 0) return;
         const maximum = Math.max(0, holder.scrollHeight - holder.clientHeight);
         const modeScale = event.deltaMode === WheelEvent.DOM_DELTA_LINE
-          ? itemHeight
+          ? state.itemHeight
           : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? holder.clientHeight : 1;
         const next = Math.max(0, Math.min(maximum, holder.scrollTop + event.deltaY * modeScale));
         if (next === holder.scrollTop) return;
@@ -90,7 +92,7 @@ export class selectHelper {
       if (!scrollbar || !thumb) return;
       const viewportHeight = holder.clientHeight;
       if (!viewportHeight || holder.getClientRects().length === 0 || dropdown?.getClientRects().length === 0) return;
-      const scrollHeight = Math.max(holder.scrollHeight, total * itemHeight);
+      const scrollHeight = Math.max(holder.scrollHeight, state.total * state.itemHeight);
       const thumbHeight = Math.max(20, Math.round(viewportHeight * viewportHeight / scrollHeight));
       const maximumScroll = Math.max(1, scrollHeight - viewportHeight);
       const thumbRange = Math.max(0, viewportHeight - thumbHeight);
@@ -107,11 +109,11 @@ export class selectHelper {
     state.flashScrollbar = updateScrollbar;
     const updateRange = () => {
       if (state.detached || !holder.isConnected) return;
-      const viewportHeight = holder.clientHeight || parseFloat(getComputedStyle(holder).maxHeight) || visibleRows * itemHeight;
-      const firstVisible = Math.max(0, Math.ceil(holder.scrollTop / itemHeight) - 1);
+      const viewportHeight = holder.clientHeight || parseFloat(getComputedStyle(holder).maxHeight) || visibleRows * state.itemHeight;
+      const firstVisible = Math.max(0, Math.ceil(holder.scrollTop / state.itemHeight) - 1);
       // rc-virtual-list includes the first row just beyond the viewport and one
       // additional row for motion, yielding ten rows for an 8-row popup.
-      const end = Math.min(total, Math.floor((holder.scrollTop + viewportHeight) / itemHeight) + 2);
+      const end = Math.min(state.total, Math.floor((holder.scrollTop + viewportHeight) / state.itemHeight) + 2);
       if (firstVisible === state.lastStart && end === state.lastEnd) return;
       state.lastStart = firstVisible;
       state.lastEnd = end;
@@ -134,6 +136,12 @@ export class selectHelper {
         updateRange();
       });
     }
+    state.refreshRange = () => {
+      state.lastStart = -1;
+      state.lastEnd = -1;
+      scheduleUpdate();
+      updateScrollbar();
+    };
     holder.addEventListener('scroll', state.onScroll, { passive: true });
     holder.addEventListener('wheel', state.onWheel, { passive: false });
     holder.addEventListener('mousemove', state.onMouseMove);
@@ -194,6 +202,21 @@ export class selectHelper {
     // three seconds after the latest scroll offset change.
     updateScrollbar();
     scheduleUpdate();
+  }
+
+  static updateVirtualListItemHeight(holder: HTMLElement, itemHeight: number, total: number, startIndex: number) {
+    if (!holder || !Number.isFinite(itemHeight) || itemHeight <= 0 || !Number.isFinite(total) || total < 0) return;
+
+    const spacer = holder.querySelector<HTMLElement>(':scope > div');
+    const inner = spacer?.querySelector<HTMLElement>('.ant-select-dropdown-list-holder-inner');
+    if (spacer) spacer.style.height = `${total * itemHeight}px`;
+    if (inner) inner.style.transform = `translateY(${startIndex * itemHeight}px)`;
+
+    const state = virtualLists.get(holder);
+    if (!state) return;
+    state.itemHeight = itemHeight;
+    state.total = total;
+    state.refreshRange();
   }
 
   static detachVirtualList(holder: HTMLElement) {

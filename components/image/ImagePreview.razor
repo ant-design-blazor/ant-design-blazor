@@ -3,9 +3,9 @@
 
 @if (_visible)
 {
-    <div class="@ImageRef.SemanticClass("popup.root", "ant-image-preview css-var-root ant-image-css-var ant-image-preview-movable")" style="@ImageRef.SemanticStyle("popup.root")"
-         role="dialog" aria-modal="true" tabindex="-1" @onkeydown="HandleKeyDown">
-        <div class="@ImageRef.SemanticClass("popup.mask", $"ant-image-preview-mask {(!ImageRef.PreviewMaskVisible ? "ant-image-preview-mask-hidden" : null)} {(ImageRef.PreviewMaskBlur ? "ant-image-preview-mask-blur" : null)}")" style="@ImageRef.SemanticStyle("popup.mask")" @onclick="HandleClose" @onclick:stopPropagation></div>
+    <div class="@ImageRef.SemanticClass("popup.root", $"ant-image-preview css-var-root ant-image-css-var {(ImageRef.PreviewSettings.Movable ? "ant-image-preview-movable" : string.Empty)}")" style="@ImageRef.SemanticStyle("popup.root")"
+         role="dialog" aria-modal="true" tabindex="-1" @ref="_previewRoot" @onkeydown="HandleKeyDown">
+        <div class="@ImageRef.SemanticClass("popup.mask", $"ant-image-preview-mask {(!ImageRef.PreviewMaskVisible ? "ant-image-preview-mask-hidden" : null)} {(ImageRef.PreviewMaskBlur ? "ant-image-preview-mask-blur" : null)}")" style="@ImageRef.SemanticStyle("popup.mask")" @onclick="HandleMaskClick" @onclick:stopPropagation></div>
         <div class="@ImageRef.SemanticClass("popup.body", "ant-image-preview-body")" style="@ImageRef.SemanticStyle("popup.body")" @ref="_previewBody" @onwheel="WeelHandZoom" @onclick:stopPropagation>
             @if (ImageRef.ImageRender is { } imageRender)
             {
@@ -17,7 +17,14 @@
             }
         </div>
         <button class="@ImageRef.SemanticClass("popup.close", "ant-image-preview-close")" style="@ImageRef.SemanticStyle("popup.close")" aria-label="close" @onclick="HandleClose" @onclick:stopPropagation>
-            <Icon Type="close" />
+            @if (ImageRef.PreviewSettings.CloseIcon is { } closeIcon)
+            {
+                @closeIcon
+            }
+            else
+            {
+                <Icon Type="close" />
+            }
         </button>
         @if (ImageRef.ImageCount > 1)
         {
@@ -33,7 +40,16 @@
         <div class="@ImageRef.SemanticClass("popup.footer", "ant-image-preview-footer")" style="@ImageRef.SemanticStyle("popup.footer")">
             @if (ImageRef.ImageCount > 1)
             {
-                <div class="ant-image-preview-progress"><bdi>@(ImageRef.CurrentIndex + 1) / @ImageRef.ImageCount</bdi></div>
+                <div class="ant-image-preview-progress">
+                    @if (ImageRef.PreviewSettings.CountRender is { } countRender)
+                    {
+                        @countRender(new ImagePreviewCountRenderContext(ImageRef.CurrentIndex + 1, ImageRef.ImageCount))
+                    }
+                    else
+                    {
+                        <bdi>@(ImageRef.CurrentIndex + 1) / @ImageRef.ImageCount</bdi>
+                    }
+                </div>
             }
             <div class="@ImageRef.SemanticClass("popup.actions", "ant-image-preview-actions")" style="@ImageRef.SemanticStyle("popup.actions")">
                 @if (ImageRef.ActionsRender is { } actionsRender)
@@ -57,11 +73,11 @@
         AddActionButton(builder, ref sequence, "flipX", "swap", HandleFlipX);
         AddActionButton(builder, ref sequence, "rotateLeft", "rotate-left", HandleRotateLeft);
         AddActionButton(builder, ref sequence, "rotateRight", "rotate-right", HandleRotateRight);
-        AddActionButton(builder, ref sequence, "zoomOut", "zoom-out", HandleZoomOut, disabled: _zoomOutTimes <= 1);
-        AddActionButton(builder, ref sequence, "zoomIn", "zoom-in", HandleZoomIn);
+        AddActionButton(builder, ref sequence, "zoomOut", "zoom-out", HandleZoomOut, disabled: _zoomOutTimes <= GetMinScale());
+        AddActionButton(builder, ref sequence, "zoomIn", "zoom-in", HandleZoomIn, disabled: _zoomOutTimes >= GetMaxScale());
     };
 
-    private void AddActionButton(RenderTreeBuilder builder, ref int sequence, string action, string icon, Action callback, string iconStyle = null, bool disabled = false)
+    private void AddActionButton(RenderTreeBuilder builder, ref int sequence, string action, string icon, Func<Task> callback, string iconStyle = null, bool disabled = false)
     {
         var actionClass = $"ant-image-preview-actions-action ant-image-preview-actions-action-{action}"
             + (disabled ? " ant-image-preview-actions-action-disabled" : string.Empty);
@@ -85,7 +101,8 @@
         builder.CloseElement();
     }
 
-    private RenderFragment DefaultPreviewImage => @<img id="preview-img" class="ant-image-preview-img" src="@ImageRef.ImageSrc" alt="@ImageRef.ImageAlt"
+    private RenderFragment DefaultPreviewImage => @<img id="preview-img" class="ant-image-preview-img" src="@(_fallbackPreviewSrc ?? ImageRef.ImageSrc)" alt="@ImageRef.ImageAlt"
+         width="@ImageRef.CurrentItem.Width" height="@ImageRef.CurrentItem.Height" @onerror="HandlePreviewImageError"
          style="transform: translate3d(0px, 0px, 0) scale3d(@_zoomOutTimes, @_zoomOutTimes, 1) rotate(@(90 * _rotateTimes)deg) scaleX(@(_flipX ? -1 : 1)) scaleY(@(_flipY ? -1 : 1));" />;
 
     private ImagePreviewActionsRenderContext CreateActionsContext() => new(

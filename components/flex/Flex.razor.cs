@@ -36,8 +36,8 @@ namespace AntDesign
         /// <summary>
         /// Is direction of the flex vertical, use flex-direction: column
         /// </summary>
-        [Obsolete("Use FlexDirection instead")]
         [Parameter]
+        [PublicApi("5.10.0")]
         public bool Vertical
         {
             get => Direction == FlexDirection.Vertical;
@@ -57,10 +57,16 @@ namespace AntDesign
         [Parameter] public FlexDirection Direction { get; set; } = FlexDirection.Horizontal;
 
         /// <summary>
+        /// Sets the direction of the flex, either horizontal or vertical.
+        /// This is the React-compatible alias for <see cref="Direction"/>.
+        /// </summary>
+        [Parameter] public FlexDirection? Orientation { get; set; }
+
+        /// <summary>
         /// Set whether the element is displayed in a single line or in multiple lines
         /// reference flex-wrap:https://developer.mozilla.org/en-US/docs/Web/CSS/flex-wrap
         /// </summary>
-        [Parameter] public OneOf<FlexWrap, string> Wrap { get; set; } = FlexWrap.NoWrap;
+        [Parameter] public OneOf<FlexWrap, string, bool> Wrap { get; set; } = FlexWrap.NoWrap;
 
         /// <summary>
         /// Sets the alignment of elements in the direction of the main axis
@@ -84,7 +90,7 @@ namespace AntDesign
         /// Sets the gap between grids
         /// small | middle | large | string | number
         /// </summary>
-        [Parameter] public OneOf<FlexGap, string> Gap { get; set; } = FlexGap.Normal;
+        [Parameter] public OneOf<FlexGap, string, double> Gap { get; set; } = FlexGap.Normal;
 
         /// <summary>
         /// Custom element type
@@ -150,12 +156,14 @@ namespace AntDesign
         };
 
         private string FlexStyle => new CssStyleBuilder()
-            .AddStyle("flex-wrap", Wrap.IsT0 ? "" : Wrap.AsT1)
+            .AddStyle("flex-wrap", Wrap.IsT1 ? Wrap.AsT1 : "")
             .AddStyle("align-items", Align.IsT0 ? "" : Align.AsT1)
             .AddStyle("justify-content", Justify.IsT0 ? "" : Justify.AsT1)
             .AddStyle("flex", FlexCss == "normal" ? "" : FlexCss)
-            .AddStyle("gap", Gap.IsT0 ? "" : (CssSizeLength)Gap.AsT1)
+            .AddStyle("gap", Gap.IsT0 ? "" : Gap.IsT1 ? (CssSizeLength)Gap.AsT1 : (CssSizeLength)Gap.AsT2)
             .Build();
+
+        private FlexDirection EffectiveDirection => Orientation ?? Direction;
 
         protected override void OnInitialized()
         {
@@ -167,11 +175,12 @@ namespace AntDesign
         {
             ClassMapper.Add("ant-flex")
                 .GetIf(() => $"ant-flex-wrap-{_wrapMap[Wrap.AsT0]}", () => Wrap.IsT0 && Wrap.AsT0 != FlexWrap.NoWrap)
-                .GetIf(() => "ant-flex-align-stretch", () => Direction == FlexDirection.Vertical && Align.IsT0 && Align.AsT0 == FlexAlign.Normal)
+                .GetIf(() => "ant-flex-wrap-wrap", () => Wrap.IsT2 && Wrap.AsT2)
+                .GetIf(() => "ant-flex-align-stretch", () => EffectiveDirection == FlexDirection.Vertical && Align.IsT0 && Align.AsT0 == FlexAlign.Normal)
                 .GetIf(() => $"ant-flex-align-{_alignMap[Align.AsT0]}", () => Align.IsT0 && Align.AsT0 != FlexAlign.Normal)
                 .GetIf(() => $"ant-flex-justify-{_justifyMap[Justify.AsT0]}", () => Justify.IsT0 && Justify.AsT0 != FlexJustify.Normal)
                 .GetIf(() => $"ant-flex-gap-{_gapMap[Gap.AsT0]}", () => Gap.IsT0 && Gap.AsT0 != FlexGap.Normal)
-                .GetIf(() => "ant-flex-vertical", () => Direction == FlexDirection.Vertical)
+                .GetIf(() => "ant-flex-vertical", () => EffectiveDirection == FlexDirection.Vertical)
                 ;
         }
 

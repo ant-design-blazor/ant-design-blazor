@@ -12,7 +12,10 @@
         var pane = _panes[paneIndex];
         <div class="@GetPanelClass(pane)"
             style="@SemanticStyle("panel", GetPaneStyle(pane))">
-            @pane.ChildContent
+            @if (pane.ShouldRenderContent)
+            {
+                @pane.ChildContent
+            }
         </div>
 
         @if (paneIndex < _panes.Count - 1)

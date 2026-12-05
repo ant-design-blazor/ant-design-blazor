@@ -20,6 +20,8 @@ namespace AntDesign
 
         public string SelectInvert { get; set; } = "Invert current page";
 
+        public string SelectNone { get; set; } = "Select none";
+
         public string SelectionAll { get; set; } = "Select all data";
 
         public string SortTitle { get; set; } = "Sort";

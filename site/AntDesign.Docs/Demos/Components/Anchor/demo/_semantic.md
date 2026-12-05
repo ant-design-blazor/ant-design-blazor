@@ -1,5 +1,5 @@
 ---
-order: 999
+order: 100
 title:
   zh-CN: Semantic DOM
   en-US: Semantic DOM

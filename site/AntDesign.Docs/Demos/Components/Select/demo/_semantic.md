@@ -1,5 +1,5 @@
 ---
-order: 95
+order: 35
 title:
   zh-CN: Semantic DOM 预览
   en-US: Semantic DOM preview

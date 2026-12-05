@@ -1,5 +1,5 @@
 ---
-order: 10
+order: 5
 title:
   zh-CN: 联动
   en-US: coordinate

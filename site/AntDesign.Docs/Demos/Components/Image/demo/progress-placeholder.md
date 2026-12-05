@@ -1,5 +1,5 @@
 ---
-order: 4
+order: 12
 title:
   zh-CN: 进度占位符
   en-US: Progress Placeholder

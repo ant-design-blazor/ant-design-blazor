@@ -29,6 +29,25 @@ namespace AntDesign
     [Documentation(DocumentationCategory.Components, DocumentationType.Navigation, "https://gw.alipayobjects.com/zos/alicdn/1vqv2bj68/Pagination.svg", Columns = 1, Title = "Pagination", SubTitle = "分页")]
     public partial class Pagination : AntDomComponentBase
     {
+        private IReadOnlyDictionary<string, object> GetRootAttributes()
+        {
+            var attributes = new Dictionary<string, object>();
+            var additionalAttributes = GetAdditionalAttributes(UnmatchedAttributes);
+            if (additionalAttributes != null)
+            {
+                foreach (var (name, value) in additionalAttributes)
+                {
+                    attributes[name] = value;
+                }
+            }
+            var style = GetComponentStyle("Pagination", Style);
+            if (!string.IsNullOrWhiteSpace(style))
+            {
+                attributes["style"] = style;
+            }
+            return attributes;
+        }
+
         /// <summary>
         /// Total number of data items	
         /// </summary>

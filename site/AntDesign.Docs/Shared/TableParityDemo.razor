@@ -48,7 +48,8 @@
         <ColumnDefinitions>
             @if (IsSelection)
             {
-                <Selection Type="@(_radio ? SelectionType.Radio : SelectionType.Checkbox)" CheckStrictly="_checkStrictly" />
+                <Selection Type="@(_radio ? SelectionType.Radio : SelectionType.Checkbox)" CheckStrictly="_checkStrictly"
+                           GetCheckboxProps="GetSelectionCheckboxProps" Selections="@(Variant == "selections-debug")" />
             }
             @if (IsTree)
             {
@@ -121,6 +122,10 @@
     private IEnumerable<Row> VisibleRows => _visibleRows ?? _data;
     private readonly ForwardRef _tableRef = new();
     private static IEnumerable<Row> TreeChildren(Row row) => row.Children ?? [];
+    private static IDictionary<string, object> GetSelectionCheckboxProps(object record) => new Dictionary<string, object>
+    {
+        ["disabled"] = ((Row)record).Name == "Disabled User"
+    };
     private List<Row> _data = Enumerable.Range(1, 12).Select(i => new Row {
         Key = $"{i}", Name = i == 3 ? "Disabled User" : $"User {i}", Age = 20 + i,
         Address = $"{i} Lake Park, London — a deliberately long address for ellipsis and responsive layout checks.",

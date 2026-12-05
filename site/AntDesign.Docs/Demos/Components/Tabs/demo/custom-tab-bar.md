@@ -1,5 +1,5 @@
 ---
-order: 12
+order: 13
 title:
   zh-CN: 自定义页签头
   en-US: Customized bar of tab

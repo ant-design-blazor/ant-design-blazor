@@ -1,5 +1,5 @@
 ---
-order: 12
+order: 4
 title:
   zh-CN: 圆形照片墙
   en-US: Pictures with picture-circle type

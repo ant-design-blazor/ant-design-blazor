@@ -20,7 +20,16 @@ title: ColorPicker
 | ChildContent | 可选的自定义触发器内容，替代默认色块 | `RenderFragment` | — |
 | Size | 触发器尺寸：`small`、`middle` 或 `large` | string | `middle` |
 | Open | 是否打开面板 | bool | false |
-| ShowText | 是否显示颜色文本 | bool | false |
+| OpenChanged | 面板打开状态变化时触发；对应 React `onOpenChange` | `EventCallback<bool>` | — |
+| Placement | 弹层相对触发器的位置 | `Placement` | `BottomLeft` |
+| Trigger | 打开弹层的触发事件 | `Trigger[]` | `[Click]` |
+| Arrow | 是否显示弹层箭头 | bool | true |
+| ArrowPointAtCenter | 是否使箭头指向触发器中心 | bool | false |
+| GetPopupContainer | 根据触发器元素指定弹层容器 | `Func<ElementReference, ElementReference>` | body |
+| AutoAdjustOverflow | 是否调整弹层位置以适应视口 | bool | true |
+| DestroyOnHidden | 隐藏后是否销毁弹层内容 | bool | false |
+| ShowText | 是否显示颜色文本；可用 `ShowTextFormatter` 根据当前颜色自定义文本 | bool | false |
+| ShowTextFormatter | 将当前颜色格式化为触发器文本，对应 React `showText(color)`；返回文本而非任意 ReactNode | `Func<string, string>` | — |
 | Disabled | 是否禁用 | bool | false |
 | AllowClear | 是否允许清除已选颜色 | bool | false |
 | Presets | 带标签的预设颜色组 | `IReadOnlyList<ColorPickerPreset>` | 空 |
@@ -30,3 +39,7 @@ title: ColorPicker
 | DisabledAlpha | 隐藏透明度滑块 | bool | false |
 | DisabledFormat | 隐藏格式选择器 | bool | false |
 | AriaLabel | 颜色按钮的无障碍标签 | string | Choose color |
+
+React `onChange` 提供 `AggregationColor` 和 `pickColor` 标记；Blazor 的
+`ValueChanged` 返回格式化后的颜色字符串。受控值可使用 `@bind-Value`。
+React `arrow.pointAtCenter` 对应 `ArrowPointAtCenter`。

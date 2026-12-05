@@ -20,6 +20,13 @@ public static class LlmsMarkdownBuilder
         var title = doc.Title;
         var cn = language == "zh-CN";
         var key = Regex.Replace(Regex.Replace(title, "([A-Z]+)([A-Z][a-z])", "$1-$2"), "([a-z0-9])([A-Z])", "$1-$2").ToLowerInvariant();
+        var tokenKey = key switch
+        {
+            "auto-complete" => "select",
+            "time-picker" => "date-picker",
+            "qr-code" => "qrcode",
+            _ => key
+        };
         var output = new StringBuilder().Append("# ").AppendLine(title).AppendLine()
             .AppendLine("> Ant Design Blazor — C# / Razor documentation, not the React API.").AppendLine()
             .AppendLine("```razor").AppendLine(title == "Icon" ? "@using AntDesign.Icons" : "@using AntDesign").AppendLine("```")
@@ -33,12 +40,12 @@ public static class LlmsMarkdownBuilder
             output.AppendLine($"| {Cell(Text(node, "name"))} | {Cell(Text(node, "selector"))} | {Cell(Text(node, "description"))} | {Cell(Text(node, "version"))} |");
         output.AppendLine().AppendLine("## Design Token").AppendLine()
             .AppendLine("| Token | Description | C# Type | Default | CSS variable |").AppendLine("| --- | --- | --- | --- | --- |");
-        foreach (var token in Array(Property(tokens, "componentTokens")).Where(t => Text(t, "Component") == key && Flag(t, "Documented") && !Flag(t, "Reserved")).OrderBy(t => Text(t, "Name"), StringComparer.Ordinal))
+        foreach (var token in Array(Property(tokens, "componentTokens")).Where(t => Text(t, "Component") == tokenKey && Flag(t, "Documented") && !Flag(t, "Reserved")).OrderBy(t => Text(t, "Name"), StringComparer.Ordinal))
             output.AppendLine($"| {Cell(Text(token, "Name"))} | {Cell(Text(token, cn ? "Description" : "DescriptionEn"))} | `{Cell(Text(token, "CSharpType").Length > 0 ? Text(token, "CSharpType") : Text(token, "Type"))}` | {Cell(Text(token, "DefaultValue"))} | {Cell(Text(token, "CssVariable"))} |");
         output.AppendLine().AppendLine("### Global tokens used by this component").AppendLine()
             .AppendLine("| Token | Description | Type | Default |").AppendLine("| --- | --- | --- | --- |");
         var globals = Array(Property(tokens, "globalTokens")).ToDictionary(t => Text(t, "Name"), StringComparer.Ordinal);
-        foreach (var name in Array(Property(Property(tokens, "globalUsage"), key.Replace("-", ""))).Select(n => n.GetString() ?? ""))
+        foreach (var name in Array(Property(Property(tokens, "globalUsage"), tokenKey.Replace("-", ""))).Select(n => n.GetString() ?? ""))
         {
             if (!globals.TryGetValue(name, out var token)) continue;
             output.AppendLine($"| {Cell(name)} | {Cell(Text(token, cn ? "Description" : "DescriptionEn"))} | {Cell(Text(token, "Type"))} | {Cell(Text(Property(tokens, "defaultValues"), name))} |");

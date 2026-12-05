@@ -1,5 +1,5 @@
 ---
-order: 27
+order: 21
 title:
   zh-CN: 外观变体
   en-US: Variants

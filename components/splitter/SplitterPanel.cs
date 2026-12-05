@@ -38,11 +38,16 @@ public class SplitterPanel : ComponentBase, IDisposable
     [Parameter]
     public bool Resizable { get; set; } = true;
 
+    /// <summary>Removes this panel's content from the render tree while collapsed.</summary>
+    [Parameter]
+    public bool? DestroyOnHidden { get; set; }
+
     [CascadingParameter]
     private Splitter Splitter { get; set; }
 
     private bool _isCollapsed;
     public bool IsCollapsed => _isCollapsed;
+    internal bool ShouldRenderContent => !(_isCollapsed && (DestroyOnHidden ?? Splitter?.DestroyOnHidden ?? false));
     private string _currentSize;
     internal string EffectiveSize => _isCollapsed ? "0px" : _currentSize ?? Size ?? DefaultSize;
 
@@ -83,6 +88,7 @@ public class SplitterPanel : ComponentBase, IDisposable
         var isMinChanged = parameters.IsParameterChanged(nameof(Min), Min);
         var isMaxChanged = parameters.IsParameterChanged(nameof(Max), Max);
         var isShowCollapsibleIconChanged = parameters.IsParameterChanged(nameof(ShowCollapsibleIcon), ShowCollapsibleIcon);
+        var isDestroyOnHiddenChanged = parameters.IsParameterChanged(nameof(DestroyOnHidden), DestroyOnHidden);
 
         await base.SetParametersAsync(parameters);
 
@@ -91,7 +97,7 @@ public class SplitterPanel : ComponentBase, IDisposable
         else if (isDefaultSizeChanged && Size == null)
             _currentSize = DefaultSize;
 
-        if (isSizeChanged || isResizableChanged || isDefaultSizeChanged || isMinChanged || isMaxChanged || isShowCollapsibleIconChanged)
+        if (isSizeChanged || isResizableChanged || isDefaultSizeChanged || isMinChanged || isMaxChanged || isShowCollapsibleIconChanged || isDestroyOnHiddenChanged)
         {
             Splitter.UpdatePaneState();
         }

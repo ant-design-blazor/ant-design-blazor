@@ -13,6 +13,118 @@ namespace AntDesign
 {
     public partial class Table<TItem> : ITable
     {
+        IReadOnlyList<string> ITable.GetCurrentPageSelectionKeys(Func<RowData, bool> isDisabled)
+        {
+            var visited = new HashSet<RowData>();
+            return _rootRowDataCache.Values
+                .SelectMany(row => EnumerateRows(row, visited))
+                .Where(row => !row.IsGrouping && !string.IsNullOrEmpty(row.DataKey) && !(isDisabled?.Invoke(row) ?? false))
+                .Select(row => row.DataKey)
+                .Distinct(StringComparer.Ordinal)
+                .ToArray();
+        }
+
+        void ITable.ApplySelectionPreset(string action, Func<object, bool> isDisabled)
+        {
+            var selectionDataSource = _currentQueryModel == null || ServerSide
+                ? _dataSource
+                : _currentQueryModel.ExecuteQuery(_dataSource.AsQueryable()).ToArray();
+            var allRecords = EnumerateSelectionRecords(selectionDataSource, new HashSet<string>(StringComparer.Ordinal)).ToArray();
+            var allRecordsByKey = allRecords.ToDictionary(GetSelectionKey, StringComparer.Ordinal);
+            var selectedKeys = _selectedRows.Select(GetSelectionKey).ToHashSet(StringComparer.Ordinal);
+            HashSet<string> nextKeys;
+
+            switch (action)
+            {
+                case "__selection_all":
+                    nextKeys = allRecords
+                        .Where(record => !(isDisabled?.Invoke(record) ?? false) || selectedKeys.Contains(GetSelectionKey(record)))
+                        .Select(GetSelectionKey)
+                        .ToHashSet(StringComparer.Ordinal);
+                    if (_selection?.PreserveSelectedRowKeys == true)
+                    {
+                        nextKeys.UnionWith(selectedKeys.Except(allRecordsByKey.Keys));
+                    }
+                    break;
+                case "__selection_invert":
+                    nextKeys = new HashSet<string>(selectedKeys, StringComparer.Ordinal);
+                    var visited = new HashSet<RowData>();
+                    foreach (var row in _rootRowDataCache.Values.SelectMany(row => EnumerateRows(row, visited)))
+                    {
+                        if (row.IsGrouping || string.IsNullOrEmpty(row.DataKey) || (isDisabled?.Invoke(row.Record) ?? false))
+                        {
+                            continue;
+                        }
+
+                        if (!nextKeys.Add(row.DataKey))
+                        {
+                            nextKeys.Remove(row.DataKey);
+                        }
+                    }
+                    break;
+                case "__selection_none":
+                    nextKeys = allRecords
+                        .Where(record => selectedKeys.Contains(GetSelectionKey(record)) && (isDisabled?.Invoke(record) ?? false))
+                        .Select(GetSelectionKey)
+                        .ToHashSet(StringComparer.Ordinal);
+                    if (_selection?.PreserveSelectedRowKeys == true)
+                    {
+                        foreach (var selected in _selectedRows.Where(record => !allRecordsByKey.ContainsKey(GetSelectionKey(record)) && (isDisabled?.Invoke(record) ?? false)))
+                        {
+                            nextKeys.Add(GetSelectionKey(selected));
+                        }
+                    }
+                    break;
+                default:
+                    return;
+            }
+
+            var nextSelection = allRecords
+                .Where(record => nextKeys.Contains(GetSelectionKey(record)))
+                .ToList();
+            if (_selection?.PreserveSelectedRowKeys == true)
+            {
+                nextSelection.AddRange(_selectedRows.Where(record => !allRecordsByKey.ContainsKey(GetSelectionKey(record)) && nextKeys.Contains(GetSelectionKey(record))));
+            }
+
+            UpdateSelection(nextSelection);
+            SelectionChanged();
+        }
+
+        private IEnumerable<TItem> EnumerateSelectionRecords(IEnumerable<TItem> records, HashSet<string> visited)
+        {
+            foreach (var record in records ?? Enumerable.Empty<TItem>())
+            {
+                if (record is null)
+                {
+                    continue;
+                }
+
+                var key = GetSelectionKey(record);
+                if (!visited.Add(key))
+                {
+                    continue;
+                }
+
+                yield return record;
+
+                var children = GetTreeChildren(record);
+                if (children != null)
+                {
+                    foreach (var child in EnumerateSelectionRecords(children, visited))
+                    {
+                        yield return child;
+                    }
+                }
+            }
+        }
+
+        private string GetSelectionKey(TItem record)
+        {
+            var hashCode = GetHashCode(record);
+            return RowKey?.Invoke(record)?.ToString() ?? hashCode.ToString();
+        }
+
         private IEnumerable<TItem> _outerSelectedRows;
 
         /// <summary>
@@ -24,9 +136,12 @@ namespace AntDesign
             get => _selectedRows;
             set
             {
+                _selectedRowsParameterSupplied = true;
                 _outerSelectedRows = value ?? [];
             }
         }
+
+        private bool _selectedRowsParameterSupplied;
 
         /// <summary>
         /// Callback executed when the selected rows change
@@ -288,6 +403,33 @@ namespace AntDesign
                 _outerSelectedRows = _selectedRows;
                 SelectedRowsChanged.InvokeAsync(_selectedRows);
             }
+        }
+
+        private void RemoveMissingSelectedRows()
+        {
+            if (ServerSide || _selectedRowsParameterSupplied || _selection?.PreserveSelectedRowKeys == true)
+            {
+                return;
+            }
+
+            var availableKeys = GetShowItemsIncludeChildren(_dataSource)
+                .Select(GetHashCode)
+                .ToHashSet();
+            var removed = _selectedRows
+                .Where(row => !availableKeys.Contains(GetHashCode(row)))
+                .ToArray();
+
+            if (removed.Length == 0)
+            {
+                return;
+            }
+
+            foreach (var row in removed)
+            {
+                _selectedRows.Remove(row);
+            }
+
+            SelectionChanged();
         }
     }
 }

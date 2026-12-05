@@ -1,5 +1,5 @@
 ---
-order: 23
+order: 14
 title:
   zh-CN: 上传前转换文件
   en-US: Transform file before upload

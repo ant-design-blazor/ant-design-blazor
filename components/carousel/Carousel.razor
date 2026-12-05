@@ -9,28 +9,35 @@
         }
         <div class="slick-list" @ref="Ref" style="@SlickListStyle">
             <div class="slick-track" style="@TrackStyle">
-                @if (_slicks.Count > 0 && Infinite && Effect == CarouselEffect.ScrollX)
+                @if (_slicks.Count > 0 && CloneCount > 0)
                 {
-                    <div data-index="-1" class="slick-slide slick-cloned" tabindex="-1" aria-hidden="true" style="@SlickClonedStyle">
-                        <div>
-                            <div tabindex="-1" style="width: 100%; display: inline-block;">
-                                @_slicks.Last().ChildContent
+                    @for (var cloneIndex = 0; cloneIndex < CloneCount; cloneIndex++)
+                    {
+                        var sourceIndex = _slicks.Count - CloneCount + cloneIndex;
+                        <div data-index="@(cloneIndex - CloneCount)" class="slick-slide slick-cloned" tabindex="-1" aria-hidden="true" style="@SlickClonedStyle">
+                            <div>
+                                <div tabindex="-1" style="width: 100%; display: inline-block;">
+                                    @_slicks[sourceIndex].ChildContent
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    }
                 }
                 <CascadingValue Value="this" IsFixed="@true">
                     @ChildContent
                 </CascadingValue>
-                @if (_slicks.Count > 0 && Infinite && Effect == CarouselEffect.ScrollX)
+                @if (_slicks.Count > 0 && CloneCount > 0)
                 {
-                    <div data-index="@_slicks.Count" class="slick-slide slick-cloned" tabindex="-1" aria-hidden="true" style="@SlickClonedStyle">
-                        <div>
-                            <div tabindex="-1" style="width: 100%; display: inline-block;">
-                                @_slicks[0].ChildContent
+                    @for (var cloneIndex = 0; cloneIndex < CloneCount; cloneIndex++)
+                    {
+                        <div data-index="@(_slicks.Count + cloneIndex)" class="slick-slide slick-cloned @(IsTrailingCloneActive(cloneIndex) ? "slick-active" : string.Empty)" tabindex="-1" aria-hidden="true" style="@SlickClonedStyle">
+                            <div>
+                                <div tabindex="-1" style="width: 100%; display: inline-block;">
+                                    @_slicks[cloneIndex % _slicks.Count].ChildContent
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    }
                 }
             </div>
         </div>
@@ -41,11 +48,11 @@
         @if (Dots)
         {
             <ul class="@DotsClassName" style="display: block;">
-                @for (int i = 0; i < _slicks.Count; i++)
+                @for (int i = 0; i < DotCount; i++)
                 {
                     int index = i;
-                    <li class="@(_slicks[index].Active ? "slick-active" : string.Empty)">
-                        <button @onclick="(e)=>Activate(_slicks[index])">@(index + 1)</button>
+                    <li class="@(index == ActiveDotIndex ? "slick-active" : string.Empty)">
+                        <button @onclick="(e)=>GoTo(index * EffectiveSlidesToScroll)">@(index + 1)</button>
                     </li>
                 }
             </ul>

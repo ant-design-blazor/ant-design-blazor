@@ -15,6 +15,7 @@
     "comparisonPolicy": {
       "normalization": {
         "runtimeIdPattern": "^(?:ant-blazor-[a-zA-Z0-9_-]+|_[rR]_[a-zA-Z0-9_-]+)$",
+        "removeUnreferencedRuntimeIds": true,
         "removeAttributes": [
           "_bl_*"
         ],
@@ -37,6 +38,7 @@
       "comparisonPolicy": {
         "normalization": {
           "runtimeIdPattern": "^(?:ant-blazor-[a-zA-Z0-9_-]+|_[rR]_[a-zA-Z0-9_-]+)$",
+          "removeUnreferencedRuntimeIds": true,
           "removeAttributes": [
             "_bl_*"
           ],
@@ -62,7 +64,7 @@
         "skeletonSelector": ""
       },
       "blazor": {
-        "url": "http://127.0.0.1:5011/en-US/components/select?theme=light",
+        "url": "http://127.0.0.1:5000/en-US/components/select?theme=light",
         "scopeSelector": "#components-select-demo-option-render .code-box-demo",
         "rootSelector": "#components-select-demo-option-render .ant-select",
         "skeletonSelector": ""

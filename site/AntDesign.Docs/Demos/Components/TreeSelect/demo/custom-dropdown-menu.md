@@ -1,5 +1,5 @@
 ---
-order: 21
+order: 16
 title:
   zh-CN: 扩展菜单
   en-US: Custom dropdown

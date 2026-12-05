@@ -1,5 +1,5 @@
 ---
-order: 2
+order: 102
 title:
   zh-CN: 文件类型
   en-US: File Type

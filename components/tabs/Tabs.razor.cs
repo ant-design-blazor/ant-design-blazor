@@ -188,6 +188,14 @@ namespace AntDesign
         public EventCallback<string> OnChange { get; set; }
 
         /// <summary>
+        /// Called when the tab navigation list scrolls. The direction matches
+        /// React Tabs' <c>onTabScroll</c> info object.
+        /// </summary>
+        [Parameter]
+        [PublicApi("6.0.0")]
+        public EventCallback<TabsScrollInfo> OnTabScroll { get; set; }
+
+        /// <summary>
         /// Callback executed when tab is added or removed. Only works while <see cref="Type"/> = <see cref="TabType.EditableCard"/>
         /// </summary>
         [Parameter]
@@ -313,7 +321,8 @@ namespace AntDesign
 
         private readonly int _dropDownBtnWidth = 46;
         private readonly int _addBtnWidth = 40;
-        private bool _shownDropdown;
+        private bool _hasReservedOverflowSpace;
+        private bool _moreDropdownVisible;
         private bool _needUpdateScrollListPosition;
         private bool _retryingGetSize;
         private bool _hasNewTab = false;
@@ -490,6 +499,11 @@ namespace AntDesign
 
         internal async Task HandleTabClick(TabPane tabPane)
         {
+            if (tabPane.Disabled)
+            {
+                return;
+            }
+
             if (OnTabClick.HasDelegate)
             {
                 await OnTabClick.InvokeAsync(tabPane.Key);
@@ -782,20 +796,20 @@ namespace AntDesign
             // 46 is the size of dropdown button
             if (IsOverflowed)
             {
-                _operationClass = "ant-tabs-nav-operations ant-tabs-nav-operations-hidden";
+                _operationClass = "ant-tabs-nav-operations ant-tabs-nav-operations-hidden ant-dropdown-trigger";
                 _operationStyle = "visibility: hidden; order: 1;";
 
                 DomEventListener.RemoveExclusive(_navListRef, "wheel");
             }
             else
             {
-                _operationClass = "ant-tabs-nav-operations";
+                _operationClass = "ant-tabs-nav-operations ant-dropdown-trigger";
                 _operationStyle = string.Empty;
 
-                if (!_shownDropdown)
+                if (!_hasReservedOverflowSpace)
                 {
                     _wrapperWidth -= _dropDownBtnWidth;
-                    _shownDropdown = true;
+                    _hasReservedOverflowSpace = true;
                 }
 
                 if (IsHorizontal)
@@ -817,7 +831,7 @@ namespace AntDesign
             }
         }
 
-        private void OnWheel(string json)
+        internal async Task OnWheel(string json)
         {
             decimal maxOffset;
             if (IsHorizontal)
@@ -830,6 +844,7 @@ namespace AntDesign
             }
 
             int delta = JsonDocument.Parse(json).RootElement.GetProperty("wheelDelta").GetInt32();
+            var previousOffset = _scrollOffset;
             if (delta >= 0)
             {
                 _scrollOffset -= 100;
@@ -842,11 +857,23 @@ namespace AntDesign
             _scrollOffset = Math.Max(0, _scrollOffset);
             _scrollOffset = Math.Min(maxOffset, _scrollOffset);
 
+            if (_scrollOffset == previousOffset)
+            {
+                return;
+            }
+
             _renderedActivePane = null;
 
             SetNavListStyle();
 
             StateHasChanged();
+            if (OnTabScroll.HasDelegate)
+            {
+                var direction = IsHorizontal
+                    ? (_scrollOffset > previousOffset ? "left" : "right")
+                    : (_scrollOffset > previousOffset ? "top" : "bottom");
+                await OnTabScroll.InvokeAsync(new TabsScrollInfo { Direction = direction });
+            }
             _renderedActivePane = _activeTab;
         }
 
@@ -971,6 +998,7 @@ namespace AntDesign
 
         private void OnVisibleChange(bool visible)
         {
+            _moreDropdownVisible = visible;
             if (!visible)
             {
                 _invisibleTabs.Clear();

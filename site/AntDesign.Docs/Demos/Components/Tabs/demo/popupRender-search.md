@@ -1,5 +1,5 @@
 ---
-order: 6
+order: 9
 title:
   zh-CN: 搜索更多标签
   en-US: Search in overflow menu

@@ -156,10 +156,7 @@ else if (IsBody && (Table.IsVirtual || (RowSpan != 0 && ColSpan != 0 && IsCellVi
             <div class="ant-table-cell ant-table-row-expand-icon-cell" style="flex: 0 0 48px; width: 48px; margin-right: 0px; pointer-events: auto;">
                 @if (RowExpandable && !Table.TreeMode)
                 {
-                    <button type="button" @onclick="ToggleTreeNode" @onclick:stopPropagation
-                            class="ant-table-row-expand-icon @(RowData.Expanded ? "ant-table-row-expand-icon-expanded" : "ant-table-row-expand-icon-collapsed")"
-                            aria-label="@(RowData.Expanded ? Table.Locale.Collapse : Table.Locale.Expand)"
-                            aria-expanded="@(RowData.Expanded ? "true" : "false")"></button>
+                    @Table.GetExpandIconContent(RowData)
                 }
                 else if (!Table.TreeMode)
                 {
@@ -173,10 +170,7 @@ else if (IsBody && (Table.IsVirtual || (RowSpan != 0 && ColSpan != 0 && IsCellVi
             <td class="@Table.GetSemanticClass("body.cell", ExpandIconCellClass)" style="@Table.GetSemanticStyle("body.cell", ExpandIconCellStyle)" rowspan="@(ShouldExtendExpandIconRowSpan ? 2 : false)">
                 @if (RowExpandable && !Table.TreeMode)
                 {
-                    <button type="button" @onclick="ToggleTreeNode" @onclick:stopPropagation
-                            class="ant-table-row-expand-icon @(RowData.Expanded ? "ant-table-row-expand-icon-expanded" : "ant-table-row-expand-icon-collapsed")"
-                            aria-label="@(RowData.Expanded ? Table.Locale.Collapse : Table.Locale.Expand)"
-                            aria-expanded="@(RowData.Expanded ? "true" : "false")"></button>
+                    @Table.GetExpandIconContent(RowData)
                 }
                 else if (!Table.TreeMode)
                 {
@@ -242,7 +236,8 @@ else if (IsBody && (Table.IsVirtual || (RowSpan != 0 && ColSpan != 0 && IsCellVi
 
     string GetBodyCellStyle(string baseStyle, bool hidden = false)
     {
-        var style = Table.GetSemanticStyle("body.cell", string.IsNullOrWhiteSpace(baseStyle) ? null : baseStyle);
+        var normalizedBaseStyle = string.IsNullOrWhiteSpace(baseStyle) ? null : baseStyle.Trim();
+        var style = Table.GetSemanticStyle("body.cell", normalizedBaseStyle);
         if (!Table.IsVirtual)
         {
             return style;
@@ -350,12 +345,12 @@ else if (IsBody && (Table.IsVirtual || (RowSpan != 0 && ColSpan != 0 && IsCellVi
         {
             builder.OpenElement(sequence++, "span");
             builder.AddAttribute(sequence++, "class", "ant-table-cell-content");
-            builder.AddContent(sequence++, CellContent(cellData));
+            builder.AddContent(sequence++, GetCellContent(cellData));
             builder.CloseElement();
         }
         else
         {
-            builder.AddContent(sequence++, CellContent(cellData));
+            builder.AddContent(sequence++, GetCellContent(cellData));
         }
     };
 
@@ -431,19 +426,22 @@ else if (IsBody && (Table.IsVirtual || (RowSpan != 0 && ColSpan != 0 && IsCellVi
 
         @if (AppendExpandColumn)
         {
-            <td class="ant-table-cell ant-table-row-expand-icon-cell">
+            <td class="@Table.GetSemanticClass("body.cell", "ant-table-cell ant-table-row-expand-icon-cell")" style="@Table.GetSemanticStyle("body.cell")">
                 @if (RowExpandable && !Table.TreeMode)
                 {
-                    <button type="button" @onclick="() => ToggleTreeNode(rowData)" @onclick:stopPropagation
-                            class="ant-table-row-expand-icon @(rowData.Expanded ? "ant-table-row-expand-icon-expanded" : "ant-table-row-expand-icon-collapsed")"
-                            aria-label="@(rowData.Expanded ? Table.Locale.Collapse : Table.Locale.Expand)"></button>
+                    @Table.GetExpandIconContent(rowData)
+                }
+                else if (!Table.TreeMode)
+                {
+                    <button type="button" class="ant-table-row-expand-icon ant-table-row-expand-icon-spaced"
+                            aria-label="@Table.Locale.Expand" aria-expanded="false"></button>
                 }
             </td>
         }
 
-        <td @attributes="GetAdditionalAttributes(cellAttributes)" class="@ClassMapper.Class" style="@($"{FixedStyle} {Style}")"
+        <td @attributes="GetAdditionalAttributes(cellAttributes)" @onclick="GetCellClickCallback(cellData)" class="@ClassMapper.Class" style="@($"{FixedStyle} {Style}")"
             rowspan="@rowSpan" colspan="@colSpan"
-            title="@(((Ellipsis || EllipsisShowTitle == true) && EllipsisShowTitle != false) ? fieldText : false)" data-label="@title">
+            title="@(((Ellipsis || EllipsisShowTitle == true) && EllipsisShowTitle != false) ? fieldText : false)" data-label="@(Table.Responsive ? title : false)">
             <CascadingValue Name="IsBody" Value="false" IsFixed>
                 @if (ColIndex == Table.TreeExpandIconColumnIndex && (Table.TreeMode || rowData.IsGrouping))
                 {
@@ -466,12 +464,12 @@ else if (IsBody && (Table.IsVirtual || (RowSpan != 0 && ColSpan != 0 && IsCellVi
                 else if (IsFixedEllipsis)
                 {
                     <span class="ant-table-cell-content">
-                        @CellContent(cellData)
+                        @GetCellContent(cellData)
                     </span>
                 }
                 else
                 {
-                    @CellContent(cellData)
+                    @GetCellContent(cellData)
                 }
             </CascadingValue>
         </td>
@@ -481,19 +479,22 @@ else if (IsBody && (Table.IsVirtual || (RowSpan != 0 && ColSpan != 0 && IsCellVi
     {
         @if (AppendExpandColumn)
         {
-            <td class="ant-table-cell ant-table-row-expand-icon-cell">
+            <td class="@Table.GetSemanticClass("body.cell", "ant-table-cell ant-table-row-expand-icon-cell")" style="@Table.GetSemanticStyle("body.cell")">
                 @if (Table.RowExpandable(cellData.RowData) && !Table.TreeMode)
                 {
-                    <button type="button" @onclick="() => ToggleTreeNode(cellData.RowData)" @onclick:stopPropagation
-                            class="ant-table-row-expand-icon @(cellData.RowData.Expanded ? "ant-table-row-expand-icon-expanded" : "ant-table-row-expand-icon-collapsed")"
-                            aria-label="@(cellData.RowData.Expanded ? Table.Locale.Collapse : Table.Locale.Expand)"></button>
+                    @Table.GetExpandIconContent(cellData.RowData)
+                }
+                else if (!Table.TreeMode)
+                {
+                    <button type="button" class="ant-table-row-expand-icon ant-table-row-expand-icon-spaced"
+                            aria-label="@Table.Locale.Expand" aria-expanded="false"></button>
                 }
             </td>
         }
 
-        <td @attributes="GetAdditionalAttributes(cellAttributes)" class="@ClassMapper.Class" style="@($"{QuickFixedStyle} {Style}")"
+        <td @attributes="GetAdditionalAttributes(cellAttributes)" @onclick="GetCellClickCallback(cellData)" class="@Table.GetSemanticClass("body.cell", BodyCellClass)" style="@GetBodyCellStyle($"{QuickFixedStyle}{Style}{(MinWidth.HasValue ? $"min-width: {MinWidth.Value}px;" : null)}")"
             rowspan="@(GetRowSpan(cellData.RowData) > 1 ? GetRowSpan(cellData.RowData) : false)" colspan="@(cellData.RowData.IsGrouping ? Context.Columns.Count + 1 : (GetColSpan(cellData.RowData) > 1 ? GetColSpan(cellData.RowData) : false))"
-            title="@(ShouldShowEllipsis ? cellData.FormattedValue : false)" data-label="@title">
+            title="@(ShouldShowEllipsis ? cellData.FormattedValue : false)" data-label="@(Table.Responsive ? title : false)">
             @if (ColIndex == Table.TreeExpandIconColumnIndex && (Table.TreeMode || cellData.RowData.IsGrouping))
             {
                 <span class="ant-table-row-indent indent-level-@cellData.RowData.Level" style="padding-left: @((CssSizeLength)(cellData.RowData.Level * Table.IndentSize));"></span>
@@ -514,7 +515,7 @@ else if (IsBody && (Table.IsVirtual || (RowSpan != 0 && ColSpan != 0 && IsCellVi
             }
             else
             {
-                @CellContent(cellData)
+                @GetCellContent(cellData)
             }
         </td>
     }
@@ -633,10 +634,10 @@ else if (IsBody && (Table.IsVirtual || (RowSpan != 0 && ColSpan != 0 && IsCellVi
             @ColumnTitleWithClass()
         }
 
-        <Dropdown @ref="_filterDropdownRef" Trigger="new[] { Trigger.Click }" Visible="_filterOpened" CloseOnOutsideClick="@FilterDropdownAutoClose" Placement="Placement.BottomRight" OverlayClassName="ant-table-css-var" GetPopupContainer="@Table?.GetPopupContainer" OnMaskClick="CloseFilterDropdown" VisibleChanged="FilterDropdownOnVisibleChange">
+        <Dropdown @ref="_filterDropdownRef" Trigger="new[] { Trigger.Click }" Visible="_filterOpened" CloseOnOutsideClick="@FilterDropdownAutoClose" Placement="@(FilterDropdownProps?.Placement ?? Placement.BottomRight)" Arrow="@(FilterDropdownProps?.Arrow ?? false)" ArrowPointAtCenter="@(FilterDropdownProps?.ArrowPointAtCenter ?? false)" AutoAdjustOverflow="@FilterDropdownProps?.AutoAdjustOverflow" RootClassName="@FilterDropdownProps?.RootClassName" PopupRender="@FilterDropdownProps?.PopupRender" OverlayClassName="ant-table-css-var" GetPopupContainer="@(FilterDropdownProps?.GetPopupContainer ?? Table?.GetPopupContainer)" OnMaskClick="CloseFilterDropdown" VisibleChanged="FilterDropdownOnVisibleChange">
             <Unbound>
                 <span @ref="context.Current" role="button" tabindex="-1" class="ant-dropdown-trigger ant-table-filter-trigger@((_filterOpened ? " ant-dropdown-open" : "") + (IsFiltered ? " active" : ""))"
-                      @onclick="() => { if (_filterOpened) CloseFilterDropdown(); else _filterOpened = true; }">
+                      @onclick="OnFilterTriggerClick">
                     @if (FilterIcon is not null)
                     {
                         @FilterIcon(IsFiltered)
@@ -651,7 +652,7 @@ else if (IsBody && (Table.IsVirtual || (RowSpan != 0 && ColSpan != 0 && IsCellVi
                 <div class="ant-table-filter-dropdown@(_fieldFilterType is not null ? " ant-table-filter-dropdown-field-type" : string.Empty)" role="presentation">
                     @if (FilterDropdown != null)
                     {
-                        @FilterDropdown(new(() => { _filterOpened = false; _preventClose = false; }, () => { _preventClose = true; }))
+                        @FilterDropdown(new(() => { SetFilterDropdownOpen(false); _preventClose = false; }, () => { _preventClose = true; }))
                     }
                     else
                     {
@@ -763,7 +764,7 @@ else if (IsBody && (Table.IsVirtual || (RowSpan != 0 && ColSpan != 0 && IsCellVi
             {
                 <Button Size="@ButtonSize.Small" Icon="plus" Type="@ButtonType.Primary" OnClick="AddFilter" />
             }
-            <Button Size="@ButtonSize.Small" Type="@ButtonType.Primary" OnClick="() => FilterConfirm()">
+            <Button Size="@ButtonSize.Small" Type="@ButtonType.Primary" OnClick="() => FilterConfirmAsync()">
                 @Table?.Locale.FilterConfirm
             </Button>
         </div>
@@ -790,12 +791,12 @@ else if (IsBody && (Table.IsVirtual || (RowSpan != 0 && ColSpan != 0 && IsCellVi
                 <MenuItem @key="filter" Key="@FilterMenuKey(filter)" OnClick="() => FilterSelected(filter)">
                     @if (FilterMultiple)
                     {
-                        <Checkbox Value="filter.Selected" ValueChanged="@(_ => FilterSelected(filter))" HideEmptyLabel />
+                        <Checkbox Value="filter.Selected" ValueChanged="value => FilterSelected(filter, value)" HideEmptyLabel @onclick:stopPropagation="true" />
                         @filter.Text
                     }
                     else
                     {
-                        <Radio TValue="bool" Checked="filter.Selected" CheckedChanged="@(_ => FilterSelected(filter))">@filter.Text</Radio>
+                        <Radio TValue="bool" Checked="filter.Selected" CheckedChanged="value => FilterSelected(filter, value)" @onclick:stopPropagation="true">@filter.Text</Radio>
                     }
                 </MenuItem>
             }

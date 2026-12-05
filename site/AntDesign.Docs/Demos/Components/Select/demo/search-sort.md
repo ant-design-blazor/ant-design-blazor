@@ -1,5 +1,5 @@
 ---
-order: 7
+order: 17
 title:
   zh-CN: 搜索并排序
   en-US: Search with sort

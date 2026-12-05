@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using System.Threading.Tasks;
+using System;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
@@ -18,14 +19,17 @@ namespace AntDesign
         protected IJSRuntime Js { get; set; }
 
         private ElementReference _previewBody;
+        private ElementReference _previewRoot;
         private double _zoomOutTimes = 1;
         private int _rotateTimes;
         private bool _visible = true;
         private bool _flipX;
         private bool _flipY;
+        private string _fallbackPreviewSrc;
 
         private async Task HandleClose()
         {
+            _ = Js.InvokeVoidAsync(JSInteropConstants.ImageComponentHelper.RestoreFocus, _previewRoot);
             _visible = false;
             StateHasChanged();
             // Blocking DOM removal
@@ -34,55 +38,82 @@ namespace AntDesign
             ImageRef.Close();
         }
 
-        private void HandleZoomIn()
+        private Task HandleZoomIn()
         {
-            _zoomOutTimes++;
+            _zoomOutTimes = Math.Min(GetMaxScale(), _zoomOutTimes * GetZoomRatio());
+            return NotifyTransform("zoomIn");
         }
 
-        private void HandleZoomOut()
+        private Task HandleZoomOut()
         {
-            if (_zoomOutTimes > 1)
-            {
-                _zoomOutTimes--;
-            }
+            _zoomOutTimes = Math.Max(GetMinScale(), _zoomOutTimes / GetZoomRatio());
+            return NotifyTransform("zoomOut");
         }
 
-        private void HandleRotateRight()
+        private Task HandleRotateRight()
         {
             _rotateTimes++;
+            return NotifyTransform("rotateRight");
         }
 
-        private void HandleRotateLeft()
+        private Task HandleRotateLeft()
         {
             _rotateTimes--;
+            return NotifyTransform("rotateLeft");
         }
 
-        private void HandleFlipX()
+        private Task HandleFlipX()
         {
             _flipX = !_flipX;
+            return NotifyTransform("flipX");
         }
 
-        private void HandleFlipY()
+        private Task HandleFlipY()
         {
             _flipY = !_flipY;
+            return NotifyTransform("flipY");
         }
 
-        private void HandleReset()
+        private Task HandleReset()
         {
-            _zoomOutTimes = 1;
+            _zoomOutTimes = GetMinScale();
             _rotateTimes = 0;
             _flipX = false;
             _flipY = false;
+            return NotifyTransform("reset");
+        }
+
+        private double GetMinScale() => Math.Max(0.1, ImageRef.PreviewSettings.MinScale);
+
+        private double GetMaxScale() => Math.Max(GetMinScale(), ImageRef.PreviewSettings.MaxScale);
+
+        private double GetZoomRatio() => Math.Max(1, 1 + ImageRef.PreviewSettings.ScaleStep);
+
+        private Task NotifyTransform(string action) => ImageRef.PreviewSettings.OnTransform.InvokeAsync(
+            new ImagePreviewTransformEventArgs(_zoomOutTimes, _rotateTimes * 90, _flipX, _flipY, action));
+
+        private void HandleMaskClick()
+        {
+            if (ImageRef.PreviewSettings.MaskClosable)
+                _ = HandleClose();
         }
 
         private void SwitchPrevious()
         {
+            _fallbackPreviewSrc = null;
             ImageRef.SwitchTo(ImageRef.CurrentIndex - 1);
         }
 
         private void SwitchNext()
         {
+            _fallbackPreviewSrc = null;
             ImageRef.SwitchTo(ImageRef.CurrentIndex + 1);
+        }
+
+        private void HandlePreviewImageError(ErrorEventArgs args)
+        {
+            if (!string.IsNullOrWhiteSpace(ImageRef.ImageFallback) && ImageRef.ImageFallback != ImageRef.ImageSrc)
+                _fallbackPreviewSrc = ImageRef.ImageFallback;
         }
 
         private async Task HandleKeyDown(KeyboardEventArgs args)
@@ -95,13 +126,19 @@ namespace AntDesign
 
         private async Task WeelHandZoom(WheelEventArgs wheelEventArgs)
         {
+            if (!ImageRef.PreviewSettings.Wheel || wheelEventArgs.DeltaY == 0)
+                return;
+
+            var wheelRatio = 1 + Math.Min(Math.Abs(wheelEventArgs.DeltaY / 100d), 1.5) * (GetZoomRatio() - 1);
             if (wheelEventArgs.DeltaY < 0)
             {
-                _zoomOutTimes += 0.1;
+                _zoomOutTimes = Math.Min(GetMaxScale(), _zoomOutTimes * wheelRatio);
+                await NotifyTransform("wheel");
             }
-            else if (_zoomOutTimes > 0.5)
+            else
             {
-                _zoomOutTimes -= 0.1;
+                _zoomOutTimes = Math.Max(GetMinScale(), _zoomOutTimes / wheelRatio);
+                await NotifyTransform("wheel");
             }
         }
 
@@ -109,7 +146,12 @@ namespace AntDesign
         {
             if (firstRender)
             {
-                await Js.InvokeVoidAsync(JSInteropConstants.ImgDragAndDrop, _previewBody);
+                var getContainer = ImageRef.PreviewSettings.GetContainer;
+                if (getContainer is Func<ElementReference, ElementReference> containerResolver)
+                    getContainer = containerResolver(ImageRef.TriggerElement);
+                await Js.InvokeVoidAsync(JSInteropConstants.ImageComponentHelper.MountPreview, _previewRoot, getContainer, ImageRef.TriggerElement);
+                await Js.InvokeVoidAsync(JSInteropConstants.ImgDragAndDrop, _previewBody, ImageRef.PreviewSettings.Movable);
+                await Js.InvokeVoidAsync(JSInteropConstants.ImageComponentHelper.SetupFocusTrap, _previewRoot, ImageRef.PreviewSettings.FocusTrap);
             }
         }
     }

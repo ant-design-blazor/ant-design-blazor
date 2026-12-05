@@ -2,8 +2,8 @@
 @inherits AntDomComponentBase
 
 <CascadingValue Value="this" IsFixed="@true">
-    <div class="@ClassMapper.Class" style="@(GetSemanticStyle("root", Style))" id="@Id" @ref="Ref">
-        @if (TitleTemplate != null || Title != null || Extra != null || _cardTabs != null)
+    <div @attributes="AdditionalAttributes" class="@ClassMapper.Class" style="@(GetSemanticStyle("root", Style))" id="@Id" @ref="Ref">
+        @if (TitleTemplate != null || Title != null || Extra != null || _cardTabs != null || HasDataTabList)
         {
             <div class="@(GetSemanticClass("header", "ant-card-head"))" style="@(GetSemanticStyle("header", HeadStyle))">
 
@@ -43,12 +43,15 @@
             </div>
         }
 
-        @if (Body != null || ChildContent != null || _cardTabPanels != null)
+        @if (Body != null || ChildContent != null || (_cardTabPanels != null && !HasDataTabList))
         {
             <div class="@(GetSemanticClass("body", "ant-card-body"))" style="@(GetSemanticStyle("body", BodyStyle))">
                 @if (!Loading)
                 {
-                    @_cardTabPanels
+                    @if (!HasDataTabList)
+                    {
+                        @_cardTabPanels
+                    }
                     @Body
                     @ChildContent
                 }
@@ -76,5 +79,9 @@
             </ul>
         }
         @Decoration
+        @if (HasDataTabList)
+        {
+            @DataTabs
+        }
     </div>
 </CascadingValue>

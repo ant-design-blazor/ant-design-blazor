@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using System.Collections.Generic;
+using System;
 using System.Threading.Tasks;
 using AntDesign.Filters;
 using AntDesign.TableModels;
@@ -47,6 +48,10 @@ namespace AntDesign
         Task ScrollTo(TableScrollToOptions options);
 
         void SetSelection(ICollection<string> keys);
+
+        internal IReadOnlyList<string> GetCurrentPageSelectionKeys(Func<RowData, bool> isDisabled);
+
+        internal void ApplySelectionPreset(string action, Func<object, bool> isDisabled);
 
         void SelectAll();
 
@@ -116,9 +121,13 @@ namespace AntDesign
 
         internal void OnExpandChange(RowData rowData);
 
+        internal RenderFragment GetExpandIconContent(RowData rowData);
+
         internal void Refresh();
 
         internal void ColumnFilterChange();
+
+        internal void ColumnControlledFilterValueChange();
 
         internal void HasFixLeft();
 

@@ -1,6 +1,7 @@
 ---
+order: 42
 title:
-  en-US: Style and Class
+  en-US: Custom semantic dom styling
   zh-CN: 样式与类名
 ---
 

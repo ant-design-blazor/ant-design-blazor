@@ -14,7 +14,7 @@ namespace AntDesign
         [Parameter] public RenderFragment ChildContent { get; set; }
         [Parameter] public SpaceCompactItemPosition Position { get; set; }
 
-        private SpaceCompactItemContext ItemContext => new(Parent?.Vertical == true, Parent?.Size, Position);
+        private SpaceCompactItemContext ItemContext => new(Parent?.IsVertical == true, Parent?.Size, Position);
     }
 
     public enum SpaceCompactItemPosition

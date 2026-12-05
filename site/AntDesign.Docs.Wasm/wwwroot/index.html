@@ -8,8 +8,8 @@
     <title>Ant Design of Blazor</title>
     <base href="/" />
     <link rel="icon" href="logo.png" type="image/x-icon">
-    <link rel="preconnect" href="https://C9UTAZSOWW-dsn.algolia.net" crossorigin />
     <link id="docs-theme-v6" href="_content/AntDesign/css/antd-v6/light.css" rel="stylesheet">
+    <link href="_content/AntDesign/css/antd-v6/component-parity.css" rel="stylesheet">
     <link href="_content/Cropper.Blazor/cropper.min.css" rel="stylesheet">
     <link href="_content/AntDesign.Docs/css/docs-layout.css" rel="stylesheet">
     <link href="_content/AntDesign.Docs/css/dumi-docs.css" rel="stylesheet">
@@ -199,9 +199,6 @@
         </div>
     </app>
 
-    <script>
-        window.DocSearchInit = window.DocSearchInit || function () { };
-    </script>
     <script src="decode.js"></script>
     <script src="_framework/blazor.webassembly.js" autostart="false"></script>
     <script>
@@ -245,32 +242,9 @@
 
     </script>
 
-    <link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/@docsearch/css@3" />
     <link rel="stylesheet" data-name="vs/editor/editor.main" href="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs/editor/editor.main.min.css">
-    <script src="https://fastly.jsdelivr.net/npm/@docsearch/js@3"></script>
-    <script src="_content/AntDesign.Docs/js/docsearch.js"></script>
 
-    <script>var require = { paths: { 'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs' } }</script>
-    <script async src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs/loader.min.js"></script>
-    <script async src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs/editor/editor.main.nls.js"></script>
-    <script async src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs/editor/editor.main.js"></script>
-    <script>
-        var instances = {};
-        function createEditor(element, id, ref, options) {
-            console.log(id);
-            var instance = monaco.editor.create(element, options);
-            instance.onDidChangeModelContent(function () {
-                ref.invokeMethodAsync('OnChangeAsync', instance.getValue());
-            });
-            instances[id] = instance;
-            return instance;
-        }
-
-        function copy(id) {
-            var text = instances[id].getValue();
-            navigator.clipboard.writeText(text);
-        }
-    </script>
+    <script src="_content/AntDesign.Docs/js/monaco-loader.js"></script>
 
 </body>
 

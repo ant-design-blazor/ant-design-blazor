@@ -33,10 +33,45 @@ const scopedAliases = new Map([
   ['modal:open', 'Visible'],
   ['select:onOpenChange', 'OpenChanged'],
   ['select:onChange', 'ValueChanged'],
+  ['tree-select:onOpenChange', 'OpenChanged'],
+  ['tree-select:onPopupVisibleChange', 'OpenChanged'],
+  ['tree-select:onChange', 'ValueChanged'],
+  ['tree-select:showSearch', 'EnableSearch'],
+  ['tree-select:popupMatchSelectWidth', 'DropdownMatchSelectWidth'],
+  ['tree-select:loadData', 'OnNodeLoadDelayAsync'],
+  ['tree-select:treeData', 'DataSource'],
+  ['tree-select:treeExpandedKeys', 'ExpandedKeys'],
+  ['tree-select:onTreeExpand', 'OnExpand'],
+  ['tree-select:switcherIcon', 'SwitcherIcon'],
+  ['tree-select:treeIcon', 'ShowIcon'],
+  ['tree-select:showArrow', 'ShowArrowIcon'],
+  ['upload:openFileDialogOnClick', 'OpenFileDialogOnClick'],
+  ['upload:pastable', 'Pastable'],
+  ['upload:onDrop', 'OnDrop'],
+  ['tree-select:treeLine', 'ShowTreeLine'],
+  ['tree-select:treeTitleRender', 'TitleTemplate'],
   ['select:popupStyle', 'DropdownStyle'],
   ['table:render', 'CellRender'],
+  ['table:shouldCellUpdate', 'ShouldCellUpdate'],
+  ['table:onCellClick', 'OnCellClick'],
   ['table:expandedRowRender', 'ExpandTemplate'],
+  ['color-picker:onOpenChange', 'OpenChanged'],
+  ['color-picker:destroyTooltipOnHide', 'DestroyOnHidden'],
+  ['color-picker:destroyOnHidden', 'DestroyOnHidden'],
+  ['color-picker:onChange', 'ValueChanged'],
+  ['color-picker:defaultValue', 'Value'],
+  ['color-picker:rootClassName', 'Class'],
+  ['color-picker:onFormatChange', 'FormatChanged'],
   ['tag:onChange', 'CheckedChanged'],
+  ['badge:rootClassName', 'RootClassName'],
+  ['calendar:rootClassName', 'RootClassName'],
+  ['card:rootClassName', 'RootClassName'],
+  ['card:tabList', 'TabList'],
+  ['card:tabBarExtraContent', 'TabBarExtraContent'],
+  ['card:onTabChange', 'OnTabChange'],
+  ['card:activeTabKey', 'ActiveTabKey'],
+  ['card:defaultActiveTabKey', 'DefaultActiveTabKey'],
+  ['card:tabProps', 'TabProps'],
 ]);
 
 // React has a separate TimePicker type, while the Blazor TimePicker inherits
@@ -50,7 +85,10 @@ const componentAliases = new Map([
 // source IR but are not props accepted by the public component. Restrict these
 // components to the declarations exported by their public entry point.
 const componentPublicDeclarations = new Map([
+  ['badge', new Set(['BadgeProps', 'RibbonProps'])],
+  ['select', new Set(['SelectProps'])],
   ['table', new Set(['TableProps', 'ColumnProps', 'ColumnGroupProps'])],
+  ['upload', new Set(['UploadProps', 'DraggerProps'])],
 ]);
 
 // Same-name properties can still expose a different subset or shape. Keep
@@ -71,46 +109,69 @@ const scopedShapeNotes = new Map([
   ['button:styles', 'React styles accepts an object or a callback; Blazor exposes the object as Styles and the callback as StylesFunc receiving the current Button instance.'],
   ['select:classNames', 'React classNames accepts an object or a props callback; Blazor exposes the semantic dictionary as ClassNames and a ClassNamesFunc callback receiving the current Select instance.'],
   ['select:styles', 'React styles accepts an object or a props callback; Blazor exposes the semantic dictionary as Styles and a StylesFunc callback receiving the current Select instance.'],
+  ['select:showSearch', 'React showSearch accepts a boolean or search config object; Blazor accepts the equivalent SelectShowSearchOptions, including SearchIcon for the nested searchIcon field.'],
   ['select:onChange', 'React onChange uses one callback whose value shape depends on mode; Blazor exposes ValueChanged for single mode and ValuesChanged for multiple/tags mode.'],
+  ['treeselect:showSearch', 'React showSearch accepts a boolean or configuration object; Blazor maps the enable/disable behavior to EnableSearch and exposes matching, search text, and callback behavior through SearchExpression, SearchValue, and OnSearch.'],
+  ['treeselect:onChange', 'React onChange changes its value shape by selection mode; Blazor uses ValueChanged for single selection and ValuesChanged for multiple/checkable selection.'],
+  ['treeselect:onOpenChange', 'React onOpenChange reports popup visibility changes; Blazor maps this callback to OpenChanged while Open supplies the controlled state.'],
+  ['treeselect:onPopupVisibleChange', 'Legacy popup visibility callback; Blazor maps it to OpenChanged.'],
+  ['treeselect:popupMatchSelectWidth', 'React accepts boolean or numeric width; Blazor DropdownMatchSelectWidth accepts boolean or CSS width text. React false also disables virtual scrolling, which is not part of this mapped parameter.'],
+  ['treeselect:loadData', 'React lazy loading callback maps to OnNodeLoadDelayAsync; Blazor supplies a TreeEventArgs<TItem> context and expects asynchronous completion.'],
+  ['treeselect:treeData', 'React treeData maps to DataSource; Blazor additionally requires expressions for key, label, children, and leaf state when the item shape is not the default.'],
+  ['treeselect:treeExpandedKeys', 'React controlled expanded keys map to ExpandedKeys and ExpandedKeysChanged for two-way binding.'],
+  ['treeselect:onTreeExpand', 'Blazor OnExpand reports the expanded key list, TreeNode<TItem>, and expanded state; React uses node data plus the event.'],
+  ['treeselect:switcherIcon', 'Blazor SwitcherIcon accepts an icon type string; arbitrary ReactNode icons map to SwitcherIconTemplate.'],
+  ['treeselect:treeIcon', 'React treeIcon maps to the boolean ShowIcon setting; custom node icons use TitleIconTemplate.'],
+  ['treeselect:showArrow', 'React showArrow maps to the inherited ShowArrowIcon selector setting.'],
+  ['upload:showUploadList', 'React supports a boolean or per-file configuration object; Blazor exposes the list toggle, per-action booleans, and typed icon/extra render fragments as separate parameters.'],
+  ['upload:pastable', 'Paste upload can be enabled alongside click-to-select using Pastable; the legacy Trigger=Paste mode remains available.'],
+  ['upload:onDrop', 'The callback intent is equivalent; React supplies a SyntheticEvent and Blazor supplies DragEventArgs.'],
+  ['avatar:gap', 'React uses gap as the horizontal padding around avatar text; Blazor Gap uses pixel units and defaults to 4.'],
+  ['avatar:maxPopoverTrigger', 'Controls the trigger for the overflow-avatar popover; React v6 deprecates this in favor of max.popover.trigger.'],
+  ['avatar:max', 'React max combines count, style, and popover settings; Blazor maps count to MaxCount, style to MaxStyle, popover placement to MaxPopoverPlacement, and its trigger to MaxPopoverTrigger.'],
+  ['badge:classNames', 'React classNames accepts an object or props callback; Blazor exposes semantic slot dictionaries and callbacks receiving the current Badge or BadgeRibbon instance.'],
+  ['badge:styles', 'React styles accepts an object or props callback; Blazor exposes semantic slot dictionaries and callbacks receiving the current Badge or BadgeRibbon instance.'],
+  ['calendar:classNames', 'React accepts semantic class objects or a props callback; Blazor exposes slot dictionaries as ClassNames and a ClassNamesFunc callback receiving the current Calendar instance.'],
+  ['calendar:styles', 'React accepts semantic style objects or a props callback; Blazor exposes slot dictionaries as Styles and a StylesFunc callback receiving the current Calendar instance.'],
+  ['treeselect:treeLine', 'React treeLine accepts boolean or an object configuring leaf icons; Blazor ShowTreeLine is boolean and ShowLeafIcon is configured separately.'],
+  ['treeselect:treeTitleRender', 'React title renderer maps to Blazor TitleTemplate with a TreeNode<TItem> context; render-fragment shape differs.'],
+  ['treeselect:fieldNames', 'React fieldNames maps conceptually to Blazor ItemLabel, ItemValue, and ChildrenExpression; Blazor uses typed expressions instead of a field-name object.'],
+  ['treeselect:treeDataSimpleMode', 'React simple-mode flat tree data has no direct switch in Blazor; supply hierarchical DataSource items and ChildrenExpression.'],
   ['select:prefixCls', 'React prefixCls is supplied through ConfigProvider in Blazor; Select does not expose a per-instance prefix override.'],
   ['select:direction', 'Blazor accepts a per-Select Direction override and inherits ConfigProvider direction when omitted.'],
   ['select:popupStyle', 'React popupStyle is represented by Blazor DropdownStyle.'],
   ['select:showScrollBar', 'rc-select virtual-list scrollbar rendering option; Blazor virtualization does not expose this presentation flag.'],
   ['select:choiceTransitionName', 'rc-select internal choice animation override; Blazor uses the shared component motion tokens.'],
-  ['select:getInputElement', 'React custom input rendering callback; Blazor Select currently owns its input markup.'],
-  ['select:getRawInputElement', 'React custom raw input rendering callback; Blazor Select currently owns its input markup.'],
   ['select:animation', 'Legacy rc-trigger animation API; Blazor uses the Overlay motion configuration.'],
   ['select:transitionName', 'Legacy rc-trigger transition API; Blazor uses the Overlay motion configuration.'],
   ['select:popupAlign', 'React rc-trigger alignment object is represented by Placement and overlay boundary adjustment settings in Blazor; arbitrary AlignType offsets are not exposed.'],
   ['select:builtinPlacements', 'React rc-trigger placement map is represented by Blazor Placement; custom placement maps are not exposed.'],
   ['select:showAction', 'React trigger activation list is represented by Blazor AutoFocus/Open and pointer events; a configurable activation list is not exposed.'],
   ['select:components', 'React virtual-list component injection API has no direct Blazor extension point.'],
-  ['select:backfill', 'React combobox backfill behavior is not part of the Blazor Select modes.'],
   ['select:listItemHeight', 'React virtual-list row height tuning is fixed to the component option height in Blazor.'],
   ['table:sorter', 'React sorter accepts a boolean, comparator, or object with comparator and priority; Blazor splits these into Sortable, SorterCompare, and SorterMultiple.'],
-  ['table:sortOrder', 'React sortOrder is controlled state; Blazor currently exposes DefaultSortOrder for initial state and does not expose a controlled per-column sortOrder parameter.'],
-  ['table:filterDropdownProps', 'React filterDropdownProps configures rc-dropdown; Blazor exposes FilterDropdownOpen, FilterDropdownAutoClose, and GetPopupContainer separately, without the full DropdownProps object.'],
-  ['table:filteredValue', 'React filteredValue is a controlled list; Blazor supports DefaultFilteredValue for initialization and Filtered for the indicator, but not controlled per-column selected values.'],
-  ['table:onFilterDropdownOpenChange', 'React callback was folded into filterDropdownProps.onOpenChange; Blazor exposes FilterDropdownOpen state but no matching per-column open-change callback.'],
-  ['table:shouldCellUpdate', 'React provides a per-cell render predicate; Blazor uses component-level RerenderStrategy and has no per-cell predicate.'],
-  ['table:onCellClick', 'React click callback receives the record and mouse event; Blazor can attach cell attributes and handlers through OnCell, but does not expose this typed callback.'],
-  ['table:dropdownPrefixCls', 'React prefix customization is supplied through ConfigProvider in Blazor.'],
+  ['table:sortOrder', 'React sortOrder uses ascend, descend, or null; Blazor uses SortDirection.Ascending, SortDirection.Descending, or SortDirection.None/null. An explicitly supplied SortOrder parameter controls the column, and Table.OnChange reports requested sorting changes.'],
+  ['table:filterDropdownProps', 'Blazor FilterDropdownProps exposes TableFilterDropdownOptions for placement, arrow, overflow adjustment, root class, popup container, and popup rendering; visibility is controlled separately by FilterDropdownOpen, FilterDropdownAutoClose, and OnFilterDropdownOpenChange.'],
+  ['table:filteredValue', 'React filteredValue maps to Blazor FilteredValue; FilteredValueChanged supports two-way binding, while DefaultFilteredValue remains the uncontrolled initial value.'],
+  ['table:shouldCellUpdate', 'Blazor ShouldCellUpdate receives the current and previous row records as object; return false to retain the prior cell content.'],
+  ['table:onCellClick', 'React onCellClick receives a typed record and mouse event; Blazor OnCellClick receives the row record as object plus MouseEventArgs because Column is generic over the cell value type.'],
+  ['table:dropdownPrefixCls', 'Blazor has no public equivalent for React dropdownPrefixCls; ConfigProvider does not expose prefix customization.'],
   ['table:columns', 'React passes a data array of column configs; Blazor declares columns with Column child components or ColumnDefinitions templates.'],
   ['table:pagination', 'React pagination config is represented by Blazor page parameters and PaginationTemplate; see the Table API mapping notes.'],
-  ['table:rowSelection', 'React rowSelection config is represented by Blazor Selection/SelectionColumn parameters and callbacks rather than one object parameter.'],
-  ['table:scroll', 'React scroll config is split into Blazor ScrollX, ScrollY, and ScrollToFirstRowOnChange.'],
-  ['table:prefixCls', 'React prefixCls is supplied through ConfigProvider in Blazor.'],
+  ['table:rowSelection', 'Blazor selection is composed with a <Selection> column (Type, CheckStrictly, GetCheckboxProps, GetTitleCheckboxProps, HideSelectAll, PreserveSelectedRowKeys, ColumnTitle, ColumnTitleTemplate, Selections, and CellRender) plus Table SelectedRows binding and OnSelectAll; Selections accepts true for the built-in select-all-data, invert-current-page, and clear-selection actions, or TableSelectionMenuItem custom actions.'],
+  ['table:scroll', 'React scroll.x/y map to Blazor ScrollX/ScrollY string dimensions, and scrollToFirstRowOnChange maps to ScrollToFirstRowOnChange; React x=true and numeric values do not have a direct equivalent.'],
+  ['table:prefixCls', 'Blazor has no public equivalent for React prefixCls; ConfigProvider does not expose prefix customization.'],
   ['table:direction', 'React direction is inherited from ConfigProvider direction in Blazor.'],
   ['table:components', 'React can replace internal table elements; Blazor Table has no equivalent component override API.'],
-  ['table:expandIcon', 'React accepts a custom expand icon renderer; Blazor exposes expansion content and column placement but no icon renderer parameter.'],
-  ['table:summary', 'React summary receives current page data; Blazor uses declarative SummaryRow components and does not pass the current data to a callback.'],
-  ['table:sticky', 'Blazor exposes StickyOffsetHeader; React sticky offsetScroll and getContainer settings have no matching parameters.'],
-  ['table:expandedRowKeys', 'React expandedRowKeys is controlled state; Blazor exposes DefaultExpandedRowKeys and OnExpandedRowsChange without a controlled key parameter.'],
+  ['table:expandIcon', 'React expandable.expandIcon maps to Blazor ExpandIcon, a RenderFragment<TableExpandIconContext<TItem>> with the row record, expanded state, and an OnExpand callback.'],
+  ['table:summary', 'React summary receives current page data; Blazor Summary receives the currently displayed rows and renders summary table rows as a RenderFragment.'],
+  ['table:expandedRowKeys', 'React expandedRowKeys maps to Blazor ExpandedRowKeys; OnExpandedRowsChange reports requested changes and ExpandedRowKeysChanged supports @bind-ExpandedRowKeys. DefaultExpandedRowKeys remains the uncontrolled initial value.'],
   ['table:expandedRowRender', 'React expandedRowRender maps to Blazor ExpandTemplate with RowData context.'],
-  ['table:expandRowByClick', 'Blazor currently expands rows through the expand control and does not expose expandRowByClick.'],
-  ['table:childrenColumnName', 'React selects tree children by property name; Blazor accepts a TreeChildren accessor function.'],
-  ['table:expandable', 'React expandable config is represented by Blazor expansion parameters and callbacks; see the Table API mapping notes.'],
-  ['table:caption', 'React caption is not currently rendered by Blazor Table.'],
+  ['table:childrenColumnName', 'Maps to Blazor ChildrenColumnName and reads the named public IEnumerable<TItem> property; the existing TreeChildren accessor takes precedence when both are supplied.'],
+  ['table:expandable', 'React expandable config is flattened into Blazor parameters: expandedRowRender→ExpandTemplate, forceRender→ForceRender, expandRowByClick→ExpandRowByClick, plus expansion keys, callbacks, and row templates; see the Table API mapping notes.'],
+  ['table:sticky', 'Blazor maps sticky enablement and offsets to Sticky, StickyOffsetHeader, and StickyOffsetScroll; React getContainer maps to the StickyContainer ElementReference (browser window by default).'],
+  ['table:onExpand', 'Blazor OnExpand receives RowData<TItem>, which exposes the record and expanded state; React receives expanded and record as separate callback arguments.'],
+  ['table:caption', 'Blazor renders Caption as a native table caption before the column group and header.'],
   ['table:tailor', 'Low-level rc-table implementation option; it is not part of the Ant Design Table documentation API.'],
   ['table:getContainerWidth', 'Low-level rc-table measurement callback; it is not part of the Ant Design Table documentation API.'],
   ['table:measureRowRender', 'Low-level rc-table measurement renderer; it is not part of the Ant Design Table documentation API.'],
@@ -120,11 +181,43 @@ const scopedShapeNotes = new Map([
   ['table:footer', 'React footer is a callback receiving current page data; Blazor FooterTemplate has no data argument and Footer is string-valued.'],
   ['table:rowClassName', 'React rowClassName receives record/index; Blazor RowClassName receives a RowData object.'],
   ['table:loading', 'React accepts Spin props as well as a boolean; Blazor Loading currently accepts only a boolean.'],
+  ['colorpicker:onOpenChange', 'React onOpenChange maps to Blazor OpenChanged; Open supplies the controlled state.'],
+  ['colorpicker:onChange', 'React onChange receives an AggregationColor and a pickColor flag; Blazor ValueChanged emits the formatted color string.'],
+  ['colorpicker:defaultValue', 'React defaultValue is uncontrolled initial state; Blazor Value defaults to #1677ff and can be controlled with ValueChanged or @bind-Value.'],
+  ['colorpicker:arrow', 'React arrow accepts a boolean or pointAtCenter config; Blazor exposes Arrow and ArrowPointAtCenter separately.'],
+  ['colorpicker:autoAdjustOverflow', 'Blazor AutoAdjustOverflow supports the boolean enable/disable behavior; detailed React AdjustOverflow options are not exposed.'],
+  ['colorpicker:destroyTooltipOnHide', 'Legacy React destroyTooltipOnHide maps to Blazor DestroyOnHidden; prefer React destroyOnHidden.'],
+  ['colorpicker:destroyOnHidden', 'React destroyOnHidden maps to Blazor DestroyOnHidden; both default to false.'],
+  ['colorpicker:onFormatChange', 'React onFormatChange maps to Blazor FormatChanged; format is a non-null string in Blazor.'],
+  ['colorpicker:showText', 'React showText accepts a boolean or a callback returning ReactNode; Blazor splits these into ShowText and ShowTextFormatter, and the formatter returns string only.'],
+  ['colorpicker:rootClassName', 'React rootClassName maps to Blazor Class.'],
+  ['card:classNames', 'React accepts a semantic slot object or a props callback; Blazor currently accepts the semantic slot dictionary only.'],
+  ['card:styles', 'React accepts a semantic slot object or a props callback; Blazor currently accepts the semantic style dictionary only.'],
+  ['card:tabList', 'React accepts CardTabListType items with the rc-tabs tab fields; Blazor CardTabListItem currently exposes Key, Label/Tab, and Disabled.'],
+  ['card:tabBarExtraContent', 'React Tabs extra content also accepts a left/right object; Blazor Card exposes one right-side RenderFragment.'],
+  ['card:tabProps', 'Blazor CardTabsOptions forwards the supported active state, change callback, animation, alignment, placement, gutter, bar style/class, and indicator options; remaining React TabsProps are not exposed through this wrapper.'],
 ]);
 
 const normalize = value => value.replace(/[^a-z0-9]/gi, '').toLowerCase();
 
 function findParameter(componentName, component, reactName) {
+  if (normalize(componentName) === 'avatar' && normalize(reactName) === 'max') {
+    const parameter = component?.parameters.find(item => item.name === 'MaxCount');
+    if (parameter) return { parameter, status: 'shape-difference', reason: 'group-overflow-config-split' };
+  }
+  if (normalize(componentName) === 'upload' && ['showUploadList', 'onDrop'].includes(reactName)) {
+    const parameter = component?.parameters.find(item => normalize(item.name) === normalize(reactName));
+    if (parameter) return { parameter, status: 'shape-difference', reason: 'react-config-or-event-shape' };
+  }
+  if (normalize(componentName) === 'colorpicker' && normalize(reactName) === 'showtext') {
+    const parameter = component?.parameters.find(item => item.name === 'ShowText');
+    if (parameter) return { parameter, status: 'shape-difference', reason: 'boolean-and-formatter-split' };
+  }
+  if (normalize(componentName) === 'card' && ['tablist', 'tabbarextracontent', 'tabprops'].includes(normalize(reactName))) {
+    const parameterName = scopedAliases.get(`${componentName}:${reactName}`);
+    const parameter = component?.parameters.find(item => item.name === parameterName);
+    if (parameter) return { parameter, status: 'shape-difference', reason: 'card-tabs-wrapper-shape' };
+  }
   const exact = component?.parameters.find(parameter => normalize(parameter.name) === normalize(reactName));
   if (exact) return { parameter: exact, status: 'exact', reason: 'case-insensitive-name-match' };
 

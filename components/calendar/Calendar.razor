@@ -2,8 +2,8 @@
 @inherits AntDomComponentBase
 @using AntDesign.Internal
 
-<div @attributes="AdditionalAttributes" class="@ClassMapper.Class"
-     style="@Style"
+<div @attributes="AdditionalAttributes" class="@SemanticClass("root", ClassMapper.Class)"
+     style="@SemanticStyle("root", Style)"
      id="@Id"
      @ref="@Ref">
     @if (HeaderRender != null)
@@ -12,7 +12,7 @@
             Value = Value,
             Type = Mode,
             OnChange = ChangeValue,
-            OnTypeChange = ChangeMode,
+            OnTypeChange = mode => { _ = ChangeMode(mode); },
         });
     }
     else

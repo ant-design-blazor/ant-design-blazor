@@ -29,6 +29,10 @@
             {
                 <div class="@SemanticClass("title", "ant-alert-title")" style="@SemanticStyle("title")">@MessageTemplate</div>
             }
+            else if (!string.IsNullOrEmpty(Title))
+            {
+                <div class="@SemanticClass("title", "ant-alert-title")" style="@SemanticStyle("title")">@Title</div>
+            }
             else if (!string.IsNullOrEmpty(Message))
             {
                 <div class="@SemanticClass("title", "ant-alert-title")" style="@SemanticStyle("title")">@Message</div>
@@ -49,8 +53,12 @@
         }
         @if (Closable)
         {
-            <button type="button" class="@SemanticClass("close", "ant-alert-close-icon")" style="@SemanticStyle("close")" tabindex="0" @onclick="@OnCloseHandler">
-                @if (!string.IsNullOrEmpty(CloseText))
+            <button type="button" class="@SemanticClass("close", "ant-alert-close-icon")" style="@SemanticStyle("close")" tabindex="0" disabled="@CloseDisabled" @onclick="@OnCloseHandler">
+                @if (CloseIcon != null)
+                {
+                    @CloseIcon
+                }
+                else if (!string.IsNullOrEmpty(CloseText))
                 {
                     <span class="ant-alert-close-text">@CloseText</span>
                 }

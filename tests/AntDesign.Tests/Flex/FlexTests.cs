@@ -28,15 +28,51 @@ public sealed class FlexTests : AntDesignTestBase
         Assert.Equal("ant-flex ant-flex-align-stretch ant-flex-vertical", cut.Find("div").GetAttribute("class"));
     }
 
+    [Fact]
+    public void React_compatible_orientation_controls_direction_and_takes_precedence()
+    {
+        var cut = Context.RenderComponent<AntDesign.Flex>(parameters => parameters
+            .Add(component => component.Direction, FlexDirection.Horizontal)
+            .Add(component => component.Orientation, FlexDirection.Vertical)
+            .AddChildContent("content"));
+
+        Assert.Equal("ant-flex ant-flex-align-stretch ant-flex-vertical", cut.Find("div").GetAttribute("class"));
+    }
+
     [Theory]
     [InlineData(FlexGap.Middle)]
     [InlineData(FlexGap.Medium)]
-    public void Middle_and_medium_gaps_share_the_v6_class(FlexGap gap)
+    public void Middle_and_medium_gaps_use_compatible_gap_classes(FlexGap gap)
     {
         var cut = Context.RenderComponent<AntDesign.Flex>(parameters => parameters
             .Add(component => component.Gap, gap)
             .AddChildContent("content"));
 
-        Assert.Equal("ant-flex ant-flex-gap-medium", cut.Find("div").GetAttribute("class"));
+        var suffix = gap == FlexGap.Middle ? "middle" : "medium";
+        Assert.Equal($"ant-flex ant-flex-gap-{suffix}", cut.Find("div").GetAttribute("class"));
+    }
+
+    [Theory]
+    [InlineData(true, "ant-flex ant-flex-wrap-wrap")]
+    [InlineData(false, "ant-flex")]
+    public void Boolean_wrap_matches_the_react_boolean_shorthand(bool wrap, string expectedClass)
+    {
+        var cut = Context.RenderComponent<AntDesign.Flex>(parameters => parameters
+            .Add(component => component.Wrap, wrap)
+            .AddChildContent("content"));
+
+        var root = cut.Find("div");
+        Assert.Equal(expectedClass, root.GetAttribute("class"));
+        Assert.False(root.HasAttribute("style"));
+    }
+
+    [Fact]
+    public void Numeric_gap_is_rendered_as_css_length()
+    {
+        var cut = Context.RenderComponent<AntDesign.Flex>(parameters => parameters
+            .Add(component => component.Gap, 12d)
+            .AddChildContent("content"));
+
+        Assert.Equal("gap: 12px;", cut.Find("div").GetAttribute("style"));
     }
 }

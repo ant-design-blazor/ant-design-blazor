@@ -36,33 +36,43 @@ Ant Design 依次提供了三级选项卡，分别用于不同的场景。
 | 参数 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
 | ActiveKey | 当前激活 tab 面板的 key，可双向绑定 | string | 无 |
-| Animated | 是否使用动画切换 Tabs，在 `TabPosition="TabPosition.Top|TabPosition.Bottom"` 时有效 | bool | false |
-| DefaultActiveKey | 初始化选中面板的 key，如果没有设置 ActiveKey | string | 第一个面板 |
+| Animated | 是否为页签内容切换添加动画，仅顶部或底部位置生效。React `animated.inkBar` 由独立的 `InkBarAnimated` 参数控制；React 的对象形式拆分为这两个参数。 | bool | false |
+| DefaultActiveKey | 初始化选中的 TabPane key；未设置时默认激活第一个面板。 | string | 第一个面板 |
 | HideAdd | 是否隐藏加号图标，在 `Type="TabType.EditableCard"` 时有效 | boolean | false |
+| Centered | 是否居中显示标签。对应 React `centered`。 | bool | false |
 | Size | 大小，提供 三种大小 | TabSize | `TabSize.Default` |
-| TabBarExtraContent | tab bar 上额外的元素 | RenderFargment | 无 |
-| TabBarExtraContentLeft |  tab bar 上额外的元素(左边) | RenderFargment | - |
-| TabBarExtraContentRight | tab bar 上额外的元素(右边) | RenderFargment | - |
-| TabBarGutter | tabs 之间的间隙 | number | 无 |
-| TabBarStyle | tab bar 的样式对象 | object | - |
+| TabBarExtraContent | tab bar 上的额外内容。React `{ left, right }` 对象可由此参数或专用的左右参数表示。 | RenderFragment | 无 |
+| TabBarExtraContentLeft / TabBarExtraContentRight | tab bar 左侧或右侧的额外内容。 | RenderFragment | - |
+| TabBarGutter | 页签之间的像素间距。 | int | 0 |
+| TabBarStyle / TabBarClass | tab bar 的内联 CSS 字符串和 CSS class。React `tabBarStyle` 使用 CSSProperties 对象。 | string | - |
 | TabPosition | 页签位置，可选值有 | TabPosition | `TabPosition.Top` |
 | Type | 页签的基本样式，可选 类型 | TabType | `TabType.Line` |
-| OnChange | 切换面板的回调 | Function(activeKey) {} | 无 |
-| OnEdit | 新增和删除页签的回调，在 `Type="TabType.EditableCard"` 时有效 | `Func<string, string, Task<bool>>` | 无 |
-| OnClose | 删除页签的回调，在 `Type="TabType.EditableCard"` 时有效 | EventCallback(targetKey) {} | - |
-| OnNextClick | next 按钮被点击的回调 | EventCallback | 无 |
-| OnPrevClick | prev 按钮被点击的回调 | EventCallback | 无 |
-| OnTabClick | tab 被点击的回调 | EventCallback | 无 |
-| Draggable | 使标签可拖拽调整顺序 | bool | false |
+| Indicator | 自定义 ink-bar 的尺寸和对齐方式。对应 React `indicator`。 | TabsIndicator | - |
+| MorePopupRender | 自定义溢出页签弹出内容。 | RenderFragment&lt;TabsMoreContext&gt; | - |
+| ClassNames / Styles | 自定义页签根节点、header、item、indicator、body、content、remove 按钮和溢出弹窗的 class 与内联样式。 | IReadOnlyDictionary&lt;string, string&gt; | - |
+| OnChange / ActiveKeyChanged | 当前页签变化时触发；`ActiveKeyChanged` 可与 `@bind-ActiveKey` 绑定。对应 React `onChange(activeKey)`。 | EventCallback&lt;string&gt; | - |
+| OnEdit | editable-card 模式下请求新增或删除页签；接收目标 key 和 `add` / `remove` 操作，返回 `false` 可取消。React `onEdit` 在删除时还会收到触发事件。 | Func&lt;string, string, Task&lt;bool&gt;&gt; | 允许 |
+| OnClose | 页签删除后触发。Blazor 扩展；React 使用 `onEdit`。 | EventCallback&lt;string&gt; | - |
+| OnAddClick | 点击 editable-card 加号按钮时触发。 | EventCallback | - |
+| AfterTabCreated | 页签创建后触发。Blazor 扩展。 | EventCallback&lt;string&gt; | - |
+| OnTabClick | 点击页签时接收 tab key。React 还会提供鼠标或键盘事件。 | EventCallback&lt;string&gt; | - |
+| OnTabScroll | 页签导航滚动时触发。`TabsScrollInfo.Direction` 为 `left`、`right`、`top` 或 `bottom`，与 React `onTabScroll` 一致。 | EventCallback&lt;TabsScrollInfo&gt; | - |
+| Draggable | 启用页签拖拽排序。Blazor 扩展。 | bool | false |
+| EnableSwipe | 启用滑动手势切换页签。Blazor 扩展。 | bool | false |
+| StandaloneInCard | 在父级 `Card` 外独立渲染 Tabs。Blazor 扩展。 | bool | false |
 
 ### Tabs.TabPane
 
 | 参数        | 说明                      | 类型              | 默认值 |
 | ----------- | ------------------------- | ----------------- | ------ |
 | ForceRender | 被隐藏时是否渲染 DOM 结构 | boolean           | false  |
+| Disabled | 禁用此页签。对应 React `disabled`。 | bool | false |
 | Closable | 在 `Tabs.Type` 为 `TabType.EditableCard` 时，页签是否可以关闭 | boolean | true |
 | OnClosing | 页签关闭前触发的回调，可将 `CloseEventArgs.Cancel` 设置为 `true` 以阻止关闭 | `EventCallback<CloseEventArgs<MouseEventArgs>>` | 无 |
 | Key         | 对应 ActiveKey            | string            | 无     |
 | Tab         | 选项卡头显示文字          | string | 无     |
-| TabTemplate | 选项卡头显示文字模板       | RenderFargment | 无     |
-| TabContextMenu | Template for customer context menu | RenderFragment | 无 |
+| TabTemplate | 页签标签模板；React `tab` 接收 React 节点。 | RenderFragment | 无 |
+| ChildContent | 页签面板内容。对应 React `children`。 | RenderFragment | - |
+| TabContextMenu | 自定义页签右键菜单模板。Blazor 扩展。 | RenderFragment&lt;TabPane&gt; | - |
+
+React 的 `items` 数组通过组合 `<Tabs>` 与 `<TabPane>` 子组件实现。React `destroyOnHidden` / 已弃用的 `destroyInactiveTabPane`、`getPopupContainer`、`moreIcon`、`popupClassName` 和 `locale` 暂无直接 Blazor 参数；非激活面板遵循 Blazor Tabs 当前的渲染行为。React `renderTabBar` 替换回调暂不支持；可使用 `TabBarExtraContent`、`MorePopupRender`、`ClassNames` 和 `Styles` 进行已有范围内的自定义。React editable-card 的 `addIcon` 可通过标签栏自定义内容近似实现，但没有专用的 `AddIcon` 参数。

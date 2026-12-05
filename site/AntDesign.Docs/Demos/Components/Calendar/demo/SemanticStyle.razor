@@ -1,0 +1,31 @@
+<Calendar Value="@_value" ClassNames="@_classNames" Styles="@_styles"
+          DateCellRender="@DateCellRender" />
+
+@code {
+    private readonly DateTime _value = new(2025, 1, 15);
+    private readonly IReadOnlyDictionary<string, string> _classNames = new Dictionary<string, string>
+    {
+        ["root"] = "calendar-semantic-root",
+        ["header"] = "calendar-semantic-header",
+        ["item"] = "calendar-semantic-item",
+    };
+    private readonly IReadOnlyDictionary<string, string> _styles = new Dictionary<string, string>
+    {
+        ["body"] = "background: #f5faff",
+        ["itemContent"] = "color: #1677ff",
+    };
+
+    private RenderFragment DateCellRender(DateTime date) => builder =>
+    {
+        if (date.Day == 15)
+        {
+            builder.AddMarkupContent(0, "<span>Release day</span>");
+        }
+    };
+}
+
+<Style>
+    .calendar-semantic-root { border: 1px solid #91caff; border-radius: 8px; }
+    .calendar-semantic-header { background: #e6f4ff; }
+    .calendar-semantic-item { outline: 1px solid #bae0ff; outline-offset: -2px; }
+</Style>

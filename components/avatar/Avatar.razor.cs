@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using AntDesign.Core.Documentation;
 using AntDesign.JsInterop;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
@@ -116,6 +117,13 @@ namespace AntDesign
         public string Alt { get; set; }
 
         /// <summary>
+        /// Distance between the avatar text and its left and right edges, in pixels.
+        /// </summary>
+        [PublicApi("6.7.0")]
+        [Parameter]
+        public int Gap { get; set; } = 4;
+
+        /// <summary>
         /// Icon to display
         /// </summary>
         [Parameter]
@@ -174,6 +182,7 @@ namespace AntDesign
         private string _text;
         private RenderFragment _childContent;
         private bool _waitingCalcSize;
+        private int _lastGap = 4;
         private OneOf<AvatarSize, string> _size = AvatarSize.Default;
 
         protected override void OnInitialized()
@@ -190,6 +199,12 @@ namespace AntDesign
 
         protected override void OnParametersSet()
         {
+            if (_lastGap != Gap)
+            {
+                _lastGap = Gap;
+                _waitingCalcSize = true;
+            }
+
             _hasText = string.IsNullOrEmpty(Src) && (!string.IsNullOrEmpty(_text) || _childContent != null);
             _hasIcon = string.IsNullOrEmpty(Src) && !string.IsNullOrEmpty(Icon);
             _hasSrc = !string.IsNullOrEmpty(Src);
@@ -265,8 +280,9 @@ namespace AntDesign
 
             var childrenWidth = (await JsInvokeAsync<HtmlElement>(JSInteropConstants.GetDomInfo, TextEl))?.OffsetWidth ?? 0;
             var avatarWidth = (await JsInvokeAsync<DomRect>(JSInteropConstants.GetBoundingClientRect, Ref))?.Width ?? 0;
-            var scale = childrenWidth != 0 && avatarWidth - 8 < childrenWidth
-                ? (avatarWidth - 8) / childrenWidth
+            var horizontalGap = Math.Max(0, Gap) * 2;
+            var scale = childrenWidth != 0 && avatarWidth - horizontalGap < childrenWidth
+                ? Math.Max(0, avatarWidth - horizontalGap) / childrenWidth
                 : 1;
 
             _textStyles = $"transform: scale({new CssSizeLength(scale, true)}) translateX(-50%);";

@@ -16,27 +16,17 @@ cover: https://gw.alipayobjects.com/zos/alicdn/5swjECahe/Divider.svg
 
 ## API
 
-时间轴
-
-| 参数             | 说明                                         | 类型          | 默认值    |
-| ---------------- | -------------------------------------------- | ------------- | --------- |
-| Dashed   | 是否虚线| boolean         |false|
-| Orientation | 分割线标题的位置 `left`, `right`, `center` | string         |-       |
-| Style | 分割线样式对象| CSS properties  | -  |
-| Type | 水平还是垂直类型 `horizontal` or `vertical`| string | -  |
-| Plain | 文字是否显示为普通正文样式| boolean  | -  |
-| Size | 水平分割线间距尺寸：`small`、`middle` 或 `large` | string | - |
-| ClassNames | 按 `root`、`rail`、`content` 语义节点设置 CSS 类 | `IReadOnlyDictionary<string, string>` | - |
-| Styles | 按 `root`、`rail`、`content` 语义节点设置内联样式 | `IReadOnlyDictionary<string, string>` | - |
-
-## Semantic DOM
-
-| 节点 | 类名 |
-| --- | --- |
-| root | `.ant-divider` |
-| rail | `.ant-divider-rail` |
-| content | `.ant-divider-inner-text` |
-
-## Design Token
-
-可通过 `ConfigProvider.ThemeConfig.Components["Divider"]` 自定义 `textPaddingInline`、`orientationMargin` 和 `verticalMarginInline`。
+| 参数 | 说明 | 类型 | 默认值 | 版本 | 全局配置 |
+| --- | --- | --- | --- | --- | --- |
+| ChildContent | 分割线内显示的内容。 | RenderFragment | - | - | × |
+| ClassNames | 自定义 `root`、`rail` 和 `content` 语义节点的类名。 | IReadOnlyDictionary&lt;string, string&gt; | - | 6.0.0 | × |
+| Dashed | 使用虚线样式。 | bool | false | - | × |
+| Orientation | 分割线方向：`Horizontal` 或 `Vertical`。兼容旧版 `Left`、`Right`、`Center` 标题对齐值。 | DividerOrientation | Center | - | × |
+| OrientationMargin | 标题与最近边缘的距离；可传 0–1 比例，或 `32px`、`10%` 等 CSS 值。 | object | - | - | × |
+| Plain | 标题使用普通正文样式。 | bool | false | 4.2.0 | × |
+| Size | 水平分割线的间距：`small`、`middle` 或 `large`。 | string | - | 5.25.0 | × |
+| Styles | 自定义 `root`、`rail` 和 `content` 语义节点的内联样式。 | IReadOnlyDictionary&lt;string, string&gt; | - | 6.0.0 | × |
+| TitlePlacement | 标题位置：`start`、`end` 或 `center`。 | string | center | - | × |
+| Type | 分割线方向：`horizontal` 或 `vertical`。 | DividerType | Horizontal | - | × |
+| Variant | 线条样式：`solid`、`dashed` 或 `dotted`。 | string | solid | 5.20.0 | × |
+| Vertical | 使用垂直分割线；优先于 `Type` 和 `Orientation`。 | bool | false | - | × |

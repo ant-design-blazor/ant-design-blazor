@@ -288,6 +288,34 @@ namespace AntDesign
         public string[] ExpandedKeys { get; set; }
 
         /// <summary>
+        /// Callback invoked when the expanded tree node keys change.
+        /// </summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public EventCallback<string[]> ExpandedKeysChanged { get; set; }
+
+        /// <summary>
+        /// Callback invoked when a tree node is expanded or collapsed.
+        /// </summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public EventCallback<(string[] ExpandedKeys, TreeNode<TItem> Node, bool Expanded)> OnExpand { get; set; }
+
+        /// <summary>
+        /// Customize the tree node switcher icon.
+        /// </summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public string SwitcherIcon { get; set; }
+
+        /// <summary>
+        /// Customize the tree node switcher icon template.
+        /// </summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public RenderFragment<TreeNode<TItem>> SwitcherIconTemplate { get; set; }
+
+        /// <summary>
         /// Render fragment to customize the nodes in the tree.
         /// </summary>
         [Parameter]

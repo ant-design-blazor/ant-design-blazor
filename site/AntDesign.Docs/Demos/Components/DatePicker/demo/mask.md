@@ -1,5 +1,5 @@
 ---
-order: 3
+order: 7
 title:
   zh-CN: 日期输入格式
   en-US: Date Mask

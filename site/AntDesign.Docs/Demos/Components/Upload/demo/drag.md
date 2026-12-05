@@ -1,5 +1,5 @@
 ---
-order: 5
+order: 6
 title:
   zh-CN: 拖拽上传
   en-US: Drag and Drop

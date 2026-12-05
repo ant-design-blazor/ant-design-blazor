@@ -44,7 +44,7 @@
       <div class="@ParentSelect.GetSemanticClass("content", contentClass)" title="@contentTitle" style="@ParentSelect.GetSemanticStyle("content")">
         @if (canShowUnmatchedValue && hasUnmatchedValue)
         {
-          @if (ParentLabelTemplate != null && selectedItem != null)
+          @if (ParentLabelTemplate != null)
           {
             <CascadingValue Value="this" Name="SelectContent">
               <CascadingValue Value="default(SelectOptionItem<TItemValue, TItem>)" Name="SelectOption">
@@ -303,7 +303,7 @@
               }
             }
           }
-          <div class="@Prefix-content-item @Prefix-content-item-suffix" style="@SuffixStyle">
+          <div class="@Prefix-content-item @Prefix-content-item-suffix" @ref="@_suffixRef" style="@SuffixStyle">
               <input @ref="ParentSelect._inputRef"
                    @oninput="OnInputChange"
                    @onkeyup="OnKeyUp"

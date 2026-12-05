@@ -1,5 +1,5 @@
 ---
-order: 15
+order: 19
 title:
   zh-CN: 组件 Token
   en-US: Component Token

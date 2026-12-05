@@ -50,9 +50,8 @@
                 </li>;
         }
         <ul
-            @attributes="GetAdditionalAttributes(UnmatchedAttributes)"
+            @attributes="GetRootAttributes()"
             class="@ClassMapper.Class"
-            style="@(GetComponentStyle("Pagination", Style))"
             @ref="Ref">
             <li
                 title="@(ShowTitle ? Locale.PrevPage : null)"
@@ -306,9 +305,8 @@
         var nextDisabled = !HasNext() || allPages == 0;
 
         <ul
-            @attributes="GetAdditionalAttributes(UnmatchedAttributes)"
+            @attributes="GetRootAttributes()"
             class="@ClassMapper.Class"
-            style="@(GetComponentStyle("Pagination", Style))"
             @ref="Ref">
             @totalText
             <li

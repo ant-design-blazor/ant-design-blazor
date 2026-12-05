@@ -1,5 +1,5 @@
 ---
-order: 9
+order: 10
 title:
   zh-CN: 调试 Input 前置/后置标签
   en-US: Input addon debug

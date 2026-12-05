@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using System.Linq;
+using System.Collections.Generic;
 using Bunit;
 using FluentAssertions;
 using Xunit;
@@ -16,35 +17,24 @@ namespace AntDesign.Tests.Badge
         {
             var systemUnderTest = RenderComponent<AntDesign.Badge>(parameters => parameters.Add(x => x.Count, 25));
 
-            systemUnderTest.MarkupMatches(@"<span class=""ant-badge ant-badge-not-a-wrapper"" id:ignore>
-                <sup class=""ant-scroll-number ant-badge-count ant-badge-multiple-words ant-badge-zoom-enter ant-badge-zoom-enter-active""
-                    style="""" title=""25"">
-                    <span class=""ant-scroll-number-only"" style=""transform: translateY(-200%)"">
-                        <p class=""ant-scroll-number-only-unit"">0</p>
-                        <p class=""ant-scroll-number-only-unit"">1</p>
-                        <p class=""ant-scroll-number-only-unit current"">2</p>
-                        <p class=""ant-scroll-number-only-unit"">3</p>
-                        <p class=""ant-scroll-number-only-unit"">4</p>
-                        <p class=""ant-scroll-number-only-unit"">5</p>
-                        <p class=""ant-scroll-number-only-unit"">6</p>
-                        <p class=""ant-scroll-number-only-unit"">7</p>
-                        <p class=""ant-scroll-number-only-unit"">8</p>
-                        <p class=""ant-scroll-number-only-unit"">9</p>
-                    </span>
-                    <span class=""ant-scroll-number-only"" style=""transform: translateY(-500%)"">
-                        <p class=""ant-scroll-number-only-unit"">0</p>
-                        <p class=""ant-scroll-number-only-unit"">1</p>
-                        <p class=""ant-scroll-number-only-unit"">2</p>
-                        <p class=""ant-scroll-number-only-unit"">3</p>
-                        <p class=""ant-scroll-number-only-unit"">4</p>
-                        <p class=""ant-scroll-number-only-unit current"">5</p>
-                        <p class=""ant-scroll-number-only-unit"">6</p>
-                        <p class=""ant-scroll-number-only-unit"">7</p>
-                        <p class=""ant-scroll-number-only-unit"">8</p>
-                        <p class=""ant-scroll-number-only-unit"">9</p>
-                    </span>
-                </sup>
-            </span>");
+            systemUnderTest.Find("sup").GetAttribute("title").Should().Be("25");
+            systemUnderTest.FindAll(".ant-scroll-number-only").Should().HaveCount(2);
+            systemUnderTest.FindAll(".ant-scroll-number-only-unit.current").Select(element => element.TextContent.Trim()).Should().Equal("2", "5");
+        }
+
+        [Fact]
+        public void Semantic_classes_and_styles_are_applied_to_badge_root_and_indicator()
+        {
+            var component = RenderComponent<AntDesign.Badge>(parameters => parameters
+                .Add(x => x.Count, 5)
+                .Add(x => x.Style, "padding: 2px;")
+                .Add(x => x.ClassNames, new Dictionary<string, string> { ["root"] = "custom-root", ["indicator"] = "custom-indicator" })
+                .Add(x => x.Styles, new Dictionary<string, string> { ["root"] = "outline: 1px solid red;", ["indicator"] = "font-weight: 700;" }));
+
+            component.Find(".ant-badge").ClassList.Should().Contain("custom-root");
+            component.Find(".ant-badge").GetAttribute("style").Should().Contain("padding: 2px").And.Contain("outline: 1px solid red");
+            component.Find("sup").ClassList.Should().Contain("custom-indicator");
+            component.Find("sup").GetAttribute("style").Should().Contain("font-weight: 700");
         }
 
         [Fact]

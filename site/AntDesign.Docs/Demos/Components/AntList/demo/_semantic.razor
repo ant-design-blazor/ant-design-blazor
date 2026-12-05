@@ -1,6 +1,6 @@
 <AntList DataSource="@_data" ItemLayout="ListItemLayout.Vertical" Size="ListSize.Large">
     <ChildContent Context="item">
-        <ListItem Actions="@_actions" Extra="@_extra">
+        <ListItem Actions="@_actions" Extra="@_extra" ClassNames="@_classNames" Styles="@_styles">
             <ListItemMeta AvatarTemplate="@_avatar" Title="@item.Title" Description="@item.Description" />
             @item.Content
         </ListItem>
@@ -18,6 +18,16 @@
 
     private readonly RenderFragment _avatar = @<Avatar Src="https://api.dicebear.com/10.x/lorelei/svg?seed=0" />;
     private readonly RenderFragment _extra = @<img draggable="false" width="272" alt="logo" src="https://gw.alipayobjects.com/zos/rmsportal/mqaQswcyDLcXyDKnZfES.png" />;
+    private readonly IReadOnlyDictionary<string, string> _classNames = new Dictionary<string, string>
+    {
+        ["extra"] = "demo-list-semantic-extra",
+        ["actions"] = "demo-list-semantic-actions"
+    };
+    private readonly IReadOnlyDictionary<string, string> _styles = new Dictionary<string, string>
+    {
+        ["extra"] = "outline: 1px dashed #1677ff",
+        ["actions"] = "color: #1677ff"
+    };
     private RenderFragment[] _actions => new[]
     {
         Action("star", "156"),

@@ -1,5 +1,5 @@
 ---
-order: 5
+order: 6
 title:
   zh-CN: 设置锚点滚动偏移量
   en-US: Set Anchor scroll offset

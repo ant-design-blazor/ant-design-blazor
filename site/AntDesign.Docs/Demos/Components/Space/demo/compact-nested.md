@@ -1,5 +1,5 @@
 ---
-order: 10
+order: 11
 title:
   zh-CN: 紧凑布局嵌套
   en-US: Nested Space Compact

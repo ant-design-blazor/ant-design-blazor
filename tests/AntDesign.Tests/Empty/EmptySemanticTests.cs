@@ -41,4 +41,34 @@ public sealed class EmptySemanticTests : AntDesignTestBase
         Assert.Contains("font-weight:bold", cut.Find(".ant-empty-description").GetAttribute("style"));
         Assert.Contains("margin-top:16px", cut.Find(".ant-empty-footer").GetAttribute("style"));
     }
+
+    [Fact]
+    public void Simple_empty_renders_its_inline_svg_illustration()
+    {
+        var cut = Context.RenderComponent<AntDesign.Empty>(parameters => parameters
+            .Add(component => component.Simple, true)
+            .Add(component => component.Small, true));
+
+        var image = cut.Find(".ant-empty-image svg.ant-empty-img-simple");
+        Assert.Equal("0 0 64 41", image.GetAttribute("viewBox"));
+        var root = image.QuerySelector("g.ant-empty-img-simple-root");
+        Assert.NotNull(root);
+        var illustration = image.QuerySelector("g.ant-empty-img-simple-g");
+        Assert.NotNull(illustration);
+        Assert.Null(root?.GetAttribute("fillRule"));
+        Assert.Null(illustration?.GetAttribute("fillRule"));
+        Assert.Equal("#fafafa", illustration?.QuerySelector("path")?.GetAttribute("fill"));
+        Assert.NotNull(illustration?.QuerySelector("path.ant-empty-img-simple-path"));
+    }
+
+    [Fact]
+    public void Default_empty_renders_its_inline_svg_illustration()
+    {
+        var cut = Context.RenderComponent<AntDesign.Empty>();
+
+        var image = cut.Find(".ant-empty-image > svg");
+        Assert.Equal("0 0 184 152", image.GetAttribute("viewBox"));
+        Assert.Equal("No data", image.QuerySelector("title")?.TextContent);
+        Assert.True(image.QuerySelectorAll("path").Length >= 5);
+    }
 }

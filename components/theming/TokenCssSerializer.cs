@@ -37,7 +37,7 @@ namespace AntDesign.Theming
 
         public static string SerializeValue(double value)
         {
-            return value.ToString("0.####################", CultureInfo.InvariantCulture);
+            return value.ToString("R", CultureInfo.InvariantCulture);
         }
     }
 }

@@ -22,16 +22,16 @@ A masonry layout component for displaying content with different heights.
 
 ### Masonry
 
-| Property | Description | Type | Default | Version |
-| --- | --- | --- | --- | --- |
-| ClassNames | Customize class for each semantic structure inside the component. Supports object or function. | Record<[SemanticDOM](#semantic-dom), string> \| (info: { props })=> Record<[SemanticDOM](#semantic-dom), string> | - | 6.0.0 |
-| Columns | Number of columns, can be a fixed value or a responsive configuration | `number \| { xs?: number; sm?: number; md?: number }` | `3` |  |
-| Fresh | Whether to continuously monitor the size changes of child items | `boolean` | `false` |  |
-| Gutter | Spacing, can be a fixed value, responsive configuration, or a configuration for horizontal and vertical spacing | [Gap](#gap) \| \[[Gap](#gap), [Gap](#gap)\] | `0` |  |
-| Items | Masonry items | [MasonryItem](#masonryitem)[] | - |  |
-| ItemRender | Custom item rendering function | `(item: MasonryItem) => React.ReactNode` | - |  |
-| Styles | Customize inline style for each semantic structure inside the component. Supports object or function. | Record<[SemanticDOM](#semantic-dom), CSSProperties> \| (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties> | - | 6.0.0 |
-| OnLayoutChange | Callback for column sorting changes | `({ key: React.Key; column: number }[]) => void` | - |  |
+| Property | Description | Type | Default | Version | [Global Config](/components/config-provider#component-config) |
+| --- | --- | --- | --- | --- | --- |
+| ClassNames | Customize class for each semantic structure inside the component. Supports object or function. | Record<[SemanticDOM](#semantic-dom), string> \| (info: { props })=> Record<[SemanticDOM](#semantic-dom), string> | - | 6.0.0 | 6.0.0 |
+| Columns | Number of columns, can be a fixed value or a responsive configuration | `number \| { xs?: number; sm?: number; md?: number }` | `3` | | × |
+| Fresh | Whether to continuously monitor the size changes of child items | `boolean` | `false` | | × |
+| Gutter | Spacing, can be a fixed value, responsive configuration, or a configuration for horizontal and vertical spacing | [Gap](#gap) \| \[[Gap](#gap), [Gap](#gap)\] | `0` | | × |
+| Items | Masonry items | [MasonryItem](#masonryitem)[] | - | | × |
+| ItemRender | Custom item rendering function | `(item: MasonryItem) => React.ReactNode` | - | | × |
+| Styles | Customize inline style for each semantic structure inside the component. Supports object or function. | Record<[SemanticDOM](#semantic-dom), CSSProperties> \| (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties> | - | 6.0.0 | 6.0.0 |
+| OnLayoutChange | Callback for column sorting changes | `({ key: React.Key; column: number }[]) => void` | - | | × |
 
 ### MasonryItem
 

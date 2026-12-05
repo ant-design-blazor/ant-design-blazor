@@ -1,5 +1,4 @@
 ﻿@namespace AntDesign.Select.Internal
-@using AntDesign.Icons
 @typeparam TItemValue
 @typeparam TItem
 
@@ -18,7 +17,7 @@ else if (Loading)
         }
         else
         {
-            <LoadingOutlined Spin />
+            <Icon Type="@IconType.Outline.Loading" Spin aria-hidden="true" />
         }
     </div>
 }
@@ -35,13 +34,13 @@ else if (ShowArrowIcon || ParentSelect.FeedbackIcon != null)
                 }
                 else
                 {
-                    <SearchOutlined />
+                    <Icon Type="@IconType.Outline.Search" aria-hidden="true" />
                 }
             }
         }
         else
         {
-            <DownOutlined />
+            <Icon Type="@IconType.Outline.Down" aria-hidden="true" />
         }
 
         @if (ParentSelect.FeedbackIcon != null)
@@ -63,7 +62,7 @@ else
                 }
                 else
                 {
-                    <SearchOutlined />
+                    <Icon Type="@IconType.Outline.Search" aria-hidden="true" />
                 }
             }
         }
@@ -86,7 +85,7 @@ else
         }
         else
         {
-            <CloseCircleFilled />
+            <Icon Type="@IconType.Fill.CloseCircle" Theme="IconThemeType.Fill" />
         }
     </button>
 }

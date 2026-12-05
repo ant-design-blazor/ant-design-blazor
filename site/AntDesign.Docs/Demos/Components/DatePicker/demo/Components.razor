@@ -1,0 +1,13 @@
+﻿<DatePicker TValue="DateTime?" Components="@_components" />
+
+@code {
+    private readonly DatePickerComponents _components = new()
+    {
+        Date = context => builder =>
+        {
+            builder.OpenComponent<CustomDatePanel>(0);
+            builder.AddAttribute(1, nameof(CustomDatePanel.Context), context);
+            builder.CloseComponent();
+        }
+    };
+}

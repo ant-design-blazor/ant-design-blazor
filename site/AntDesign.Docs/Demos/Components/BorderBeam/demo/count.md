@@ -1,5 +1,6 @@
 ---
 order: 3
+version: 6.6.0
 title:
   en-US: Multiple beams
   zh-CN: 多条流光

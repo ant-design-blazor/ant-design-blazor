@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
+using AntDesign.Core.Documentation;
 using AntDesign.JsInterop;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
@@ -64,6 +65,12 @@ namespace AntDesign
         [Parameter]
         public string Title { get; set; }
 
+        /// <summary>Optional rich link title content.</summary>
+        [Parameter]
+        public RenderFragment TitleContent { get; set; }
+
+        internal RenderFragment RenderTitle() => TitleContent ?? (builder => builder.AddContent(0, Title));
+
         /// <summary>
         /// Specifies where to display the linked URL
         /// </summary>
@@ -72,10 +79,12 @@ namespace AntDesign
 
         /// <summary>Override the anchor scroll offset for this link.</summary>
         [Parameter]
+        [PublicApi("6.4.0")]
         public int? TargetOffset { get; set; }
 
         /// <summary>Replace the current browser history entry when this link is clicked.</summary>
         [Parameter]
+        [PublicApi("5.7.0")]
         public bool Replace { get; set; }
 
         #endregion Parameters

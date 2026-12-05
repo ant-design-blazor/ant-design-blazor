@@ -1,5 +1,5 @@
 ---
-order: 13
+order: 17
 title:
   zh-CN: Spin 样式调试
   en-US: Spin style debug

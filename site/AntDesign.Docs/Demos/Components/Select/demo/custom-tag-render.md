@@ -1,5 +1,5 @@
 ---
-order: 19
+order: 23
 title:
   zh-CN: 自定义选择标签
   en-US: Custom Tag Render

@@ -20,6 +20,7 @@ cover: https://gw.alipayobjects.com/zos/alicdn/1PNL1p_cO/Popover.svg
 | ------- | -------- | ---------------------------------- | ------ | ---- |
 | content | 卡片内容 | string\|ReactNode\|() => ReactNode | -      |      |
 | title   | 卡片标题 | string\|ReactNode\|() => ReactNode | -      |      |
+| Arrow   | 是否显示弹层箭头 | bool | true |      |
 
 更多属性请参考 [Tooltip](/components/tooltip/#API)。
 

@@ -1,6 +1,7 @@
 ---
+order: 34
 title:
-  en-US: Ellipsis with Custom Tooltip
+  en-US: ellipsis column custom tooltip
   zh-CN: 自定义 Tooltip 的省略
 ---
 

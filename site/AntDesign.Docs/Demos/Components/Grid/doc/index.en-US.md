@@ -35,27 +35,31 @@ Layout uses a 24 grid layout to define the width of each "box", but does not rig
 
 GridRow
 
-| Property   | Description     |  	Type          | Default   |
-| ---------------- | -------------------------------------------- | ------------- | --------- |
-| align | the vertical alignment of the flex layout:：`top` `middle` `bottom` | string | top |
-| gutter |  	spacing between grids, could be a number or a object like { xs: 8, sm: 16, md: 24}. or you can use array to make horizontal and vertical spacing work at the same time `[horizontal, vertical]` (supported after 1.5.0) | number, object, array | 0 |
-| justify | horizontal arrangement of the flex layout:`start` `end` `center` `space-around` `space-between` | string | start |
-| type | layout mode, optional `flex`， browser support | string | - |
+| Property | Description | Type | Default | Version | Global Config |
+| --- | --- | --- | --- | --- | --- |
+| align | Vertical alignment of the flex layout: `top`, `middle`, `bottom`. Accepts one value or a breakpoint dictionary such as `{ xs: RowAlign.Top, md: RowAlign.Middle }`. | `RowAlign`, `Dictionary<string, RowAlign>` | `top` | - | - |
+| gutter | Spacing between columns. Accepts a number, a responsive breakpoint dictionary, a horizontal/vertical tuple, or a CSS length string. | `number`, `string`, `object`, `tuple` | `0` | - | - |
+| justify | Horizontal arrangement: `start`, `end`, `center`, `space-around`, `space-between`, `space-evenly`. Accepts one value or a breakpoint dictionary such as `{ xs: RowJustify.Start, md: RowJustify.Center }`. | `RowJustify`, `Dictionary<string, RowJustify>` | `start` | - | - |
+| wrap | Whether columns wrap onto multiple lines. | `bool` | `true` | - | - |
+
+When a breakpoint dictionary is used, the closest configured breakpoint at or below the current viewport breakpoint is applied. `GridRow.Type` is retained as a compatibility parameter and is not part of the React v6 API.
 
 GridCol
 
-| Property   | Description  | Type          | Default    |
-| ---------------- | -------------------------------------------- | ------------- | --------- |
-| offset | the number of cells to offset Col from the left | int | 0 |
-| order | raster order, used in flex layout mode | int | 0 |
-| pull | the number of cells that raster is moved to the left | int | 0 |
-| push | the number of cells that raster is moved to the right | int | 0 |
-| span | raster number of cells to occupy, 0 corresponds to  `display: none` | string | - |
-| xs | `<576px` and also default setting, could be a span value or an object containing above props | int | - |
-| sm | `≥576px` could be a span value or an object containing above props | int | - |
-| md | `≥768px` could be a span value or an object containing above props| int | - |
-| lg | `≥992px` could be a span value or an object containing above props | int | - |
-| xl | `≥1200px` could be a span value or an object containing above props | int | - |
-| xxl | `≥1600px` could be a span value or an object containing above props | int | - |
+| Property | Description | Type | Default | Version | Global Config |
+| --- | --- | --- | --- | --- | --- |
+| flex | Flex layout value for the column. | `string`, `number` | - | - | - |
+| offset | Number of grid cells to offset the column from the left. | `int` | `0` | - | - |
+| order | Visual order of the column in flex layout. | `int` | `0` | - | - |
+| pull | Number of grid cells to move the column to the left. | `int` | `0` | - | - |
+| push | Number of grid cells to move the column to the right. | `int` | `0` | - | - |
+| span | Number of grid cells to occupy; `0` hides the column. | `int` | - | - | - |
+| xs | Responsive column settings below `576px`. | `int`, `object` | - | - | - |
+| sm | Responsive column settings at `576px` and above. | `int`, `object` | - | - | - |
+| md | Responsive column settings at `768px` and above. | `int`, `object` | - | - | - |
+| lg | Responsive column settings at `992px` and above. | `int`, `object` | - | - | - |
+| xl | Responsive column settings at `1200px` and above. | `int`, `object` | - | - | - |
+| xxl | Responsive column settings at `1600px` and above. | `int`, `object` | - | - | - |
+| xxxl | Responsive column settings at `1920px` and above. | `int`, `object` | - | `6.3.0` | - |
 
-The breakpoints of responsive grid follow BootStrap 4 media queries rules(not including `occasionally` part).
+The responsive grid breakpoints extend the Bootstrap 4 media query rules.

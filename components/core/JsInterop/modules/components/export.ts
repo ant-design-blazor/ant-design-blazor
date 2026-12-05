@@ -17,3 +17,4 @@ export { menuOverflowHelper } from './menuOverflowHelper';
 export { selectHelper } from './selectHelper';
 export { collapseHelper } from './collapseHelper';
 export { floatButtonHelper } from './floatButtonHelper';
+export { typographyHelper } from './typographyHelper';

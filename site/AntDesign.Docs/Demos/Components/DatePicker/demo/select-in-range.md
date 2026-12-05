@@ -1,5 +1,5 @@
 ---
-order: 7
+order: 12
 title:
   zh-CN: 选择不超过七天的范围
   en-US: Select range dates in 7 days

@@ -1,5 +1,6 @@
 ---
 order: 8
+version: 6.5.0
 title:
   en-US: Line width
   zh-CN: 线宽

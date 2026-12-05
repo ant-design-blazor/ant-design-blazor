@@ -1,5 +1,5 @@
 ---
-order: 13
+order: 12
 title:
   zh-CN: 混合用法
   en-US: Mix

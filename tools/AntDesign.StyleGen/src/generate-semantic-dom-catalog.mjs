@@ -147,6 +147,8 @@ const semanticPathSelectors = {
   'input/button.content': '.ant-input-search .ant-btn > span:not(.ant-btn-icon)',
   'input/button.icon': '.ant-input-search .ant-btn-icon',
   'mentions/popup': '.ant-select-dropdown',
+  'list/actions': '.ant-list-item-action',
+  'list/extra': '.ant-list-item-extra',
   'menu/root': '.ant-menu',
   'menu/item': '.ant-menu-item',
   'menu/itemContent': '.ant-menu-title-content',

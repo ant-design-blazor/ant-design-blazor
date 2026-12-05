@@ -26,6 +26,18 @@ namespace AntDesign
             return imageRef;
         }
 
+        internal ImageRef OpenImages(IList<Image> images, ImagePreviewGroup group, IReadOnlyList<ImagePreviewItem> items, string fallback)
+        {
+            if (images?.Any() != true || (items != null && items.Count == 0))
+                return null;
+
+            var imageRef = new ImageRef(images, this, group, items, fallback);
+
+            ImagePreviewOpened?.Invoke(imageRef);
+
+            return imageRef;
+        }
+
         public void CloseImage(ImageRef iamgeRef)
         {
             ImagePreviewClosed?.Invoke(iamgeRef);

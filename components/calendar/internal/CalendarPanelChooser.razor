@@ -38,6 +38,7 @@
 
     Dictionary<string, object> dateAttributes = new Dictionary<string, object>(attributes);
     dateAttributes.Add("ShowToday", false);
+    dateAttributes.Add("ShowWeek", Calendar.ShowWeek);
 }
 
 <CascadingValue Value=@Calendar>

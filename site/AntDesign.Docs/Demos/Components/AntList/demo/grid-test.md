@@ -1,5 +1,5 @@
 ---
-order: 11
+order: 15
 title:
   zh-CN: 栅格列表测试
   en-US: Grid rendering

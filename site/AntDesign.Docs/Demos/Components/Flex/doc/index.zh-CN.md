@@ -28,13 +28,19 @@ tag: New
 
 > 自 `0.17.0` 版本开始提供该组件。Flex 组件默认行为在水平模式下，为向上对齐，在垂直模式下，为拉伸对齐，你可以通过属性进行调整。
 
-| 属性 | 说明 | 类型 | 默认值 | 版本 |
-| --- | --- | --- | --- | --- |
-| vertical | flex 主轴的方向是否垂直，使用 `flex-direction: column` | boolean | `false` |
-| wrap | 设置元素单行显示还是多行显示 | 参考 [flex-wrap](https://developer.mozilla.org/zh-CN/docs/Web/CSS/flex-wrap) | nowrap |  |
-| justify | 设置元素在主轴方向上的对齐方式 | 参考 [justify-content](https://developer.mozilla.org/zh-CN/docs/Web/CSS/justify-content) | normal |  |
-| align | 设置元素在交叉轴方向上的对齐方式 | 参考 [align-items](https://developer.mozilla.org/zh-CN/docs/Web/CSS/align-items) | normal |  |
-| flex | flex CSS 简写属性 | 参考 [flex](https://developer.mozilla.org/zh-CN/docs/Web/CSS/flex) | normal |  |
-| gap | 设置网格之间的间隙 | `small` \| `middle` \| `large` \| string \| number | - |  |
-| component | 自定义元素类型 | React.ComponentType | `div` |  |
+| 属性 | 说明 | 类型 | 默认值 | 版本 | 全局配置 |
+| --- | --- | --- | --- | --- | --- |
+| Vertical | flex 主轴方向是否垂直（flex-direction: column）。 | boolean | false | 5.10.0 | × |
+| Wrap | 设置元素单行显示还是多行显示。 | nowrap \| wrap \| wrap-reverse \| boolean | nowrap | boolean：5.17.0 | × |
+| Justify | 设置元素在主轴方向上的对齐方式（justify-content）。 | normal \| string | normal | - | × |
+| Align | 设置元素在交叉轴方向上的对齐方式（align-items）。 | normal \| string | normal | - | × |
+| Flex (FlexCss) | CSS flex 简写属性。 | string | normal | - | × |
+| Gap | 设置子项之间的间距。 | small \| medium \| large \| string \| number | - | - | × |
+| Component | 自定义根元素类型。 | string | div | - | × |
+| Orientation | Flex 布局方向。 | horizontal \| vertical | horizontal | - | × |
 
+### Blazor 兼容参数
+
+| 属性 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| Direction | 兼容旧版的方向参数；设置 Orientation 后以 Orientation 为准。 | FlexDirection | Horizontal |

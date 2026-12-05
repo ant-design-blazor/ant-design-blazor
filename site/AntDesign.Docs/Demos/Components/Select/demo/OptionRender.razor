@@ -9,8 +9,12 @@
         Style="width: 100%;">
     <OptionRender Context="option">
         <Space>
-            <span role="img" aria-label="@option.Option.Label">@option.Option.Item.Emoji</span>
-            <span>@option.Option.Item.Label (@option.Option.Item.Description)</span>
+            <SpaceItem>
+                <span role="img" aria-label="@option.Option.Label">@option.Option.Item.Emoji</span>
+            </SpaceItem>
+            <SpaceItem>
+                @($"{option.Option.Item.Label} ({option.Option.Item.Description})")
+            </SpaceItem>
         </Space>
     </OptionRender>
 </Select>

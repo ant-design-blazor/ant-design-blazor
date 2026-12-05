@@ -235,8 +235,8 @@
             },
             {
               "type": "waitForSelector",
-              "reactSelector": "#select-demo-_semantic .ant-select-multiple",
-              "blazorSelector": ".semantic-dom-preview .ant-select-multiple"
+              "reactSelector": "#select-demo-_semantic .ant-select-multiple.ant-select-open",
+              "blazorSelector": ".semantic-dom-preview .ant-select-multiple.ant-select-open"
             }
           ]
         }

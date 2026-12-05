@@ -1,4 +1,5 @@
 ---
+order: 41
 title:
   en-US: Dynamic Settings
   zh-CN: 动态设置

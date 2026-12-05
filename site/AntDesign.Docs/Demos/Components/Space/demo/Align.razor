@@ -1,71 +1,52 @@
-﻿<div class="space-align-container">
+﻿<Flex Wrap="FlexWrap.Wrap" Align="FlexAlign.FlexStart">
     <div class="space-align-block">
         <Space Align="SpaceAlign.Center">
-            <SpaceItem>
-                center
-            </SpaceItem>
-            <SpaceItem>
-                <Button Type="ButtonType.Primary">Primary</Button>
-            </SpaceItem>
-            <SpaceItem>
-                <span class="mock-block">Block</span>
-            </SpaceItem>
+            <SpaceItem>center</SpaceItem>
+            <SpaceItem><Button Type="ButtonType.Primary">Primary</Button></SpaceItem>
+            <SpaceItem><span class="mock-block">Block</span></SpaceItem>
         </Space>
     </div>
     <div class="space-align-block">
         <Space Align="SpaceAlign.Start">
-            <SpaceItem>
-                start
-            </SpaceItem>
-            <SpaceItem>
-                <Button Type="ButtonType.Primary">Primary</Button>
-            </SpaceItem>
-            <SpaceItem>
-                <span class="mock-block">Block</span>
-            </SpaceItem>
+            <SpaceItem>start</SpaceItem>
+            <SpaceItem><Button Type="ButtonType.Primary">Primary</Button></SpaceItem>
+            <SpaceItem><span class="mock-block">Block</span></SpaceItem>
         </Space>
     </div>
     <div class="space-align-block">
         <Space Align="SpaceAlign.End">
-            <SpaceItem>
-                end
-                <Button Type="ButtonType.Primary">Primary</Button>
-            </SpaceItem>
-            <SpaceItem>
-                <span class="mock-block">Block</span>
-            </SpaceItem>
+            <SpaceItem>end</SpaceItem>
+            <SpaceItem><Button Type="ButtonType.Primary">Primary</Button></SpaceItem>
+            <SpaceItem><span class="mock-block">Block</span></SpaceItem>
         </Space>
     </div>
     <div class="space-align-block">
         <Space Align="SpaceAlign.Baseline">
-            <SpaceItem>
-                baseline
-                <Button Type="ButtonType.Primary">Primary</Button>
-            </SpaceItem>
-            <SpaceItem>
-                <span class="mock-block">Block</span>
-            </SpaceItem>
+            <SpaceItem>baseline</SpaceItem>
+            <SpaceItem><Button Type="ButtonType.Primary">Primary</Button></SpaceItem>
+            <SpaceItem><span class="mock-block">Block</span></SpaceItem>
         </Space>
     </div>
-</div>
+    <div class="space-align-block">
+        <Space Align="SpaceAlign.Stretch">
+            <SpaceItem>stretch</SpaceItem>
+            <SpaceItem><Button Type="ButtonType.Primary">Primary</Button></SpaceItem>
+            <SpaceItem><span class="mock-block">Block</span></SpaceItem>
+        </Space>
+    </div>
+</Flex>
 
 <style>
-    .space-align-container {
-        display: flex;
-        align-item: flex-start;
-        flex-wrap: wrap;
-    }
-
     .space-align-block {
-        margin: 8px 4px;
-        border: 1px solid #40a9ff;
-        padding: 4px;
         flex: none;
+        margin: var(--ant-margin-xxs);
+        padding: var(--ant-padding-xxs);
+        border: var(--ant-line-width) var(--ant-line-type) var(--ant-blue);
     }
 
-        .space-align-block .mock-block {
-            display: inline-block;
-            padding: 32px 8px 16px;
-            background: rgba(150, 150, 150, 0.2);
-        }
+    .space-align-block .mock-block {
+        display: inline-block;
+        padding: var(--ant-padding-xl) var(--ant-padding);
+        background-color: rgba(150, 150, 150, 0.2);
+    }
 </style>

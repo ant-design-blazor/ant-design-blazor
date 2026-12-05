@@ -1,0 +1,30 @@
+﻿@using Microsoft.AspNetCore.Components
+
+<div style="width: 280px; padding: 12px;">
+    <div style="font-size: 16px; font-weight: 600; margin-bottom: 12px;" title="no, it's not">The BEST Picker Panel</div>
+    <input aria-label="Date offset" type="range" min="0" max="@DaysInYear" value="@_dayOffset" @oninput="OnDayChanged" style="width: 100%;" />
+    <button type="button" class="ant-btn ant-btn-primary" @onclick="SelectDate" style="margin-top: 12px;">That's It!</button>
+</div>
+
+@code {
+    [Parameter]
+    public DatePickerPanelContext Context { get; set; }
+
+    private int _dayOffset;
+    private int DaysInYear => DateTime.IsLeapYear(Context?.Value.Year ?? DateTime.Today.Year) ? 365 : 364;
+    private DateTime SelectedDate => new DateTime(Context?.Value.Year ?? DateTime.Today.Year, 1, 1).AddDays(_dayOffset);
+
+    protected override void OnParametersSet()
+    {
+        var date = Context?.Value ?? DateTime.Today;
+        _dayOffset = date.DayOfYear - 1;
+    }
+
+    private async Task OnDayChanged(ChangeEventArgs args)
+    {
+        if (!int.TryParse(args.Value?.ToString(), out _dayOffset)) return;
+        await Context.OnHover.InvokeAsync(SelectedDate);
+    }
+
+    private Task SelectDate() => Context.OnSelect.InvokeAsync(SelectedDate);
+}

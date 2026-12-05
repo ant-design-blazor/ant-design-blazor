@@ -1,5 +1,5 @@
 ---
-order: 24
+order: 18
 title:
   zh-CN: 裁剪图片
   en-US: Crop image

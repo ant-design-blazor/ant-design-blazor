@@ -1,5 +1,5 @@
 ---
-order: 1
+order: 13
 title:
   zh-CN: 限制数量
   en-US: Max Count

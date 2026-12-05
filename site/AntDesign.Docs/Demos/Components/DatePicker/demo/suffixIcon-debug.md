@@ -1,5 +1,5 @@
 ---
-order: 26
+order: 1008
 title:
   zh-CN: 后缀图标调试
   en-US: Suffix Icon Variants

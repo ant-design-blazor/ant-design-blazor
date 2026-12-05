@@ -1,7 +1,7 @@
 @namespace AntDesign
 @inherits AntDomComponentBase
 
-<span @attributes="AdditionalAttributes" class="@ClassMapper.Class" @ref="Ref" id="@Id">
+<span @attributes="AdditionalAttributes" class="@SemanticClass("root", ClassMapper.Class)" style="@SemanticStyle("root", Style)" @ref="Ref" id="@Id">
     @if (ChildContent != null)
     {
         @ChildContent
@@ -9,7 +9,7 @@
 
     @if (IsStandaloneStatus)
     {
-        <span class="@DotClassMapper.Class" style="@DotColorStyle @Style"></span>
+        <span class="@SemanticClass("indicator", DotClassMapper.Class)" style="@DotColorStyle @SemanticStyle("indicator")"></span>
 
         if (!string.IsNullOrEmpty(Text))
         {
@@ -18,7 +18,7 @@
     }
     else if (CountTemplate != null)
     {
-        <span role="img" class="ant-scroll-number-custom-component">@CountTemplate</span>
+        <span role="img" class="@SemanticClass("indicator", "ant-scroll-number-custom-component")" style="@SemanticStyle("indicator")">@CountTemplate</span>
     }
     else
     {
@@ -29,7 +29,7 @@
 
         @if (_finalShowSup)
         {
-            <sup class="@CountClassMapper.Class" style="@CountStyle @DotColorStyle @Style" title="@(string.IsNullOrWhiteSpace(Title) ? Count.ToString() : Title)">
+            <sup class="@SemanticClass("indicator", CountClassMapper.Class)" style="@CountStyle @DotColorStyle @SemanticStyle("indicator")" title="@(string.IsNullOrWhiteSpace(Title) ? Count.ToString() : Title)">
                 @if (!IsDotIndicator)
                 {
                     @if (_showOverflowCount)

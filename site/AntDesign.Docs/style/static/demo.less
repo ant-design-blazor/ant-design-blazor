@@ -7,6 +7,20 @@
   vertical-align: top;
 }
 
+// Typography's editable textarea is offset to keep its text aligned with the
+// non-editing title. Let that offset paint outside the demo's scroll viewport.
+.adb-docs-code-box-root:has(.ant-typography-edit-content) .code-box-demo,
+.adb-docs-code-box-root:has(.ant-typography-edit-content) .code-box-demo > .demo {
+  overflow: visible;
+}
+
+// The Typography textarea is shifted left by its input padding. Preserve the
+// leading border when the focused textarea extends beyond the demo's content.
+.adb-docs-code-box-root:has(.ant-typography-edit-content) .ant-typography-edit-content textarea {
+  border-inline-start: 1px solid @primary-color !important;
+  box-shadow: inset 1px 0 0 @primary-color;
+}
+
 .code-box {
   position: relative;
   display: inline-block;

@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using System.Text.RegularExpressions;
+using AntDesign.Core.Documentation;
 using Microsoft.AspNetCore.Components;
 using OneOf;
 
@@ -123,6 +124,13 @@ namespace AntDesign
         [Parameter]
         public OneOf<int, EmbeddedProperty> Xxl { get; set; }
 
+        /// <summary>
+        /// ≥1920px column of grid
+        /// </summary>
+        [PublicApi("6.3.0")]
+        [Parameter]
+        public OneOf<int, EmbeddedProperty> Xxxl { get; set; }
+
         [CascadingParameter]
         public Row Row { get; set; }
 
@@ -178,6 +186,7 @@ namespace AntDesign
             SetSizeClassMapper(prefixCls, Lg, "lg");
             SetSizeClassMapper(prefixCls, Xl, "xl");
             SetSizeClassMapper(prefixCls, Xxl, "xxl");
+            SetSizeClassMapper(prefixCls, Xxxl, "xxxl");
         }
 
         private string HostClass

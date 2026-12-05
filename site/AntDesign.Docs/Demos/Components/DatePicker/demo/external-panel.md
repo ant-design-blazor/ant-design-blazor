@@ -1,5 +1,5 @@
 ---
-order: 30
+order: 18
 title:
   zh-CN: 外部面板
   en-US: External Panel

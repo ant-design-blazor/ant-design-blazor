@@ -1668,11 +1668,127 @@ html.rtl .rc-footer-item-icon {
   text-align: left;
   border: 1px solid rgba(0, 0, 0, 0.06);
 }
+.markdown .design-token-color-value,
+.docs-main-content .design-token-color-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.markdown .design-token-color-swatch,
+.docs-main-content .design-token-color-swatch {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 50%;
+}
+.markdown .design-token-motion-value,
+.docs-main-content .design-token-motion-value {
+  display: inline-flex;
+  min-width: 180px;
+  flex-direction: column;
+  gap: 8px;
+}
+.markdown .design-token-motion-curve,
+.docs-main-content .design-token-motion-curve {
+  display: block;
+  width: 180px;
+  height: 180px;
+  border: 1px solid var(--ant-color-border-secondary, #f0f0f0);
+}
+.markdown .design-token-motion-path,
+.docs-main-content .design-token-motion-path {
+  fill: none;
+  stroke: var(--ant-color-primary, #1677ff);
+  stroke-width: 4;
+}
+.markdown .design-token-motion-control,
+.docs-main-content .design-token-motion-control {
+  fill: none;
+  stroke: var(--ant-color-primary, #1677ff);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+.markdown .design-token-motion-point-end,
+.docs-main-content .design-token-motion-point-end { fill: #52c41a; }
+.markdown .design-token-motion-point-start,
+.docs-main-content .design-token-motion-point-start { fill: #f5222d; }
+.markdown.api-container.component-token-documentation-heading-only {
+  /* React keeps token and FAQ headings in one markdown flow, so their vertical margins collapse. */
+  margin-bottom: -14px;
+}
 .markdown table td > a:not(:last-child) {
   margin-right: 0 !important;
 }
 .markdown table td > a:not(:last-child)::after {
   position: relative !important;
+}
+.markdown.api-container {
+  overflow-x: auto;
+}
+.markdown.api-container .dumi-default-table {
+  margin: 24px 0 32px;
+  transform: translate(0);
+}
+.markdown.api-container .dumi-default-table-content {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+}
+.markdown.api-container table.component-api-table {
+  width: 100%;
+  margin: 0;
+  direction: ltr;
+  empty-cells: show;
+  overflow: auto hidden;
+  font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, Courier, monospace;
+  font-size: 13px;
+  line-height: 1.57143;
+  border: 0 solid rgba(0, 0, 0, 0.06);
+  border-width: 0 1px;
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+.markdown.api-container table.component-api-table th,
+.markdown.api-container table.component-api-table td {
+  padding: 12px 24px;
+  text-align: left;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+.markdown.api-container table.component-api-table th {
+  color: #5c6b77;
+  font-weight: 500;
+  white-space: nowrap;
+  background: rgba(0, 0, 0, 0.02);
+  border-width: 1px 0 2px;
+}
+.markdown.api-container table.component-api-table td {
+  border-width: 1px 0;
+}
+.markdown.api-container table.component-api-table td:first-child {
+  width: 18%;
+  min-width: 58px;
+  color: rgba(0, 0, 0, 0.88);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.markdown.api-container table.component-api-table td:nth-child(2) {
+  min-width: 160px;
+}
+.markdown.api-container table.component-api-table td:nth-child(3) {
+  width: 22%;
+  color: #c41d7f;
+  font-size: 13px;
+}
+.markdown.api-container table.component-api-table td:nth-child(4) {
+  width: 15%;
+  font-size: 13px;
+}
+.markdown.api-container table.component-api-table td:nth-child(5) {
+  width: 8%;
+  font-size: 13px;
 }
 .markdown blockquote {
   margin: 1em 0;
@@ -3845,22 +3961,12 @@ html[data-theme="dark"] body {
   pointer-events: none;
 }
 .docs-search-overlay.ant-popover {
-  margin-top: -10px;
-}
-.docs-search-popover::before {
-  position: absolute;
-  z-index: 1;
-  bottom: 100%;
-  inset-inline-start: 100px;
-  width: 0;
-  height: 0;
-  border: 8px solid transparent;
-  border-bottom-color: var(--ant-color-bg-elevated, #fff);
-  content: '';
-  pointer-events: none;
-}
-.docs-search-overlay .ant-popover-arrow {
-  display: none;
+  margin: 0;
+  padding: 0 !important;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none !important;
 }
 .docs-search-overlay .ant-popover-inner,
 .docs-search-overlay .ant-popover-inner-content {
@@ -3871,6 +3977,43 @@ html[data-theme="dark"] body {
   box-shadow: none;
   background: transparent;
 }
+.docs-search-overlay .ant-popover-container {
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.docs-search-overlay .ant-popover-arrow {
+  display: none;
+}
+
+.docs-search-overlay .ant-popover-container::before {
+  position: absolute;
+  z-index: 1;
+  top: -16px;
+  left: var(--docs-search-arrow-left, 110px);
+  width: 0;
+  height: 0;
+  border: 8px solid transparent;
+  border-bottom-color: var(--ant-color-bg-elevated, #fff);
+  transform: translateX(-50%);
+  content: '';
+  pointer-events: none;
+}
+
+[data-theme="dark"] .docs-search-overlay .ant-popover-container::before {
+  border-bottom-color: var(--ant-color-bg-elevated, #1f1f1f);
+}
+
+.docs-search-overlay .ant-popover-content {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
 .docs-search-popover {
   position: relative;
   display: block;
@@ -3883,7 +4026,26 @@ html[data-theme="dark"] body {
   box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-gutter: stable;
+  scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+}
+.docs-search-popover::-webkit-scrollbar {
+  width: 6px;
+}
+.docs-search-popover::-webkit-scrollbar-track {
+  background: transparent;
+}
+.docs-search-popover::-webkit-scrollbar-thumb {
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.2);
+  background-clip: padding-box;
+}
+[data-theme="dark"] .docs-search-popover {
+  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+}
+[data-theme="dark"] .docs-search-popover::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.3);
+  background-clip: padding-box;
 }
 .docs-search-group {
   margin: 2px 0;
@@ -4000,9 +4162,6 @@ html[data-theme="dark"] body {
 [data-theme="dark"] .docs-search-result mark {
   color: #939147;
   background-color: #382506;
-}
-[data-theme="dark"] .docs-search-popover::before {
-  border-bottom-color: var(--ant-color-bg-elevated, #1f1f1f);
 }
 @media only screen and (max-width: 767.99px) {
   .docs-search-box {

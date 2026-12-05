@@ -1,4 +1,4 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
+// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
@@ -38,6 +38,19 @@ namespace AntDesign.Tests.Typography
         }
 
         [Fact]
+        public void Single_line_ellipsis_uses_the_react_css_class_without_inline_clamp_styles()
+        {
+            var systemUnderTest = RenderComponent<Paragraph>(parameters => parameters
+                .Add(x => x.Ellipsis, true)
+                .AddChildContent("A long paragraph that should display a single-line ellipsis."));
+
+            var paragraph = systemUnderTest.Find(".ant-typography");
+            paragraph.ClassList.Should().Contain("ant-typography-ellipsis-single-line");
+            paragraph.ClassList.Should().NotContain("ant-typography-ellipsis-multiple-line");
+            paragraph.HasAttribute("style").Should().BeFalse();
+        }
+
+        [Fact]
         public void ItShouldRenderCustomStyleOnDiv()
         {
             var systemUnderTest = RenderComponent<Paragraph>(parameters => parameters
@@ -50,8 +63,9 @@ namespace AntDesign.Tests.Typography
         }
 
         [Fact]
-        public void EllipsisConfig_clamps_rows_and_expand_button_toggles_full_text()
+        public void Expandable_ellipsis_marks_content_and_indicator_as_hidden_from_accessibility()
         {
+            JSInterop.SetupVoid(JSInteropConstants.TypographyComponentHelper.UpdateExpandableEllipsisLabel, _ => true);
             var expandedCount = 0;
             var config = new TypographyEllipsisConfig
             {
@@ -63,9 +77,19 @@ namespace AntDesign.Tests.Typography
                 .Add(x => x.EllipsisConfig, config)
                 .AddChildContent("A long paragraph that should be clamped to two rows."));
 
-            systemUnderTest.Find(".ant-typography").ClassList.Should().Contain("ant-typography-ellipsis-multiple-line");
-            systemUnderTest.Find(".ant-typography").GetAttribute("style").Should().Contain("-webkit-line-clamp: 2");
-            systemUnderTest.Find(".ant-typography-expand").TextContent.Should().Be("more");
+            var paragraph = systemUnderTest.Find(".ant-typography");
+            paragraph.ClassList.Should().Contain("ant-typography-ellipsis");
+            paragraph.ClassList.Should().NotContain("ant-typography-ellipsis-multiple-line");
+            paragraph.GetAttribute("style").Should().BeNullOrEmpty();
+            var content = paragraph.QuerySelector(":scope > span[aria-hidden='true']");
+            content.Should().NotBeNull();
+            content!.TextContent.Should().Be("A long paragraph that should be clamped to two rows.");
+            paragraph.QuerySelector(":scope > span[aria-hidden='true'] + span[aria-hidden='true']")!.TextContent
+                .Should().Be("...");
+            var actions = paragraph.QuerySelector(":scope > .ant-typography-actions");
+            actions.Should().NotBeNull();
+            actions!.QuerySelector(".ant-typography-expand")!.GetAttribute("aria-label").Should().Be("Expand");
+            actions.QuerySelector(".ant-typography-expand")!.TextContent.Should().Be("more");
 
             systemUnderTest.Find(".ant-typography-expand").Click();
 
@@ -78,6 +102,7 @@ namespace AntDesign.Tests.Typography
         [Fact]
         public void Ellipsis_supports_controlled_expansion_and_collapsing()
         {
+            JSInterop.SetupVoid(JSInteropConstants.TypographyComponentHelper.UpdateExpandableEllipsisLabel, _ => true);
             var config = new TypographyEllipsisConfig { Rows = 2, Expandable = true, Collapsible = true, Expanded = false };
             config.OnExpandedChange = Microsoft.AspNetCore.Components.EventCallback.Factory.Create<bool>(this, expanded => config.Expanded = expanded);
             var systemUnderTest = RenderComponent<Paragraph>(parameters => parameters
@@ -94,7 +119,9 @@ namespace AntDesign.Tests.Typography
 
             config.Expanded.Should().BeFalse();
             systemUnderTest.Find(".ant-typography-expand").TextContent.Should().Be("more");
-            systemUnderTest.Find(".ant-typography").ClassList.Should().Contain("ant-typography-ellipsis-multiple-line");
+            systemUnderTest.Find(".ant-typography").ClassList.Should().NotContain("ant-typography-ellipsis-multiple-line");
+            systemUnderTest.Find(".ant-typography > span[aria-hidden='true']").TextContent
+                .Should().Be("A long paragraph with controlled expandable content.");
         }
 
         [Fact]
@@ -150,6 +177,61 @@ namespace AntDesign.Tests.Typography
             started.Should().Be(2);
             changed.Should().Be(1);
             systemUnderTest.Find(".ant-typography").TextContent.Should().Contain("Saved draft");
+        }
+
+        [Fact]
+        public void Editable_supports_custom_icons_tooltip_tab_index_and_auto_size_rows()
+        {
+            JSInterop.Setup<AntDesign.Internal.TextAreaInfo>(JSInteropConstants.InputComponentHelper.RegisterResizeTextArea, _ => true);
+            var config = new TypographyEditableConfig
+            {
+                Text = "Edit me",
+                Tooltip = "Start editing",
+                TabIndex = 4,
+                MaxLength = 20,
+                MinRows = 2,
+                MaxRows = 4,
+                Icon = builder => builder.AddMarkupContent(0, "<i class='custom-edit-icon'>edit</i>"),
+                EnterIcon = builder => builder.AddMarkupContent(0, "<i class='custom-enter-icon'>save</i>")
+            };
+            var systemUnderTest = RenderComponent<Paragraph>(parameters => parameters
+                .Add(x => x.Editable, true)
+                .Add(x => x.EditConfig, config)
+                .AddChildContent("Edit me"));
+
+            var editAction = systemUnderTest.Find(".ant-typography-edit");
+            editAction.GetAttribute("aria-label").Should().Be("Start editing");
+            editAction.GetAttribute("tabindex").Should().Be("4");
+            systemUnderTest.Find(".custom-edit-icon").Should().NotBeNull();
+
+            editAction.Click();
+
+            systemUnderTest.FindComponent<TextArea>().Instance.MaxLength.Should().Be(20);
+            systemUnderTest.FindComponent<TextArea>().Instance.MinRows.Should().Be(2);
+            systemUnderTest.FindComponent<TextArea>().Instance.MaxRows.Should().Be(4);
+            systemUnderTest.Find(".custom-enter-icon").Should().NotBeNull();
+        }
+
+        [Fact]
+        public void Editable_supports_text_trigger_and_hiding_the_enter_icon()
+        {
+            JSInterop.Setup<AntDesign.Internal.TextAreaInfo>(JSInteropConstants.InputComponentHelper.RegisterResizeTextArea, _ => true);
+            var config = new TypographyEditableConfig
+            {
+                Text = "Click text to edit",
+                TriggerType = TypographyEditableTriggerType.Text,
+                HideEnterIcon = true
+            };
+            var systemUnderTest = RenderComponent<Paragraph>(parameters => parameters
+                .Add(x => x.Editable, true)
+                .Add(x => x.EditConfig, config)
+                .AddChildContent("Click text to edit"));
+
+            systemUnderTest.FindAll(".ant-typography-edit").Should().BeEmpty();
+            systemUnderTest.Find(".ant-typography").Click();
+
+            systemUnderTest.Find("textarea").Should().NotBeNull();
+            systemUnderTest.FindAll(".ant-typography-edit-content-confirm").Should().BeEmpty();
         }
 
         [Fact]
@@ -242,18 +324,10 @@ namespace AntDesign.Tests.Typography
             var systemUnderTest = RenderComponent<Paragraph>(parameters => parameters
                 .Add(x => x.Copyable, true)
                 .AddChildContent("Something"));
-
-            systemUnderTest.MarkupMatches(
-                $@"<div class=""ant-typography"">
-                    Something
-                    <div  style=""border: 0px; background: transparent; padding: 0px; line-height: inherit; display: inline-block;"" class=""ant-typography-copy"" tabindex=""0"" role=""button"">
-                        <span role=""img"" class=""anticon anticon-copy"" id:ignore >
-                          <svg focusable=""false"" width=""1em"" height=""1em"" fill=""currentColor"" style=""pointer-events: none;"" xmlns=""http://www.w3.org/2000/svg"" class=""icon"" viewBox=""0 0 1024 1024"">
-                            <path d=""M832 64H296c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h496v688c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8V96c0-17.7-14.3-32-32-32zM704 192H192c-17.7 0-32 14.3-32 32v530.7c0 8.5 3.4 16.6 9.4 22.6l173.3 173.3c2.2 2.2 4.7 4 7.4 5.5v1.9h4.2c3.5 1.3 7.2 2 11 2H704c17.7 0 32-14.3 32-32V224c0-17.7-14.3-32-32-32zM350 856.2L263.9 770H350v86.2zM664 888H414V746c0-22.1-17.9-40-40-40H232V264h432v624z""></path>
-                          </svg>
-                        </span>
-                    </div>
-                </div>");
+            var copyButton = systemUnderTest.Find("button.ant-typography-copy");
+            copyButton.GetAttribute("type").Should().Be("button");
+            copyButton.GetAttribute("aria-label").Should().Be("Copy");
+            systemUnderTest.Find(".ant-typography-actions").Contains(copyButton).Should().BeTrue();
         }
 
         #region Copy functionality

@@ -6,8 +6,8 @@
   },
   "summary": {
     "components": 76,
-    "parameters": 2852,
-    "callbacks": 360
+    "parameters": 2962,
+    "callbacks": 372
   },
   "components": [
     {
@@ -109,6 +109,18 @@
           "releaseVersion": null
         },
         {
+          "name": "CloseIcon",
+          "type": "RenderFragment",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "CloseDisabled",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "Description",
           "type": "string",
           "optional": true,
@@ -122,6 +134,12 @@
         },
         {
           "name": "Message",
+          "type": "string",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Title",
           "type": "string",
           "optional": true,
           "releaseVersion": null
@@ -213,13 +231,19 @@
           "name": "ClassNames",
           "type": "IReadOnlyDictionary<string, string>",
           "optional": true,
-          "releaseVersion": null
+          "releaseVersion": "6.0.0"
         },
         {
           "name": "Styles",
           "type": "IReadOnlyDictionary<string, string>",
           "optional": true,
-          "releaseVersion": null
+          "releaseVersion": "6.0.0"
+        },
+        {
+          "name": "Items",
+          "type": "IReadOnlyList<AnchorItem>",
+          "optional": true,
+          "releaseVersion": "5.1.0"
         },
         {
           "name": "Direction",
@@ -314,6 +338,12 @@
         {
           "name": "Title",
           "type": "string",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "TitleContent",
+          "type": "RenderFragment",
           "optional": true,
           "releaseVersion": null
         },
@@ -753,6 +783,12 @@
           "releaseVersion": null
         },
         {
+          "name": "Gap",
+          "type": "int",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
           "name": "Icon",
           "type": "string",
           "optional": true,
@@ -781,6 +817,12 @@
           "type": "Placement",
           "optional": true,
           "releaseVersion": null
+        },
+        {
+          "name": "MaxPopoverTrigger",
+          "type": "Trigger",
+          "optional": true,
+          "releaseVersion": "6.7.0"
         },
         {
           "name": "AdditionalAttributes",
@@ -961,6 +1003,36 @@
           "releaseVersion": null
         },
         {
+          "name": "RootClassName",
+          "type": "string",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
+          "name": "ClassNames",
+          "type": "IReadOnlyDictionary<string, string>",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
+          "name": "ClassNamesFunc",
+          "type": "Func<Badge, IReadOnlyDictionary<string, string>>",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
+          "name": "Styles",
+          "type": "IReadOnlyDictionary<string, string>",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
+          "name": "StylesFunc",
+          "type": "Func<Badge, IReadOnlyDictionary<string, string>>",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
           "name": "TextTemplate",
           "type": "RenderFragment",
           "optional": true,
@@ -1011,37 +1083,37 @@
           "name": "Count",
           "type": "int",
           "optional": true,
-          "releaseVersion": null
+          "releaseVersion": "6.6.0"
         },
         {
           "name": "Duration",
           "type": "double?",
           "optional": true,
-          "releaseVersion": null
+          "releaseVersion": "6.5.0"
         },
         {
           "name": "LineWidth",
-          "type": "string",
+          "type": "OneOf<double, string>?",
           "optional": true,
-          "releaseVersion": null
+          "releaseVersion": "6.5.0"
         },
         {
           "name": "Size",
-          "type": "string",
+          "type": "OneOf<double, string>?",
           "optional": true,
-          "releaseVersion": null
+          "releaseVersion": "6.5.0"
         },
         {
           "name": "Outset",
-          "type": "string",
+          "type": "OneOf<double, string>?",
           "optional": true,
-          "releaseVersion": null
+          "releaseVersion": "6.4.0"
         },
         {
           "name": "Color",
           "type": "OneOf<string, IReadOnlyList<BorderBeamGradientStop>>",
           "optional": true,
-          "releaseVersion": null
+          "releaseVersion": "6.4.0"
         },
         {
           "name": "AdditionalAttributes",
@@ -1425,6 +1497,18 @@
           "releaseVersion": null
         },
         {
+          "name": "ShowWeek",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
+          "name": "OnModeChange",
+          "type": "EventCallback<CalendarMode>",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
           "name": "OnSelect",
           "type": "EventCallback<DateTime>",
           "optional": true,
@@ -1495,6 +1579,36 @@
           "type": "System.Globalization.Calendar",
           "optional": true,
           "releaseVersion": null
+        },
+        {
+          "name": "RootClassName",
+          "type": "string",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
+          "name": "ClassNames",
+          "type": "IReadOnlyDictionary<string, string>",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
+          "name": "ClassNamesFunc",
+          "type": "Func<Calendar, IReadOnlyDictionary<string, string>>",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
+          "name": "Styles",
+          "type": "IReadOnlyDictionary<string, string>",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
+          "name": "StylesFunc",
+          "type": "Func<Calendar, IReadOnlyDictionary<string, string>>",
+          "optional": true,
+          "releaseVersion": "6.7.0"
         },
         {
           "name": "Calendar",
@@ -1580,16 +1694,34 @@
           "releaseVersion": null
         },
         {
+          "name": "RootClassName",
+          "type": "string",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
           "name": "ClassNames",
           "type": "IReadOnlyDictionary<string, string>",
           "optional": true,
           "releaseVersion": null
         },
         {
+          "name": "ClassNamesFunc",
+          "type": "Func<Card, IReadOnlyDictionary<string, string>>",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
           "name": "Styles",
           "type": "IReadOnlyDictionary<string, string>",
           "optional": true,
           "releaseVersion": null
+        },
+        {
+          "name": "StylesFunc",
+          "type": "Func<Card, IReadOnlyDictionary<string, string>>",
+          "optional": true,
+          "releaseVersion": "6.7.0"
         },
         {
           "name": "HeadStyle",
@@ -1656,6 +1788,42 @@
           "type": "RenderFragment",
           "optional": true,
           "releaseVersion": null
+        },
+        {
+          "name": "TabList",
+          "type": "IReadOnlyList<CardTabListItem>",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
+          "name": "TabBarExtraContent",
+          "type": "RenderFragment",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
+          "name": "OnTabChange",
+          "type": "EventCallback<string>",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
+          "name": "ActiveTabKey",
+          "type": "string",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
+          "name": "DefaultActiveTabKey",
+          "type": "string",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
+          "name": "TabProps",
+          "type": "CardTabsOptions",
+          "optional": true,
+          "releaseVersion": "6.7.0"
         },
         {
           "name": "Description",
@@ -1753,6 +1921,30 @@
           "releaseVersion": null
         },
         {
+          "name": "Speed",
+          "type": "int",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
+          "name": "Easing",
+          "type": "string",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
+          "name": "BeforeChange",
+          "type": "Action<int, int>",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
+          "name": "AfterChange",
+          "type": "EventCallback<int>",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
           "name": "Arrows",
           "type": "bool",
           "optional": true,
@@ -1765,10 +1957,46 @@
           "releaseVersion": null
         },
         {
+          "name": "AdaptiveHeight",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
           "name": "Effect",
           "type": "CarouselEffect",
           "optional": true,
           "releaseVersion": null
+        },
+        {
+          "name": "Vertical",
+          "type": "bool?",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
+          "name": "InitialSlide",
+          "type": "int",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
+          "name": "WaitForAnimate",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
+          "name": "SlidesToShow",
+          "type": "int",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
+          "name": "SlidesToScroll",
+          "type": "int",
+          "optional": true,
+          "releaseVersion": "6.7.0"
         },
         {
           "name": "Dots",
@@ -1777,16 +2005,34 @@
           "releaseVersion": null
         },
         {
+          "name": "RootClassName",
+          "type": "string",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
           "name": "DotsClass",
           "type": "string",
           "optional": true,
           "releaseVersion": null
         },
         {
+          "name": "Swipe",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
           "name": "EnableSwipe",
           "type": "bool",
           "optional": true,
-          "releaseVersion": "1.5.0"
+          "releaseVersion": null
+        },
+        {
+          "name": "Draggable",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": "6.7.0"
         },
         {
           "name": "AdditionalAttributes",
@@ -2013,7 +2259,7 @@
           "name": "AutoComplete",
           "type": "string",
           "optional": true,
-          "releaseVersion": null
+          "releaseVersion": "6.7.0"
         },
         {
           "name": "AllowClear",
@@ -2187,7 +2433,7 @@
           "name": "Suffix",
           "type": "RenderFragment",
           "optional": true,
-          "releaseVersion": null
+          "releaseVersion": "6.7.0"
         },
         {
           "name": "PrefixIcon",
@@ -2865,6 +3111,48 @@
           "releaseVersion": null
         },
         {
+          "name": "Placement",
+          "type": "Placement",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Trigger",
+          "type": "Trigger[]",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Arrow",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "ArrowPointAtCenter",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "GetPopupContainer",
+          "type": "Func<ElementReference, ElementReference>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "AutoAdjustOverflow",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "DestroyOnHidden",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "Size",
           "type": "string",
           "optional": true,
@@ -2873,6 +3161,12 @@
         {
           "name": "ShowText",
           "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "ShowTextFormatter",
+          "type": "Func<string, string>",
           "optional": true,
           "releaseVersion": null
         },
@@ -3430,6 +3724,12 @@
           "type": "Func<DateTime, DateTime, RenderFragment>",
           "optional": true,
           "releaseVersion": null
+        },
+        {
+          "name": "Components",
+          "type": "DatePickerComponents",
+          "optional": true,
+          "releaseVersion": "5.14.0"
         },
         {
           "name": "MonthCellRender",
@@ -4036,8 +4336,26 @@
           "releaseVersion": null
         },
         {
+          "name": "Vertical",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "Orientation",
           "type": "DividerOrientation",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "TitlePlacement",
+          "type": "string",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "OrientationMargin",
+          "type": "object",
           "optional": true,
           "releaseVersion": null
         },
@@ -5030,17 +5348,23 @@
           "name": "Vertical",
           "type": "bool",
           "optional": true,
-          "releaseVersion": null
+          "releaseVersion": "5.10.0"
         },
         {
           "name": "Direction",
           "type": "FlexDirection",
           "optional": true,
+          "releaseVersion": "1.2.0"
+        },
+        {
+          "name": "Orientation",
+          "type": "FlexDirection?",
+          "optional": true,
           "releaseVersion": null
         },
         {
           "name": "Wrap",
-          "type": "OneOf<FlexWrap, string>",
+          "type": "OneOf<FlexWrap, string, bool>",
           "optional": true,
           "releaseVersion": null
         },
@@ -5064,7 +5388,7 @@
         },
         {
           "name": "Gap",
-          "type": "OneOf<FlexGap, string>",
+          "type": "OneOf<FlexGap, string, double>",
           "optional": true,
           "releaseVersion": null
         },
@@ -5720,6 +6044,12 @@
           "releaseVersion": null
         },
         {
+          "name": "Xxxl",
+          "type": "OneOf<int, EmbeddedProperty>",
+          "optional": true,
+          "releaseVersion": "6.3.0"
+        },
+        {
           "name": "Type",
           "type": "string",
           "optional": true,
@@ -5727,13 +6057,13 @@
         },
         {
           "name": "Align",
-          "type": "RowAlign",
+          "type": "ResponsiveAlignType",
           "optional": true,
           "releaseVersion": null
         },
         {
           "name": "Justify",
-          "type": "RowJustify",
+          "type": "ResponsiveJustifyType",
           "optional": true,
           "releaseVersion": null
         },
@@ -5982,6 +6312,12 @@
           "releaseVersion": null
         },
         {
+          "name": "PreviewSettings",
+          "type": "ImagePreviewOptions",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "PreviewMaskVisible",
           "type": "bool",
           "optional": true,
@@ -6060,6 +6396,12 @@
           "releaseVersion": null
         },
         {
+          "name": "OnError",
+          "type": "EventCallback<ErrorEventArgs>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "Locale",
           "type": "ImageLocale",
           "optional": true,
@@ -6074,6 +6416,24 @@
         {
           "name": "ChildContent",
           "type": "RenderFragment",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Items",
+          "type": "IReadOnlyList<ImagePreviewItem>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Current",
+          "type": "int?",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "CurrentChanged",
+          "type": "EventCallback<int>",
           "optional": true,
           "releaseVersion": null
         },
@@ -6968,6 +7328,18 @@
           "releaseVersion": null
         },
         {
+          "name": "ClassNames",
+          "type": "IReadOnlyDictionary<string, string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Styles",
+          "type": "IReadOnlyDictionary<string, string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "OnClick",
           "type": "EventCallback",
           "optional": true,
@@ -7292,7 +7664,7 @@
           "name": "OnSearch",
           "type": "EventCallback<(string searchValue, string prefix)>",
           "optional": true,
-          "releaseVersion": null
+          "releaseVersion": "1.5.0"
         },
         {
           "name": "AdditionalAttributes",
@@ -9650,6 +10022,12 @@
           "releaseVersion": null
         },
         {
+          "name": "Arrow",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "PrefixCls",
           "type": "string",
           "optional": true,
@@ -11017,6 +11395,12 @@
           "releaseVersion": null
         },
         {
+          "name": "ListItemHeight",
+          "type": "int?",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "ShowArrowIcon",
           "type": "override bool",
           "optional": true,
@@ -11206,7 +11590,7 @@
           "name": "AutoComplete",
           "type": "string",
           "optional": true,
-          "releaseVersion": null
+          "releaseVersion": "6.7.0"
         },
         {
           "name": "AllowClear",
@@ -11374,7 +11758,7 @@
           "name": "Suffix",
           "type": "RenderFragment",
           "optional": true,
-          "releaseVersion": null
+          "releaseVersion": "6.7.0"
         },
         {
           "name": "PrefixIcon",
@@ -12115,7 +12499,19 @@
           "name": "Direction",
           "type": "SpaceDirection",
           "optional": true,
-          "releaseVersion": null
+          "releaseVersion": "6.0.0"
+        },
+        {
+          "name": "Orientation",
+          "type": "SpaceDirection?",
+          "optional": true,
+          "releaseVersion": "6.0.0"
+        },
+        {
+          "name": "Vertical",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": "6.0.0"
         },
         {
           "name": "Size",
@@ -12134,6 +12530,12 @@
           "type": "RenderFragment",
           "optional": true,
           "releaseVersion": null
+        },
+        {
+          "name": "Separator",
+          "type": "RenderFragment",
+          "optional": true,
+          "releaseVersion": "6.0.0"
         },
         {
           "name": "ChildContent",
@@ -12179,12 +12581,6 @@
         },
         {
           "name": "Block",
-          "type": "bool",
-          "optional": true,
-          "releaseVersion": null
-        },
-        {
-          "name": "Vertical",
           "type": "bool",
           "optional": true,
           "releaseVersion": null
@@ -12423,6 +12819,12 @@
         },
         {
           "name": "Lazy",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "DestroyOnHidden",
           "type": "bool",
           "optional": true,
           "releaseVersion": null
@@ -12994,10 +13396,22 @@
           "releaseVersion": null
         },
         {
+          "name": "FilterDropdownProps",
+          "type": "TableFilterDropdownOptions",
+          "optional": true,
+          "releaseVersion": "6.0.0"
+        },
+        {
           "name": "FilterDropdownOpen",
           "type": "bool?",
           "optional": true,
           "releaseVersion": null
+        },
+        {
+          "name": "OnFilterDropdownOpenChange",
+          "type": "EventCallback<bool>",
+          "optional": true,
+          "releaseVersion": "1.7.0"
         },
         {
           "name": "FilterIcon",
@@ -13009,7 +13423,7 @@
           "name": "FilterDropdownAutoClose",
           "type": "bool",
           "optional": true,
-          "releaseVersion": null
+          "releaseVersion": "1.7.0"
         },
         {
           "name": "FilterOnClose",
@@ -13022,6 +13436,18 @@
           "type": "IEnumerable<TData>",
           "optional": true,
           "releaseVersion": null
+        },
+        {
+          "name": "FilteredValue",
+          "type": "IEnumerable",
+          "optional": true,
+          "releaseVersion": "1.7.0"
+        },
+        {
+          "name": "FilteredValueChanged",
+          "type": "EventCallback<IEnumerable>",
+          "optional": true,
+          "releaseVersion": "1.7.0"
         },
         {
           "name": "FilterResetToDefaultFilteredValue",
@@ -13090,10 +13516,22 @@
           "releaseVersion": null
         },
         {
+          "name": "SortOrder",
+          "type": "SortDirection?",
+          "optional": true,
+          "releaseVersion": "1.7.0"
+        },
+        {
           "name": "OnCell",
           "type": "Func<CellData, Dictionary<string, object>>",
           "optional": true,
           "releaseVersion": null
+        },
+        {
+          "name": "OnCellClick",
+          "type": "Func<object, MouseEventArgs, Task>",
+          "optional": true,
+          "releaseVersion": "1.7.0"
         },
         {
           "name": "OnHeaderCell",
@@ -13174,6 +13612,12 @@
           "releaseVersion": null
         },
         {
+          "name": "ShouldCellUpdate",
+          "type": "Func<object, object, bool>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "Title",
           "type": "virtual string",
           "optional": true,
@@ -13216,8 +13660,20 @@
           "releaseVersion": null
         },
         {
+          "name": "RowSpanFunc",
+          "type": "Func<RowData, int>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "ColSpan",
           "type": "int",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "ColSpanFunc",
+          "type": "Func<RowData, int>",
           "optional": true,
           "releaseVersion": null
         },
@@ -13282,6 +13738,48 @@
           "releaseVersion": "1.1.0"
         },
         {
+          "name": "ColumnDefinitions",
+          "type": "RenderFragment<TItem>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "RegistrationVersion",
+          "type": "int",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Model",
+          "type": "TItem",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "TableInstance",
+          "type": "ITable",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "ItemType",
+          "type": "Type",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Context",
+          "type": "ColumnContext",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "RelationCache",
+          "type": "ConcurrentDictionary<string, object>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "Range",
           "type": "Range?",
           "optional": true,
@@ -13336,10 +13834,46 @@
           "releaseVersion": null
         },
         {
+          "name": "PreserveSelectedRowKeys",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
+          "name": "HideSelectAll",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
+          "name": "ColumnTitle",
+          "type": "RenderFragment",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
+          "name": "ColumnTitleTemplate",
+          "type": "RenderFragment<RenderFragment>",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
+          "name": "GetTitleCheckboxProps",
+          "type": "Func<IDictionary<string, object>>",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
           "name": "GetCheckboxProps",
           "type": "Func<object, IDictionary<string, object>>",
           "optional": true,
           "releaseVersion": null
+        },
+        {
+          "name": "Selections",
+          "type": "OneOf<bool, IReadOnlyList<TableSelectionMenuItem>>",
+          "optional": true,
+          "releaseVersion": "6.7.0"
         },
         {
           "name": "HidePagination",
@@ -13468,8 +14002,20 @@
           "releaseVersion": null
         },
         {
-          "name": "ColumnDefinitions",
-          "type": "RenderFragment<TItem>",
+          "name": "ExpandIcon",
+          "type": "RenderFragment<TableExpandIconContext<TItem>>",
+          "optional": true,
+          "releaseVersion": "1.7.0"
+        },
+        {
+          "name": "Summary",
+          "type": "RenderFragment<IEnumerable<TItem>>",
+          "optional": true,
+          "releaseVersion": "1.7.0"
+        },
+        {
+          "name": "Quick",
+          "type": "bool",
           "optional": true,
           "releaseVersion": null
         },
@@ -13498,6 +14044,18 @@
           "releaseVersion": null
         },
         {
+          "name": "ForceRender",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": "1.7.0"
+        },
+        {
+          "name": "ExpandRowByClick",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": "1.7.0"
+        },
+        {
           "name": "ShowExpandAll",
           "type": "bool",
           "optional": true,
@@ -13514,6 +14072,18 @@
           "type": "EventCallback<IEnumerable<string>>",
           "optional": true,
           "releaseVersion": null
+        },
+        {
+          "name": "ExpandedRowKeys",
+          "type": "IEnumerable<string>",
+          "optional": true,
+          "releaseVersion": "1.7.0"
+        },
+        {
+          "name": "ExpandedRowKeysChanged",
+          "type": "EventCallback<IEnumerable<string>>",
+          "optional": true,
+          "releaseVersion": "1.7.0"
         },
         {
           "name": "DefaultExpandAllRows",
@@ -13546,6 +14116,12 @@
           "releaseVersion": null
         },
         {
+          "name": "ChildrenColumnName",
+          "type": "string",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "OnChange",
           "type": "EventCallback<QueryModel<TItem>>",
           "optional": true,
@@ -13568,6 +14144,12 @@
           "type": "bool",
           "optional": true,
           "releaseVersion": null
+        },
+        {
+          "name": "Caption",
+          "type": "RenderFragment",
+          "optional": true,
+          "releaseVersion": "1.7.0"
         },
         {
           "name": "Footer",
@@ -13744,8 +14326,26 @@
           "releaseVersion": null
         },
         {
+          "name": "Sticky",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "StickyOffsetHeader",
           "type": "int?",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "StickyOffsetScroll",
+          "type": "int?",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "StickyContainer",
+          "type": "ElementReference?",
           "optional": true,
           "releaseVersion": null
         },
@@ -14079,6 +14679,12 @@
           "releaseVersion": null
         },
         {
+          "name": "OnTabScroll",
+          "type": "EventCallback<TabsScrollInfo>",
+          "optional": true,
+          "releaseVersion": "6.0.0"
+        },
+        {
           "name": "OnEdit",
           "type": "Func<string, string, Task<bool>>",
           "optional": true,
@@ -14124,7 +14730,7 @@
           "name": "StandaloneInCard",
           "type": "bool",
           "optional": true,
-          "releaseVersion": null
+          "releaseVersion": "1.4.1"
         },
         {
           "name": "EnableSwipe",
@@ -16280,6 +16886,30 @@
           "releaseVersion": null
         },
         {
+          "name": "ExpandedKeysChanged",
+          "type": "EventCallback<string[]>",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
+          "name": "OnExpand",
+          "type": "EventCallback<(string[] ExpandedKeys, TreeNode<TItem> Node, bool Expanded)>",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
+          "name": "SwitcherIcon",
+          "type": "string",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
+          "name": "SwitcherIconTemplate",
+          "type": "RenderFragment<TreeNode<TItem>>",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
           "name": "ChildContent",
           "type": "RenderFragment",
           "optional": true,
@@ -16403,7 +17033,7 @@
           "name": "AutoComplete",
           "type": "string",
           "optional": true,
-          "releaseVersion": null
+          "releaseVersion": "6.7.0"
         },
         {
           "name": "AllowClear",
@@ -16577,7 +17207,7 @@
           "name": "Suffix",
           "type": "RenderFragment",
           "optional": true,
-          "releaseVersion": null
+          "releaseVersion": "6.7.0"
         },
         {
           "name": "PrefixIcon",
@@ -16963,6 +17593,18 @@
           "releaseVersion": null
         },
         {
+          "name": "Shimmer",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
+          "name": "ShimmerConfig",
+          "type": "TypographyShimmerConfig",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
           "name": "Italic",
           "type": "bool",
           "optional": true,
@@ -17280,6 +17922,24 @@
           "releaseVersion": null
         },
         {
+          "name": "OpenFileDialogOnClick",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
+          "name": "Pastable",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
+          "name": "OnDrop",
+          "type": "EventCallback<DragEventArgs>",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
           "name": "Method",
           "type": "OneOf<HttpMethod, string>",
           "optional": true,
@@ -17301,13 +17961,13 @@
           "name": "Defer",
           "type": "bool",
           "optional": true,
-          "releaseVersion": null
+          "releaseVersion": "1.5.0"
         },
         {
           "name": "Trigger",
           "type": "UploadTrigger",
           "optional": true,
-          "releaseVersion": null
+          "releaseVersion": "1.5.0"
         },
         {
           "name": "AdditionalAttributes",

@@ -49,6 +49,9 @@ Uploading is the process of publishing information (web pages, text, pictures, v
 | ProgressFormat | Formats the upload percentage displayed next to the progress bar | `Func<double, string>` | - |  |
 | ProgressShowInfo | Whether to display the formatted percentage next to the progress bar | `bool` | `false` |  |
 | Name | The name of uploading file | string | 'file' |  |
+| OpenFileDialogOnClick | Whether clicking the trigger opens the native file picker | bool | true | 6.7.0 |
+| Pastable | Allow pasting files while the upload trigger is focused | bool | false | 6.7.0 |
+| OnDrop | Callback invoked when files are dropped onto the Upload area | `EventCallback<DragEventArgs>` | - | 6.7.0 |
 | OnChange | A callback function, can be executed when uploading state is changing, see [onChange](#onChange) | Function | - |  |
 | OnCompleted | A callback function, will be executed when all uploads have succeeded or failed | Function(file) | - |  |
 | OnDownload | Click the method to download the file, pass the method to perform the method logic, do not pass the default jump to the new TAB. | Function(file): void | Jump to new TAB |  |
@@ -59,6 +62,15 @@ Uploading is the process of publishing information (web pages, text, pictures, v
 | ShowDownloadIcon | Whether to show download button | Boolean | true |  |
 | ShowPreviewIcon | Whether to show preview button | Boolean | true |  |
 | ShowRemoveIcon | Whether to show remove button | Boolean | true |  |
+
+### React API mapping
+
+| React prop | Blazor API | Notes |
+| --- | --- | --- |
+| `openFileDialogOnClick` | `OpenFileDialogOnClick` | Disable the native picker while retaining a custom trigger. |
+| `pastable` | `Pastable` | Enables paste upload alongside click-to-select. |
+| `onDrop` | `OnDrop` | Receives Blazor `DragEventArgs` from a drop on the Upload root. |
+| `showUploadList` | `ShowUploadList`, `ShowPreviewIcon`, `ShowRemoveIcon`, `ShowDownloadIcon`, `PreviewIcon`, `RemoveIcon`, `DownloadIcon`, `Extra` | Blazor exposes per-file list config as separate parameters and typed templates. |
 
 ### onChange
 

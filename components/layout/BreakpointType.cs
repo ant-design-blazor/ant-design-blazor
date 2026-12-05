@@ -12,5 +12,6 @@ namespace AntDesign
         Lg = 992,
         Xl = 1200,
         Xxl = 1600,
+        Xxxl = 1920,
     }
 }

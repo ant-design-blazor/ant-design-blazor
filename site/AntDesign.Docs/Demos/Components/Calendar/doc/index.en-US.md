@@ -14,14 +14,9 @@ When data is in the form of dates, such as schedules, timetables, prices calenda
 
 ## API
 
-**Note:** Part of the Calendar's locale is read from `value`. So, please set the locale of `moment` correctly.
+Calendar uses the current .NET culture for localized headers and date formatting. Set `CultureInfo` or the component `Locale` to customize it.
 
-```jsx
-// The default locale is en-US, if you want to use other locale, just set locale in entry file globally.
-// import moment from 'moment';
-// import 'moment/locale/zh-cn';
-// moment.locale('zh-cn');
-
+```razor
 <Calendar
   dateCellRender={dateCellRender}
   monthCellRender={monthCellRender}
@@ -37,15 +32,36 @@ When data is in the form of dates, such as schedules, timetables, prices calenda
 | defaultValue | The date selected by default | DateTime | default date |  |
 | disabledDate | Function that specifies the dates that cannot be selected | (DateTime) => boolean | - |  |
 | fullscreen | Whether to display in full-screen | boolean | `true` |  |
-| locale(TODO) | The calendar's locale | object | [default](https://github.com/ant-design/ant-design/blob/master/components/date-picker/locale/example.json) |  |
-| mode | The display mode of the calendar | `DatePickerType.Month` \| `DatePickerType.Year` | DatePickerType.Month |  |
+| locale | Calendar locale configuration | `DatePickerLocale` | Current locale |  |
+| mode | The display mode of the calendar | `CalendarMode.Month` \| `CalendarMode.Year` | `CalendarMode.Month` |  |
 | monthCellRender | Customize the display of the month cell, the returned content will be appended to the cell | Func(DateTime) => RenderFragment | - |  |
 | monthFullCellRender | Customize the display of the month cell, the returned content will override the cell | Func(DateTime) => RenderFragment | - |  |
 | validRange | to set valid range | [DateTime, DateTime] | - |  |
 | value | The current selected date | DateTime | current date |  |
-| onPanelChange | Callback for when panel changes | Func(DateTime date, string mode) | - |  |
-| onSelect | Callback for when a date is selected | Func(DateTime） | - |  |
-| onChange | Callback for when date changes | Func(DateTime | - |  |
-| headerRender | render custom header in panel | Func(CalendarHeaderRenderArgs) | - |  |
-| Locale | Set custom localization. | `DatePickerLocale` | Locale for current Culture |  |
-| CultureInfo | Set's the `CultureInfo` used for generate localized headers, formatting and parsing. | `CultureInfo` | CultureInfo.DefaultThreadCurrentUICulture  |  |
+| onPanelChange | Callback when the displayed panel changes | `Action<DateTime, DatePickerType>` | - |  |
+| onSelect | Callback when a date is selected | `EventCallback<DateTime>` | - |  |
+| onChange | Callback when the selected date changes | `EventCallback<DateTime>` | - |  |
+| headerRender | Render a custom calendar header | `Func<CalendarHeaderRenderArgs, RenderFragment>` | - |  |
+| Locale | Set custom localization. | `DatePickerLocale` | Locale for current culture |  |
+| CultureInfo | Culture used for localized headers and formatting | `CultureInfo` | Current UI culture |  |
+| DateCalendar | Calendar system used by date selection and formatting | `System.Globalization.Calendar` | `CultureInfo.Calendar` |  |
+| showWeek | Whether to display week numbers | `bool` | `false` | 6.7.0 |
+| onModeChange | Callback when the display mode changes | `EventCallback<CalendarMode>` | - | 6.7.0 |
+| RootClassName | Additional class name for the calendar root | `string` | - | 6.7.0 |
+| ClassNames | Class names for semantic slots | `IReadOnlyDictionary<string, string>` | - | 6.7.0 |
+| ClassNamesFunc | Computes semantic classes from the current Calendar instance | `Func<Calendar, IReadOnlyDictionary<string, string>>` | - | 6.7.0 |
+| Styles | Inline styles for semantic slots | `IReadOnlyDictionary<string, string>` | - | 6.7.0 |
+| StylesFunc | Computes semantic styles from the current Calendar instance | `Func<Calendar, IReadOnlyDictionary<string, string>>` | - | 6.7.0 |
+
+## Semantic DOM
+
+Calendar exposes semantic slots for the root, header, body, table content, each date item, and the custom item content. Use `ClassNames` and `Styles` dictionaries to customize these slots; `ClassNamesFunc` and `StylesFunc` provide parameter-aware customization.
+
+| Slot | Description |
+| --- | --- |
+| root | Calendar root element |
+| header | Calendar header with year/month selectors and mode switch |
+| body | Calendar body wrapper |
+| content | Calendar table |
+| item | Date or month cell |
+| itemContent | Custom content area inside each calendar cell |

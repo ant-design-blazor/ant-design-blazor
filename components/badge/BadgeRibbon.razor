@@ -1,13 +1,13 @@
 @namespace AntDesign
 @inherits AntDomComponentBase
 
-<div @attributes="AdditionalAttributes" class="ant-ribbon-wrapper" @ref="Ref">
+<div @attributes="AdditionalAttributes" class="@SemanticClass("root", "ant-ribbon-wrapper")" @ref="Ref">
     @if (ChildContent != null)
     {
         @ChildContent
     }
-    <div class="@ClassMapper.Class" style="@_colorStyle">
-        <span class="ant-ribbon-text">
+    <div class="@SemanticClass("indicator", ClassMapper.Class)" style="@SemanticStyle("indicator", _colorStyle)">
+        <span class="@SemanticClass("content", "ant-ribbon-text")" style="@SemanticStyle("content")">
             @if (TextTemplate != null)@TextTemplate else @Text
         </span>
         <div class="ant-ribbon-corner" style="@_cornerColorStyle" />

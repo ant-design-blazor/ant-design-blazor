@@ -1,5 +1,5 @@
 ---
-order: 16
+order: 9
 title:
   zh-CN: 最大选择数量
   en-US: Max Count

@@ -1,5 +1,5 @@
 ---
-order: 17
+order: 22
 title:
   zh-CN: 隐藏已选择选项
   en-US: Hide Already Selected

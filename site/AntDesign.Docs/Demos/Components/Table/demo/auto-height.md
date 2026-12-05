@@ -1,6 +1,7 @@
 ---
+order: 20
 title:
-  en-US: Auto Height
+  en-US: Auto height
   zh-CN: 自动高度
 ---
 

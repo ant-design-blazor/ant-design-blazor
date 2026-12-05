@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Threading.Tasks;
+using AntDesign.Core.Documentation;
 using Microsoft.AspNetCore.Components;
 using OneOf;
 
@@ -141,6 +142,49 @@ namespace AntDesign
         [Parameter]
         public RenderFragment ChildContent { get; set; }
 
+        /// <summary>Additional class name applied to the Badge root.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public string RootClassName { get; set; }
+
+        /// <summary>Semantic class names keyed by root and indicator.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public IReadOnlyDictionary<string, string> ClassNames { get; set; }
+
+        /// <summary>Computes semantic class names from the current Badge parameters.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public Func<Badge, IReadOnlyDictionary<string, string>> ClassNamesFunc { get; set; }
+
+        /// <summary>Semantic inline styles keyed by root and indicator.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public IReadOnlyDictionary<string, string> Styles { get; set; }
+
+        /// <summary>Computes semantic inline styles from the current Badge parameters.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public Func<Badge, IReadOnlyDictionary<string, string>> StylesFunc { get; set; }
+
+        private IReadOnlyDictionary<string, string> _resolvedClassNames;
+        private IReadOnlyDictionary<string, string> _resolvedStyles;
+
+        internal string SemanticClass(string slot, string baseClass)
+        {
+            if (_resolvedClassNames == null || !_resolvedClassNames.TryGetValue(slot, out var customClass) || string.IsNullOrWhiteSpace(customClass))
+                return baseClass;
+            return string.IsNullOrWhiteSpace(baseClass) ? customClass : $"{baseClass} {customClass}";
+        }
+
+        internal string SemanticStyle(string slot, string baseStyle = null)
+        {
+            var semanticStyle = _resolvedStyles != null && _resolvedStyles.TryGetValue(slot, out var value) ? value : null;
+            if (baseStyle == null) return semanticStyle;
+            if (semanticStyle == null) return string.IsNullOrWhiteSpace(baseStyle) ? string.Empty : baseStyle;
+            return $"{baseStyle.Trim().TrimEnd(';')}; {semanticStyle}";
+        }
+
         private ClassMapper CountClassMapper { get; set; } = new();
 
         private ClassMapper DotClassMapper { get; set; } = new();
@@ -203,6 +247,8 @@ namespace AntDesign
             var prefixName = "ant-badge";
             ClassMapper.Clear()
                 .Add(prefixName)
+                .GetIf(() => Class, () => !string.IsNullOrWhiteSpace(Class))
+                .GetIf(() => RootClassName, () => !string.IsNullOrWhiteSpace(RootClassName))
                 .If($"{prefixName}-status", () => IsStandaloneStatus)
                 .If($"{prefixName}-not-a-wrapper", () => ChildContent == null)
                 .If($"{prefixName}-rtl", () => RTL)
@@ -238,6 +284,13 @@ namespace AntDesign
             GenerateMaxNumberArray();
 
             SetClassMap();
+        }
+
+        protected override void OnParametersSet()
+        {
+            _resolvedClassNames = ClassNamesFunc?.Invoke(this) ?? ClassNames;
+            _resolvedStyles = StylesFunc?.Invoke(this) ?? Styles;
+            base.OnParametersSet();
         }
 
         public override async Task SetParametersAsync(ParameterView parameters)

@@ -1,5 +1,5 @@
 ---
-order: 1
+order: 12
 title:
   zh-CN: 带搜索的多项选择
   en-US: Multiple with search

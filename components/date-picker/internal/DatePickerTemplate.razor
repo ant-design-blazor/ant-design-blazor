@@ -8,8 +8,10 @@
     {
         @RenderPickerHeader
     }
-    <div class="@(PrefixCls)-body">
-        <table class="@(PrefixCls)-content">
+    <div class="@(CalendarComponent?.SemanticClass("body", $"{PrefixCls}-body") ?? $"{PrefixCls}-body")"
+         style="@CalendarComponent?.SemanticStyle("body")">
+        <table class="@(CalendarComponent?.SemanticClass("content", $"{PrefixCls}-content") ?? $"{PrefixCls}-content")"
+               style="@CalendarComponent?.SemanticStyle("content")">
             <thead>
                 @RenderTableHeader
             </thead>
@@ -54,7 +56,8 @@
                             string innerCellCls = GetInnerCellCls(currentColDate);
 
                             <td title="@GetColTitle?.Invoke(currentColDate)"
-                                class="@cellCls"
+                                class="@(CalendarComponent?.SemanticClass("item", cellCls) ?? cellCls)"
+                                style="@CalendarComponent?.SemanticStyle("item")"
                                 @onmouseenter="e => DateOnMouseEnter(currentColDate)"
                                 @onmouseleave="e => DateOnMouseLeave(currentColDate)"
                                 @onclick="e=> OnValueSelect?.Invoke(currentColDate)" >
@@ -76,7 +79,8 @@
                                                 @RenderColValue(currentColDate)
                                             }
                                         </div>
-                                        <div class="@(PrefixCls)-calendar-date-content">
+                                <div class="@(CalendarComponent?.SemanticClass("itemContent", $"{PrefixCls}-calendar-date-content") ?? $"{PrefixCls}-calendar-date-content")"
+                                     style="@CalendarComponent?.SemanticStyle("itemContent")">
                                             @if (Picker == DatePickerType.Date && CalendarDateRender != null)
                                             {
                                                 @(CalendarDateRender(currentColDate))

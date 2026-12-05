@@ -41,7 +41,7 @@ public sealed class LlmsGeneratorTests
         string Generate(string description)
         {
             GeneratorDriver driver = CSharpGeneratorDriver.Create(new[] { new LlmsMarkdownGenerator().AsSourceGenerator() }, additionalTexts: new AdditionalText[] {
-                new Input("/docs/meta/components.en-US.json", "[{\"Category\":\"Components\",\"Title\":\"Select\",\"Desc\":\"<p>" + description + "</p>\",\"ApiDoc\":\"<h2>API</h2>\",\"DemoList\":[]}]"),
+                new Input("/repo/site/AntDesign.Docs/Demos/Components/Select/doc/index.en-US.md", "---\ncategory: Components\ntitle: Select\n---\n<p>" + description + "</p>\n\n## API\n<h2>API</h2>"),
                 new Input("/docs/antd-v6/llms-tokens.json", "{}"),
             });
             driver = driver.RunGenerators(CSharpCompilation.Create("GeneratedTest"));

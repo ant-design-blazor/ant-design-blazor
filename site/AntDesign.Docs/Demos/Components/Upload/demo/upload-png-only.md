@@ -1,5 +1,5 @@
 ---
-order: 11
+order: 10
 title:
   zh-CN: 仅上传 PNG
   en-US: Upload PNG Only

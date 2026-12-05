@@ -11,6 +11,40 @@
 
 #if NET6_0_OR_GREATER
     [Fact]
+    public void List_item_renders_actions_and_extra_semantic_classes_and_styles()
+    {
+        RenderFragment<BasicItem> itemTemplate = _ => builder =>
+        {
+            builder.OpenComponent<AntDesign.ListItem>(0);
+            builder.AddAttribute(1, nameof(AntDesign.ListItem.Extra), (RenderFragment)(content => content.AddContent(0, "extra")));
+            builder.AddAttribute(2, nameof(AntDesign.ListItem.Actions), new RenderFragment[] { content => content.AddContent(0, "action") });
+            builder.AddAttribute(3, nameof(AntDesign.ListItem.ClassNames), new Dictionary<string, string>
+            {
+                ["actions"] = "custom-actions",
+                ["extra"] = "custom-extra"
+            });
+            builder.AddAttribute(4, nameof(AntDesign.ListItem.Styles), new Dictionary<string, string>
+            {
+                ["actions"] = "color: red",
+                ["extra"] = "color: blue"
+            });
+            builder.CloseComponent();
+        };
+
+        var cut = RenderComponent<AntList<BasicItem>>(parameters => parameters
+            .Add(x => x.DataSource, _data)
+            .Add(x => x.ItemLayout, ListItemLayout.Vertical)
+            .Add(x => x.ChildContent, itemTemplate));
+
+        var actions = cut.Find(".ant-list-item-action");
+        var extra = cut.Find(".ant-list-item-extra");
+        Assert.Contains("custom-actions", actions.ClassList);
+        Assert.Equal("color: red", actions.GetAttribute("style"));
+        Assert.Contains("custom-extra", extra.ClassList);
+        Assert.Equal("color: blue", extra.GetAttribute("style"));
+    }
+
+    [Fact]
     public void Render_basic_list()
     {
         //Arrange

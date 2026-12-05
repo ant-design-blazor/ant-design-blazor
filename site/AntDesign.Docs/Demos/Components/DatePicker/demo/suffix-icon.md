@@ -1,5 +1,5 @@
 ﻿---
-order: 24
+order: 1005
 title:
   zh-CN: 自定义后缀图标
   en-US: Custom Suffix Icon

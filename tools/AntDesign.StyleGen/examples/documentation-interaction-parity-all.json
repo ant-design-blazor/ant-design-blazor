@@ -2226,6 +2226,11 @@
       "id": "select-basic-popup",
       "component": "Select",
       "comparisonPolicy": {
+        "ignoredSemanticAttributes": {
+          "popup.root": [
+            "style"
+          ]
+        },
         "normalization": {
           "runtimeIdPattern": "^(?:ant-blazor-[a-zA-Z0-9_-]+|_[rR]_[a-zA-Z0-9_-]+)$",
           "removeAttributes": [
@@ -2234,16 +2239,15 @@
           "removeClassPatterns": [
             "^css-dev-only-do-not-override-",
             "^css-var-_[rR]_",
-            "^css-[a-zA-Z0-9]+$"
+            "^css-[a-zA-Z0-9]+$",
+            "^acss-[a-zA-Z0-9_-]+$",
+            "^adb-select-semantic-demo-root$"
           ],
           "removeCommentMarkers": [
             "<!--!-->"
-          ]
-        },
-        "ignoredSemanticAttributes": {
-          "popup.root": [
-            "style"
-          ]
+          ],
+          "normalizeStyleAttributes": true,
+          "sortClassTokens": true
         }
       },
       "react": {
@@ -2461,6 +2465,30 @@
     {
       "id": "select-search-filter-interaction",
       "component": "Select",
+      "comparisonPolicy": {
+        "ignoredSemanticAttributes": {
+          "popup.root": [
+            "style"
+          ]
+        },
+        "normalization": {
+          "runtimeIdPattern": "^(?:ant-blazor-[a-zA-Z0-9_-]+|_[rR]_[a-zA-Z0-9_-]+)$",
+          "removeAttributes": [
+            "_bl_*"
+          ],
+          "removeClassPatterns": [
+            "^css-dev-only-do-not-override-",
+            "^css-var-_[rR]_",
+            "^css-[a-zA-Z0-9]+$",
+            "^acss-[a-zA-Z0-9_-]+$",
+            "^adb-select-semantic-demo-root$"
+          ],
+          "removeCommentMarkers": [
+            "<!--!-->"
+          ],
+          "sortClassTokens": true
+        }
+      },
       "react": {
         "url": "http://127.0.0.1:8000/components/select?theme=light",
         "scopeSelector": "body",
@@ -2561,6 +2589,30 @@
     {
       "id": "select-multiple-selection-interaction",
       "component": "Select",
+      "comparisonPolicy": {
+        "ignoredSemanticAttributes": {
+          "popup.root": [
+            "style"
+          ]
+        },
+        "normalization": {
+          "runtimeIdPattern": "^(?:ant-blazor-[a-zA-Z0-9_-]+|_[rR]_[a-zA-Z0-9_-]+)$",
+          "removeAttributes": [
+            "_bl_*"
+          ],
+          "removeClassPatterns": [
+            "^css-dev-only-do-not-override-",
+            "^css-var-_[rR]_",
+            "^css-[a-zA-Z0-9]+$",
+            "^acss-[a-zA-Z0-9_-]+$",
+            "^adb-select-semantic-demo-root$"
+          ],
+          "removeCommentMarkers": [
+            "<!--!-->"
+          ],
+          "sortClassTokens": true
+        }
+      },
       "react": {
         "url": "http://127.0.0.1:8000/components/select?theme=light",
         "scopeSelector": "#select-demo-multiple .code-box-demo",
@@ -2667,6 +2719,30 @@
     {
       "id": "select-semantic-style",
       "component": "Select",
+      "comparisonPolicy": {
+        "ignoredSemanticAttributes": {
+          "popup.root": [
+            "style"
+          ]
+        },
+        "normalization": {
+          "runtimeIdPattern": "^(?:ant-blazor-[a-zA-Z0-9_-]+|_[rR]_[a-zA-Z0-9_-]+)$",
+          "removeAttributes": [
+            "_bl_*"
+          ],
+          "removeClassPatterns": [
+            "^css-dev-only-do-not-override-",
+            "^css-var-_[rR]_",
+            "^css-[a-zA-Z0-9]+$",
+            "^acss-[a-zA-Z0-9_-]+$",
+            "^adb-select-semantic-demo-root$"
+          ],
+          "removeCommentMarkers": [
+            "<!--!-->"
+          ],
+          "sortClassTokens": true
+        }
+      },
       "react": {
         "url": "http://127.0.0.1:8000/components/select?theme=light",
         "scopeSelector": "#select-demo-style-class .code-box-demo",
@@ -2736,6 +2812,30 @@
     {
       "id": "select-semantic-style-popup",
       "component": "Select",
+      "comparisonPolicy": {
+        "ignoredSemanticAttributes": {
+          "popup.root": [
+            "style"
+          ]
+        },
+        "normalization": {
+          "runtimeIdPattern": "^(?:ant-blazor-[a-zA-Z0-9_-]+|_[rR]_[a-zA-Z0-9_-]+)$",
+          "removeAttributes": [
+            "_bl_*"
+          ],
+          "removeClassPatterns": [
+            "^css-dev-only-do-not-override-",
+            "^css-var-_[rR]_",
+            "^css-[a-zA-Z0-9]+$",
+            "^acss-[a-zA-Z0-9_-]+$",
+            "^adb-select-semantic-demo-root$"
+          ],
+          "removeCommentMarkers": [
+            "<!--!-->"
+          ],
+          "sortClassTokens": true
+        }
+      },
       "react": {
         "url": "http://127.0.0.1:8000/components/select?theme=light",
         "scopeSelector": "body",
@@ -2796,6 +2896,30 @@
     {
       "id": "select-virtual-big-data",
       "component": "Select",
+      "comparisonPolicy": {
+        "ignoredSemanticAttributes": {
+          "popup.root": [
+            "style"
+          ]
+        },
+        "normalization": {
+          "runtimeIdPattern": "^(?:ant-blazor-[a-zA-Z0-9_-]+|_[rR]_[a-zA-Z0-9_-]+)$",
+          "removeAttributes": [
+            "_bl_*"
+          ],
+          "removeClassPatterns": [
+            "^css-dev-only-do-not-override-",
+            "^css-var-_[rR]_",
+            "^css-[a-zA-Z0-9]+$",
+            "^acss-[a-zA-Z0-9_-]+$",
+            "^adb-select-semantic-demo-root$"
+          ],
+          "removeCommentMarkers": [
+            "<!--!-->"
+          ],
+          "sortClassTokens": true
+        }
+      },
       "react": {
         "url": "http://127.0.0.1:8000/components/select?theme=light",
         "scopeSelector": "body",

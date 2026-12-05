@@ -1,5 +1,5 @@
 ---
-order: 12
+order: 6
 title:
   zh-CN: 自动分词
   en-US: Automatic tokenization

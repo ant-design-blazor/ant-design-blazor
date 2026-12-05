@@ -2,7 +2,7 @@
     Current break point: 
     @foreach (var type in types)
     {
-        if ((int)type <= (int)current)
+        if (IsScreenActive(type))
         {
             <span class="ant-tag ant-tag-filled ant-tag-blue">@type.ToString().ToLowerInvariant()</span>
         }
@@ -12,13 +12,26 @@
 
 @code{
 
-    BreakpointType[] types = new[] { BreakpointType.Sm, BreakpointType.Md, BreakpointType.Lg, BreakpointType.Xl, BreakpointType.Xxl };
+    BreakpointType[] types = new[]
+    {
+        BreakpointType.Xs,
+        BreakpointType.Sm,
+        BreakpointType.Md,
+        BreakpointType.Lg,
+        BreakpointType.Xl,
+        BreakpointType.Xxl,
+        BreakpointType.Xxxl
+    };
 
     BreakpointType current;
 
+    private bool IsScreenActive(BreakpointType type) => type == BreakpointType.Xs
+        ? current == BreakpointType.Xs
+        : current >= type;
+
     private static readonly string breakpointStyles = AntDesign.Docs.Services.CssInJs.CreateGlobalStyles(new Dictionary<string, object>
     {
-        ["#components-grid-demo-useBreakpoint .ant-tag"] = new Dictionary<string, object>
+        ["#components-grid-demo-usebreakpoint .ant-tag"] = new Dictionary<string, object>
         {
             ["display"] = "inline-block !important",
             ["minHeight"] = 0

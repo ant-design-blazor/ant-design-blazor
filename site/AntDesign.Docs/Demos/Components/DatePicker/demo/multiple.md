@@ -1,5 +1,5 @@
 ---
-order: 19
+order: 2
 title:
   zh-CN: 多选
   en-US: Multiple

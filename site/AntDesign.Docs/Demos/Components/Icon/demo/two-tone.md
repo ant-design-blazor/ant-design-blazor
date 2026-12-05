@@ -7,8 +7,8 @@ title:
 
 ## zh-CN
 
-双色图标可以通过 `twoToneColor` 属性设置主题色。
+双色图标可以通过 `TwoToneColor` 属性设置主色。
 
 ## en-US
 
-You can set `twoToneColor` prop to specific primary color for two-tone icons.
+You can set the `TwoToneColor` property to a specific primary color for two-tone icons.

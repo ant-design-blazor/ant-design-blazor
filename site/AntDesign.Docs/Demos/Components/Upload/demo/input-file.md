@@ -1,5 +1,5 @@
 ---
-order: 0.5
+order: 101
 title:
   zh-CN: 使用原生 InputFile
   en-US: Use native InputFile
@@ -13,4 +13,4 @@ title:
 
 ## en-US
 
-You can use the native `InputFile` component to upload as file stream. The `Upload` component only display the FileList.  
+You can use the native `InputFile` component to upload as file stream. The `Upload` component only display the FileList.

@@ -1,5 +1,5 @@
 ---
-order: 2
+order: 1
 title:
   zh-CN: 自定义搜索过滤
   en-US: Custom Search
@@ -11,4 +11,4 @@ title:
 
 ## en-US
 
-Customize search using filterOption.
+Customize search using `filterOption`.

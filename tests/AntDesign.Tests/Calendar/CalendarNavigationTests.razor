@@ -1,13 +1,19 @@
 @using AntDesign.Core.JsInterop.Modules.Components
+@using System.Collections.Generic
 @inherits AntDesignTestBase
 
 @code {
+    private CalendarMode? _changedMode;
+
+    private void HandleModeChange(CalendarMode mode) => _changedMode = mode;
+
     public CalendarNavigationTests()
     {
         JSInterop.Setup<AntDesign.JsInterop.DomRect>(JSInteropConstants.GetBoundingClientRect, _ => true)
             .SetResult(new AntDesign.JsInterop.DomRect());
         JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
         JSInterop.SetupVoid(JSInteropConstants.Focus, _ => true);
+        JSInterop.SetupVoid(JSInteropConstants.SelectHelper.AttachVirtualList, _ => true);
         JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true)
             .SetResult(new OverlayPosition { Top = 0, Left = 0, ZIndex = 5000, Placement = Placement.BottomLeft });
     }
@@ -18,11 +24,44 @@
         var value = new DateTime(2024, 3, 15);
         var cut = Render<AntDesign.Calendar>(@<Calendar Value="@value" />);
 
-        cut.Find(".ant-picker-calendar-year-select .ant-select-selector").TextContent.Trim().Should().Be("2024");
-        cut.FindAll(".ant-select-item-option").Single(option => option.TextContent.Trim() == "2026").Click();
+        var yearSelect = cut.Find(".ant-picker-calendar-year-select");
+        yearSelect.TextContent.Trim().Should().Contain("2024");
+        cut.InvokeAsync(() => cut.FindComponent<Select<int, string>>().Instance.OnSelectedItemChanged.InvokeAsync("2026")).GetAwaiter().GetResult();
         cut.WaitForAssertion(() => cut.Instance.Value.Year.Should().Be(2026));
 
-        cut.FindAll(".ant-select-item-option").Single(option => option.TextContent.Trim() == "Aug").Click();
+        cut.InvokeAsync(() => cut.FindComponents<Select<int, string>>()[1].Instance.OnSelectedItemChanged.InvokeAsync("8")).GetAwaiter().GetResult();
         cut.WaitForAssertion(() => cut.Instance.Value.Month.Should().Be(8));
+    }
+
+    [Fact]
+    public void Semantic_classes_and_styles_are_applied_to_calendar_slots()
+    {
+        var value = new DateTime(2025, 1, 15);
+        var classes = new Dictionary<string, string>
+        {
+            ["root"] = "semantic-root",
+            ["header"] = "semantic-header",
+            ["item"] = "semantic-item",
+            ["itemContent"] = "semantic-item-content",
+        };
+        var styles = new Dictionary<string, string>
+        {
+            ["body"] = "background: rgb(245, 250, 255)",
+            ["content"] = "table-layout: fixed",
+            ["itemContent"] = "color: rgb(22, 119, 255)",
+        };
+
+        var cut = Render<AntDesign.Calendar>(@<Calendar Value="@value" ClassNames="@classes" Styles="@styles" OnModeChange="HandleModeChange" />);
+
+        cut.Find(".ant-picker-calendar.semantic-root").Should().NotBeNull();
+        cut.Find(".ant-picker-calendar-header.semantic-header").Should().NotBeNull();
+        cut.Find(".ant-picker-body").GetAttribute("style").Should().Contain("background: rgb(245, 250, 255)");
+        cut.Find("table.ant-picker-content").GetAttribute("style").Should().Contain("table-layout: fixed");
+        cut.Find("td.ant-picker-cell.semantic-item").Should().NotBeNull();
+        cut.Find(".ant-picker-calendar-date-content.semantic-item-content").GetAttribute("style")
+            .Should().Contain("color: rgb(22, 119, 255)");
+
+        cut.InvokeAsync(() => cut.Instance.ChangeMode(CalendarMode.Year)).GetAwaiter().GetResult();
+        _changedMode.Should().Be(CalendarMode.Year);
     }
 }

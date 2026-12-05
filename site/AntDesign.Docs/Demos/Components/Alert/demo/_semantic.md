@@ -1,5 +1,5 @@
 ---
-order: 17
+order: 15
 title:
   zh-CN: 语义 DOM
   en-US: Semantic DOM

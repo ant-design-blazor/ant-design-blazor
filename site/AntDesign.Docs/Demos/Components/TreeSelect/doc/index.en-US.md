@@ -14,7 +14,7 @@ Tree selection control.
 
 ## API
 
-### Select props
+### TreeSelect props
 
 | Property | Description | Type | Default | Version |
 | --- | --- | --- | --- | --- |
@@ -136,6 +136,29 @@ Tree selection control.
 | DataItem | dataitem |  Type |  |   | 
 | SwitcherIcon | Customize node toggle icon, the value is Icon types  | string | null | |
 | SwitcherIconTemplate | SwitcherIcon template | RenderFragment | null | |
+
+### React API mapping
+
+The tables above describe the native Blazor API. The following notes map React TreeSelect props whose names or value shapes differ:
+
+| React prop | Blazor API | Mapping notes |
+| --- | --- | --- |
+| `value` / `onChange` | `Value` / `ValueChanged`; `Values` / `ValuesChanged` | Use the single-value pair for single selection and the collection pair for multiple or checkable selection. Callback payloads differ from React's `label` and `extra` arguments. |
+| `defaultValue` | `Value` or `DefaultValues` | Set the initial single value with `Value`; initialize multiple selection with `DefaultValues`. Blazor does not have a separate uncontrolled `defaultValue` parameter. |
+| `showSearch` | `EnableSearch`, `SearchExpression`, `SearchValue`, `OnSearch` | The boolean behavior and search operations are available; React's nested `showSearch` config object is not exposed as one parameter. |
+| `fieldNames` | `ItemValue`, `ItemLabel`, `ChildrenExpression`, `TitleExpression`, `KeyExpression` | Use typed expressions to describe the item shape instead of a field-name object. |
+| `treeData` | `DataSource` and tree expressions | Provide hierarchical items and expressions for keys, titles, children, and leaf state when the item shape differs from the defaults. |
+| `loadData` | `OnNodeLoadDelayAsync` | Blazor supplies a `TreeEventArgs<TItem>` context and awaits the asynchronous callback. |
+| `popupMatchSelectWidth` | `DropdownMatchSelectWidth` | Blazor accepts `bool` or CSS width text; React numeric widths can be represented as CSS strings. React's `false` also disables virtual scrolling, which is not coupled to this Blazor parameter. |
+| `treeExpandedKeys` | `ExpandedKeys`, `ExpandedKeysChanged` | Supply expanded keys and bind changes through the callback. |
+| `onTreeExpand` | `OnExpand` | Reports expanded keys, the affected `TreeNode<TItem>`, and expanded state. |
+| `switcherIcon` | `SwitcherIcon`, `SwitcherIconTemplate` | Use a built-in icon type string or a render fragment for custom content. |
+| `treeIcon` | `ShowIcon`, `TitleIconTemplate` | Toggle node icons or provide a custom icon template. |
+| `showArrow` | `ShowArrowIcon` | Uses the inherited selector arrow setting. |
+| `treeLine` | `ShowTreeLine`, `ShowLeafIcon` | Blazor separates the line toggle and leaf icon toggle; React also accepts an options object. |
+| `treeTitleRender` | `TitleTemplate` | The render fragment receives a `TreeNode<TItem>` rather than React's node data. |
+| `treeDataSimpleMode` | — | There is no flat-data mode switch; provide hierarchical `DataSource` items and `ChildrenExpression`. |
+| `notFoundContent` | — | There is no per-instance empty-content parameter on TreeSelect. |
 
 ## Semantic DOM
 

@@ -1,5 +1,5 @@
 ---
-order: 14
+order: 7
 title:
   zh-CN: 搜索用户
   en-US: Search and Select Users

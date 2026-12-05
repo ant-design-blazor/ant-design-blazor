@@ -2,8 +2,8 @@
 @inherits AntDomComponentBase
 @using AntDesign.Internal
 
-<div class="@(PrefixCls)-header"
-     style="@Style"
+<div class="@Calendar.SemanticClass("header", $"{PrefixCls}-header")"
+     style="@Calendar.SemanticStyle("header", Style)"
      id="@Id"
      @ref="@Ref">
     @{
@@ -19,7 +19,7 @@
 
         string yearFormat = Calendar.Locale.Lang.YearFormat;
     }
-    <Select Class=@($"{PrefixCls}-year-select")
+    <Select RootClassName=@($"{PrefixCls}-year-select")
             @bind-Value="@_yearValue"
             Size=@(Calendar.FullScreen ? InputSize.Default : InputSize.Small)
             DefaultValue=@dateCalendar.GetYear(Calendar.Value)
@@ -50,7 +50,7 @@
 
         string monthFormat = Calendar.Locale.Lang.MonthFormat;
 
-        <Select class=@($"{PrefixCls}-month-select")
+        <Select RootClassName=@($"{PrefixCls}-month-select")
                 @bind-Value="@_monthValue"
                 Size=@(Calendar.FullScreen ? InputSize.Default : InputSize.Small)
                 DefaultValue=@dateCalendar.GetMonth(Calendar.Value)
@@ -96,10 +96,7 @@
         currentDate = Calendar.Value;
     }
 
-    private void OnModeChange(CalendarMode value)
-    {
-        Calendar.ChangeMode(value);
-    }
+    private Task OnModeChange(CalendarMode value) => Calendar.ChangeMode(value);
 
     private void OnSelectYear(string value)
     {      

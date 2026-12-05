@@ -1,5 +1,5 @@
 ---
-order: 10
+order: 14
 title:
   zh-CN: 额外的页脚
   en-US: Extra Footer

@@ -1,5 +1,5 @@
 ---
-order: 6
+order: 3
 title:
   zh-CN: 自定义下拉选项
   en-US: Custom dropdown options
@@ -11,4 +11,4 @@ title:
 
 ## en-US
 
-Use `OptionRender` to customize dropdown options. Its context exposes the option metadata, source item, and zero-based index in the visible, sorted list, corresponding to React's second `optionRender` argument.
+Use optionRender to customize the rendering dropdown options

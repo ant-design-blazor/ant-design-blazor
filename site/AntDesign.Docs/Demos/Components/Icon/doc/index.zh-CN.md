@@ -9,34 +9,17 @@ cols: 1
 
 语义化的矢量图形。
 
-## 使用方法 {#how-to-use}
-
-使用图标前，请先安装 `AntDesign` NuGet 包：
-
-```bash
-dotnet add package AntDesign
-```
-
-> **提示：** 包中包含由 `AntDesign.Icons` 生成的 v6 SVG 图标目录；无需额外安装图标包、复制 SVG 文件或配置图标字体样式表。
-
-通过 `Type` 指定图标名称，`Theme` 设置为 `Outline`、`Fill` 或 `TwoTone`。下方可搜索图标库会展示可用图标。
-
-
-## 设计师专属 {#designers-exclusive}
-
-安装 [Kitchen Sketch 插件 💎](https://kitchen.alipay.com)，即可拖拽使用 Ant Design 和 Iconfont 图标，并关联自己的项目。
-
 ## API
 
 ### 通用图标 {#common-icon}
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| Class | 附加 CSS 类名 | string | - |
-| Rotate | 图标旋转角度 | int | `0` |
-| Spin | 是否旋转图标并显示动画 | bool | false |
-| Style | 行内样式，例如 `font-size` 和 `color` | string | - |
-| TwoToneColor | 可选主色或主色/次色组合；设置后自动选择 TwoTone 主题，仅提供主色时自动计算次色 | `OneOf<string, string[]>` | - |
+| 参数 | 说明 | 类型 | 默认值 | 版本 | [全局配置](/zh-CN/components/configprovider#api) |
+| --- | --- | --- | --- | --- | --- |
+| className | Icon 的 className | string | - |  | × |
+| rotate | 图标旋转角度（IE9 中无效） | number | - |  | × |
+| spin | 是否旋转图标并显示动画 | boolean | false |  | × |
+| style | 图标的样式属性，例如 `fontSize` 和 `color` | CSSProperties | - |  | × |
+| `twoToneColor` | 仅双色图标支持。指定主色，也可同时指定主色和次色 | string \| [string, string] | - |  | × |
 
 生成图标的名称使用与 React 相同的主题后缀：`Outlined`、`Filled` 和 `TwoTone`。编译时已知图标时可使用具名组件；需要在运行时选择图标时，可通过 `Icon` 的 `Type` 和 `Theme` 指定。
 
@@ -76,12 +59,12 @@ dotnet add package AntDesign
 
 使用 `Component` 在图标包装元素内渲染自定义 `RenderFragment`。如果自定义 SVG 组件需要 `Icon` 提供的 `width`、`height`、`fill`、`focusable` 和 `aria-hidden` 属性，请使用 `ComponentTemplate`。
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| Component | 自定义图标内容，用于替代生成的 SVG | RenderFragment | - |
-| Rotate | 图标旋转角度 | int | `0` |
-| Spin | 是否旋转图标并显示动画 | bool | false |
-| Style | 行内样式，例如 `font-size` 和 `color` | string | - |
+| 参数 | 说明 | 类型 | 默认值 | 版本 | [全局配置](/zh-CN/components/configprovider#api) |
+| --- | --- | --- | --- | --- | --- |
+| component | 用作根节点的组件 | ComponentType&lt;CustomIconComponentProps> | - |  | × |
+| rotate | 图标旋转角度（IE9 中无效） | number | - |  | × |
+| spin | 是否旋转图标并显示动画 | boolean | false |  | × |
+| style | 图标的样式属性，例如 `fontSize` 和 `color` | CSSProperties | - |  | × |
 
 ```razor
 <Icon Component="HeartSvg" />
@@ -135,22 +118,87 @@ dotnet add package AntDesign
 <IconFont Type="icon-example" ScriptUrl="//at.alicdn.com/t/font_example.js" />
 ```
 
-`ScriptUrl` 也支持按顺序传入多个资源。helper 会加载并缓存各 URL，并将 sprite symbol 关联到对应的 `IconFont` 实例。
+从 `@ant-design/icons@4.1.0` 起，`ScriptUrl` 也支持传入资源数组。helper 会反向、逐个加载脚本，使同名 symbol 按传入数组的顺序覆盖。不同 `IconFont` 实例会共享正在加载的脚本请求；某个资源加载失败不会阻止其余 URL。
+
+| 参数 | 说明 | 类型 | 默认值 | 版本 | [全局配置](/zh-CN/components/configprovider#api) |
+| --- | --- | --- | --- | --- | --- |
+| `extraCommonProps` | 定义组件的额外属性 | `{ [key: string]: any }` | `{}` |  | × |
+| `scriptUrl` | iconfont.cn 项目生成的 URL；`@ant-design/icons@4.1.0` 起支持 string[] | <code>string &#124; string[]</code> | - |  | × |
+
+<details class="docs-blazor-api"><summary>Blazor 特有参数</summary>
 
 | 参数 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
 | IconFont | 图标字体 symbol 名称，供 `IconFont` 使用 | string | - |
 | Type | Symbol 名称，参数变化时同步更新 | string | - |
-| ScriptUrl | 单个 JS 资源地址或有序数组，按 React 的 `createFromIconfontCN` 规则加载和缓存 | `OneOf<string, string[]>` | - |
-| ExtraCommonProps | 应用到 SVG symbol 的额外属性，例如 `aria-label` 或 `data-*` | `IDictionary<string, object>` | - |
+
+</details>
 
 ### 自定义 SVG 图标 {#custom-svg-icon}
 
-React 的 `component` 属性接收 SVG React 组件。在 Blazor 中，独立或行内 SVG 可使用 `Component`；如果子组件需要接收 `Icon` 转发的 SVG 属性，则使用 `ComponentTemplate`。无需配置 webpack 或 Vite SVG loader。
+React 的 `component` 属性接收 SVG React 组件。在 Blazor 中，独立或行内 SVG 可使用 `Component`；如果子组件需要接收 `Icon` 转发的 SVG 属性，则使用 `ComponentTemplate`。以下 loader 配置仅供 React 项目参考；Blazor 直接渲染行内 SVG，无需配置 webpack 或 Vite loader。
 
-React 常用 SVG 属性与 Blazor 参数的对应关系如下：
+如果 React 项目使用 `webpack`，可以配置 [@svgr/webpack](https://www.npmjs.com/package/@svgr/webpack)，将 SVG 文件作为 React 组件导入。选项说明请参阅 [SVGR 文档](https://github.com/smooth-code/svgr#options)。
 
-| React 属性 | Blazor 对应参数 |
+```js
+// webpack.config.js
+module.exports = {
+  // ... other config
+  test: /\.svg(\?v=\d+\.\d+\.\d+)?$/,
+  use: [
+    {
+      loader: 'babel-loader',
+    },
+    {
+      loader: '@svgr/webpack',
+      options: {
+        babel: false,
+        icon: true,
+      },
+    },
+  ],
+};
+```
+
+如果 React 项目使用 `vite`，可以配置 [vite-plugin-svgr](https://www.npmjs.com/package/vite-plugin-svgr)。选项说明请参阅 [SVGR 文档](https://github.com/smooth-code/svgr#options)。
+
+```js
+// vite.config.js
+export default defineConfig(() => ({
+  // ... other config
+  plugins: [svgr({ svgrOptions: { icon: true } })],
+}));
+```
+
+```jsx
+import React from 'react';
+import Icon from '@ant-design/icons';
+import MessageSvg from 'path/to/message.svg'; // 你的 '*.svg' 文件路径
+
+// import MessageSvg from 'path/to/message.svg?react'; // 使用 vite 你的 '*.svg?react' 文件路径.
+import ReactDOM from 'react-dom/client';
+
+// in create-react-app:
+// import { ReactComponent as MessageSvg } from 'path/to/message.svg';
+
+ReactDOM.createRoot(mountNode).render(<Icon component={MessageSvg} />);
+```
+
+下表沿用 React SVG 属性 API：
+
+| 参数 | 说明 | 类型 | 只读 | 版本 | [全局配置](/zh-CN/components/configprovider#api) |
+| --- | --- | --- | --- | --- | --- |
+| className | `svg` 元素计算后的类名 | string | - |  | × |
+| fill | 定义 `svg` 元素的填充颜色 | string | `currentColor` |  | × |
+| height | `svg` 元素的高度 | string \| number | `1em` |  | × |
+| style | `svg` 元素计算后的样式 | CSSProperties | - |  | × |
+| width | `svg` 元素的宽度 | string \| number | `1em` |  | × |
+
+<details class="docs-blazor-api"><summary>Blazor 专属 SVG 参数映射和用法</summary>
+
+Blazor 将这些 SVG 属性映射到以下组件参数：
+
+| React 属性 | Blazor 参数 |
 | --- | --- |
 | `className` | `Class` |
 | `fill` | `Fill` |
@@ -160,20 +208,51 @@ React 常用 SVG 属性与 Blazor 参数的对应关系如下：
 
 可使用 `ComponentTemplate` 将这些属性转发给生成式图标：
 
-| 参数 | 说明 | 类型 | 默认值 |
+| Blazor 参数 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
 | ComponentTemplate | 接收 SVG 属性的自定义组件模板；可将上下文传给生成式图标的 `AdditionalAttributes` | `RenderFragment<IReadOnlyDictionary<string, object>>` | - |
 
 ```razor
 <Icon>
     <ComponentTemplate Context="attributes">
-        <HomeOutlined AdditionalAttributes="attributes" />
+        <svg @attributes="attributes" viewBox="0 0 1024 1024" fill="currentColor">
+            <path d="M512 80 64 944h896L512 80z" />
+        </svg>
     </ComponentTemplate>
 </Icon>
 ```
 
+将模板属性应用到根 `<svg>`，`Icon` 才能向它提供尺寸和无障碍属性。保留 `viewBox` 以维持缩放比例；当图形需要继承周围文字颜色时，使用 `currentColor`。有含义的图标可在 `Icon` 上设置 `AriaLabel`；纯装饰图标可设置 `Role=""`。
+
+如果 SVG 包含多个路径，应将转发属性应用到外层 `<svg>`，而不是单个 `<path>`。这样可以让尺寸、焦点行为和无障碍状态作用于整个图标。点击和键盘交互应由 `Icon` 包装元素处理，不要让单个路径获得焦点。
+
+</details>
+
 ## 常见问题
 
-### 图标会改变组件样式的加载顺序吗？
+### 为什么图标样式有时会导致全局样式异常？ {#faq-icon-bad-style}
 
-React v6 文档提到，`@ant-design/icons` 的运行时样式注入与 `@layer antd` 及 `message`、`Modal`、`notification` 静态方法组合时可能影响样式优先级。这是 React 专属问题：Blazor 的生成式 `AntDesign.Icons` 组件直接渲染 SVG，不使用 React 的 CSS-in-JS 分层注入。若 Blazor 页面样式缺失，请检查 Ant Design Blazor 样式表和配置的主题资源是否正确加载；不要通过添加 React 图标组件来规避。
+相关问题：[#54391](https://github.com/ant-design/ant-design/issues/54391)。
+
+启用 `layer` 时，图标样式可能会覆盖 `@layer antd`，导致所有组件的样式异常。
+
+可以通过以下两步解决：
+
+1. 将 `@ant-design/icons@6.x` 与 `antd@6.x` 配合使用。
+2. 避免使用 `message`、`Modal` 和 `notification` 的静态方法，改用 Hook API 或 `App` 提供的实例。
+
+如果必须使用静态方法，可以将任意图标组件直接放在 `App` 下，避免静态方法带来的样式影响：
+
+```diff
+<StyleProvider layer>
+  <ConfigProvider>
+    <App>
++     {/* any icon */}
++     <RightOutlined />
+      {/* your pages */}
+    </App>
+  </ConfigProvider>
+</StyleProvider>
+```
+
+**Blazor 说明：** 以上 React CSS-in-JS 和 `StyleProvider` 解决方法不适用于 Blazor。生成的 `AntDesign.Icons` 组件会直接渲染 SVG。若 Blazor 页面样式缺失，请检查 Ant Design Blazor 样式表及配置的主题资源是否正确加载。

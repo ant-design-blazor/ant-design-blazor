@@ -1,5 +1,5 @@
 ---
-order: 31.5
+order: 1030
 title:
   en-US: Responsive Style
   zh-CN: 响应式样式

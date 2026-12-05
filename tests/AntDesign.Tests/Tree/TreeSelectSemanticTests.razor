@@ -87,4 +87,38 @@
         Assert.Contains(expectedClass, cut.Find(".ant-tree-select").ClassList);
     }
 
+    [Fact]
+    public async Task Forwards_tree_expansion_binding_callbacks_and_switcher_template()
+    {
+        JSInterop.Setup<OverlayPosition>("AntDesign.interop.overlayHelper.addOverlayToContainer", _ => true)
+            .SetResult(new OverlayPosition());
+        string[] expandedKeys = Array.Empty<string>();
+        (string[] ExpandedKeys, TreeNode<string> Node, bool Expanded)? expansion = null;
+        var cut = Render<AntDesign.TreeSelect<string, string>>(
+            @<AntDesign.TreeSelect TItemValue="string" TItem="string"
+                                  Open="true"
+                                  ExpandedKeys="expandedKeys"
+                                  ExpandedKeysChanged="keys => expandedKeys = keys"
+                                  OnExpand="args => expansion = args">
+                <SwitcherIconTemplate Context="node">
+                    <span class="custom-tree-switcher">@node.Title</span>
+                </SwitcherIconTemplate>
+                <ChildContent>
+                    <TreeNode TItem="string" Key="parent" Title="Parent">
+                        <TreeNode TItem="string" Key="child" Title="Child" />
+                    </TreeNode>
+                </ChildContent>
+            </AntDesign.TreeSelect>);
+
+        var tree = cut.FindComponent<Tree<string>>();
+        Assert.NotNull(tree.Instance.SwitcherIconTemplate);
+        var parent = cut.FindComponents<TreeNode<string>>().Single(node => node.Instance.Key == "parent");
+        await cut.InvokeAsync(() => parent.Instance.Expand(true));
+
+        Assert.Contains("parent", expandedKeys);
+        Assert.NotNull(expansion);
+        Assert.Equal("parent", expansion.Value.Node.Key);
+        Assert.True(expansion.Value.Expanded);
+    }
+
 }

@@ -53,7 +53,7 @@ public sealed class ComponentTokenDocumentationTests : AntDesignTestBase
 
         var cut = RenderComponent<ComponentTokenDocumentation>(parameters => parameters
             .Add(x => x.Component, "date-picker").Add(x => x.Language, "en-US"));
-        Assert.Contains(cut.FindAll("#design-token table:not(.global-token-table) tbody tr"), row => row.Children[0].TextContent == "addonBg");
+        Assert.Contains(cut.FindAll(".component-token-documentation table:not(.global-token-table) tbody tr"), row => row.Children[0].TextContent == "addonBg");
     }
 
     [Fact]
@@ -64,22 +64,46 @@ public sealed class ComponentTokenDocumentationTests : AntDesignTestBase
 
         var cut = RenderComponent<ComponentTokenDocumentation>(parameters => parameters
             .Add(x => x.Component, "time-picker").Add(x => x.Language, "en-US"));
-        Assert.Equal(40, cut.FindAll("#design-token table:not(.global-token-table) tbody tr").Count);
-        Assert.Equal(63, cut.FindAll("#design-token .global-token-table tbody tr").Count);
+        Assert.Equal(40, cut.FindAll(".component-token-documentation table:not(.global-token-table) tbody tr").Count);
+        Assert.Equal(63, cut.FindAll(".component-token-documentation .global-token-table tbody tr").Count);
     }
 
     [Theory]
-    [InlineData("en-US", "React v6 does not define component-specific Design Tokens")]
-    [InlineData("zh-CN", "React v6 未为此组件定义专属 Design Token")]
-    public void Components_without_registered_tokens_explain_the_empty_token_section(string language, string expected)
+    [InlineData("en-US")]
+    [InlineData("zh-CN")]
+    public void Components_without_tokens_render_only_the_React_design_token_heading(string language)
     {
         var cut = RenderComponent<ComponentTokenDocumentation>(parameters => parameters
             .Add(x => x.Component, "affix")
             .Add(x => x.Language, language));
 
-        Assert.Contains(expected, cut.Find("#design-token").TextContent);
-        Assert.Equal($"/{language}/docs/customize-theme#global-token-reference", cut.Find("#design-token a").GetAttribute("href"));
-        Assert.Empty(cut.FindAll("#design-token table"));
+        Assert.Equal("Design Token", cut.Find(".component-token-documentation h2#design-token").TextContent.Trim());
+        Assert.Contains("component-token-documentation-heading-only", cut.Find(".component-token-documentation").ClassName);
+        Assert.Empty(cut.FindAll(".component-token-documentation p, .component-token-documentation table, .component-token-documentation h3"));
+        Assert.Empty(cut.FindAll(".component-token-documentation table"));
+    }
+
+    [Fact]
+    public void Token_groups_match_the_React_collapsible_headers_and_toggle_independently()
+    {
+        var cut = RenderComponent<ComponentTokenDocumentation>(parameters => parameters
+            .Add(x => x.Component, "select").Add(x => x.Language, "en-US"));
+
+        var headers = cut.FindAll(".component-token-section-heading");
+        Assert.Contains("Component Token", headers[0].TextContent);
+        Assert.Contains("Global Token", headers[1].TextContent);
+        Assert.All(headers, header => Assert.Equal("true", header.GetAttribute("aria-expanded")));
+        Assert.Empty(cut.FindAll(".component-token-documentation h3"));
+        Assert.Equal(24, cut.FindAll(".component-token-table tbody tr").Count);
+        Assert.Equal(62, cut.FindAll(".global-token-table tbody tr").Count);
+
+        headers[0].Click();
+        Assert.Equal("false", cut.FindAll(".component-token-section-heading")[0].GetAttribute("aria-expanded"));
+        Assert.Empty(cut.FindAll(".component-token-table tbody tr"));
+        Assert.Equal(62, cut.FindAll(".global-token-table tbody tr").Count);
+
+        cut.FindAll(".component-token-section-heading")[1].Click();
+        Assert.Empty(cut.FindAll(".global-token-table tbody tr"));
     }
 
     [Theory]
@@ -91,8 +115,8 @@ public sealed class ComponentTokenDocumentationTests : AntDesignTestBase
             .Add(x => x.Component, "icon")
             .Add(x => x.Language, language));
 
-        Assert.Equal("Design Token", cut.Find("#design-token h2").TextContent.Trim());
-        Assert.Empty(cut.FindAll("#design-token p, #design-token table"));
+        Assert.Equal("Design Token", cut.Find(".component-token-documentation h2#design-token").TextContent.Trim());
+        Assert.Empty(cut.FindAll(".component-token-documentation p, .component-token-documentation table"));
     }
 
     [Fact]
@@ -146,9 +170,9 @@ public sealed class ComponentTokenDocumentationTests : AntDesignTestBase
             .Add(x => x.Component, "AutoComplete")
             .Add(x => x.Language, language));
 
-        Assert.Equal(24, cut.FindAll("#design-token table:not(.global-token-table) tbody tr").Count);
-        Assert.Equal(61, cut.FindAll("#design-token .global-token-table tbody tr").Count);
-        Assert.DoesNotContain("does not define component-specific Design Tokens", cut.Find("#design-token").TextContent);
+        Assert.Equal(24, cut.FindAll(".component-token-documentation table:not(.global-token-table) tbody tr").Count);
+        Assert.Equal(62, cut.FindAll(".component-token-documentation .global-token-table tbody tr").Count);
+        Assert.DoesNotContain("does not define component-specific Design Tokens", cut.Find(".component-token-documentation").TextContent);
         Assert.Equal(ComponentTokenCatalog.Get("Select").Select(token => token.Name), ComponentTokenCatalog.Get("AutoComplete").Select(token => token.Name));
         Assert.Equal(ComponentTokenCatalog.GetGlobal("Select").Select(token => token.Name), ComponentTokenCatalog.GetGlobal("AutoComplete").Select(token => token.Name));
         Assert.Equal(24, ComponentTokenCatalog.Get("auto-complete").Count);
@@ -156,8 +180,34 @@ public sealed class ComponentTokenDocumentationTests : AntDesignTestBase
         var routeKeyCut = RenderComponent<ComponentTokenDocumentation>(parameters => parameters
             .Add(x => x.Component, "auto-complete")
             .Add(x => x.Language, language));
-        Assert.Equal(24, routeKeyCut.FindAll("#design-token table:not(.global-token-table) tbody tr").Count);
-        Assert.Equal(61, routeKeyCut.FindAll("#design-token .global-token-table tbody tr").Count);
+        Assert.Equal(24, routeKeyCut.FindAll(".component-token-documentation table:not(.global-token-table) tbody tr").Count);
+        Assert.Equal(62, routeKeyCut.FindAll(".component-token-documentation .global-token-table tbody tr").Count);
+    }
+
+    [Fact]
+    public void Select_global_tokens_match_the_live_React_v6_catalog()
+    {
+        var cut = RenderComponent<ComponentTokenDocumentation>(parameters => parameters
+            .Add(x => x.Component, "select")
+            .Add(x => x.Language, "en-US"));
+
+        Assert.Equal(62, cut.FindAll(".global-token-table tbody tr").Count);
+        Assert.Contains(cut.FindAll(".global-token-table tbody tr"),
+            item => item.Children[0].TextContent == "colorPrimaryBorder");
+    }
+
+    [Theory]
+    [InlineData("en-US")]
+    [InlineData("zh-CN")]
+    public void Anchor_global_tokens_match_the_live_React_v6_catalog(string language)
+    {
+        var cut = RenderComponent<ComponentTokenDocumentation>(parameters => parameters
+            .Add(x => x.Component, "anchor")
+            .Add(x => x.Language, language));
+
+        Assert.Equal(12, cut.FindAll(".global-token-table tbody tr").Count);
+        Assert.DoesNotContain(cut.FindAll(".global-token-table tbody tr"),
+            item => item.Children[0].TextContent == "colorPrimaryBorder");
     }
 
     [Fact]

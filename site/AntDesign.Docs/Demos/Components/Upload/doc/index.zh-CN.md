@@ -50,6 +50,9 @@ cover: https://gw.alipayobjects.com/zos/alicdn/QaeBt_ZMg/Upload.svg
 | ProgressFormat | 格式化进度条旁显示的上传百分比 | `Func<double, string>` | - |  |
 | ProgressShowInfo | 是否在进度条旁显示格式化后的百分比 | `bool` | `false` |  |
 | Name | 发到后台的文件参数名 | string | 'file' |  |
+| OpenFileDialogOnClick | 点击触发区域时是否打开原生文件选择器 | bool | true | 6.7.0 |
+| Pastable | 允许在上传触发区域聚焦时粘贴文件上传 | bool | false | 6.7.0 |
+| OnDrop | 文件拖放到 Upload 区域时调用 | `EventCallback<DragEventArgs>` | - | 6.7.0 |
 | OnChange | 上传文件改变时的状态，详见 [onChange](#onChange) | Function | 无 |  |
 | OnCompleted | 回调函数，当所有上传成功或失败时执行 | Function(file) | - |  |
 | OnDownload | 点击下载文件时的回调，如果没有指定，则默认跳转到文件 url 对应的标签页。 | Function(file): void | 跳转新标签页 |  |
@@ -60,6 +63,15 @@ cover: https://gw.alipayobjects.com/zos/alicdn/QaeBt_ZMg/Upload.svg
 | ShowDownloadIcon | 是否展示下载按钮 | Boolean | true |  |
 | ShowPreviewIcon | 是否展示预览按钮 | Boolean | true |  |
 | ShowRemoveIcon | 是否展示移除按钮 | Boolean | true |  |
+
+### React API 映射
+
+| React 属性 | Blazor API | 说明 |
+| --- | --- | --- |
+| `openFileDialogOnClick` | `OpenFileDialogOnClick` | 可关闭原生文件选择器，同时保留自定义触发内容。 |
+| `pastable` | `Pastable` | 可在点击选择之外启用粘贴上传。 |
+| `onDrop` | `OnDrop` | 接收从 Upload 根节点触发的 Blazor `DragEventArgs`。 |
+| `showUploadList` | `ShowUploadList`、`ShowPreviewIcon`、`ShowRemoveIcon`、`ShowDownloadIcon`、`PreviewIcon`、`RemoveIcon`、`DownloadIcon`、`Extra` | Blazor 将列表配置拆分为独立参数和强类型模板。 |
 | Defer | 是否使用手动上传模式 | Boolean | false |  |
 
 ### onChange

@@ -1,4 +1,5 @@
 ---
+order: 1004
 title:
   en-US: Narrow Table
   zh-CN: 窄表格

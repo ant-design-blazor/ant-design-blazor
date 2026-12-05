@@ -22,6 +22,7 @@ using AntDesign.JsInterop;
 using AntDesign.Table.Internal;
 using AntDesign.TableModels;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.Logging;
 
 #if NET6_0_OR_GREATER
@@ -133,6 +134,21 @@ namespace AntDesign
         public RenderFragment<RowData<TItem>> RowTemplate { get; set; }
 
         /// <summary>
+        /// Custom renderer for expandable-row icons. The context provides the row record,
+        /// current expanded state, and a callback that toggles the row.
+        /// </summary>
+        [Parameter]
+        [PublicApi("1.7.0")]
+        public RenderFragment<TableExpandIconContext<TItem>> ExpandIcon { get; set; }
+
+        /// <summary>
+        /// Renders summary rows using the currently displayed (sorted, filtered, and paginated) data.
+        /// </summary>
+        [Parameter]
+        [PublicApi("1.7.0")]
+        public RenderFragment<IEnumerable<TItem>> Summary { get; set; }
+
+        /// <summary>
         /// Renders cells directly from initialized column definitions to reduce component creation for each row.
         /// Use <see cref="Column{TData}.CellRender"/> or <see cref="ActionColumn.CellRender"/> for row-specific content.
         /// </summary>
@@ -175,6 +191,23 @@ namespace AntDesign
         public RenderFragment<RowData<TItem>> ExpandTemplate { get; set; }
 
         /// <summary>
+        /// Force rendering expandable row content before the row is expanded.
+        /// In virtual mode, content is rendered only for rows mounted by the virtual list.
+        /// </summary>
+        /// <default value="false" />
+        [PublicApi("1.7.0")]
+        [Parameter]
+        public bool ForceRender { get; set; }
+
+        /// <summary>
+        /// Whether clicking anywhere on an expandable row toggles its expanded content.
+        /// </summary>
+        /// <default value="false" />
+        [PublicApi("1.7.0")]
+        [Parameter]
+        public bool ExpandRowByClick { get; set; }
+
+        /// <summary>
         /// Whether to show a control that expands or collapses all expandable rows on the current page.
         /// Only applies when <see cref="ExpandTemplate"/> is set.
         /// </summary>
@@ -192,6 +225,20 @@ namespace AntDesign
         /// </summary>
         [Parameter]
         public EventCallback<IEnumerable<string>> OnExpandedRowsChange { get; set; }
+
+        /// <summary>
+        /// Controls which rows are expanded. The keys are compared with the value returned by <see cref="RowKey"/>.
+        /// </summary>
+        [PublicApi("1.7.0")]
+        [Parameter]
+        public IEnumerable<string> ExpandedRowKeys { get; set; }
+
+        /// <summary>
+        /// Callback used by <c>@bind-ExpandedRowKeys</c> when the expanded row keys change.
+        /// </summary>
+        [PublicApi("1.7.0")]
+        [Parameter]
+        public EventCallback<IEnumerable<string>> ExpandedRowKeysChanged { get; set; }
 
         /// <summary>
         /// Initially, whether to expand all rows
@@ -225,6 +272,13 @@ namespace AntDesign
         /// </summary>
         [Parameter]
         public Func<TItem, IEnumerable<TItem>> TreeChildren { get; set; }
+
+        /// <summary>
+        /// The record property containing child rows when displaying tree data.
+        /// An explicit <see cref="TreeChildren"/> accessor takes precedence.
+        /// </summary>
+        [Parameter]
+        public string ChildrenColumnName { get; set; }
 
         /// <summary>
         /// Callback executed when table initialized, paging, sorting, and filtering changes.
@@ -262,6 +316,13 @@ namespace AntDesign
         /// </summary>
         [Parameter]
         public RenderFragment TitleTemplate { get; set; }
+
+        /// <summary>
+        /// A native table caption rendered before the column group and header.
+        /// </summary>
+        [PublicApi("1.7.0")]
+        [Parameter]
+        public RenderFragment Caption { get; set; }
 
         /// <summary>
         /// Footer text
@@ -483,8 +544,29 @@ namespace AntDesign
         }
 
 #endif
+        /// <summary>
+        /// Enables sticky table headers and the horizontal sticky scrollbar.
+        /// Set <see cref="StickyOffsetHeader"/> or <see cref="StickyOffsetScroll"/>
+        /// to control their viewport offsets.
+        /// </summary>
+        [Parameter]
+        public bool Sticky { get; set; }
+
         [Parameter]
         public int? StickyOffsetHeader { get; set; }
+
+        /// <summary>
+        /// Sets the bottom offset, in pixels, of the sticky horizontal scrollbar.
+        /// </summary>
+        [Parameter]
+        public int? StickyOffsetScroll { get; set; }
+
+        /// <summary>
+        /// Gets the element used as the sticky scrollbar's viewport and scroll container.
+        /// When unset, the browser window is used, matching React's default sticky container.
+        /// </summary>
+        [Parameter]
+        public ElementReference? StickyContainer { get; set; }
 
         [Inject]
         private IDomEventListener DomEventListener { get; set; }
@@ -571,6 +653,7 @@ namespace AntDesign
         public string GetSemanticStyle(string slot, string baseStyle = null)
         {
             var semanticStyle = _resolvedStyles != null && _resolvedStyles.TryGetValue(slot, out var value) ? value : null;
+            if (string.IsNullOrWhiteSpace(semanticStyle)) semanticStyle = null;
             if (string.IsNullOrWhiteSpace(baseStyle)) return semanticStyle;
             if (string.IsNullOrWhiteSpace(semanticStyle)) return baseStyle;
             return $"{baseStyle.Trim().TrimEnd(';')}; {semanticStyle}";
@@ -663,7 +746,7 @@ namespace AntDesign
         private bool ShouldRenderColGroup => ScrollX != null || ScrollY != null || IsSticky
             || ColumnContext?.Columns.Any(column => column is not ColumnBase baseColumn || baseColumn.RequiresColGroup) == true;
 
-        private string StickyHolderStyle => StickyOffsetHeader.HasValue ? $"top: {StickyOffsetHeader.Value}px;" : "";
+        private string StickyHolderStyle => StickyOffsetHeader.HasValue || Sticky ? $"top: {StickyOffsetHeader.GetValueOrDefault()}px;" : "";
 
         private ElementReference _wrapperRef;
         private ElementReference _tableHeaderRef;
@@ -696,7 +779,7 @@ namespace AntDesign
 
         private HashSet<string> _outsideParameters;
         private bool ServerSide => _hasRemoteDataSourceAttribute ? RemoteDataSource : Total > _dataSourceCount;
-        private bool IsSticky => StickyOffsetHeader.HasValue;
+        private bool IsSticky => Sticky || StickyOffsetHeader.HasValue || StickyOffsetScroll.HasValue;
         private bool IsEntityFrameworkCore => _dataSource is IQueryable<TItem> query && query.Provider.ToString().Contains("EntityFrameworkCore");
 
         private bool UseItemsProvider
@@ -798,19 +881,47 @@ namespace AntDesign
                 row.SetExpanded(expanded);
             }
 
+            var expandedRowKeys = GetExpandedRowKeys().ToArray();
             await OnExpandAll.InvokeAsync(expanded);
-            await OnExpandedRowsChange.InvokeAsync(GetExpandedRowKeys());
+            await OnExpandedRowsChange.InvokeAsync(expandedRowKeys);
+            await ExpandedRowKeysChanged.InvokeAsync(expandedRowKeys);
+            SyncControlledExpandedRowStates();
+            _shouldRender = true;
             await InvokeAsync(StateHasChanged);
         }
 
         private IEnumerable<string> GetExpandedRowKeys()
         {
+            var visited = new HashSet<RowData>();
             return _rootRowDataCache.Values
+                .SelectMany(row => EnumerateRows(row, visited))
                 .Where(row => !row.IsGrouping && row.Expanded)
                 .Select(row => row.DataKey)
                 .Where(key => key != null)
                 .Distinct(StringComparer.Ordinal)
                 .ToArray();
+        }
+
+        private IEnumerable<RowData<TItem>> EnumerateRows(RowData<TItem> rowData, HashSet<RowData> visited)
+        {
+            if (rowData == null || !visited.Add(rowData))
+            {
+                yield break;
+            }
+
+            yield return rowData;
+            if (rowData.Children == null)
+            {
+                yield break;
+            }
+
+            foreach (var child in rowData.Children.Values)
+            {
+                foreach (var descendant in EnumerateRows(child, visited))
+                {
+                    yield return descendant;
+                }
+            }
         }
 
         Task ITable.ToggleExpandAllAsync() => ToggleExpandAllAsync();
@@ -826,6 +937,41 @@ namespace AntDesign
                 .Select(item => _rootRowDataCache.TryGetValue(GetHashCode(item), out var rowData) ? rowData : null)
                 .Where(rowData => rowData != null && InternalRowExpandable(rowData))
                 .ToList();
+        }
+
+        private void SyncControlledExpandedRowStates()
+        {
+            if (!_expandedRowKeysParameterSupplied || _rootRowDataCache.Count == 0)
+            {
+                return;
+            }
+
+            var visited = new HashSet<RowData>();
+            foreach (var rowData in _rootRowDataCache.Values)
+            {
+                SyncControlledExpandedRowState(rowData, visited);
+            }
+        }
+
+        private void SyncControlledExpandedRowState(RowData<TItem> rowData, HashSet<RowData> visited)
+        {
+            if (rowData == null || !visited.Add(rowData))
+            {
+                return;
+            }
+
+            if (!rowData.IsGrouping)
+            {
+                rowData.Expanded = _controlledExpandedRowKeys.Contains(rowData.DataKey);
+            }
+
+            if (rowData.Children != null)
+            {
+                foreach (var child in rowData.Children.Values)
+                {
+                    SyncControlledExpandedRowState(child, visited);
+                }
+            }
         }
         bool ITable.HasHeaderTemplate => HeaderTemplate != null;
         bool ITable.HasRowTemplate => RowTemplate != null;
@@ -882,15 +1028,57 @@ namespace AntDesign
         void ITable.OnExpandChange(RowData rowData)
         {
             _preventRender = true;
+            var expandedRowKeys = GetExpandedRowKeys().ToArray();
             if (OnExpand.HasDelegate)
             {
                 OnExpand.InvokeAsync(rowData as RowData<TItem>);
             }
 
-            if (OnExpandedRowsChange.HasDelegate)
+            if (OnExpandedRowsChange.HasDelegate || ExpandedRowKeysChanged.HasDelegate)
             {
-                OnExpandedRowsChange.InvokeAsync(GetExpandedRowKeys());
+                _ = InvokeAsync(async () =>
+                {
+                    await OnExpandedRowsChange.InvokeAsync(expandedRowKeys);
+                    await ExpandedRowKeysChanged.InvokeAsync(expandedRowKeys);
+                });
             }
+
+            SyncControlledExpandedRowStates();
+        }
+
+        internal RenderFragment GetExpandIconContent(RowData rowData)
+        {
+            if (ExpandIcon != null && !rowData.IsGrouping && rowData.Record is TItem record)
+            {
+                var context = new TableExpandIconContext<TItem>
+                {
+                    Record = record,
+                    Expanded = rowData.Expanded,
+                    OnExpand = EventCallback.Factory.Create<MouseEventArgs>(this, args => ToggleExpandedRow(rowData, args))
+                };
+                return ExpandIcon(context);
+            }
+
+            return builder =>
+            {
+                builder.OpenElement(0, "button");
+                builder.AddAttribute(1, "type", "button");
+                builder.AddAttribute(2, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, args => ToggleExpandedRow(rowData, args)));
+                builder.AddEventStopPropagationAttribute(3, "onclick", true);
+                builder.AddAttribute(4, "class", $"ant-table-row-expand-icon {(rowData.Expanded ? "ant-table-row-expand-icon-expanded" : "ant-table-row-expand-icon-collapsed")}");
+                builder.AddAttribute(5, "aria-label", rowData.Expanded ? Locale.Collapse : Locale.Expand);
+                builder.AddAttribute(6, "aria-expanded", rowData.Expanded ? "true" : "false");
+                builder.CloseElement();
+            };
+        }
+
+        RenderFragment ITable.GetExpandIconContent(RowData rowData) => GetExpandIconContent(rowData);
+
+        private Task ToggleExpandedRow(RowData rowData, MouseEventArgs _)
+        {
+            rowData.Expanded = !rowData.Expanded;
+            ((ITable)this).OnExpandChange(rowData);
+            return Task.CompletedTask;
         }
 
         void ITable.AddSummaryRow(SummaryRow summaryRow)
@@ -1236,6 +1424,15 @@ namespace AntDesign
             ReloadAndInvokeChange();
         }
 
+        void ITable.ColumnControlledFilterValueChange()
+        {
+            RequestScrollToFirstRow();
+            ChangePageIndex(1);
+            InternalReload();
+            _selection?.OnDataSourceChange();
+            StateHasChanged();
+        }
+
         void ITable.ColumnSorterChange(IFieldColumn column)
         {
             RequestScrollToFirstRow();
@@ -1346,9 +1543,11 @@ namespace AntDesign
                 {
                     UpdateSelection(_outerSelectedRows);
                 }
+
+                RemoveMissingSelectedRows();
             }
 
-            _treeMode = (TreeChildren != null && (_showItems?.Any(x => TreeChildren(x)?.Any() == true) == true || OnExpand.HasDelegate)) || _groupedColumns.Count > 0;
+            _treeMode = (HasTreeChildrenSource && (_showItems?.Any(x => GetTreeChildren(x)?.Any() == true) == true || OnExpand.HasDelegate)) || _groupedColumns.Count > 0;
             if (_treeMode)
             {
                 _treeExpandIconColumnIndex = ExpandIconColumnIndex + (_selection != null && _selection.ColIndex <= ExpandIconColumnIndex ? 1 : 0);
@@ -1488,6 +1687,13 @@ namespace AntDesign
         {
             _outsideParameters ??= [.. parameters.ToDictionary().Keys];
 
+            if (parameters.TryGetValue<IEnumerable<string>>(nameof(ExpandedRowKeys), out var expandedRowKeys))
+            {
+                _expandedRowKeysParameterSupplied = true;
+                _controlledExpandedRowKeys = expandedRowKeys?.ToHashSet(StringComparer.Ordinal)
+                    ?? new HashSet<string>(StringComparer.Ordinal);
+            }
+
             await base.SetParametersAsync(parameters);
 
             if (AutoHeight)
@@ -1504,6 +1710,7 @@ namespace AntDesign
         protected override void OnParametersSet()
         {
             base.OnParametersSet();
+            SyncControlledExpandedRowStates();
             _resolvedClassNames = ClassNamesFunc?.Invoke(this) ?? ClassNames;
             _resolvedStyles = StylesFunc?.Invoke(this) ?? Styles;
             if (_preventRender)
@@ -1592,7 +1799,7 @@ namespace AntDesign
 
                 if (ScrollY != null || ScrollX != null || IsSticky || Resizable || AutoHeight)
                 {
-                    await JsInvokeAsync(JSInteropConstants.BindTableScroll, _wrapperRef, _tableBodyRef, _tableRef, _tableHeaderRef, ScrollX != null, ScrollY != null || IsSticky, Resizable, AutoHeight);
+                    await JsInvokeAsync(JSInteropConstants.BindTableScroll, _wrapperRef, _tableBodyRef, _tableRef, _tableHeaderRef, ScrollX != null, ScrollY != null || IsSticky, Resizable, AutoHeight, StickyContainer, StickyOffsetScroll.GetValueOrDefault());
                 }
 
                 if (ScrollY != null && ScrollY != null && _scrollBarWidth == null)
@@ -1789,9 +1996,9 @@ namespace AntDesign
                 return RowExpandable.Invoke(rowData);
             }
 
-            if (_treeMode && TreeChildren != null)
+            if (_treeMode && HasTreeChildrenSource)
             {
-                return TreeChildren(rowData.Data)?.Any() == true || OnExpand.HasDelegate;
+                return GetTreeChildren(rowData.Data)?.Any() == true || OnExpand.HasDelegate;
             }
 
             if (ExpandTemplate != null)
@@ -1800,6 +2007,32 @@ namespace AntDesign
             }
 
             return OnExpand.HasDelegate;
+        }
+
+        private bool HasTreeChildrenSource => TreeChildren != null || !string.IsNullOrWhiteSpace(ChildrenColumnName);
+
+        private string _resolvedChildrenColumnName;
+        private PropertyInfo _resolvedChildrenProperty;
+
+        private IEnumerable<TItem> GetTreeChildren(TItem item)
+        {
+            if (TreeChildren != null)
+            {
+                return TreeChildren(item);
+            }
+
+            if (string.IsNullOrWhiteSpace(ChildrenColumnName) || item is null)
+            {
+                return null;
+            }
+
+            if (!string.Equals(_resolvedChildrenColumnName, ChildrenColumnName, StringComparison.Ordinal))
+            {
+                _resolvedChildrenColumnName = ChildrenColumnName;
+                _resolvedChildrenProperty = typeof(TItem).GetProperty(ChildrenColumnName, BindingFlags.Instance | BindingFlags.Public);
+            }
+
+            return _resolvedChildrenProperty?.GetValue(item) as IEnumerable<TItem>;
         }
 
         private IEnumerable<TItem> SortFilterChildren(IEnumerable<TItem> children)

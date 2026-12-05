@@ -5,9 +5,14 @@
             DropdownStyle="max-height:400px;overflow:auto;"
 			Placeholder="Please select"
 			AllowClear
-			Multiple
-            SuffixIcon="icon"
 			TreeDefaultExpandAll>
+	<PrefixIcon>
+		<Icon Type="IconType.Outline.Search" />
+	</PrefixIcon>
+	<SuffixIcon>
+		<Icon Type="IconType.Outline.Smile" />
+	</SuffixIcon>
+	<ChildContent>
 	<TreeNode TItem="string" Key="parent 1" Title="parent 1">
 		<TreeNode TItem="string" Key="parent 1-0" Title="parent 1-0">
 			<TreeNode TItem="string" Key="leaf1" Title="my leaf" />
@@ -21,10 +26,10 @@
 			</TreeNode>
 		</TreeNode>
 	</TreeNode>
+	</ChildContent>
 </TreeSelect>
 
 @code {
 
   private string value;
-  private RenderFragment icon =@<Icon Type="@IconType.Outline.Smile" />;
 }

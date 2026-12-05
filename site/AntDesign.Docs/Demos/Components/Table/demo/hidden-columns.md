@@ -1,6 +1,7 @@
 ---
+order: 24
 title:
-  en-US: Hidden columns
+  en-US: Hidden Columns
   zh-CN: 隐藏列
 ---
 

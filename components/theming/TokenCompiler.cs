@@ -80,7 +80,7 @@ namespace AntDesign.Theming
         private static string Scale(string value, double factor)
         {
             if (!double.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var number)) return value;
-            return (number * factor).ToString("0.####################", System.Globalization.CultureInfo.InvariantCulture);
+            return (number * factor).ToString("R", System.Globalization.CultureInfo.InvariantCulture);
         }
 
         internal static void AddFontMap(IDictionary<string, string> values)
@@ -263,7 +263,7 @@ namespace AntDesign.Theming
 
         internal static double Parse(string value, double fallback) => double.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var number) ? number : fallback;
         private static double RoundJs(double value) => Math.Floor(value + .5);
-        internal static string Number(double value) => value.ToString("0.####################", System.Globalization.CultureInfo.InvariantCulture);
+        internal static string Number(double value) => value.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
     }
 
     public sealed class DarkThemeAlgorithm : IThemeAlgorithm

@@ -109,7 +109,7 @@
       },
       "blazor": {
         "url": "http://127.0.0.1:5000/en-US/components/icon?theme=light",
-        "scopeSelector": "#components-icon-demo-scriptUrl .code-box-demo",
+        "scopeSelector": "#components-icon-demo-scripturl .code-box-demo",
         "rootSelector": ".ant-space"
       },
       "styleProperties": [

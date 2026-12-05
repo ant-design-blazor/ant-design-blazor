@@ -1,5 +1,5 @@
 ---
-order: 10
+order: 9
 title:
   zh-CN: 手动上传
   en-US: Upload by Manually

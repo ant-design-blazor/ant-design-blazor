@@ -1,6 +1,6 @@
 @using AntDesign.Docs.Services
 
-<Popover Visible="@_popoverVisible" OnVisibleChange="OnPopoverVisibleChange" ContentTemplate="@ResultPanel" Trigger="@(new[] { Trigger.Focus })" Placement="Placement.BottomRight" PopupWidthMode="content" PopupMaxWidth="calc(100vw - 32px)" OverlayClassName="docs-search-overlay">
+<Popover Visible="@_popoverVisible" OnVisibleChange="OnPopoverVisibleChange" ContentTemplate="@ResultPanel" Trigger="@(Array.Empty<Trigger>())" Placement="Placement.BottomLeft" PopupWidthMode="custom" PopupWidth="540px" PopupMaxWidth="calc(100vw - 32px)" OverlayClassName="docs-search-overlay">
     <div id="search-box" class="docs-search-box">
         <Icon Type="search" Class="docs-search-icon" />
         <input id="docs-search-input" class="docs-search-input" value="@_query" @oninput="OnSearchInput" @onfocus="OnSearchFocus" @onblur="OnSearchBlur" @onkeydown="OnSearchKeyDown" placeholder="@Placeholder" aria-label="@Placeholder" autocomplete="off" />

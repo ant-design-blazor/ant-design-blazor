@@ -1,7 +1,7 @@
 ---
-order: 27
+order: 32
 title:
-  en-US: Ellipsis Column
+  en-US: ellipsis column
   zh-CN: 单元格自动省略
 ---
 

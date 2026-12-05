@@ -1,5 +1,5 @@
 ---
-order: 9
+order: 11
 title:
   zh-CN: 重置
   en-US: Reset

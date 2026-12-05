@@ -37,6 +37,8 @@ export class eventHelper {
       }
       obj.__antImmediateOpenTriggerClick = (args.composedPath?.() ?? []).some(target =>
         target instanceof Element && target.hasAttribute('data-ant-immediate-open-click'));
+      obj.__antSelectDropdownClick = (args.composedPath?.() ?? []).some(target =>
+        target instanceof Element && target.closest('.ant-select-dropdown') !== null);
       const cache = new Set();
       const json = JSON.stringify(obj, (k, v) => {
         if (typeof v === 'object' && v !== null) {

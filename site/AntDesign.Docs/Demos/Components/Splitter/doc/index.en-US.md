@@ -12,4 +12,6 @@ Can be used to separate areas horizontally or vertically. When you need to freel
 
 Set `ShowCollapsibleIcon` on `SplitterPanel` to always show or hide collapse buttons, or show them only while hovering the divider.
 
+Set `DestroyOnHidden` on `Splitter` to remove every collapsed panel's content from the render tree. Set it on an individual `SplitterPanel` to override the parent setting.
+
 The `customize` demo also shows custom dragger/collapse icons and Splitter component tokens.

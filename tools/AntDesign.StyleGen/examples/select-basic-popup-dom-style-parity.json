@@ -55,7 +55,8 @@
           "runtimeIdPattern": "^(?:ant-blazor-[a-zA-Z0-9_-]+|_[rR]_[a-zA-Z0-9_-]+)$",
           "removeAttributes": ["_bl_*"],
           "removeClassPatterns": ["^css-dev-only-do-not-override-", "^css-var-_[rR]_", "^css-[a-zA-Z0-9]+$"],
-          "removeCommentMarkers": ["<!--!-->"]
+          "removeCommentMarkers": ["<!--!-->"],
+          "normalizeStyleAttributes": true
         },
         "ignoredSemanticAttributes": {
           "popup.root": ["style"]

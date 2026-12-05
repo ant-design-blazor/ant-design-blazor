@@ -4,38 +4,25 @@
 @{
     var tokens = ComponentTokenCatalog.Get(Component);
     var globalTokens = ComponentTokenCatalog.GetGlobal(Component);
+    var headingOnly = tokens.Count == 0 && globalTokens.Count == 0;
 }
 
-<section class="markdown api-container component-token-documentation" id="design-token">
-    <h2>@(IsChinese ? "Design Token" : "Design Token")</h2>
-    @if (tokens.Count == 0 && globalTokens.Count == 0
-        && !string.Equals(Component, "icon", StringComparison.OrdinalIgnoreCase))
-    {
-        <p>
-            @if (IsChinese)
-            {
-                <text>React v6 未为此组件定义专属 Design Token。组件仍使用 Ant Design 的共享全局主题；可在<a href="/@Language/docs/customize-theme#global-token-reference">定制主题</a>中查看和自定义全局 Token。</text>
-            }
-            else
-            {
-                <text>React v6 does not define component-specific Design Tokens for this component. It still uses the shared Ant Design theme; see <a href="/@Language/docs/customize-theme#global-token-reference">Customize Theme</a> to review and customize global tokens.</text>
-            }
-        </p>
-    }
+<section class="markdown api-container component-token-documentation@(headingOnly ? " component-token-documentation-heading-only" : string.Empty)">
+    <h2 id="design-token">@(IsChinese ? "Design Token" : "Design Token")</h2>
     @if (tokens.Count > 0)
     {
-        <h3>@(IsChinese ? "组件 Token" : "Component Token")</h3>
-        <p>
-            @if (IsChinese)
-            {
-                <text>以下组件级 Design Token 与 React v6 同步。可通过 <code>ConfigProvider</code> 的 <code>ThemeConfig.Components</code> 自定义；CSS 变量可用于样式覆盖。完整全局 token 列表见<a href="/@Language/docs/customize-theme#global-token-reference">定制主题</a>。</text>
-            }
-            else
-            {
-                <text>Component-level Design Tokens are synchronized with React v6. Customize them through <code>ConfigProvider</code> <code>ThemeConfig.Components</code>; CSS variables are available for style overrides. See <a href="/@Language/docs/customize-theme#global-token-reference">Customize Theme</a> for the complete global token reference.</text>
-            }
-        </p>
-        <table class="api properties-api">
+        <div class="component-token-section-heading" role="button" tabindex="0"
+             aria-expanded="@(_componentTokensExpanded ? "true" : "false")" @onclick="() => ToggleSection(component: true)"
+             @onkeydown="args => OnSectionKeyDown(args, component: true)">
+            <Icon Type="@IconType.Outline.Right" Class="@GetSectionArrowClass(_componentTokensExpanded)" />
+            <span>@(IsChinese ? "组件 Token" : "Component Token")</span>
+            <Tooltip Title="@(IsChinese ? "通过 ConfigProvider 的 ThemeConfig.Components 自定义组件 Token。" : "Customize component tokens through ConfigProvider ThemeConfig.Components.")">
+                <span class="component-token-section-help"><Icon Type="@IconType.Outline.QuestionCircle" />@(IsChinese ? "如何使用？" : "How to use?")</span>
+            </Tooltip>
+        </div>
+        @if (_componentTokensExpanded)
+        {
+        <table class="api properties-api component-token-table">
             <thead>
                 <tr>
                     <th>@(IsChinese ? "Token" : "Token")</th>
@@ -71,14 +58,21 @@
                 }
             </tbody>
         </table>
+        }
     }
     @if (globalTokens.Count > 0)
     {
-        <h3>@(IsChinese ? "全局 Token" : "Global Token")</h3>
-        <p>
-            @(IsChinese ? "以下为 React v6 记录的此组件使用的全局 Token。通过 ConfigProvider 的 ThemeConfig.Token 修改，默认值与 Blazor 默认算法一致。" : "These global tokens are used by this component in React v6. Customize them through ConfigProvider ThemeConfig.Token. Defaults are resolved by the Blazor default algorithm.")
-            <a href="/@Language/docs/customize-theme#global-token-reference">@(IsChinese ? "定制主题" : "Customize Theme")</a>
-        </p>
+        <div class="component-token-section-heading" role="button" tabindex="0"
+             aria-expanded="@(_globalTokensExpanded ? "true" : "false")" @onclick="() => ToggleSection(component: false)"
+             @onkeydown="args => OnSectionKeyDown(args, component: false)">
+            <Icon Type="@IconType.Outline.Right" Class="@GetSectionArrowClass(_globalTokensExpanded)" />
+            <span>@(IsChinese ? "全局 Token" : "Global Token")</span>
+            <Tooltip Title="@(IsChinese ? "通过 ConfigProvider 的 ThemeConfig.Token 自定义全局 Token。完整列表见定制主题文档。" : "Customize global tokens through ConfigProvider ThemeConfig.Token. See Customize Theme for the full reference.")">
+                <span class="component-token-section-help"><Icon Type="@IconType.Outline.QuestionCircle" />@(IsChinese ? "如何使用？" : "How to use?")</span>
+            </Tooltip>
+        </div>
+        @if (_globalTokensExpanded)
+        {
         <table class="api properties-api global-token-table">
             <thead>
                 <tr>
@@ -102,8 +96,13 @@
                 }
             </tbody>
         </table>
+        }
     }
     <style>
+        .component-token-section-heading { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; cursor: pointer; font-size: 14px; line-height: 22px; }
+        .component-token-section-arrow { color: var(--ant-color-text-secondary, rgba(0,0,0,.45)); transition: transform var(--ant-motion-duration-mid, .2s); }
+        .component-token-section-arrow-expanded { transform: rotate(90deg); }
+        .component-token-section-help { display: inline-flex; align-items: center; gap: 4px; color: var(--ant-color-text-tertiary, rgba(0,0,0,.45)); cursor: help; }
         .design-token-color-value, .design-token-motion-value { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; }
         .design-token-color-swatch { display: inline-block; flex: 0 0 10px; width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 0 1px rgb(0 0 0 / 10%); }
         .design-token-motion-value { align-items: flex-start; flex-direction: column; }
@@ -120,6 +119,24 @@
     [Parameter] public string Language { get; set; } = "en-US";
 
     private bool IsChinese => string.Equals(Language, "zh-CN", StringComparison.OrdinalIgnoreCase);
+    private bool _componentTokensExpanded = true;
+    private bool _globalTokensExpanded = true;
+
+    private void ToggleSection(bool component)
+    {
+        if (component) _componentTokensExpanded = !_componentTokensExpanded;
+        else _globalTokensExpanded = !_globalTokensExpanded;
+    }
+
+    private void OnSectionKeyDown(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs args, bool component)
+    {
+        if (args.Key is "Enter" or " ") ToggleSection(component);
+    }
+
+    private static string GetSectionArrowClass(bool expanded) => expanded
+        ? "component-token-section-arrow component-token-section-arrow-expanded"
+        : "component-token-section-arrow";
+
     private static bool IsColorToken(string name, string type, string value)
     {
         if (name?.Contains("shadow", StringComparison.OrdinalIgnoreCase) == true

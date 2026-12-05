@@ -5,6 +5,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 
@@ -78,6 +79,10 @@ namespace AntDesign
         /// <default value="true" />
         [Parameter]
         public bool Preview { get; set; } = true;
+
+        /// <summary>Options for image preview behavior, including zoom, dragging, mask, and callbacks.</summary>
+        [Parameter]
+        public ImagePreviewOptions PreviewSettings { get; set; } = new();
 
         /// <summary>Whether the image preview popup mask is visible.</summary>
         [Parameter]
@@ -204,6 +209,12 @@ namespace AntDesign
         public EventCallback<MouseEventArgs> OnClick { get; set; }
 
         /// <summary>
+        /// Callback executed when the image fails to load, after the fallback source is applied.
+        /// </summary>
+        [Parameter]
+        public EventCallback<ErrorEventArgs> OnError { get; set; }
+
+        /// <summary>
         /// Locale data for component
         /// </summary>
         [Parameter]
@@ -211,6 +222,8 @@ namespace AntDesign
 
         [CascadingParameter]
         private ImagePreviewGroup Group { get; set; }
+
+        internal ImagePreviewOptions CurrentPreviewSettings => Group?.PreviewSettings ?? PreviewSettings;
 
         [Inject]
         private ImageService ImageService { get; set; }
@@ -291,12 +304,17 @@ namespace AntDesign
             Group?.AddImage(this);
         }
 
-        private void HandleOnError()
+        private async Task HandleOnError(ErrorEventArgs args)
         {
             Src = Fallback;
 
             _loaded = true;
             _isError = true;
+
+            if (OnError.HasDelegate)
+            {
+                await OnError.InvokeAsync(args);
+            }
         }
 
         private void HandleOnLoad()
@@ -325,11 +343,14 @@ namespace AntDesign
         private void ShowPreview()
         {
             var images = Group?.Images ?? new List<Image>() { this };
-            var index = images.IndexOf(this);
-
-            _imageRef = ImageService.OpenImages(images);
+            _imageRef = ImageService.OpenImages(images, Group, Group?.Items, Group?.Fallback);
+            if (_imageRef == null)
+                return;
+            _imageRef.SetTriggerElement(Ref);
+            var index = Group?.GetPreviewIndex(this) ?? 0;
             _imageRef.OnClosed += OnPreviewClose;
-            _imageRef.SwitchTo(index);
+            _imageRef.SetInitialIndex(index);
+            _ = _imageRef.NotifyOpenChange(true);
 
             if (PreviewVisibleChanged.HasDelegate)
             {

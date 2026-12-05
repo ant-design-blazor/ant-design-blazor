@@ -77,6 +77,24 @@
     }
 
     [Fact]
+    public async Task Supports_paste_and_drag_drop_callbacks_without_opening_picker_on_click()
+    {
+        JSInterop.SetupVoid(JSInteropConstants.AddPasteEventListener, _ => true);
+        JSInterop.SetupVoid(JSInteropConstants.AddFileClickEventListener, _ => true);
+        DragEventArgs droppedEvent = null;
+        var cut = Context.Render(@<Upload Action="https://example.com/upload"
+            OpenFileDialogOnClick="false" Pastable="true"
+            OnDrop="args => droppedEvent = args">Upload</Upload>);
+
+        Assert.Contains(JSInterop.Invocations, invocation => invocation.Identifier == JSInteropConstants.AddPasteEventListener);
+        Assert.DoesNotContain(JSInterop.Invocations, invocation => invocation.Identifier == JSInteropConstants.AddFileClickEventListener);
+
+        var args = new DragEventArgs { Type = "drop" };
+        await cut.Find(".ant-upload-wrapper").TriggerEventAsync("ondrop", args);
+        Assert.Same(args, droppedEvent);
+    }
+
+    [Fact]
     public void Applies_semantic_classes_and_styles_to_upload_slots()
     {
         JSInterop.SetupVoid(JSInteropConstants.AddFileClickEventListener, _ => true);

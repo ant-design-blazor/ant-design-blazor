@@ -7,10 +7,8 @@ title:
 
 ## zh-CN
 
-将多个资源地址作为数组传给 `IconFont.ScriptUrl`，即可管理 [iconfont.cn](https://iconfont.cn/) 图标。组件与 React 一样反向、逐个加载资源，保留数组定义的同名图标覆盖顺序。多个实例共享加载中的请求，某个资源加载失败也不会阻止后续资源。
-
-
+从 `@ant-design/icons@4.1.0` 开始，`scriptUrl` 可以使用数组，为一个 `<Icon />` 管理来自多个 [iconfont.cn](https://iconfont.cn/) 资源的图标。如果多个资源存在同名图标，则按数组顺序覆盖。
 
 ## en-US
 
-Pass an array of resource URLs to `IconFont.ScriptUrl` to combine [iconfont.cn](https://iconfont.cn/) collections. As in React, scripts load sequentially in reverse order to preserve array-defined precedence for duplicate icon names. Instances share pending requests, and a failed resource does not block the remaining resources.
+You can use `scriptUrl` as an array after `@ant-design/icons@4.1.0`, to manage icons in one `<Icon />` from multiple [iconfont.cn](https://iconfont.cn/) resources. If an icon with a duplicate name is in resources, it will be overridden in array order.

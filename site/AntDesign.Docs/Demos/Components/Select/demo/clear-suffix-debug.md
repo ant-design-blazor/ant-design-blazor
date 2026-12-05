@@ -1,5 +1,5 @@
 ---
-order: 90
+order: 20
 debug: true
 title:
   zh-CN: 清除与后缀交互

@@ -1,7 +1,7 @@
 ---
 order: 5
 title:
-  en-US: Header
+  en-US: Filter and sorter
   zh-CN: 表头
 ---
 

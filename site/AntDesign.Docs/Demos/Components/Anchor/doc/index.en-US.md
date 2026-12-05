@@ -19,6 +19,7 @@ For displaying anchor hyperlinks on page and jumping between them.
 | Property | Description | Type | Default | Version |
 | --- | --- | --- | --- | --- |
 | Affix | Fixed mode of Anchor | boolean | true |  |
+| Direction | Anchor layout direction | `vertical` \| `horizontal` | `vertical` | 5.2.0 |
 | Bounds | Bounding distance of anchor area | number | 5(px) |  |
 | GetContainer | Scrolling container | () => HTMLElement | () => window |  |
 | OffsetBottom | Pixels to offset from bottom when calculating position of scroll | number | - |  |
@@ -28,8 +29,13 @@ For displaying anchor hyperlinks on page and jumping between them.
 | GetCurrentAnchor | Customize the anchor highlight | () => string | - |  |
 | TargetOffset | Anchor scroll offset, default as `offsetTop`, [example](#components-anchor-demo-targetOffset) | number | `offsetTop` |  |
 | OnChange | Listening for anchor link change | (currentActiveLink: string) => void |  |  |
+| Replace | Replace the current history entry when a link is clicked | boolean | false | 5.7.0 |
+| ClassNames / Styles | Customize semantic structure classes and styles (`root`, `item`, `itemTitle`, `indicator`) | `IReadOnlyDictionary<string, string>` / `IReadOnlyDictionary<string, string>` | - | 6.0.0 |
+| Items | Data-driven links with nested `Children` | `IReadOnlyList<AnchorItem>` | - | 5.1.0 |
 | Key | used to refresh links list when the key changed | string |  |  |
 | ChildContent | Additional Content | RenderFragment |  |  |
+
+`Items` is preferred for data-driven navigation. Each `AnchorItem` supports `Key`, `Href`, `Title` or rich `TitleContent`, `Target`, `Replace`, `TargetOffset`, and nested `Children`. Declarative `AnchorLink` children remain supported.
 
 ### Link Props
 
@@ -37,4 +43,7 @@ For displaying anchor hyperlinks on page and jumping between them.
 | -------- | ----------------------------------------- | ----------------- | ------- | ------- |
 | Href     | target of hyperlink                       | string            |         |         |
 | Title    | content of hyperlink                      | string\|ReactNode |         |         |
+| TitleContent | Optional rich link title content | RenderFragment | - | - |
 | Target   | Specifies where to display the linked URL | string            |         |         |
+| Replace | Replace the current history entry | boolean | false | 5.7.0 |
+| TargetOffset | Per-link scroll offset; takes precedence over the Anchor offset | number | - | 6.4.0 |

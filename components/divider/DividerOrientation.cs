@@ -6,6 +6,8 @@ namespace AntDesign
 {
     public enum DividerOrientation
     {
+        Horizontal,
+        Vertical,
         Left,
         Right,
         Center,

@@ -1,8 +1,8 @@
 ---
-order: 16
+order: 11
 title:
-  zh-CN: 自定义样式
-  en-US: Style and classNames
+  zh-CN: 自定义语义 DOM 样式
+  en-US: Custom semantic DOM styling
 ---
 
 ## zh-CN

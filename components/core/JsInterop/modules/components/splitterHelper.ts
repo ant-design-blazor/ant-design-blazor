@@ -95,6 +95,10 @@ export class splitterHelper {
     };
     let disposed = false;
     let dragState = null;
+    let lastContainerSize = 0;
+    let lastSizes = [];
+    let resizeObserver = null;
+    let resizeFrame = 0;
 
     const dispose = () => {
       if (disposed)
@@ -106,6 +110,9 @@ export class splitterHelper {
         dragger.removeEventListener(dblclick, onDoubleClick);
         dragger.removeEventListener(touchstart, preventDefault);
       });
+      resizeObserver?.disconnect();
+      if (resizeFrame)
+        cancelAnimationFrame(resizeFrame);
     };
 
     const preventDefault = (event) => event.preventDefault();
@@ -118,6 +125,8 @@ export class splitterHelper {
     const initialSizes = containerSize
       ? autoPercentages(requestedSizes, minPercentages, maxPercentages).map((size) => size * containerSize)
       : panes.map((pane) => sizeOf(pane));
+    lastContainerSize = containerSize;
+    lastSizes = [...initialSizes];
     const initialSizeValues = initialSizes.map((size) => `${size}px`);
     const initialRenderSizeValues = initialSizes.map((size) => `${Number(size.toFixed(3))}px`);
     const setAriaValues = () => {
@@ -163,6 +172,44 @@ export class splitterHelper {
       pane.style.flexBasis = initialSizeValues[index];
       pane.style.flexGrow = "0";
     });
+    lastContainerSize = sizeOf(container) || containerSize;
+    lastSizes = panes.map((pane) => sizeOf(pane));
+
+    const resizePanes = () => {
+      resizeFrame = 0;
+      if (disposed || dragState)
+        return;
+
+      const nextContainerSize = sizeOf(container);
+      if (!nextContainerSize || !lastContainerSize || Math.abs(nextContainerSize - lastContainerSize) < 0.5)
+        return;
+
+      const ratios = lastSizes.map((size) => size / lastContainerSize);
+      const minRatios = paneOptions.map((option) => toPercentage(option.min, nextContainerSize) ?? 0);
+      const maxRatios = paneOptions.map((option) => toPercentage(option.max, nextContainerSize) ?? 1);
+      const nextRatios = fitPercentages(ratios, minRatios, maxRatios);
+      const nextSizes = nextRatios.map((ratio) => ratio * nextContainerSize);
+
+      panes.forEach((pane, index) => {
+        pane.style[dimension] = `${nextSizes[index]}px`;
+        pane.style.flexBasis = `${nextSizes[index]}px`;
+        pane.style.flexGrow = "0";
+      });
+
+      lastContainerSize = nextContainerSize;
+      lastSizes = nextSizes;
+      const values = nextSizes.map((size) => `${Number(size.toFixed(3))}px`);
+      setAriaValues();
+      component.invokeMethodAsync("InitializeSizes", values);
+    };
+
+    if (typeof ResizeObserver !== "undefined") {
+      resizeObserver = new ResizeObserver(() => {
+        if (!resizeFrame)
+          resizeFrame = requestAnimationFrame(resizePanes);
+      });
+      resizeObserver.observe(container);
+    }
 
     const onPointerDown = (event) => {
       const dragger = event.currentTarget;
@@ -252,6 +299,8 @@ export class splitterHelper {
         dragger.releasePointerCapture(event.pointerId);
 
       const sizes = panes.map((pane) => `${Math.round(sizeOf(pane))}px`);
+      lastContainerSize = sizeOf(container);
+      lastSizes = panes.map((pane) => sizeOf(pane));
       const preview = dragger.parentElement.querySelector(":scope > .ant-splitter-bar-preview");
       preview?.classList.remove("ant-splitter-bar-preview-active");
       dragState = null;

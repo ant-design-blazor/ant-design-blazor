@@ -184,8 +184,6 @@ export class Overlay {
   private usesFixedViewportCoordinates(): boolean {
     return this.isContainerBody && this.isTriggerFixed;
   }
-  private lastScrollPosition: number; //used only if isTriggerFixed === true
-
   private scrollbarSize: {
     horizontalHeight: number,
     verticalWidth: number
@@ -487,34 +485,15 @@ export class Overlay {
   }  
 
   private onScroll() {
-    // A popup mounted in a local container uses that container's coordinate
-    // space. Document scrolling moves both the trigger and container in the
-    // viewport, so recompute their relative position when either scrolls.
-    if (!this.isContainerBody) {
-      this.calculatePosition(true, false, this.overlayPreset);
-      return;
-    }
+    // A body-mounted popup for a fixed/stuck trigger already uses viewport
+    // coordinates. Document scrolling does not move that trigger, so leave
+    // the popup coordinates untouched; applying the document delta (or
+    // recalculating against document-space trigger data) makes it drift away.
+    if (this.isContainerBody && this.isTriggerFixed && this.scrollableContainers.length === 0) return;
 
-    if (this.isTriggerFixed && this.scrollableContainers.length==0) {
-      if (this.lastScrollPosition !== window.pageYOffset) {
-        const diff = window.pageYOffset - this.lastScrollPosition; //positive -> down, negative -> up        
-        this.position.top += diff;
-        this.position.bottom = Overlay.reversePositionValue(this.position.top, this.containerInfo.scrollHeight, this.getOverlayHeight());
-        this.sanitizeCalculatedPositions();
-        this.applyLocation();
-        this.lastScrollPosition = window.pageYOffset;
-      }
-    } else {
-      //Commented out code is a non-optimized calculation only if overlay stops fitting during scroll
-      //It misses active check for initialPlacement being different to current placement
-      // this.getKeyElementDimensions(false);
-      // this.containerBoundarySize = this.getContainerBoundarySize();
-      // if (!this.overlayFitsContainer("horizontal", this.position.left, this.position.right)
-      //   || !this.overlayFitsContainer("vertical", this.position.top, this.position.bottom)) {    
-      //     this.calculatePosition(true, false, this.overlayPreset)
-      // }    
-      this.calculatePosition(true, false, this.overlayPreset);
-    }
+    // Local scroll containers can move a fixed/sticky trigger within the
+    // viewport, so recalculate its position from the live geometry.
+    this.calculatePosition(true, false, this.overlayPreset);
   }
 
   private onMotionEnd(event: Event) {
@@ -624,7 +603,6 @@ export class Overlay {
       }
       return this.position;
     }
-    this.lastScrollPosition = window.pageYOffset;
     this.recentPlacement = this.placement;
     this.overlayPreset = overlayPreset;
 

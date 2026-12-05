@@ -8,45 +8,173 @@ cols: 1
 
 Semantic vector graphics.
 
-## How to use {#how-to-use}
-
-Before using icons, install the `AntDesign` NuGet package:
-
-```bash
-dotnet add package AntDesign
-```
-
-> **Tip:** The package includes the generated v6 SVG icon catalog from `AntDesign.Icons`; no separate icon package, SVG files, or icon-font stylesheet is required.
-
-Set `Type` to an icon name and `Theme` to `Outline`, `Fill`, or `TwoTone`. The searchable gallery below lists the available icons.
-
 ## API
 
 ### Common Icon {#common-icon}
 
-| Property | Description | Type | Default |
-| --- | --- | --- | --- |
-| Class | Additional CSS class | string | - |
-| Rotate | Rotate by n degrees | int | `0` |
-| Spin | Whether to rotate the icon with animation | bool | false |
-| Style | Inline CSS styles, such as `font-size` and `color` | string | - |
-| TwoToneColor | Optional primary color or primary/secondary color pair; when set, selects the TwoTone theme and calculates the secondary color if only the primary is specified | `OneOf<string, string[]>` | - |
+| Property | Description | Type | Default | Version | [Global Config](/en-US/components/configprovider#api) |
+| --- | --- | --- | --- | --- | --- |
+| className | The className of Icon | string | - |  | × |
+| rotate | Rotate by n degrees (not working in IE9) | number | - |  | × |
+| spin | Rotate icon with animation | boolean | false |  | × |
+| style | The style properties of icon, like `fontSize` and `color` | CSSProperties | - |  | × |
+| `twoToneColor` | Only supports the two-tone icon. Specify the primary color, or primary and secondary colors | string \| [string, string] | - |  | × |
 
-The generated icon names use the same theme suffixes as React: `Outlined`, `Filled`, and `TwoTone`. Use a named component when the icon is known at compile time; use `Icon` with `Type` and `Theme` when selecting an icon at runtime.
+We still have three different themes for icons, icon component name is the icon name suffixed by the theme name.
 
-```razor
-@using AntDesign.Icons
+```jsx
+import { StarOutlined, StarFilled, StarTwoTone } from '@ant-design/icons';
 
-<Space>
-    <StarOutlined />
-    <StarFilled />
-    <StarTwoTone TwoToneColor="#eb2f96" />
-</Space>
+<StarOutlined />
+<StarFilled />
+<StarTwoTone twoToneColor="#eb2f96" />
 ```
 
-<details class="docs-blazor-api"><summary>Blazor-specific and inherited parameters</summary>
+### Custom Icon {#custom-icon}
 
-| Property | Description | Type | Default |
+| Property | Description | Type | Default | Version | [Global Config](/en-US/components/configprovider#api) |
+| --- | --- | --- | --- | --- | --- |
+| component | The component used for the root node | ComponentType&lt;CustomIconComponentProps> | - |  | × |
+| rotate | Rotate degrees (not working in IE9) | number | - |  | × |
+| spin | Rotate icon with animation | boolean | false |  | × |
+| style | The style properties of icon, like `fontSize` and `color` | CSSProperties | - |  | × |
+
+### About SVG icons {#about-svg-icons}
+
+We introduced SVG icons in version `3.9.0`, replacing font icons. This has the following benefits:
+
+- Complete offline usage of icons, without dependency on a CDN-hosted font icon file (No more empty square during downloading and no need to deploy icon font files locally either!)
+- Much more display accuracy on lower-resolution screens
+- The ability to choose icon color
+- No need to change built-in icons with overriding styles by providing more props in component
+
+More discussion of SVG icon reference at [#10353](https://github.com/ant-design/ant-design/issues/10353).
+
+> ⚠️ Given the extra bundle size caused by all SVG icons imported in 3.9.0, we will provide a new API to allow developers to import icons as needed, you can track [#12011](https://github.com/ant-design/ant-design/issues/12011) for updates.
+>
+> While you wait, you can use [webpack plugin](https://github.com/Beven91/webpack-ant-icon-loader) from the community to chunk the icon file.
+
+The properties `theme`, `component` and `twoToneColor` were added in `3.9.0`. The best practice is to pass the property `theme` to every `<Icon />` component.
+
+```jsx
+import { MessageOutlined } from '@ant-design/icons';
+
+<MessageOutlined style={{ fontSize: '16px', color: '#08c' }} />;
+```
+
+All the icons will render to `<svg>`. You can still set `style` and `className` for size and color of icons.
+
+```jsx
+<Icon type="message" style={{ fontSize: '16px', color: '#08c' }} theme="outlined" />
+```
+
+### Set TwoTone Color {#set-two-tone-color}
+
+When using the two-tone icons, you can use the static methods `getTwoToneColor()` and `setTwoToneColor(colorString)` to specify the primary color.
+
+```jsx
+import { getTwoToneColor, setTwoToneColor } from '@ant-design/icons';
+
+setTwoToneColor('#eb2f96');
+getTwoToneColor(); // #eb2f96
+```
+
+### Custom Font Icon {#custom-font-icon}
+
+We added a `createFromIconfontCN` function to help developer use their own icons deployed at [iconfont.cn](https://iconfont.cn/) in a convenient way.
+
+> This method is specified for [iconfont.cn](https://iconfont.cn/).
+
+```jsx
+import React from 'react';
+import { createFromIconfontCN } from '@ant-design/icons';
+import ReactDOM from 'react-dom/client';
+
+const MyIcon = createFromIconfontCN({
+  scriptUrl: '//at.alicdn.com/t/font_8d5l8fzk5b87iudi.js', // generate in iconfont.cn
+});
+
+ReactDOM.createRoot(mountNode).render(<MyIcon type="icon-example" />);
+```
+
+It creates a component that uses SVG sprites in essence.
+
+The following options are available:
+
+| Property | Description | Type | Default | Version | [Global Config](/en-US/components/configprovider#api) |
+| --- | --- | --- | --- | --- | --- |
+| `extraCommonProps` | Define extra properties to the component | `{ [key: string]: any }` | `{}` |  | × |
+| `scriptUrl` | The URL generated by iconfont.cn project. Support string[] after @ant-design/icons@4.1.0 | <code>string &#124; string[]</code> | - |  | × |
+
+The property `scriptUrl` should be set to import the SVG sprite symbols.
+
+See [iconfont.cn documents](https://iconfont.cn/help/detail?spm=a313x.7781069.1998910419.15&helptype=code) to learn about how to generate `scriptUrl`.
+
+### Custom SVG Icon {#custom-svg-icon}
+
+You can import SVG icon as a react component by using `webpack` and [`@svgr/webpack`](https://www.npmjs.com/package/@svgr/webpack). `@svgr/webpack`'s `options` [reference](https://github.com/smooth-code/svgr#options).
+
+```js
+// webpack.config.js
+module.exports = {
+  // ... other config
+  test: /\.svg(\?v=\d+\.\d+\.\d+)?$/,
+  use: [
+    {
+      loader: 'babel-loader',
+    },
+    {
+      loader: '@svgr/webpack',
+      options: {
+        babel: false,
+        icon: true,
+      },
+    },
+  ],
+};
+```
+
+You can import SVG icon as a react component by using `vite` and [`vite-plugin-svgr`](https://www.npmjs.com/package/vite-plugin-svgr). `@svgr/webpack`'s `options` [reference](https://github.com/smooth-code/svgr#options).
+
+```js
+// vite.config.js
+export default defineConfig(() => ({
+  // ... other config
+  plugins: [svgr({ svgrOptions: { icon: true } })],
+}));
+```
+
+```jsx
+import React from 'react';
+import Icon from '@ant-design/icons';
+import MessageSvg from 'path/to/message.svg'; // path to your '*.svg' file.
+
+// import MessageSvg from 'path/to/message.svg?react'; // use vite path to your '*.svg?react' file.
+import ReactDOM from 'react-dom/client';
+
+// in create-react-app:
+// import { ReactComponent as MessageSvg } from 'path/to/message.svg';
+
+ReactDOM.createRoot(mountNode).render(<Icon component={MessageSvg} />);
+```
+
+The following properties are available for the component:
+
+| Property | Description | Type | Readonly | Version | [Global Config](/en-US/components/configprovider#api) |
+| --- | --- | --- | --- | --- | --- |
+| className | The computed class name of the `svg` element | string | - |  | × |
+| fill | Define the color used to paint the `svg` element | string | `currentColor` |  | × |
+| height | The height of the `svg` element | string \| number | `1em` |  | × |
+| style | The computed style of the `svg` element | CSSProperties | - |  | × |
+| width | The width of the `svg` element | string \| number | `1em` |  | × |
+
+<details class="docs-blazor-api"><summary>Blazor usage and additional parameters</summary>
+
+Use named icon components for compile-time icon names, or use `Icon` with `Type` and `Theme` when the icon is selected at runtime. Blazor's generated names use the `Outlined`, `Filled`, and `TwoTone` suffixes.
+
+The common `Icon` API also includes these Blazor and inherited parameters:
+
+| Parameter | Description | Type | Default |
 | --- | --- | --- | --- |
 | Alt | Alternative text for the icon | string | - |
 | AriaLabel | Value of the `aria-label` attribute | string | - |
@@ -64,18 +192,17 @@ The generated icon names use the same theme suffixes as React: `Outlined`, `Fill
 | Type | Name of the generated icon to render | string | - |
 | Width | SVG width | string | `1em` |
 
-</details>
+```razor
+@using AntDesign.Icons
 
-### Custom Icon {#custom-icon}
+<Space>
+    <StarOutlined />
+    <StarFilled />
+    <StarTwoTone TwoToneColor="#eb2f96" />
+</Space>
+```
 
-Use `Component` to render a custom `RenderFragment` inside the icon wrapper. Use `ComponentTemplate` when the custom SVG component needs the `width`, `height`, `fill`, `focusable`, and `aria-hidden` attributes supplied by `Icon`.
-
-| Property | Description | Type | Default |
-| --- | --- | --- | --- |
-| Component | Custom icon content rendered in place of the generated SVG | RenderFragment | - |
-| Rotate | Rotate by n degrees | int | `0` |
-| Spin | Whether to rotate the icon with animation | bool | false |
-| Style | Inline CSS styles, such as `font-size` and `color` | string | - |
+`Component` renders a custom `RenderFragment` inside the icon wrapper. `ComponentTemplate` can forward SVG attributes to a child component.
 
 ```razor
 <Icon Component="HeartSvg" />
@@ -87,29 +214,7 @@ Use `Component` to render a custom `RenderFragment` inside the icon wrapper. Use
 }
 ```
 
-### About SVG icons {#about-svg-icons}
-
-The icon catalog renders inline SVG instead of relying on an icon font. This provides:
-
-- Offline rendering without a CDN-hosted font file or locally deployed font assets.
-- Sharp output at different display sizes.
-- Colors that inherit from `currentColor` or can be overridden with `Style` and `TwoToneColor`.
-- Custom SVG markup through `Component` or `ComponentTemplate`.
-
-See the [SVG icon discussion](https://github.com/ant-design/ant-design/issues/10353) for the React icon migration background. Blazor uses generated Razor components and inline SVG, so the React-specific webpack/Vite loaders and CSS-in-JS layer setup are not required. The `AntDesign.Icons` NuGet package supplies the generated catalog; use `Icon.Type` for a runtime-selected name or a named icon component for a compile-time reference.
-
-Both forms accept inline styles for size and color:
-
-```razor
-@using AntDesign.Icons
-
-<MessageOutlined Style="font-size: 16px; color: #08c;" />
-<Icon Type="message" Theme="IconThemeType.Outline" Style="font-size: 16px; color: #08c;" />
-```
-
-### Set TwoTone Color {#set-two-tone-color}
-
-Generated components share `Class`, `Style`, `Spin`, `Rotate`, `Role`, `AriaLabel`, and `AdditionalAttributes`. `TwoToneColor` accepts a primary color or a primary/secondary pair, matching React's `twoToneColor`. With one color, the secondary color is calculated by `AntDesign.Colors.ColorPalette.Generate(primary)[0]`; without an override, the SVG keeps its original colors. The same Ant v6 color algorithm powers theme palettes. For example, `#52c41a` produces `#f6ffed`. `IconColorPalette.GetSecondaryColor` and `IconService.GetSecondaryColor` remain compatibility wrappers.
+`TwoToneColor` accepts a primary color or a primary/secondary pair. With one color, Blazor calculates the secondary color with `AntDesign.Colors.ColorPalette.Generate(primary)[0]`; without an override, the SVG keeps its original colors.
 
 ```razor
 @using AntDesign.Icons
@@ -119,55 +224,70 @@ Generated components share `Class`, `Style`, `Spin`, `Rotate`, `Role`, `AriaLabe
 <Icon Type="heart" TwoToneColor='@(new[] { "#1677ff", "#e6f4ff" })' />
 ```
 
-### Custom Font Icon {#custom-font-icon}
-
-`IconFont` inherits the display parameters of `Icon` and renders a symbol reference. It can use resources already loaded by the application, or load them through `ScriptUrl` after the interactive render.
-
-Create a project on [iconfont.cn](https://www.iconfont.cn/), select the symbols the application needs, and generate its JavaScript resource. Use each symbol name as `Type`:
+`IconFont` renders an SVG symbol. `ScriptUrl` can load one or more resources after interactive rendering; requests are shared between instances and a failed URL does not block other resources.
 
 ```razor
 <IconFont Type="icon-example" ScriptUrl="//at.alicdn.com/t/font_example.js" />
 ```
 
-`ScriptUrl` also accepts an ordered array of resources. The helper loads and caches each URL and associates the sprite symbols with the `IconFont` instance.
+`IconFont` has two additional parameters:
 
-| Property | Description | Type | Default |
+| Parameter | Description | Type | Default |
 | --- | --- | --- | --- |
 | IconFont | Icon-font symbol name, used by `IconFont` | string | - |
 | Type | Symbol name, updated when the parameter changes | string | - |
-| ScriptUrl | One JavaScript resource or an ordered array; loaded and cached like React's `createFromIconfontCN` | `OneOf<string, string[]>` | - |
-| ExtraCommonProps | Additional attributes applied to the SVG symbol, such as `aria-label` or `data-*` | `IDictionary<string, object>` | - |
 
-### Custom SVG Icon {#custom-svg-icon}
+For custom SVGs, use `ComponentTemplate` when a child component should receive the SVG attributes supplied by `Icon`:
 
-React's `component` prop accepts an SVG React component. In Blazor, use `Component` for inline/custom SVG markup or `ComponentTemplate` when a child component should receive the SVG attributes from `Icon`. No webpack or Vite SVG loader configuration is needed.
-
-The common React SVG properties map to these Blazor parameters:
-
-| React property | Blazor equivalent |
-| --- | --- |
-| `className` | `Class` |
-| `fill` | `Fill` |
-| `height` | `Height` |
-| `style` | `Style` |
-| `width` | `Width` |
-
-Use `ComponentTemplate` to forward those attributes to a generated icon:
-
-| Property | Description | Type | Default |
+| Parameter | Description | Type | Default |
 | --- | --- | --- | --- |
 | ComponentTemplate | Custom component template receiving SVG attributes; pass its context to a generated icon's `AdditionalAttributes` | `RenderFragment<IReadOnlyDictionary<string, object>>` | - |
 
 ```razor
 <Icon>
     <ComponentTemplate Context="attributes">
-        <HomeOutlined AdditionalAttributes="attributes" />
+        <svg @attributes="attributes" viewBox="0 0 1024 1024" fill="currentColor">
+            <path d="M512 80 64 944h896L512 80z" />
+        </svg>
     </ComponentTemplate>
 </Icon>
 ```
 
+Apply the template attributes to the root `<svg>` to preserve size and accessibility behavior. Keep a `viewBox` to preserve scaling, and use `currentColor` when the drawing should follow surrounding text. Set `AriaLabel` for meaningful graphics or `Role=""` for decorative icons.
+
+| Component | Blazor-only parameters |
+| --- | --- |
+| `Icon` | `Alt`, `AriaLabel`, `Id`, `AdditionalAttributes`, `Fill`, `Height`, `OnClick`, `OnKeyDown`, `Role`, `StopPropagation`, `TabIndex`, `Theme`, `TwoToneSecondaryColor`, `Type`, `Width` |
+| `IconFont` | `IconFont`, `Type` |
+| Custom SVG | `ComponentTemplate`, `Class`, `Fill`, `Height`, `Style`, `Width` |
+
+</details>
+
 ## FAQ
 
-### Can icons change the order of component styles?
+### Why does icon style sometimes cause global style error? {#faq-icon-bad-style}
 
-React v6 documents a CSS-layer issue involving runtime style injection from `@ant-design/icons` together with static `message`, `Modal`, or `notification` methods. That workaround is React-specific: Blazor's generated `AntDesign.Icons` components render SVG markup and do not use React's CSS-in-JS layer injection. If styles are missing in Blazor, verify that the Ant Design Blazor stylesheet and its configured theme assets are loaded; do not add a React icon component as a workaround.
+Related issue: [#54391](https://github.com/ant-design/ant-design/issues/54391).
+
+When `layer` is enabled, icon styles may take precedence over `@layer antd` and cause all components to be styled abnormally.
+
+This can be resolved in two steps:
+
+1. Use `@ant-design/icons@6.x` with `antd@6.x`.
+2. Avoid the static methods of `message`, `Modal`, and `notification`. Use their hook APIs or the instances provided by `App` instead.
+
+If you must use static methods, place any icon component directly under `App` to avoid the style impact caused by the static methods:
+
+```diff
+<StyleProvider layer>
+  <ConfigProvider>
+    <App>
++     {/* any icon */}
++     <RightOutlined />
+      {/* your pages */}
+    </App>
+  </ConfigProvider>
+</StyleProvider>
+```
+
+**Blazor note:** This React CSS-in-JS and `StyleProvider` workaround does not apply to Blazor. Generated `AntDesign.Icons` components render SVG directly. If Blazor styles are missing, verify that the Ant Design Blazor stylesheet and configured theme assets are loaded.

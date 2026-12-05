@@ -1,6 +1,7 @@
 using AntDesign.JsInterop;
 using AntDesign.Core.JsInterop.Modules.Components;
 using Bunit;
+using System.Linq;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Xunit;
@@ -44,6 +45,25 @@ public class SelectApiTests : AntDesignTestBase
     }
 
     [Fact]
+    public void React_v67_autocomplete_and_suffix_parameters_are_rendered()
+    {
+        RenderFragment suffix = builder =>
+        {
+            builder.OpenElement(0, "span");
+            builder.AddAttribute(1, "class", "custom-select-suffix");
+            builder.AddContent(2, "custom");
+            builder.CloseElement();
+        };
+
+        var component = RenderComponent<AntDesign.Select<string, string>>(parameters => parameters
+            .Add(select => select.AutoComplete, "email")
+            .Add(select => select.Suffix, suffix));
+
+        Assert.Equal("email", component.Find(".ant-select input").GetAttribute("autocomplete"));
+        Assert.Equal("custom", component.Find(".ant-select-suffix .custom-select-suffix").TextContent);
+    }
+
+    [Fact]
     public void Default_active_first_option_highlights_without_selecting()
     {
         var options = new[] { "jack", "lucy" };
@@ -56,6 +76,91 @@ public class SelectApiTests : AntDesignTestBase
         Assert.Equal(string.Empty, component.Find(".ant-select-content").TextContent.Trim());
         Assert.Empty(component.FindAll(".ant-select-item-option-selected"));
         Assert.Equal("jack", component.Find(".ant-select-item-option-active").TextContent.Trim());
+    }
+
+    [Fact]
+    public void Empty_dropdown_renders_the_empty_state_illustration()
+    {
+        var component = RenderComponent<AntDesign.Select<string, string>>(parameters => parameters
+            .Add(select => select.DefaultOpen, true));
+
+        var illustration = component.Find(".ant-select-item-empty .ant-empty-image svg.ant-empty-img-simple");
+        Assert.Equal("0 0 64 41", illustration.GetAttribute("viewBox"));
+        Assert.NotNull(illustration.QuerySelector(".ant-empty-img-simple-path"));
+    }
+
+    [Fact]
+    public void Built_in_select_icons_match_react_image_roles_and_names()
+    {
+        var component = RenderComponent<AntDesign.Select<string, string>>(parameters => parameters
+            .Add(select => select.DataSource, new[] { "option" })
+            .Add(select => select.ItemValue, item => item)
+            .Add(select => select.ItemLabel, item => item)
+            .Add(select => select.DefaultValue, "option")
+            .Add(select => select.DefaultOpen, true)
+            .Add(select => select.AllowClear, true));
+
+        var suffixIcon = component.Find(".ant-select-suffix .anticon");
+        Assert.Equal("img", suffixIcon.GetAttribute("role"));
+        Assert.Equal("down", suffixIcon.GetAttribute("aria-label"));
+        var clearIcon = component.Find(".ant-select-clear .anticon");
+        Assert.Equal("img", clearIcon.GetAttribute("role"));
+        Assert.Equal("close-circle", clearIcon.GetAttribute("aria-label"));
+    }
+
+    [Fact]
+    public void LabelRender_renders_fallback_for_an_unmatched_value()
+    {
+        var options = new[]
+        {
+            new LabelRenderOption("gold", "gold"),
+            new LabelRenderOption("lime", "lime")
+        };
+        RenderFragment<LabelRenderOption> labelRender = option => builder =>
+        {
+            if (option is not null && options.Any(item => item.Value == option.Value))
+                builder.AddContent(0, option.Value);
+            else
+            {
+                builder.OpenElement(1, "span");
+                builder.AddContent(2, "No option match");
+                builder.CloseElement();
+            }
+        };
+
+        var component = RenderComponent<AntDesign.Select<string, LabelRenderOption>>(parameters => parameters
+            .Add(select => select.DataSource, options)
+            .Add(select => select.ItemValue, item => item.Value)
+            .Add(select => select.ItemLabel, item => item.Label)
+            .Add(select => select.LabelRender, labelRender)
+            .Add(select => select.Value, "1"));
+
+        Assert.NotNull(component.Instance.LabelTemplate);
+        Assert.Equal("No option match", component.Find(".ant-select-content").TextContent.Trim());
+        Assert.Single(component.FindAll(".ant-select-content span"));
+    }
+
+    private sealed record LabelRenderOption(string Value, string Label);
+
+    [Theory]
+    [InlineData(null, "height: 384px;")]
+    [InlineData(20, "height: 240px;")]
+    public void Virtual_list_uses_configured_item_height(int? itemHeight, string expectedHeight)
+    {
+        var options = Enumerable.Range(0, 12).Select(index => $"option-{index}").ToArray();
+        var component = RenderComponent<AntDesign.Select<string, string>>(parameters =>
+        {
+            parameters.Add(select => select.DefaultOpen, true)
+                .Add(select => select.EnableVirtualization, true)
+                .Add(select => select.DataSource, options)
+                .Add(select => select.ItemValue, item => item)
+                .Add(select => select.ItemLabel, item => item);
+            if (itemHeight.HasValue)
+                parameters.Add(select => select.ListItemHeight, itemHeight);
+        });
+
+        Assert.Contains(expectedHeight, component.Find(".ant-select-dropdown-list-holder > div").GetAttribute("style"));
+        Assert.Equal(options.Length, component.Instance.VirtualListOptionCount);
     }
 
     [Fact]

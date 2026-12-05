@@ -1,5 +1,5 @@
 ---
-order: 19
+order: 12
 title:
   zh-CN: 自定义预览文件
   en-US: Customize preview file

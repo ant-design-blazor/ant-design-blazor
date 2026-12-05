@@ -7,13 +7,13 @@
     </div>
     <div>
         <Card Title="56px">
-            <Decoration><BorderBeam Size="56px" /></Decoration>
+            <Decoration><BorderBeam Size="@(OneOf.OneOf<double, string>.FromT1("56px"))" /></Decoration>
             <ChildContent><div style="min-height:112px; display:flex; align-items:center">Keeps the highlight shorter for dense card groups.</div></ChildContent>
         </Card>
     </div>
     <div style="grid-column:1 / -1">
         <Card Title="160px">
-            <Decoration><BorderBeam Size="160px" /></Decoration>
+            <Decoration><BorderBeam Size="@(OneOf.OneOf<double, string>.FromT1("160px"))" /></Decoration>
             <ChildContent><div style="min-height:192px; display:flex; align-items:center">Creates a longer highlight for wider feature panels.</div></ChildContent>
         </Card>
     </div>

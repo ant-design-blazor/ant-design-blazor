@@ -61,6 +61,31 @@ public sealed class GridTests : AntDesignTestBase
     }
 
     [Fact]
+    public void Responsive_alignment_uses_the_nearest_configured_breakpoint()
+    {
+        var align = new System.Collections.Generic.Dictionary<string, RowAlign>
+        {
+            ["xs"] = RowAlign.Top,
+            ["lg"] = RowAlign.Bottom
+        };
+        var justify = new System.Collections.Generic.Dictionary<string, RowJustify>
+        {
+            ["sm"] = RowJustify.Center,
+            ["xl"] = RowJustify.SpaceEvenly
+        };
+        JSInterop.Setup<Window>(JSInteropConstants.GetWindow, _ => true)
+            .SetResult(new Window { InnerWidth = 800m });
+
+        var cut = Context.RenderComponent<AntDesign.Row>(parameters => parameters
+            .Add(component => component.Align, align)
+            .Add(component => component.Justify, justify)
+            .Add(component => component.DefaultBreakpoint, BreakpointType.Md)
+            .AddChildContent<AntDesign.Col>(column => column.AddChildContent("column")));
+
+        Assert.Equal("ant-row ant-row-center ant-row-top", cut.Find(".ant-row").GetAttribute("class"));
+    }
+
+    [Fact]
     public void String_gutter_uses_css_calc_and_logical_padding()
     {
         var cut = Context.RenderComponent<AntDesign.Row>(parameters => parameters

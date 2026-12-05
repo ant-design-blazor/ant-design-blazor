@@ -1,5 +1,6 @@
 ---
 order: 6
+version: 6.5.0
 title:
   en-US: Animation duration
   zh-CN: 动画时长

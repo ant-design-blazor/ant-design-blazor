@@ -1,0 +1,31 @@
+@using AntDesign.Docs.Components
+@using AntDesign.Docs.Services
+
+<SemanticDomPreview Component="typography" Language="@EffectiveLanguage" NodesOverride="@VisibleNodes">
+    <Flex Vertical Gap="FlexGap.Middle" Align="FlexAlign.Start" Style="width:100%;">
+        <Switch @bind-Checked="_editing" CheckedChildren="Editing" UnCheckedChildren="Editing" />
+        <Paragraph Copyable Editable EditConfig="EditConfig" EllipsisConfig="_ellipsisConfig" Style="width:100%;">
+            @EditConfig.Text
+        </Paragraph>
+    </Flex>
+</SemanticDomPreview>
+
+@code {
+    [Parameter] public string Language { get; set; }
+    [Inject] private AntDesign.Extensions.Localization.ILocalizationService LocalizationService { get; set; }
+
+    private string EffectiveLanguage => string.IsNullOrWhiteSpace(Language) ? LocalizationService.CurrentCulture.Name : Language;
+    private bool _editing;
+    private TypographyEditableConfig EditConfig => new()
+    {
+        Text = _text,
+        Editing = _editing,
+        OnEditingChange = value => _editing = value,
+        OnChange = value => _text = value
+    };
+    private string _text = "Ant Design is a design language for background applications, refined by Ant UED Team. It aims to unify the interface specifications for internal applications.";
+    private readonly TypographyEllipsisConfig _ellipsisConfig = new() { Rows = 2, Expandable = true };
+    private IReadOnlyList<SemanticDomNode> VisibleNodes => SemanticDomCatalog.Get("typography", EffectiveLanguage)
+        .Select(node => node with { Version = "6.4.0" })
+        .ToArray();
+}

@@ -1,5 +1,5 @@
 ---
-order: 24
+order: 12
 title:
   zh-CN: 弹出位置
   en-US: Placement

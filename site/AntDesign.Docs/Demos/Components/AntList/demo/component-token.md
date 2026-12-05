@@ -1,5 +1,6 @@
 ---
-order: 12
+order: 16
+debug: true
 title:
   zh-CN: 组件 Token
   en-US: Component Token

@@ -9,6 +9,12 @@
     Action<DatePickerType, int> ChangePickerType = (type, index) => { DatePicker.ChangePickerType(type, index); };
     Func<int, DateTime> GetIndexPickerValue = (index) => DatePicker.GetIndexPickerValue(index);
     Func<int, DateTime?> GetIndexValue = (index) => DatePicker.GetIndexValue(index);
+    var customDatePanelContext = new DatePickerPanelContext
+    {
+        Value = DatePicker.GetIndexPickerValue(PickerIndex),
+        OnSelect = EventCallback.Factory.Create<DateTime>(DatePicker, date => OnSelect(date, PickerIndex)),
+        OnHover = EventCallback.Factory.Create<DateTime>(DatePicker, date => DatePicker.ChangePickerValue(date, PickerIndex)),
+    };
 
     Dictionary<string, object> attributes =
         new Dictionary<string, object>()
@@ -62,7 +68,14 @@
         }
         else
         {
-            <DatePickerDatePanel TValue="TValue" @attributes="dateAttributes" />
+            @if (DatePicker.Components?.Date is { } customDatePanel)
+            {
+                @customDatePanel(customDatePanelContext)
+            }
+            else
+            {
+                <DatePickerDatePanel TValue="TValue" @attributes="dateAttributes" />
+            }
         }
      
     }

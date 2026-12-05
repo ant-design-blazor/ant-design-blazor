@@ -1,8 +1,24 @@
 ﻿<Masonry T="int" Fresh="true" Columns="4" Gutter="16" Items="_items" ItemRender="RenderItem" />
 
 @code {
-    private readonly IEnumerable<MasonryItem<int>> _items = new[] { 150, 50, 90, 70, 110, 150, 130, 80 }
-        .Select((height, index) => new MasonryItem<int> { Key = $"item-{index}", Data = height });
+    private readonly Random _random = new();
+    private readonly List<MasonryItem<int>> _items = new[] { 150, 50, 90, 70, 110, 150, 130, 80, 50, 90, 100, 150, 60, 50, 80 }
+        .Select((height, index) => new MasonryItem<int>
+        {
+            Key = $"item-{index}",
+            Column = index == 4 ? 0 : null,
+            Data = height,
+        })
+        .ToList();
 
-    private RenderFragment<MasonryItemRenderContext<int>> RenderItem => item => @<Card Size="CardSize.Small" Style="@($"height: {item.Data}px")">@(item.Index + 1) - Click</Card>;
+    private RenderFragment<MasonryItemRenderContext<int>> RenderItem => item => @<Card Size="CardSize.Small" Style="@($"height: {item.Data}px; transition: height 0.3s")" @onclick="@(() => ChangeHeight(item.Key))">@(item.Index + 1) - Click</Card>;
+
+    private void ChangeHeight(object key)
+    {
+        var item = _items.FirstOrDefault(candidate => Equals(candidate.Key, key));
+        if (item != null)
+        {
+            item.Data = _random.Next(50, 150);
+        }
+    }
 }

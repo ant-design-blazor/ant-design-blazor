@@ -205,7 +205,7 @@
       },
       "blazor": {
         "url": "http://127.0.0.1:5000/en-US/components/grid",
-        "scopeSelector": "#components-grid-demo-useBreakpoint .code-box-demo",
+        "scopeSelector": "#components-grid-demo-usebreakpoint .code-box-demo",
         "rootSelector": ".ant-tag"
       },
       "styleProperties": ["display", "position", "boxSizing", "width", "height", "minHeight", "marginLeft", "marginRight", "marginTop", "marginBottom", "paddingLeft", "paddingRight", "paddingTop", "paddingBottom", "color", "backgroundColor", "borderRadius", "fontSize", "lineHeight"],

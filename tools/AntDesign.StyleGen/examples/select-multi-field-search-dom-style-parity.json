@@ -33,7 +33,7 @@
         "skeletonSelector": ""
       },
       "blazor": {
-        "url": "http://127.0.0.1:5011/en-US/components/select?theme=light",
+        "url": "http://127.0.0.1:5000/en-US/components/select?theme=light",
         "scopeSelector": "#components-select-demo-search-multi-field .code-box-demo",
         "rootSelector": ".ant-select",
         "skeletonSelector": ""

@@ -1,5 +1,5 @@
 ---
-order: 9
+order: 18
 title:
   zh-CN: 分组
   en-US: Option Group

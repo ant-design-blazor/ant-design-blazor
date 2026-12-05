@@ -1,5 +1,5 @@
 ---
-order: 25
+order: 19
 title:
   zh-CN: 佛历
   en-US: Buddhist Era

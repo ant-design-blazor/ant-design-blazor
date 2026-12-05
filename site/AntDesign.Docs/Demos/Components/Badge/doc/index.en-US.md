@@ -28,6 +28,9 @@ Badge normally appears in proximity to notifications or user avatars with eye-ca
 | Size | If `count` is set, `size` sets the size of badge | `default` \| `small` | - |  |
 | Text | The display text next to the status dot | string | `''` |  |
 | Title | Text to show when hovering over the badge | string | `count` |  |
+| RootClassName | Additional class name applied to the root element | string | - | 6.7.0 |
+| ClassNames | Semantic classes for `root` and `indicator`; `ClassNamesFunc` accepts the current Badge instance | `IReadOnlyDictionary<string, string>` / callback | - | 6.7.0 |
+| Styles | Semantic styles for `root` and `indicator`; `StylesFunc` accepts the current Badge instance | `IReadOnlyDictionary<string, string>` / callback | - | 6.7.0 |
 
 
 ### Badge.Ribbon
@@ -37,3 +40,10 @@ Badge normally appears in proximity to notifications or user avatars with eye-ca
 | Color | Customize Ribbon color | string | - |  |
 | Placement | The placement of the Ribbon  | `start` \| `end` | `end` |  |
 | Text | Content inside the Ribbon | String or RenderFragment | - |  |
+| RootClassName | Additional class name applied to the root element | string | - | 6.7.0 |
+| ClassNames | Semantic classes for `root`, `content`, and `indicator`; `ClassNamesFunc` accepts the current BadgeRibbon instance | `IReadOnlyDictionary<string, string>` / callback | - | 6.7.0 |
+| Styles | Semantic styles for `root`, `content`, and `indicator`; `StylesFunc` accepts the current BadgeRibbon instance | `IReadOnlyDictionary<string, string>` / callback | - | 6.7.0 |
+
+## Semantic DOM
+
+Badge exposes `root` and `indicator` slots. Badge.Ribbon exposes `root`, `content`, and `indicator`. Use the semantic styling demo to customize the live component nodes.

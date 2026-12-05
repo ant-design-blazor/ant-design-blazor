@@ -1,5 +1,5 @@
 ---
-order: 4
+order: 9
 title:
   zh-CN: 禁用
   en-US: Disabled

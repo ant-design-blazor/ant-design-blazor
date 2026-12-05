@@ -5,6 +5,8 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Threading.Tasks;
+using AntDesign.Core.Documentation;
 using Microsoft.AspNetCore.Components;
 
 namespace AntDesign
@@ -69,6 +71,16 @@ namespace AntDesign
         /// <default value="true"/>
         [Parameter]
         public bool FullScreen { get; set; } = true;
+
+        /// <summary>Whether to show the week number column.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public bool ShowWeek { get; set; }
+
+        /// <summary>Callback when the calendar display mode changes.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public EventCallback<CalendarMode> OnModeChange { get; set; }
 
         /// <summary>
         /// Callback executed when a date is selected
@@ -143,6 +155,49 @@ namespace AntDesign
         [Parameter]
         public System.Globalization.Calendar DateCalendar { get; set; }
 
+        /// <summary>Additional class name applied to the calendar root.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public string RootClassName { get; set; }
+
+        /// <summary>Semantic classes keyed by root, header, body, content, item, and itemContent.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public IReadOnlyDictionary<string, string> ClassNames { get; set; }
+
+        /// <summary>Computes semantic classes from the current calendar parameters.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public Func<Calendar, IReadOnlyDictionary<string, string>> ClassNamesFunc { get; set; }
+
+        /// <summary>Semantic inline styles keyed by root, header, body, content, item, and itemContent.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public IReadOnlyDictionary<string, string> Styles { get; set; }
+
+        /// <summary>Computes semantic inline styles from the current calendar parameters.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public Func<Calendar, IReadOnlyDictionary<string, string>> StylesFunc { get; set; }
+
+        private IReadOnlyDictionary<string, string> _resolvedClassNames;
+        private IReadOnlyDictionary<string, string> _resolvedStyles;
+
+        internal string SemanticClass(string slot, string baseClass)
+        {
+            if (_resolvedClassNames == null || !_resolvedClassNames.TryGetValue(slot, out var customClass) || string.IsNullOrWhiteSpace(customClass))
+                return baseClass;
+            return string.IsNullOrWhiteSpace(baseClass) ? customClass : $"{baseClass} {customClass}";
+        }
+
+        internal string SemanticStyle(string slot, string baseStyle = null)
+        {
+            var semanticStyle = _resolvedStyles != null && _resolvedStyles.TryGetValue(slot, out var value) ? value : null;
+            if (string.IsNullOrWhiteSpace(baseStyle)) return semanticStyle;
+            if (string.IsNullOrWhiteSpace(semanticStyle)) return baseStyle;
+            return $"{baseStyle.Trim().TrimEnd(';')}; {semanticStyle}";
+        }
+
         protected DatePickerType _picker;
         protected readonly DateTime[] PickerValues = new DateTime[] { DateTime.Now, DateTime.Now };
         protected Stack<DatePickerType> _prePickerStack = new Stack<DatePickerType>();
@@ -188,6 +243,8 @@ namespace AntDesign
 
         protected override void OnParametersSet()
         {
+            _resolvedClassNames = ClassNamesFunc?.Invoke(this) ?? ClassNames;
+            _resolvedStyles = StylesFunc?.Invoke(this) ?? Styles;
             this.SetClass();
 
             base.OnParametersSet();
@@ -200,6 +257,8 @@ namespace AntDesign
                 .If($"{PrefixCls}-full", () => FullScreen)
                 .If($"{PrefixCls}-rtl", () => RTL)
                 .Add("css-var-root")
+                .Add(Class)
+                .Add(RootClassName)
                ;
         }
 
@@ -222,7 +281,7 @@ namespace AntDesign
             OnSelectValue(date);
         }
 
-        internal void ChangeMode(CalendarMode mode)
+        internal async Task ChangeMode(CalendarMode mode)
         {
             Mode = mode;
 
@@ -237,6 +296,7 @@ namespace AntDesign
             _picker = picker;
 
             OnPanelChange?.Invoke(PickerValues[0], _picker);
+            await OnModeChange.InvokeAsync(mode);
 
             StateHasChanged();
         }

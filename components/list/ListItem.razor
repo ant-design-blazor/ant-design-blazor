@@ -27,7 +27,7 @@ else
                 @content.ChildContent
                 @content.actionsContent(content)
             </div>
-            <div class="@content.PrefixName-extra">@content.Extra</div>
+            <div class="@content.SemanticClass("extra", "ant-list-item-extra")" style="@content.SemanticStyle("extra")">@content.Extra</div>
         }
         else
         {
@@ -35,7 +35,7 @@ else
             @content.actionsContent(content)
             @if (content.Extra != null)
             {
-                @content.Extra
+                <div class="@content.SemanticClass("extra", "ant-list-item-extra")" style="@content.SemanticStyle("extra")">@content.Extra</div>
             }
         }
     </Template>;
@@ -44,7 +44,7 @@ else
     @<Template>
         @if (content.Actions != null && content.Actions.Length > 0)
         {
-            <ul class="@content.PrefixName-action">
+            <ul class="@content.SemanticClass("actions", "ant-list-item-action")" style="@content.SemanticStyle("actions")">
                 @for (int i = 0; i < content.Actions.Length; i++)
                 {
                     <li>

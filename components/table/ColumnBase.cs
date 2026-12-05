@@ -489,12 +489,30 @@ namespace AntDesign
                 builder.CloseElement();
             }
 
-            builder.OpenElement(2, "col");
             if (Width != null)
             {
-                builder.AddAttribute(3, "style", $"width: {(CssSizeLength)Width}; min-width: {(CssSizeLength)Width};");
+                var columnStyle = $"width: {(CssSizeLength)Width};";
+                if (MinWidth.HasValue)
+                {
+                    columnStyle += $" min-width: {MinWidth.Value}px;";
+                }
+                builder.OpenElement(2, "col");
+                builder.AddAttribute(3, "style", columnStyle);
+                builder.CloseElement();
             }
-            builder.CloseElement();
+            else if (MinWidth.HasValue)
+            {
+                builder.OpenElement(2, "col");
+                builder.AddAttribute(3, "style", $"min-width: {MinWidth.Value}px;");
+                builder.CloseElement();
+            }
+            else if (Table.ScrollX == "max-content"
+                || ((Table.ScrollY != null || Table.IsSticky) && IsHeaderColGroup)
+                || Context?.Columns.Skip(ColIndex + 1).Any(column => column is not ColumnBase baseColumn || baseColumn.RequiresColGroup) == true)
+            {
+                builder.OpenElement(2, "col");
+                builder.CloseElement();
+            }
         }
 
         protected override void Dispose(bool disposing)

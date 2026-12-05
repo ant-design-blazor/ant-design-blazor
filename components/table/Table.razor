@@ -15,6 +15,7 @@
                 <Pagination Size="@(Size == TableSize.Default ? PaginationSize.Default : PaginationSize.Small)"
                             Id="@TopPaginationId"
                             Class="@GetSemanticClass("pagination.root", GetPaginationClass(true))"
+                            Style="@GetSemanticStyle("pagination.root")"
                             ItemClass="@GetSemanticClass("pagination.item")"
                             ItemStyle="@GetSemanticStyle("pagination.item")"
                             Total="_total"
@@ -46,7 +47,7 @@
                 <CascadingValue Value="@ColumnContext" IsFixed>
                     <CascadingValue Name="RelationCache" Value="@RelationDataCache" IsFixed>
                         <CascadingValue Name="IsInitialize" Value="true" IsFixed>
-                            @if (_fieldModel is not null)
+                            @if (_fieldModel is not null && !Quick)
                             {
                                 @ChildContent(_fieldModel)
                             }
@@ -65,6 +66,7 @@
                             {
                                 <div class="ant-table-header @(IsSticky?"ant-table-sticky-holder":"")" style="overflow: hidden;@(string.IsNullOrWhiteSpace(StickyHolderStyle) ? "" : $" {StickyHolderStyle}")" @ref="_tableHeaderRef">
                                     <table style="@(IsVirtualEnabled && ScrollX != null ? $"{TableLayoutStyle} min-width: 100%; width: {(CssSizeLength)ScrollX};" : IsVirtualEnabled && _tableWidth > 0 ? $"{TableLayoutStyle} min-width: 100%; width: {_tableWidth}px;" : ScrollX != null ? $"{TableLayoutStyle} min-width: 100%; width: {(CssSizeLength)ScrollX};" : $"{TableLayoutStyle} min-width: 100%;")">
+                                        @caption()
                                         @colGroup(this, true)
                                         @header()
                                     </table>
@@ -141,6 +143,7 @@
                             {
                                 <div class="@GetSemanticClass("content", "ant-table-content")" @ref="_tableBodyRef" @onscroll="OnScroll" style="@GetSemanticStyle("content", $"overflow: auto hidden;{(ScrollBarWidth == null ? "" : $" --scrollbar-width: {(CssSizeLength)_scrollBarWidth};")}")">
                                     <table style="width: @((CssSizeLength)ScrollX); min-width: 100%; @TableLayoutStyle" @ref="_tableRef">
+                                        @caption()
                                         @colGroup(this, true)
                                         @header()
                                         <tbody class="@GetSemanticClass("body.wrapper", "ant-table-tbody")" style="@GetSemanticStyle("body.wrapper")">
@@ -169,6 +172,7 @@
                             {
                                 <div class="@GetSemanticClass("content", "ant-table-content")" @ref="_tableBodyRef" @onscroll="OnScroll" style="@GetSemanticStyle("content", AutoHeight ? "overflow-y: scroll;" : null)">
                                     <table style="@TableLayoutWithScrollbar" @ref="_tableRef">
+                                        @caption()
                                         @colGroup(this, true)
                                         @header()
                                         <tbody class="@GetSemanticClass("body.wrapper", "ant-table-tbody")" style="@GetSemanticStyle("body.wrapper")">
@@ -181,7 +185,7 @@
                         </div>
                         @if (IsSticky && ScrollX != null)
                         {
-                            <div class="ant-table-sticky-scroll" style="height: 15px; bottom: 0px;">
+                            <div class="ant-table-sticky-scroll" style="height: 15px; bottom: @(StickyOffsetScroll.GetValueOrDefault())px;">
                                 <div class="ant-table-sticky-scroll-bar" style="transform: translate3d(0px, 0px, 0px);"></div>
                             </div>
                         }
@@ -206,6 +210,7 @@
                 <Pagination Size="@(Size == TableSize.Default ? PaginationSize.Default : PaginationSize.Small)"
                             Id="@BottomPaginationId"
                             Class="@GetSemanticClass("pagination.root", GetPaginationClass(false))"
+                            Style="@GetSemanticStyle("pagination.root")"
                             ItemClass="@GetSemanticClass("pagination.item")"
                             ItemStyle="@GetSemanticStyle("pagination.item")"
                             Total="_total"
@@ -223,6 +228,13 @@
 
 @code
 {
+    RenderFragment caption() => Caption == null ? null : builder =>
+    {
+        builder.OpenElement(0, "caption");
+        builder.AddContent(1, Caption);
+        builder.CloseElement();
+    };
+
     RenderFragment header()
     {
         if (!ShowHeader)
@@ -384,10 +396,25 @@
             @{
                 var currentDataItem = currentRowData.DataItem;
                 var rowAttributes = OnRow?.Invoke(currentRowData);
-                if (OnRowClick.HasDelegate)
+                var canExpandByRowClick = ExpandRowByClick
+                    && !currentRowData.IsGrouping
+                    && InternalRowExpandable(currentRowData);
+                if (OnRowClick.HasDelegate || canExpandByRowClick)
                 {
                     rowAttributes ??= new Dictionary<string, object>();
-                    rowAttributes.TryAdd("onclick", ((Action)delegate { OnRowClick.InvokeAsync(currentRowData); }));
+                    rowAttributes.TryAdd("onclick", ((Action)delegate
+                    {
+                        if (OnRowClick.HasDelegate)
+                        {
+                            OnRowClick.InvokeAsync(currentRowData);
+                        }
+
+                        if (canExpandByRowClick)
+                        {
+                            currentRowData.Expanded = !currentRowData.Expanded;
+                            ((ITable)this).OnExpandChange(currentRowData);
+                        }
+                    }));
                 }
 
                 var rowClassName = RowClassName(currentRowData);
@@ -440,7 +467,7 @@
                     @groupFooter(currentRowData);
                 }
                 
-                @if (!currentDataItem.HasChildren && ExpandTemplate != null && InternalRowExpandable(currentRowData) && (currentRowData.Expanded || currentRowData.WasExpanded))
+                @if (!currentDataItem.HasChildren && ExpandTemplate != null && InternalRowExpandable(currentRowData) && (ForceRender || currentRowData.Expanded || currentRowData.WasExpanded))
                 {
                     <tr class="ant-table-expanded-row ant-table-expanded-row-level-1 @ExpandedRowClassName(currentRowData)"
                         style="@(currentRowData.Expanded ? null : "display: none;")">
@@ -457,16 +484,23 @@
 
     RenderFragment tfoot()
     {
-        @if (_summaryRows?.Any() == true)
+        @if (Summary != null || _summaryRows?.Any() == true)
         {
             return@<CascadingValue Value="true" Name="IsSummary" IsFixed>
                  <tfoot class="ant-table-summary">
-                     @foreach (var row in _summaryRows)
-                        {
-                            <tr>
-                                @row.ChildContent
-                            </tr>
-                        }
+                     @if (Summary != null)
+                     {
+                         @Summary(_showItems ?? Array.Empty<TItem>())
+                     }
+                     @if (_summaryRows != null)
+                     {
+                         @foreach (var row in _summaryRows)
+                         {
+                             <tr>
+                                 @row.ChildContent
+                             </tr>
+                         }
+                     }
                     </tfoot>
                 </CascadingValue>;
         }

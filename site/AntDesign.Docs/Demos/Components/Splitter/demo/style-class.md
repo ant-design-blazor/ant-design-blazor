@@ -1,5 +1,5 @@
 ---
-order: 5
+order: 10
 title:
   zh-CN: 样式类名
   en-US: Style and class

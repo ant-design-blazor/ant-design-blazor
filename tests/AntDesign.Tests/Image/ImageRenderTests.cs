@@ -6,12 +6,23 @@ using Bunit;
 using AntDesign.JsInterop;
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Xunit;
 
 namespace AntDesign.Tests.Image
 {
     public class ImageRenderTests : AntDesignTestBase
     {
+        private void SetupImagePreviewInterop()
+        {
+            JSInterop.SetupVoid(JSInteropConstants.ImgDragAndDrop, _ => true);
+            JSInterop.SetupVoid(JSInteropConstants.ImageComponentHelper.MountPreview, _ => true);
+            JSInterop.SetupVoid(JSInteropConstants.ImageComponentHelper.SetupFocusTrap, _ => true);
+            JSInterop.SetupVoid(JSInteropConstants.ImageComponentHelper.RestoreFocus, _ => true);
+        }
+
         [Fact]
         public void PreviewableImageMatchesReactV6RootSemantics()
         {
@@ -40,6 +51,131 @@ namespace AntDesign.Tests.Image
         }
 
         [Fact]
+        public void OnError_fires_after_the_fallback_source_is_applied()
+        {
+            ErrorEventArgs? received = null;
+            var image = RenderComponent<AntDesign.Image>(parameters => parameters
+                .Add(x => x.Src, "broken.png")
+                .Add(x => x.Fallback, "fallback.png")
+                .Add(x => x.OnError, EventCallback.Factory.Create<ErrorEventArgs>(this, args => received = args)));
+
+            image.Find("img.ant-image-img").TriggerEvent("onerror", new ErrorEventArgs());
+
+            Assert.NotNull(received);
+            Assert.Equal("fallback.png", image.Find("img.ant-image-img").GetAttribute("src"));
+            Assert.Contains("ant-image-error", image.Find(".ant-image").ClassList);
+        }
+
+        [Fact]
+        public void PreviewSettings_control_zoom_wheel_mask_close_icon_and_transform_callback()
+        {
+            SetupImagePreviewInterop();
+            var previews = RenderComponent<ImagePreviewContainer>();
+            var transforms = new List<ImagePreviewTransformEventArgs>();
+            var settings = new ImagePreviewOptions
+            {
+                MinScale = 0.5,
+                MaxScale = 2,
+                ScaleStep = 1,
+                Wheel = false,
+                MaskClosable = false,
+                CloseIcon = builder => builder.AddContent(0, "Custom close"),
+                OnTransform = EventCallback.Factory.Create<ImagePreviewTransformEventArgs>(this, value => transforms.Add(value))
+            };
+            var image = RenderComponent<AntDesign.Image>(parameters => parameters
+                .Add(x => x.Src, "https://example.com/image.png")
+                .Add(x => x.PreviewSettings, settings));
+
+            image.Find(".ant-image-cover").Click();
+            var popup = previews.Find(".ant-image-preview");
+            Assert.Contains("Custom close", popup.QuerySelector(".ant-image-preview-close")!.TextContent);
+
+            popup.QuerySelector("[aria-label='zoomIn']")!.Click();
+            popup.QuerySelector("[aria-label='zoomIn']")!.Click();
+            Assert.Contains("scale3d(2, 2, 1)", popup.QuerySelector(".ant-image-preview-img")!.GetAttribute("style"));
+            popup.QuerySelector("[aria-label='zoomOut']")!.Click();
+            popup.QuerySelector("[aria-label='zoomOut']")!.Click();
+            Assert.Contains("scale3d(0.5, 0.5, 1)", popup.QuerySelector(".ant-image-preview-img")!.GetAttribute("style"));
+
+            popup.QuerySelector(".ant-image-preview-body")!.TriggerEvent("onwheel", new WheelEventArgs { DeltaY = -100 });
+            Assert.Contains("scale3d(0.5, 0.5, 1)", popup.QuerySelector(".ant-image-preview-img")!.GetAttribute("style"));
+            popup.QuerySelector(".ant-image-preview-mask")!.Click();
+            Assert.NotEmpty(previews.FindAll(".ant-image-preview"));
+            Assert.Contains(transforms, item => item.Action == "zoomIn" && item.Scale == 2);
+            Assert.Contains(transforms, item => item.Action == "zoomOut" && item.Scale == 0.5);
+        }
+
+        [Fact]
+        public void PreviewGroup_notifies_when_the_active_image_changes()
+        {
+            SetupImagePreviewInterop();
+            var previews = RenderComponent<ImagePreviewContainer>();
+            var changes = new List<ImagePreviewChangeEventArgs>();
+            var settings = new ImagePreviewOptions
+            {
+                OnChange = EventCallback.Factory.Create<ImagePreviewChangeEventArgs>(this, value => changes.Add(value))
+            };
+            var group = RenderComponent<ImagePreviewGroup>(parameters => parameters
+                .Add(x => x.PreviewSettings, settings)
+                .AddChildContent<AntDesign.Image>(image => image.Add(item => item.Src, "first.png"))
+                .AddChildContent<AntDesign.Image>(image => image.Add(item => item.Src, "second.png")));
+
+            group.Find(".ant-image-cover").Click();
+            previews.Find(".ant-image-preview-switch-next").Click();
+
+            Assert.Contains(changes, item => item.Current == 1 && item.Previous == 0);
+            Assert.Equal("second.png", previews.Find(".ant-image-preview-img").GetAttribute("src"));
+        }
+
+        [Fact]
+        public void PreviewGroup_items_can_extend_the_preview_list_beyond_child_images()
+        {
+            SetupImagePreviewInterop();
+            var previews = RenderComponent<ImagePreviewContainer>();
+            var currentChanges = new List<int>();
+            var group = RenderComponent<ImagePreviewGroup>(parameters => parameters
+                .Add(x => x.Items, new[]
+                {
+                    new ImagePreviewItem { Src = "preview-first.png", Alt = "First" },
+                    new ImagePreviewItem { Src = "preview-second.png", Alt = "Second" }
+                })
+                .Add(x => x.CurrentChanged, EventCallback.Factory.Create<int>(this, current => currentChanges.Add(current)))
+                .Add(x => x.PreviewSettings, new ImagePreviewOptions
+                {
+                    CountRender = context => builder => builder.AddContent(0, $"{context.Current} of {context.Total}")
+                })
+                .AddChildContent<AntDesign.Image>(image => image.Add(item => item.Src, "thumbnail.png")));
+
+            group.Find(".ant-image-cover").Click();
+            Assert.Equal("preview-first.png", previews.Find(".ant-image-preview-img").GetAttribute("src"));
+            Assert.Contains("1 of 2", previews.Find(".ant-image-preview-progress").TextContent);
+            previews.Find(".ant-image-preview-switch-next").Click();
+
+            Assert.Equal("preview-second.png", previews.Find(".ant-image-preview-img").GetAttribute("src"));
+            Assert.Equal(new[] { 1 }, currentChanges);
+        }
+
+        [Fact]
+        public async Task PreviewSettings_notify_when_the_preview_opens_and_closes()
+        {
+            SetupImagePreviewInterop();
+            var previews = RenderComponent<ImagePreviewContainer>();
+            var openStates = new List<bool>();
+            var image = RenderComponent<AntDesign.Image>(parameters => parameters
+                .Add(x => x.Src, "https://example.com/image.png")
+                .Add(x => x.PreviewSettings, new ImagePreviewOptions
+                {
+                    OnOpenChange = EventCallback.Factory.Create<bool>(this, value => openStates.Add(value))
+                }));
+
+            image.Find(".ant-image-cover").Click();
+            await previews.Find(".ant-image-preview-close").ClickAsync(new MouseEventArgs());
+
+            Assert.Equal(new[] { true, false }, openStates);
+            Assert.Empty(previews.FindAll(".ant-image-preview"));
+        }
+
+        [Fact]
         public void CustomThumbnailCoverSupportsV6Placement()
         {
             var cover = new Microsoft.AspNetCore.Components.RenderFragment(builder => builder.AddContent(0, "Custom cover"));
@@ -56,7 +192,7 @@ namespace AntDesign.Tests.Image
         [Fact]
         public void PreviewMaskSupportsHiddenAndBlurredStates()
         {
-            JSInterop.SetupVoid(JSInteropConstants.ImgDragAndDrop, _ => true);
+            SetupImagePreviewInterop();
             var previews = RenderComponent<ImagePreviewContainer>();
             var image = RenderComponent<AntDesign.Image>(parameters => parameters
                 .Add(x => x.Src, "https://example.com/image.png")
@@ -117,7 +253,7 @@ namespace AntDesign.Tests.Image
         [Fact]
         public void OpeningPreviewRendersReactV6PopupSemanticStructure()
         {
-            JSInterop.SetupVoid(JSInteropConstants.ImgDragAndDrop, _ => true);
+            SetupImagePreviewInterop();
             var previews = RenderComponent<ImagePreviewContainer>();
             var image = RenderComponent<AntDesign.Image>(parameters => parameters
                 .Add(x => x.Src, "https://example.com/image.png"));
@@ -134,7 +270,7 @@ namespace AntDesign.Tests.Image
         [Fact]
         public void SemanticClassNamesAndStylesApplyToThumbnailAndPopupParts()
         {
-            JSInterop.SetupVoid(JSInteropConstants.ImgDragAndDrop, _ => true);
+            SetupImagePreviewInterop();
             var previews = RenderComponent<ImagePreviewContainer>();
             var image = RenderComponent<AntDesign.Image>(parameters => parameters
                 .Add(x => x.Src, "https://example.com/image.png")
@@ -179,7 +315,7 @@ namespace AntDesign.Tests.Image
         [Fact]
         public void PreviewToolbarKeepsZoomAndFlipControlsFunctional()
         {
-            JSInterop.SetupVoid(JSInteropConstants.ImgDragAndDrop, _ => true);
+            SetupImagePreviewInterop();
             var previews = RenderComponent<ImagePreviewContainer>();
             var image = RenderComponent<AntDesign.Image>(parameters => parameters
                 .Add(x => x.Src, "https://example.com/image.png"));
@@ -190,7 +326,7 @@ namespace AntDesign.Tests.Image
             Assert.Contains("scale3d(1, 1, 1)", previewImage!.GetAttribute("style"));
 
             popup.QuerySelector("[aria-label='zoomIn']")!.Click();
-            Assert.Contains("scale3d(2, 2, 1)", previews.Find(".ant-image-preview-img").GetAttribute("style"));
+            Assert.Contains("scale3d(1.5, 1.5, 1)", previews.Find(".ant-image-preview-img").GetAttribute("style"));
 
             popup = previews.Find(".ant-image-preview");
             popup.QuerySelector("[aria-label='flipX']")!.Click();
@@ -200,7 +336,7 @@ namespace AntDesign.Tests.Image
         [Fact]
         public void ActionsRenderCanExtendDefaultToolbarAndInvokePreviewActions()
         {
-            JSInterop.SetupVoid(JSInteropConstants.ImgDragAndDrop, _ => true);
+            SetupImagePreviewInterop();
             var previews = RenderComponent<ImagePreviewContainer>();
             var actionsRender = new Microsoft.AspNetCore.Components.RenderFragment<ImagePreviewActionsRenderContext>(context => builder =>
             {
@@ -221,13 +357,13 @@ namespace AntDesign.Tests.Image
             Assert.NotNull(actions.QuerySelector("[aria-label='zoomIn']"));
 
             actions.QuerySelector("[aria-label='custom-zoom']")!.Click();
-            Assert.Contains("scale3d(2, 2, 1)", previews.Find(".ant-image-preview-img").GetAttribute("style"));
+            Assert.Contains("scale3d(1.5, 1.5, 1)", previews.Find(".ant-image-preview-img").GetAttribute("style"));
         }
 
         [Fact]
         public void ImageRenderCanWrapDefaultImageAndReceivesCurrentTransformInfo()
         {
-            JSInterop.SetupVoid(JSInteropConstants.ImgDragAndDrop, _ => true);
+            SetupImagePreviewInterop();
             var previews = RenderComponent<ImagePreviewContainer>();
             var imageRender = new Microsoft.AspNetCore.Components.RenderFragment<ImagePreviewImageRenderContext>(context => builder =>
             {
@@ -250,7 +386,7 @@ namespace AntDesign.Tests.Image
             Assert.NotNull(previews.Find(".custom-preview-image-render img.ant-image-preview-img"));
 
             previews.Find("[aria-label='zoomIn']").Click();
-            Assert.Contains("Preview alt; scale 2", previews.Find(".custom-preview-transform").TextContent);
+            Assert.Contains("Preview alt; scale 1.5", previews.Find(".custom-preview-transform").TextContent);
         }
 
         [Fact]

@@ -1,5 +1,5 @@
 ---
-order: 20
+order: 23
 title:
   en-US: Fixed Columns and Header
   zh-CN: 固定头和列

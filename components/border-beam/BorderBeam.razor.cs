@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
+using AntDesign.Core.Documentation;
 using Microsoft.AspNetCore.Components;
 using OneOf;
 
@@ -16,17 +17,33 @@ namespace AntDesign
     public partial class BorderBeam : AntDomComponentBase
     {
         /// <summary>Number of evenly spaced beams.</summary>
+        [PublicApi("6.6.0")]
         [Parameter] public int Count { get; set; } = 1;
         /// <summary>Seconds for one circuit. Defaults to six.</summary>
+        [PublicApi("6.5.0")]
         [Parameter] public double? Duration { get; set; }
-        /// <summary>Border thickness, such as 2px.</summary>
-        [Parameter] public string LineWidth { get; set; }
-        /// <summary>Beam size, such as 100px.</summary>
-        [Parameter] public string Size { get; set; }
+        /// <summary>Border thickness as a number of pixels or CSS length.</summary>
+        [PublicApi("6.5.0")]
+        [Parameter] public OneOf<double, string>? LineWidth { get; set; }
+        /// <summary>Beam size as a number of pixels or CSS length.</summary>
+        [PublicApi("6.5.0")]
+        [Parameter] public OneOf<double, string>? Size { get; set; }
         /// <summary>Outward offset. Defaults to the host's computed border widths.</summary>
-        [Parameter] public string Outset { get; set; }
+        [PublicApi("6.4.0")]
+        [Parameter] public OneOf<double, string>? Outset { get; set; }
         /// <summary>A solid beam color or gradient color stops. The trailing segment fades to transparent.</summary>
+        [PublicApi("6.4.0")]
         [Parameter] public OneOf<string, IReadOnlyList<BorderBeamGradientStop>> Color { get; set; }
+
+        private static string GetCssLength(OneOf<double, string>? length)
+        {
+            if (!length.HasValue)
+                return null;
+
+            return length.Value.Match(
+                value => value.ToString(CultureInfo.InvariantCulture) + "px",
+                value => value);
+        }
 
         private string GetGradient()
         {
@@ -74,15 +91,23 @@ namespace AntDesign
         {
             var values = new List<string>();
             if (!string.IsNullOrWhiteSpace(Style)) values.Add(Style.TrimEnd(';'));
-            if (!string.IsNullOrWhiteSpace(LineWidth)) values.Add($"--ant-border-beam-line-width:{LineWidth}");
-            if (!string.IsNullOrWhiteSpace(Size)) values.Add($"--ant-border-beam-size:{Size}");
+            var lineWidth = GetCssLength(LineWidth);
+            if (!string.IsNullOrWhiteSpace(lineWidth)) values.Add($"--ant-border-beam-line-width:{lineWidth}");
+            var size = GetCssLength(Size);
+            if (!string.IsNullOrWhiteSpace(size)) values.Add($"--ant-border-beam-size:{size}");
             var gradient = GetGradient();
             if (!string.IsNullOrWhiteSpace(gradient)) values.Add($"--ant-border-beam-beam-gradient:{gradient}");
             var duration = Duration.HasValue && Duration.Value > 0 && !double.IsInfinity(Duration.Value) ? Duration.Value : 6;
             if (Duration.HasValue && Duration.Value > 0 && !double.IsInfinity(Duration.Value))
                 values.Add($"--ant-border-beam-duration:{duration.ToString(CultureInfo.InvariantCulture)}s");
             if (index > 0) values.Add($"--ant-border-beam-delay:{(-duration * index / Math.Max(1, Count)).ToString(CultureInfo.InvariantCulture)}s");
-            if (!string.IsNullOrWhiteSpace(Outset)) values.Add($"--ant-border-beam-inset-offset:calc(-1 * {Outset})");
+            if (Outset.HasValue)
+            {
+                var outset = Outset.Value.Match(
+                    value => "-" + value.ToString(CultureInfo.InvariantCulture) + "px",
+                    value => $"calc(-1 * {value})");
+                values.Add($"--ant-border-beam-inset-offset:{outset}");
+            }
             return string.Join(";", values);
         }
 

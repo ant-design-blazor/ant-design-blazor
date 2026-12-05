@@ -1,6 +1,7 @@
 ---
+order: 31
 title:
-  en-US: Drag Sorting with Handle
+  en-US: Drag sorting with handler
   zh-CN: 使用拖拽手柄排序
 ---
 

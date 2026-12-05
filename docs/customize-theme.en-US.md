@@ -134,250 +134,250 @@ Generated from Ant Design React v6 `components/version/token-meta.json`; 234 tok
 
 ### Seed (foundation)
 
-| Token | Description | CSS variable | Type |
-| --- | --- | --- | --- |
-| `blue` | Preset blue color | `--ant-blue` | `color` |
-| `borderRadius` | Border radius of base components | `--ant-border-radius` | `number` |
-| `colorBgBase` | Used to derive the base variable of the background color gradient. In v5, we added a layer of background color derivation algorithm to produce map token of background color. But PLEASE DO NOT USE this Seed Token directly in the code! | `--ant-color-bg-base` | `string` |
-| `colorError` | Used to represent the visual elements of the operation failure, such as the error Button, error Result component, etc. | `--ant-color-error` | `string` |
-| `colorInfo` | Used to represent the operation information of the Token sequence, such as Alert, Tag, Progress, and other components use these map tokens. | `--ant-color-info` | `string` |
-| `colorLink` | Control the color of hyperlink. | `--ant-color-link` | `string` |
-| `colorPrimary` | Brand color is one of the most direct visual elements to reflect the characteristics and communication of the product. After you have selected the brand color, we will automatically generate a complete color palette and assign it effective design semantics. | `--ant-color-primary` | `string` |
-| `colorSuccess` | Used to represent the token sequence of operation success, such as Result, Progress and other components will use these map tokens. | `--ant-color-success` | `string` |
-| `colorTextBase` | Used to derive the base variable of the text color gradient. In v5, we added a layer of text color derivation algorithm to produce gradient variables of text color gradient. But please do not use this Seed Token directly in the code! | `--ant-color-text-base` | `string` |
-| `colorWarning` | Used to represent the warning map token, such as Notification, Alert, etc. Alert or Control component(like Input) will use these map tokens. | `--ant-color-warning` | `string` |
-| `controlHeight` | The height of the basic controls such as buttons and input boxes in Ant Design | `--ant-control-height` | `number` |
-| `cyan` | Preset cyan color | `--ant-cyan` | `color` |
-| `focusOutline` | Used to configure whether components show a visible outline when focused | `--ant-focus-outline` | `boolean` |
-| `fontFamily` | The font family of Ant Design prioritizes the default interface font of the system, and provides a set of alternative font libraries that are suitable for screen display to maintain the readability and readability of the font under different platforms and browsers, reflecting the friendly, stable and professional characteristics. | `--ant-font-family` | `string` |
-| `fontFamilyCode` | Code font, used for code, pre and kbd elements in Typography | `--ant-font-family-code` | `string` |
-| `fontSize` | The most widely used font size in the design system, from which the text gradient will be derived. | `--ant-font-size` | `number` |
-| `geekblue` | Preset geekblue color | `--ant-geekblue` | `color` |
-| `gold` | Preset gold color | `--ant-gold` | `color` |
-| `green` | Preset green color | `--ant-green` | `color` |
-| `lime` | Preset lime color | `--ant-lime` | `color` |
-| `lineType` | Border style of base components | `--ant-line-type` | `string` |
-| `lineWidth` | Border width of base components | `--ant-line-width` | `number` |
-| `magenta` | Preset magenta color | `--ant-magenta` | `color` |
-| `motion` | Used to configure the motion effect, when it is `false`, the motion is turned off | `--ant-motion` | `boolean` |
-| `motionBase` | Animation Base Duration. | `--ant-motion-base` | `number` |
-| `motionEaseInBack` | Preset motion curve. | `--ant-motion-ease-in-back` | `string` |
-| `motionEaseInOut` | Preset motion curve. | `--ant-motion-ease-in-out` | `string` |
-| `motionEaseInOutCirc` | Preset motion curve. | `--ant-motion-ease-in-out-circ` | `string` |
-| `motionEaseInQuint` | Preset motion curve. | `--ant-motion-ease-in-quint` | `string` |
-| `motionEaseOut` | Preset motion curve. | `--ant-motion-ease-out` | `string` |
-| `motionEaseOutBack` | Preset motion curve. | `--ant-motion-ease-out-back` | `string` |
-| `motionEaseOutCirc` | Preset motion curve. | `--ant-motion-ease-out-circ` | `string` |
-| `motionEaseOutQuint` | Preset motion curve. | `--ant-motion-ease-out-quint` | `string` |
-| `motionUnit` | The unit of animation duration change | `--ant-motion-unit` | `number` |
-| `opacityImage` | Control image opacity | `--ant-opacity-image` | `number` |
-| `orange` | Preset orange color | `--ant-orange` | `color` |
-| `pink` | Preset pink color | `--ant-pink` | `color` |
-| `purple` | Preset purple color | `--ant-purple` | `color` |
-| `red` | Preset red color | `--ant-red` | `color` |
-| `sizePopupArrow` | The size of the component arrow | `--ant-size-popup-arrow` | `number` |
-| `sizeStep` | The base step of size change, the size step combined with the size change unit, can derive various size steps. By adjusting the step, you can get different layout modes, such as the size step of the compact mode of V5 is 2 | `--ant-size-step` | `number` |
-| `sizeUnit` | The unit of size change, in Ant Design, our base unit is 4, which is more fine-grained control of the size step | `--ant-size-unit` | `number` |
-| `volcano` | Preset volcano color | `--ant-volcano` | `color` |
-| `wireframe` | Used to change the visual effect of the component to wireframe, if you need to use the V4 effect, you need to enable the configuration item | `--ant-wireframe` | `boolean` |
-| `yellow` | Preset yellow color | `--ant-yellow` | `color` |
-| `zIndexBase` | The base Z axis value of all components, which can be used to control the level of some floating components based on the Z axis value, such as BackTop, Affix, etc. | `--ant-z-index-base` | `number` |
-| `zIndexPopupBase` | Base zIndex of component like FloatButton, Affix which can be cover by large popup | `--ant-z-index-popup-base` | `number` |
+| Token Name | Description | Type | Default Value | CSS variable |
+| --- | --- | --- | --- | --- |
+| `blue` | Preset blue color | `color` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#1677FF" aria-hidden="true"></span><code>#1677FF</code></span> | `--ant-blue` |
+| `borderRadius` | Border radius of base components | `number` | <code>6</code> | `--ant-border-radius` |
+| `colorBgBase` | Used to derive the base variable of the background color gradient. In v5, we added a layer of background color derivation algorithm to produce map token of background color. But PLEASE DO NOT USE this Seed Token directly in the code! | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#fff" aria-hidden="true"></span><code>#fff</code></span> | `--ant-color-bg-base` |
+| `colorError` | Used to represent the visual elements of the operation failure, such as the error Button, error Result component, etc. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#ff4d4f" aria-hidden="true"></span><code>#ff4d4f</code></span> | `--ant-color-error` |
+| `colorInfo` | Used to represent the operation information of the Token sequence, such as Alert, Tag, Progress, and other components use these map tokens. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#1677ff" aria-hidden="true"></span><code>#1677ff</code></span> | `--ant-color-info` |
+| `colorLink` | Control the color of hyperlink. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#1677ff" aria-hidden="true"></span><code>#1677ff</code></span> | `--ant-color-link` |
+| `colorPrimary` | Brand color is one of the most direct visual elements to reflect the characteristics and communication of the product. After you have selected the brand color, we will automatically generate a complete color palette and assign it effective design semantics. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#1677ff" aria-hidden="true"></span><code>#1677ff</code></span> | `--ant-color-primary` |
+| `colorSuccess` | Used to represent the token sequence of operation success, such as Result, Progress and other components will use these map tokens. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#52c41a" aria-hidden="true"></span><code>#52c41a</code></span> | `--ant-color-success` |
+| `colorTextBase` | Used to derive the base variable of the text color gradient. In v5, we added a layer of text color derivation algorithm to produce gradient variables of text color gradient. But please do not use this Seed Token directly in the code! | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#000" aria-hidden="true"></span><code>#000</code></span> | `--ant-color-text-base` |
+| `colorWarning` | Used to represent the warning map token, such as Notification, Alert, etc. Alert or Control component(like Input) will use these map tokens. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#faad14" aria-hidden="true"></span><code>#faad14</code></span> | `--ant-color-warning` |
+| `controlHeight` | The height of the basic controls such as buttons and input boxes in Ant Design | `number` | <code>32</code> | `--ant-control-height` |
+| `cyan` | Preset cyan color | `color` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#13C2C2" aria-hidden="true"></span><code>#13C2C2</code></span> | `--ant-cyan` |
+| `focusOutline` | Used to configure whether components show a visible outline when focused | `boolean` | <code>true</code> | `--ant-focus-outline` |
+| `fontFamily` | The font family of Ant Design prioritizes the default interface font of the system, and provides a set of alternative font libraries that are suitable for screen display to maintain the readability and readability of the font under different platforms and browsers, reflecting the friendly, stable and professional characteristics. | `string` | <code>-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'</code> | `--ant-font-family` |
+| `fontFamilyCode` | Code font, used for code, pre and kbd elements in Typography | `string` | <code>'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace</code> | `--ant-font-family-code` |
+| `fontSize` | The most widely used font size in the design system, from which the text gradient will be derived. | `number` | <code>14</code> | `--ant-font-size` |
+| `geekblue` | Preset geekblue color | `color` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#2F54EB" aria-hidden="true"></span><code>#2F54EB</code></span> | `--ant-geekblue` |
+| `gold` | Preset gold color | `color` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#FAAD14" aria-hidden="true"></span><code>#FAAD14</code></span> | `--ant-gold` |
+| `green` | Preset green color | `color` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#52C41A" aria-hidden="true"></span><code>#52C41A</code></span> | `--ant-green` |
+| `lime` | Preset lime color | `color` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#A0D911" aria-hidden="true"></span><code>#A0D911</code></span> | `--ant-lime` |
+| `lineType` | Border style of base components | `string` | <code>solid</code> | `--ant-line-type` |
+| `lineWidth` | Border width of base components | `number` | <code>1</code> | `--ant-line-width` |
+| `magenta` | Preset magenta color | `color` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#EB2F96" aria-hidden="true"></span><code>#EB2F96</code></span> | `--ant-magenta` |
+| `motion` | Used to configure the motion effect, when it is `false`, the motion is turned off | `boolean` | <code>true</code> | `--ant-motion` |
+| `motionBase` | Animation Base Duration. | `number` | <code>0</code> | `--ant-motion-base` |
+| `motionEaseInBack` | Preset motion curve. | `string` | <span class="design-token-motion-value"><svg class="design-token-motion-curve" width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="Cubic bezier motion curve cubic-bezier(0.71, -0.46, 0.88, 0.6)"><title>Cubic Bezier Visualizer</title><defs><pattern id="global-token-motion-motionEaseInBack" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M 0 0 H 36 M 0 0 V 36 M 36 0 V 36 M 0 36 H 36" stroke="var(--ant-color-border-secondary, #f0f0f0)" stroke-width="2" shape-rendering="crispEdges" /></pattern></defs><rect width="180" height="180" fill="var(--ant-color-bg-container, #fff)" /><rect width="180" height="180" fill="url(#global-token-motion-motionEaseInBack)" /><path class="design-token-motion-path" d="M 0 180 C 127.8 262.8, 158.4 72, 180 0" /><path class="design-token-motion-control" d="M 0 180 L 127.8 262.8 L 158.4 72 L 180 0" /><circle class="design-token-motion-point-end" cx="127.8" cy="262.8" r="5" /><circle class="design-token-motion-point-start" cx="158.4" cy="72" r="5" /></svg><code>cubic-bezier(0.71, -0.46, 0.88, 0.6)</code></span> | `--ant-motion-ease-in-back` |
+| `motionEaseInOut` | Preset motion curve. | `string` | <span class="design-token-motion-value"><svg class="design-token-motion-curve" width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="Cubic bezier motion curve cubic-bezier(0.645, 0.045, 0.355, 1)"><title>Cubic Bezier Visualizer</title><defs><pattern id="global-token-motion-motionEaseInOut" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M 0 0 H 36 M 0 0 V 36 M 36 0 V 36 M 0 36 H 36" stroke="var(--ant-color-border-secondary, #f0f0f0)" stroke-width="2" shape-rendering="crispEdges" /></pattern></defs><rect width="180" height="180" fill="var(--ant-color-bg-container, #fff)" /><rect width="180" height="180" fill="url(#global-token-motion-motionEaseInOut)" /><path class="design-token-motion-path" d="M 0 180 C 116.1 171.9, 63.9 0, 180 0" /><path class="design-token-motion-control" d="M 0 180 L 116.1 171.9 L 63.9 0 L 180 0" /><circle class="design-token-motion-point-end" cx="116.1" cy="171.9" r="5" /><circle class="design-token-motion-point-start" cx="63.9" cy="0" r="5" /></svg><code>cubic-bezier(0.645, 0.045, 0.355, 1)</code></span> | `--ant-motion-ease-in-out` |
+| `motionEaseInOutCirc` | Preset motion curve. | `string` | <span class="design-token-motion-value"><svg class="design-token-motion-curve" width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="Cubic bezier motion curve cubic-bezier(0.78, 0.14, 0.15, 0.86)"><title>Cubic Bezier Visualizer</title><defs><pattern id="global-token-motion-motionEaseInOutCirc" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M 0 0 H 36 M 0 0 V 36 M 36 0 V 36 M 0 36 H 36" stroke="var(--ant-color-border-secondary, #f0f0f0)" stroke-width="2" shape-rendering="crispEdges" /></pattern></defs><rect width="180" height="180" fill="var(--ant-color-bg-container, #fff)" /><rect width="180" height="180" fill="url(#global-token-motion-motionEaseInOutCirc)" /><path class="design-token-motion-path" d="M 0 180 C 140.4 154.8, 27 25.2, 180 0" /><path class="design-token-motion-control" d="M 0 180 L 140.4 154.8 L 27 25.2 L 180 0" /><circle class="design-token-motion-point-end" cx="140.4" cy="154.8" r="5" /><circle class="design-token-motion-point-start" cx="27" cy="25.2" r="5" /></svg><code>cubic-bezier(0.78, 0.14, 0.15, 0.86)</code></span> | `--ant-motion-ease-in-out-circ` |
+| `motionEaseInQuint` | Preset motion curve. | `string` | <span class="design-token-motion-value"><svg class="design-token-motion-curve" width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="Cubic bezier motion curve cubic-bezier(0.755, 0.05, 0.855, 0.06)"><title>Cubic Bezier Visualizer</title><defs><pattern id="global-token-motion-motionEaseInQuint" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M 0 0 H 36 M 0 0 V 36 M 36 0 V 36 M 0 36 H 36" stroke="var(--ant-color-border-secondary, #f0f0f0)" stroke-width="2" shape-rendering="crispEdges" /></pattern></defs><rect width="180" height="180" fill="var(--ant-color-bg-container, #fff)" /><rect width="180" height="180" fill="url(#global-token-motion-motionEaseInQuint)" /><path class="design-token-motion-path" d="M 0 180 C 135.9 171, 153.9 169.2, 180 0" /><path class="design-token-motion-control" d="M 0 180 L 135.9 171 L 153.9 169.2 L 180 0" /><circle class="design-token-motion-point-end" cx="135.9" cy="171" r="5" /><circle class="design-token-motion-point-start" cx="153.9" cy="169.2" r="5" /></svg><code>cubic-bezier(0.755, 0.05, 0.855, 0.06)</code></span> | `--ant-motion-ease-in-quint` |
+| `motionEaseOut` | Preset motion curve. | `string` | <span class="design-token-motion-value"><svg class="design-token-motion-curve" width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="Cubic bezier motion curve cubic-bezier(0.215, 0.61, 0.355, 1)"><title>Cubic Bezier Visualizer</title><defs><pattern id="global-token-motion-motionEaseOut" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M 0 0 H 36 M 0 0 V 36 M 36 0 V 36 M 0 36 H 36" stroke="var(--ant-color-border-secondary, #f0f0f0)" stroke-width="2" shape-rendering="crispEdges" /></pattern></defs><rect width="180" height="180" fill="var(--ant-color-bg-container, #fff)" /><rect width="180" height="180" fill="url(#global-token-motion-motionEaseOut)" /><path class="design-token-motion-path" d="M 0 180 C 38.7 70.2, 63.9 0, 180 0" /><path class="design-token-motion-control" d="M 0 180 L 38.7 70.2 L 63.9 0 L 180 0" /><circle class="design-token-motion-point-end" cx="38.7" cy="70.2" r="5" /><circle class="design-token-motion-point-start" cx="63.9" cy="0" r="5" /></svg><code>cubic-bezier(0.215, 0.61, 0.355, 1)</code></span> | `--ant-motion-ease-out` |
+| `motionEaseOutBack` | Preset motion curve. | `string` | <span class="design-token-motion-value"><svg class="design-token-motion-curve" width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="Cubic bezier motion curve cubic-bezier(0.12, 0.4, 0.29, 1.46)"><title>Cubic Bezier Visualizer</title><defs><pattern id="global-token-motion-motionEaseOutBack" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M 0 0 H 36 M 0 0 V 36 M 36 0 V 36 M 0 36 H 36" stroke="var(--ant-color-border-secondary, #f0f0f0)" stroke-width="2" shape-rendering="crispEdges" /></pattern></defs><rect width="180" height="180" fill="var(--ant-color-bg-container, #fff)" /><rect width="180" height="180" fill="url(#global-token-motion-motionEaseOutBack)" /><path class="design-token-motion-path" d="M 0 180 C 21.6 108, 52.2 -82.8, 180 0" /><path class="design-token-motion-control" d="M 0 180 L 21.6 108 L 52.2 -82.8 L 180 0" /><circle class="design-token-motion-point-end" cx="21.6" cy="108" r="5" /><circle class="design-token-motion-point-start" cx="52.2" cy="-82.8" r="5" /></svg><code>cubic-bezier(0.12, 0.4, 0.29, 1.46)</code></span> | `--ant-motion-ease-out-back` |
+| `motionEaseOutCirc` | Preset motion curve. | `string` | <span class="design-token-motion-value"><svg class="design-token-motion-curve" width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="Cubic bezier motion curve cubic-bezier(0.08, 0.82, 0.17, 1)"><title>Cubic Bezier Visualizer</title><defs><pattern id="global-token-motion-motionEaseOutCirc" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M 0 0 H 36 M 0 0 V 36 M 36 0 V 36 M 0 36 H 36" stroke="var(--ant-color-border-secondary, #f0f0f0)" stroke-width="2" shape-rendering="crispEdges" /></pattern></defs><rect width="180" height="180" fill="var(--ant-color-bg-container, #fff)" /><rect width="180" height="180" fill="url(#global-token-motion-motionEaseOutCirc)" /><path class="design-token-motion-path" d="M 0 180 C 14.4 32.4, 30.6 0, 180 0" /><path class="design-token-motion-control" d="M 0 180 L 14.4 32.4 L 30.6 0 L 180 0" /><circle class="design-token-motion-point-end" cx="14.4" cy="32.4" r="5" /><circle class="design-token-motion-point-start" cx="30.6" cy="0" r="5" /></svg><code>cubic-bezier(0.08, 0.82, 0.17, 1)</code></span> | `--ant-motion-ease-out-circ` |
+| `motionEaseOutQuint` | Preset motion curve. | `string` | <span class="design-token-motion-value"><svg class="design-token-motion-curve" width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="Cubic bezier motion curve cubic-bezier(0.23, 1, 0.32, 1)"><title>Cubic Bezier Visualizer</title><defs><pattern id="global-token-motion-motionEaseOutQuint" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M 0 0 H 36 M 0 0 V 36 M 36 0 V 36 M 0 36 H 36" stroke="var(--ant-color-border-secondary, #f0f0f0)" stroke-width="2" shape-rendering="crispEdges" /></pattern></defs><rect width="180" height="180" fill="var(--ant-color-bg-container, #fff)" /><rect width="180" height="180" fill="url(#global-token-motion-motionEaseOutQuint)" /><path class="design-token-motion-path" d="M 0 180 C 41.4 0, 57.6 0, 180 0" /><path class="design-token-motion-control" d="M 0 180 L 41.4 0 L 57.6 0 L 180 0" /><circle class="design-token-motion-point-end" cx="41.4" cy="0" r="5" /><circle class="design-token-motion-point-start" cx="57.6" cy="0" r="5" /></svg><code>cubic-bezier(0.23, 1, 0.32, 1)</code></span> | `--ant-motion-ease-out-quint` |
+| `motionUnit` | The unit of animation duration change | `number` | <code>0.1</code> | `--ant-motion-unit` |
+| `opacityImage` | Control image opacity | `number` | <code>1</code> | `--ant-opacity-image` |
+| `orange` | Preset orange color | `color` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#FA8C16" aria-hidden="true"></span><code>#FA8C16</code></span> | `--ant-orange` |
+| `pink` | Preset pink color | `color` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#EB2F96" aria-hidden="true"></span><code>#EB2F96</code></span> | `--ant-pink` |
+| `purple` | Preset purple color | `color` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#722ED1" aria-hidden="true"></span><code>#722ED1</code></span> | `--ant-purple` |
+| `red` | Preset red color | `color` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#F5222D" aria-hidden="true"></span><code>#F5222D</code></span> | `--ant-red` |
+| `sizePopupArrow` | The size of the component arrow | `number` | <code>16</code> | `--ant-size-popup-arrow` |
+| `sizeStep` | The base step of size change, the size step combined with the size change unit, can derive various size steps. By adjusting the step, you can get different layout modes, such as the size step of the compact mode of V5 is 2 | `number` | <code>4</code> | `--ant-size-step` |
+| `sizeUnit` | The unit of size change, in Ant Design, our base unit is 4, which is more fine-grained control of the size step | `number` | <code>4</code> | `--ant-size-unit` |
+| `volcano` | Preset volcano color | `color` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#FA541C" aria-hidden="true"></span><code>#FA541C</code></span> | `--ant-volcano` |
+| `wireframe` | Used to change the visual effect of the component to wireframe, if you need to use the V4 effect, you need to enable the configuration item | `boolean` | <code>false</code> | `--ant-wireframe` |
+| `yellow` | Preset yellow color | `color` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#FADB14" aria-hidden="true"></span><code>#FADB14</code></span> | `--ant-yellow` |
+| `zIndexBase` | The base Z axis value of all components, which can be used to control the level of some floating components based on the Z axis value, such as BackTop, Affix, etc. | `number` | <code>0</code> | `--ant-z-index-base` |
+| `zIndexPopupBase` | Base zIndex of component like FloatButton, Affix which can be cover by large popup | `number` | <code>1000</code> | `--ant-z-index-popup-base` |
 
 ### Map (derived)
 
-| Token | Description | CSS variable | Type |
-| --- | --- | --- | --- |
-| `borderRadiusLG` | LG size border radius, used in some large border radius components, such as Card, Modal and other components. | `--ant-border-radius-lg` | `number` |
-| `borderRadiusOuter` | Outer border radius | `--ant-border-radius-outer` | `number` |
-| `borderRadiusSM` | SM size border radius, used in small size components, such as Button, Input, Select and other input components in small size | `--ant-border-radius-sm` | `number` |
-| `borderRadiusXS` | XS size border radius, used in some small border radius components, such as Segmented, Arrow and other components with small border radius. | `--ant-border-radius-xs` | `number` |
-| `colorBgBlur` | Control the background color of frosted glass container, usually transparent. | `--ant-color-bg-blur` | `string` |
-| `colorBgContainer` | Container background color, e.g: default button, input box, etc. Be sure not to confuse this with `colorBgElevated`. | `--ant-color-bg-container` | `string` |
-| `colorBgElevated` | Container background color of the popup layer, in dark mode the color value of this token will be a little brighter than `colorBgContainer`. E.g: modal, pop-up, menu, etc. | `--ant-color-bg-elevated` | `string` |
-| `colorBgLayout` | This color is used for the background color of the overall layout of the page. This token will only be used when it is necessary to be at the B1 visual level in the page. Other usages are wrong. | `--ant-color-bg-layout` | `string` |
-| `colorBgMask` | The background color of the mask, used to cover the content below the mask, Modal, Drawer, Image and other components use this token | `--ant-color-bg-mask` | `string` |
-| `colorBgSolid` | Solid background color, currently only used for the default solid button background color. | `--ant-color-bg-solid` | `string` |
-| `colorBgSolidActive` | Solid background color active state, currently only used in the active effect of the default solid button. | `--ant-color-bg-solid-active` | `string` |
-| `colorBgSolidHover` | Solid background color hover state, currently only used in the hover effect of the default solid button. | `--ant-color-bg-solid-hover` | `string` |
-| `colorBgSpotlight` | This color is used to draw the user's strong attention to the background color, and is currently only used in the background color of Tooltip. | `--ant-color-bg-spotlight` | `string` |
-| `colorBorder` | Default border color, used to separate different elements, such as: form separator, card separator, etc. | `--ant-color-border` | `string` |
-| `colorBorderDisabled` | Control the border color of the element in the disabled state. | `--ant-color-border-disabled` | `string` |
-| `colorBorderSecondary` | Slightly lighter than the default border color, this color is the same as `colorSplit`. Solid color is used. | `--ant-color-border-secondary` | `string` |
-| `colorErrorActive` | The active state of the error color. | `--ant-color-error-active` | `string` |
-| `colorErrorBg` | The background color of the error state. | `--ant-color-error-bg` | `string` |
-| `colorErrorBgActive` | The active state background color of the error state. | `--ant-color-error-bg-active` | `string` |
-| `colorErrorBgFilledHover` | The wrong color fills the background color of the suspension state, which is currently only used in the hover effect of the dangerous filled button. | `--ant-color-error-bg-filled-hover` | `string` |
-| `colorErrorBgHover` | The hover state background color of the error state. | `--ant-color-error-bg-hover` | `string` |
-| `colorErrorBorder` | The border color of the error state. | `--ant-color-error-border` | `string` |
-| `colorErrorBorderHover` | The hover state border color of the error state. | `--ant-color-error-border-hover` | `string` |
-| `colorErrorHover` | The hover state of the error color. | `--ant-color-error-hover` | `string` |
-| `colorErrorText` | The default state of the text in the error color. | `--ant-color-error-text` | `string` |
-| `colorErrorTextActive` | The active state of the text in the error color. | `--ant-color-error-text-active` | `string` |
-| `colorErrorTextHover` | The hover state of the text in the error color. | `--ant-color-error-text-hover` | `string` |
-| `colorFill` | The darkest fill color is used to distinguish between the second and third level of fill color, and is currently only used in the hover effect of Slider. | `--ant-color-fill` | `string` |
-| `colorFillQuaternary` | The weakest level of fill color is suitable for color blocks that are not easy to attract attention, such as zebra stripes, color blocks that distinguish boundaries, etc. | `--ant-color-fill-quaternary` | `string` |
-| `colorFillSecondary` | The second level of fill color can outline the shape of the element more clearly, such as Rate, Skeleton, etc. It can also be used as the Hover state of the third level of fill color, such as Table, etc. | `--ant-color-fill-secondary` | `string` |
-| `colorFillTertiary` | The third level of fill color is used to outline the shape of the element, such as Slider, Segmented, etc. If there is no emphasis requirement, it is recommended to use the third level of fill color as the default fill color. | `--ant-color-fill-tertiary` | `string` |
-| `colorInfoActive` | Active state of dark color of information color. | `--ant-color-info-active` | `string` |
-| `colorInfoBg` | Light background color of information color. | `--ant-color-info-bg` | `string` |
-| `colorInfoBgHover` | Hover state of light background color of information color. | `--ant-color-info-bg-hover` | `string` |
-| `colorInfoBorder` | Border color of information color. | `--ant-color-info-border` | `string` |
-| `colorInfoBorderHover` | Hover state of border color of information color. | `--ant-color-info-border-hover` | `string` |
-| `colorInfoHover` | Hover state of dark color of information color. | `--ant-color-info-hover` | `string` |
-| `colorInfoText` | Default state of text color of information color. | `--ant-color-info-text` | `string` |
-| `colorInfoTextActive` | Active state of text color of information color. | `--ant-color-info-text-active` | `string` |
-| `colorInfoTextHover` | Hover state of text color of information color. | `--ant-color-info-text-hover` | `string` |
-| `colorLinkActive` | Control the color of hyperlink when clicked. | `--ant-color-link-active` | `string` |
-| `colorLinkHover` | Control the color of hyperlink when hovering. | `--ant-color-link-hover` | `string` |
-| `colorPrimaryActive` | Dark active state under the main color gradient. | `--ant-color-primary-active` | `string` |
-| `colorPrimaryBg` | Light background color of primary color, usually used for weak visual level selection state. | `--ant-color-primary-bg` | `string` |
-| `colorPrimaryBgHover` | The hover state color corresponding to the light background color of the primary color. | `--ant-color-primary-bg-hover` | `string` |
-| `colorPrimaryBorder` | The stroke color under the main color gradient, used on the stroke of components such as Slider. | `--ant-color-primary-border` | `string` |
-| `colorPrimaryBorderHover` | The hover state of the stroke color under the main color gradient, which will be used when the stroke Hover of components such as Slider and Button. | `--ant-color-primary-border-hover` | `string` |
-| `colorPrimaryHover` | Hover state under the main color gradient. | `--ant-color-primary-hover` | `string` |
-| `colorPrimaryText` | Text color under the main color gradient. | `--ant-color-primary-text` | `string` |
-| `colorPrimaryTextActive` | Active state of text color under the main color gradient. | `--ant-color-primary-text-active` | `string` |
-| `colorPrimaryTextHover` | Hover state of text color under the main color gradient. | `--ant-color-primary-text-hover` | `string` |
-| `colorSuccessActive` | Active state color of dark success color | `--ant-color-success-active` | `string` |
-| `colorSuccessBg` | Light background color of success color, used for Tag and Alert success state background color | `--ant-color-success-bg` | `string` |
-| `colorSuccessBgHover` | Light background color of success color, but antd does not use this token currently | `--ant-color-success-bg-hover` | `string` |
-| `colorSuccessBorder` | Border color of success color, used for Tag and Alert success state border color | `--ant-color-success-border` | `string` |
-| `colorSuccessBorderHover` | Hover state color of success color border | `--ant-color-success-border-hover` | `string` |
-| `colorSuccessHover` | Hover state color of dark success color | `--ant-color-success-hover` | `string` |
-| `colorSuccessText` | Default state color of success color text | `--ant-color-success-text` | `string` |
-| `colorSuccessTextActive` | Active state color of success color text | `--ant-color-success-text-active` | `string` |
-| `colorSuccessTextHover` | Hover state color of success color text | `--ant-color-success-text-hover` | `string` |
-| `colorText` | Default text color which comply with W3C standards, and this color is also the darkest neutral color. | `--ant-color-text` | `string` |
-| `colorTextQuaternary` | The fourth level of text color is the lightest text color, such as form input prompt text, disabled color text, etc. | `--ant-color-text-quaternary` | `string` |
-| `colorTextSecondary` | The second level of text color is generally used in scenarios where text color is not emphasized, such as label text, menu text selection state, etc. | `--ant-color-text-secondary` | `string` |
-| `colorTextTertiary` | The third level of text color is generally used for descriptive text, such as form supplementary explanation text, list descriptive text, etc. | `--ant-color-text-tertiary` | `string` |
-| `colorWarningActive` | The active state of the warning color. | `--ant-color-warning-active` | `string` |
-| `colorWarningBg` | The background color of the warning state. | `--ant-color-warning-bg` | `string` |
-| `colorWarningBgHover` | The hover state background color of the warning state. | `--ant-color-warning-bg-hover` | `string` |
-| `colorWarningBorder` | The border color of the warning state. | `--ant-color-warning-border` | `string` |
-| `colorWarningBorderHover` | The hover state border color of the warning state. | `--ant-color-warning-border-hover` | `string` |
-| `colorWarningHover` | The hover state of the warning color. | `--ant-color-warning-hover` | `string` |
-| `colorWarningText` | The default state of the text in the warning color. | `--ant-color-warning-text` | `string` |
-| `colorWarningTextActive` | The active state of the text in the warning color. | `--ant-color-warning-text-active` | `string` |
-| `colorWarningTextHover` | The hover state of the text in the warning color. | `--ant-color-warning-text-hover` | `string` |
-| `colorWhite` | Pure white color don't changed by theme | `--ant-color-white` | `string` |
-| `controlHeightLG` | LG component height | `--ant-control-height-lg` | `number` |
-| `controlHeightSM` | SM component height | `--ant-control-height-sm` | `number` |
-| `controlHeightXS` | XS component height | `--ant-control-height-xs` | `number` |
-| `fontSizeHeading1` | Font size of h1 tag. | `--ant-font-size-heading1` | `string \| number` |
-| `fontSizeHeading2` | Font size of h2 tag. | `--ant-font-size-heading2` | `string \| number` |
-| `fontSizeHeading3` | Font size of h3 tag. | `--ant-font-size-heading3` | `string \| number` |
-| `fontSizeHeading4` | Font size of h4 tag. | `--ant-font-size-heading4` | `string \| number` |
-| `fontSizeHeading5` | Font size of h5 tag. | `--ant-font-size-heading5` | `string \| number` |
-| `fontSizeLG` | Large font size | `--ant-font-size-lg` | `number` |
-| `fontSizeSM` | Small font size | `--ant-font-size-sm` | `number` |
-| `fontSizeXL` | Super large font size | `--ant-font-size-xl` | `number` |
-| `lineHeight` | Line height of text. | `--ant-line-height` | `number` |
-| `lineHeightHeading1` | Line height of h1 tag. | `--ant-line-height-heading1` | `number` |
-| `lineHeightHeading2` | Line height of h2 tag. | `--ant-line-height-heading2` | `number` |
-| `lineHeightHeading3` | Line height of h3 tag. | `--ant-line-height-heading3` | `number` |
-| `lineHeightHeading4` | Line height of h4 tag. | `--ant-line-height-heading4` | `number` |
-| `lineHeightHeading5` | Line height of h5 tag. | `--ant-line-height-heading5` | `number` |
-| `lineHeightLG` | Line height of large text. | `--ant-line-height-lg` | `number` |
-| `lineHeightSM` | Line height of small text. | `--ant-line-height-sm` | `number` |
-| `lineWidthBold` | The default line width of the outline class components, such as Button, Input, Select, etc. | `--ant-line-width-bold` | `number` |
-| `motionDurationFast` | Motion speed, fast speed. Used for small element animation interaction. | `--ant-motion-duration-fast` | `string` |
-| `motionDurationMid` | Motion speed, medium speed. Used for medium element animation interaction. | `--ant-motion-duration-mid` | `string` |
-| `motionDurationSlow` | Motion speed, slow speed. Used for large element animation interaction. | `--ant-motion-duration-slow` | `string` |
-| `size` | Medium size | `--ant-size` | `number` |
-| `sizeLG` | Large size | `--ant-size-lg` | `number` |
-| `sizeMD` | Medium-large size | `--ant-size-md` | `number` |
-| `sizeMS` | Same as `size`, but could be larger in compact mode | `--ant-size-ms` | `number` |
-| `sizeSM` | Medium-small size | `--ant-size-sm` | `number` |
-| `sizeXL` | Extra-large size | `--ant-size-xl` | `number` |
-| `sizeXS` | Small size | `--ant-size-xs` | `number` |
-| `sizeXXL` | Largest size | `--ant-size-xxl` | `number` |
-| `sizeXXS` | Smallest size | `--ant-size-xxs` | `number` |
+| Token Name | Description | Type | Default Value | CSS variable |
+| --- | --- | --- | --- | --- |
+| `borderRadiusLG` | LG size border radius, used in some large border radius components, such as Card, Modal and other components. | `number` | <code>8</code> | `--ant-border-radius-lg` |
+| `borderRadiusOuter` | Outer border radius | `number` | <code>4</code> | `--ant-border-radius-outer` |
+| `borderRadiusSM` | SM size border radius, used in small size components, such as Button, Input, Select and other input components in small size | `number` | <code>4</code> | `--ant-border-radius-sm` |
+| `borderRadiusXS` | XS size border radius, used in some small border radius components, such as Segmented, Arrow and other components with small border radius. | `number` | <code>2</code> | `--ant-border-radius-xs` |
+| `colorBgBlur` | Control the background color of frosted glass container, usually transparent. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:transparent" aria-hidden="true"></span><code>transparent</code></span> | `--ant-color-bg-blur` |
+| `colorBgContainer` | Container background color, e.g: default button, input box, etc. Be sure not to confuse this with `colorBgElevated`. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#ffffff" aria-hidden="true"></span><code>#ffffff</code></span> | `--ant-color-bg-container` |
+| `colorBgElevated` | Container background color of the popup layer, in dark mode the color value of this token will be a little brighter than `colorBgContainer`. E.g: modal, pop-up, menu, etc. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#ffffff" aria-hidden="true"></span><code>#ffffff</code></span> | `--ant-color-bg-elevated` |
+| `colorBgLayout` | This color is used for the background color of the overall layout of the page. This token will only be used when it is necessary to be at the B1 visual level in the page. Other usages are wrong. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#f5f5f5" aria-hidden="true"></span><code>#f5f5f5</code></span> | `--ant-color-bg-layout` |
+| `colorBgMask` | The background color of the mask, used to cover the content below the mask, Modal, Drawer, Image and other components use this token | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:rgba(0,0,0,0.45)" aria-hidden="true"></span><code>rgba(0,0,0,0.45)</code></span> | `--ant-color-bg-mask` |
+| `colorBgSolid` | Solid background color, currently only used for the default solid button background color. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:rgb(0,0,0)" aria-hidden="true"></span><code>rgb(0,0,0)</code></span> | `--ant-color-bg-solid` |
+| `colorBgSolidActive` | Solid background color active state, currently only used in the active effect of the default solid button. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:rgba(0,0,0,0.95)" aria-hidden="true"></span><code>rgba(0,0,0,0.95)</code></span> | `--ant-color-bg-solid-active` |
+| `colorBgSolidHover` | Solid background color hover state, currently only used in the hover effect of the default solid button. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:rgba(0,0,0,0.75)" aria-hidden="true"></span><code>rgba(0,0,0,0.75)</code></span> | `--ant-color-bg-solid-hover` |
+| `colorBgSpotlight` | This color is used to draw the user's strong attention to the background color, and is currently only used in the background color of Tooltip. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:rgba(0,0,0,0.85)" aria-hidden="true"></span><code>rgba(0,0,0,0.85)</code></span> | `--ant-color-bg-spotlight` |
+| `colorBorder` | Default border color, used to separate different elements, such as: form separator, card separator, etc. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#d9d9d9" aria-hidden="true"></span><code>#d9d9d9</code></span> | `--ant-color-border` |
+| `colorBorderDisabled` | Control the border color of the element in the disabled state. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#d9d9d9" aria-hidden="true"></span><code>#d9d9d9</code></span> | `--ant-color-border-disabled` |
+| `colorBorderSecondary` | Slightly lighter than the default border color, this color is the same as `colorSplit`. Solid color is used. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#f0f0f0" aria-hidden="true"></span><code>#f0f0f0</code></span> | `--ant-color-border-secondary` |
+| `colorErrorActive` | The active state of the error color. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#d9363e" aria-hidden="true"></span><code>#d9363e</code></span> | `--ant-color-error-active` |
+| `colorErrorBg` | The background color of the error state. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#fff2f0" aria-hidden="true"></span><code>#fff2f0</code></span> | `--ant-color-error-bg` |
+| `colorErrorBgActive` | The active state background color of the error state. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#ffccc7" aria-hidden="true"></span><code>#ffccc7</code></span> | `--ant-color-error-bg-active` |
+| `colorErrorBgFilledHover` | The wrong color fills the background color of the suspension state, which is currently only used in the hover effect of the dangerous filled button. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#ffdfdc" aria-hidden="true"></span><code>#ffdfdc</code></span> | `--ant-color-error-bg-filled-hover` |
+| `colorErrorBgHover` | The hover state background color of the error state. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#fff1f0" aria-hidden="true"></span><code>#fff1f0</code></span> | `--ant-color-error-bg-hover` |
+| `colorErrorBorder` | The border color of the error state. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#ffccc7" aria-hidden="true"></span><code>#ffccc7</code></span> | `--ant-color-error-border` |
+| `colorErrorBorderHover` | The hover state border color of the error state. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#ffa39e" aria-hidden="true"></span><code>#ffa39e</code></span> | `--ant-color-error-border-hover` |
+| `colorErrorHover` | The hover state of the error color. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#ff7875" aria-hidden="true"></span><code>#ff7875</code></span> | `--ant-color-error-hover` |
+| `colorErrorText` | The default state of the text in the error color. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#ff4d4f" aria-hidden="true"></span><code>#ff4d4f</code></span> | `--ant-color-error-text` |
+| `colorErrorTextActive` | The active state of the text in the error color. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#d9363e" aria-hidden="true"></span><code>#d9363e</code></span> | `--ant-color-error-text-active` |
+| `colorErrorTextHover` | The hover state of the text in the error color. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#ff7875" aria-hidden="true"></span><code>#ff7875</code></span> | `--ant-color-error-text-hover` |
+| `colorFill` | The darkest fill color is used to distinguish between the second and third level of fill color, and is currently only used in the hover effect of Slider. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:rgba(0,0,0,0.15)" aria-hidden="true"></span><code>rgba(0,0,0,0.15)</code></span> | `--ant-color-fill` |
+| `colorFillQuaternary` | The weakest level of fill color is suitable for color blocks that are not easy to attract attention, such as zebra stripes, color blocks that distinguish boundaries, etc. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:rgba(0,0,0,0.02)" aria-hidden="true"></span><code>rgba(0,0,0,0.02)</code></span> | `--ant-color-fill-quaternary` |
+| `colorFillSecondary` | The second level of fill color can outline the shape of the element more clearly, such as Rate, Skeleton, etc. It can also be used as the Hover state of the third level of fill color, such as Table, etc. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:rgba(0,0,0,0.06)" aria-hidden="true"></span><code>rgba(0,0,0,0.06)</code></span> | `--ant-color-fill-secondary` |
+| `colorFillTertiary` | The third level of fill color is used to outline the shape of the element, such as Slider, Segmented, etc. If there is no emphasis requirement, it is recommended to use the third level of fill color as the default fill color. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:rgba(0,0,0,0.04)" aria-hidden="true"></span><code>rgba(0,0,0,0.04)</code></span> | `--ant-color-fill-tertiary` |
+| `colorInfoActive` | Active state of dark color of information color. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#0958d9" aria-hidden="true"></span><code>#0958d9</code></span> | `--ant-color-info-active` |
+| `colorInfoBg` | Light background color of information color. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#e6f4ff" aria-hidden="true"></span><code>#e6f4ff</code></span> | `--ant-color-info-bg` |
+| `colorInfoBgHover` | Hover state of light background color of information color. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#bae0ff" aria-hidden="true"></span><code>#bae0ff</code></span> | `--ant-color-info-bg-hover` |
+| `colorInfoBorder` | Border color of information color. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#91caff" aria-hidden="true"></span><code>#91caff</code></span> | `--ant-color-info-border` |
+| `colorInfoBorderHover` | Hover state of border color of information color. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#69b1ff" aria-hidden="true"></span><code>#69b1ff</code></span> | `--ant-color-info-border-hover` |
+| `colorInfoHover` | Hover state of dark color of information color. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#69b1ff" aria-hidden="true"></span><code>#69b1ff</code></span> | `--ant-color-info-hover` |
+| `colorInfoText` | Default state of text color of information color. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#1677ff" aria-hidden="true"></span><code>#1677ff</code></span> | `--ant-color-info-text` |
+| `colorInfoTextActive` | Active state of text color of information color. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#0958d9" aria-hidden="true"></span><code>#0958d9</code></span> | `--ant-color-info-text-active` |
+| `colorInfoTextHover` | Hover state of text color of information color. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#4096ff" aria-hidden="true"></span><code>#4096ff</code></span> | `--ant-color-info-text-hover` |
+| `colorLinkActive` | Control the color of hyperlink when clicked. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#0958d9" aria-hidden="true"></span><code>#0958d9</code></span> | `--ant-color-link-active` |
+| `colorLinkHover` | Control the color of hyperlink when hovering. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#69b1ff" aria-hidden="true"></span><code>#69b1ff</code></span> | `--ant-color-link-hover` |
+| `colorPrimaryActive` | Dark active state under the main color gradient. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#0958d9" aria-hidden="true"></span><code>#0958d9</code></span> | `--ant-color-primary-active` |
+| `colorPrimaryBg` | Light background color of primary color, usually used for weak visual level selection state. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#e6f4ff" aria-hidden="true"></span><code>#e6f4ff</code></span> | `--ant-color-primary-bg` |
+| `colorPrimaryBgHover` | The hover state color corresponding to the light background color of the primary color. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#bae0ff" aria-hidden="true"></span><code>#bae0ff</code></span> | `--ant-color-primary-bg-hover` |
+| `colorPrimaryBorder` | The stroke color under the main color gradient, used on the stroke of components such as Slider. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#91caff" aria-hidden="true"></span><code>#91caff</code></span> | `--ant-color-primary-border` |
+| `colorPrimaryBorderHover` | The hover state of the stroke color under the main color gradient, which will be used when the stroke Hover of components such as Slider and Button. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#69b1ff" aria-hidden="true"></span><code>#69b1ff</code></span> | `--ant-color-primary-border-hover` |
+| `colorPrimaryHover` | Hover state under the main color gradient. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#4096ff" aria-hidden="true"></span><code>#4096ff</code></span> | `--ant-color-primary-hover` |
+| `colorPrimaryText` | Text color under the main color gradient. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#1677ff" aria-hidden="true"></span><code>#1677ff</code></span> | `--ant-color-primary-text` |
+| `colorPrimaryTextActive` | Active state of text color under the main color gradient. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#0958d9" aria-hidden="true"></span><code>#0958d9</code></span> | `--ant-color-primary-text-active` |
+| `colorPrimaryTextHover` | Hover state of text color under the main color gradient. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#4096ff" aria-hidden="true"></span><code>#4096ff</code></span> | `--ant-color-primary-text-hover` |
+| `colorSuccessActive` | Active state color of dark success color | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#389e0d" aria-hidden="true"></span><code>#389e0d</code></span> | `--ant-color-success-active` |
+| `colorSuccessBg` | Light background color of success color, used for Tag and Alert success state background color | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#f6ffed" aria-hidden="true"></span><code>#f6ffed</code></span> | `--ant-color-success-bg` |
+| `colorSuccessBgHover` | Light background color of success color, but antd does not use this token currently | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#d9f7be" aria-hidden="true"></span><code>#d9f7be</code></span> | `--ant-color-success-bg-hover` |
+| `colorSuccessBorder` | Border color of success color, used for Tag and Alert success state border color | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#b7eb8f" aria-hidden="true"></span><code>#b7eb8f</code></span> | `--ant-color-success-border` |
+| `colorSuccessBorderHover` | Hover state color of success color border | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#95de64" aria-hidden="true"></span><code>#95de64</code></span> | `--ant-color-success-border-hover` |
+| `colorSuccessHover` | Hover state color of dark success color | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#95de64" aria-hidden="true"></span><code>#95de64</code></span> | `--ant-color-success-hover` |
+| `colorSuccessText` | Default state color of success color text | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#52c41a" aria-hidden="true"></span><code>#52c41a</code></span> | `--ant-color-success-text` |
+| `colorSuccessTextActive` | Active state color of success color text | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#389e0d" aria-hidden="true"></span><code>#389e0d</code></span> | `--ant-color-success-text-active` |
+| `colorSuccessTextHover` | Hover state color of success color text | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#73d13d" aria-hidden="true"></span><code>#73d13d</code></span> | `--ant-color-success-text-hover` |
+| `colorText` | Default text color which comply with W3C standards, and this color is also the darkest neutral color. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:rgba(0,0,0,0.88)" aria-hidden="true"></span><code>rgba(0,0,0,0.88)</code></span> | `--ant-color-text` |
+| `colorTextQuaternary` | The fourth level of text color is the lightest text color, such as form input prompt text, disabled color text, etc. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:rgba(0,0,0,0.25)" aria-hidden="true"></span><code>rgba(0,0,0,0.25)</code></span> | `--ant-color-text-quaternary` |
+| `colorTextSecondary` | The second level of text color is generally used in scenarios where text color is not emphasized, such as label text, menu text selection state, etc. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:rgba(0,0,0,0.65)" aria-hidden="true"></span><code>rgba(0,0,0,0.65)</code></span> | `--ant-color-text-secondary` |
+| `colorTextTertiary` | The third level of text color is generally used for descriptive text, such as form supplementary explanation text, list descriptive text, etc. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:rgba(0,0,0,0.45)" aria-hidden="true"></span><code>rgba(0,0,0,0.45)</code></span> | `--ant-color-text-tertiary` |
+| `colorWarningActive` | The active state of the warning color. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#d48806" aria-hidden="true"></span><code>#d48806</code></span> | `--ant-color-warning-active` |
+| `colorWarningBg` | The background color of the warning state. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#fffbe6" aria-hidden="true"></span><code>#fffbe6</code></span> | `--ant-color-warning-bg` |
+| `colorWarningBgHover` | The hover state background color of the warning state. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#fff1b8" aria-hidden="true"></span><code>#fff1b8</code></span> | `--ant-color-warning-bg-hover` |
+| `colorWarningBorder` | The border color of the warning state. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#ffe58f" aria-hidden="true"></span><code>#ffe58f</code></span> | `--ant-color-warning-border` |
+| `colorWarningBorderHover` | The hover state border color of the warning state. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#ffd666" aria-hidden="true"></span><code>#ffd666</code></span> | `--ant-color-warning-border-hover` |
+| `colorWarningHover` | The hover state of the warning color. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#ffd666" aria-hidden="true"></span><code>#ffd666</code></span> | `--ant-color-warning-hover` |
+| `colorWarningText` | The default state of the text in the warning color. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#faad14" aria-hidden="true"></span><code>#faad14</code></span> | `--ant-color-warning-text` |
+| `colorWarningTextActive` | The active state of the text in the warning color. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#d48806" aria-hidden="true"></span><code>#d48806</code></span> | `--ant-color-warning-text-active` |
+| `colorWarningTextHover` | The hover state of the text in the warning color. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#ffc53d" aria-hidden="true"></span><code>#ffc53d</code></span> | `--ant-color-warning-text-hover` |
+| `colorWhite` | Pure white color don't changed by theme | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#fff" aria-hidden="true"></span><code>#fff</code></span> | `--ant-color-white` |
+| `controlHeightLG` | LG component height | `number` | <code>40</code> | `--ant-control-height-lg` |
+| `controlHeightSM` | SM component height | `number` | <code>24</code> | `--ant-control-height-sm` |
+| `controlHeightXS` | XS component height | `number` | <code>16</code> | `--ant-control-height-xs` |
+| `fontSizeHeading1` | Font size of h1 tag. | `string \| number` | <code>38</code> | `--ant-font-size-heading1` |
+| `fontSizeHeading2` | Font size of h2 tag. | `string \| number` | <code>30</code> | `--ant-font-size-heading2` |
+| `fontSizeHeading3` | Font size of h3 tag. | `string \| number` | <code>24</code> | `--ant-font-size-heading3` |
+| `fontSizeHeading4` | Font size of h4 tag. | `string \| number` | <code>20</code> | `--ant-font-size-heading4` |
+| `fontSizeHeading5` | Font size of h5 tag. | `string \| number` | <code>16</code> | `--ant-font-size-heading5` |
+| `fontSizeLG` | Large font size | `number` | <code>16</code> | `--ant-font-size-lg` |
+| `fontSizeSM` | Small font size | `number` | <code>12</code> | `--ant-font-size-sm` |
+| `fontSizeXL` | Super large font size | `number` | <code>20</code> | `--ant-font-size-xl` |
+| `lineHeight` | Line height of text. | `number` | <code>1.5714285714285714</code> | `--ant-line-height` |
+| `lineHeightHeading1` | Line height of h1 tag. | `number` | <code>1.2105263157894737</code> | `--ant-line-height-heading1` |
+| `lineHeightHeading2` | Line height of h2 tag. | `number` | <code>1.2666666666666666</code> | `--ant-line-height-heading2` |
+| `lineHeightHeading3` | Line height of h3 tag. | `number` | <code>1.3333333333333333</code> | `--ant-line-height-heading3` |
+| `lineHeightHeading4` | Line height of h4 tag. | `number` | <code>1.4</code> | `--ant-line-height-heading4` |
+| `lineHeightHeading5` | Line height of h5 tag. | `number` | <code>1.5</code> | `--ant-line-height-heading5` |
+| `lineHeightLG` | Line height of large text. | `number` | <code>1.5</code> | `--ant-line-height-lg` |
+| `lineHeightSM` | Line height of small text. | `number` | <code>1.6666666666666667</code> | `--ant-line-height-sm` |
+| `lineWidthBold` | The default line width of the outline class components, such as Button, Input, Select, etc. | `number` | <code>2</code> | `--ant-line-width-bold` |
+| `motionDurationFast` | Motion speed, fast speed. Used for small element animation interaction. | `string` | <code>0.1s</code> | `--ant-motion-duration-fast` |
+| `motionDurationMid` | Motion speed, medium speed. Used for medium element animation interaction. | `string` | <code>0.2s</code> | `--ant-motion-duration-mid` |
+| `motionDurationSlow` | Motion speed, slow speed. Used for large element animation interaction. | `string` | <code>0.3s</code> | `--ant-motion-duration-slow` |
+| `size` | Medium size | `number` | <code>16</code> | `--ant-size` |
+| `sizeLG` | Large size | `number` | <code>24</code> | `--ant-size-lg` |
+| `sizeMD` | Medium-large size | `number` | <code>20</code> | `--ant-size-md` |
+| `sizeMS` | Same as `size`, but could be larger in compact mode | `number` | <code>16</code> | `--ant-size-ms` |
+| `sizeSM` | Medium-small size | `number` | <code>12</code> | `--ant-size-sm` |
+| `sizeXL` | Extra-large size | `number` | <code>32</code> | `--ant-size-xl` |
+| `sizeXS` | Small size | `number` | <code>8</code> | `--ant-size-xs` |
+| `sizeXXL` | Largest size | `number` | <code>48</code> | `--ant-size-xxl` |
+| `sizeXXS` | Smallest size | `number` | <code>4</code> | `--ant-size-xxs` |
 
 ### Alias (semantic aliases)
 
-| Token | Description | CSS variable | Type |
-| --- | --- | --- | --- |
-| `boxShadow` | Control the box shadow style of an element. | `--ant-box-shadow` | `string` |
-| `boxShadowSecondary` | Control the secondary box shadow style of an element. | `--ant-box-shadow-secondary` | `string` |
-| `boxShadowTertiary` | Control the tertiary box shadow style of an element. | `--ant-box-shadow-tertiary` | `string` |
-| `colorBgContainerDisabled` | Control the background color of container in disabled state. | `--ant-color-bg-container-disabled` | `string` |
-| `colorBgTextActive` | Control the background color of text in active state. | `--ant-color-bg-text-active` | `string` |
-| `colorBgTextHover` | Control the background color of text in hover state. | `--ant-color-bg-text-hover` | `string` |
-| `colorBorderBg` | Control the color of background border of element. | `--ant-color-border-bg` | `string` |
-| `colorErrorAffix` | Control the color of form control prefix/suffix in error state. | `--ant-color-error-affix` | `string` |
-| `colorErrorOutline` | Control the outline color of input component in error state. | `--ant-color-error-outline` | `string` |
-| `colorFillAlter` | Control the alternative background color of element. | `--ant-color-fill-alter` | `string` |
-| `colorFillContent` | Control the background color of content area. | `--ant-color-fill-content` | `string` |
-| `colorFillContentHover` | Control the style of background color of content area when mouse hovers over it. | `--ant-color-fill-content-hover` | `string` |
-| `colorHighlight` | Control the color of page element when highlighted. | `--ant-color-highlight` | `string` |
-| `colorIcon` | Weak action. Such as `allowClear` or Alert close button | `--ant-color-icon` | `string` |
-| `colorIconHover` | Weak action hover color. Such as `allowClear` or Alert close button | `--ant-color-icon-hover` | `string` |
-| `colorSplit` | Used as the color of separator, this color is the same as colorBorderSecondary but with transparency. | `--ant-color-split` | `string` |
-| `colorTextDescription` | Control the font color of text description. | `--ant-color-text-description` | `string` |
-| `colorTextDisabled` | Control the color of text in disabled state. | `--ant-color-text-disabled` | `string` |
-| `colorTextHeading` | Control the font color of heading. | `--ant-color-text-heading` | `string` |
-| `colorTextLabel` | Control the font color of text label. | `--ant-color-text-label` | `string` |
-| `colorTextLightSolid` | Control the highlight color of text with background color, such as the text in Primary Button components. | `--ant-color-text-light-solid` | `string` |
-| `colorTextPlaceholder` | Control the color of placeholder text. | `--ant-color-text-placeholder` | `string` |
-| `colorWarningAffix` | Control the color of form control prefix/suffix in warning state. | `--ant-color-warning-affix` | `string` |
-| `colorWarningOutline` | Control the outline color of input component in warning state. | `--ant-color-warning-outline` | `string` |
-| `controlInteractiveSize` | Control the interactive size of control component. | `--ant-control-interactive-size` | `number` |
-| `controlItemBgActive` | Control the background color of control component item when active. | `--ant-control-item-bg-active` | `string` |
-| `controlItemBgActiveDisabled` | Control the background color of control component item when active and disabled. | `--ant-control-item-bg-active-disabled` | `string` |
-| `controlItemBgActiveHover` | Control the background color of control component item when hovering and active. | `--ant-control-item-bg-active-hover` | `string` |
-| `controlItemBgHover` | Control the background color of control component item when hovering. | `--ant-control-item-bg-hover` | `string` |
-| `controlOutline` | Control the outline color of input component. | `--ant-control-outline` | `string` |
-| `controlOutlineWidth` | Control the outline width of input component. | `--ant-control-outline-width` | `number` |
-| `controlPaddingHorizontal` | Control the horizontal padding of an element. | `--ant-control-padding-horizontal` | `number` |
-| `controlPaddingHorizontalSM` | Control the horizontal padding of an element with a small-medium size. | `--ant-control-padding-horizontal-sm` | `number` |
-| `fontSizeIcon` | Control the font size of operation icon in Select, Cascader, etc. Normally same as fontSizeSM. | `--ant-font-size-icon` | `number` |
-| `fontWeightStrong` | Control the font weight of heading components (such as h1, h2, h3) or selected item. | `--ant-font-weight-strong` | `number` |
-| `lineWidthFocus` | Control the width of the line when the component is in focus state. | `--ant-line-width-focus` | `number` |
-| `linkDecoration` | Control the text decoration style of a link. | `--ant-link-decoration` | `TextDecoration<string \| number> \| undefined` |
-| `linkFocusDecoration` | Control the text decoration style of a link on focus. | `--ant-link-focus-decoration` | `TextDecoration<string \| number> \| undefined` |
-| `linkHoverDecoration` | Control the text decoration style of a link on mouse hover. | `--ant-link-hover-decoration` | `TextDecoration<string \| number> \| undefined` |
-| `margin` | Control the margin of an element, with a medium size. | `--ant-margin` | `number` |
-| `marginLG` | Control the margin of an element, with a large size. | `--ant-margin-lg` | `number` |
-| `marginMD` | Control the margin of an element, with a medium-large size. | `--ant-margin-md` | `number` |
-| `marginSM` | Control the margin of an element, with a medium-small size. | `--ant-margin-sm` | `number` |
-| `marginXL` | Control the margin of an element, with an extra-large size. | `--ant-margin-xl` | `number` |
-| `marginXS` | Control the margin of an element, with a small size. | `--ant-margin-xs` | `number` |
-| `marginXXL` | Control the margin of an element, with the largest size. | `--ant-margin-xxl` | `number` |
-| `marginXXS` | Control the margin of an element, with the smallest size. | `--ant-margin-xxs` | `number` |
-| `opacityLoading` | Control the opacity of the loading state. | `--ant-opacity-loading` | `number` |
-| `padding` | Control the padding of the element. | `--ant-padding` | `number` |
-| `paddingContentHorizontal` | Control the horizontal padding of content element. | `--ant-padding-content-horizontal` | `number` |
-| `paddingContentHorizontalLG` | Control the horizontal padding of content element, suitable for large screen devices. | `--ant-padding-content-horizontal-lg` | `number` |
-| `paddingContentHorizontalSM` | Control the horizontal padding of content element, suitable for small screen devices. | `--ant-padding-content-horizontal-sm` | `number` |
-| `paddingContentVertical` | Control the vertical padding of content element. | `--ant-padding-content-vertical` | `number` |
-| `paddingContentVerticalLG` | Control the vertical padding of content element, suitable for large screen devices. | `--ant-padding-content-vertical-lg` | `number` |
-| `paddingContentVerticalSM` | Control the vertical padding of content element, suitable for small screen devices. | `--ant-padding-content-vertical-sm` | `number` |
-| `paddingLG` | Control the large padding of the element. | `--ant-padding-lg` | `number` |
-| `paddingMD` | Control the medium padding of the element. | `--ant-padding-md` | `number` |
-| `paddingSM` | Control the small padding of the element. | `--ant-padding-sm` | `number` |
-| `paddingXL` | Control the extra large padding of the element. | `--ant-padding-xl` | `number` |
-| `paddingXS` | Control the extra small padding of the element. | `--ant-padding-xs` | `number` |
-| `paddingXXS` | Control the extra extra small padding of the element. | `--ant-padding-xxs` | `number` |
-| `screenLG` | Control the screen width of large screens. | `--ant-screen-lg` | `number` |
-| `screenLGMax` | Control the maximum width of large screens. | `--ant-screen-lg-max` | `number` |
-| `screenLGMin` | Control the minimum width of large screens. | `--ant-screen-lg-min` | `number` |
-| `screenMD` | Control the screen width of medium screens. | `--ant-screen-md` | `number` |
-| `screenMDMax` | Control the maximum width of medium screens. | `--ant-screen-md-max` | `number` |
-| `screenMDMin` | Control the minimum width of medium screens. | `--ant-screen-md-min` | `number` |
-| `screenSM` | Control the screen width of small screens. | `--ant-screen-sm` | `number` |
-| `screenSMMax` | Control the maximum width of small screens. | `--ant-screen-sm-max` | `number` |
-| `screenSMMin` | Control the minimum width of small screens. | `--ant-screen-sm-min` | `number` |
-| `screenXL` | Control the screen width of extra large screens. | `--ant-screen-xl` | `number` |
-| `screenXLMax` | Control the maximum width of extra large screens. | `--ant-screen-xl-max` | `number` |
-| `screenXLMin` | Control the minimum width of extra large screens. | `--ant-screen-xl-min` | `number` |
-| `screenXS` | Control the screen width of extra small screens. | `--ant-screen-xs` | `number` |
-| `screenXSMax` | Control the maximum width of extra small screens. | `--ant-screen-xs-max` | `number` |
-| `screenXSMin` | Control the minimum width of extra small screens. | `--ant-screen-xs-min` | `number` |
-| `screenXXL` | Control the screen width of extra extra large screens. | `--ant-screen-xxl` | `number` |
-| `screenXXLMax` | Control the maximum width of extra extra large screens. | `--ant-screen-xxl-max` | `number` |
-| `screenXXLMin` | Control the minimum width of extra extra large screens. | `--ant-screen-xxl-min` | `number` |
-| `screenXXXL` | Control the screen width of XXXL screens. | `--ant-screen-xxxl` | `number` |
-| `screenXXXLMin` | Control the minimum width of XXXL screens. | `--ant-screen-xxxl-min` | `number` |
+| Token Name | Description | Type | Default Value | CSS variable |
+| --- | --- | --- | --- | --- |
+| `boxShadow` | Control the box shadow style of an element. | `string` | <code>0 6px 16px 0 rgba(0,0,0,0.08), 0 3px 6px -4px rgba(0,0,0,0.12), 0 9px 28px 8px rgba(0,0,0,0.05)</code> | `--ant-box-shadow` |
+| `boxShadowSecondary` | Control the secondary box shadow style of an element. | `string` | <code>0 6px 16px 0 rgba(0,0,0,0.08), 0 3px 6px -4px rgba(0,0,0,0.12), 0 9px 28px 8px rgba(0,0,0,0.05)</code> | `--ant-box-shadow-secondary` |
+| `boxShadowTertiary` | Control the tertiary box shadow style of an element. | `string` | <code>0 1px 2px 0 rgba(0,0,0,0.05), 0 1px 6px -1px rgba(0,0,0,0.03), 0 2px 4px 0 rgba(0,0,0,0.03)</code> | `--ant-box-shadow-tertiary` |
+| `colorBgContainerDisabled` | Control the background color of container in disabled state. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:rgba(0,0,0,0.04)" aria-hidden="true"></span><code>rgba(0,0,0,0.04)</code></span> | `--ant-color-bg-container-disabled` |
+| `colorBgTextActive` | Control the background color of text in active state. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:rgba(0,0,0,0.15)" aria-hidden="true"></span><code>rgba(0,0,0,0.15)</code></span> | `--ant-color-bg-text-active` |
+| `colorBgTextHover` | Control the background color of text in hover state. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:rgba(0,0,0,0.06)" aria-hidden="true"></span><code>rgba(0,0,0,0.06)</code></span> | `--ant-color-bg-text-hover` |
+| `colorBorderBg` | Control the color of background border of element. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#ffffff" aria-hidden="true"></span><code>#ffffff</code></span> | `--ant-color-border-bg` |
+| `colorErrorAffix` | Control the color of form control prefix/suffix in error state. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#ff4d4f" aria-hidden="true"></span><code>#ff4d4f</code></span> | `--ant-color-error-affix` |
+| `colorErrorOutline` | Control the outline color of input component in error state. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:rgba(255,38,5,0.06)" aria-hidden="true"></span><code>rgba(255,38,5,0.06)</code></span> | `--ant-color-error-outline` |
+| `colorFillAlter` | Control the alternative background color of element. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:rgba(0,0,0,0.02)" aria-hidden="true"></span><code>rgba(0,0,0,0.02)</code></span> | `--ant-color-fill-alter` |
+| `colorFillContent` | Control the background color of content area. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:rgba(0,0,0,0.06)" aria-hidden="true"></span><code>rgba(0,0,0,0.06)</code></span> | `--ant-color-fill-content` |
+| `colorFillContentHover` | Control the style of background color of content area when mouse hovers over it. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:rgba(0,0,0,0.15)" aria-hidden="true"></span><code>rgba(0,0,0,0.15)</code></span> | `--ant-color-fill-content-hover` |
+| `colorHighlight` | Control the color of page element when highlighted. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#ff4d4f" aria-hidden="true"></span><code>#ff4d4f</code></span> | `--ant-color-highlight` |
+| `colorIcon` | Weak action. Such as `allowClear` or Alert close button | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:rgba(0,0,0,0.45)" aria-hidden="true"></span><code>rgba(0,0,0,0.45)</code></span> | `--ant-color-icon` |
+| `colorIconHover` | Weak action hover color. Such as `allowClear` or Alert close button | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:rgba(0,0,0,0.88)" aria-hidden="true"></span><code>rgba(0,0,0,0.88)</code></span> | `--ant-color-icon-hover` |
+| `colorSplit` | Used as the color of separator, this color is the same as colorBorderSecondary but with transparency. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:rgba(5,5,5,0.06)" aria-hidden="true"></span><code>rgba(5,5,5,0.06)</code></span> | `--ant-color-split` |
+| `colorTextDescription` | Control the font color of text description. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:rgba(0,0,0,0.45)" aria-hidden="true"></span><code>rgba(0,0,0,0.45)</code></span> | `--ant-color-text-description` |
+| `colorTextDisabled` | Control the color of text in disabled state. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:rgba(0,0,0,0.25)" aria-hidden="true"></span><code>rgba(0,0,0,0.25)</code></span> | `--ant-color-text-disabled` |
+| `colorTextHeading` | Control the font color of heading. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:rgba(0,0,0,0.88)" aria-hidden="true"></span><code>rgba(0,0,0,0.88)</code></span> | `--ant-color-text-heading` |
+| `colorTextLabel` | Control the font color of text label. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:rgba(0,0,0,0.65)" aria-hidden="true"></span><code>rgba(0,0,0,0.65)</code></span> | `--ant-color-text-label` |
+| `colorTextLightSolid` | Control the highlight color of text with background color, such as the text in Primary Button components. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#fff" aria-hidden="true"></span><code>#fff</code></span> | `--ant-color-text-light-solid` |
+| `colorTextPlaceholder` | Control the color of placeholder text. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:rgba(0,0,0,0.25)" aria-hidden="true"></span><code>rgba(0,0,0,0.25)</code></span> | `--ant-color-text-placeholder` |
+| `colorWarningAffix` | Control the color of form control prefix/suffix in warning state. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#faad14" aria-hidden="true"></span><code>#faad14</code></span> | `--ant-color-warning-affix` |
+| `colorWarningOutline` | Control the outline color of input component in warning state. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:rgba(255,215,5,0.1)" aria-hidden="true"></span><code>rgba(255,215,5,0.1)</code></span> | `--ant-color-warning-outline` |
+| `controlInteractiveSize` | Control the interactive size of control component. | `number` | <code>16</code> | `--ant-control-interactive-size` |
+| `controlItemBgActive` | Control the background color of control component item when active. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#e6f4ff" aria-hidden="true"></span><code>#e6f4ff</code></span> | `--ant-control-item-bg-active` |
+| `controlItemBgActiveDisabled` | Control the background color of control component item when active and disabled. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:rgba(0,0,0,0.15)" aria-hidden="true"></span><code>rgba(0,0,0,0.15)</code></span> | `--ant-control-item-bg-active-disabled` |
+| `controlItemBgActiveHover` | Control the background color of control component item when hovering and active. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:#bae0ff" aria-hidden="true"></span><code>#bae0ff</code></span> | `--ant-control-item-bg-active-hover` |
+| `controlItemBgHover` | Control the background color of control component item when hovering. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:rgba(0,0,0,0.04)" aria-hidden="true"></span><code>rgba(0,0,0,0.04)</code></span> | `--ant-control-item-bg-hover` |
+| `controlOutline` | Control the outline color of input component. | `string` | <span class="design-token-color-value"><span class="design-token-color-swatch" style="background-color:rgba(5,145,255,0.1)" aria-hidden="true"></span><code>rgba(5,145,255,0.1)</code></span> | `--ant-control-outline` |
+| `controlOutlineWidth` | Control the outline width of input component. | `number` | <code>2</code> | `--ant-control-outline-width` |
+| `controlPaddingHorizontal` | Control the horizontal padding of an element. | `number` | <code>12</code> | `--ant-control-padding-horizontal` |
+| `controlPaddingHorizontalSM` | Control the horizontal padding of an element with a small-medium size. | `number` | <code>8</code> | `--ant-control-padding-horizontal-sm` |
+| `fontSizeIcon` | Control the font size of operation icon in Select, Cascader, etc. Normally same as fontSizeSM. | `number` | <code>12</code> | `--ant-font-size-icon` |
+| `fontWeightStrong` | Control the font weight of heading components (such as h1, h2, h3) or selected item. | `number` | <code>600</code> | `--ant-font-weight-strong` |
+| `lineWidthFocus` | Control the width of the line when the component is in focus state. | `number` | <code>3</code> | `--ant-line-width-focus` |
+| `linkDecoration` | Control the text decoration style of a link. | `TextDecoration<string \| number> \| undefined` | <code>none</code> | `--ant-link-decoration` |
+| `linkFocusDecoration` | Control the text decoration style of a link on focus. | `TextDecoration<string \| number> \| undefined` | <code>none</code> | `--ant-link-focus-decoration` |
+| `linkHoverDecoration` | Control the text decoration style of a link on mouse hover. | `TextDecoration<string \| number> \| undefined` | <code>none</code> | `--ant-link-hover-decoration` |
+| `margin` | Control the margin of an element, with a medium size. | `number` | <code>16</code> | `--ant-margin` |
+| `marginLG` | Control the margin of an element, with a large size. | `number` | <code>24</code> | `--ant-margin-lg` |
+| `marginMD` | Control the margin of an element, with a medium-large size. | `number` | <code>20</code> | `--ant-margin-md` |
+| `marginSM` | Control the margin of an element, with a medium-small size. | `number` | <code>12</code> | `--ant-margin-sm` |
+| `marginXL` | Control the margin of an element, with an extra-large size. | `number` | <code>32</code> | `--ant-margin-xl` |
+| `marginXS` | Control the margin of an element, with a small size. | `number` | <code>8</code> | `--ant-margin-xs` |
+| `marginXXL` | Control the margin of an element, with the largest size. | `number` | <code>48</code> | `--ant-margin-xxl` |
+| `marginXXS` | Control the margin of an element, with the smallest size. | `number` | <code>4</code> | `--ant-margin-xxs` |
+| `opacityLoading` | Control the opacity of the loading state. | `number` | <code>0.65</code> | `--ant-opacity-loading` |
+| `padding` | Control the padding of the element. | `number` | <code>16</code> | `--ant-padding` |
+| `paddingContentHorizontal` | Control the horizontal padding of content element. | `number` | <code>16</code> | `--ant-padding-content-horizontal` |
+| `paddingContentHorizontalLG` | Control the horizontal padding of content element, suitable for large screen devices. | `number` | <code>24</code> | `--ant-padding-content-horizontal-lg` |
+| `paddingContentHorizontalSM` | Control the horizontal padding of content element, suitable for small screen devices. | `number` | <code>16</code> | `--ant-padding-content-horizontal-sm` |
+| `paddingContentVertical` | Control the vertical padding of content element. | `number` | <code>12</code> | `--ant-padding-content-vertical` |
+| `paddingContentVerticalLG` | Control the vertical padding of content element, suitable for large screen devices. | `number` | <code>16</code> | `--ant-padding-content-vertical-lg` |
+| `paddingContentVerticalSM` | Control the vertical padding of content element, suitable for small screen devices. | `number` | <code>8</code> | `--ant-padding-content-vertical-sm` |
+| `paddingLG` | Control the large padding of the element. | `number` | <code>24</code> | `--ant-padding-lg` |
+| `paddingMD` | Control the medium padding of the element. | `number` | <code>20</code> | `--ant-padding-md` |
+| `paddingSM` | Control the small padding of the element. | `number` | <code>12</code> | `--ant-padding-sm` |
+| `paddingXL` | Control the extra large padding of the element. | `number` | <code>32</code> | `--ant-padding-xl` |
+| `paddingXS` | Control the extra small padding of the element. | `number` | <code>8</code> | `--ant-padding-xs` |
+| `paddingXXS` | Control the extra extra small padding of the element. | `number` | <code>4</code> | `--ant-padding-xxs` |
+| `screenLG` | Control the screen width of large screens. | `number` | <code>992</code> | `--ant-screen-lg` |
+| `screenLGMax` | Control the maximum width of large screens. | `number` | <code>1199</code> | `--ant-screen-lg-max` |
+| `screenLGMin` | Control the minimum width of large screens. | `number` | <code>992</code> | `--ant-screen-lg-min` |
+| `screenMD` | Control the screen width of medium screens. | `number` | <code>768</code> | `--ant-screen-md` |
+| `screenMDMax` | Control the maximum width of medium screens. | `number` | <code>991</code> | `--ant-screen-md-max` |
+| `screenMDMin` | Control the minimum width of medium screens. | `number` | <code>768</code> | `--ant-screen-md-min` |
+| `screenSM` | Control the screen width of small screens. | `number` | <code>576</code> | `--ant-screen-sm` |
+| `screenSMMax` | Control the maximum width of small screens. | `number` | <code>767</code> | `--ant-screen-sm-max` |
+| `screenSMMin` | Control the minimum width of small screens. | `number` | <code>576</code> | `--ant-screen-sm-min` |
+| `screenXL` | Control the screen width of extra large screens. | `number` | <code>1200</code> | `--ant-screen-xl` |
+| `screenXLMax` | Control the maximum width of extra large screens. | `number` | <code>1599</code> | `--ant-screen-xl-max` |
+| `screenXLMin` | Control the minimum width of extra large screens. | `number` | <code>1200</code> | `--ant-screen-xl-min` |
+| `screenXS` | Control the screen width of extra small screens. | `number` | <code>480</code> | `--ant-screen-xs` |
+| `screenXSMax` | Control the maximum width of extra small screens. | `number` | <code>575</code> | `--ant-screen-xs-max` |
+| `screenXSMin` | Control the minimum width of extra small screens. | `number` | <code>480</code> | `--ant-screen-xs-min` |
+| `screenXXL` | Control the screen width of extra extra large screens. | `number` | <code>1600</code> | `--ant-screen-xxl` |
+| `screenXXLMax` | Control the maximum width of extra extra large screens. | `number` | <code>1919</code> | `--ant-screen-xxl-max` |
+| `screenXXLMin` | Control the minimum width of extra extra large screens. | `number` | <code>1600</code> | `--ant-screen-xxl-min` |
+| `screenXXXL` | Control the screen width of XXXL screens. | `number` | <code>1920</code> | `--ant-screen-xxxl` |
+| `screenXXXLMin` | Control the minimum width of XXXL screens. | `number` | <code>1920</code> | `--ant-screen-xxxl-min` |
 <!-- END GENERATED GLOBAL TOKEN REFERENCE -->

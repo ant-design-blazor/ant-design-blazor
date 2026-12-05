@@ -35,7 +35,7 @@ namespace AntDesign
             var scripts = GetScriptUrls();
             if (_requestedScriptUrls.SequenceEqual(scripts)) return;
             _requestedScriptUrls = scripts;
-            await IconService.CreateFromIconfontCN(scripts, Ref);
+            await IconService.CreateFromIconfontCN(scripts);
         }
 
         private string[] GetScriptUrls()

@@ -4,6 +4,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using Microsoft.AspNetCore.Components;
 
 namespace AntDesign
@@ -50,11 +51,29 @@ namespace AntDesign
         public DividerType Type { get; set; } = DividerType.Horizontal;
 
         /// <summary>
-        /// Content/Text orientation - `DividerOrientation.Left` | `DividerOrientation.Right` | `DividerOrientation.Center`. Ignored when not using `Text` or `ChildContent`
+        /// Whether to render the divider vertically. When true, this takes precedence over <see cref="Type"/> and <see cref="Orientation"/>.
+        /// </summary>
+        [Parameter]
+        public bool Vertical { get; set; }
+
+        /// <summary>
+        /// Divider direction (`Horizontal` or `Vertical`) or legacy title alignment (`Left`, `Right`, or `Center`). Use <see cref="TitlePlacement"/> for React v6 title alignment.
         /// </summary>
         /// <default value="DividerOrientation.Center" />
         [Parameter]
         public DividerOrientation Orientation { get; set; } = DividerOrientation.Center;
+
+        /// <summary>
+        /// Position of the title inside a horizontal divider: `start`, `end`, or `center`.
+        /// </summary>
+        [Parameter]
+        public string TitlePlacement { get; set; }
+
+        /// <summary>
+        /// Distance between the title and the divider edge. Numeric values are ratios from 0 to 1; CSS lengths or percentages can also be supplied as strings.
+        /// </summary>
+        [Parameter]
+        public object OrientationMargin { get; set; }
 
         /// <summary>
         /// Whether to style the line as dashed or not.
@@ -105,10 +124,11 @@ namespace AntDesign
 
         private void SetClass()
         {
+            var dividerType = GetDividerType();
             ClassMapper.Clear()
                 .Add("ant-divider")
                 .If("ant-divider", () => RTL)
-                .Get(() => $"ant-divider-{Type.ToString().ToLowerInvariant()}")
+                .Get(() => $"ant-divider-{dividerType.ToString().ToLowerInvariant()}")
                 .If("ant-divider-with-text", () => Text != null || ChildContent != null)
                 .GetIf(() => $"ant-divider-with-text-{GetTitlePlacement()}", () => Text != null || ChildContent != null)
                 .If($"ant-divider-plain", () => Plain && (Text != null || ChildContent != null))
@@ -118,6 +138,33 @@ namespace AntDesign
                 .If("ant-divider-md", () => string.Equals(Size, "middle", StringComparison.OrdinalIgnoreCase) || string.Equals(Size, "medium", StringComparison.OrdinalIgnoreCase))
                 .If("ant-divider-rail", () => Text == null && ChildContent == null)
                 ;
+        }
+
+        private DividerType GetDividerType()
+        {
+            if (Vertical || Orientation == DividerOrientation.Vertical)
+                return DividerType.Vertical;
+            if (Orientation == DividerOrientation.Horizontal)
+                return DividerType.Horizontal;
+            return Type;
+        }
+
+        private string GetRootStyle()
+        {
+            var style = GetComponentStyle("Divider", SemanticStyle("root", Style));
+            if (OrientationMargin == null)
+                return style;
+
+            var value = OrientationMargin is IFormattable formattable
+                ? formattable.ToString(null, CultureInfo.InvariantCulture)
+                : Convert.ToString(OrientationMargin, CultureInfo.InvariantCulture);
+            if (string.IsNullOrWhiteSpace(value))
+                return style;
+
+            var marginStyle = double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var ratio)
+                ? $"--ant-divider-orientation-margin-value: calc({ratio.ToString(CultureInfo.InvariantCulture)} * 100%);"
+                : $"--ant-divider-orientation-margin-value: {value};";
+            return string.IsNullOrWhiteSpace(style) ? marginStyle : $"{style.TrimEnd(';')}; {marginStyle}";
         }
 
         internal string SemanticClass(string slot, string baseClass)
@@ -137,6 +184,18 @@ namespace AntDesign
 
         private string GetTitlePlacement()
         {
+            if (!string.IsNullOrWhiteSpace(TitlePlacement))
+            {
+                return TitlePlacement.Trim().ToLowerInvariant() switch
+                {
+                    "start" => "start",
+                    "end" => "end",
+                    "left" => RTL ? "end" : "start",
+                    "right" => RTL ? "start" : "end",
+                    _ => "center",
+                };
+            }
+
             return Orientation switch
             {
                 DividerOrientation.Left => RTL ? "end" : "start",

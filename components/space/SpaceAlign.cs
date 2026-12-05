@@ -10,5 +10,6 @@ namespace AntDesign
         End,
         Center,
         Baseline,
+        Stretch,
     }
 }

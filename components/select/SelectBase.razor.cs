@@ -243,6 +243,7 @@ namespace AntDesign
         /// <summary>
         /// The autocomplete attribute applied to the Select input.
         /// </summary>
+        [PublicApi("6.7.0")]
         [Parameter]
         public string AutoComplete { get; set; } = "new-password";
 
@@ -441,6 +442,7 @@ namespace AntDesign
         /// <summary>
         /// Custom suffix content. React-compatible name for <see cref="SuffixIcon"/>.
         /// </summary>
+        [PublicApi("6.7.0")]
         [Parameter]
         public RenderFragment Suffix
         {

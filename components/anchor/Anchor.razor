@@ -6,6 +6,7 @@
         <span class="@SemanticClass("indicator", _ballClass)" style="@SemanticStyle("indicator", _ballStyle)" @ref="@_ink"></span>
         <CascadingValue Value="this" Name="Root" IsFixed>
             <CascadingValue Value="this" Name="Parent">
+                @RenderItems()
                 @ChildContent
             </CascadingValue>
         </CascadingValue>

@@ -1,5 +1,6 @@
 ---
-order: 8
+order: 102
+debug: true
 title:
   zh-CN: 混合尺寸
   en-US: Mixed sizes

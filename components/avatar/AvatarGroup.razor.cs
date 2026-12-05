@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using System.Collections.Generic;
+using AntDesign.Core.Documentation;
 using Microsoft.AspNetCore.Components;
 
 namespace AntDesign
@@ -32,6 +33,13 @@ namespace AntDesign
         /// </summary>
         [Parameter]
         public Placement MaxPopoverPlacement { get; set; } = Placement.Top;
+
+        /// <summary>
+        /// Trigger used to open the popover containing hidden avatars.
+        /// </summary>
+        [PublicApi("6.7.0")]
+        [Parameter]
+        public Trigger MaxPopoverTrigger { get; set; } = Trigger.Hover;
 
         private ClassMapper _popoverClassMapper = new ClassMapper();
 

@@ -1,0 +1,19 @@
+@using System.Collections.Generic
+
+<Badge Count="5" ClassNames="_classNames" Styles="_styles">
+    <span class="badge-semantic-target">Notifications</span>
+</Badge>
+
+@code {
+    private static readonly IReadOnlyDictionary<string, string> _classNames = new Dictionary<string, string>
+    {
+        ["root"] = "badge-semantic-root",
+        ["indicator"] = "badge-semantic-indicator"
+    };
+
+    private static readonly IReadOnlyDictionary<string, string> _styles = new Dictionary<string, string>
+    {
+        ["root"] = "outline: 1px dashed var(--ant-color-primary);",
+        ["indicator"] = "box-shadow: 0 0 0 2px var(--ant-color-primary-bg);"
+    };
+}

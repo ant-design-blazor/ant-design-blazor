@@ -3,12 +3,14 @@
 // See the LICENSE file in the project root for more information.
 
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Threading.Tasks;
 using AntDesign.Core.Documentation;
@@ -56,11 +58,26 @@ namespace AntDesign
         public RenderFragment<TableFilterDropdownContext> FilterDropdown { get; set; }
 
         /// <summary>
+        /// Overlay options for the filter dropdown, corresponding to React's
+        /// <c>filterDropdownProps</c>.
+        /// </summary>
+        [PublicApi("6.0.0")]
+        [Parameter]
+        public TableFilterDropdownOptions FilterDropdownProps { get; set; }
+
+        /// <summary>
         /// Controls whether the filter dropdown is open. Leave unset to use the
         /// default click-to-toggle behavior.
         /// </summary>
         [Parameter]
         public bool? FilterDropdownOpen { get; set; }
+
+        /// <summary>
+        /// Callback invoked when the filter dropdown requests an open-state change.
+        /// </summary>
+        [PublicApi("1.7.0")]
+        [Parameter]
+        public EventCallback<bool> OnFilterDropdownOpenChange { get; set; }
 
         /// <summary>
         /// Custom filter trigger content. The value indicates whether the
@@ -92,6 +109,22 @@ namespace AntDesign
         /// </summary>
         [Parameter]
         public IEnumerable<TData> DefaultFilteredValue { get; set; }
+
+        /// <summary>
+        /// Controls the selected filter values for this column. Set an empty
+        /// sequence to control the column with no selected values.
+        /// </summary>
+        [PublicApi("1.7.0")]
+        [Parameter]
+        public IEnumerable FilteredValue { get; set; }
+
+        /// <summary>
+        /// Called when the selected filter values change. Bind this together
+        /// with <see cref="FilteredValue"/> to keep the column filter controlled.
+        /// </summary>
+        [PublicApi("1.7.0")]
+        [Parameter]
+        public EventCallback<IEnumerable> FilteredValueChanged { get; set; }
 
         /// <summary>
         /// Whether Reset restores <see cref="DefaultFilteredValue"/> instead of clearing the pending selection.
@@ -193,10 +226,27 @@ namespace AntDesign
         public SortDirection? DefaultSortOrder { get; set; }
 
         /// <summary>
+        /// Controls the current sort order. Pass <see cref="SortDirection.None"/>
+        /// (or null) to clear the controlled sort state. The table's
+        /// <see cref="Table{TItem}.OnChange"/> callback reports requested changes.
+        /// </summary>
+        [PublicApi("1.7.0")]
+        [Parameter]
+        public SortDirection? SortOrder { get; set; }
+
+        /// <summary>
         /// Set cell attributes
         /// </summary>
         [Parameter]
         public Func<CellData, Dictionary<string, object>> OnCell { get; set; }
+
+        /// <summary>
+        /// Handles clicks on a data cell and receives the row record and mouse event.
+        /// React Table's column <c>onCellClick</c> equivalent.
+        /// </summary>
+        [PublicApi("1.7.0")]
+        [Parameter]
+        public Func<object, MouseEventArgs, Task> OnCellClick { get; set; }
 
         /// <summary>
         /// Set header cell attributes
@@ -317,6 +367,43 @@ namespace AntDesign
         [Parameter]
         public virtual RenderFragment<CellData<TData>> CellRender { get; set; }
 
+        /// <summary>
+        /// Determines whether this column's cell content should be updated when its row record changes.
+        /// The arguments are the current and previous row records, respectively.
+        /// </summary>
+        [Parameter]
+        public Func<object, object, bool> ShouldCellUpdate { get; set; }
+
+        private sealed class CachedCellContent
+        {
+            public bool HasValue { get; set; }
+            public object Record { get; set; }
+            public RenderFragment Content { get; set; }
+        }
+
+        private readonly ConditionalWeakTable<RowData, CachedCellContent> _cellContentCache = new();
+
+        private RenderFragment GetCellContent(CellData<TData> cellData)
+        {
+            if (ShouldCellUpdate == null || cellData.RowData.IsGrouping)
+            {
+                return CellContent(cellData);
+            }
+
+            var rowData = cellData.RowData;
+            var cached = _cellContentCache.GetValue(rowData, _ => new CachedCellContent());
+            if (cached.HasValue && !ShouldCellUpdate(rowData.Record, cached.Record))
+            {
+                return cached.Content;
+            }
+
+            var content = CellContent(cellData);
+            cached.Record = rowData.Record;
+            cached.Content = content;
+            cached.HasValue = true;
+            return content;
+        }
+
         private TableFilterType _columnFilterType;
         private IFieldFilterType _fieldFilterType;
 
@@ -354,7 +441,7 @@ namespace AntDesign
 
         void IQuickRenderColumn.RenderQuickBody(RenderTreeBuilder __builder, RowData rowData)
         {
-            if (Hidden || GetRowSpan(rowData) == 0 || GetColSpan(rowData) == 0 || (rowData.IsGrouping && ColIndex != Table.TreeExpandIconColumnIndex))
+            if (Hidden || Table.IsResponsiveColumnHidden(this) || GetRowSpan(rowData) == 0 || GetColSpan(rowData) == 0 || (rowData.IsGrouping && ColIndex != Table.TreeExpandIconColumnIndex))
             {
                 return;
             }
@@ -376,7 +463,7 @@ namespace AntDesign
         {
             InitializeQuickHeader();
             InitializeQuickHeaderState();
-            if (Hidden || HeaderColSpan == 0)
+            if (Hidden || Table.IsResponsiveColumnHidden(this) || HeaderColSpan == 0)
             {
                 return;
             }
@@ -384,11 +471,48 @@ namespace AntDesign
             if (AppendExpandColumn)
             {
                 builder.OpenElement(0, "th");
-                builder.AddAttribute(1, "class", "ant-table-cell ant-table-row-expand-icon-cell");
+                builder.AddAttribute(1, "class", Table.GetSemanticClass("header.cell", "ant-table-cell ant-table-row-expand-icon-cell"));
+                var expandCellStyle = Table.GetSemanticStyle("header.cell");
+                if (!string.IsNullOrWhiteSpace(expandCellStyle))
+                {
+                    builder.AddAttribute(2, "style", expandCellStyle);
+                }
+
+                if (Table.ShouldShowExpandAll)
+                {
+                    var expanded = Table.AreCurrentPageRowsExpanded;
+                    builder.OpenElement(3, "button");
+                    builder.AddAttribute(4, "type", "button");
+                    builder.AddAttribute(5, "class", $"ant-table-row-expand-icon {(expanded ? "ant-table-row-expand-icon-expanded" : "ant-table-row-expand-icon-collapsed")}");
+                    builder.AddAttribute(6, "aria-label", expanded ? "Collapse all rows" : "Expand all rows");
+                    builder.AddAttribute(7, "aria-expanded", expanded ? "true" : "false");
+                    builder.AddAttribute(8, "disabled", !Table.CanExpandCurrentPage);
+                    builder.AddAttribute(9, "onclick", EventCallback.Factory.Create(this, Table.ToggleExpandAllAsync));
+                    builder.AddEventStopPropagationAttribute(10, "onclick", true);
+                    builder.CloseElement();
+                }
+
                 builder.CloseElement();
             }
 
-            var headerCellAttributes = OnHeaderCell?.Invoke();
+            var headerCellAttributes = OnHeaderCell?.Invoke() ?? new Dictionary<string, object>();
+            headerCellAttributes.TryAdd("scope", HeaderColSpan > 1 ? "colgroup" : "col");
+            if (Sortable)
+            {
+                headerCellAttributes.TryAdd("aria-description", Table.Locale.Sortable);
+                headerCellAttributes.TryAdd("aria-label", Title ?? string.Empty);
+                headerCellAttributes.TryAdd("tabindex", "0");
+                if (_sortDirection == SortDirection.Ascending)
+                {
+                    headerCellAttributes.TryAdd("aria-sort", "ascending");
+                }
+                else if (_sortDirection == SortDirection.Descending)
+                {
+                    headerCellAttributes.TryAdd("aria-sort", "descending");
+                }
+            }
+
+            var headerStyle = $"{FixedStyle}{HeaderStyle}".Trim();
             builder.OpenComponent<CascadingValue<bool>>(2);
             builder.AddAttribute(3, "Name", "IsHeader");
             builder.AddAttribute(4, "Value", false);
@@ -398,7 +522,7 @@ namespace AntDesign
                 contentBuilder.OpenElement(0, "th");
                 contentBuilder.AddMultipleAttributes(1, GetAdditionalAttributes(headerCellAttributes));
                 contentBuilder.AddAttribute(2, "class", ClassMapper.Class);
-                contentBuilder.AddAttribute(3, "style", $"{FixedStyle} {HeaderStyle}");
+                if (!string.IsNullOrWhiteSpace(headerStyle)) contentBuilder.AddAttribute(3, "style", headerStyle);
                 if (HeaderColSpan > 1) contentBuilder.AddAttribute(4, "colspan", HeaderColSpan);
                 if (RowSpan > 1) contentBuilder.AddAttribute(5, "rowspan", RowSpan);
                 if (Ellipsis) contentBuilder.AddAttribute(6, "title", Title);
@@ -458,7 +582,7 @@ namespace AntDesign
 
             if (Sortable && GetFieldExpression != null)
             {
-                SortModel = new SortModel<TData>(this, GetFieldExpression, FieldName, SorterMultiple, DefaultSortOrder ?? SortDirection.None, SorterCompare);
+                SortModel = new SortModel<TData>(this, GetFieldExpression, FieldName, SorterMultiple, InitialSortOrder, SorterCompare);
             }
 
             if (Grouping) Table.AddGroupColumn(this);
@@ -529,6 +653,14 @@ namespace AntDesign
                     _filters = DefaultFilters;
                     _hasFilterSelected = DefaultFilters.Any(filter => filter.Selected);
                 }
+            }
+
+            // Quick tables render their header through IQuickRenderColumn and do
+            // not run the column's normal header parameter lifecycle. Apply a
+            // controlled value after the filter options have been initialized.
+            if (_filteredValueParameterSupplied && ApplyControlledFilteredValue())
+            {
+                ScheduleControlledFilterReload();
             }
 
             FilterModel = _filterable && _filters?.Any(filter => filter.Selected) == true
@@ -603,11 +735,29 @@ namespace AntDesign
 
         private bool _defaultFilteredValuesInitialized;
 
+        private bool _hasAppliedControlledFilteredValue;
+
+        private bool _hasRendered;
+
+        private bool _controlledFilterReloadPending;
+
+        private string[] _lastAppliedControlledFilteredValues = Array.Empty<string>();
+
         private RenderFragment _renderDefaultFilterDropdown;
 
         private bool _quickHeaderStateInitialized;
 
         private bool IsFixedEllipsis => ShouldShowEllipsis && Fixed is ColumnFixPlacement.Left or ColumnFixPlacement.Right;
+
+        private EventCallback<MouseEventArgs> GetCellClickCallback(CellData<TData> cellData)
+        {
+            if (OnCellClick == null || cellData.RowData.IsGrouping)
+            {
+                return default;
+            }
+
+            return EventCallback.Factory.Create<MouseEventArgs>(this, args => OnCellClick(cellData.RowData.Record, args));
+        }
 
         private bool IsFiltered => _hasFilterSelected || Filtered;
 
@@ -616,6 +766,20 @@ namespace AntDesign
         private bool _preventClose = false;
 
         private string _filterSearchValue = string.Empty;
+
+        private bool _sortOrderParameterSupplied;
+        private bool _filteredValueParameterSupplied;
+
+        private SortDirection InitialSortOrder => _sortOrderParameterSupplied
+            ? SortOrder ?? SortDirection.None
+            : DefaultSortOrder ?? SortDirection.None;
+
+        public override Task SetParametersAsync(ParameterView parameters)
+        {
+            _sortOrderParameterSupplied = parameters.TryGetValue<SortDirection?>(nameof(SortOrder), out _);
+            _filteredValueParameterSupplied = parameters.TryGetValue<IEnumerable>(nameof(FilteredValue), out _);
+            return base.SetParametersAsync(parameters);
+        }
 
         protected override void OnInitialized()
         {
@@ -688,7 +852,7 @@ namespace AntDesign
 
                 if (Sortable && GetFieldExpression != null)
                 {
-                    SortModel = new SortModel<TData>(this, GetFieldExpression, FieldName, SorterMultiple, DefaultSortOrder ?? SortDirection.None, SorterCompare);
+                    SortModel = new SortModel<TData>(this, GetFieldExpression, FieldName, SorterMultiple, InitialSortOrder, SorterCompare);
                 }
 
                 if (Grouping)
@@ -805,7 +969,7 @@ namespace AntDesign
                 _filterOpened = FilterDropdownOpen.Value;
             }
 
-            if (IsHeader)
+            if (IsHeader || _quickHeaderStateInitialized)
             {
                 if (_columnFilterType == TableFilterType.FieldType && _fieldFilterType == null && Filterable)
                 {
@@ -834,17 +998,96 @@ namespace AntDesign
                     _defaultFilteredValuesInitialized = true;
                 }
 
+                var controlledFilterStateChanged = _filteredValueParameterSupplied && ApplyControlledFilteredValue();
+                if (!_filteredValueParameterSupplied)
+                {
+                    _hasAppliedControlledFilteredValue = false;
+                }
+
                 FilterModel = _filterable && GetFilterOptions().Any(x => x.Selected) ?
                     new FilterModel<TData>(this, GetFieldExpression, FieldName, OnFilter, GetFilterOptions().Where(x => x.Selected).ToList(), _columnFilterType, _fieldFilterType) :
                     null;
 
-                if (initializeDefaultFilteredValues && DefaultFilteredValue != null)
+                if (controlledFilterStateChanged)
+                {
+                    ScheduleControlledFilterReload();
+                }
+                else if (!_filteredValueParameterSupplied && initializeDefaultFilteredValues && DefaultFilteredValue != null)
                 {
                     _selectedFilterValues = GetSelectedFilterValues();
                     _hasFilterSelected = _selectedFilterValues.Length > 0;
                     Table?.ColumnFilterChange();
                 }
+
+                if (_sortOrderParameterSupplied && SortModel != null)
+                {
+                    SetSorter(SortOrder ?? SortDirection.None);
+                }
             }
+        }
+
+        private bool ApplyControlledFilteredValue()
+        {
+            var controlledValues = FilteredValue?.Cast<object>()
+                .Select(value => value?.ToString() ?? string.Empty)
+                .ToArray() ?? Array.Empty<string>();
+            var controlledValueChanged = !_hasAppliedControlledFilteredValue ||
+                !_lastAppliedControlledFilteredValues.OrderBy(value => value, StringComparer.Ordinal)
+                    .SequenceEqual(controlledValues.OrderBy(value => value, StringComparer.Ordinal), StringComparer.Ordinal);
+
+            if (!controlledValueChanged)
+            {
+                return false;
+            }
+
+            var selectedValues = GetSelectedFilterValues();
+            var stateChanged = !_hasAppliedControlledFilteredValue || !selectedValues.OrderBy(value => value, StringComparer.Ordinal)
+                .SequenceEqual(controlledValues.OrderBy(value => value, StringComparer.Ordinal), StringComparer.Ordinal);
+            var controlledValueSet = controlledValues.ToHashSet(StringComparer.Ordinal);
+            foreach (var filter in GetFilterOptions())
+            {
+                filter.Selected = controlledValueSet.Contains(filter.Value?.ToString() ?? filter.Text);
+            }
+
+            _selectedFilterValues = GetSelectedFilterValues();
+            _hasFilterSelected = _selectedFilterValues.Length > 0;
+            _lastAppliedControlledFilteredValues = controlledValues;
+            _hasAppliedControlledFilteredValue = true;
+            return stateChanged;
+        }
+
+        private void ScheduleControlledFilterReload()
+        {
+            if (_quickHeaderStateInitialized)
+            {
+                // Quick headers are emitted from the table's render fragment,
+                // so this column does not receive its own after-render callback.
+                _ = InvokeAsync(async () =>
+                {
+                    await Task.Yield();
+                    Table?.ColumnControlledFilterValueChange();
+                });
+            }
+            else if (_hasRendered)
+            {
+                Table?.ColumnControlledFilterValueChange();
+            }
+            else
+            {
+                _controlledFilterReloadPending = true;
+            }
+        }
+
+        protected override Task OnAfterRenderAsync(bool firstRender)
+        {
+            _hasRendered = true;
+            if (_controlledFilterReloadPending)
+            {
+                _controlledFilterReloadPending = false;
+                Table?.ColumnControlledFilterValueChange();
+            }
+
+            return base.OnAfterRenderAsync(firstRender);
         }
 
         protected override bool ShouldRender()
@@ -857,8 +1100,13 @@ namespace AntDesign
         {
             if (Sortable)
             {
-                SetSorter(NextSortDirection());
+                var requestedSortOrder = NextSortDirection();
+                SetSorter(requestedSortOrder);
                 Table.ColumnSorterChange(this);
+                if (_sortOrderParameterSupplied)
+                {
+                    SetSorter(SortOrder ?? SortDirection.None);
+                }
             }
         }
 
@@ -963,7 +1211,7 @@ namespace AntDesign
             filter.FilterCondition = filterCondition;
         }
 
-        private void FilterSelected(TableFilter filter)
+        private void FilterSelected(TableFilter filter, bool? selected = null)
         {
             if (_columnFilterType == TableFilterType.FieldType) return;
             if (!FilterMultiple)
@@ -973,7 +1221,7 @@ namespace AntDesign
             }
             else
             {
-                filter.Selected = !filter.Selected;
+                filter.Selected = selected ?? !filter.Selected;
             }
 
             _selectedFilterValues = GetSelectedFilterValues();
@@ -1025,7 +1273,12 @@ namespace AntDesign
 
         private void FilterConfirm(bool isReset = false)
         {
-            _filterOpened = false;
+            _ = FilterConfirmAsync(isReset);
+        }
+
+        private async Task FilterConfirmAsync(bool isReset = false)
+        {
+            SetFilterDropdownOpen(false);
             if (!isReset && _columnFilterType == TableFilterType.FieldType)
             {
                 _filters?.ForEach(f =>
@@ -1041,6 +1294,45 @@ namespace AntDesign
                 ? new FilterModel<TData>(this, GetFieldExpression, FieldName, OnFilter,
                     GetFilterOptions().Where(x => x.Selected).ToList(), _columnFilterType, _fieldFilterType)
                 : null;
+
+            if (_filteredValueParameterSupplied)
+            {
+                var requestedValues = GetFilterOptions()
+                    .Where(filter => filter.Selected)
+                    .Select(filter => filter.Value)
+                    .ToArray();
+
+                if (FilteredValueChanged.HasDelegate)
+                {
+                    await FilteredValueChanged.InvokeAsync(requestedValues);
+                }
+
+                var controlledValues = FilteredValue?.Cast<object>()
+                    .Select(value => value?.ToString() ?? string.Empty)
+                    .ToArray() ?? Array.Empty<string>();
+                var selectedValues = GetSelectedFilterValues();
+                var controlledStateChanged = !selectedValues.OrderBy(value => value, StringComparer.Ordinal)
+                    .SequenceEqual(controlledValues.OrderBy(value => value, StringComparer.Ordinal), StringComparer.Ordinal);
+
+                if (controlledStateChanged)
+                {
+                    var controlledValueSet = controlledValues.ToHashSet(StringComparer.Ordinal);
+                    foreach (var filter in GetFilterOptions())
+                    {
+                        filter.Selected = controlledValueSet.Contains(filter.Value?.ToString() ?? filter.Text);
+                    }
+
+                    _selectedFilterValues = GetSelectedFilterValues();
+                    _hasFilterSelected = _selectedFilterValues.Length > 0;
+                    FilterModel = _hasFilterSelected
+                        ? new FilterModel<TData>(this, GetFieldExpression, FieldName, OnFilter,
+                            GetFilterOptions().Where(filter => filter.Selected).ToList(), _columnFilterType, _fieldFilterType)
+                        : null;
+                    Table?.ColumnControlledFilterValueChange();
+                }
+
+                return;
+            }
 
             Table?.ColumnFilterChange();
         }
@@ -1058,7 +1350,21 @@ namespace AntDesign
                 return;
             }
 
-            _filterOpened = false;
+            SetFilterDropdownOpen(false);
+        }
+
+        private void SetFilterDropdownOpen(bool open)
+        {
+            if (_filterOpened == open)
+            {
+                return;
+            }
+
+            _filterOpened = open;
+            if (OnFilterDropdownOpenChange.HasDelegate)
+            {
+                _ = OnFilterDropdownOpenChange.InvokeAsync(open);
+            }
         }
 
         private void ResetFilters()
@@ -1201,13 +1507,14 @@ namespace AntDesign
         {
             if (_filterOpened)
             {
-                FilterConfirm();
+                CloseFilterDropdown();
             }
             else
             {
-                _filterOpened = true;
-                RefreshQuickHeader();
+                SetFilterDropdownOpen(true);
             }
+
+            RefreshQuickHeader();
         }
 
         private void FilterDropdownOnVisibleChange(bool visible)

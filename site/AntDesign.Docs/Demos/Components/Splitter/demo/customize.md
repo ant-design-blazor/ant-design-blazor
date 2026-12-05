@@ -1,5 +1,5 @@
 ---
-order: 7
+order: 9
 title:
   zh-CN: 自定义操作元素
   en-US: Customize handle elements

@@ -1,4 +1,4 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
+// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
@@ -25,10 +25,8 @@ namespace AntDesign.Tests.Typography
         [Fact]
         public void ItShouldRenderBasicProperly()
         {
-            var systemUnderTest = RenderComponent<Link>(parameters => parameters
-                .AddChildContent("Something"));
-
-            systemUnderTest.MarkupMatches($@"<a class=""ant-typography"">Something</a>");
+            var systemUnderTest = RenderComponent<Link>(parameters => parameters.AddChildContent("Something"));
+            systemUnderTest.Find("a.ant-typography-link").TextContent.Should().Be("Something");
         }
 
         [Theory]
@@ -40,8 +38,7 @@ namespace AntDesign.Tests.Typography
             var systemUnderTest = RenderComponent<Link>(parameters => parameters
                 .Add(x => x.Type, type)
                 .AddChildContent("Something"));
-
-            systemUnderTest.MarkupMatches($@"<a class=""ant-typography {expectedClass}"">Something</a>");
+            systemUnderTest.Find("a.ant-typography-link").ClassList.Should().Contain(expectedClass);
         }
 
         [Fact]
@@ -50,8 +47,7 @@ namespace AntDesign.Tests.Typography
             var systemUnderTest = RenderComponent<Link>(parameters => parameters
                 .Add(x => x.Style, "color: red")
                 .AddChildContent("Something"));
-
-            systemUnderTest.MarkupMatches($@"<a class=""ant-typography"" style=""color: red"">Something</a>");
+            systemUnderTest.Find("a.ant-typography-link").GetAttribute("style").Should().Be("color: red;");
         }
 
         [Fact]
@@ -120,8 +116,7 @@ namespace AntDesign.Tests.Typography
             var systemUnderTest = RenderComponent<Link>(parameters => parameters
                 .Add(x => x.Disabled, true)
                 .AddChildContent("Something"));
-
-            systemUnderTest.MarkupMatches($@"<a class=""ant-typography ant-typography-disabled"">Something</a>");
+            systemUnderTest.Find("a.ant-typography-link").ClassList.Should().Contain("ant-typography-disabled");
         }
 
         [Fact]
@@ -130,17 +125,10 @@ namespace AntDesign.Tests.Typography
             var systemUnderTest = RenderComponent<Link>(parameters => parameters
                 .Add(x => x.Copyable, true)
                 .AddChildContent("Something"));
-
-            systemUnderTest.MarkupMatches($@"
-                <a class:ignore>Something
-                    <div style=""border: 0px; background: transparent; padding: 0px; line-height: inherit; display: inline-block;"" class=""ant-typography-copy"" tabindex=""0"" role=""button"">
-                        <span role=""img"" class=""anticon anticon-copy"" id:ignore>
-                            <svg focusable=""false"" width=""1em"" height=""1em"" fill=""currentColor"" style=""pointer-events: none;"" xmlns=""http://www.w3.org/2000/svg"" class=""icon"" viewBox=""0 0 1024 1024"">
-                                <path d=""M832 64H296c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h496v688c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8V96c0-17.7-14.3-32-32-32zM704 192H192c-17.7 0-32 14.3-32 32v530.7c0 8.5 3.4 16.6 9.4 22.6l173.3 173.3c2.2 2.2 4.7 4 7.4 5.5v1.9h4.2c3.5 1.3 7.2 2 11 2H704c17.7 0 32-14.3 32-32V224c0-17.7-14.3-32-32-32zM350 856.2L263.9 770H350v86.2zM664 888H414V746c0-22.1-17.9-40-40-40H232V264h432v624z""></path>
-                            </svg>
-                        </span>
-                    </div>
-                </a>");
+            var copyButton = systemUnderTest.Find("button.ant-typography-copy");
+            copyButton.GetAttribute("type").Should().Be("button");
+            copyButton.GetAttribute("aria-label").Should().Be("Copy");
+            systemUnderTest.Find(".ant-typography-actions").Contains(copyButton).Should().BeTrue();
         }
 
         #region Copy functionality

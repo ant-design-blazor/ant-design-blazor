@@ -1,8 +1,8 @@
 ---
-order: 6
+order: 5
 title:
   zh-CN: 最大展示数量
-  en-US: Max count
+  en-US: maxCount includes overflow
 ---
 
 ## zh-CN

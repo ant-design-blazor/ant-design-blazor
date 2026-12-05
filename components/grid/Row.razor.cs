@@ -22,6 +22,8 @@ namespace AntDesign
      * (Dictionary<string, int>, Dictionary<string, int>)   - horizontal gutters for different screen sizes, vertical gutter for different screen sizes
      */
     using GutterType = OneOf<string, int, Dictionary<string, int>, (int, int), (Dictionary<string, int>, int), (int, Dictionary<string, int>), (Dictionary<string, int>, Dictionary<string, int>)>;
+    using ResponsiveAlignType = OneOf<RowAlign, Dictionary<string, RowAlign>>;
+    using ResponsiveJustifyType = OneOf<RowJustify, Dictionary<string, RowJustify>>;
 
     public partial class Row : AntDomComponentBase
     {
@@ -38,18 +40,18 @@ namespace AntDesign
         public string Type { get; set; }
 
         /// <summary>
-        /// Vertical alignment for the flex layout: 'top' | 'middle' | 'bottom'
+        /// Vertical alignment for the flex layout. Accepts a single value or a responsive map keyed by breakpoint.
         /// </summary>
         /// <default value="RowAlign.Default" />
         [Parameter]
-        public RowAlign Align { get; set; } = RowAlign.Default;
+        public ResponsiveAlignType Align { get; set; } = RowAlign.Default;
 
         /// <summary>
-        /// Hotizontal alignment for the flex layout: 'start' | 'end' | 'center' | 'space-around' | 'space-between'
+        /// Horizontal alignment for the flex layout. Accepts a single value or a responsive map keyed by breakpoint.
         /// </summary>
         /// <default value="RowJustify.Default" />
         [Parameter]
-        public RowJustify Justify { get; set; } = RowJustify.Default;
+        public ResponsiveJustifyType Justify { get; set; } = RowJustify.Default;
 
         /// <summary>
         /// Allow the row's content to wrap or not
@@ -105,6 +107,14 @@ namespace AntDesign
         private BreakpointType? _currentBreakPoint;
         private GutterType _gutter;
 
+        private RowAlign CurrentAlign => Align.Match(
+            value => value,
+            values => GetResponsiveValue(values, RowAlign.Default));
+
+        private RowJustify CurrentJustify => Justify.Match(
+            value => value,
+            values => GetResponsiveValue(values, RowJustify.Default));
+
         private readonly List<Col> _cols = [];
 
         private static readonly BreakpointType[] _breakpoints = [
@@ -113,23 +123,24 @@ namespace AntDesign
             BreakpointType.Md,
             BreakpointType.Lg,
             BreakpointType.Xl,
-            BreakpointType.Xxl
+            BreakpointType.Xxl,
+            BreakpointType.Xxxl
         ];
 
         protected override async Task OnInitializedAsync()
         {
             var prefixCls = "ant-row";
             ClassMapper.Add(prefixCls)
-                .If($"{prefixCls}-start", () => Justify == RowJustify.Start)
-                .If($"{prefixCls}-end", () => Justify == RowJustify.End)
-                .If($"{prefixCls}-center", () => Justify == RowJustify.Center)
-                .If($"{prefixCls}-space-around", () => Justify == RowJustify.SpaceAround)
-                .If($"{prefixCls}-space-between", () => Justify == RowJustify.SpaceBetween)
-                .If($"{prefixCls}-space-evenly", () => Justify == RowJustify.SpaceEvenly)
-                .If($"{prefixCls}-top", () => Align == RowAlign.Top)
-                .If($"{prefixCls}-middle", () => Align == RowAlign.Middle)
-                .If($"{prefixCls}-bottom", () => Align == RowAlign.Bottom)
-                .If($"{prefixCls}-stretch", () => Align == RowAlign.Stretch)
+                .If($"{prefixCls}-start", () => CurrentJustify == RowJustify.Start)
+                .If($"{prefixCls}-end", () => CurrentJustify == RowJustify.End)
+                .If($"{prefixCls}-center", () => CurrentJustify == RowJustify.Center)
+                .If($"{prefixCls}-space-around", () => CurrentJustify == RowJustify.SpaceAround)
+                .If($"{prefixCls}-space-between", () => CurrentJustify == RowJustify.SpaceBetween)
+                .If($"{prefixCls}-space-evenly", () => CurrentJustify == RowJustify.SpaceEvenly)
+                .If($"{prefixCls}-top", () => CurrentAlign == RowAlign.Top)
+                .If($"{prefixCls}-middle", () => CurrentAlign == RowAlign.Middle)
+                .If($"{prefixCls}-bottom", () => CurrentAlign == RowAlign.Bottom)
+                .If($"{prefixCls}-stretch", () => CurrentAlign == RowAlign.Stretch)
                 .If($"{prefixCls}-no-wrap", () => !Wrap)
                 .If($"{prefixCls}-rtl", () => RTL)
                 ;
@@ -261,6 +272,34 @@ namespace AntDesign
                 tupleIntDic => (tupleIntDic.Item1, GetResponsiveValue(tupleIntDic.Item2)),
                 tupleDicDic => (GetResponsiveValue(tupleDicDic.Item1), GetResponsiveValue(tupleDicDic.Item2))
             );
+        }
+
+        private T GetResponsiveValue<T>(Dictionary<string, T> values, T fallback)
+        {
+            if (values == null)
+            {
+                return fallback;
+            }
+
+            var activeIndex = Array.IndexOf(_breakpoints, _currentBreakPoint ?? DefaultBreakpoint ?? BreakpointType.Xxl);
+            if (activeIndex < 0)
+            {
+                activeIndex = _breakpoints.Length - 1;
+            }
+
+            for (var i = activeIndex; i >= 0; i--)
+            {
+                var breakpointName = Enum.GetName(typeof(BreakpointType), _breakpoints[i]);
+                foreach (var pair in values)
+                {
+                    if (string.Equals(pair.Key, breakpointName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return pair.Value;
+                    }
+                }
+            }
+
+            return fallback;
         }
 
         private static string ScaleCssLength(string value, decimal factor)

@@ -118,6 +118,66 @@ html {
   margin-block: 0;
 }
 
+.icon-how-to-use {
+  display: flow-root;
+  margin-block-start: 0;
+  margin-block-end: 20px;
+}
+
+.icon-how-to-use > h2 {
+  margin-block-start: 4px;
+}
+
+.icon-how-to-use > p:first-of-type {
+  line-height: 28px;
+}
+
+.icon-how-to-use .ant-tabs-nav {
+  height: 44px;
+}
+
+.icon-how-to-use .ant-tabs-tab + .ant-tabs-tab {
+  margin-inline-start: 32px;
+}
+
+.icon-how-to-use .ant-tabs-content-holder {
+  min-height: 80px;
+}
+
+.icon-how-to-use .ant-tabs-tabpane pre {
+  box-sizing: border-box;
+  min-height: 52px;
+  margin: 0;
+  padding: 12px 20px;
+  line-height: 28px;
+}
+
+.icon-how-to-use .ant-tabs-tabpane pre code {
+  color: inherit;
+}
+
+/* React's API Markdown uses the Dumi Prism block geometry: 28px code lines
+   with 12px × 20px padding. The Blazor Markdown renderer emits a native pre,
+   so restore that geometry for component API pages. */
+.api-container pre {
+  box-sizing: border-box;
+  padding: 12px 20px;
+  line-height: 28px;
+}
+
+.api-container pre code {
+  padding: 0;
+  line-height: 28px;
+}
+
+.icon-how-to-use .ant-alert {
+  padding-block: 12px;
+}
+
+.icon-how-to-use .ant-alert-description {
+  line-height: 28px;
+}
+
 .docs-component-overview .docs-component-overview-ad {
   position: absolute;
   inset-block-start: 0;
@@ -171,8 +231,12 @@ html {
 
 .markdown .docs-component-meta {
   display: flow-root;
-  margin-block-start: var(--ant-margin, 16px);
+  margin-block-start: 54px;
   min-width: 0;
+}
+
+.markdown > .docs-component-overview + h2 {
+  margin-block-start: 14px;
 }
 
 .docs-component-meta .ant-descriptions-item-label {
@@ -260,27 +324,67 @@ html {
   color: var(--ant-color-link-hover, #69b1ff);
 }
 
+/* React's documentation reset removes native heading margins in demo previews.
+   Keep editable Typography's replacement div anchored to the same heading box. */
+.code-box-demo .demo h1.ant-typography,
+.code-box-demo .demo h2.ant-typography,
+.code-box-demo .demo h3.ant-typography,
+.code-box-demo .demo h4.ant-typography,
+.code-box-demo .demo h5.ant-typography,
+.code-box-demo .demo div.ant-typography-h1,
+.code-box-demo .demo div.ant-typography-h2,
+.code-box-demo .demo div.ant-typography-h3,
+.code-box-demo .demo div.ant-typography-h4,
+.code-box-demo .demo div.ant-typography-h5 {
+  margin: 0;
+}
+
+/* The editable textarea keeps its text aligned by extending left of its title.
+   Keep that border visible inside the demo's otherwise scrollable container. */
+.adb-docs-code-box-root:has(.ant-typography-edit-content) .code-box-demo,
+.adb-docs-code-box-root:has(.ant-typography-edit-content) .code-box-demo > .demo {
+  overflow: visible;
+}
+
+/* The legacy docs reset can visually clip the textarea's leading edge while
+   its Typography edit wrapper is offset to align text with the heading. */
+.adb-docs-code-box-root:has(.ant-typography-edit-content) .ant-typography-edit-content textarea {
+  border-inline-start: 1px solid var(--ant-color-primary, #1677ff) !important;
+  box-shadow: inset 1px 0 0 var(--ant-color-primary, #1677ff);
+}
+
 /* Keep the docs search aligned with the React header and SearchResult slots. */
 #header #search-box.docs-search-box {
-  flex: 1 1 auto !important;
+  flex: 0 0 220px !important;
+  width: 220px;
   max-width: 220px;
   height: 32px;
   margin: 0 16px 0 0 !important;
-  border-radius: 20px;
+  border: 0;
+  border-radius: 4px;
   background: transparent;
 }
 
 /* HeaderMenu has a more specific legacy search rule; keep this input pill
    consistent with React after that header stylesheet is loaded. */
 #header.adb-docs-header-root #search-box.docs-search-box {
-  width: auto;
+  flex-basis: 220px !important;
+  width: 220px;
   max-width: 220px;
-  border-radius: 20px;
+  border-radius: 4px;
   background: transparent;
 }
 
+@media (max-width: 767.99px) {
+  #header.home-header .menu-row #search-box.docs-search-box {
+    flex: 1 1 220px !important;
+    width: auto;
+    min-width: 0;
+  }
+}
+
 #header.adb-docs-header-root #search-box.docs-search-box:focus-within {
-  background: transparent;
+  background: var(--ant-color-fill-secondary, rgba(0, 0, 0, 0.06));
 }
 
 #header #search-box.docs-search-box .docs-search-input {
@@ -295,6 +399,8 @@ html {
 #header #search-box.docs-search-box .docs-search-input:focus {
   background: transparent;
   box-shadow: none;
+  outline: 0;
+  border: 0;
 }
 
 #header #search-box.docs-search-box .docs-search-icon {
@@ -302,28 +408,60 @@ html {
 }
 
 .docs-search-overlay.ant-popover {
-  margin-top: -6px;
+  margin: 0;
+  padding: 0 !important;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none !important;
+}
+
+.docs-search-overlay .ant-popover-inner,
+.docs-search-overlay .ant-popover-inner-content {
+  padding: 0;
+}
+
+.docs-search-overlay .ant-popover-inner {
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
 }
 
 .docs-search-overlay .ant-popover-container {
   position: relative;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.docs-search-overlay .ant-popover-arrow {
+  display: none;
 }
 
 .docs-search-overlay .ant-popover-container::before {
   position: absolute;
   z-index: 1;
-  top: 4px;
-  inset-inline-end: 112px;
+  top: -16px;
+  left: var(--docs-search-arrow-left, 110px);
   width: 0;
   height: 0;
   border: 8px solid transparent;
   border-bottom-color: var(--ant-color-bg-elevated, #fff);
+  transform: translateX(-50%);
   content: '';
   pointer-events: none;
 }
 
-.docs-search-popover::before {
-  content: none;
+[data-theme="dark"] .docs-search-overlay .ant-popover-container::before {
+  border-bottom-color: var(--ant-color-bg-elevated, #1f1f1f);
+}
+
+.docs-search-overlay .ant-popover-content {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .docs-search-popover > .docs-search-group {
@@ -342,8 +480,4 @@ html {
 .docs-search-empty > .anticon {
   margin-inline-end: 8px;
   font-size: 48px;
-}
-
-[data-theme="dark"] .docs-search-overlay .ant-popover-container::before {
-  border-bottom-color: var(--ant-color-bg-elevated, #1f1f1f);
 }

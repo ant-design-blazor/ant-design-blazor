@@ -4,17 +4,8 @@
         ValueName="@nameof(SelectLabelOption.Value)"
         LabelName="@nameof(SelectLabelOption.Label)"
         Value="@("1")"
+        LabelRender="@RenderLabel"
         Style="width: 100%;">
-    <LabelRender Context="option">
-        @if (option is not null && !string.IsNullOrEmpty(option.Label))
-        {
-            @option.Value
-        }
-        else
-        {
-            <span>No option match</span>
-        }
-    </LabelRender>
 </Select>
 
 @code {
@@ -27,4 +18,18 @@
         new("green", "green"),
         new("cyan", "cyan")
     ];
+
+    private RenderFragment<SelectLabelOption> RenderLabel => option => builder =>
+    {
+        if (option is not null && _options.Any(item => item.Value == option.Value && !string.IsNullOrEmpty(item.Label)))
+        {
+            builder.AddContent(0, option.Value);
+        }
+        else
+        {
+            builder.OpenElement(1, "span");
+            builder.AddContent(2, "No option match");
+            builder.CloseElement();
+        }
+    };
 }

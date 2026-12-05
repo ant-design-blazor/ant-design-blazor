@@ -1,5 +1,5 @@
 ---
-order: 17
+order: 11
 title:
   zh-CN: 栅格拖拽手柄排序
   en-US: Grid drag sorting with handle

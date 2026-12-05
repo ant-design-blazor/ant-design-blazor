@@ -1,5 +1,5 @@
 ---
-order: 5
+order: 10
 title:
   zh-CN: 自定义样式
   en-US: Customize style

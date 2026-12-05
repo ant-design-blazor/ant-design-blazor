@@ -15,8 +15,7 @@
             var iconGalleryDemo = isIconPage
                 ? _demoComponent.DemoList?.FirstOrDefault(demo => string.Equals(demo.Name, "List", StringComparison.OrdinalIgnoreCase))
                 : null;
-            var renderDemos = _demos.Where(demo => !(SemanticComponentKey == "select" &&
-                string.Equals(demo.Name, "_semantic", StringComparison.OrdinalIgnoreCase)) &&
+            var renderDemos = _demos.Where(demo => !string.Equals(demo.Name, "_semantic", StringComparison.OrdinalIgnoreCase) &&
                 !(isIconPage && string.Equals(demo.Name, "List", StringComparison.OrdinalIgnoreCase))).ToList();
             var demoColumnSplit = (renderDemos.Count + 1) / 2;
             var firstDemoColumn = renderDemos.Take(demoColumnSplit).ToList();
@@ -58,7 +57,7 @@
                             }
                             @if (_anchors.Length > 0)
                             {
-                                <AnchorLink Href="@($"/{CurrentLanguage}/components/{_demoComponent.Title}#Examples")" Title="@Localizer["app.component.examples"]">
+                                <AnchorLink Href="@($"/{CurrentLanguage}/components/{_demoComponent.Title}#examples")" Title="@Localizer["app.component.examples"]">
                                     @foreach (var demo in _anchors)
                                     {
                                         <AnchorLink Href="@($"/{CurrentLanguage}/components/{_demoComponent.Title}#{CodeBox.GetDemoId(_demoComponent.Title, demo.Name)}")" Title="@demo.Title" />
@@ -67,7 +66,12 @@
                             }
                             @if (!string.IsNullOrEmpty(_demoComponent.ApiDoc))
                             {
-                                <AnchorLink Href="@($"/{CurrentLanguage}/components/{_demoComponent.Title}#API")" Title="API" />
+                                <AnchorLink Href="@($"/{CurrentLanguage}/components/{_demoComponent.Title}#api")" Title="API">
+                                    @foreach (var apiAnchor in _apiAnchors)
+                                    {
+                                        <AnchorLink Href="@($"/{CurrentLanguage}/components/{_demoComponent.Title}#{apiAnchor.Id}")" Title="@apiAnchor.Title" />
+                                    }
+                                </AnchorLink>
                             }
                             @if (hasSemanticDom)
                             {
@@ -116,7 +120,6 @@
                     @if (HasComponentMetadata)
                     {
                         var description = ComponentMetadata.SplitDescription(_demoComponent.Desc);
-                        @((MarkupString)description.Introduction)
                         <ComponentMetadata ComponentName="@_demoComponent.Title" ComponentKey="@SemanticComponentKey"
                                            Language="@CurrentLanguage" FilePath="@_filePath" ShowDivider="false" @key="_demoComponent.Title" />
                     }
@@ -126,6 +129,10 @@
                     }
                 </section>
                 </ComponentOverview>
+                @if (isIconPage)
+                {
+                    <AntDesign.Docs.Demos.Components.Icon.demo.IconHowToUse Language="@CurrentLanguage" />
+                }
                 @if (HasComponentMetadata)
                 {
                     @((MarkupString)ComponentMetadata.SplitDescription(_demoComponent.Desc).Remainder)
@@ -143,7 +150,7 @@
 
                 @if (renderDemos.Any() || _extensionDemos.Any())
                 {
-                    <h2 id="Examples" data-scrollama-index="1">
+                    <h2 id="examples" data-scrollama-index="1">
                         @Localizer["app.component.examples"]
                         <span class="all-code-box-controls">
                             @if (_demoComponent.Cols != 1)
@@ -350,15 +357,16 @@
             ["& .code-boxes-col-2-1"] = new System.Collections.Generic.Dictionary<string, object> { ["display"] = "inline-block", ["verticalAlign"] = "top" },
             ["@media only screen and (max-width: 992px)"] = new System.Collections.Generic.Dictionary<string, object>
             {
+                // React keeps the component TOC's 148px rail plus its 16px
+                // gutter outside the content column. The Blazor column already
+                // has a 48px outer gutter, so reserve the remaining 116px here.
+                ["& article"] = new System.Collections.Generic.Dictionary<string, object> { ["marginInlineEnd"] = "calc(148px - 32px)" },
+                ["& .adb-docs-component-page-demo-grid-row"] = new System.Collections.Generic.Dictionary<string, object> { ["width"] = "100%", ["marginLeft"] = 0, ["marginRight"] = 0 },
                 ["& .code-boxes-col-2-1, & .code-boxes-col-1-1"] = new System.Collections.Generic.Dictionary<string, object> { ["float"] = "none", ["width"] = "100%" },
                 ["& .adb-docs-component-page-demo-grid-column-stack"] = new System.Collections.Generic.Dictionary<string, object> { ["display"] = "contents", ["paddingLeft"] = 0, ["paddingRight"] = 0 },
                 ["& .adb-docs-demo-card"] = new System.Collections.Generic.Dictionary<string, object> { ["width"] = "100%" }
             },
             ["& .markdown.api-container hr"] = new System.Collections.Generic.Dictionary<string, object> { ["margin"] = "12px 0" },
-            ["& .markdown.api-container > table"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["display"] = "block", ["width"] = "100%", ["maxWidth"] = "100%", ["overflowX"] = "auto"
-            },
             ["[data-theme='dark'] & .markdown.api-container table tbody tr:hover"] = new System.Collections.Generic.Dictionary<string, object> { ["background"] = "#262626" },
             [".ant-row-rtl & #components-tooltip-demo-placement .code-box-demo, .ant-row-rtl & #components-popover-demo-placement .code-box-demo, .ant-row-rtl & #components-popconfirm-demo-placement .code-box-demo"] = new System.Collections.Generic.Dictionary<string, object> { ["direction"] = "ltr" },
             ["& .ant-page-header"] = new System.Collections.Generic.Dictionary<string, object>

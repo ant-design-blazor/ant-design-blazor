@@ -40,11 +40,11 @@ namespace AntDesign
             {
                 if (Effect == CarouselEffect.ScrollX && IsHorizontal)
                 {
-                    return $"width: {TotalWidth}px; opacity: 1; transform: translate3d(-{SlickWidth * (IndexOfSlick(ActiveSlick) + (Infinite ? 1 : 0))}px, 0px, 0px);transition: -webkit-transform 500ms ease 0s;";
+                    return $"width: {TotalWidth}px; opacity: 1; transform: translate3d(-{SlickWidth * (IndexOfSlick(ActiveSlick) + CloneCount)}px, 0px, 0px);transition: -webkit-transform {Speed}ms {Easing} 0s;";
                 }
                 else if (Effect == CarouselEffect.ScrollX && !IsHorizontal)
                 {
-                    return $"height: {TotalHeight}px; opacity: 1; transform: translate3d(0px, -{SlickHeight * (IndexOfSlick(ActiveSlick) + (Infinite ? 1 : 0))}px, 0px);transition: -webkit-transform 500ms ease 0s;";
+                    return $"height: {TotalHeight}px; opacity: 1; transform: translate3d(0px, -{SlickHeight * (IndexOfSlick(ActiveSlick) + CloneCount)}px, 0px);transition: -webkit-transform {Speed}ms {Easing} 0s;";
                 }
                 else if (Effect == CarouselEffect.Fade && IsHorizontal)
                 {
@@ -60,16 +60,46 @@ namespace AntDesign
         }
 
         internal string SlickClonedStyle => IsHorizontal ? $"width: {SlickWidth}px;" : $"height: {SlickHeight}px;";
-        private string SlickListStyle => IsHorizontal ? string.Empty : $"height: {SlickHeight}px";
+        private string SlickListStyle => IsHorizontal ? string.Empty : $"height: {ContainerHeight}px";
         internal int SlickWidth { get; set; } = -1;
-        private int SlickHeight { get; set; } = -1;
-        private int TotalWidth => SlickWidth * (_slicks.Count + (Infinite ? 2 : 0));
-        private int TotalHeight => SlickHeight * (_slicks.Count + (Infinite ? 2 : 0));
+        internal int SlickHeight { get; set; } = -1;
+        private int ContainerWidth { get; set; }
+        private int ContainerHeight { get; set; }
+        private int TotalWidth => SlickWidth * (_slicks.Count + CloneCount * 2);
+        private int TotalHeight => SlickHeight * (_slicks.Count + CloneCount * 2);
+        internal int VisibleSlideCount => Math.Min(EffectiveSlidesToShow, _slicks.Count);
+        private int EffectiveSlidesToShow => Effect == CarouselEffect.Fade ? 1 : Math.Max(1, SlidesToShow);
+        private int EffectiveSlidesToScroll => Math.Max(1, SlidesToScroll);
+        internal int CloneCount => Infinite && Effect == CarouselEffect.ScrollX && _slicks.Count > EffectiveSlidesToShow
+            ? EffectiveSlidesToShow
+            : 0;
+        private bool CanWrap => Infinite && _slicks.Count > VisibleSlideCount;
+        private int MaxStartIndex => Math.Max(0, _slicks.Count - VisibleSlideCount);
+        private int DotCount => _slicks.Count == 0 ? 0 : Infinite && CloneCount > 0
+            ? (int)Math.Ceiling((double)_slicks.Count / EffectiveSlidesToScroll)
+            : (int)Math.Ceiling((double)MaxStartIndex / EffectiveSlidesToScroll) + 1;
+        private int ActiveDotIndex
+        {
+            get
+            {
+                if (DotCount == 0) return 0;
+                var activeIndex = IndexOfSlick(ActiveSlick);
+                var activeDotIndex = !CanWrap && activeIndex >= MaxStartIndex
+                    ? (int)Math.Ceiling((double)MaxStartIndex / EffectiveSlidesToScroll)
+                    : activeIndex / EffectiveSlidesToScroll;
+                return Math.Min(activeDotIndex, DotCount - 1);
+            }
+        }
         private List<CarouselSlick> _slicks = new List<CarouselSlick>();
         internal CarouselSlick ActiveSlick { get; set; }
         private Timer _timer;
+        private int _transitionVersion;
+        private bool _initialSlideResolved;
+        private bool _swipe = true;
+        private long _animationLockUntilTicks;
         private ClassMapper SlickSliderClassMapper { get; } = new ClassMapper();
-        private bool IsHorizontal => EffectiveDotPlacement == CarouselDotPosition.Top || EffectiveDotPlacement == CarouselDotPosition.Bottom;
+        private bool IsVertical => Vertical ?? (EffectiveDotPlacement is CarouselDotPosition.Start or CarouselDotPosition.End or CarouselDotPosition.Left or CarouselDotPosition.Right);
+        internal bool IsHorizontal => !IsVertical;
         private bool IsAutoplayEnabled => Autoplay.IsT0
             ? Autoplay.AsT0
             : Autoplay.IsT1 ? Autoplay.AsT1 != TimeSpan.Zero : true;
@@ -99,10 +129,15 @@ namespace AntDesign
             _ => EffectiveDotPlacement.ToString().ToLowerInvariant(),
         };
         internal string DotsClassName => $"slick-dots slick-dots-{DotPositionClass}{(string.IsNullOrWhiteSpace(DotsClass) ? string.Empty : $" {DotsClass}")}";
-        internal bool IsPreviousDisabled => !Infinite && IndexOfSlick(ActiveSlick) <= 0;
-        internal bool IsNextDisabled => !Infinite && IndexOfSlick(ActiveSlick) >= _slicks.Count - 1;
+        internal bool IsPreviousDisabled => !CanWrap && IndexOfSlick(ActiveSlick) <= 0;
+        internal bool IsNextDisabled => !CanWrap && IndexOfSlick(ActiveSlick) >= MaxStartIndex;
 
         private DotNetObjectReference<Carousel> _dotNetHelper;
+        private bool _dragInitialized;
+        private bool? _dragInfinite;
+        private bool? _dragVertical;
+        private bool? _dragEnabledSwipe;
+        private bool? _dragEnabledMouse;
         #region Parameters
 
         /// <summary>
@@ -141,6 +176,26 @@ namespace AntDesign
         [Parameter]
         public bool DotDuration { get; set; }
 
+        /// <summary>Transition duration in milliseconds.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public int Speed { get; set; } = 500;
+
+        /// <summary>CSS timing function used for slide transitions.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public string Easing { get; set; } = "linear";
+
+        /// <summary>Called before the active slide changes, with the current and next slide indexes.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public Action<int, int> BeforeChange { get; set; }
+
+        /// <summary>Called after the active slide transition completes.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public EventCallback<int> AfterChange { get; set; }
+
         /// <summary>
         /// Whether to show switch arrows.
         /// </summary>
@@ -153,14 +208,49 @@ namespace AntDesign
         [Parameter]
         public bool Infinite { get; set; } = true;
 
+        /// <summary>Adjust the list height to the active slide.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public bool AdaptiveHeight { get; set; }
+
         /// <summary>
         /// Transition effect, <see cref="CarouselEffect"/>
         /// </summary>
         [Parameter]
         public CarouselEffect Effect { get; set; } = CarouselEffect.ScrollX;
 
+        /// <summary>Whether to scroll vertically. Dot placement does not change the slide direction.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public bool? Vertical { get; set; }
+
+        /// <summary>Initial slide index. Values outside the available slide range are clamped to the nearest slide.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public int InitialSlide { get; set; }
+
+        /// <summary>Ignore slide changes while the current transition is running.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public bool WaitForAnimate { get; set; }
+
+        /// <summary>Number of slides visible at once.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public int SlidesToShow { get; set; } = 1;
+
+        /// <summary>Number of slides to advance by each navigation action.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public int SlidesToScroll { get; set; } = 1;
+
         [Parameter]
         public bool Dots { get; set; } = true;
+
+        /// <summary>Additional class name applied to the carousel root.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public string RootClassName { get; set; }
 
         [Parameter]
         public string DotsClass { get; set; }
@@ -169,8 +259,26 @@ namespace AntDesign
         /// Whether to enable swipe gestures for the carousel
         /// </summary>
         [Parameter]
-        [PublicApi("1.5.0")]
-        public bool EnableSwipe { get; set; }
+        [PublicApi("6.7.0")]
+        public bool Swipe
+        {
+            get => _swipe;
+            set => _swipe = value;
+        }
+
+        /// <summary>Legacy alias for <see cref="Swipe"/>.</summary>
+        [Parameter]
+        [Obsolete("Use Swipe instead.")]
+        public bool EnableSwipe
+        {
+            get => Swipe;
+            set => Swipe = value;
+        }
+
+        /// <summary>Enable slide navigation by dragging with a mouse on desktop.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public bool Draggable { get; set; }
 
         #endregion Parameters
 
@@ -200,12 +308,12 @@ namespace AntDesign
         /// <summary>
         /// Slides the carousel to the next slide
         /// </summary>
-        public void Next() => GoTo(_slicks.IndexOf(ActiveSlick) + 1);
+        public void Next() => GoTo(_slicks.IndexOf(ActiveSlick) + EffectiveSlidesToScroll);
 
         /// <summary>
         /// Slides the carousel to the previous slide
         /// </summary>
-        public void Previous() => GoTo(_slicks.IndexOf(ActiveSlick) - 1);
+        public void Previous() => GoTo(_slicks.IndexOf(ActiveSlick) - EffectiveSlidesToScroll);
 
         /// <summary>
         /// Slides the carousel to the specified slide
@@ -218,17 +326,17 @@ namespace AntDesign
                 return;
             }
 
-            if (Infinite && index >= _slicks.Count)
+            if (CanWrap && index >= _slicks.Count)
             {
-                index = 0;
+                index %= _slicks.Count;
             }
-            else if (Infinite && index < 0)
+            else if (CanWrap && index < 0)
             {
-                index = _slicks.Count - 1;
+                index = (_slicks.Count + (index % _slicks.Count)) % _slicks.Count;
             }
             else
             {
-                index = Math.Clamp(index, 0, _slicks.Count - 1);
+                index = Math.Clamp(index, 0, CanWrap ? _slicks.Count - 1 : MaxStartIndex);
             }
 
             Activate(_slicks[index]);
@@ -238,11 +346,12 @@ namespace AntDesign
         {
             SlickSliderClassMapper.Clear()
                 .Add("slick-slider slick-initialized")
-                .If("slick-vertical", () => !IsHorizontal);
+                .If("slick-vertical", () => IsVertical);
 
             ClassMapper.Clear()
                 .Add(PrefixCls)
-                .If($"{PrefixCls}-vertical", () => !IsHorizontal)
+                .Add(RootClassName)
+                .If($"{PrefixCls}-vertical", () => IsVertical)
                 .If($"{PrefixCls}-rtl", () => RTL)
                 .Add("css-var-root");
         }
@@ -264,6 +373,23 @@ namespace AntDesign
                 throw new ArgumentOutOfRangeException(nameof(AutoplaySpeed), "AutoplaySpeed must be greater than zero.");
             }
 
+            if (Speed < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(Speed), "Speed cannot be negative.");
+            }
+
+            if (SlidesToShow < 1)
+            {
+                throw new ArgumentOutOfRangeException(nameof(SlidesToShow), "SlidesToShow must be greater than zero.");
+            }
+
+            if (SlidesToScroll < 1)
+            {
+                throw new ArgumentOutOfRangeException(nameof(SlidesToScroll), "SlidesToScroll must be greater than zero.");
+            }
+
+            UpdateSlideMeasurements();
+
             if (IsAutoplayEnabled)
             {
                 var interval = (int)AutoplayInterval.TotalMilliseconds;
@@ -276,15 +402,46 @@ namespace AntDesign
             await base.OnAfterRenderAsync(firstRender);
             if (firstRender)
             {
+                ResolveInitialSlide();
                 await Resize();
 
-                _dotNetHelper = DotNetObjectReference.Create(this);
-                if (EnableSwipe)
-                {
-                    await Js.InvokeVoidAsync("AntDesign.interop.touchHelper.initializeTouch", new { element = Ref, dotNetHelper = _dotNetHelper, minSwipeDistance = 50, vertical = !IsHorizontal });
-                }
-
                 DomEventListener.AddShared<JsonElement>("window", "resize", Resize);
+            }
+
+            if (AdaptiveHeight && IsHorizontal)
+            {
+                await Js.InvokeVoidAsync("AntDesign.interop.carouselDragHelper.updateAdaptiveHeight", Ref);
+            }
+
+            if ((Swipe || Draggable) && _dotNetHelper == null)
+            {
+                _dotNetHelper = DotNetObjectReference.Create(this);
+            }
+
+            var vertical = !IsHorizontal;
+            if ((Swipe || Draggable) && (!_dragInitialized || _dragInfinite != Infinite || _dragVertical != vertical || _dragEnabledSwipe != Swipe || _dragEnabledMouse != Draggable))
+            {
+                if (_dragInitialized)
+                {
+                    await Js.InvokeVoidAsync("AntDesign.interop.carouselDragHelper.dispose", Ref);
+                }
+                await Js.InvokeVoidAsync("AntDesign.interop.carouselDragHelper.initialize", new { element = Ref, dotNetHelper = _dotNetHelper, vertical, infinite = Infinite, draggable = Draggable, swipe = Swipe, touchThreshold = 5 });
+                _dragInitialized = true;
+                _dragInfinite = Infinite;
+                _dragVertical = vertical;
+                _dragEnabledSwipe = Swipe;
+                _dragEnabledMouse = Draggable;
+            }
+            else if (!Swipe && !Draggable && _dragInitialized)
+            {
+                await Js.InvokeVoidAsync("AntDesign.interop.carouselDragHelper.dispose", Ref);
+                _dragInitialized = false;
+            }
+
+            if (!Swipe && !Draggable)
+            {
+                _dotNetHelper?.Dispose();
+                _dotNetHelper = null;
             }
         }
 
@@ -292,11 +449,11 @@ namespace AntDesign
         {
             try
             {
-                if (EnableSwipe)
+                if (_dragInitialized)
                 {
-                    await Js.InvokeVoidAsync("AntDesign.interop.touchHelper.dispose", Ref);
-                    _dotNetHelper?.Dispose();
+                    await Js.InvokeVoidAsync("AntDesign.interop.carouselDragHelper.dispose", Ref);
                 }
+                _dotNetHelper?.Dispose();
             }
             catch (Exception ex)
             {
@@ -306,6 +463,7 @@ namespace AntDesign
 
         protected override void Dispose(bool disposing)
         {
+            Interlocked.Increment(ref _transitionVersion);
             DomEventListener?.Dispose();
             _slicks.Clear();
             base.Dispose(disposing);
@@ -314,15 +472,23 @@ namespace AntDesign
         private async Task Resize(JsonElement e = default)
         {
             DomRect listRect = await JsInvokeAsync<DomRect>(JSInteropConstants.GetBoundingClientRect, Ref);
-            if ((SlickWidth != (int)listRect.Width && IsHorizontal)
-                || (SlickHeight != (int)listRect.Height && !IsHorizontal)
-                || IsHorizontal && !string.IsNullOrEmpty(SlickListStyle)
-                || !IsHorizontal && string.IsNullOrEmpty(SlickListStyle))
+            var containerWidth = (int)listRect.Width;
+            var containerHeight = (int)listRect.Height;
+            if (ContainerWidth != containerWidth || ContainerHeight != containerHeight
+                || SlickWidth != containerWidth / EffectiveSlidesToShow
+                || SlickHeight != containerHeight / EffectiveSlidesToShow)
             {
-                SlickWidth = (int)listRect.Width;
-                SlickHeight = (int)listRect.Height;
+                ContainerWidth = containerWidth;
+                ContainerHeight = containerHeight;
+                UpdateSlideMeasurements();
                 StateHasChanged();
             }
+        }
+
+        private void UpdateSlideMeasurements()
+        {
+            SlickWidth = ContainerWidth / EffectiveSlidesToShow;
+            SlickHeight = ContainerHeight / EffectiveSlidesToShow;
         }
 
         internal void RemoveSlick(CarouselSlick slick)
@@ -341,10 +507,23 @@ namespace AntDesign
             var slicks = new List<CarouselSlick>(_slicks ?? new List<CarouselSlick>());
             slicks.Add(slick);
             _slicks = slicks;
-            if (ActiveSlick == null)
+            if (!_initialSlideResolved && InitialSlide >= 0 && _slicks.Count > InitialSlide)
             {
-                Activate(_slicks[0]);
+                ActiveSlick = _slicks[InitialSlide];
+                _initialSlideResolved = true;
             }
+            InvokeStateHasChanged();
+        }
+
+        private void ResolveInitialSlide()
+        {
+            if (_initialSlideResolved || _slicks.Count == 0)
+            {
+                return;
+            }
+
+            ActiveSlick = _slicks[Math.Clamp(InitialSlide, 0, _slicks.Count - 1)];
+            _initialSlideResolved = true;
             InvokeStateHasChanged();
         }
 
@@ -353,10 +532,63 @@ namespace AntDesign
             return _slicks.IndexOf(slick);
         }
 
+        internal bool IsSlideActive(CarouselSlick slick)
+        {
+            var index = IndexOfSlick(slick);
+            var activeIndex = IndexOfSlick(ActiveSlick);
+            return index >= activeIndex && index < activeIndex + VisibleSlideCount;
+        }
+
+        internal bool IsTrailingCloneActive(int cloneIndex)
+        {
+            var activeIndex = IndexOfSlick(ActiveSlick);
+            return Infinite && activeIndex >= 0 && cloneIndex < activeIndex + VisibleSlideCount - _slicks.Count;
+        }
+
         private void Activate(CarouselSlick slick)
         {
+            var currentIndex = IndexOfSlick(ActiveSlick);
+            var nextIndex = IndexOfSlick(slick);
+            if (currentIndex < 0 || nextIndex < 0 || currentIndex == nextIndex)
+            {
+                return;
+            }
+
+            var now = DateTime.UtcNow.Ticks;
+            if (WaitForAnimate && Speed > 0 && now < Interlocked.Read(ref _animationLockUntilTicks))
+            {
+                return;
+            }
+
+            Interlocked.Exchange(ref _animationLockUntilTicks, now + TimeSpan.FromMilliseconds(Speed).Ticks);
+
+            if (currentIndex >= 0 && nextIndex >= 0 && currentIndex != nextIndex)
+            {
+                BeforeChange?.Invoke(currentIndex, nextIndex);
+                var transitionVersion = Interlocked.Increment(ref _transitionVersion);
+                _ = NotifyAfterChangeAsync(nextIndex, transitionVersion);
+            }
+
             this.ActiveSlick = slick;
             InvokeStateHasChanged();
+        }
+
+        private async Task NotifyAfterChangeAsync(int index, int transitionVersion)
+        {
+            if (!AfterChange.HasDelegate)
+            {
+                return;
+            }
+
+            if (Speed > 0)
+            {
+                await Task.Delay(Speed);
+            }
+
+            if (transitionVersion == Volatile.Read(ref _transitionVersion))
+            {
+                await InvokeAsync(() => AfterChange.InvokeAsync(index));
+            }
         }
 
         private async void AutoplaySlick(object state)
@@ -366,12 +598,12 @@ namespace AntDesign
                 return;
             }
 
-            var index = IndexOfSlick(ActiveSlick) + 1;
-            if (index == _slicks.Count && Infinite)
+            var index = IndexOfSlick(ActiveSlick) + EffectiveSlidesToScroll;
+            if (index >= _slicks.Count && CanWrap)
             {
-                index = 0;
+                index %= _slicks.Count;
             }
-            else if (index == _slicks.Count)
+            else if (index > MaxStartIndex && !CanWrap)
             {
                 _timer?.Change(Timeout.Infinite, Timeout.Infinite);
                 return;

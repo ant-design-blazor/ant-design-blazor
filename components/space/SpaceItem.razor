@@ -1,10 +1,10 @@
 ﻿@namespace AntDesign
 @inherits AntDomComponentBase
 
-@if (Parent?.Split != null && _index != 0)
+@if (Parent?.EffectiveSeparator != null && _index != 0)
 {
     <span class="@SeparatorClass" style="@SeparatorStyle">
-        @Parent.Split
+        @Parent.EffectiveSeparator
     </span>
 }
 

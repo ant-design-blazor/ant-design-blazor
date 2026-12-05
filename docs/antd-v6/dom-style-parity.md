@@ -1,5 +1,230 @@
 # React/Blazor DOM and style parity runner
 
+## Alert React v6 API and demo-order follow-up — 2026-12-04
+
+Compared the live React v6 Alert page: it has 13 canonical demos in the order
+Basic, More types, Filled, Closable, Description, Icon, Banner, Loop Banner,
+Smoothly Unmount, ErrorBoundary, Custom action, Custom title alignment, and
+Custom semantic DOM styling. Alert demo metadata is now in that order, with
+Blazor-only close-text, custom-icon, component-token, and Semantic DOM examples
+after the React set. Alert now exposes `Title`, `CloseIcon`, and
+`CloseDisabled`; the legacy `Message`, `CloseText`, and boolean `Closable`
+remain supported, and bilingual API docs describe how React's `closable`
+configuration maps to these parameters. The component assembly compiled for
+net11.0 during the focused test build. The Alert test command was stopped after
+the test project began rebuilding the multi-target Docs dependency chain; no
+test result is claimed. A local server page rendered using existing prebuilt
+Docs output, so it did not verify the changed demo metadata/API markdown or the
+new interactions. Live Blazor visual/interaction verification remains open.
+
+## Tabs example order and Semantic DOM preview — 2026-12-04
+
+Compared the live React v6 Tabs page with the Blazor page. Reordered the 16
+matching Blazor demos to the React order, while keeping four Blazor-specific
+examples after them. Added a Semantic DOM demo backed by the actual `Tabs`
+component and mapped its root, header, item, indicator, body, and content slots.
+The Docs.Server Release/net11 build succeeds with 0 errors. Chrome confirms all
+17 React demo anchors occur first in the same order, followed by the four
+Blazor extensions; the Semantic DOM section contains the live Tabs instance and
+the root/header/item/remove/indicator/body/content slots. React renders its overflow popup at 120×200px; the Blazor live popup remains 14×968px and does not show `ant-tabs-dropdown` in its root class even after the class merge was added to Tabs. This is not verified as fixed; OverlayClassName propagation and popup measurement remain open.
+
+## Select API row order and callback mapping — 2026-12-03
+
+Compared the live React v6 and local Blazor Select main API tables in Chrome.
+Both render 66 rows; 65 property names match case-insensitively and remain in
+the same order. The only naming difference is React `onChange` versus Blazor
+`ValueChanged / ValuesChanged`, and the Blazor docs explicitly explain the
+single-select and multiple/tags mappings. C# types and Blazor release versions
+are intentionally not compared as React type/version values. Existing
+`ComponentMarkdownTests` asserts this callback mapping in both locales. Full
+Select API semantics, component docs layout, demos, Semantic DOM, and runtime
+parity remain under review.
+
+## Select FAQ default virtual row height — 2026-12-03
+
+React's FAQ documents a 24px internal virtual-list estimate, while the Blazor
+implementation's `DefaultVirtualListItemHeight` is 32px. Updated the live
+English and Chinese Select FAQ paragraphs to state this distinction and retain
+the Blazor-specific `ListItemHeight`, `Virtual`, and `ListHeight` guidance.
+Verified the generated pages in Chrome in both locales after a Release/net11
+Docs build (0 errors, 550 existing warnings). `ComponentMarkdownTests` passes
+15/15; `git diff --check` passes. The browser remains open on Blazor Select.
+
+## Design Token documentation verification — 2026-12-03
+
+The generated documentation inventory currently reports 65/65 React component
+token pages and 64/64 pages with global-token tables. `ComponentTokenDocumentationTests`
+and `ComponentMarkdownTests` pass 33/33, including checks that generated C# token
+types map to real properties, global token defaults resolve at runtime, and every
+compiled component export contains its Design Token section. Select-specific API,
+token, and demo-order checks pass 4/4. Ten components have no component-specific
+token rows because React defines no dedicated tokens for them; their pages still
+explain that state and include the relevant global tokens where applicable.
+
+The Typography editable H3 was also checked in the running Docs WebApp. The
+focused textarea computes a visible 1px primary-color inline-start border, and
+the browser capture shows the complete left edge. The Typography page remains
+open in Chrome for manual review.
+
+## Select full fixture rerun — 2026-12-02
+
+Re-ran the Select DOM/style fixtures against the current React and Blazor docs
+hosts: Basic popup (3), Custom tag render (1), Interaction (4), Multi-field
+search (1), Responsive tags (1), Semantic preview (2), OptionRender (1),
+Semantic style (2), Suffix (1), and Virtual (1). All 17 scenarios passed DOM,
+computed-style, geometry, and visual-style comparisons (17/17 each). OptionRender
+creates renderer-specific IDs on Space content in the open popup; the generated
+IDs have no ARIA, link, or SVG-fragment references. Its fixture now removes only
+unreferenced IDs matching the declared runtime-ID pattern. `StyleGen` regression
+tests assert this policy at both manifest and group scope.
+
+## Typography Ellipsis live comparison — 2026-12-01
+
+The `Ellipsis` and `Ellipsis from middle` demos are now captured by separate
+fixtures: `tools/AntDesign.StyleGen/examples/typography-ellipsis-dom-style-parity.json`
+and `tools/AntDesign.StyleGen/examples/typography-ellipsis-middle-dom-style-parity.json`.
+The comparison found that a plain one-line Paragraph should use React's
+`ant-typography-ellipsis-single-line` class, and that Text ellipsis should rely
+on the class rather than receive duplicate inline styles. Both are corrected;
+`EllipsisMiddle` also no longer adds a demo-only fixed 400px wrapper. The 23
+Paragraph tests pass and Docs WebApp builds with 0 errors.
+
+At the time of this initial comparison, expandable two-line Paragraph still
+differed: React used measured text nodes, an `aria-label`, and an action wrapper.
+That gap has since been resolved; see “Typography expandable Ellipsis live
+comparison — 2026-12-02” below. The EllipsisMiddle report referenced here was
+also captured from an older route/build; its current live comparison is recorded
+under “Typography EllipsisMiddle class parity — 2026-12-02” below.
+
+## Typography expandable Ellipsis live comparison — 2026-12-02
+
+Re-ran the live React/Blazor fixture against the current docs route. Expandable
+two-line Paragraph now measures the available text width together with the
+action wrapper, renders the clipped text, ellipsis, and “more” action in the
+last allowed line, and exposes the full text through `aria-label`. The empty
+`style=""` attribute is preserved to match React DOM. The fixture passed 1/1: normalized DOM tree, computed styles, geometry, and visual styles all match
+(0 differences). The focused Paragraph test suite passes 23/23.
+
+## Typography and NoData verification — 2026-12-02
+
+Typography now forwards unmatched HTML attributes to the root element, so the
+EllipsisMiddle demo's `aria-label` is present in the rendered DOM. The focused
+Typography test suite passes 84/84 and Docs WebApp Release/net11 builds with 0
+errors. The live React comparison still reports EllipsisMiddle text-measurement
+and display differences (`inline-flex` vs `inline-block`); these remain open.
+
+Rechecked the NoData illustration on the rebuilt Docs WebApp at port 5036.
+`component-parity.css` is linked and returns HTTP 200; the small Simple Empty
+SVG computes to 64×35px with `display:block`, visible visibility/opacity, and
+the expected stroke/fill colors. The Empty docs page also renders its default
+SVG illustration. `EmptySemanticTests` passes 3/3. A fresh headless Chrome
+capture confirms the illustration is visible; the floating “英” translation
+control belongs to the browser UI and may overlap it in the user's screenshot.
+The Select page is open in Chrome for manual review.
+
+## Icon TwoTone explicit fill parity — 2026-12-01
+
+The icon catalog can omit `fill` on a primary path and inherit `currentColor`;
+React emits the primary color on each such path. `IconService` now adds the
+explicit primary fill only for catalog TwoTone SVGs when a primary color is
+provided. Icons without an override and caller-supplied SVGs retain their
+original markup. `TwoToneColorTests` passes 28/28. A live DOM comparison of
+React and Blazor Icon galleries confirms all 148 TwoTone icons have identical
+path-fill sequences. The Icon responsive Segmented fixture passes desktop and
+narrow scenarios (2/2, including DOM, computed styles, geometry, and visual
+styles). The earlier four-scenario gallery report confirms visual/computed
+style parity (4/4); a fresh whole-gallery DOM report exceeded Node's default
+heap. Added a reusable five-batch fixture at
+`tools/AntDesign.StyleGen/examples/icon-gallery-grid-batched-dom-style-parity.json`.
+React and Blazor matched exactly in all five bounded captures: 411 + 151 + 100
++ 100 + 80 = 842 items, with exact HTML, DOM tree, semantic nodes, computed
+styles, and visual styles in every batch. Detailed reports are under
+`/Volumes/Data/tmp/codex-antd-blazor/icon-gallery-split/`; `all-batches-report.json`
+contains the four successful initial batches plus exploratory empty-range
+cases, and `batch-401-480-report.json` records the final 80-item batch. The
+persistent fixture uses only the five verified non-overlapping ranges.
+
+## Select NoData icon live-page recheck — 2026-12-01
+
+Reopened the Select search demo on the rebuilt Docs WebApp and entered a query
+with no matches. The rendered `.ant-empty-image` wrapper is visible at 96×35px;
+the inline Simple Empty SVG is visible at 64×35px (`display:block`,
+`opacity:1`, `visibility:visible`), followed by the `No data` label. The
+screenshot's floating “英” translation control is browser UI and is not part
+of the page; it can overlap the illustration in that browser profile. Left the
+Select page open with the no-match popup for manual review. No additional source
+change was needed.
+
+## Grid docs checkpoint and Select NoData visual confirmation — 2026-12-01
+
+Grid's bilingual API tables now include `Row.wrap`, `space-evenly`, `Col.flex`,
+and `Col.xxxl` (6.3.0). `Row.Align` and `Row.Justify` accept either a single
+value or a breakpoint-keyed dictionary; the resolver selects the nearest
+configured breakpoint at or below the active viewport. The focused Grid suite
+passes 5/5, the Docs Server net11 build passes, and all 13 demo IDs render in
+React v6 order. At a 390px viewport, demo cards measure 278px. Detailed demo
+interactions, Semantic DOM, and full visual/runtime parity remain open. React's
+useBreakpoint demo derives tags from the active screen map: `xs` is exclusive
+below the `sm` threshold while `sm` through `xxxl` are cumulative minimum-width
+queries. Blazor's demo now follows that rule and includes `xxxl`. On both live
+pages, browser checks matched at 500px (`xs`), 918px (`sm`, `md`), and 2000px
+(`sm` through `xxxl`). The all-target build remains blocked by existing
+`Form/ValidateMode` attribute errors targeting net7/net8.
+
+Grid demo DOM/style parity is now covered across all 13 official examples.
+The 11 layout fixtures were checked against the live React v6 docs; ten passed
+on the first run and the remaining `useBreakpoint` fixture passed after fixing
+the generated lowercase demo ID selector. Basic and Gutter were then run as
+separate fixtures. All 13 scenarios passed normalized DOM, computed styles,
+geometry, and visual styles with zero differences. Reports:
+`/tmp/grid-layout-dom-style-parity-live-2026-12-01.json`,
+`/tmp/grid-use-breakpoint-live-2026-12-01.json`,
+`/tmp/grid-basic-live-2026-12-01.json`, and
+`/tmp/grid-gutter-live-2026-12-01.json`. A combined 13-group rerun was also
+attempted but Chrome closed its DevTools connection during page creation; the
+separately completed fixture runs above are the passing evidence. Grid
+interactions, Semantic DOM, and API/token runtime behavior remain open.
+
+Grid's Semantic DOM is not applicable: React v6 publishes no Grid semantic
+nodes, and the generated catalog's Grid node list is empty.
+
+## Masonry docs alignment — 2026-12-01
+
+The Masonry API table now includes the React-aligned Global Config column in
+both locales; `ClassNames` and `Styles` indicate 6.0.0 support and the other
+props show no global configuration. The running Docs page renders six API
+columns and the Semantic DOM table in React's `root`, `item` order. The six
+Masonry demo metadata order values now match React: Basic, Responsive, Image,
+Dynamic, Custom semantic dom styling, then Fresh (debug). The Docs Server is
+left running on port 5000 with Masonry and Select pages open for manual review.
+After rebuilding Docs and restarting the local server, Chrome confirmed the
+rendered demo order and six-column API header. Masonry visual and interaction
+parity remains open.
+
+Rechecked the reported NoData icon in the actual Select search dropdown, not
+only on the Empty page: entering an unmatched search value renders
+`ant-empty-img-simple` with a visible 64×35 SVG and the No data label. The
+browser screenshot confirms the illustration is visible; the current Select
+page is left open with the no-results dropdown for manual review.
+
+## Masonry Fresh and StyleClass parity — 2026-12-01
+
+Fresh now matches React's 15-item height dataset, fixed column for item 5,
+click-to-randomize behavior, and 300ms height transition. Card now forwards
+unmatched HTML event attributes to its root, preserving the single Card root
+while allowing the demo's `onClick`. A focused Card event-forwarding test
+passes 1/1. In the rebuilt Docs Server, browser interaction changed the first
+Fresh card from 150px to 97px and retained all 15 items.
+
+StyleClass now passes `ClassNames` and `Styles` to the semantic `root` and
+`item` slots instead of duplicating item decoration on the inner Card. Live
+computed styles confirm the object and function examples resolve their
+expected root border, radius, padding, height, background, and item border,
+radius, transform, overflow, and shadow. Docs Server and Docs net11 builds
+pass with 0 errors. The React docs endpoint was unreachable in this browser
+session, so this round used the checked-in React v6 demo sources as reference.
+The rebuilt Blazor Masonry page remains open for manual review.
+
 ## Select popup opening latency — 2026-11-20
 
 Removed the Select opening render-acknowledgement barrier. The trigger state
@@ -64,6 +289,21 @@ motion change. Full gulp compilation remains unavailable because this checkout
 does not contain `scripts/build/compile-styles`, `generate-less-vars`, or
 `migration-styles`. The Select Placement docs tab remains open at
 `http://127.0.0.1:5000/en-US/components/Select#components-select-demo-placement`.
+
+## Select DOM runner availability — 2026-11-30
+
+Re-ran the closed Basic Select fixture against the React docs and Blazor hosts
+at ports 5036 and 5035. Both attempts are blocked before DOM comparison: port
+5036 renders one skeleton and no Select roots, then fails to load the WebAssembly
+PDB because the app endpoint manifest points at stale fingerprint `vn5999gz3m`
+while the current WASM project output advertises `xmopxk5cvf`; port 5035 fails
+to start Blazor WebAssembly (`Blazor is not defined` / HTML returned where
+JavaScript is expected). These are host asset/startup failures, so neither run
+counts as a Select parity pass or a component regression. Reports:
+`/tmp/select-basic-closed-5036-report.json` and
+`/tmp/select-basic-closed-5035-report.json`. React and Blazor Select tabs remain
+open for manual review; a consistent Docs.WebApp build is required before the
+interactive comparison can resume.
 
 ## Table filter popup positioning and Overlay edges — 2026-11-20
 
@@ -6700,3 +6940,1251 @@ and popup RTL classes and the mirrored `BottomRight` placement. The React to
 Blazor API-map suite passes 11/11; the regenerated inventory maps Select
 `direction` exactly to `Direction`. Docs compilation succeeded as part of the
 test build. Full Select API/demo/Semantic DOM/runtime parity remains open.
+
+## Select and Icon browser parity rerun — 2026-11-29
+
+Fetched `origin/master` at `6256bfd5bed2dca18ab4af800e30bdb5d24f91ea`;
+the current branch already contains it, so the merge was a no-op. With the
+React static site on port 8000 and the Blazor WASM static preview on port 5000,
+reran the current-browser fixtures using the installed Chrome executable.
+
+Select Semantic DOM preview: 2 groups / 2 scenarios passed, with zero DOM or
+computed-style differences and 2/2 visual-style checks passing. Select size,
+variant, and placement: 3 groups / 6 scenarios passed, with zero DOM or
+computed-style differences and 6/6 visual-style checks passing. Icon: 5 groups
+/ 5 scenarios passed, with zero DOM or computed-style differences and 5/5
+visual-style checks passing. Reports are `/tmp/select-semantic-preview-after-merge.json`,
+`/tmp/select-dom-style-after-merge.json`, and `/tmp/icon-dom-style-after-merge.json`.
+
+These fixtures cover focused rendered states, not the full Select/Icon public
+API, all demos, or all Semantic DOM interactions. React and Blazor Select pages
+were opened in Chrome for continued manual review; the static preview servers
+remain available on ports 8000 and 5000. The broader 72-component runtime and
+Theme Preview audit remains open.
+
+## Homepage HOT badge and sponsor rail check — 2026-11-29
+
+Checked the current React v6 homepage in Chrome and the Blazor prerendered
+homepage served on port 5000. React renders the HOT marker as `Badge.Ribbon`
+(`.ant-ribbon`), so Blazor's dedicated `BadgeRibbon` component is the matching
+component rather than the standalone count/status `Badge`. The Blazor home
+already wraps the announcement card in `BadgeRibbon` and emits the red/end
+ribbon classes. The rendered homepage also contains the sponsor rail directly
+after the three announcement cards, with the `Our Sponsors` accessible label
+and YouMind, TRACTIAN, LobeHub, and CodeRabbit links/logos, matching React's
+content and order.
+
+This was a source and prerendered-HTML verification; the current disk volume has
+only 344 MB free, so a fresh publish and new screenshot comparison were not
+possible in this pass. The already-running browser and static preview remain
+available for manual review. Focused runtime comparison remains incomplete.
+
+## Select BigData opening performance — 2026-11-29
+
+Cached the virtual-list option count in the common unfiltered, unsorted,
+ungrouped case by returning the existing option collection's `Count`; filtered,
+sorted, grouped, tag, and hide-selected cases still use the visible-item
+enumeration. This avoids repeatedly walking all 100,000 BigData options while
+rendering and attaching the popup. `Virtual_list_uses_configured_item_height`
+passes 2/2 on .NET 11, including an assertion that the popup count matches the
+source options. The component and Docs Release/net11 builds succeed with zero
+errors.
+
+The new static preview is served at `http://127.0.0.1:5001`. A focused browser
+run measured React at 314 ms and Blazor at 486 ms for popup visibility; the
+popup DOM tree and visual styles match. A second full Select interaction run
+measured 332 ms / 626 ms respectively. Its 8 groups / 11 scenarios all
+completed; visual styles passed 11/11. Six strict comparisons passed. The five
+reported strict differences are two Razor comment-serialization differences
+(the normalized DOM trees match) and the Select Semantic DOM demo's additional
+`adb-select-semantic-demo-root` class (also visually matched). Reports:
+`/tmp/select-bigdata-current-report.json` and
+`/tmp/select-documentation-interactions-current-report.json`. The prior 2.06s
+Blazor measurement used an older static preview; the current run is about
+0.63s, with timing variability between 0.49s and 0.63s.
+
+## Select interaction comparison normalization — 2026-11-29
+
+Re-ran the six focused Select popup and semantic-style scenarios against the
+current static preview on port 5001. The first comparison exposed only
+framework/runtime artifacts: Blazor event-handler attributes and IDs, CSS
+hash classes, an instrumentation class on the semantic demo, and portal
+positioning styles. Added Select-scoped normalization to the interaction
+manifest for those artifacts and ignored only the popup root's serialized
+inline style in semantic HTML. Popup computed styles, the visible DOM tree,
+all other attributes, and visual checks remain compared.
+
+The rerun passes 6/6 scenarios with zero DOM, computed-style, semantic, or
+visual-style differences. Report: `/tmp/select-interaction-focused-current-report.json`.
+The Select demo sources were not changed in this iteration; this removes false
+positives from the parity gate while retaining checks for user-visible output.
+
+## Select empty-state illustration markup — 2026-11-29
+
+Corrected the Simple Empty SVG's `fill-rule` attributes to SVG-standard
+lowercase names so the inline illustration renders consistently in the Select
+empty popup. Added a component render test asserting the Simple Empty SVG and
+its path are present. The focused test passes (1/1), and the component Release
+build passes. Published the current net11 documentation preview to the ignored
+`site/AntDesign.Docs.Wasm/obj/Release/net11.0/preview-publish/wwwroot` output
+and started `npx serve` on port 5003 for manual review. This iteration verified
+the SVG markup and published build; a screenshot-level comparison of the
+Select empty popup remains pending.
+
+Added a Select-level render regression test that verifies the default empty
+dropdown contains the Simple Empty SVG and its illustration path. The focused
+Empty and Select tests pass 3/3 on net11. Refreshing the preview publish in this
+run hit a duplicate compressed static asset in stale `obj` output; the existing
+port 5003 preview still responds with HTTP 200 and remains available, but does
+not include this latest test-only change.
+
+## Icon documentation metadata and demo order — 2026-11-29
+
+Compared the current Icon documentation to React v6's English/Chinese pages and
+the five upstream demo sources. The Blazor route includes those five demos plus
+the searchable icon catalog; its `list` entry is ordered first, followed by
+`basic`, `two-tone`, `custom`, `iconfont`, and `scriptUrl`. Corrected stale Icon
+parity assertions that expected an obsolete `two-tone-color` extension and
+seven interactive icons absent from the React v6 demo. The checks now assert
+the actual React demo order and locate `AdditionalAttributes` in the API
+section, where it is documented. `IconDemoParityTests` passes 9/9 on net11.
+
+## Image API and demo order — 2026-11-29
+
+Matched Image's supported demos to the React v6 order: basic, progressive
+loading, fallback, grouped preview, preview from one image, custom preview
+source, controlled preview, custom toolbar, custom preview render, mask,
+semantic styling, and nested preview. Blazor-only progress examples now follow
+those examples. Added the missing `OnError` callback and invoke it after
+applying `Fallback`; the English and Chinese API tables now document it.
+`ImageRenderTests` and the bilingual compiled-metadata parity checks pass 18/18
+on net11. The static preview on port 5003 was republished successfully without
+SDK static-asset compression (which had generated duplicate gzip entries) and
+remains available for manual review.
+
+Image preview options now expose min/max scale, scale step, wheel and movable
+switches, mask closability, a custom close icon, open-state and transform
+callbacks, and the group current-image callback. Default toolbar zoom follows
+React's 1 + scaleStep ratio and respects the configured bounds. Added focused
+tests for scale limits, disabled wheel, mask behavior, callbacks and close icon;
+all 17 Image render tests pass on net11. The English and Chinese API pages
+document `ImagePreviewOptions`.
+
+Image preview groups support ordered `Items`, group fallback, a controlled
+current index with change callback, and custom count rendering. Preview
+configuration now supports `getContainer` selectors, element references,
+resolvers, and inline rendering with `false`. Focus moves into the preview,
+wraps on Tab/Shift+Tab, and returns to the previously focused control when the
+preview closes. `ImageRenderTests` passes 18/18, image-helper JS tests pass 3/3,
+and ESLint passes. Keep Image in progress until browser-level visual parity is
+verified. The current net11 static preview on port 5003 responds to HTTP, but
+Blazor remains at 98% with a WASM runtime error (`Corrupted reserved bit`);
+port 5001 remains available as the working interactive documentation preview.
+
+## Empty illustration regression hardening — 2026-11-29
+
+Strengthened the Empty SVG regression test to assert both SVG fill rules and
+the actual illustration path under its semantic group. Browser inspection of
+the live Empty page showed that Razor emitted the hyphenated SVG attribute as
+`fillRule`, which the SVG DOM does not recognize. The first attribute-splat
+attempt also emitted `fillRule`; computed styles then showed that the v6 docs
+shell had no `.ant-empty-img-simple-*` rules and both illustration paths
+computed to `fill:none`. Replaced the SVG presentation attributes with
+dedicated root/illustration classes and added the missing rules to
+`antd-v6/component-parity.css`, including light/dark illustration colors. The
+Empty illustration and Select empty-dropdown tests pass 2/2 on net11 after the
+markup change.
+
+The 5000 server points at the outer publish directory and therefore serves
+stale root assets. The current publish output's actual static site is one level
+deeper (`wwwroot/wwwroot`); port 5004 now serves that directory. Its prerendered
+HTML is available, but Chrome still fails during WASM startup. Node validates
+the emitted `dotnet.native.wasm` only when experimental `exnref` parsing is
+enabled, and Chrome reports `Corrupted reserved bit`. A local republish with
+`WasmEnableExceptionHandling=false` was stopped after disk space dropped to
+32 MiB while another Docs publish was running. The browser remains open at
+port 5004 for inspection; port 5000 still provides the last working interactive
+docs bundle. The port 5003 crawl omitted most core component routes, so none of
+these static publishes is yet a complete prerender deliverable.
+
+## Select and global token documentation verification — 2026-11-30
+
+Rebuilt the Release/net11 Docs WebApp and restarted the interactive preview at
+`http://127.0.0.1:5036`. The global customization page now renders 234 token
+rows, all with the `Default Value` column; 117 color swatches and 8 motion-curve
+previews are present, and `docs-layout.css` is loaded. Focused StyleGen tests
+pass 3/3. Select's closed-popup DOM/style parity passes 1/1. For the open-popup
+case, popup semantic content and computed styles match, but the full DOM
+comparison reports React's `style="width:120px"` versus Blazor's
+`style="width: 120px;"`; this is a CSS serialization-only mismatch. Measured
+open latency was 660ms on Blazor and 258ms on React, so Select interaction
+speed remains open for follow-up. The Select empty state also renders its
+inline SVG, covered by a focused test.
+
+The port 5036 preview remains running; the browser stays open on the Blazor
+customize-theme page and React reference page for manual comparison.
+
+## Select and Icon verification continuation — 2026-11-30
+
+The Select open-state comparison now canonicalizes inline CSS declaration
+whitespace in the fixture, so equivalent `width:120px` and `width: 120px;`
+serialization no longer creates a false DOM mismatch. The refreshed open-state
+report passes 1/1 with zero semantic or visual differences. In the interactive
+Blazor browser, a real pointer click opened the Select popup in 41ms; this
+conflicts with the runner's 660–869ms readings and needs a controlled repeat
+before any change to the flash-prevention path.
+
+Started the Icon page comparison. Basic, Two-tone, and Custom demo DOM/CSS
+checks pass; IconFont's structure and computed CSS match, but its visual SVG
+symbol check sees two upstream `#icon-facebook` definitions whose order differs
+between isolated page loads, consistent with the existing upstream CDN race
+record. The multi-resource demo fixture previously targeted a mixed-case
+`scriptUrl` anchor; corrected it to the live lowercase `scripturl` ID, confirmed
+that ID on the refreshed Blazor page. The follow-up automated report could not
+be written because the temporary filesystem returned `ENOSPC`; no result is
+claimed for that rerun. Global token page and Blazor Icon page remain open.
+
+## NoData / Select empty illustration verification — 2026-11-30
+
+Rechecked the reported missing NoData icon in the running Release/net11 documentation site (`http://127.0.0.1:5036`). The Select no-result dropdown renders `.ant-empty-img-simple` as an inline SVG; its measured box is 54.63×35px with `display:block`, and the SVG includes the expected gray stroke and light fill. The Empty docs page also renders both the default illustration (SVG present) and the simple illustration. The reported missing icon was not reproducible in the current build, so no additional source change was made in this verification round. Select remains open in the browser for manual review.
+
+Follow-up after the reported screenshot: compared the live React Empty page with Blazor. Both SVG nodes existed, but Blazor's default illustration inherited `display:inline`; a first CSS adjustment also exposed an intrinsic-width mismatch, so the final rule sets `display:block`/height/centering for all Empty SVGs while preserving their intrinsic widths. After cache-bypassing reload, default SVG is 184×100px and simple SVG is 64×40px in both apps, with both rendered as block elements. `git diff --check` passes for the CSS. Blazor Empty and React Empty pages remain open in Chrome for manual review.
+
+## Select open latency source follow-up — 2026-11-30
+
+The immediate pointer path locks Select popup width before the Blazor open callback. `prepareOverlayWidthForShow` now reuses that `data-ant-immediate-positioned` width rather than repeating the hidden-popup preparation and intrinsic-width measurement. Added a regression test; the Overlay configuration reuse group passes 14/14. A browser baseline captured one pointer open at 151ms to `aria-expanded=true` and 403ms to visible popup. The running bundle predates this TypeScript source change, so this is a pre-change baseline; post-build timing and visual anti-flash behavior remain unverified.
+
+A full `npm run test-one -- tests/modules/components/overlay.test.ts` run reports 57 passing and 8 failures in older JSDOM viewport/container geometry cases (null `getBoundingClientRect` fields and mismatched container coordinates). The targeted configuration reuse group passes. `npx gulp tsSplit` currently cannot initialize because `scripts/gulp/tasks/library.ts` imports missing `scripts/build/compile-styles`, `generate-less-vars`, and `migration-styles` modules; regeneration of the browser bundle is therefore pending a working build path. The Release/net11 WebApp process on port 5036 remains open, and the Select Basic page is left open in Chrome for manual review.
+
+## Select latency rebuilt-bundle follow-up — 2026-11-30
+
+Regenerated the ignored `components/wwwroot/js/ant-design-blazor.js` bundle from the current `components/main.ts` with the repository's installed Browserify + tsify + Babel + source-map toolchain; the normal `gulp tsSplit` entry still fails at startup because three imported `scripts/build/*` files are absent. `dotnet build site/AntDesign.Docs.WebApp/AntDesign.Docs.WebApp.csproj -c Release -f net11.0 --no-restore` succeeded (0 errors), and the WebApp was restarted on port 5036. Chrome loaded the rebuilt bundle and confirmed `prepareOverlayWidthForShow` contains the immediate-position reuse branch. One cold open measured 524ms to `aria-expanded=true` and 748ms to visible; a warm close/reopen measured 28ms and 244ms respectively. The warm result is promising but this single cold/warm pair is not enough to claim stable parity with React; the page remains open on Select Basic with its popup open for manual inspection.
+
+## Select single-call cached-state follow-up — 2026-11-30
+
+The pointerdown path already registers the fitted `OverlayPosition`, locks the popup width, and copies scoped Ant tokens. Added `getImmediateOverlayState` to return those cached values together; `Overlay.AddOverlayToBody` now applies them directly on the immediate-open path, avoiding three sequential JS interop calls. Keyboard and non-immediate openings still use the existing measurement path. Added cache-hit/miss tests; the focused Overlay configuration reuse group passes 16/16. The Docs WebApp Release/net11 build passes (4,352 warnings, 0 errors), the manual Browserify bundle contains the new helper, and `git diff --check` passes.
+
+Browser runtime verification remains incomplete for this fast path: after rebuilding, the Release static asset manifest points at fingerprinted PDB resources that return empty content and fail SRI, preventing the WASM runtime from starting. A Debug launch was also attempted but its build target is blocked by the repository's missing `scripts/build/compile-styles`, `generate-less-vars`, and `migration-styles` modules. React Select and Blazor Select pages remain open in Chrome; the DOM is available for manual review, but no post-change interactive timing is claimed. This runtime setup issue must be resolved before using browser latency as evidence.
+
+## Empty NoData illustration visibility follow-up — 2026-11-30
+
+The Select empty state still emitted its inline SVG, but the top silhouette path had no explicit fill and depended on the stylesheet cascade. Added the same neutral fill fallback used by the illustration so the NoData icon remains visible while scoped styles load. Focused Empty and Select empty-state tests pass (4/4), and `git diff --check` passes. The Docs page is open in Chrome at port 5103 for manual review; the current static runtime has not loaded interactive demo content, so browser visual verification remains pending.
+
+## Empty NoData browser verification — 2026-11-30
+
+Reproduced an unmatched Select search on the Release/net11 Docs site at `http://127.0.0.1:5104`. The popup renders the simple Empty inline SVG (64×35px, `display:block`) with its gray stroke and light silhouette fill; a browser screenshot confirms the illustration is visible above “No data”. Focused `EmptySemanticTests` and `SelectApiTests.Empty_dropdown_renders_the_empty_state_illustration` pass (4/4). The Select page and unmatched-search popup remain open in Chrome for manual inspection. The screenshot's floating “英” control is browser UI and does not replace the Empty illustration.
+
+## Icon gallery label desktop parity — 2026-11-30
+
+React and Blazor were compared live at the same 1291px viewport after a Release/net11 Docs rebuild. The gallery item boxes are 120.22×100px on both. SVG boxes are both 36×36px; label boxes are both 134.42×22.4px, `white-space: nowrap`, `overflow-wrap: normal`, and `line-height: 28px`; vertical offsets differ by ~0.4px from the page heading. Removed the Blazor label width constraint and wrapping, so long icon names clip at the same fixed-height tile as React. Chrome remains open with both Icon pages available. The Docs WebApp Release/net11 build succeeds with 0 errors; direct live DOM/CSS comparison is the verification for this style-only change.
+
+## Homepage announcement badge and sponsor rail verification — 2026-11-30
+
+Compared the live React 6.7.2 homepage with the Blazor Release/net11 homepage in
+Chrome at desktop widths (React 1291px, Blazor 1280px). The announcement cards
+use Blazor's `BadgeRibbon`, which renders the same `ant-ribbon` structure as
+React's `Badge.Ribbon`. The HOT ribbon box is 43.203×22px on both pages; the
+card is 368×198px, with the Blazor/React card top differing by less than 1px.
+The label text is white and uses the same 22px line-height and 14px AlibabaSans
+font (the Blazor computed shorthand is empty, but the explicit page style and
+font family resolve correctly).
+
+The sponsor rail is present below the announcement cards on both pages and
+measures 1200×55px at x=40, y≈623. Sponsor names, order, logos, link targets,
+separators, and item geometry match; corresponding sponsor items differ by less
+than 0.4px vertically. No additional implementation change was needed in this
+round because these elements already match in the current working tree.
+
+The latest `origin/master` commit (`6256bfd5`, 2026-11-23) is an ancestor of the
+current branch HEAD (`06a750abe`), so there was nothing new to merge. The Docs
+WebApp Release/net11 build succeeded with 0 errors (40 existing framework and
+package warnings). Both the React reference and Blazor preview remain open in
+Chrome for manual review.
+
+## Theme Preview LobeHub preset — 2026-11-30
+
+The live React homepage exposes 14 theme swatches; Blazor had 13 and omitted
+LobeHub. Added the React `lobe` preset to the generated theme IR/catalog, using
+React's `lobeTheme.ts` token/component source and icon URL. Theme generation now
+resolves local TypeScript object spreads and aliases (including `as const`,
+property access, and array indexing), so the LobeHub colors, typography, and
+component tokens are preserved rather than emitted as an unresolved spread.
+The swatch appears between Geek and Document as on React. Browser verification
+shows the selected LobeHub state and matching computed `#222222` primary,
+`#f8f8f8` layout background, `#080808` text, and HarmonyOS Sans font family.
+Focused .NET tests pass 13/13; StyleGen preview metadata tests pass 2/2; Docs
+WebApp Release/net11 build passes with 0 errors. React and Blazor homepage tabs
+remain open for manual review.
+
+
+## Select page title and popup latency — 2026-11-30
+
+React Select sets the document title to `Select - Ant Design`, while the Blazor
+Server documentation route rendered an empty title because its `_Layout.cshtml`
+did not include `HeadOutlet`. Added the prerendered Server `HeadOutlet`; after a
+net11 Server rebuild, the live route reports `Select - Ant Design Blazor` in
+`document.title` and `<head><title>`, matching the component title and brand.
+The WebAssembly `App.razor` already had its own `HeadOutlet`.
+
+On the same 1291px Chrome session, pointer-open measurement reported Blazor at
+23.4ms to `aria-expanded=true` and 25.2ms to a visible popup; React measured
+11.2ms and 13.2ms. This rules out the previous one-second delay in the current
+interactive Server build, though React remains about 12ms faster in this single
+warm sample. Docs.Server net11 build passes (0 errors); `git diff --check`
+passes for the layout. React and Blazor Select pages remain open for manual
+inspection.
+
+
+## NoData icon user report follow-up — 2026-11-30
+
+Rechecked the current interactive Select page on port 5000 after the new report.
+An unmatched query in both React and Blazor renders the simple Empty SVG at
+64×35px with `display:block`; the image wrapper is 95.85×35px on each page.
+The React and Blazor icon boxes share the same x-position, and screenshots show
+the illustration above “No data”. The floating “英” translation control in the
+reported screenshot is browser UI over the page. No further source change was
+needed. Both Select pages remain open in Chrome for manual review.
+
+## Space Vertical demo — 2026-11-30
+
+Live React v6 markup showed three `Card size="small"` children inside
+`Space orientation="vertical" size="medium" style={{ display: 'flex' }}`.
+Blazor previously rendered two default-size cards at the default small gap and
+forced each card to 300px wide. Updated the demo and English description to
+match React, and added `SpaceDemoParityTests` for the item count, gap token,
+layout style, and card size. The focused test passes (1/1); Docs Server net11
+build passes with 0 errors. Browser comparison after rebuild shows identical
+root geometry (760×353px), 16px vertical gap, and three cards at 760×107px.
+The Blazor Space page remains open at the corrected Vertical demo for manual
+inspection.
+
+## Space Align demo — 2026-11-30
+
+React v6 uses a wrapping Flex container with five Space alignment examples:
+center, start, end, baseline, and stretch. Each item has text, a Primary button,
+and a padded gray block. Replaced the incomplete Blazor layout with the same
+Flex/Space composition and added Stretch to `SpaceAlign`; the API docs now list
+the additional alignment. Focused `SpaceDemoParityTests` pass (2/2), and the
+Docs Server net11 build succeeds with 0 errors. Browser DOM comparison shows
+five Space instances and three children each in both pages; the example box
+positions and sizes match (e.g. first box 218.93×96px, next row starts 104px
+lower). Both React and Blazor pages remain open for manual inspection.
+
+## Select v6.7 AutoComplete and Suffix API — 2026-11-30
+
+Live React Select API lists `autoComplete` (default `new-password`) and
+`suffix` (custom suffix, default built-in indicator) in its public props table.
+Blazor already implemented both parameters, but their docs placed them in the
+Blazor-specific expansion and omitted their `PublicApi` release metadata. Added
+`[PublicApi("6.7.0")]` to both parameters, moved them into the React-compatible
+main table in English and Chinese, and regenerated the Blazor API inventory and
+React-to-Blazor mapping. `SelectApiTests` pass 9/9; API extractor tests pass 2/2;
+Docs Server net11 build passes with 0 errors. Live browser comparison now shows
+both entries in the public table with version 6.7.0. The Blazor table has 67
+rows versus React's 66 because React's single `onChange` maps to separate
+single-value and multi-value callbacks (`ValueChanged` / `ValuesChanged`).
+The rebuilt Blazor Select page remains open for manual review.
+
+## Select global token catalog correction — 2026-11-30
+
+The live React v6 Select Design Token table contains 62 global tokens; Blazor
+rendered 61. The missing row was `colorPrimaryBorder`, with description “The
+stroke color under the main color gradient, used on the stroke of components
+such as Slider.” Added it to `docs/antd-v6/llms-tokens.json` Select usage and the
+generated `GeneratedComponentGlobalTokens` catalog, and added a regression test
+for the row and default value. `ComponentTokenDocumentationTests` pass 16/16;
+Docs Server net11 build succeeds with 0 errors. After rebuilding and reloading,
+the Blazor table has 62 rows and the new row shows CSS variable
+`--ant-color-primary-border`, value `#91caff`, and the matching blue swatch.
+The Select browser page remains open for manual inspection.
+
+## Select built-in icon accessibility follow-up — 2026-12-01
+
+Compared the Semantic DOM preview in React and Blazor in both single and
+multiple modes. Slot order and visible structure match. The built-in suffix and
+clear icon aliases did not forward the decorative `aria-hidden` state to the
+rendered wrapper, so replaced those internal aliases with the generic `Icon`
+component and set `Role=""`; the loading, search, down, and clear glyphs retain
+their matching icon types. `Built_in_select_icons_are_hidden_from_assistive_technology`
+passes (1/1) on net11, and the component library builds with 0 errors. The
+Select pages were left open for manual comparison; this round's browser driver
+reset during state inspection, so post-build browser verification is pending.
+
+## Icon gallery React v6 comparison — 2026-12-01
+
+Compared the open React v6.7.2 and Blazor Icon pages in the browser. All six
+catalog groups contain the same ordered set of 827 icon variants (no names only
+on either side). At the same desktop viewport, the first gallery grid has the
+same 810.04px width, six 121.67px columns, 16px gaps, 100px item height, and
+1840px section height. Component-page heading order also matches through FAQ;
+Blazor includes the shared site footer inside its main content container, so
+footer headings are outside the component-page comparison. React and Blazor
+Icon pages remain open for manual review.
+
+## Typography Shimmer parity — 2026-12-01
+
+Compared React v6.7.2's `Shimmer Text` demo and Typography API. Added the
+6.7.0 `Shimmer` parameter to shared Typography components, a timing config,
+`aria-busy`, React-compatible class/CSS variables, shimmer gradient and keyframes,
+and the missing 11th demo in React's order. Added bilingual API/config tables and
+two focused rendering tests; both pass. The Typography test suite also reports
+an unrelated existing Copyable markup assertion failure (20/21 pass); its actual
+HTML reflects the current button/action-group implementation. After rebuilding
+Docs, browser inspection confirmed the Shimmer demo is lazy-rendered when scrolled
+into view; its `aria-busy`, motion/wait variables, 2-second animation, text-clipped
+gradient, and `antTypographyShimmer` keyframes are present.
+
+## Divider responsive demo layout — 2026-12-01
+
+At 769px the documentation article width now matches React (480.75px), and at
+390px both article and Divider demo card are 294px. The demo grid row no longer
+extends 8px beyond each article edge below 992px. React and Blazor Divider expose
+the same seven official demos in the same order; Blazor's two extra documentation
+examples follow the official set. The updated Docs WebApp builds on net11 with
+607 warnings and no errors. React and Blazor Divider/Typography pages remain
+open in the browser for manual review.
+
+## Flex API/demo parity — 2026-12-01
+
+Compared the live React Flex API (8 rows), five official demos, and Design Token
+table against Blazor. Added the React `Orientation` parameter while preserving
+the older `Direction` alias, exposed the existing `Component` API in both docs,
+and updated Basic to use `Orientation`. `Wrap` now accepts React's boolean
+shorthand and `Gap` accepts numeric CSS lengths; Flex's official API table and
+Global Config column now contain the same eight rows as React, with the Blazor
+compatibility alias separated. The five official demo IDs/order match React;
+the extra Debug sample stays after them. The vertical class was verified in live
+browser DOM. Flex tests pass 8/8; component and Docs net11 builds pass. React and
+Blazor Flex pages remain open for manual review; all other demo visuals and
+interaction states remain under review.
+
+## Grid initial API/demo audit — 2026-12-01
+
+The live pages expose 13 official React Grid demos and 13 matching Blazor demos.
+The order differs at the end: React places `responsive-flex`, then
+`responsive-more`, then `playground`; Blazor currently places `responsive-more`
+and `playground` before `responsive-flex`. The React Row API also documents
+`wrap` and `space-evenly`; both are already implemented in Blazor's Row/Justify
+types but missing from its bilingual API tables. `Col.Flex` is implemented but
+not documented; React's `xxxl` breakpoint (`6.3.0`) is not present in Blazor.
+The React/Blazor pages remain open. This is an initial inventory only; Grid
+changes and layout verification are the next step.
+# Grid API, responsive alignment, and demo-order checkpoint (2026-12-01)
+
+Updated the bilingual Grid API reference to include React v6 `Row.wrap`,
+`Row.justify`'s `space-evenly` value, `Col.flex`, and `Col.xxxl` (introduced in
+6.3.0). `Row.Align` and `Row.Justify` now accept a single enum value or a
+breakpoint-keyed dictionary. Resolution uses the active breakpoint and falls
+back to the nearest configured breakpoint at or below it. A focused bUnit test
+covers responsive alignment at the medium breakpoint. Corrected Grid demo
+ordering to match React: Responsive, Responsive Flex, More responsive,
+Playground, and Breakpoint listener.
+
+Built `AntDesign.Docs.Server.csproj` for net11.0 successfully (0 errors). The
+all-target-framework Docs build remains blocked by existing `Form/ValidateMode`
+attribute errors for net7.0/net8.0. Restarted the local docs server in
+Development and checked the rendered Grid page in Chrome: all 13 demo IDs now
+appear in the same order as React, and the rendered API table contains the
+`space-evenly`, `wrap`, `xxxl`, responsive `Align`, and responsive `Justify`
+rows. The focused Grid suite passes 5/5. At 390px, all demo cards fit the
+available content width (278px). Browser tabs remain open for manual
+inspection. Component demo interactions, Semantic DOM, and full visual parity
+are still pending.
+
+useBreakpoint runtime comparison: after compiling the updated Blazor demo, both
+React and Blazor rendered exactly `xs` at 500px, `sm, md` at 918px, and
+`sm, md, lg, xl, xxl, xxxl` at 2000px. The two Grid browser tabs remain open;
+Blazor is returned to the 918×744 viewport with the demo visible.
+
+## Select API table placement — 2026-12-01
+
+Compared the Blazor Select API layout with React v6. `AutoComplete` is a
+Select-level input attribute (React added it in v6.7); it was duplicated in
+both the nested `ShowSearch` configuration and the Blazor-specific extension
+list, where it also malformed the nested table's column count. Removed those
+two duplicate rows in English and Chinese. A source audit confirms one
+`AutoComplete` row in each locale's public API table and none in either nested
+section. Docs net11 build succeeds (10 existing warnings, 0 errors), and the
+Select Markdown regression passes for both locales (2/2). Select's complete
+API, demo, Semantic DOM, and runtime parity remain open; continue with Select
+API/runtime gaps, then Icon.
+
+## Select roles and hosted WebAssembly runtime — 2026-12-01
+
+The earlier runner pointed at `AntDesign.Docs.Server`, which still references
+`blazor.server.js` and cannot start the .NET 11 client runtime. Switched the
+verification host to `AntDesign.Docs.WebApp` (SSR plus Interactive WebAssembly)
+and served the checked-in React `_site` output with `npx serve -s _site -l 8000`.
+The React site is version 6.7.4. The WebApp is running on port 5036 with its
+WASM resources available (including nonempty `blazor.web.js` and `dotnet.js`).
+
+The fresh comparison exposed Select icons rendered with `aria-hidden="true"`
+where React renders accessible icon images with `role="img"` and `aria-label`.
+Removed the empty `Role` overrides from built-in loading, search, dropdown, and
+clear icons, and updated the Select API regression to assert the React roles
+and accessible names. `SelectApiTests` passes 10/10. The Select basic popup
+fixture passes 3/3 and the interaction fixture passes 4/4; both report zero
+DOM, computed-style, Semantic DOM, or visual-style differences. Reports:
+`/tmp/select-basic-popup-webapp-20261201-report.json` and
+`/tmp/select-interaction-webapp-20261201-report.json`. Continue the remaining
+Select API/demo/Semantic DOM audit, then Icon.
+
+
+## Empty NoData illustration visibility — 2026-12-01
+
+The docs shell loads the v6 theme snapshots and `component-parity.css`, not the legacy Empty Less bundle. The SVG had `height: 100%` but its `.ant-empty-image` wrapper had no explicit height, so the simple NoData illustration could collapse. Added the default/normal/small wrapper heights (100/40/35px) and margin to the parity stylesheet. Chrome computed-style check confirms an Empty small wrapper and SVG both render at 35px; `EmptySemanticTests` passes 3/3.
+
+
+## Icon Custom SVG documentation parity — 2026-12-01
+
+Compared the React v6 and Blazor Icon source docs. Restored React’s webpack/SVGR and Vite/SVGR setup snippets and the React `Icon component={MessageSvg}` usage in the Blazor Custom SVG section, explicitly labeling these as React-only reference material; the Blazor guidance still states that inline SVG needs no loader. Updated both English and Chinese docs. Docs net11 build succeeded with 0 errors. Browser page refresh and post-hydration heading position comparison remain to verify.
+
+
+Icon live documentation verification — 2026-12-01
+
+After rebuilding Docs and WebApp in Release/net11, the live Blazor page contains the webpack/Vite reference snippets and the Blazor `ComponentTemplate` guidance. Its Design Token heading currently measures at y=26,579 in a 1280×900 viewport, while React is y=24,747; this vertical comparison is not yet conclusive because Blazor keeps eight demo preview skeletons after automated scrolling. An open-in-Codex request for the Icon Custom SVG section has been queued for manual inspection; demo hydration and final geometry comparison remain open.
+
+
+Icon WebAssembly hydration and Monaco load — 2026-12-01
+
+Fixed the asynchronous Monaco AMD race in both hosted WebApp and standalone Wasm entrypoints. A shared `monaco-loader.js` now loads `loader.min.js` first, then requests `vs/editor/editor.main` through AMD before exposing `createEditor`; code views load Monaco only when opened. Release/net11 WebApp build succeeds with 0 errors. In Chrome, all five Icon demo cards were scrolled into view and transitioned from skeletons to real components (5/5, no page errors). Expanding the Basic demo code panel mounted `.monaco-editor` with no code-view errors. The remaining three skeletons are only contributor-avatar placeholders; their remote `proapi.azurewebsites.net` requests fail in this environment. React/Blazor full-page geometry and the avatar API fallback remain to audit.
+
+
+Icon full-page heading comparison after demo hydration — 2026-12-01
+
+Compared React static docs and the hosted Blazor WebApp at 1280×900 after loading all five Blazor examples. Heading document y-coordinates: Examples React 17,874 / Blazor 17,775 (-99px); API 19,289 / 19,257 (-32px); Design Token 25,079 / 26,100 (+1,021px); FAQ 25,150 / 26,170 (+1,020px). Structure and anchors match; the first major sections stay within 99px, while the Custom SVG-to-Token segment is about 1,000px longer in Blazor due to its additional parameter mapping/reference material. Review that extra content for useful Blazor guidance vs unnecessary parity drift. Both pages loaded without Blazor page errors; all five Icon demos were hydrated before measurement.
+
+
+Icon custom SVG section compacted — 2026-12-01
+
+Moved the Blazor-only React-to-Blazor SVG attribute mapping, `ComponentTemplate` parameter table, and extended usage guidance into a collapsed `.docs-blazor-api` details block in both locales. The information remains available without dominating the React-matched page flow. After rebuilding the hosted WebApp and hydrating all five demos, 1280×900 document y positions are: Examples 17,874/17,775 (-99px), API 19,289/19,257 (-32px), Design Token 25,079/24,921 (-158px), FAQ 25,150/24,991 (-159px), React/Blazor respectively. This supersedes the previous measurement where the mapping was expanded and Blazor was 1,021px later at Design Token.
+
+IconDemoParityTests net11 run — 2026-12-01: 9/9 passed after the Icon documentation/runtime updates.
+
+
+## Select NoData illustration stylesheet wiring — 2026-12-01
+
+The NoData Simple SVG was present in rendered markup and the height/color rules existed in `component-parity.css`, but the hosted Docs WebApp and standalone Wasm host did not actually link that stylesheet. Added the v6 parity stylesheet after the selected theme stylesheet in both document shells. Rebuilt WebApp Release/net11 (0 errors), restarted the interactive site on `http://127.0.0.1:5036`, and confirmed the Select page emits the stylesheet link and the CSS asset returns HTTP 200 with the 35px small Empty image rule. `Empty_dropdown_renders_the_empty_state_illustration` passes 1/1. Refresh the Select page to inspect the visible icon; the browser automation profile was already owned by another running Chrome instance, so this round verified served HTML/CSS and component markup but could not capture a fresh visual screenshot.
+
+## Select follow-up verification — 2026-12-01
+
+Re-ran the focused Semantic DOM style manifest against the rebuilt Docs site: closed/open cases pass 2/2 with no DOM, computed-style, or geometry differences. The focused OptionRender popup has matching computed styles and geometry, but still reports a semantic DOM difference: Space/SpaceItem receive test-instrumentation IDs and the second child is represented as a span rather than React's direct text node. Added explicit `SpaceItem` children to the demo and adjusted the text fragment; this remains an open structure-level parity item and is not counted as passing. NoData's focused net11 test passes 1/1 using the existing test assembly; WebApp/React routes and the linked parity stylesheet return HTTP 200. The Select page was queued in the Codex browser panel for manual review.
+
+### OptionRender rebuilt-site correction — 2026-12-01
+
+The prior OptionRender report had been captured before the Razor edit was compiled, so its span mismatch was stale. Rebuilt Docs WebApp Release/net11 (0 errors), restarted port 5036, then reran the scenario against the new binary. OptionRender passes 1/1: normalized DOM, computed styles, geometry, and visual styles all match. The focused Semantic DOM style scenarios also remain 2/2. This supersedes the preceding paragraph's statement that OptionRender structure remains open.
+
+## Typography editable input alignment — 2026-12-02
+
+React's docs reset removes heading margins inside demo previews. Added the matching reset for Typography H1–H5 and their editable replacement elements; added a cache-busting query to the docs stylesheet link so the running site loads the updated rule. Rebuilt the Release/net11 WebApp (0 errors) and restarted port 5036. Browser measurements show the input text top matches the original heading text top exactly for H1–H5 (0px delta), and the final ordinary editable text also matches (0px delta). The Select no-result state was rechecked: its Simple Empty SVG remains present and visible at 64×35px; the floating “英” element in the earlier screenshot was browser translation UI.
+
+
+## Typography editable alignment and EllipsisMiddle measurement — 2026-12-02
+
+The editable Typography demo now keeps the text baseline in place when H1–H5 and the final plain-text paragraph switch to a textarea: automated browser measurements report a 0px top-offset delta for all six cases. EllipsisMiddle measurement also now copies the computed font longhands (Chromium can return an empty `font` shorthand when typography uses numeric/font-feature settings) and derives available width from the stable containing block rather than the observed root, preventing resize feedback from progressively shrinking the measured line. At 1280px, Blazor now produces the same truncated text as React and measures 748.13px available width (748px client width). The focused typography browser scenarios and Release/net11 Docs WebApp build passed with 0 errors. Remaining EllipsisMiddle DOM/display parity and the broader Typography API/demo/Semantic DOM audit remain open.
+
+
+## Typography EllipsisMiddle class parity — 2026-12-02
+
+Re-ran the live fixture against the current React docs and rebuilt Blazor WebApp (5036); the previous report referenced an older Blazor route/build and is superseded. The only current DOM difference was the extra `ant-typography-ellipsis-single-line` class on a custom-suffix EllipsisMiddle root. React leaves that class off because this case uses measured content, not the default CSS single-line truncation path. Restricted the class to ellipsis without a custom suffix. The live DOM/style fixture now passes 1/1: normalized DOM, computed styles, geometry, and visual styles all match (0 differences). Docs WebApp Release/net11 builds successfully (0 errors; existing compatibility/analyzer/package warnings remain).
+
+## Theme Preview title and description use real Typography components — 2026-12-02
+
+React `Group` renders its heading with `Typography.Title` and
+`Typography.Paragraph`. Replaced the Blazor Theme Preview's hand-written `h1`
+and `p` with the corresponding Blazor `Title` and `Paragraph` components. The
+Paragraph component renders a `div.ant-typography`, so desktop/mobile spacing
+selectors now target that element; dark-background text color applies to both
+Typography nodes. No extra data attributes were added to the rendered markup.
+
+`HomeThemePreviewTests.Theme_preview_matches_react_group_structure_and_background_styles`
+passes after rebuilding its project references and asserts the title/paragraph
+Typography nodes and generated CSS selectors. Docs WebApp Release/net11 builds
+with 0 errors. The restarted project-hosted preview on port 5036 returns HTTP
+200, serves the static recommendation JSON, and its prerendered HTML contains
+the Typography `h1` and `div` (not the old hand-written `p`). The browser tab
+remains open at the updated homepage Theme Preview for manual inspection.
+
+## Typography editable row spacing and Select header/demo parity — 2026-12-02
+
+Typography Editable now reserves each heading's actual line height plus the
+textarea's 10px padding/border with `min-height: calc(1lh + 10px)`, and uses a
+16px gap between H1–H5. In the live net11 page, entering H1 edit mode leaves the
+top positions of H2–H5 unchanged; textarea height is 56px. This supersedes the
+earlier `margin: 0`-only spacing note for this demo.
+
+For Select, removed the extra leading description that React does not show in
+the component header and adjusted metadata/first-section spacing. At the same
+viewport, React/Blazor metadata starts at y=188.7px, divider at y=294.7px, When
+To Use at y=334.1/333.7px, and Examples at y=559.1/558.7px. Updated the matched
+OptionRender, Custom Search, and Custom Tokenization descriptions to React's
+copy/inline-code treatment; aligned Big Data's heading-to-control gap. After
+scroll-hydrating all 27 Select demos, 26 card heights match React exactly and
+Label-in-value differs by 1px. API heading positions are React 5,230px and
+Blazor 5,228px. Remaining API body, Semantic DOM, Design Token, FAQ, and runtime
+parity work remains open.
+
+Docs WebApp Release/net11 build succeeds (0 errors; existing warnings remain),
+and `git diff --check` passes for the touched files. React Select and rebuilt
+Blazor Select remain open in Chrome for manual review.
+
+### Typography editable heading spacing follow-up — 2026-12-02
+
+Replaced the per-heading minimum-height workaround with a vertical flex stack and
+a fixed 16px gap for H1–H5. Each `Title` now keeps React's `margin: 0`; the
+separate stack gap remains stable while an editable title is replaced by its
+textarea. Docs WebApp Release/net11 builds with 0 errors (existing warnings
+remain). The live page on port 5039 was checked with H1 in edit mode: the input
+and following H2 remain separated, and H2–H5 keep the same stack spacing. The
+Typography page remains open in Chrome for manual review.
+
+Follow-up browser measurement found that a 16px flex gap alone did not keep the
+following headings stationary: the H1 textarea is 56px tall while the rendered
+H1 was 46px, so H2–H5 moved down by 10px in edit mode. Added
+`min-height: calc(1lh + 10px)` to each H1–H5 Title while keeping the 16px gap and
+zero margins. On the freshly rebuilt Docs WebApp at port 5045, the H1 row is
+56px both before and during editing, and H2 remains at y=348.93px; the next
+headings retain the same 16px stack gap. WebApp Release/net11 build succeeded
+(0 errors; existing warnings remain). The updated Typography page remains open
+for manual inspection.
+
+Select global-token catalog follow-up: verified the checked-in generated
+`GeneratedThemeTokens.cs` matches the current React v6 source revision
+`599b251da933709d7b25fc9e9018ed7f4c093b96`. Select has 61 global usages and
+does not include `colorPrimaryBorder`, matching React and `llms-tokens.json`.
+The focused `ComponentTokenDocumentationTests` suite passes 18/18.
+
+## Select API documentation — 2026-12-02
+
+Compared the rendered React v6 Select API at `http://127.0.0.1:8000/components/select` with the Blazor API source. Kept the documented React names in the primary API table (`SuffixIcon` maps to React `suffixIcon`), and moved the Blazor-only `Suffix` alias and HTML `AutoComplete` parameter into the Blazor extension table. The `ShowSearch` table now follows React's nested API ordering, including `FilterSort`; `FilterOptionEnabled` is called out separately as a Blazor extension. Updated both English and Chinese pages. The React and Blazor Select pages remain open for manual comparison; Release/net11 Docs WebApp build completed successfully (0 errors; existing repository warnings remain).
+
+## Select live React token catalog correction — 2026-12-02
+
+The earlier Select token note said the React global table contained `colorPrimaryBorder`; this was based on a previous catalog snapshot and is superseded. Rechecked the currently open React v6.6.4 page against the live Blazor table: both component-token tables contain the same 24 entries, while the React Select global-token table has 61 rows and does not include `colorPrimaryBorder`; Blazor had 62. Removed that stale per-component usage entry from `llms-tokens.json` (the global token remains in the global theme reference) and updated the Select token documentation regression expectations to 61 rows and no `colorPrimaryBorder` entry. Other components' global usage are unchanged.
+
+## Anchor global Design Token catalog — 2026-12-02
+
+Compared the live React Anchor token tables with Blazor: React renders 12
+global-token rows, with the same names as Blazor and no `colorPrimaryBorder`.
+Removed the stale Anchor usage from `llms-tokens.json`; it remains a global
+theme token, only its association with Anchor was incorrect. The generator
+now reports identical usage lists for all 68 components against the LLM input,
+with no differences. Both locale-specific Anchor regression cases pass in the
+focused .NET suite (18/18 overall), and StyleGen tests pass 3/3.
+
+## Typography editable heading border clipping — 2026-12-02
+
+The focused H3 edit state had a blue top/bottom border but its left edge was
+clipped. The editor intentionally shifts left by 12px to keep the text aligned
+with the heading; the generic docs demo viewport uses `overflow:auto` and
+clipped that shifted edge. Scoped `overflow:visible` to a CodeBox containing
+`.ant-typography-edit-content` in the source demo styles and docs CSS. Live
+browser verification at the H3 editor showed the demo clip viewport at x=388px
+and the textarea at x=376px; after the fix the left border and rounded corner
+render fully, while the heading text remains aligned. The net11 WebApp build
+passed with 0 errors (existing warnings remain). The broader Typography demo,
+API, Semantic DOM, and remaining component parity work is still open.
+
+## Typography editable heading left border follow-up — 2026-12-03
+
+The user still saw the editable heading's left edge clipped. Rechecked the live
+H3 state: the editor extends 12px left of the demo content (`textarea x=69`,
+demo edge `x=81`), and the demo container's `overflow:auto` was still winning
+over the scoped rule. Raised the scoped editor-state rule to
+`overflow: visible !important`. After rebuilding and restarting the Release
+net11 Docs WebApp, the same H3 edit state computes `overflow: visible`; the
+textarea has a 1px blue left border and the screenshot shows the complete left
+edge and rounded corner. The Typography page remains open in Chrome for manual
+review. Build succeeded with 0 errors (existing dependency advisories remain).
+
+## Theme Preview mobile theme-row spacing — 2026-12-03
+
+Compared the responsive Theme Preview rules with the checked-out React source at
+`.dumi/pages/index/components/ThemePreview/index.tsx`: the parent switches to a
+centered column at 1200px, but the theme row keeps its 12px gap at mobile widths.
+Removed the Blazor-only 8px gap override. After rebuilding and restarting the
+Release/net11 Docs WebApp, the 390px mobile viewport computes the toolbar gap as
+12px and centers its 448px row from x=-29px to x=419px, with all 14 theme
+options rendered. This matches the React structure and spacing rules; the row
+extends beyond the narrow viewport in both source layout rules. The Blazor
+homepage remains open in Chrome at the Theme Preview for manual review. Build
+succeeded with 0 errors (existing repository warnings remain).
+
+## Theme Preview stale theme catalog — 2026-12-03
+
+The rendered Blazor preview had an extra `LobeHub` theme. The current React
+`previewThemes/index.ts` has 13 entries and no LobeHub entry, while the checked-in
+generated IR and `GeneratedPreviewThemes.cs` still had 14 entries from an older
+catalog. Regenerated the theme IR from the current React checkout (same upstream
+revision, `599b251da933709d7b25fc9e9018ed7f4c093b96`) and regenerated the C#
+catalog. Both now contain the same 13 keys as React, in React order. The
+Release/net11 WebApp build succeeds with 0 errors. The live 390px page renders
+all 13 keys in React order, no LobeHub item, and computes the same 12px row gap;
+the row width is now 416px (x=-13px to 403px), matching 13 swatches plus the
+empty Theme Editor link slot. Homepage remains open at the preview for manual
+review. The upstream React site itself was unavailable in Chrome during this
+check, so the comparison uses its checked-out component source and generated
+theme list.
+
+## Theme Preview center Typography components — 2026-12-03
+
+React's center verification card uses `Typography.Title level={5}` and two
+secondary `Typography.Text` nodes. Blazor had equivalent-looking native
+`strong`/`small` elements with hand-written CSS, so its HTML structure did not
+match the React component composition. Replaced them with the Blazor `Title`
+and `Text` components and moved the existing size/color rules onto their
+rendered selectors. After a Release/net11 build, the live 390px page renders an
+`h5.ant-typography` at 16px/24px with 0 0 8px margin and two secondary spans at
+14px/22px. The homepage remains open in Chrome for manual review.
+
+## Typography editable heading left-edge visibility — 2026-12-03
+
+Followed up on the hidden left border report. The editor's computed border was
+present, but the legacy docs reset and focused input styles did not paint a
+clear leading edge consistently. Added a scoped inline-start border plus an
+inset edge highlight, preserving the focus ring. Rebuilt the Release/net11
+Docs WebApp (0 errors) and verified the focused H3 textarea in Chrome: computed
+left border is 1px solid primary, the inset highlight and focus ring both render,
+and the offset wrapper/demo overflow remains visible. Typography page is left
+open in Chrome for manual review.
+
+## Theme Preview responsive toolbar — 2026-12-03
+
+Matched the React `buttonBlock` breakpoint behavior: at widths up to 1200px all
+three preview actions (copy, edit, and AI theme) are removed from layout and
+accessibility flow. The edit wrapper previously retained a zero-sized link in
+the DOM. Verified its generated CSS and live computed styles at 1440px and
+1024px; at 1024px the actions are hidden and the controls stack vertically.
+The Release/net11 WebApp build succeeds, and all 12 focused
+`HomeThemePreviewTests` pass. The homepage remains open in Chrome at the preview
+for manual review.
+
+## Icon token section and API anchor recheck — 2026-12-03
+
+Revalidated the Icon page against React v6: Icon has no component-specific or
+associated global token rows, so its Design Token section should contain only
+the heading. The page does. The explicit API anchor had regressed in both
+locales to `set-two-tone-color`; corrected it to React's `set-twotone-color`
+and updated the stale assertion. After rebuilding the net11 WebApp, Chrome
+renders `<h3 id="set-twotone-color">Set TwoTone Color</h3>` and the Design
+Token heading. `IconDemoParityTests` and `ComponentTokenDocumentationTests`
+pass 27/27; `git diff --check` passes. After scrolling both lazy demo previews
+into view, the three iconfont scripts each returned HTTP 200. The single-source
+icons and four multi-resource icons render at 14×14px; the multi-resource demo
+registers the reversed sequential resource order required by React so the
+later array resource wins duplicate symbol IDs. The initial 403/connection
+errors belonged to GitHub and contributor/avatar services, not iconfont. The
+Icon page remains open for manual review.
+
+## Icon full-page structure and demo hydration — 2026-12-03
+
+Scrolled and hydrated all five formal Icon examples in the live net11 Docs
+page. Their current card heights are 288/260/300/232/288px, with preview panes
+115/115/127/115/115px. The four public API tables have 5/4/2/5 rows, matching
+the React v6 docs source. The page section sequence is How to use, List of
+icons, Examples, API, Design Token, FAQ; it has no Semantic DOM section. The
+Design Token section contains only its heading, as expected for Icon. The live
+Blazor page is open in Chrome. A fresh React dev server attempt could not finish
+compilation because the shared volume ran out of space; React-specific visual
+comparison for this run therefore relies on checked-out v6 sources and prior
+browser reports, and remains open for a later live comparison.
+
+## Typography editable textarea left-edge overflow follow-up — 2026-12-03
+
+The reported H3 textarea still clipped at the demo boundary because overflow was
+allowed only on the inner demo node. Scope now also allows overflow on
+`.code-box-demo` and restores the textarea's inline-start border from the docs
+LESS source. Reloaded the open Typography page with cache disabled and verified
+in Chrome that the textarea computes to `1px solid` primary and both relevant
+containers compute `overflow: visible`. The page is open for manual review.
+The overflow exception is now also generated by CodeBox's CSS-in-JS stylesheet,
+so it is effective in the live docs build rather than relying on static CSS.
+Rebuilt `AntDesign.Docs` Release/net11 successfully (550 warnings, 0 errors),
+restarted the Docs Server at port 5000, and reloaded the Typography page. H3
+edit mode computes `overflow: visible` on the CodeBox, demo section, and inner
+demo; the textarea computes a 1px primary inline-start border, and the browser
+capture shows its complete left edge. The page remains open with H3 editing for
+manual review.
+
+## Select Semantic DOM runtime recheck — 2026-12-03
+
+Ran the current React v6 Select Semantic DOM fixture against the Release/net11
+Blazor Docs site. Added `aria-hidden="true"` to the built-in suffix icons and
+matched the live React clear-control line-height. The browser comparison then
+exposed that React's virtual-list accessibility mirror includes
+`aria-posinset`/`aria-setsize`; moved those attributes onto Blazor's hidden
+accessibility options rather than the visible option rows. Final report:
+2/2 scenarios passed DOM tree, computed-style, and semantic-node comparisons;
+2/2 passed visual styles; 0 differences and 0 blocked. Release/net11 WebApp
+build completed with 0 errors (existing analyzer/package warnings remain).
+The local Select docs page is open in Chrome for manual review. This validates
+the Select Semantic DOM fixture only; full Select API/demo/documentation and
+Icons page parity remain in the broader component audit.
+
+## Table rowSelection header continuation — 2026-12-03
+
+React v6's `rowSelection` supports `hideSelectAll`, `columnTitle`, and
+`getTitleCheckboxProps`. Blazor `Selection` now exposes `HideSelectAll`, static
+`ColumnTitle`, callback-based `ColumnTitleTemplate` (receiving the default
+checkbox), and `GetTitleCheckboxProps`; forwarded attributes cannot override
+the table-controlled checked state, and supported `onChange`/`CheckedChange`
+delegates run after selection state updates. `CheckStrictly` now defaults to
+`true`, matching React. English and Chinese Table docs and the API mapping
+catalog now identify these equivalents and the remaining unsupported options.
+Two focused net11 tests pass for hiding the checkbox, custom header rendering,
+attribute forwarding, callback behavior, and the default strictness setting.
+The broader Table API/demo/Semantic DOM/runtime parity remains open; next:
+continue the Table rowSelection option audit, then move to the largest remaining
+component parity gap. Full 68-component token/API status is tracked in
+`design-token-audit-progress-2026-11-22.md` and
+`runtime-parity-summary-2026-11-12.md`.
+
+### Table selection props in quick rendering — 2026-12-03
+
+The focused row-selection test exposed that `GetCheckboxProps` was bypassed by
+`IQuickRenderColumn.RenderQuickBody`, which is Table's default fast path. The
+selection renderer now passes the current row to the prop factory in both quick
+and component rendering, merges the returned `disabled` value with row/column
+disabled state, and filters controlled checked/change attributes so caller
+props cannot desynchronize selection state. Selection docs now record that
+`Align`, `Width`, and `Fixed` are inherited column options corresponding to
+React `rowSelection.align`, `columnWidth`, and `fixed`. `PreserveSelectedRowKeys`
+keeps selected records removed from client-side data sources; default mode drops
+them. All five focused row-selection tests pass on net11. Custom `selections`
+remains the outstanding `rowSelection` API gap.
+
+## Typography editable title leading border — 2026-12-03
+
+Rechecked the editable H3 field in the live Release/net11 docs page after the
+reported missing left edge. The focused textarea computes to a 1px solid
+primary-color inline-start border, and the browser screenshot shows the full
+left edge together with the surrounding outline. The docs-specific override
+also adds an inset edge to protect against clipping by the demo viewport; the
+current browser result is visually correct. The page remains open for manual
+review.
+
+### Typography editable input border hardening — 2026-12-04
+
+The focused textarea's left edge was reported hidden again. Replaced the
+logical-start-only override with an explicit full 1px primary border in both
+the Typography Less source and the docs parity stylesheet, keeping the
+alignment offset intact. After a cache-bypassing browser reload and editing
+the H3 demo, computed styles report a 1px primary border on all four sides;
+the browser remains open on the editable Typography demo for manual review.
+
+## Table rowSelection custom actions — 2026-12-03
+
+Added a typed `Selection.Selections` list rendered through the existing
+Dropdown menu beside the select-all checkbox. Each `TableSelectionMenuItem`
+callback receives selectable row keys from the current page; the key query
+uses Table's row cache so the default quick-render path works and row-level
+`GetCheckboxProps.disabled` is respected. English/Chinese API docs and the
+React-to-Blazor API map now describe the support and identify React's built-in
+`selections: true` presets as the remaining gap. A focused net11 test verifies
+the custom menu callback and disabled-row filtering; broader Table parity stays
+open.
+
+### Table built-in selection presets — 2026-12-03
+
+`Selection.Selections` now also accepts `true` and renders React's localized
+Select all data / Invert current page / Select none actions. The browser page
+was checked end to end: select-all picked eligible records across both pages,
+invert changed only the current page while retaining the next page's selected
+keys, and select-none cleared the remaining keys. The `Disabled User` checkbox
+stayed disabled throughout. The seven focused net11 selection tests pass, and
+`git diff --check` is clean. Typography's reported H3 input edge was also
+rechecked on the same live docs server: its leading border is visible and the
+editor begins 12px inside the demo clip boundary.
+
+## Tabs overflow trigger follow-up — 2026-12-03
+
+The overflow menu uses React-compatible hover triggering. In the live Docs page,
+hovering the overflow control opens the body-level Dropdown with the expected
+listbox and 20 hidden tabs; this was verified in the DOM while leaving the page
+open in Chrome. Layout recomputation previously replaced the Dropdown-injected
+`ant-dropdown-trigger` class on the custom Unbound trigger. Tabs now includes
+that class in both overflow and hidden-operation states, so a subsequent Blazor
+render cannot drop the trigger styling. The visibility state is also separate
+from the one-time overflow-width reservation. Focused Tabs tests pass 22/22 on
+net11; the browser currently confirms the open popup, while its server process
+still has the pre-class-change assembly loaded. Full Tabs demo/API/Semantic DOM
+parity remains open.
+
+## Icon API union type rendering — 2026-12-03
+
+Compared the live React Icon API tables with the rebuilt Blazor docs. The
+`scriptUrl` type previously exposed the Markdown table escape (`\\|`) in rendered
+text. Changed the cell to an HTML `<code>` element with a numeric pipe entity,
+then rebuilt Docs and copied its updated assembly into the Docs Server output.
+After restarting the server, Chrome confirms the rendered cell is exactly
+`<code>string | string[]</code>` in both English and Chinese routes. The React
+table shows the same type. The React and Blazor Icon pages remain open for
+manual review; API/runtime/Semantic DOM parity outside this row remains open.
+
+The same live source comparison found that the Basic, Two-tone, and Custom Icon
+demo descriptions did not accurately mirror their React examples. Updated the
+English and Chinese descriptions to preserve the React intent while describing
+the actual Blazor `AntDesign.Icons`, `TwoToneColor`, and `Component` APIs. After
+rebuilding Docs (Release/net11, 550 warnings, 0 errors) and refreshing the
+server assembly, both localized pages display the updated descriptions. Live
+checks also confirm the five demo names/order, six section headings, four React
+API tables, their row text, and absence of a Semantic DOM section match. Focused
+`IconDemoParityTests` pass 9/9. Full Icon CSS/runtime matrix and visual geometry
+remain open.
+
+## Icon demo runtime geometry — 2026-12-03
+
+With both React and Blazor pages open at the same 1280px viewport, compared the
+five Icon demo cards and their rendered preview trees. Card heights differ by at
+most 0.2px (Basic 244.4/244.2px; Two-tone 216.2/216.2px; Custom
+255.9/255.9px; Iconfont 216/216px; ScriptURL 272.2/272.2px). Preview dimensions,
+Ant Space layout and typography match. The rendered icon counts match per demo:
+6 Basic, 3 Two-tone, 4 Custom, 3 Iconfont, and 4 ScriptURL. This narrows the
+remaining Icon work to the complete gallery/filter matrix and final visual
+review; the browser remains open for manual review.
+
+The Icon gallery's six categories and all four theme filters were exercised in
+both pages. Category totals in the unfiltered state match exactly (91, 54, 45,
+21, 151, 480; 842 entries total). Filtered totals also match: Outlined 445,
+Filled 249, Two Tone 148. The catalog's distinct-name count is 498, matching
+React's displayed search count. Updated both localized search placeholders to
+include that dynamic count. Docs rebuilt successfully for Release/net11 (550
+existing warnings, 0 errors), and the refreshed local site displays “Search 498
+icons” / “在此搜索 498 个图标” in English and Chinese. Static CSS/JS assets
+return successfully through the project launch profile. The browser remains
+open on the React and Blazor Icon pages for manual review.
+
+The complete rendered component-name sequence was also hashed per filter in
+both pages; SHA-256 values match for All, Outlined, Filled, and Two Tone, proving
+the same entries and order in each view. A `star` search returns the same three
+items (StarOutlined, StarFilled, StarTwoTone), and when Two Tone is selected it
+returns only StarTwoTone. At the same viewport, the category header, six-column
+grid, icon tile, SVG size, and name typography have matching computed CSS and
+geometry (the category/grid vertical offset differs by less than 0.5px). All
+four Icon API tables have matching row counts (6, 5, 3, 6); neither React nor
+Blazor exposes token rows or a Semantic DOM section for Icon.
+
+## Typography Editable heading spacing — 2026-12-03
+
+Scoped the 16px flex gap to only the H1–H5 editable headings; it no longer
+affects the following Divider and copyable text. Each title reserves a fixed
+`calc(1lh + 10px)` row so replacing it with the textarea cannot increase the
+stack's layout height. Mirrored the same structure in the TypographyBase demo.
+After a Release/net11 Docs build (0 errors), the live page rendered H1–H5 with
+16px stack gaps; entering H3 edit mode preserved the H4/H5 positions exactly,
+and the textarea occupied the reserved 42px H3 row. The running Docs page stays
+open in Chrome for manual review. The 71-component broad runtime inventory
+remains historical; component-level API, demo, Semantic DOM, and visual audits
+remain incomplete outside the focused evidence recorded in this file.
+
+## Select API headings and OptGroup props — 2026-12-03
+
+Aligned both localized Select API pages with React's heading hierarchy and
+order: `Select props`, `AllowClearConfig`, `showSearch`, `Select Methods`,
+`Option props`, and `OptGroup props` are all H3 sections. Added a four-row
+OptGroup crosswalk for React's `key`, `label`, `className`, and `title`, mapped
+to Blazor's data-driven grouping model. The live React page and rebuilt Blazor
+English/Chinese pages report the same six API section headings in the same
+order; all 27 public Select demo titles still match the observed React order.
+Updated the stale demo-order test baseline, then `SelectDemoParityTests` passes
+4/4. Docs Release/net11 builds with 0 errors (550 existing warnings), and
+`git diff --check` passes. Select's remaining API row-level, FAQ, Design Token,
+Semantic DOM, and runtime visual audit is still open; browser tabs remain open.
+
+## Select Design Token numeric precision — 2026-12-03
+
+The Select page's 24 component-token rows and 62 global-token rows match React
+by name and order. The global `lineHeight` default was the remaining numeric
+mismatch: fixed-precision formatting truncated React's `1.5714285714285714` to
+`1.57142857142857`. Switched double/float token serialization and derived
+number formatting to round-trip (`R`) precision, and added regression coverage
+for the resolved global token and CSS serialization. ThemeConfig and token CSS
+serializer tests pass 9/9; the AntDesign component net11 build succeeds (0
+errors, existing warnings), Docs Release/net11 build succeeds, and the refreshed
+Select page in Chrome now renders `1.5714285714285714`. The Docs browser remains
+open. `ComponentTokenDocumentationTests` and `ComponentMarkdownTests` also pass
+33/33 after the formatter change. The broader Select API/demo/Semantic DOM/runtime
+audit remains open.
+
+## Select API row comparison — 2026-12-03
+
+Compared the live React v6.7.2 and Blazor Select main API tables. Both render
+66 rows in the same property order; the only public-name substitution is React
+`onChange` to Blazor `ValueChanged / ValuesChanged`, documented as the
+single/multiple-mode mapping. C# types and descriptions intentionally express
+the Blazor API. This pass found one misleading default: React's
+`getPopupContainer` defaults to `() => document.body`, while Blazor implements
+the same effective default through `PopupContainerSelector = "body"` and left
+the `GetPopupContainer` docs row as `-`. Updated both locales to state the
+effective `body` default and its implementation path. `Select_document_includes_real_Blazor_API_tokens_semantics_and_Razor_demos`
+passes in both locales (2/2), Docs Release/net11 builds with 0 errors, and the
+refreshed live Blazor page shows the corrected row while retaining all 66 API
+rows. The browser remains open. API type/version/semantics and runtime parity
+outside this targeted check remain in progress.
+
+## Select and Icon live documentation follow-up — 2026-12-04
+
+Compared the open React and Blazor Select routes in the browser: all 27 public
+demo IDs, titles, and descriptions match in order except one punctuation-only
+difference in the OptionRender description; removed its trailing period. The
+separate `_semantic` preview remains outside the 27 public demo cards. Select's
+main API tables each render 66 rows and the same section headings; both pages
+render Semantic DOM, Design Token, and FAQ sections. This is a documentation
+inventory check, not full Select API/demo/Semantic DOM/runtime acceptance.
+
+On the open React and Blazor Icon routes, the four public API tables match row
+for row including all cell text, types, defaults, and column headers (5/4/2/5
+properties). Both expose the same Design Token heading with no token rows, and
+neither page exposes a Semantic DOM section. Icon's gallery/runtime edge cases
+remain tracked above.
+
+Select's live Token route exposes Component Token and Global Token as two
+collapsible disclosure rows (each with a right-arrow and “How to use?” tooltip),
+then the matching 24- and 62-row tables. Blazor previously rendered those group
+labels as H3 headings with extra explanatory paragraphs. Reworked the shared
+component token renderer to use independent, keyboard-operable disclosure rows
+with the same labels and tooltip affordance, retaining both token tables and
+the global Customize Theme route. Components with no React token rows now render
+only the Design Token heading. Release/net11 Docs and Server builds succeeded
+with 0 errors. `ComponentTokenDocumentationTests` passed 19/19. In Chrome, the
+Select page now renders two independent disclosures and the expected 24/62
+token rows; clicking Component Token collapses only its table, and reopening
+restores it. The browser remains open for manual review.
+
+The live Select routes also reveal a Semantic DOM documentation distinction:
+React's Semantic DOM heading is empty, while Blazor shows its interactive
+component preview. The preview exposes the actual Select semantic classes and
+the single/multiple node sets; this remains an intentional richer Blazor view
+and should be considered separately from React API-table parity.
+
+The 2026-12-04 browser reload reproduced `define is not defined` because the
+Docs.Server layout still loaded Monaco's old AMD scripts asynchronously in
+parallel, despite WebApp/Wasm already using `monaco-loader.js`. The Server
+layout now uses the shared on-demand loader and no longer injects the old NLS
+and editor scripts. Release/net11 build succeeded with 0 errors; the rebuilt
+page loaded successfully, and expanding a code sample rendered Monaco with the
+loader, editor, NLS, and Razor workers all returning successfully. No browser
+console errors were present after the interaction. The page remains open for
+manual review.
+
+## Typography editable input leading edge — 2026-12-04
+
+The editable-title screenshot showed the textarea's left border missing even
+though the existing full-border rule was present. Strengthened the editable
+textarea rule by explicitly restoring both inline edges with `!important` in
+the Less source and the v6 parity stylesheet, covering the shared Input reset
+that may zero the inline border independently from the border shorthand.
+The editable-title sample's active textarea now has an explicit inline-start
+border in both the Less source and v6 parity stylesheet; computed-style checks
+previously confirmed all four edges. The active-edit screenshot check remains
+available for the next typography review.
+
+## Typography editable heading spacing — 2026-12-04
+
+The editable demo already wraps h1–h5 in a column flex container with a 24px
+gap. Confirmed the rule is present in the rendered Editable demo (not the
+separate Title demo), and the live h1–h5 boxes retain exactly 24px between
+adjacent rows while their own margins remain zero. This is the same spacing
+mechanism needed to keep the following titles separated when the inline editor
+changes height. The earlier check had targeted the non-editable Title demo;
+that mistaken observation was corrected before finalizing the change. Then
+activated h3 editing in the live Blazor page: the replacement textarea remained
+42px high, the flex gap stayed 24px, and h4 retained the same top position
+before and after editing. The editor's own alignment splits the visible spaces
+around it to 19px/29px without pushing the next title. The editable input
+border fix remains in the Less and parity stylesheet.
+
+## Select FAQ Razor examples — 2026-12-04
+
+Compared all six React v6 FAQ entries with the localized Blazor Select pages.
+The topics and order were already one-to-one; Blazor correctly uses its own
+`Open`/`OnOpenChange`, `PopupRender`, and Tag mouse-down parameters. Added
+Razor examples for controlled popup visibility, preserving the popup while
+interacting with custom content, and preventing a custom tag close action from
+opening the popup, in both English and Chinese. Rebuilt Docs.Server/net11 and
+opened its fresh output in Chrome: the rendered FAQ has six entries and all
+three Razor code blocks appear as syntax-highlighted examples. Focused Select
+`ComponentMarkdownTests` pass 2/2; that API intentionally omits FAQ content, so
+the FAQ examples were verified in the rendered page instead. Docs.Server build
+passed with 0 errors. The WebApp build remains blocked at its WASM task-host stage (arm64
+MSBuild task host unavailable); the Select page on port 5010 is open for manual
+review. Remaining Select work is API/demo/runtime breadth; next component after
+Select is Icon.
+
+## Icon live documentation parity recheck — 2026-12-04
+
+Compared the live React and Blazor Icon pages in Chrome. Both expose the same
+five public demo anchors in the same order. The Common Icon, Custom Icon,
+Custom Font Icon, and Custom SVG Icon API tables have matching fields,
+descriptions, defaults, and six-column structure. The React page does not use
+an ordinary table for its icon gallery, so the Blazor page's extra token table
+nodes are not a comparable API table. This closes the specific live heading,
+demo-order, and public API table comparison only. A further live DOM/CSS pass
+confirmed each gallery category's ordered icon names by matching count and
+sequence hash (Directional 91, Suggested 54, Editor 45, Data 21, Brand 151,
+Application 480; total 842). For all six grids, React and Blazor compute the
+same 801.328px width, six 120.219px columns, 16px gap, 120.219×100px icon
+cards, and 36×36px SVG. Corrected the English page's Blazor API disclosure,
+which had been placed after FAQ instead of inside the API section as in
+Chinese; both now expose `ComponentTemplate` and `ScriptUrl` in the API data.
+`IconDemoParityTests` pass 9/9 and Docs/net11 builds with 0 errors. Chrome
+confirms the disclosure is before FAQ and expands to show both APIs. Icon demo
+runtime behavior beyond the gallery, and full visual parity remain open.
+
+## Theme Preview action recheck — 2026-12-04
+
+Opened the Blazor homepage in Chrome and verified that the AI Theme Generator
+toolbar button is present with its title/aria label. Clicking it opens the
+visible drawer, whose content includes the localized prompt and recommended
+themes. The existing `AI_theme_drawer_loads_recommendations_and_applies_streamed_theme`
+fixture additionally simulates the recommendation SSE and generated-theme SSE,
+then confirms that selecting a recommendation applies `--home-theme-primary:#ff0000`.
+That focused test passes 1/1 and the complete `HomeThemePreviewTests` suite
+passes 12/12 on net11. The new Docs.Server/net11 instance is left running on
+port 5010 with the updated Select FAQ page open for manual inspection.
+
+## Table rowSelection outdated-gap correction — 2026-12-04
+
+The 2026-12-03 checkpoint described custom `selections` as the remaining
+rowSelection API gap. That note is superseded by the later implementation and
+test coverage: `Selection.Selections` now renders the custom action menu and
+the three `Selections=true` presets; current Table progress records seven
+focused selection tests passing. The remaining Table work is broader API/demo/
+Semantic DOM/runtime parity, not the `PreserveSelectedRowKeys` or `Selections`
+options.
+
+## Theme Preview AI generation test — 2026-12-04
+
+The existing streaming fixture simulates both the recommendation response and
+the generated token response. Selecting a recommendation applies the streamed
+theme and updates the emitted CSS to `--home-theme-primary:#ff0000`. The focused
+test passes 1/1 and the complete `HomeThemePreviewTests` suite passes 12/12 on
+net11. Combined with the live browser check of opening the AI drawer, the
+previously listed missing prompt drawer/stream integration gap is closed; full
+site-wide Theme Preview visual parity remains part of the broader audit.
+
+## Alert and TreeSelect React v6 documentation pass — 2026-12-04
+
+Alert's React 13 formal demo anchors are first and in matching order on the live
+Blazor page; Blazor-specific examples follow. Added `Title`, `CloseIcon`, and
+`CloseDisabled` render parameters and documented their relationship to React's
+`closable` config in both locales. The two new Alert parameter tests pass. The
+focused Alert suite currently reports 21/30 passing: the other nine failures
+are existing icon markup/expectation mismatches (eight icon cases and the
+Banner default icon); Alert visual/runtime parity remains open.
+
+TreeSelect's live React v6 page has 12 formal examples. Blazor previously placed
+search and node-specific examples among those entries and omitted the prefix
+from its “Prefix and Suffix” example. Reordered the 12 corresponding demos to
+match React and moved Blazor-specific examples after them; corrected the
+semantic-styling title and added both prefix and suffix icon fragments. The
+React-to-Blazor API inventory now records 60 exact / 11 alias / 35 missing for
+TreeSelect's 106 extracted declaration properties. Added explicit mappings and
+shape notes for `showSearch`, `onChange`, `treeData`, `loadData`, `treeLine`,
+expanded keys, and related props, plus a bilingual API mapping table in the
+component docs. The mapper regression suite passes 26/26. Docs builds were
+cancelled after long Roslyn compile stages (no compiler error was produced by
+the final run), so the edited page and demo order have not yet been rebuilt or
+visually verified. API, Semantic DOM, and interactive parity remain open.
+
+TreeSelect API pass — 2026-12-04: TreeSelect now forwards controlled
+expanded-key changes, the node expand callback, and built-in/custom switcher icon
+options from its underlying Tree. The new public parameters are tagged `6.7.0`,
+included in the generated API map, and documented in both locales. A regression
+test covers two-way expanded keys, the expansion event payload, and
+switcher-template forwarding. The API mapper suite passes 26/26 and TreeSelect
+semantic tests pass 8/8 on net11.0. The API inventory reports 61 exact, 14
+aliased, and 31 remaining React TreeSelect props; remaining items include
+low-level rc-select props, tree data mode differences, and custom not-found
+content. The focused test build compiled the docs project; refresh the still
+open browser for visual review. Broader demo and Semantic DOM parity remains
+open.
+
+## Upload React v6 API and demo-order pass — 2026-12-04
+
+Reordered Upload's 21 formal demo metadata entries to match the React v6 docs;
+Blazor-only examples remain after the formal demos. Added `OpenFileDialogOnClick`,
+`Pastable`, and `OnDrop` as 6.7.0 public APIs. Click listener registration now
+respects `OpenFileDialogOnClick`, paste listeners can be enabled alongside the
+click trigger, and root drops reset hover state and invoke `OnDrop`. English and
+Chinese docs explain the callback and the split `showUploadList` mapping.
+
+The API mapper now only counts exported `UploadProps` and `DraggerProps` rather
+than helper declarations. It maps 26 props exactly, 2 by alias, 2 with a shape
+difference, and leaves 12 React props unmapped (`type`, `rootClassName`,
+`supportServerRender`, `prefixCls`, `customRequest`, `previewFile`, `iconRender`,
+`isImageUrl`, `progress`, `itemRender`, `hasControlInside`, `height`). Mapper
+tests pass 27/27; `AntDesign.csproj` builds on net11. The new paste/drop test
+passes. The focused Upload suite is 6/10: four existing assertions fail against
+the component's current markup/custom-download rendering. The React and Blazor
+Upload tabs remain open; Blazor demos currently show skeleton placeholders, so
+visual DOM/CSS review is still pending and this component remains open for
+follow-up.
+
+## Avatar React v6 API and demo-order pass — 2026-12-04
+
+Compared the live React Avatar documentation and aligned the seven formal demo
+titles/order: Basic, Type, Autoset Font Size, With Badge, Avatar Group,
+`maxCount includes overflow`, and Responsive Size. Blazor-only Fallback,
+Component Token, and Toggle Debug demos follow these entries.
+
+Added `Avatar.Gap` (default 4px) and used it in the text-fit calculation, so the
+React API's horizontal text inset is adjustable. Added `AvatarGroup.MaxPopoverTrigger`
+and forward it to the shared Popover, supporting hover, focus, and click. Both
+parameters are tagged 6.7.0 and documented in English and Chinese. The React v6
+`max` object is documented as split across `MaxCount`, `MaxStyle`,
+`MaxPopoverPlacement`, and `MaxPopoverTrigger`; remaining Popover options are
+not represented. The API map now reports `max` as a shape difference rather
+than a wholly missing feature.
+
+The API mapper suite passes 28/28 and a focused `Gap` regression passes 1/1.
+The complete existing Avatar test suite is 7/24: 17 snapshot assertions still
+expect older root classes, icon SVG markup, and attributes. React and Blazor
+Avatar tabs remain open; Blazor currently shows demo skeletons, so live visual
+comparison is pending. Full Avatar API, runtime/demo behavior, and Semantic DOM
+remain open.
+
+
+## Badge React v6 API, demos, and Semantic DOM — 2026-12-04
+
+The React component API inventory now limits Badge to the public `BadgeProps` and `RibbonProps` declarations; `ScrollNumberProps`, `UnitNumberProps`, and `SingleNumberProps` are internal implementation types and are excluded from the component mapping. The regenerated map reports 15 exact mappings, 2 aliases, and 2 missing fields (`prefixCls` and the internal `scrollNumberPrefixCls`).
+
+Implemented semantic class/style dictionaries and instance callbacks for Badge (`root`, `indicator`) and Badge.Ribbon (`root`, `content`, `indicator`), plus independent `RootClassName` parameters. Badge `Style` now applies to its root as in React; Ribbon `Style` remains on the ribbon indicator. Added the React `Custom semantic DOM styling` demo at order 11 and moved Blazor-only `Mix` and `Title` after the official examples. English and Chinese API/Semantic DOM docs are updated.
+
+Verification: API mapper suite 29/29; `AntDesign.csproj` net11 build completed with 0 errors (3,767 existing warnings, including analyzer warnings). The mapper suite passes 29/29, the focused Badge bUnit suite passes 40/40, and the net11 component build completes with 0 errors. Live demo DOM/CSS/visual review remains pending: the Docs WebApp could not be started because the gulp build imports missing `build/compile-styles`, `build/generate-less-vars`, and `build/migration-styles` TypeScript modules.
+
+
+## Calendar API documentation refresh — 2026-12-04
+
+Updated both Calendar documentation locales to remove the obsolete Moment.js
+setup note and `locale(TODO)` placeholder. The API table now describes the
+actual `CalendarMode` values and .NET callback signatures, and lists the
+Blazor-specific `CultureInfo` and `DateCalendar` options. Calendar's missing
+React v6 props and Semantic DOM/runtime parity remain under review; `ComponentMarkdownTests` passes 15/15 against the refreshed documentation. This is a
+documentation-only pass; no broader Calendar parity claim is made.
+
+## Calendar semantic DOM and API follow-up — 2026-12-04
+
+Added Calendar's React v6 `showWeek` and `onModeChange` surface, and wired the
+six semantic slots (`root`, `header`, `body`, `content`, `item`, `itemContent`)
+through the real Calendar header and date-picker panel markup. The year/month
+selectors use `RootClassName`, so their Calendar-specific CSS hooks remain on
+the Select root. Added a rendered semantic-style demo and bilingual API rows.
+The API map reports 21 exact, 1 alias, and 5 remaining renderer/internal props.
+Net11 component build passed; CalendarNavigationTests passed 2/2. Browser visual
+review is pending because the local Docs build still lacks three gulp modules.
+
+## Card root and semantic API follow-up — 2026-12-04
+
+Implemented the React `rootClassName` surface as `RootClassName` and added
+`ClassNamesFunc` / `StylesFunc` callbacks alongside the existing Card semantic
+slot dictionaries. Callback results are refreshed on parameter updates and the
+root slot is evaluated lazily so callback-provided root classes reach the
+actual Card element. English and Chinese API docs now list these parameters.
+The generated API map reduces Card missing props by one and records the
+object-or-function shape differences for `classNames` and `styles`.
+
+Verification: Card component net11 build passes; the two new root/callback
+tests pass 2/2; API mapper tests pass 30/30; `ComponentMarkdownTests` pass
+15/15. Full Card tests are 7/8 because the existing Tabs snapshot still differs
+in more-button SVG/ARIA markup. Browser visual review remains pending.

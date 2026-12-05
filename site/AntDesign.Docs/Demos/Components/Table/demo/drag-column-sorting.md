@@ -1,6 +1,7 @@
 ---
+order: 30
 title:
-  en-US: Drag Column Sorting
+  en-US: Drag Column sorting
   zh-CN: 拖拽排序列
 ---
 

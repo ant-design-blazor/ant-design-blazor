@@ -23,6 +23,24 @@ test('global token reference keeps React metadata localized, categorized and CSS
   assert.match(chinese, /文本色 \\| 基础/);
 });
 
+test('global token reference renders upstream defaults and visual color/motion previews', () => {
+  const doc = renderGlobalTokenReference({ global: {
+    colorPrimary: { descEn: 'Primary color', type: 'string', source: 'seed' },
+    motionEaseInOut: { descEn: 'Preset motion curve', type: 'string', source: 'map' },
+    controlHeight: { descEn: 'Control height', type: 'number', source: 'map' },
+  } }, 'en-US', {
+    colorPrimary: '#1677ff',
+    motionEaseInOut: 'cubic-bezier(0.645, 0.045, 0.355, 1)',
+    controlHeight: '32',
+  });
+
+  assert.match(doc, /\| Token Name \| Description \| Type \| Default Value \| CSS variable \|/);
+  assert.match(doc, /design-token-color-swatch/);
+  assert.match(doc, /design-token-motion-curve/);
+  assert.match(doc, /--ant-control-height/);
+  assert.match(doc, /<code>32<\/code>/);
+});
+
 test('global token reference rejects incomplete React metadata', () => {
   assert.throws(() => renderGlobalTokenReference({}, 'en-US'), /global token map/);
 });

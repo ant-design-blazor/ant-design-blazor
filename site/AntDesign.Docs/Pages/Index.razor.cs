@@ -18,6 +18,7 @@ namespace AntDesign.Docs.Pages
         {
             ["root"] = new System.Collections.Generic.Dictionary<string, object>
             {
+                ["fontFamily"] = "AlibabaSans, -apple-system, 'system-ui', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'",
                 ["& h1.ant-typography, & h2.ant-typography, & h3.ant-typography, & h4.ant-typography"] = new System.Collections.Generic.Dictionary<string, object> { ["fontWeight"] = 400 },
                 ["& img"] = new System.Collections.Generic.Dictionary<string, object> { ["objectFit"] = "cover" },
                 ["& .home-block-content"] = new System.Collections.Generic.Dictionary<string, object> { ["margin"] = "88px 40px 124px" },
@@ -56,18 +57,72 @@ namespace AntDesign.Docs.Pages
             ["sponsorColumn"] = new System.Collections.Generic.Dictionary<string, object> { ["padding"] = "16px 12px" },
             ["sponsorCard"] = new System.Collections.Generic.Dictionary<string, object> { ["marginTop"] = 16 },
             ["bannerTitle"] = new System.Collections.Generic.Dictionary<string, object> { ["fontSize"] = "3.7em" },
+            ["homeNews"] = new System.Collections.Generic.Dictionary<string, object>
+            {
+                ["display"] = "grid", ["gridTemplateColumns"] = "minmax(0,368fr) minmax(0,376fr) minmax(0,376fr)", ["gap"] = 40,
+                ["width"] = "100%", ["maxWidth"] = 1200, ["margin"] = "-311px auto 0", ["paddingInline"] = 0, ["boxSizing"] = "border-box", ["position"] = "relative", ["zIndex"] = 2,
+                ["@media(max-width:767.98px)"] = new System.Collections.Generic.Dictionary<string, object> { ["gridTemplateColumns"] = "1fr", ["gap"] = 16, ["marginTop"] = 0, ["paddingInline"] = 16 }
+            },
+            ["newsCard"] = new System.Collections.Generic.Dictionary<string, object>
+            {
+                ["position"] = "relative", ["display"] = "flex", ["flexDirection"] = "column", ["justifyContent"] = "space-between",
+                ["minWidth"] = 0, ["minHeight"] = 198, ["padding"] = "20px 24px", ["boxSizing"] = "border-box",
+                ["fontFamily"] = "-apple-system, 'system-ui', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'",
+                ["border"] = "1px solid var(--ant-color-border-secondary,#f0f0f0)", ["borderRadius"] = 8,
+                ["background"] = "color-mix(in srgb, var(--ant-color-bg-container, #fff) 30%, transparent)", ["color"] = "var(--ant-color-text,#1f1f1f)", ["textDecoration"] = "none",
+                ["transition"] = "box-shadow .2s,border-color .2s", ["&:hover"] = new System.Collections.Generic.Dictionary<string, object> { ["borderColor"] = "var(--ant-color-primary,#1677ff)", ["boxShadow"] = "0 6px 20px rgba(0,0,0,.08)" },
+                ["& h2"] = new System.Collections.Generic.Dictionary<string, object> { ["margin"] = "0 0 8px", ["fontSize"] = 16, ["fontWeight"] = 600, ["lineHeight"] = "24px", ["color"] = "var(--ant-color-text,#1f1f1f)" },
+                ["& p"] = new System.Collections.Generic.Dictionary<string, object> { ["margin"] = 0, ["fontSize"] = 14, ["lineHeight"] = "22px", ["color"] = "var(--ant-color-text-tertiary,rgba(0,0,0,.45))" },
+                ["& time"] = new System.Collections.Generic.Dictionary<string, object> { ["marginTop"] = 24, ["fontSize"] = 14, ["lineHeight"] = "22px", ["color"] = "var(--ant-color-text,#1f1f1f)" },
+                ["@media(max-width:767.98px)"] = new System.Collections.Generic.Dictionary<string, object>
+                {
+                    ["minHeight"] = 160, ["padding"] = 20,
+                    ["& p"] = new System.Collections.Generic.Dictionary<string, object> { ["fontSize"] = 16, ["lineHeight"] = "26px" }
+                }
+            },
+            ["newsRibbon"] = new System.Collections.Generic.Dictionary<string, object>
+            {
+                ["fontFamily"] = "AlibabaSans, -apple-system, 'system-ui', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif",
+                ["& .ant-ribbon-text"] = new System.Collections.Generic.Dictionary<string, object> { ["color"] = "#fff" }
+            },
+            ["newsHotCard"] = new System.Collections.Generic.Dictionary<string, object>
+            {
+                ["fontFamily"] = "AlibabaSans, -apple-system, 'system-ui', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif"
+            },
+            ["sponsorRail"] = new System.Collections.Generic.Dictionary<string, object>
+            {
+                ["display"] = "flex", ["alignItems"] = "center", ["justifyContent"] = "center", ["gap"] = 0,
+                ["fontFamily"] = "-apple-system, BlinkMacSystemFont, 'system-ui', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif",
+                ["width"] = "100%", ["maxWidth"] = 1200, ["height"] = 55, ["margin"] = "32px auto 26px", ["padding"] = "20px 0 0", ["boxSizing"] = "border-box",
+                ["borderTop"] = "1px solid var(--ant-color-border-secondary,#f0f0f0)", ["overflowX"] = "auto", ["scrollbarWidth"] = "none", ["position"] = "relative", ["zIndex"] = 2,
+                ["@media(max-width:767.98px)"] = new System.Collections.Generic.Dictionary<string, object> { ["justifyContent"] = "flex-start", ["paddingInline"] = 16, ["minHeight"] = 80 }
+            },
+            ["sponsorRailLabel"] = new System.Collections.Generic.Dictionary<string, object> { ["flex"] = "none", ["marginRight"] = 16, ["color"] = "var(--ant-color-text-quaternary,rgba(0,0,0,.25))", ["fontSize"] = 11, ["letterSpacing"] = "0.5px", ["whiteSpace"] = "nowrap", ["textTransform"] = "uppercase" },
+            ["sponsorRailItem"] = new System.Collections.Generic.Dictionary<string, object>
+            {
+                ["display"] = "flex", ["flex"] = "none", ["alignItems"] = "center", ["gap"] = 8, ["padding"] = "6px 14px",
+                ["color"] = "var(--ant-color-text-secondary,rgba(0,0,0,.65))", ["fontSize"] = 14, ["fontWeight"] = 400, ["textDecoration"] = "none", ["whiteSpace"] = "nowrap",
+                ["&:hover"] = new System.Collections.Generic.Dictionary<string, object> { ["color"] = "var(--ant-color-text,#1f1f1f)" },
+                ["& img"] = new System.Collections.Generic.Dictionary<string, object> { ["display"] = "block", ["width"] = 22, ["height"] = 22, ["borderRadius"] = "50%", ["objectFit"] = "contain" },
+                ["& span"] = new System.Collections.Generic.Dictionary<string, object> { ["fontSize"] = 13, ["fontWeight"] = 500 }
+            },
+            ["sponsorSeparator"] = new System.Collections.Generic.Dictionary<string, object> { ["flex"] = "none", ["width"] = 1, ["height"] = 16, ["marginInline"] = 4, ["background"] = "var(--ant-color-border-secondary,#f0f0f0)" },
             ["banner"] = new System.Collections.Generic.Dictionary<string, object>
             {
                 ["position"] = "relative", ["height"] = 640, ["overflow"] = "hidden",
-                ["display"] = "flex", ["alignItems"] = "center", ["justifyContent"] = "center",
+                ["display"] = "flex", ["alignItems"] = "flex-start", ["justifyContent"] = "center",
                 ["perspective"] = "800px", ["transform"] = "translateZ(1000px)",
-                ["& .home-banner-holder"] = new System.Collections.Generic.Dictionary<string, object> { ["position"] = "relative", ["zIndex"] = 1, ["width"] = "100%" },
+                ["& .home-banner-holder"] = new System.Collections.Generic.Dictionary<string, object> { ["position"] = "relative", ["zIndex"] = 1, ["width"] = "100%", ["paddingTop"] = 26 },
                 ["& .home-banner-content"] = new System.Collections.Generic.Dictionary<string, object> { ["margin"] = "0 auto", ["paddingInline"] = "var(--ant-padding-xl)", ["textAlign"] = "center" },
                 ["& .home-banner-content p"] = new System.Collections.Generic.Dictionary<string, object> { ["margin"] = "var(--ant-margin-lg) 0 0", ["fontSize"] = "calc(var(--ant-font-size-lg) * 1.5)", ["fontWeight"] = 400, ["color"] = "var(--ant-color-text-tertiary)" },
                 ["& .home-banner-content-operations"] = new System.Collections.Generic.Dictionary<string, object> { ["marginTop"] = "var(--ant-margin-xl)", ["display"] = "flex", ["justifyContent"] = "center", ["gap"] = "var(--ant-margin)" },
                 ["@media (max-width: 575.99px)"] = new System.Collections.Generic.Dictionary<string, object>
                 {
-                    ["height"] = "auto", ["minHeight"] = 640, ["boxSizing"] = "border-box", ["paddingBlock"] = "96px 64px",
+                    ["height"] = "auto", ["minHeight"] = 380, ["boxSizing"] = "border-box", ["paddingBlock"] = "48px 40px",
+                    ["& .home-banner-holder"] = new System.Collections.Generic.Dictionary<string, object> { ["paddingTop"] = 0 },
+                    ["& .home-banner-content"] = new System.Collections.Generic.Dictionary<string, object> { ["transform"] = "none" },
+                    ["& .home-banner-normal"] = new System.Collections.Generic.Dictionary<string, object> { ["fontSize"] = "clamp(42px,12vw,64px)" },
+                    ["& .home-banner-content p"] = new System.Collections.Generic.Dictionary<string, object> { ["fontSize"] = 20, ["lineHeight"] = "30px" },
                     ["& .home-banner-content-operations"] = new System.Collections.Generic.Dictionary<string, object> { ["flexWrap"] = "wrap" },
                 },
                 ["& .home-card-logo"] = new System.Collections.Generic.Dictionary<string, object> { ["position"] = "relative" },
@@ -85,7 +140,6 @@ namespace AntDesign.Docs.Pages
 
         private MoreProps[] _moreArticles = { };
 
-        private Sponsor[] _sponsors = { };
         [Inject] private DemoService DemoService { get; set; }
         [Inject] private ILocalizationService Language { get; set; }
 
@@ -134,7 +188,6 @@ namespace AntDesign.Docs.Pages
             _recommends = await DemoService.GetRecommend();
             _products = await DemoService.GetProduct();
             //_moreArticles = await DemoService.GetMore();
-            _sponsors = await DemoService.GetSponsors();
             await InvokeAsync(StateHasChanged);
         }
 

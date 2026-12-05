@@ -1,5 +1,6 @@
 ---
-order: 10
+order: 101
+debug: true
 title:
   zh-CN: 嵌套在标签页中
   en-US: Nested in tabs

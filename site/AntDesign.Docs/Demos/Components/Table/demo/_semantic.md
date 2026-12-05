@@ -1,8 +1,8 @@
 ---
-order: 16
+order: 1000
 title:
-  zh-CN: Semantic DOM
-  en-US: Semantic DOM
+  zh-CN: Semantic DOM 检查器
+  en-US: Semantic DOM inspector
 ---
 
 ## zh-CN

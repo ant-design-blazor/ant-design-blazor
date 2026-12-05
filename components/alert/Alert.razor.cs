@@ -55,6 +55,18 @@ namespace AntDesign
         public string CloseText { get; set; }
 
         /// <summary>
+        /// Custom close icon. When not set, the component renders its default close icon.
+        /// </summary>
+        [Parameter]
+        public RenderFragment CloseIcon { get; set; }
+
+        /// <summary>
+        /// Whether the close button is disabled.
+        /// </summary>
+        [Parameter]
+        public bool CloseDisabled { get; set; }
+
+        /// <summary>
         /// Additional content of Alert
         /// </summary>
         [Parameter]
@@ -71,6 +83,12 @@ namespace AntDesign
         /// </summary>
         [Parameter]
         public string Message { get; set; }
+
+        /// <summary>
+        /// Preferred alert title. When set, it takes precedence over the legacy Message parameter.
+        /// </summary>
+        [Parameter]
+        public string Title { get; set; }
 
         /// <summary>
         /// Template for content

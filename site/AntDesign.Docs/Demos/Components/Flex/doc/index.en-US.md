@@ -25,13 +25,19 @@ Flex. Available since `0.17.0`.
 
 > This component is available since `0.17.0`. The default behavior of Flex in horizontal mode is to align upward, In vertical mode, aligns the stretch, You can adjust this via properties.
 
-| Property  | Description                                                                | type                                                                    | Default              | Version |
-|-----------|----------------------------------------------------------------------------|-------------------------------------------------------------------------|----------------------| --- |
-| Vertical  | Obsolete, use `Direction = FlexDirection.Vertical`                          | boolean                                                                 | `false`              |  |
-| Direction | Sets the direction of the flex, either horizontal or vertical              | FlexDirection                                                           | `false`              |  |
-| Wrap      | Set whether the element is displayed in a single line or in multiple lines | FlexWrap                                                                | `FlexWrap.NoWrap`    |  |
-| Justify   | Sets the alignment of elements in the direction of the main axis           | FlexJustify                                                             | `FlexJustify.Normal` |  |
-| Align     | Sets the alignment of elements in the direction of the cross axis          | FlexAlign                                                               | `FlexAlign.Normal`    |  |
-| Flex      | flex CSS shorthand properties                                              | reference [flex](https://developer.mozilla.org/en-US/docs/Web/CSS/flex) | normal               |  |
-| Gap       | Sets the gap between grids                                                 | `small` \| `middle` \| `large` \| string \| number                      | -                    |  |
+| Property | Description | Type | Default | Version | Global Config |
+| --- | --- | --- | --- | --- | --- |
+| Vertical | Is the flex direction vertical (flex-direction: column). | boolean | false | 5.10.0 | × |
+| Wrap | Sets whether the element is displayed on one line or multiple lines. | nowrap \| wrap \| wrap-reverse \| boolean | nowrap | 5.17.0 (boolean) | × |
+| Justify | Alignment of elements along the main axis (justify-content). | normal \| string | normal | - | × |
+| Align | Alignment of elements along the cross axis (align-items). | normal \| string | normal | - | × |
+| Flex (FlexCss) | CSS flex shorthand value. | string | normal | - | × |
+| Gap | Gap between items. | small \| medium \| large \| string \| number | - | - | × |
+| Component | Custom root element type. | string | div | - | × |
+| Orientation | Direction of the flex layout. | horizontal \| vertical | horizontal | - | × |
 
+### Blazor compatibility parameters
+
+| Property | Description | Type | Default |
+| --- | --- | --- | --- |
+| Direction | Legacy direction parameter; Orientation takes precedence when set. | FlexDirection | Horizontal |

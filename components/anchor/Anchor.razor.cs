@@ -7,9 +7,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
+using AntDesign.Core.Documentation;
 using AntDesign.JsInterop;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.AspNetCore.Components.Rendering;
 
 namespace AntDesign
 {
@@ -38,11 +40,18 @@ namespace AntDesign
 
         /// <summary>Semantic class names for root, item, itemTitle, and indicator.</summary>
         [Parameter]
+        [PublicApi("6.0.0")]
         public IReadOnlyDictionary<string, string> ClassNames { get; set; }
 
         /// <summary>Semantic inline styles for root, item, itemTitle, and indicator.</summary>
         [Parameter]
+        [PublicApi("6.0.0")]
         public IReadOnlyDictionary<string, string> Styles { get; set; }
+
+        /// <summary>Data-driven anchor links, including nested children. Prefer this over child AnchorLink elements.</summary>
+        [Parameter]
+        [PublicApi("5.1.0")]
+        public IReadOnlyList<AnchorItem> Items { get; set; }
 
         /// <summary>Anchor layout direction: vertical or horizontal.</summary>
         [Parameter]
@@ -176,6 +185,34 @@ namespace AntDesign
             if (string.IsNullOrWhiteSpace(baseStyle)) return customStyle;
             if (string.IsNullOrWhiteSpace(customStyle)) return baseStyle;
             return $"{baseStyle.Trim().TrimEnd(';')}; {customStyle}";
+        }
+
+        private RenderFragment RenderItems() => builder => RenderItems(builder, Items);
+
+        private static void RenderItems(RenderTreeBuilder builder, IReadOnlyList<AnchorItem> items)
+        {
+            if (items == null)
+                return;
+
+            foreach (var item in items)
+            {
+                if (item == null)
+                    continue;
+
+                builder.OpenComponent<AnchorLink>(0);
+                builder.SetKey(item.Key ?? item.Href);
+                builder.AddAttribute(1, nameof(AnchorLink.Href), item.Href);
+                builder.AddAttribute(2, nameof(AnchorLink.Target), item.Target);
+                builder.AddAttribute(3, nameof(AnchorLink.Title), item.Title);
+                builder.AddAttribute(4, nameof(AnchorLink.TargetOffset), item.TargetOffset);
+                builder.AddAttribute(5, nameof(AnchorLink.Replace), item.Replace);
+                builder.AddAttribute(6, nameof(AnchorLink.TitleContent), item.TitleContent);
+                if (item.Children?.Count > 0)
+                {
+                    builder.AddAttribute(7, nameof(AnchorLink.ChildContent), (RenderFragment)(childBuilder => RenderItems(childBuilder, item.Children)));
+                }
+                builder.CloseComponent();
+            }
         }
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -368,12 +405,14 @@ namespace AntDesign
                    .Contains(anchorLink.Href))
             {
                 _links.Add(anchorLink);
+                _linksChanged = true;
             }
         }
 
         void IAnchor.Remove(AnchorLink anchorLink)
         {
-            _links.Remove(anchorLink);
+            if (_links.Remove(anchorLink))
+                _linksChanged = true;
         }
 
         void IAnchor.Clear()

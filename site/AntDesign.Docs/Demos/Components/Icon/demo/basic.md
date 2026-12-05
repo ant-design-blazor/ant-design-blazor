@@ -7,8 +7,8 @@ title:
 
 ## zh-CN
 
-直接使用生成式图标组件；`Outlined`、`Filled` 后缀区分主题。通过 `Spin` 开启旋转动画，通过 `Rotate` 设置 SVG 的旋转角度。
+从 `AntDesign.Icons` 导入图标组件；不同主题通过图标名称后缀区分。设置 `Spin` 属性可显示旋转动画。
 
 ## en-US
 
-Use generated icon components directly; the `Outlined` and `Filled` suffixes select the theme. Set `Spin` for animation and `Rotate` for the SVG rotation angle.
+Import icon components from `AntDesign.Icons`. Each icon's theme is indicated by its name suffix. Set `Spin` to show the spinning animation.

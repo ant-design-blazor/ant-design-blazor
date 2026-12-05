@@ -2,7 +2,7 @@
 order: 2
 title:
   zh-CN: 自动调整字符大小
-  en-US: Auto Font Size
+  en-US: Autoset Font Size
 ---
 
 ## zh-CN

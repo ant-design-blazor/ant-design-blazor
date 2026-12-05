@@ -1,0 +1,47 @@
+<section class="markdown icon-how-to-use">
+    <h2 id="how-to-use">@(IsChinese ? "使用方法" : "How to use")</h2>
+    <p>
+        @if (IsChinese)
+        {
+            <text>使用图标前，请安装 <code>AntDesign</code> NuGet 包：</text>
+        }
+        else
+        {
+            <text>Before using icons, install the <code>AntDesign</code> NuGet package:</text>
+        }
+    </p>
+
+    <Tabs Size="TabSize.Small" DefaultActiveKey="dotnet">
+        <TabPane Key="dotnet" Tab=".NET CLI">
+            <pre><code>dotnet add package AntDesign</code></pre>
+        </TabPane>
+        <TabPane Key="package-manager" Tab="Package Manager">
+            <pre><code>Install-Package AntDesign</code></pre>
+        </TabPane>
+        <TabPane Key="csproj" Tab="PackageReference">
+            <pre><code>&lt;PackageReference Include="AntDesign" Version="6.*" /&gt;</code></pre>
+        </TabPane>
+    </Tabs>
+
+    <Alert Type="AlertType.Info" ShowIcon="true"
+           Message="Tips"
+           Description="@(IsChinese
+               ? "AntDesign v6 内置 SVG 图标。"
+               : "AntDesign v6 includes SVG icons.")" />
+
+    @if (IsChinese)
+    {
+        <div class="icon-how-to-use-extra">
+            <p>通过 <code>Type</code> 指定图标名称，<code>Theme</code> 设置为 <code>Outline</code>、<code>Fill</code> 或 <code>TwoTone</code>。下方可搜索图标库会展示可用图标。</p>
+            <h3 id="designers-exclusive">设计师专属</h3>
+            <p>安装 <a href="https://kitchen.alipay.com">Kitchen Sketch 插件 💎</a>，即可拖拽使用 Ant Design 和 Iconfont 图标，并关联自己的项目。</p>
+        </div>
+    }
+    
+</section>
+
+@code {
+    [Parameter] public string Language { get; set; }
+
+    private bool IsChinese => Language == "zh-CN";
+}

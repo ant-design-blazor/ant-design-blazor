@@ -1,5 +1,5 @@
 ---
-order: 10
+order: 4
 title:
   zh-CN: 分页
   en-US: Pagination

@@ -1,5 +1,5 @@
 ---
-order: 11
+order: 7
 title:
   zh-CN: 粘贴上传
   en-US: Upload by Pasting

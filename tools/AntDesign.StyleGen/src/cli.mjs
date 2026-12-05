@@ -15,6 +15,7 @@ import { renderSeedTokenDefaults } from './seed-token-defaults.mjs';
 import { generateReactThemeReference } from './react-theme-reference.mjs';
 import { extractPreviewThemeMetadata, extractPreviewAlgorithm, extractCompatibleV4Defaults } from './preview-theme-metadata.mjs';
 import { syncColorSpec } from './color-spec-catalog.mjs';
+import ts from 'typescript';
 
 const usage = `Usage:
   node src/cli.mjs sync --antd-path <path> [--blazor-path <path>] [--revision <revision>] --output <path>
@@ -637,8 +638,9 @@ async function syncV6(args) {
   await generateReactThemeReference(antdPath, themeReference);
   const globalTokenCount = await syncGlobalTokenDocs({
     metadataPath: join(antdPath, 'components/version/token-meta.json'),
-    englishPath: join(blazorPath, 'docs/customize-theme.en-US.md'),
-    chinesePath: join(blazorPath, 'docs/customize-theme.zh-CN.md'),
+    defaultValuesPath: join(blazorPath, 'docs/antd-v6/react-global-token-defaults.json'),
+    englishPaths: [join(blazorPath, 'docs/customize-theme.en-US.md'), join(blazorPath, 'site/AntDesign.Docs/wwwroot/docs/customize-theme.en-US.md')],
+    chinesePaths: [join(blazorPath, 'docs/customize-theme.zh-CN.md'), join(blazorPath, 'site/AntDesign.Docs/wwwroot/docs/customize-theme.zh-CN.md')],
   });
   await writeLlmsTokenInputs({ ir: join(irOutput, 'style-ir.json'), antdPath, output: join(blazorPath, 'docs/antd-v6/llms-tokens.json') });
   await generatePreviewThemeCatalog({ ir: join(irOutput, 'themes.json'), 'antd-path': antdPath, output: generatedThemes });
@@ -888,7 +890,74 @@ function parseThemeLiteral(value, replacements = {}) {
 }
 
 function extractThemeObject(source, property, replacements = {}) {
-  return parseThemeLiteral(findObjectAfter(source, property), replacements);
+  const file = ts.createSourceFile('preview-theme.ts', source, ts.ScriptTarget.Latest, true);
+  const declarations = new Map();
+  const collect = node => {
+    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer) {
+      declarations.set(node.name.text, node.initializer);
+    }
+    ts.forEachChild(node, collect);
+  };
+  collect(file);
+
+  const readPropertyName = name => ts.isIdentifier(name) || ts.isStringLiteral(name) ? name.text : undefined;
+  const evaluate = (node, resolving = new Set()) => {
+    if (!node) return undefined;
+    if (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isTypeAssertionExpression(node) || ts.isSatisfiesExpression(node)) {
+      return evaluate(node.expression, resolving);
+    }
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return node.text;
+    if (ts.isNumericLiteral(node)) return Number(node.text);
+    if (node.kind === ts.SyntaxKind.TrueKeyword) return true;
+    if (node.kind === ts.SyntaxKind.FalseKeyword) return false;
+    if (ts.isIdentifier(node)) {
+      if (Object.hasOwn(replacements, node.text)) return replacements[node.text];
+      const declaration = declarations.get(node.text);
+      if (!declaration || resolving.has(node.text)) return undefined;
+      const next = new Set(resolving);
+      next.add(node.text);
+      return evaluate(declaration, next);
+    }
+    if (ts.isObjectLiteralExpression(node)) {
+      const result = {};
+      for (const member of node.properties) {
+        if (ts.isSpreadAssignment(member)) {
+          const spread = evaluate(member.expression, resolving);
+          if (spread && typeof spread === 'object' && !Array.isArray(spread)) Object.assign(result, spread);
+        } else if (ts.isPropertyAssignment(member)) {
+          const name = readPropertyName(member.name);
+          if (name !== undefined) result[name] = evaluate(member.initializer, resolving);
+        } else if (ts.isShorthandPropertyAssignment(member)) {
+          result[member.name.text] = evaluate(member.name, resolving);
+        }
+      }
+      return result;
+    }
+    if (ts.isArrayLiteralExpression(node)) return node.elements.map(item => evaluate(item, resolving));
+    if (ts.isPropertyAccessExpression(node)) {
+      const object = evaluate(node.expression, resolving);
+      return object?.[node.name.text];
+    }
+    if (ts.isElementAccessExpression(node)) {
+      const object = evaluate(node.expression, resolving);
+      const index = evaluate(node.argumentExpression, resolving);
+      return object?.[index];
+    }
+    if (ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.MinusToken) return -evaluate(node.operand, resolving);
+    return undefined;
+  };
+
+  let result;
+  const find = node => {
+    if (result !== undefined) return;
+    if (ts.isPropertyAssignment(node) && readPropertyName(node.name) === property && ts.isObjectLiteralExpression(node.initializer)) {
+      result = evaluate(node.initializer);
+      return;
+    }
+    ts.forEachChild(node, find);
+  };
+  find(file);
+  return result ?? parseThemeLiteral(findObjectAfter(source, property), replacements);
 }
 
 function findNamedObject(source, name) {
@@ -919,7 +988,27 @@ function mergeThemeObjects(base, override) {
 
 function findUnresolvedSpreads(source, property) {
   const object = findObjectAfter(source, property);
-  return object ? [...object.matchAll(/\.\.\.([^,}]+)/g)].map((match) => `${property}:${match[1].trim()}`) : [];
+  if (!object) return [];
+  const file = ts.createSourceFile('preview-theme.ts', source, ts.ScriptTarget.Latest, true);
+  const localLiteralDeclarations = new Set();
+  const collect = node => {
+    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer) {
+      let initializer = node.initializer;
+      while (ts.isParenthesizedExpression(initializer) || ts.isAsExpression(initializer)
+        || ts.isTypeAssertionExpression(initializer) || ts.isSatisfiesExpression(initializer)) {
+        initializer = initializer.expression;
+      }
+      if (ts.isObjectLiteralExpression(initializer) || ts.isArrayLiteralExpression(initializer)) {
+        localLiteralDeclarations.add(node.name.text);
+      }
+    }
+    ts.forEachChild(node, collect);
+  };
+  collect(file);
+  return [...object.matchAll(/\.\.\.([^,}]+)/g)]
+    .map((match) => match[1].trim())
+    .filter(reference => !/^[A-Za-z_$][\w$]*$/.test(reference) || !localLiteralDeclarations.has(reference))
+    .map(reference => `${property}:${reference}`);
 }
 
 function toCsharpStringDictionary(value) {

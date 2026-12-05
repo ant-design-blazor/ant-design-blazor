@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using Microsoft.AspNetCore.Components;
+using System.Threading.Tasks;
 
 namespace AntDesign
 {
@@ -68,13 +69,13 @@ namespace AntDesign
 
         protected internal void MarkStateHasChanged() => StateHasChanged();
 
-        private void OnClick()
+        private Task OnClick()
         {
             if (Disabled || Parent.Disabled)
             {
-                return;
+                return Task.CompletedTask;
             }
-            Parent.Select(this);
+            return Parent.Select(this);
         }
 
         protected override void Dispose(bool disposing)

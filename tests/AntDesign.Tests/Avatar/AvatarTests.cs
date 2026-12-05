@@ -108,6 +108,23 @@ namespace AntDesign.Tests.Avatar
         }
 
         [Fact]
+        public void Gap_controls_horizontal_text_inset()
+        {
+            JSInterop
+                .Setup<HtmlElement>("AntDesign.interop.domInfoHelper.getInfo", _ => true)
+                .SetResult(new HtmlElement { OffsetWidth = 56 });
+            JSInterop
+                .Setup<DomRect>("AntDesign.interop.domInfoHelper.getBoundingClientRect", _ => true)
+                .SetResult(new DomRect { Width = 64 });
+
+            var cut = RenderComponent<AntDesign.Avatar>(parameters => parameters
+                .Add(x => x.Text, "KR")
+                .Add(x => x.Gap, 8));
+
+            Assert.Contains("transform: scale(0.857", cut.Find(".ant-avatar-string").GetAttribute("style"));
+        }
+
+        [Fact]
         public void ItShouldRenderAndScaleTextProperlyWhenUnableToGetJsInfo()
         {
             JSInterop

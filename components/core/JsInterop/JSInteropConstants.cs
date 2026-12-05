@@ -18,6 +18,7 @@ namespace AntDesign
         public static string GetBoundingClientRects => DomInfoHelper.GetBoundingClientRects;
         public static string GetFirstChildDomInfo => DomInfoHelper.GetFirstChildDomInfo;
         public static string GetElementsDomInfo => DomInfoHelper.GetElementsDomInfo;
+            public static string GetElementsDomInfoArray => DomInfoHelper.GetElementsDomInfoArray;
         public static string GetActiveElement => DomInfoHelper.GetActiveElement;
         public static string GetScroll => DomInfoHelper.GetScroll;
         public static string HasFocus => DomInfoHelper.HasFocus;
@@ -158,6 +159,7 @@ namespace AntDesign
             public static string GetInfo => $"{FUNC_PREFIX}getInfo";
 
             public static string GetElementsDomInfo => $"{FUNC_PREFIX}getElementsInfo";
+            public static string GetElementsDomInfoArray => $"{FUNC_PREFIX}getElementsInfoArray";
             public static string GetBoundingClientRect => $"{FUNC_PREFIX}getBoundingClientRect";
             public static string GetBoundingClientRects => $"{FUNC_PREFIX}getBoundingClientRects";
             public static string GetFirstChildDomInfo => $"{FUNC_PREFIX}getFirstChildDomInfo";
@@ -251,10 +253,20 @@ namespace AntDesign
             public static string CreateIconFromfontCN => $"{FUNC_PREFIX}createIconFromfontCN";
         }
 
+        public static class TypographyComponentHelper
+        {
+            private const string FUNC_PREFIX = JSInteropConstants.FUNC_PREFIX + "typographyHelper.";
+            public static string UpdateEllipsisMiddle => $"{FUNC_PREFIX}updateEllipsisMiddle";
+            public static string UpdateExpandableEllipsisLabel => $"{FUNC_PREFIX}updateExpandableEllipsisLabel";
+        }
+
         public static class ImageComponentHelper
         {
             private const string FUNC_PREFIX = JSInteropConstants.FUNC_PREFIX + "imageHelper.";
             public static string ImgDragAndDrop => $"{FUNC_PREFIX}imgDragAndDrop";
+            public static string SetupFocusTrap => $"{FUNC_PREFIX}setupFocusTrap";
+            public static string RestoreFocus => $"{FUNC_PREFIX}restoreFocus";
+            public static string MountPreview => $"{FUNC_PREFIX}mountPreview";
         }
 
         public static class InputComponentHelper
@@ -299,6 +311,7 @@ namespace AntDesign
             public static string DeleteOverlayFromContainer => $"{FUNC_PREFIX}deleteOverlayFromContainer";
             public static string BindImmediateOpen => $"{FUNC_PREFIX}bindImmediateOpen";
             public static string PrepareOverlayWidthForShow => $"{FUNC_PREFIX}prepareOverlayWidthForShow";
+            public static string GetImmediateOverlayState => $"{FUNC_PREFIX}getImmediateOverlayState";
             public static string RevealOverlayForShow => $"{FUNC_PREFIX}revealOverlayForShow";
         }
 
@@ -360,6 +373,7 @@ namespace AntDesign
             public static string ScrollToIndex => FUNC_PREFIX + "selectHelper.scrollToIndex";
             public static string CancelScroll => FUNC_PREFIX + "selectHelper.cancelScroll";
             public static string AttachVirtualList => FUNC_PREFIX + "selectHelper.attachVirtualList";
+            public static string UpdateVirtualListItemHeight => FUNC_PREFIX + "selectHelper.updateVirtualListItemHeight";
             public static string DetachVirtualList => FUNC_PREFIX + "selectHelper.detachVirtualList";
             public static string ShowScrollbar => FUNC_PREFIX + "selectHelper.showScrollbar";
         }

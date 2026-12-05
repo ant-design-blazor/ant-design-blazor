@@ -1,5 +1,5 @@
 ---
-order: 32
+order: 1011
 title:
   zh-CN: 面板渲染
   en-US: Render Panel

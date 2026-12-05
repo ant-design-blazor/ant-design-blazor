@@ -51,25 +51,33 @@ Since 0.16.0, Table has supported ordinary classes, record, interface, and abstr
 | RerenderStrategy | Used to control the ShouldRender property. Can be used to specify that a property should be rerendered only when it has been modified | [RerenderStrategy](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/core/RerenderStrategy.cs) | RerenderStrategy.Always |
 | RowTemplate | Row template | RenderFragment | - |
 | ExpandTemplate | Expand content template | RenderFragment<RowData<TItem>> | - |
+| ExpandIcon | Custom expandable-row icon renderer; receives the row record, expanded state, and an `OnExpand` callback. React `expandable.expandIcon` equivalent. | RenderFragment<TableExpandIconContext<TItem>> | - |
+| ForceRender | Render expandable row content before the row is expanded. In virtual mode, only mounted rows are rendered. React `expandable.forceRender` equivalent. | bool | false |
+| ExpandRowByClick | Toggle expandable rows by clicking anywhere on the row. React `expandable.expandRowByClick` equivalent. | bool | false |
 | ShowExpandAll | Show an expand/collapse-all control for expandable rows on the current page. Only applies with `ExpandTemplate`. React `showExpandAll` equivalent. | bool | false |
 | OnExpandAll | Callback invoked with the next expanded state when the expand-all control is clicked. React `onExpandAll` equivalent. | EventCallback<bool> | - |
 | OnExpandedRowsChange | Callback invoked with the keys of expanded rows when expansion changes. React `onExpandedRowsChange` equivalent. | EventCallback<IEnumerable<string>> | - |
+| ExpandedRowKeys | Controlled expanded row keys matched against `RowKey`. Omit it for uncontrolled expansion. | IEnumerable<string> | - |
+| ExpandedRowKeysChanged | Callback used by `@bind-ExpandedRowKeys` when requested expanded keys change. | EventCallback<IEnumerable<string>> | - |
 | DataSource | Data Sources | IEnumerable<TItem> | - |
 | DefaultExpandMaxLevel | Maximum depth for `DefaultExpandAllRows`, preventing unbounded expansion in cyclic data. Blazor-only. | int | 4 |
 | DefaultExpandAllRows | Initially, whether to expand all rows | bool | false |
 | DefaultExpandedRowKeys | Initially expanded row keys, matched against `RowKey` | string[] | [] |
 | RowExpandable | Set whether to allow row expansion | bool | false | - |
 | TreeChildren | Used to select child nodes when displaying tree data | Func<TItem, IEnumerable<TItem>> | - |
+| ChildrenColumnName | Property containing child rows for tree data. React `childrenColumnName` equivalent; `TreeChildren` takes precedence when both are set. | string | - |
 | OnChange | Triggered when paging, sorting, and filtering changes | EventCallback<QueryModel<TItem>> | - |
 | OnRow | Set row attributes | Func<RowData<TItem>, Dictionary<string, object>> | - |
 | OnHeaderRow | Set header row attributes | Func<Dictionary<string, object>> | - |
 | Loading | Is the table loading | bool | false |
 | Title | Table title | string | - |
 | TitleTemplate | Title template | RenderFragment | - |
+| Caption | Native table caption rendered before the column group and header. React `caption` equivalent. | RenderFragment | - |
 | GroupTitleTemplate | Row group title template | RenderFragment | - |
 | GroupFooterTemplate | Group foot template, often used to aggregate statistics | RenderFragment<GroupResult<TItem>> | - |
 | Footer | Table Footer | string | - |
 | FooterTemplate | Footer Template | RenderFragment | - |
+| Summary | Render summary rows from the currently displayed data. React `summary` equivalent. | RenderFragment<IEnumerable<TItem>> | - |
 | Size | Table size. `Default` maps to React's `large` size (the default); `Medium` maps to `medium`; `Small` maps to `small`. | [TableSize](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/table/TableSize.cs) | TableSize.Default |
 | Column | Shared default properties for child columns; corresponds to React's `column` configuration. | TableColumnDefaults | - |
 | Locale | Default copywriting settings, currently including sorting, filtering, and empty data copywriting | [TableLocale](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/table/TableLocale.cs) | LocaleProvider.CurrentLocale.Table |
@@ -95,7 +103,10 @@ Since 0.16.0, Table has supported ordinary classes, record, interface, and abstr
 | OnExpand | Triggered when the expand icon is clicked | EventCallback<RowData<TItem>> | - |
 | SortDirections | Supported sorting methods, covering sortDirections in Table | [SortDirection[]](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/core/SortDirection.cs) | SortDirection.Preset.Default |
 | ShowSorterTooltip | Whether to show sorter tooltips, or configure which header area triggers them. React-compatible. | bool \| TableSorterTooltipOptions | TableSorterTooltipOptions |
-| StickyOffsetHeader | Enables sticky header behavior and sets its top offset in pixels; corresponds to React's `sticky.offsetHeader`. | int? | - |
+| Sticky | Enables the sticky header and horizontal scrollbar. React `sticky` boolean equivalent. | bool | false |
+| StickyOffsetHeader | Sets the sticky header's top offset in pixels. React `sticky.offsetHeader` equivalent; also enables sticky behavior. | int? | - |
+| StickyOffsetScroll | Sets the sticky horizontal scrollbar's bottom offset in pixels. React `sticky.offsetScroll` equivalent; also enables sticky behavior. | int? | - |
+| StickyContainer | Element used as the sticky scrollbar's viewport and scroll container. React `sticky.getContainer` equivalent; defaults to the browser window. | ElementReference? | - |
 | RemoteDataSource | Explicitly mark data as server-side when total-based detection is insufficient. Blazor-only. | bool | false |
 | Responsive | Enable small-screen layout and responsive column hiding below 960px. Blazor-only. | bool | false |
 | EmptyTemplate | Custom content shown when the table has no rows. Blazor-only; React uses `locale.emptyText`. | RenderFragment | - |
@@ -128,25 +139,67 @@ React's `pagination` object is composed from Blazor's `PageIndex`, `PageSize`,
 `Total`, `HidePagination`, `PaginationPosition`/`PaginationPlacement`, and
 `PaginationTemplate`; the change callbacks are `PageIndexChanged`,
 `PageSizeChanged`, `TotalChanged`, `OnPageIndexChange`, and `OnPageSizeChange`.
-React's `expandable` object is represented by `ExpandTemplate`,
+React's `expandable` object is represented by `ExpandTemplate`, `ForceRender`,
 `DefaultExpandAllRows`, `DefaultExpandedRowKeys`, `DefaultExpandMaxLevel`,
-`RowExpandable`, `ExpandedRowClassName`, `OnExpand`, and
+`ExpandRowByClick`, `RowExpandable`, `ExpandedRowClassName`, `OnExpand`, and
 `ExpandIconColumnIndex`. These are Blazor's component-shaped equivalents, not
 single object-valued parameters. React's `components` prop, which replaces
 internal table elements, has no Blazor Table equivalent.
 
+React's controlled `expandedRowKeys` maps to `ExpandedRowKeys`; use
+`ExpandedRowKeysChanged` or `@bind-ExpandedRowKeys` to synchronize changes.
+Passing `null` or an empty sequence controls the table with no expanded rows,
+while omitting `ExpandedRowKeys` leaves expansion uncontrolled.
+
 React's `columns` array is declared with Blazor `<Column>` child components or
 `ColumnDefinitions`. A React `sorter` config maps to `Sortable`,
-`SorterCompare`, and `SorterMultiple`; `DefaultSortOrder` sets only the initial
-sort order, so the controlled `sortOrder` prop is not currently available.
-React `filterDropdownProps` maps partially to `FilterDropdownOpen`,
-`FilterDropdownAutoClose`, and `GetPopupContainer`. `expandedRowRender` maps to
-`ExpandTemplate`, while controlled `expandedRowKeys`, `expandRowByClick`, and a
-custom `expandIcon` renderer are not currently available.
+`SorterCompare`, and `SorterMultiple`; `DefaultSortOrder` sets the initial sort
+order, while `SortOrder` provides controlled sorting state.
+React `rowSelection` is composed from a `<Selection>` column. `Type`,
+`CheckStrictly`, `GetCheckboxProps`, `GetTitleCheckboxProps`, `HideSelectAll`,
+`ColumnTitle`, `ColumnTitleTemplate`, `PreserveSelectedRowKeys`, `Selections`,
+and `CellRender` cover the corresponding selection-column options; they do not
+cover every React `rowSelection` callback or configuration (not every React
+callback is represented);
+Table's `SelectedRows`/`SelectedRowsChanged` binding and `OnSelectAll` cover the
+selection state callbacks. `PreserveSelectedRowKeys` keeps selected records
+when their keys are removed from a client-side data source. React `align`, `columnWidth`, and `fixed` map to the
+inherited `Selection.Align`, `Width`, and `Fixed` parameters; `Width` accepts a
+CSS size string. Each custom `Selections` action uses `TableSelectionMenuItem`
+and receives the enabled row keys on the current page. Set `Selections` to
+`true` to show Select all data, Invert current page, and Select none actions.
+Disabled rows keep their current selection state in these built-in actions.
+React `scroll.x`/`scroll.y` map to the string dimensions
+`ScrollX`/`ScrollY`; `scrollToFirstRowOnChange` maps to
+`ScrollToFirstRowOnChange`. React's boolean `scroll.x=true` and numeric dimensions
+do not have direct Blazor equivalents.
+React `filterDropdownProps` maps to `FilterDropdownProps` for popup placement,
+arrow, overflow adjustment, root class, popup container, and popup rendering;
+`FilterDropdownOpen`, `FilterDropdownAutoClose`, and
+`OnFilterDropdownOpenChange` control its visibility.
+`expandedRowRender` maps to `ExpandTemplate`, and `expandable.expandIcon` maps to
+`ExpandIcon`. Its context exposes the record, current expanded state, and an
+`OnExpand` callback for custom icon markup.
+
+React's controlled `filteredValue` maps to Blazor's `FilteredValue` and
+`FilteredValueChanged` (or `@bind-FilteredValue`). `DefaultFilteredValue`
+continues to provide the uncontrolled initial value. Supplying `FilteredValue`
+as `null` or an empty sequence controls the column with no selected filters,
+while omitting it leaves the filter uncontrolled. `Filtered` controls the filter
+indicator. Column `ShouldCellUpdate` receives the current and previous row records;
+return `false` to retain the previous cell content. Table-level `RerenderStrategy`
+controls a separate rendering boundary. Set a stable `RowKey` when replacing record
+instances so Table can match the new record with its previous row.
+Use `OnCellClick` to handle data-cell clicks and receive the source row record
+and mouse event. `Summary` receives the currently displayed rows (after sorting,
+filtering, and pagination) and renders summary `<tr>` content; declarative
+`<SummaryRow>` remains available for fixed and component-based summaries.
+React `sticky.getContainer` maps to the `StickyContainer` `ElementReference`; when omitted, the browser window is used.
+React `prefixCls` and `dropdownPrefixCls` do not have public Blazor equivalents; `ConfigProvider` does not currently expose prefix customization.
 
 ### Column
 
-The Column definition of the previous version, For .NET 6 and above, `PropertyColumn` is recommended.
+The Column definition from earlier versions. For .NET 6 and above, `PropertyColumn` is recommended.
 
 | Parameter             | Instruction             | Type                         | Defaults |
 | ---------------- | ---------------- | ---------------------------- | ------ |
@@ -160,7 +213,10 @@ The Column definition of the previous version, For .NET 6 and above, `PropertyCo
 | SortDirections | Supported sorting method | [SortDirection[]](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/core/SortDirection.cs) | - |
 | SortIcon | Render a custom sorter icon. The `SortDirection?` context is null when unsorted. React `sortIcon` equivalent. | RenderFragment<SortDirection?> | - |
 | DefaultSortOrder | Default sort order | [SortDirection](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/core/SortDirection.cs) | - |
+| SortOrder | Controlled current sort order. Use `SortDirection.None` or `null` to clear it; Table `OnChange` reports requested changes. React `sortOrder` equivalent. | SortDirection? | - |
 | OnCell | Set cell properties | Func<CellData, Dictionary<string, object>> | - |
+| ShouldCellUpdate | Decide whether this column's content is regenerated for a changed row record. Receives current and previous records; return `false` to retain the previous content. | Func<object, object, bool> | - |
+| OnCellClick | Handle data-cell clicks; receives the row record as `object` and `MouseEventArgs`. React `onCellClick` equivalent. | Func<object, MouseEventArgs, Task> | - |
 | OnHeaderCell | Set header cell properties | Func<Dictionary<string, object>> | - |
 | Width | Set the column width. | string | - |
 | MinWidth | Set the minimum column width in pixels. Works with automatic table layout, matching React's `minWidth`. | int? | - |
@@ -168,8 +224,14 @@ The Column definition of the previous version, For .NET 6 and above, `PropertyCo
 | Filterable | Whether to show filter | bool | false |
 | Filters | Specify the column to filter the menu | IEnumerable<TableFilter<TData>> | - |
 | FilterMultiple | Specify filter multiple selection and single selection | bool | true |
+| FilterDropdownOpen | Control whether the filter dropdown is open. Leave unset to use internal toggle behavior. | bool? | - |
+| FilterDropdownProps | Configure filter popup placement, arrow, overflow adjustment, root class, popup container, or custom popup rendering. | TableFilterDropdownOptions | - |
+| FilterDropdownAutoClose | Close the filter dropdown when clicking outside. | bool | true |
+| OnFilterDropdownOpenChange | Callback invoked when the filter dropdown requests an open-state change. React `onFilterDropdownOpenChange` equivalent. | EventCallback<bool> | - |
 | FilterOnClose | Apply selected filter values when the default filter dropdown closes. Set to `false` to require confirmation with the dropdown's OK button. React `filterOnClose` equivalent. | bool | true |
 | DefaultFilteredValue | Filter values selected by default when the column is initialized. React `defaultFilteredValue` equivalent. | IEnumerable<TData> | - |
+| FilteredValue | Controlled selected filter values. Pass `null` or an empty sequence to control the column with no selected values; omit it for uncontrolled filtering. | IEnumerable | - |
+| FilteredValueChanged | Callback when confirmed selected filter values change; bind with `FilteredValue` for controlled filtering. | EventCallback<IEnumerable> | - |
 | FilterResetToDefaultFilteredValue | When true, Reset restores `DefaultFilteredValue`; Reset changes only the pending selection and leaves confirmation to OK, matching React. | bool | false |
 | OnFilter | Filter current data | Expression<Func<TData, TData, bool>> | - |
 | FilterDropdown | Custom Filter Dropdown Template | RenderFragment | - |
@@ -189,11 +251,24 @@ Inherit from `Column`.
 
 ### Selection
 
-| Parameter             | Instruction             | Type                         | Defaults |
-| ---------------- | ---------------- | ---------------------------- | ------ |
-| CheckStrictly | Check table row precisely; parent row and children rows are not associated | boolean | true |
-| Type | `checkbox` or `radio` | `checkbox` \| `radio` | `checkbox` | 
-| Disabled         |  Whether to disable check     |      bool            |   false      |
+| Parameter | Instruction | Type | Default | Version |
+| --- | --- | --- | --- | --- |
+| CheckStrictly | Check table rows independently; parent and child rows are not associated. | bool | true | - |
+| Type | `checkbox` or `radio`. | SelectionType | Checkbox | - |
+| Disabled | Whether to disable this selection column. | bool | false | - |
+| HideSelectAll | Hide the select-all checkbox in the header. | bool | false | 6.7.0 |
+| PreserveSelectedRowKeys | Keep selected records when their keys are removed from a client-side data source. It does not prune selections for server-side data sources. | bool | false | 6.7.0 |
+| ColumnTitle | Set static content for the selection column header. | RenderFragment | - | 6.7.0 |
+| ColumnTitleTemplate | Customize the header with access to the default select-all checkbox. | RenderFragment&lt;RenderFragment&gt; | - | 6.7.0 |
+| GetTitleCheckboxProps | Return additional attributes for the header checkbox. Its checked state remains table-controlled; an `onChange` or `CheckedChange` delegate can observe the requested state. | Func&lt;IDictionary&lt;string, object&gt;&gt; | - | 6.7.0 |
+| GetCheckboxProps | Return additional checkbox attributes for a row, based on its record. `disabled` is combined with the row and column disabled state; checked state and change handlers remain table-controlled. | Func&lt;object, IDictionary&lt;string, object&gt;&gt; | - | - |
+| Align | Align the selection column. Inherited from `ColumnBase`. | ColumnAlign | Left | - |
+| Width | Set the selection column width using a CSS size string, such as `32px`. Inherited from `ColumnBase`. | string | - | - |
+| Fixed | Fix the selection column to the left or right. Inherited from `ColumnBase`. | ColumnFixPlacement? | - | - |
+| Selections | Set to `true` to show built-in select, invert, and clear actions, or provide custom dropdown actions. The dropdown is hidden when `HideSelectAll` is true. | OneOf&lt;bool, IReadOnlyList&lt;TableSelectionMenuItem&gt;&gt; | false | 6.7.0 |
+| CellRender | Customize each selection cell. | RenderFragment&lt;CellData&gt; | - | - |
+
+Each `TableSelectionMenuItem` has a `Key`, `Text`, and `OnSelect` callback. The callback receives the keys of enabled rows on the current page.
 
 ### GenerateColumns
 

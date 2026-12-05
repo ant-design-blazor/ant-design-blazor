@@ -1,5 +1,5 @@
 ---
-order: 18
+order: 9
 title:
   zh-CN: 变体
   en-US: Variants

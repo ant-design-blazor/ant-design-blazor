@@ -1,7 +1,7 @@
 ---
-order: 4
+order: 13
 title:
-  en-US: Border, Title and Footer
+  en-US: border, title and footer
   zh-CN: 带边框
 ---
 

@@ -1,5 +1,5 @@
 ---
-order: 21
+order: 4
 title:
   zh-CN: 切换选择器
   en-US: Switchable

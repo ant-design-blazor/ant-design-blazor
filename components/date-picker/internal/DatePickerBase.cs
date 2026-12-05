@@ -460,6 +460,13 @@ namespace AntDesign
         public Func<DateTime, DateTime, RenderFragment> DateRender { get; set; }
 
         /// <summary>
+        /// Provides custom panel templates.
+        /// </summary>
+        [Parameter]
+        [PublicApi("5.14.0")]
+        public DatePickerComponents Components { get; set; }
+
+        /// <summary>
         /// Custom rendering for month cells
         /// </summary>
         // TODO: need locale

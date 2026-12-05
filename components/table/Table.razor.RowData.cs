@@ -15,6 +15,10 @@ namespace AntDesign
         private readonly Dictionary<int, RowData<TItem>> _rootRowDataCache;
         private readonly HashSet<TItem> _showItemHashs;
 
+        private bool _expandedRowKeysParameterSupplied;
+
+        private HashSet<string> _controlledExpandedRowKeys = new(StringComparer.Ordinal);
+
         private void FlushCache()
         {
             if (!_hasInitialized || !_dataSourceCache.Any())
@@ -121,7 +125,7 @@ namespace AntDesign
             }
 
             currentDataItem.Data = data;
-            currentDataItem.Children = TreeChildren?.Invoke(data);
+            currentDataItem.Children = GetTreeChildren(data);
             // this row cache may be for children rows
             rowCache ??= _rootRowDataCache;
 
@@ -132,7 +136,9 @@ namespace AntDesign
                 {
                     Key = dataHashCode.ToString(),
                     DataKey = dataKey,
-                    Expanded = (DefaultExpandAllRows && level < DefaultExpandMaxLevel) || DefaultExpandedRowKeys?.Contains(dataKey) == true
+                    Expanded = _expandedRowKeysParameterSupplied
+                        ? _controlledExpandedRowKeys.Contains(dataKey)
+                        : (DefaultExpandAllRows && level < DefaultExpandMaxLevel) || DefaultExpandedRowKeys?.Contains(dataKey) == true
                 };
                 rowCache.Add(dataHashCode, currentRowData);
             }
@@ -141,6 +147,10 @@ namespace AntDesign
             currentRowData.RowIndex = rowIndex;
             currentRowData.PageIndex = PageIndex;
             currentRowData.DataKey = RowKey?.Invoke(data)?.ToString() ?? dataHashCode.ToString();
+            if (_expandedRowKeysParameterSupplied)
+            {
+                currentRowData.Expanded = _controlledExpandedRowKeys.Contains(currentRowData.DataKey);
+            }
 
             if (currentDataItem.HasChildren && (level < DefaultExpandMaxLevel || currentRowData.Expanded))
             {
@@ -169,7 +179,7 @@ namespace AntDesign
 
                 yield return item;
 
-                var children = TreeChildren?.Invoke(item);
+                var children = GetTreeChildren(item);
 
                 if (children?.Any() == true)
                 {

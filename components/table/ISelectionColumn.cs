@@ -18,6 +18,8 @@ namespace AntDesign
 
         public bool CheckStrictly { get; set; }
 
+        public bool PreserveSelectedRowKeys { get; }
+
         internal IList<ISelectionColumn> RowSelections { get; }
 
         internal void StateHasChanged();

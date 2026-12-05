@@ -48,7 +48,7 @@
                     </div>
                 </div>
                 <Dropdown @ref="_moreDropdown" OnVisibleChange="OnVisibleChange"
-                          OverlayClassName="@SemanticClass("popup.root", null)"
+                          OverlayClassName="@SemanticClass("popup.root", "ant-tabs-dropdown")"
                           OverlayStyle="@SemanticStyle("popup.root")">
                     <Overlay>
                         @if (MorePopupRender != null)
@@ -63,8 +63,8 @@
                             @foreach (var pane in _invisibleTabs)
                             {
                                 <li class="ant-tabs-dropdown-menu-item @(pane.Disabled?$"ant-tabs-dropdown-menu-item-disabled":string.Empty)"
-                                    id="@($"rc-tabs-{Id}-more-popup-{pane.Key}")" role="option" aria-disabled="false"
-                                    aria-selected="false" aria-controls="@($"rc-tabs-{Id}-more-popup-{pane.Key}")"
+                                    id="@($"rc-tabs-{Id}-more-popup-{pane.Key}")" role="option" aria-disabled="@(pane.Disabled ? "true" : "false")"
+                                    aria-selected="@(pane.IsActive ? "true" : "false")" aria-controls="@pane.TabId"
                                     @onclick="(e)=>HandleTabClick(pane)">
                                     @if (pane.TabTemplate != null)
                                     {
@@ -81,8 +81,8 @@
                     </Overlay>
                     <Unbound>
                         <div @ref="context.Current" class="@_operationClass" @onclick:preventDefault>
-                            <button tabindex="-1" class="ant-tabs-nav-more" id="rc-tabs-0-more" aria-expanded="false"
-                                aria-haspopup="listbox" aria-hidden="true" aria-controls="rc-tabs-0-more-popup"
+                            <button tabindex="0" class="ant-tabs-nav-more" id="@($"rc-tabs-{Id}-more")" aria-expanded="@(_moreDropdownVisible ? "true" : "false")"
+                                aria-haspopup="listbox" aria-controls="@($"rc-tabs-{Id}-more-popup")"
                                 style="@_operationStyle" type="button">
                                 <Icon Type="ellipsis" />
                             </button>

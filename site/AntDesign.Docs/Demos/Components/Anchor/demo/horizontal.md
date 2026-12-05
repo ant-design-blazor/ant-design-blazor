@@ -1,5 +1,5 @@
 ---
-order: 1
+order: 2
 title:
   zh-CN: 水平锚点
   en-US: Horizontal anchor

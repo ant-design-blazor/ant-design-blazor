@@ -23,11 +23,16 @@ export function extractParameters(source) {
   // declaration cannot accidentally capture the following parameter.
   const pattern = /\[Parameter(?:\([^\)]*\))?\](?:(?!\[Parameter)[\s\S])*?\bpublic\s+(?<type>[\w<>,?.\[\]() :]+?)\s+(?<name>[A-Za-z_]\w*)\s*(?:\/\/[^\r\n]*)?\s*\{/g;
   for (const match of source.matchAll(pattern)) {
+    // PublicApi is commonly placed before Parameter on component properties.
+    // Preserve that version as well as attributes placed after Parameter.
+    const precedingAttributes = source.slice(0, match.index).match(/\[\s*PublicApi(?:Attribute)?\s*\(\s*"([^"]+)"\s*\)\s*\]\s*$/);
     parameters.push({
       name: match.groups.name,
       type: match.groups.type.trim().replace(/\s+/g, ' '),
       optional: true,
-      releaseVersion: match[0].match(/\[\s*PublicApi(?:Attribute)?\s*\(\s*"([^"]+)"\s*\)\s*\]/)?.[1] ?? null,
+      releaseVersion: match[0].match(/\[\s*PublicApi(?:Attribute)?\s*\(\s*"([^"]+)"\s*\)\s*\]/)?.[1]
+        ?? precedingAttributes?.[1]
+        ?? null,
     });
   }
   return parameters;

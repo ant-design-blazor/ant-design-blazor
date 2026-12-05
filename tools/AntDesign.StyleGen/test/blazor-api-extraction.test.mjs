@@ -21,3 +21,14 @@ test('extracts Blazor parameters with extra attributes and custom accessors', ()
   assert.equal(parameters[1].type, 'Dictionary<string, object>');
   assert.equal(parameters[1].releaseVersion, null);
 });
+
+test('extracts PublicApi version placed before Parameter', () => {
+  const parameters = extractParameters(`
+    [PublicApi("1.7.0")]
+    [Parameter]
+    public bool ExpandRowByClick { get; set; }
+  `);
+
+  assert.equal(parameters[0].name, 'ExpandRowByClick');
+  assert.equal(parameters[0].releaseVersion, '1.7.0');
+});

@@ -3,6 +3,7 @@ import test from 'node:test';
 import { JSDOM } from 'jsdom';
 import {
   compareReactDemoNames,
+  filterRoutesBySelection,
   getReferencedOverlayRoots,
   isElementRenderedInCurrentState,
   matchComponentRoutes,
@@ -97,4 +98,11 @@ test('pairs route slugs and reports unmatched React components', () => {
   assert.deepEqual(result.matched.map(({ react }) => react.slug), ['auto-complete']);
   assert.deepEqual(result.missing.map(({ slug }) => slug), ['float-button']);
   assert.deepEqual(result.extra.map(({ slug }) => slug), ['button']);
+});
+
+test('limits focused inventory runs to selected matched and missing routes', () => {
+  const routes = [{ slug: 'select' }, { slug: 'button' }];
+  const selected = new Set(['select']);
+  assert.deepEqual(filterRoutesBySelection(routes, selected), [{ slug: 'select' }]);
+  assert.deepEqual(filterRoutesBySelection(routes, selected, (route) => route.reactSlug ?? route.slug), [{ slug: 'select' }]);
 });

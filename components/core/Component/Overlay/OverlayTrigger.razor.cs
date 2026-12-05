@@ -806,6 +806,16 @@ namespace AntDesign.Internal
                 return;
             }
 
+            // Select renders its list in a body-level portal. When an overlay
+            // (for example ColorPicker) contains a Select, interacting with
+            // that nested list must not be treated as an outside click by the
+            // parent overlay.
+            if (element.TryGetProperty("__antSelectDropdownClick", out var selectDropdownClick)
+                && selectDropdownClick.ValueKind == JsonValueKind.True)
+            {
+                return;
+            }
+
             if (!IsOverlayShow())
             {
                 return;

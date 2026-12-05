@@ -1,6 +1,7 @@
 ---
+order: 33
 title:
-  en-US: Column defaults
+  en-US: Shared column props
   zh-CN: 列默认配置
 ---
 

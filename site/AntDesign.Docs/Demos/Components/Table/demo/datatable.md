@@ -1,5 +1,5 @@
 ---
-order: 2.1
+order: 1017
 title:
   en-US: DataTable Support
   zh-CN: DataTable 支持

@@ -9,11 +9,16 @@ namespace AntDesign.Tests.Theming
         [Fact]
         public void ContainsAllReactPreviewThemesInStableOrder()
         {
-            Assert.Equal(13, GeneratedPreviewThemes.All.Count);
-            Assert.Equal(new[] { "light", "mui", "shadcn", "bootstrap", "cartoon", "dark", "illustration", "glass", "geek", "lark", "blossom", "v4", "serene" }, GeneratedPreviewThemes.All.Select(theme => theme.Key));
+            Assert.Equal(14, GeneratedPreviewThemes.All.Count);
+            Assert.Equal(new[] { "light", "mui", "shadcn", "bootstrap", "cartoon", "dark", "illustration", "glass", "geek", "lobe", "lark", "blossom", "v4", "serene" }, GeneratedPreviewThemes.All.Select(theme => theme.Key));
             Assert.Equal("dark", GeneratedPreviewThemes.All.Single(theme => theme.Key == "dark").Algorithm);
             Assert.Equal("dark", GeneratedPreviewThemes.All.Single(theme => theme.Key == "geek").Algorithm);
             Assert.Equal("Document", GeneratedPreviewThemes.All.Single(theme => theme.Key == "lark").Name);
+            var lobe = GeneratedPreviewThemes.All.Single(theme => theme.Key == "lobe");
+            Assert.Equal("LobeHub", lobe.Name);
+            Assert.Equal("#222222", lobe.Tokens["colorPrimary"]);
+            Assert.Equal("#ffffff", lobe.Tokens["colorBgBase"]);
+            Assert.Empty(lobe.Unresolved);
             Assert.All(GeneratedPreviewThemes.All, theme => Assert.NotEmpty(theme.Icon));
             Assert.All(GeneratedPreviewThemes.All, theme => Assert.False(string.IsNullOrWhiteSpace(theme.ReactSource)));
             var light = GeneratedPreviewThemes.All.Single(theme => theme.Key == "light");

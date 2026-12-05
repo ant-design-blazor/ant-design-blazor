@@ -15,6 +15,7 @@ namespace AntDesign.Tests.Theming
             Assert.Equal("38", light["fontSizeHeading1"]);
             Assert.Equal("16", light["fontSizeHeading5"]);
             Assert.Equal("1.5", light["lineHeightHeading5"]);
+            Assert.Equal("1.5714285714285714", light["lineHeight"]);
             Assert.Equal("0.1s", light["motionDurationFast"]);
             Assert.Equal("#4096ff", light["colorPrimaryHover"]);
             Assert.Equal(light["colorError3"], light["colorErrorBgActive"]);
@@ -97,9 +98,15 @@ namespace AntDesign.Tests.Theming
         {
             Assert.Equal("12px", CssVariableValueFormatter.Format("paddingSM", "12"));
             Assert.Equal("14px", CssVariableValueFormatter.Format("fontSize", "14"));
-            Assert.Equal("1.57142857142857", CssVariableValueFormatter.Format("lineHeight", "1.57142857142857"));
+            Assert.Equal("1.5714285714285714", CssVariableValueFormatter.Format("lineHeight", "1.5714285714285714"));
             Assert.Equal("0", CssVariableValueFormatter.Format("padding", "0"));
             Assert.Equal("0.2s", CssVariableValueFormatter.Format("motionDurationFast", "0.2s"));
+        }
+
+        [Fact]
+        public void SerializesFloatingPointTokensWithRoundTripPrecision()
+        {
+            Assert.Equal("1.5714285714285714", TokenCssSerializer.SerializeValue(22d / 14d));
         }
     }
 }

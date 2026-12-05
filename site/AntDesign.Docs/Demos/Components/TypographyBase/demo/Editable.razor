@@ -6,11 +6,13 @@
 <Paragraph Editable EditConfig="noEnterIconStr">@noEnterIconStr.Text</Paragraph>
 <Paragraph Editable EditConfig="lengthLimitedStr">@lengthLimitedStr.Text</Paragraph>
 
-<Title Level="1" Editable EditConfig="h1">@h1.Text</Title>
-<Title Level="2" Editable EditConfig="h2">@h2.Text</Title>
-<Title Level="3" Editable EditConfig="h3">@h3.Text</Title>
-<Title Level="4" Editable EditConfig="h4">@h4.Text</Title>
-<Title Level="5" Editable EditConfig="h5">@h5.Text</Title>
+<div style="display: flex; flex-direction: column; gap: 24px;">
+    <Title Level="1" Editable EditConfig="h1" Style="margin: 0; height: calc(1lh + 10px);">@h1.Text</Title>
+    <Title Level="2" Editable EditConfig="h2" Style="margin: 0; height: calc(1lh + 10px);">@h2.Text</Title>
+    <Title Level="3" Editable EditConfig="h3" Style="margin: 0; height: calc(1lh + 10px);">@h3.Text</Title>
+    <Title Level="4" Editable EditConfig="h4" Style="margin: 0; height: calc(1lh + 10px);">@h4.Text</Title>
+    <Title Level="5" Editable EditConfig="h5" Style="margin: 0; height: calc(1lh + 10px);">@h5.Text</Title>
+</div>
 <Divider />
 
 <Paragraph Copyable>Simple copyable text</Paragraph>

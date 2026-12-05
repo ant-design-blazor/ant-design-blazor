@@ -5,13 +5,13 @@
         <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
         <Divider>Text</Divider>
         <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
-        <Divider Orientation="DividerOrientation.Left">Left Text</Divider>
+        <Divider TitlePlacement="start">Left Text</Divider>
         <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
-        <Divider Orientation="DividerOrientation.Right">Right Text</Divider>
+        <Divider TitlePlacement="end">Right Text</Divider>
         <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
-        <Divider Orientation="DividerOrientation.Left" Styles="@_marginZeroStyles">Left Text margin with 0</Divider>
+        <Divider TitlePlacement="start" OrientationMargin="@(0.0)" Styles="@_marginZeroStyles">Left Text margin with 0</Divider>
         <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
-        <Divider Orientation="DividerOrientation.Right" Styles="@_marginEdgeStyles">Right Text margin with 50px</Divider>
+        <Divider TitlePlacement="end" OrientationMargin="@("50px")" Styles="@_marginEdgeStyles">Right Text margin with 50px</Divider>
         <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
     </div>
 </ConfigProvider>

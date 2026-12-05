@@ -1,6 +1,7 @@
 ---
+order: 39
 title:
-  en-US: Pagination settings
+  en-US: Pagination Settings
   zh-CN: 分页设置
 ---
 

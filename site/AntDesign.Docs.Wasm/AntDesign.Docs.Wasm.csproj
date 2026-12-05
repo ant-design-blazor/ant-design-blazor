@@ -6,6 +6,9 @@
     <BlazorWebAssemblyLoadAllGlobalizationData>false</BlazorWebAssemblyLoadAllGlobalizationData>
     <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
     <RequiresAspNetWebAssets>true</RequiresAspNetWebAssets>
+    <!-- blazor.webassembly.js imports the dotnet runtime from the fixed dotnet.js path;
+         keep it un-fingerprinted because loadBootResource intentionally uses the default URI. -->
+    <WasmFingerprintDotnetJs>false</WasmFingerprintDotnetJs>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(HostedDocsClient)' == 'true'">

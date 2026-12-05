@@ -1,5 +1,5 @@
 ---
-order: 2
+order: 9
 title:
   zh-CN: 替换历史记录
   en-US: Replace history

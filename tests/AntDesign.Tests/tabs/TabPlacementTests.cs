@@ -5,6 +5,8 @@ namespace AntDesign.Tests.Tabs;
 
 public sealed class TabPlacementTests : AntDesignTestBase
 {
+    public TabPlacementTests() => JSInterop.Mode = JSRuntimeMode.Loose;
+
     [Fact]
     public void Start_and_end_map_to_logical_sides_in_ltr()
     {

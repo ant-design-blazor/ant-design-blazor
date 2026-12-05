@@ -37,6 +37,7 @@ The following APIs are shared by DatePicker, YearPicker, MonthPicker, RangePicke
 | --- | --- | --- | --- | --- |
 | allowClear（TODO） | Whether to show clear button | boolean | true |  |
 | ChangeOnClose | Saving the input value after blur (when the mouse clicked outside the input)  | boolean | false                                                                                                       |  |
+| Components | Replace the date picker panel with a custom `RenderFragment<DatePickerPanelContext>`. The context exposes the visible date and `OnHover`/`OnSelect` callbacks. Other picker panels and button/input overrides are not currently customizable. | `DatePickerComponents` | - | 5.14.0 |
 | autoFocus | get focus when component mounted | boolean | false |  |
 | BoundaryAdjustMode | `Dropdown` adjustment strategy (when for example browser resize is happening)         | TriggerBoundaryAdjustMode    | TriggerBoundaryAdjustMode.InView         |
 | className | picker className | string | '' |  |

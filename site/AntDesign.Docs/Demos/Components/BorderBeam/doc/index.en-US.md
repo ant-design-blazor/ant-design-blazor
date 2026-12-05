@@ -4,6 +4,7 @@ group: Other
 type: Other
 title: BorderBeam
 description: Animated decorative beam along a container border.
+tag: 6.4.0
 ---
 
 ## When To Use
@@ -25,16 +26,16 @@ Use BorderBeam to add a decorative moving highlight to a container, such as a fe
 
 ## API
 
-| Parameter | Description | Type | Default |
-| --- | --- | --- | --- |
-| Count | Number of evenly spaced beams | int | 1 |
-| Color | Beam color or gradient stops; the trailing segment fades to transparent | `OneOf<string, IReadOnlyList<BorderBeamGradientStop>>` | - |
-| Duration | Seconds for one circuit | double? | 6 |
-| LineWidth | Beam thickness, such as `2px` | string | 1px |
-| Outset | Outward offset from the host border | string | computed from host border |
-| Size | Length of the visible beam segment | string | 100px |
+| Parameter | Description | Type | Default | Version |
+| --- | --- | --- | --- | --- |
+| Count | Number of evenly spaced beams | int | 1 | 6.6.0 |
+| Color | Beam color or gradient stops; the trailing segment fades to transparent | `OneOf<string, IReadOnlyList<BorderBeamGradientStop>>` | - | 6.4.0 |
+| Duration | Seconds for one circuit | double? | 6 | 6.5.0 |
+| LineWidth | Beam thickness; numbers are interpreted as pixels | `OneOf<double, string>?` | global line width | 6.5.0 |
+| Outset | Outward offset from the host border; numbers are interpreted as pixels | `OneOf<double, string>?` | computed from host border | 6.4.0 |
+| Size | Length of the visible beam segment; numbers are interpreted as pixels | `OneOf<double, string>?` | 100px | 6.5.0 |
 
-Place `<BorderBeam />` inside the positioned container that it decorates. The host needs a positioning context, usually `position: relative`.
+Place `<BorderBeam />` in a positioned container's decoration slot, such as `Card.Decoration`. The host needs a positioning context, usually `position: relative`. Unlike React, Blazor currently renders the decoration from this host slot rather than wrapping arbitrary `ChildContent`.
 
 ```razor
 <div style="position:relative; overflow:hidden; border:1px solid #eee; border-radius:12px; padding:24px">

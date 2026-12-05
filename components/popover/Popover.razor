@@ -33,9 +33,12 @@
                  OnOverlayMouseEnter="OnOverlayMouseEnter"
                  OnOverlayMouseLeave="OnOverlayMouseLeave"
                  OnOverlayMouseUp="OnOverlayMouseUp">
-            <div class="ant-popover-arrow">
-                <span class="ant-popover-arrow-content"></span>
-            </div>
+            @if (Arrow)
+            {
+                <div class="ant-popover-arrow">
+                    <span class="ant-popover-arrow-content"></span>
+                </div>
+            }
             <div class="ant-popover-container" role="tooltip">
                 @if (TitleTemplate != null || !string.IsNullOrWhiteSpace(Title))
                 {

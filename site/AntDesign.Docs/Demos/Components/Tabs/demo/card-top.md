@@ -1,5 +1,5 @@
 ---
-order: 10
+order: 17
 title:
   zh-CN: 卡片式页签容器
   en-US: Container of card type Tab

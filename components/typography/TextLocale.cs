@@ -10,5 +10,6 @@ namespace AntDesign
         public string Copy { get; set; } = "Copy";
         public string Copied { get; set; } = "Copied";
         public string Expand { get; set; } = "Expand";
+        public string Collapse { get; set; } = "Collapse";
     }
 }

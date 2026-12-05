@@ -1,5 +1,5 @@
 ---
-order: 16
+order: 10
 title:
   zh-CN: 栅格拖拽排序
   en-US: Grid drag sorting

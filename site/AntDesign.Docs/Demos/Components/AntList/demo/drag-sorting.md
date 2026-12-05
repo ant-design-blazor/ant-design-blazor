@@ -1,5 +1,5 @@
 ---
-order: 14
+order: 8
 title:
   zh-CN: 拖拽排序
   en-US: Drag sorting

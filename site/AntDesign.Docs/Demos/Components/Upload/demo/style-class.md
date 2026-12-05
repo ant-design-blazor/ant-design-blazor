@@ -1,5 +1,5 @@
 ---
-order: 17
+order: 20
 title:
   zh-CN: 自定义语义样式
   en-US: Custom semantic DOM styling

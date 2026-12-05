@@ -1,5 +1,5 @@
 ---
-order: 18
+order: 16
 title:
   zh-CN: 自定义操作图标和额外信息
   en-US: Custom action icon and extra info

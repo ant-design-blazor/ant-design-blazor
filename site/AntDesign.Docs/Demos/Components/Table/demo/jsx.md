@@ -1,6 +1,7 @@
 ---
+order: 1
 title:
-  en-US: JSX Composition
+  en-US: JSX style API
   zh-CN: JSX 组合
 ---
 

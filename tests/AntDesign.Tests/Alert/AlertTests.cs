@@ -243,6 +243,30 @@ namespace AntDesign.Tests.Alert
         }
 
         [Fact]
+        public void ItShouldPreferTitleOverLegacyMessage()
+        {
+            var systemUnderTest = RenderComponent<AntDesign.Alert>(parameters => parameters
+                .Add(x => x.Title, "Preferred title")
+                .Add(x => x.Message, "Legacy message"));
+
+            systemUnderTest.Find(".ant-alert-title").TextContent.Should().Be("Preferred title");
+        }
+
+        [Fact]
+        public void ItShouldRenderCustomDisabledCloseButton()
+        {
+            RenderFragment closeIcon = builder => builder.AddContent(0, "Dismiss");
+            var systemUnderTest = RenderComponent<AntDesign.Alert>(parameters => parameters
+                .Add(x => x.Closable, true)
+                .Add(x => x.CloseDisabled, true)
+                .Add(x => x.CloseIcon, closeIcon));
+
+            var closeButton = systemUnderTest.Find("button.ant-alert-close-icon");
+            closeButton.HasAttribute("disabled").Should().BeTrue();
+            closeButton.TextContent.Trim().Should().Be("Dismiss");
+        }
+
+        [Fact]
         public void ItShouldRenderMessageTemplate()
         {
             RenderFragment fragment = builder =>
