@@ -3,6 +3,8 @@
 // See the LICENSE file in the project root for more information.
 
 using Bunit;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.AspNetCore.Components.Web;
 using Xunit;
 
@@ -87,6 +89,38 @@ namespace AntDesign.Tests.Carousel
             cut.Find(".slick-list").KeyDown(new KeyboardEventArgs { Key = "ArrowLeft" });
 
             Assert.Contains("slick-active", cut.Find(".slick-slide[data-index='2']").ClassName);
+        }
+
+        [Fact]
+        public void Slick_go_to_parameter_navigates_when_its_value_changes()
+        {
+            JSInterop.Mode = Bunit.JSRuntimeMode.Loose;
+            JSInterop.Setup<AntDesign.JsInterop.DomRect>(AntDesign.JSInteropConstants.GetBoundingClientRect, _ => true)
+                .SetResult(new AntDesign.JsInterop.DomRect());
+            RenderFragment slides = builder =>
+            {
+                for (var index = 0; index < 3; index++)
+                {
+                    var sequence = index;
+                    builder.OpenComponent<AntDesign.CarouselSlick>(sequence * 2);
+                    builder.AddAttribute(sequence * 2 + 1, nameof(AntDesign.CarouselSlick.ChildContent), (RenderFragment)(content => content.AddContent(0, $"Slide {sequence}")));
+                    builder.CloseComponent();
+                }
+            };
+            var cut = RenderComponent<AntDesign.Carousel>(parameters => parameters
+                .Add(x => x.Infinite, false)
+                .Add(x => x.SlickGoTo, 1)
+                .Add(x => x.ChildContent, slides));
+
+            Assert.Contains("slick-active", cut.Find(".slick-slide[data-index='1']").ClassName);
+
+            cut.SetParametersAndRender(parameters => parameters
+                .Add(x => x.Infinite, false)
+                .Add(x => x.SlickGoTo, 2)
+                .Add(x => x.ChildContent, slides));
+
+            Assert.Contains("slick-active", cut.Find(".slick-slide[data-index='2']").ClassName);
+            Assert.DoesNotContain("slick-active", cut.Find(".slick-slide[data-index='1']").ClassName);
         }
     }
 }

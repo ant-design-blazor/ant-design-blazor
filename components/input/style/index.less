@@ -83,6 +83,51 @@
   .compact-item(@input-prefix-cls);
 }
 
+// Input variants exposed by React v6.
+.@{input-prefix-cls}-filled,
+.@{input-prefix-cls}-affix-wrapper-filled {
+  background-color: @input-addon-bg;
+  border-color: transparent;
+
+  &:hover {
+    background-color: @input-addon-bg;
+    border-color: @input-hover-border-color;
+  }
+
+}
+
+.@{input-prefix-cls}-filled:focus,
+.@{input-prefix-cls}-filled.@{input-prefix-cls}-focused,
+.@{input-prefix-cls}-affix-wrapper-filled.@{input-prefix-cls}-affix-wrapper-focused {
+  background-color: @input-bg;
+  border-color: @input-hover-border-color;
+  box-shadow: 0 0 0 2px fade(@input-hover-border-color, 20%);
+}
+
+.@{input-prefix-cls}-borderless,
+.@{input-prefix-cls}-affix-wrapper-borderless {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.@{input-prefix-cls}-underlined,
+.@{input-prefix-cls}-affix-wrapper-underlined {
+  border: 0;
+  border-bottom: @border-width-base @border-style-base @input-border-color;
+  border-radius: 0;
+  box-shadow: none;
+
+}
+
+.@{input-prefix-cls}-underlined:hover,
+.@{input-prefix-cls}-underlined:focus,
+.@{input-prefix-cls}-underlined.@{input-prefix-cls}-focused,
+.@{input-prefix-cls}-affix-wrapper-underlined:hover,
+.@{input-prefix-cls}-affix-wrapper-underlined.@{input-prefix-cls}-affix-wrapper-focused {
+  border-bottom-color: @input-hover-border-color;
+  box-shadow: none;
+}
+
 @import './search-input';
 @import './rtl';
 @import './IE11';

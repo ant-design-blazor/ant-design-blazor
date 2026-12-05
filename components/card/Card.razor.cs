@@ -199,9 +199,11 @@ namespace AntDesign
                 ? new Dictionary<string, object>()
                 : new Dictionary<string, object>(TabProps);
 
-            tabParameters[nameof(Tabs.Type)] = TabType.Line;
             tabParameters[nameof(Tabs.Class)] = "ant-card-head-tabs";
-            tabParameters[nameof(Tabs.Size)] = Size == CardSize.Small ? TabSize.Small : TabSize.Large;
+            if (!tabParameters.ContainsKey(nameof(Tabs.Size)))
+            {
+                tabParameters[nameof(Tabs.Size)] = Size == CardSize.Small ? TabSize.Small : TabSize.Large;
+            }
             tabParameters[nameof(Tabs.TabBarExtraContent)] = TabBarExtraContent;
             tabParameters[nameof(Tabs.OnChange)] = EventCallback.Factory.Create<string>(this, HandleCardTabChangeAsync);
             if (ActiveTabKey != null)
@@ -219,7 +221,7 @@ namespace AntDesign
                 var tabSequence = 0;
                 foreach (var tab in TabList)
                 {
-                    if (tab == null || string.IsNullOrEmpty(tab.Key)) continue;
+                    if (tab == null) continue;
 
                     tabBuilder.OpenComponent<TabPane>(tabSequence++);
                     tabBuilder.AddAttribute(tabSequence++, nameof(TabPane.Key), tab.Key);
@@ -232,6 +234,7 @@ namespace AntDesign
                         tabBuilder.AddAttribute(tabSequence++, nameof(TabPane.Tab), tab.Title);
                     }
                     tabBuilder.AddAttribute(tabSequence++, nameof(TabPane.Disabled), tab.Disabled);
+                    tabBuilder.AddAttribute(tabSequence++, nameof(TabPane.Closable), tab.Closable);
                     tabBuilder.AddAttribute(tabSequence++, nameof(TabPane.ForceRender), tab.ForceRender);
                     tabBuilder.CloseComponent();
                 }

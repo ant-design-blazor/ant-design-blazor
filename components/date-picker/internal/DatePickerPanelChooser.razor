@@ -35,6 +35,7 @@
 
     Dictionary<string, object> dateAttributes = new Dictionary<string, object>(attributes);
     dateAttributes.Add("ShowToday", DatePicker.ShowToday);	
+    dateAttributes.Add("NowButton", DatePicker.Components?.NowButton);
     dateAttributes.Add("ShowWeek", DatePicker.ShowWeek);
 
     Dictionary<string, object> dateTimeAttributes = new Dictionary<string, object>(dateAttributes);
@@ -46,10 +47,16 @@
     dateTimeAttributes.Add("DisabledTime", DatePicker.DisabledTime);
     dateTimeAttributes.Add("Use12Hours", DatePicker.Use12Hours);
     dateTimeAttributes.Add("IsShowTime", DatePicker.IsShowTime);
+    dateTimeAttributes["NowButton"] = DatePicker.Components?.NowButton;
+    dateTimeAttributes.Add("OkButton", DatePicker.Components?.OkButton);
 }
 
 <CascadingValue Value=@DatePicker>
-    @if (IsShowDatePanel())
+    @if (CustomPanel is not null)
+    {
+        @CustomPanel(CustomPanelContext)
+    }
+    else if (IsShowDatePanel())
     {
         @if (DatePicker.IsShowTime)
         {

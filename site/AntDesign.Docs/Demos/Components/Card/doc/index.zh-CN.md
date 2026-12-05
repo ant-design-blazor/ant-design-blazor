@@ -63,7 +63,7 @@ cover: https://gw.alipayobjects.com/zos/antfincdn/NqXt8DJhky/Card.svg
 | Body | 旧版卡片内容插槽，建议使用 `ChildContent`。 | `RenderFragment` | - |
 | ChildContent | 卡片主体内容。 | `RenderFragment` | - |
 
-`CardTabListItem` 支持 `Key`、`Title` 或 `Label`、`Disabled` 和 `ForceRender`。其他 `Tabs` 选项可通过 `TabProps` 传入。
+`CardTabListItem` 支持 `Key`、`Title` 或 `Label`、`Disabled`、`Closable` 和 `ForceRender`。其他 `Tabs` 选项可通过 `TabProps` 传入；其中的尺寸可以覆盖 Card 推导出的默认值。
 
 ## Semantic DOM
 

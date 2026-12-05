@@ -4,6 +4,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -76,6 +77,12 @@ namespace AntDesign
         [PublicApi("4.9.0")]
         public CollapseCollapsible Collapsible { get; set; } = CollapseCollapsible.Header;
 
+        /// <summary>Whether to unmount inactive panel content after the collapse transition.</summary>
+        /// <default value="false" />
+        [Parameter]
+        [PublicApi("5.25.0")]
+        public bool DestroyOnHidden { get; set; }
+
         /// <summary>Customize classes for Collapse semantic elements.</summary>
         [Parameter]
         [PublicApi("6.0.0")]
@@ -139,7 +146,12 @@ namespace AntDesign
         [Parameter]
         public RenderFragment ChildContent { get; set; }
 
-        private IList<Panel> Items { get; } = new List<Panel>();
+        /// <summary>Panel definitions. Use this instead of <see cref="ChildContent"/> to build panels from data.</summary>
+        [Parameter]
+        [PublicApi("5.6.0")]
+        public IReadOnlyList<CollapsePanelItem> Items { get; set; }
+
+        private IList<Panel> _panels { get; } = new List<Panel>();
 
         private string[] _internalActiveKeys;
 
@@ -147,6 +159,9 @@ namespace AntDesign
         /// Get the effective active keys, either from external binding or internal state
         /// </summary>
         private string[] EffectiveActiveKeys => ActiveKeys ?? _internalActiveKeys;
+
+        internal static string GetItemKey(CollapsePanelItem item)
+            => item?.Key == null ? null : Convert.ToString(item.Key, CultureInfo.InvariantCulture);
 
         private Dictionary<string, string> ResolvedClassNames => ClassNames.Match(
             map => map,
@@ -229,7 +244,7 @@ namespace AntDesign
 
             if (ActiveKeys != null)
             {
-                foreach (var item in Items)
+                foreach (var item in _panels)
                 {
                     var shouldBeActive = item.Key.IsIn(ActiveKeys);
                     if (item.Active != shouldBeActive)
@@ -242,7 +257,7 @@ namespace AntDesign
 
         internal void AddPanel(Panel panel)
         {
-            this.Items.Add(panel);
+            this._panels.Add(panel);
             if (panel.Key.IsIn(EffectiveActiveKeys))
             {
                 panel.SetActiveInt(true);
@@ -253,7 +268,7 @@ namespace AntDesign
 
         internal void RemovePanel(Panel panel)
         {
-            this.Items.Remove(panel);
+            this._panels.Remove(panel);
         }
 
         internal void TogglePanelState(Panel panel)
@@ -267,7 +282,7 @@ namespace AntDesign
 
             if (this.Accordion && !panel.Active)
             {
-                this.Items.Where(item => item != panel && item.Active)
+                this._panels.Where(item => item != panel && item.Active)
                     .ForEach(item => item.SetActiveInt(false));
                 newActiveKeys.Clear();
             }
@@ -323,7 +338,7 @@ namespace AntDesign
         {
             var newActiveKeys = new List<string>();
 
-            foreach (var item in Items)
+            foreach (var item in _panels)
             {
                 if (item.Key.IsIn(activeKeys))
                 {
@@ -367,7 +382,7 @@ namespace AntDesign
         {
             var newActiveKeys = new List<string>(EffectiveActiveKeys);
 
-            foreach (var item in Items)
+            foreach (var item in _panels)
             {
                 if (item.Key.IsIn(inactiveKeys))
                 {

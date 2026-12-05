@@ -29,6 +29,10 @@ namespace AntDesign
 
         IAutoCompleteRef IAutoCompleteInput.Component { get => Component; set => Component = value; }
 
+        protected override string GetSemanticClassName(string slot) => Component?.SemanticClass(slot);
+
+        protected override string GetSemanticStyle(string slot) => Component?.MergeSemanticStyle(slot, null);
+
         protected override void OnInitialized()
         {
             base.OnInitialized();

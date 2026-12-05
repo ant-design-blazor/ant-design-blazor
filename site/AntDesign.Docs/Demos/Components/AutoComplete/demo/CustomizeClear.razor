@@ -1,0 +1,17 @@
+<Space>
+    <AutoComplete Options="options" Value="Beijing" AllowClear ClearIcon="@clearIcon" Placeholder="Custom clear icon" />
+    <AutoComplete Options="options" Value="Shanghai" AllowClear OnClear="HandleClear" Placeholder="Clear callback" />
+</Space>
+
+@code {
+    private readonly List<string> options = new() { "Beijing", "Shanghai", "Guangzhou" };
+
+    private RenderFragment clearIcon => builder =>
+    {
+        builder.OpenComponent<Icon>(0);
+        builder.AddAttribute(1, "Type", IconType.Outline.Delete);
+        builder.CloseComponent();
+    };
+
+    private void HandleClear() { }
+}

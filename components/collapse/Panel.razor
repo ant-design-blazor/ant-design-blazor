@@ -30,7 +30,10 @@
     </div>
     <div class="@_contentClassMapper.Class" @ref="@_warpperRef" style="@_warpperStyle">
         <div class="@ContentBoxClass" style="@ContentBoxStyle">
-            @ChildContent
+            @if (ShouldRenderContent)
+            {
+                @ChildContent
+            }
         </div>
     </div>
 </div>

@@ -1,6 +1,44 @@
 @inherits AntDesignTestBase
 
 @code {
+    private RenderFragment customSearchIcon = @<span class="custom-search-icon">?</span>;
+
+    [Fact]
+    public void SearchIcon_Should_Render_Inside_Default_Search_Button()
+    {
+        var cut = Render<AntDesign.Search>(@<AntDesign.Search SearchIcon="@customSearchIcon" />);
+
+        cut.Find(".ant-input-search-button .custom-search-icon").TextContent.Should().Be("?");
+    }
+
+    [Fact]
+    public void SearchIcon_Should_Render_Inside_Classic_Search_Action()
+    {
+        var cut = Render<AntDesign.Search>(@<AntDesign.Search ClassicSearchIcon="true" SearchIcon="@customSearchIcon" />);
+
+        cut.Find(".ant-input-search-icon .custom-search-icon").TextContent.Should().Be("?");
+    }
+
+    [Fact]
+    public void SearchIcon_Should_Override_Boolean_EnterButton_Content()
+    {
+        var cut = Render<AntDesign.Search>(@<AntDesign.Search EnterButton="true" SearchIcon="@customSearchIcon" />);
+
+        cut.Find(".ant-input-search-button .custom-search-icon").TextContent.Should().Be("?");
+    }
+
+    [Fact]
+    public void Clicking_Custom_SearchIcon_Should_Trigger_OnSearch()
+    {
+        var searchTriggered = false;
+        Action<string> action = _ => searchTriggered = true;
+        var cut = Render<AntDesign.Search>(@<AntDesign.Search SearchIcon="@customSearchIcon" OnSearch="@action" />);
+
+        cut.Find(".ant-input-search-button").Click();
+
+        searchTriggered.Should().BeTrue();
+    }
+
     [Fact]
     public async Task Search_OnPressEnter_Should_Trigger_Callback()
     {

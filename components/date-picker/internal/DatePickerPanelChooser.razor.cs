@@ -18,6 +18,13 @@ namespace AntDesign.Internal
         [Parameter]
         public int PickerIndex { get; set; }
 
+        private RenderFragment<DatePickerPanelContext<TValue>> CustomPanel
+            => DatePicker.Components?.Panels != null && DatePicker.Components.Panels.TryGetValue(DatePicker.Picker, out var panel)
+                ? panel
+                : null;
+
+        private DatePickerPanelContext<TValue> CustomPanelContext => new(DatePicker, PickerIndex, OnSelect);
+
         private bool IsShowDatePanel()
         {
             if (DatePicker.IsShowTime && PickerIndex != DatePicker.GetOnFocusPickerIndex())

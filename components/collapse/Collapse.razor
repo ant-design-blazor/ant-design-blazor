@@ -3,6 +3,25 @@
 
 <CascadingValue Value="this" IsFixed="@true">
     <div @attributes="AdditionalAttributes" class="@RootClass" style="@SemanticStyle("root", Style)" id="@Id" @ref="Ref">
-        @ChildContent
+        @if (Items != null)
+        {
+            @foreach (var item in Items)
+            {
+                <Panel @key="item.Key"
+                       Key="@Collapse.GetItemKey(item)"
+                       HeaderTemplate="@item.Label"
+                       ChildContent="@item.Children"
+                       ExtraTemplate="@item.Extra"
+                       ShowArrow="@item.ShowArrow"
+                       ForceRender="@item.ForceRender"
+                       Collapsible="@item.Collapsible"
+                       ItemClassNames="@item.ClassNames"
+                       ItemStyles="@item.Styles" />
+            }
+        }
+        else
+        {
+            @ChildContent
+        }
     </div>
 </CascadingValue>

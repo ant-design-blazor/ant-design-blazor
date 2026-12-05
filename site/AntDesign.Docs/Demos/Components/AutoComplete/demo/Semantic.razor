@@ -1,0 +1,25 @@
+<AutoComplete Options="options" Value="Shanghai" AllowClear ClassNames="classNames" Styles="styles" Placeholder="Search a city">
+    <Prefix>City:</Prefix>
+</AutoComplete>
+
+@code {
+    private readonly List<string> options = new() { "Beijing", "Shanghai", "Guangzhou", "Shenzhen" };
+
+    private readonly Dictionary<string, string> classNames = new()
+    {
+        ["root"] = "autocomplete-semantic-root",
+        ["prefix"] = "autocomplete-semantic-prefix",
+        ["input"] = "autocomplete-semantic-input",
+        ["clear"] = "autocomplete-semantic-clear",
+        ["popup.root"] = "autocomplete-semantic-popup",
+        ["popup.list"] = "autocomplete-semantic-list",
+        ["popup.listItem"] = "autocomplete-semantic-item",
+    };
+
+    private readonly Dictionary<string, Dictionary<string, string>> styles = new()
+    {
+        ["input"] = new() { ["backgroundColor"] = "#f6ffed" },
+        ["clear"] = new() { ["color"] = "#cf1322" },
+        ["popup.listItem"] = new() { ["borderRadius"] = "6px" },
+    };
+}

@@ -46,6 +46,10 @@ namespace AntDesign
 
         protected virtual bool IgnoreOnChangeAndBlur { get; }
 
+        protected virtual string GetSemanticClassName(string slot) => null;
+
+        protected virtual string GetSemanticStyle(string slot) => null;
+
         protected virtual bool EnableOnPressEnter => OnPressEnter.HasDelegate;
 
         [Inject]
@@ -68,6 +72,11 @@ namespace AntDesign
         /// </summary>
         [Parameter]
         public bool AllowClear { get; set; }
+
+        /// <summary>Custom icon rendered by the clear control.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public RenderFragment ClearIcon { get; set; }
 
         /// <summary>
         /// Overrides whether the clear icon is shown. When <see langword="null"/>, it is shown if and only if the input string is not empty.
@@ -112,6 +121,16 @@ namespace AntDesign
         /// </summary>
         [Parameter]
         public bool Bordered { get; set; } = true;
+
+        /// <summary>Visual variant of the input.</summary>
+        [Parameter]
+        [PublicApi("5.13.0")]
+        public string Variant { get; set; }
+
+        /// <summary>Validation status of the input.</summary>
+        [Parameter]
+        [PublicApi("4.19.0")]
+        public string Status { get; set; }
 
         /// <summary>
         /// Whether to change value on input
@@ -379,13 +398,20 @@ namespace AntDesign
             AffixWrapperClass = $"{PrefixCls}-affix-wrapper {(IsFocused ? $"{PrefixCls}-affix-wrapper-focused" : "")} {(Bordered ? "" : $"{PrefixCls}-affix-wrapper-borderless")}";
             GroupWrapperClass = $"{PrefixCls}-group-wrapper";
 
+            var variant = Variant?.Trim().ToLowerInvariant();
+            if (variant is "filled" or "borderless" or "underlined" or "outlined")
+            {
+                AffixWrapperClass += $" {PrefixCls}-affix-wrapper-{variant}";
+            }
+
             ClassMapper.Clear()
                 .Add($"{PrefixCls}")
+                .GetIf(() => $"{PrefixCls}-{variant}", () => variant is "filled" or "borderless" or "underlined" or "outlined")
                 .If($"{PrefixCls}-borderless", () => !Bordered)
                 .If($"{PrefixCls}-lg", () => Size == InputSize.Large)
                 .If($"{PrefixCls}-sm", () => Size == InputSize.Small)
                 .If($"{PrefixCls}-rtl", () => RTL)
-                .GetIf(() => $"{PrefixCls}-status-{FormItem?.ValidateStatus.ToString().ToLowerInvariant()}", () => FormItem is { ValidateStatus: not FormValidateStatus.Default })
+                .GetIf(() => $"{PrefixCls}-status-{EffectiveStatus}", () => !string.IsNullOrEmpty(EffectiveStatus))
                 .If($"{InputElementSuffixClass}", () => !string.IsNullOrEmpty(InputElementSuffixClass))
                 ;
 
@@ -416,9 +442,10 @@ namespace AntDesign
             //    AffixWrapperClass = string.Join(" ", AffixWrapperClass, $"{PrefixCls}-affix-wrapper-status-error");
             //}
 
-            if (FormItem is { ValidateStatus: not FormValidateStatus.Default })
+            if (!string.IsNullOrEmpty(EffectiveStatus))
             {
-                AffixWrapperClass += $" ant-input-affix-wrapper-status-{FormItem.ValidateStatus.ToString().ToLowerInvariant()}";
+                AffixWrapperClass += $" ant-input-affix-wrapper-status-{EffectiveStatus}";
+                GroupWrapperClass += $" ant-input-group-wrapper-status-{EffectiveStatus}";
             }
 
             if (FormItem is { HasFeedback: true })
@@ -426,6 +453,12 @@ namespace AntDesign
                 AffixWrapperClass += " ant-input-affix-wrapper-has-feedback";
             }
         }
+
+        private string EffectiveStatus => !string.IsNullOrWhiteSpace(Status)
+            ? Status.ToLowerInvariant()
+            : FormItem is { ValidateStatus: not FormValidateStatus.Default }
+                ? FormItem.ValidateStatus.ToString().ToLowerInvariant()
+                : null;
 
         internal override void OnValidated(string[] validationMessages)
         {
@@ -561,24 +594,30 @@ namespace AntDesign
             _compositionInputting = false;
         }
 
-        protected RenderFragment ClearIcon => builder =>
+        protected RenderFragment ClearIconTemplate => builder =>
         {
             builder.OpenElement(31, "span");
             builder.AddAttribute(32, "class", $"{PrefixCls}-clear-icon " +
                 (Suffix != null ? $"{PrefixCls}-clear-icon-has-suffix " : "") +
-                (!ShowClear ?? string.IsNullOrEmpty(_inputString) || Disabled ? $"{PrefixCls}-clear-icon-hidden " : ""));
+                (!ShowClear ?? string.IsNullOrEmpty(_inputString) || Disabled ? $"{PrefixCls}-clear-icon-hidden " : "") +
+                (GetSemanticClassName("clear") ?? ""));
+            var clearStyle = GetSemanticStyle("clear");
+            if (!string.IsNullOrWhiteSpace(clearStyle)) builder.AddAttribute(33, "style", clearStyle);
+            builder.AddAttribute(34, "onclick", CallbackFactory.Create<MouseEventArgs>(this, async _ => await Clear()));
+            builder.AddEventStopPropagationAttribute(35, "onclick", true);
 
-            builder.OpenComponent<Icon>(33);
-
-            builder.AddAttribute(34, "Type", IconType.Fill.CloseCircle);
-            builder.AddAttribute(35, "Theme", IconThemeType.Fill);
-
-            builder.AddAttribute(36, "OnClick", CallbackFactory.Create<MouseEventArgs>(this, async (args) =>
+            if (ClearIcon != null)
             {
-                await Clear();
-            }));
+                builder.AddContent(36, ClearIcon);
+            }
+            else
+            {
+                builder.OpenComponent<Icon>(37);
+                builder.AddAttribute(38, "Type", IconType.Fill.CloseCircle);
+                builder.AddAttribute(39, "Theme", IconThemeType.Fill);
+                builder.CloseComponent();
+            }
 
-            builder.CloseComponent();
             builder.CloseElement();
         };
 
@@ -752,8 +791,12 @@ namespace AntDesign
             {
                 // prefix
                 builder.OpenElement(31, "span");
-                builder.AddAttribute(32, "class", $"{PrefixCls}-prefix");
-                builder.AddContent(33, Prefix);
+                builder.AddAttribute(32, "class", $"{PrefixCls}-prefix {GetSemanticClassName("prefix")}");
+                if (!string.IsNullOrWhiteSpace(GetSemanticStyle("prefix")))
+                {
+                    builder.AddAttribute(33, "style", GetSemanticStyle("prefix"));
+                }
+                builder.AddContent(34, Prefix);
                 builder.CloseElement();
             }
 
@@ -823,7 +866,7 @@ namespace AntDesign
 
                 if (AllowClear)
                 {
-                    builder.AddContent(93, ClearIcon);
+                    builder.AddContent(93, ClearIconTemplate);
                 }
 
                 if (ShowCount)

@@ -76,7 +76,7 @@ namespace AntDesign.Tests.Card
                 .Add(x => x.Title, "Card with tabs")
                 .Add(x => x.TabList, new List<CardTabListItem>
                 {
-                    new() { Key = "article", Title = "Article" },
+                    new() { Key = "article", Title = "Article", Closable = false },
                     new() { Key = "app", Title = "App" },
                 })
                 .Add(x => x.DefaultActiveTabKey, "article")
@@ -86,11 +86,44 @@ namespace AntDesign.Tests.Card
             var tabs = cut.FindAll(".ant-card-head-tabs .ant-tabs-tab");
             Assert.True(tabs.Count == 2, cut.Markup);
             Assert.Contains("ant-tabs-tab-active", tabs[0].ClassName);
+            Assert.False(cut.FindComponents<AntDesign.TabPane>()[0].Instance.Closable);
 
             tabs[1].Click();
 
             Assert.Equal("app", changedKey);
             Assert.Contains("ant-tabs-tab-active", cut.FindAll(".ant-card-head-tabs .ant-tabs-tab")[1].ClassName);
+        }
+
+        [Fact]
+        public void Card_tab_list_preserves_empty_string_keys()
+        {
+            JSInterop.Mode = JSRuntimeMode.Loose;
+            var cut = Context.RenderComponent<AntDesign.Card>(parameters => parameters
+                .Add(x => x.TabList, new List<CardTabListItem>
+                {
+                    new() { Key = "", Title = "Empty key" },
+                    new() { Key = "valid", Title = "Valid key" },
+                }));
+
+            Assert.Equal(2, cut.FindAll(".ant-card-head-tabs .ant-tabs-tab").Count);
+        }
+
+        [Fact]
+        public void Tab_props_can_override_the_card_inferred_tab_size_and_type()
+        {
+            JSInterop.Mode = JSRuntimeMode.Loose;
+            var cut = Context.RenderComponent<AntDesign.Card>(parameters => parameters
+                .Add(x => x.Size, CardSize.Small)
+                .Add(x => x.TabList, new List<CardTabListItem> { new() { Key = "one", Title = "One" } })
+                .Add(x => x.TabProps, new Dictionary<string, object>
+                {
+                    [nameof(AntDesign.Tabs.Size)] = TabSize.Default,
+                    [nameof(AntDesign.Tabs.Type)] = TabType.Card,
+                }));
+
+            var tabs = cut.FindComponent<AntDesign.Tabs>().Instance;
+            Assert.Equal(TabSize.Default, tabs.Size);
+            Assert.Equal(TabType.Card, tabs.Type);
         }
 
         [Fact]

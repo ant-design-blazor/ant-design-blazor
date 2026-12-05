@@ -54,7 +54,7 @@ Simple rectangular container.
 | Description | Description content. | `string` | - |
 | Title | Title content. | `string` | - |
 
-`CardTabListItem` provides `Key`, `Title` or `Label`, `Disabled`, and `ForceRender`. Use `TabProps` for additional options supported by `Tabs`.
+`CardTabListItem` provides `Key`, `Title` or `Label`, `Disabled`, `Closable`, and `ForceRender`. Use `TabProps` for additional `Tabs` options; these can override the size inferred from the Card.
 
 ### Blazor-specific parameters
 

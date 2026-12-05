@@ -1,0 +1,10 @@
+<Space Vertical>
+    <AutoComplete Options="options" Variant="outlined" Placeholder="Outlined" />
+    <AutoComplete Options="options" Variant="filled" Placeholder="Filled" />
+    <AutoComplete Options="options" Variant="borderless" Placeholder="Borderless" />
+    <AutoComplete Options="options" Variant="underlined" Placeholder="Underlined" />
+</Space>
+
+@code {
+    private readonly List<string> options = new() { "Beijing", "Shanghai", "Guangzhou" };
+}

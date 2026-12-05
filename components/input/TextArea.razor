@@ -52,7 +52,7 @@
             <textarea @attributes="GetAdditionalAttributes(attributes)" @ref="Ref" class="@_textareaClassMapper.Class" @onchange:stopPropagation="@StopPropagation" @onblur:stopPropagation="@StopPropagation" />
             @if (AllowClear)
             {
-                @ClearIcon
+                @ClearIconTemplate
             }
         </span>
         <span class="ant-input-textarea-suffix">

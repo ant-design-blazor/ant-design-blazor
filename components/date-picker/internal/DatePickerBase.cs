@@ -327,6 +327,16 @@ namespace AntDesign
         [Parameter]
         public RenderFragment RenderExtraFooter { get; set; }
 
+        /// <summary>Wrap or replace the rendered picker panel.</summary>
+        [Parameter]
+        [PublicApi("4.5.0")]
+        public RenderFragment<RenderFragment> PanelRender { get; set; }
+
+        /// <summary>Custom render fragments for picker panels, keyed by picker type.</summary>
+        [Parameter]
+        [PublicApi("5.14.0")]
+        public DatePickerComponents<TValue> Components { get; set; }
+
         /// <summary>
         /// Callback executed when clear is clicked
         /// </summary>

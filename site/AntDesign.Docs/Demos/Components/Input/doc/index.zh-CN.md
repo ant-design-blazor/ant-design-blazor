@@ -23,6 +23,7 @@ cover: https://gw.alipayobjects.com/zos/alicdn/xS9YEJhfe/Input.svg
 | AddOnBefore | 带标签的 input，设置前置标签                               | RenderFragment        | -         |
 | AddOnAfter            | 带标签的 input，设置后置标签           | RenderFragment         |
 | AllowClear |可以点击清除图标删除内容                               | boolean        | false         |
+| ClearIcon | 自定义清除按钮中的图标。 | RenderFragment | 默认关闭圆形图标 | 6.7.0 |
 | AllowComplete | 控制 Input HTML 元素的自动完成属性.     | boolean        | true         |
 | AutoFocus            | 自动聚焦.           | boolean         | false
 | Bordered | 是否有边框        | boolean         | true
@@ -40,15 +41,18 @@ cover: https://gw.alipayobjects.com/zos/alicdn/xS9YEJhfe/Input.svg
 | OnKeyDown |键盘按键于输入框中按下的回调                                | Action<KeyboardEventArgs>        | -         |
 | OnKeyUp |键盘按键于输入框中抬起时的回调                               | Action<KeyboardEventArgs>        | -         |
 | OnMouseUp |鼠标抬起的回调                                | Action<MouseEventArgs>        | -         |
+| OnClear | 输入内容被清除时的回调。 | EventCallback | - | 4.6.0 |
 | OnPressEnter | 按下回车的回调                              | Action<KeyboardEventArgs>        | -         |
 | Placeholder|提供可描述输入字段预期值的提示信息(hint)        | string        | -        |
 | Prefix | 带有前缀图标的 input                               | RenderFragment        | -        |
 | ReadOnly | 输入框是否为只读. | boolean | false    | 0.9
+| Status | 设置校验状态 | `error` \| `warning` | - | 4.19.0 |
 | Size |抽屉元素之间的子组件  `default`, `large`, `small`        | string        | -         |
 | StopPropagation | 终止OnClick和Blur事件的进一步传播.    | boolean    | false      |
 | Style | 设置 Input 的 CSS 样式 | string | - |  |
 | Suffix | 带有后缀图标的 input                               | RenderFragment        | -         |
 | Type            |声明 input 类型，同原生 input 标签的 type 属性，见：MDN(请直接使用 TextArea 代替 type="textarea")。         | string  | -         |
+| Variant | 输入框形态：`outlined`、`filled`、`borderless` 或 `underlined`。 | string | - | 5.13.0 |
 | Width | 输入框宽度                              | string        | -         |
 | WrapperStyle | 设置外部 `<span>` 元素的样式。当使用了 `Prefix` 、 `Suffix`、 `AllowClear` 属性或者是 `Password` 或 `Search` 组件时，需要用 `WrapperStyle` 来设置整个组件的样式。  | string | - |  |
 
@@ -76,6 +80,7 @@ cover: https://gw.alipayobjects.com/zos/alicdn/xS9YEJhfe/Input.svg
 | Property | Description | Type | Default | Version |
 | --- | --- | --- | --- | --- |
 | ClassicSearchIcon | 搜索输入使用不使用按钮而使用后缀搜索图标呈现。 当 EnterButton 不为 false 时将被忽略。 | boolean        | false         | 0.9
+| SearchIcon | 自定义搜索操作图标。 | RenderFragment | 默认搜索图标 | 6.4.0 |
 | EnterButton | 是否有确认按钮，可设为按钮文字。该属性会与 addonAfter 冲突。 | boolean / string        | false         |
 | Loading | 搜索 loading | boolean        | false         |
 | OnSearch | 点击搜索图标、清除图标，或按下回车键时的回调 | Action<string>        | -    |

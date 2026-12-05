@@ -59,6 +59,8 @@ The following APIs are shared by DatePicker, YearPicker, MonthPicker, RangePicke
 | style | to customize the style of the input box | CSSProperties | {} |  |
 | onOpenChange | a callback function, can be executed whether the popup calendar is popped up or closed | function(open) | - |  |
 | onPanelChange | callback when picker panel mode is changed | function(value, mode) | - |  |
+| PanelRender | Wrap or replace the rendered picker panel. The fragment argument is the original panel content. | `RenderFragment<RenderFragment>` | - | 4.5.0 |
+| Components | Override picker panels and Today/Now/OK button content. | `DatePickerComponents<TValue>` | - | 5.14.0 |
 | OnClearClick | callback when clear button is clicked | Action | - |  |
 | inputReadOnly | Set the `readonly` attribute of the input tag (avoids virtual keyboard on touch devices) | boolean | false |  |
 | mask | input value by mask     | string  | - | |
@@ -69,6 +71,8 @@ The following APIs are shared by DatePicker, YearPicker, MonthPicker, RangePicke
 | ------- | ------------ | ------- |
 | blur()  | remove focus |         |
 | focus() | get focus    |         |
+
+`Components.Panels` replaces the panel for a picker mode and receives a `DatePickerPanelContext<TValue>` with the picker, panel index, current panel date, navigation and selection callbacks. `Components.NowButton` and `Components.OkButton` replace the corresponding footer button content and receive its localized label, class name, disabled state and click callback. Custom input replacement is not currently provided by Blazor.
 
 ### DatePicker
 

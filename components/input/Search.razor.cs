@@ -4,6 +4,7 @@
 
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using AntDesign.Core.Documentation;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using OneOf;
@@ -18,6 +19,11 @@ namespace AntDesign
         /// </summary>
         [Parameter]
         public bool ClassicSearchIcon { get; set; }
+
+        /// <summary>Custom icon content for the search action.</summary>
+        [Parameter]
+        [PublicApi("6.4.0")]
+        public RenderFragment SearchIcon { get; set; }
 
         /// <summary>
         /// Whether to show an enter button after input. This property conflicts with the <see cref="Input{TValue}.AddOnAfter"/>
@@ -58,18 +64,29 @@ namespace AntDesign
                 {
                     Suffix = builder =>
                     {
-                        builder.OpenComponent<Icon>(1);
-                        builder.AddAttribute(2, "Class", $"{PrefixCls}-search-icon");
-                        if (Loading)
+                        if (SearchIcon != null && !Loading)
                         {
-                            builder.AddAttribute(3, "Type", IconType.Outline.Loading);
+                            builder.OpenElement(0, "span");
+                            builder.AddAttribute(1, "class", $"{PrefixCls}-search-icon");
+                            builder.AddAttribute(2, "onclick", CallbackFactory.Create<MouseEventArgs>(this, HandleSearch));
+                            builder.AddContent(3, SearchIcon);
+                            builder.CloseElement();
                         }
                         else
                         {
-                            builder.AddAttribute(4, "Type", IconType.Outline.Search);
+                            builder.OpenComponent<Icon>(1);
+                            builder.AddAttribute(2, "Class", $"{PrefixCls}-search-icon");
+                            if (Loading)
+                            {
+                                builder.AddAttribute(3, "Type", IconType.Outline.Loading);
+                            }
+                            else
+                            {
+                                builder.AddAttribute(4, "Type", IconType.Outline.Search);
+                            }
+                            builder.AddAttribute(5, "OnClick", CallbackFactory.Create<MouseEventArgs>(this, HandleSearch));
+                            builder.CloseComponent();
                         }
-                        builder.AddAttribute(5, "OnClick", CallbackFactory.Create<MouseEventArgs>(this, HandleSearch));
-                        builder.CloseComponent();
                     };
                 }
                 else
@@ -86,7 +103,12 @@ namespace AntDesign
                         {
                             builder.AddAttribute(12, "OnClick", CallbackFactory.Create<MouseEventArgs>(this, HandleSearch));
                         }
-                        builder.AddAttribute(13, "Icon", IconType.Outline.Search);
+                        builder.AddAttribute(13, "ChildContent", SearchIcon ?? (RenderFragment)(b =>
+                        {
+                            b.OpenComponent<Icon>(0);
+                            b.AddAttribute(1, "Type", IconType.Outline.Search);
+                            b.CloseComponent();
+                        }));
 
                         builder.CloseComponent();
                     };
@@ -110,7 +132,7 @@ namespace AntDesign
                     {
                         if (boolean)
                         {
-                            builder.AddAttribute(17, "ChildContent", new RenderFragment((b) =>
+                            builder.AddAttribute(17, "ChildContent", SearchIcon ?? new RenderFragment((b) =>
                             {
                                 b.OpenComponent<Icon>(20);
                                 b.AddAttribute(21, "Type", IconType.Outline.Search);

@@ -235,15 +235,29 @@
           @if (ShowNow)
           {
             <li class="@(PrefixCls)-now">
-              <a class="@(PrefixCls)-now-btn" @onclick="OnNowClick">
-                @Locale.Lang.Now
-              </a>
+              @if (NowButton is null)
+              {
+                <a class="@(PrefixCls)-now-btn" @onclick="OnNowClick">
+                  @Locale.Lang.Now
+                </a>
+              }
+              else
+              {
+                @NowButton(new DatePickerButtonContext(Locale.Lang.Now, $"{PrefixCls}-now-btn", false, OnNowClick))
+              }
             </li>
           }
           <li class="@(PrefixCls)-ok">
-            <Button Type="@ButtonType.Primary" Disabled="_isOkDisabled" Size="@ButtonSize.Small" OnClick="OnOkClick">
-              @Locale.Lang.Ok
-            </Button>
+            @if (OkButton is null)
+            {
+              <Button Type="@ButtonType.Primary" Disabled="_isOkDisabled" Size="@ButtonSize.Small" OnClick="OnOkClick">
+                @Locale.Lang.Ok
+              </Button>
+            }
+            else
+            {
+              @OkButton(new DatePickerButtonContext(Locale.Lang.Ok, $"{PrefixCls}-ok-btn", _isOkDisabled, OnOkClick))
+            }
           </li>
         }
       </ul>

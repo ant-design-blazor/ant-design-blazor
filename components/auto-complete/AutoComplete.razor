@@ -12,12 +12,12 @@
                     BoundaryAdjustMode="@BoundaryAdjustMode"
                     PopupContainerSelector="@PopupContainerSelector"
                     OverlayAnimation="@(new OverlayAnimationOptions { Animation = "slide", Direction = "up" })"
-                    OverlayClassName="@OverlayClassName"
-                    OverlayStyle="@OverlayStyle"
+                    OverlayClassName="@MergeSemanticClass("popup.root", OverlayClassName)"
+                    OverlayStyle="@MergeSemanticStyle("popup.root", OverlayStyle)"
                     OnVisibleChange="@OnOverlayTriggerVisibleChange">
         <Overlay>
             <CascadingValue Value="this" IsFixed="@true">
-                <div style="max-height: 256px; overflow-y: auto; overflow-anchor: none; @_minWidth">
+                <div class="@SemanticClass("popup.list")" style="@MergeSemanticStyle("popup.list", $"max-height: 256px; overflow-y: auto; overflow-anchor: none; {_minWidth}")">
                     <div style="display: flex;flex-direction: column;">
                         @if (OverlayTemplate != null)
                         {
@@ -49,7 +49,7 @@
                 <CascadingValue Value="context" Name="OverlayTriggerContext" IsFixed>
                     @if (ChildContent == null)
                     {
-                        <AutoCompleteInput AdditionalAttributes="AdditionalAttributes" @bind-Value="@CurrentValue" Placeholder="@Placeholder" Disabled="@Disabled" Style="@Style" Id="@Id" DebounceMilliseconds="DebounceMilliseconds" BindOnInput Class="@Class" />
+                        <AutoCompleteInput AdditionalAttributes="AdditionalAttributes" @bind-Value="@CurrentValue" Placeholder="@Placeholder" Disabled="@Disabled" Status="@Status" Variant="@Variant" AllowClear="@AllowClear" ClearIcon="@ClearIcon" OnClear="@OnClear" Style="@MergeSemanticStyle("input", MergeSemanticStyle("root", Style))" WrapperStyle="@SemanticStyle("root")" InputElementSuffixClass="@SemanticClass("input")" Id="@Id" Prefix="@Prefix" Suffix="@Suffix" DebounceMilliseconds="DebounceMilliseconds" BindOnInput Class="@MergeSemanticClass("root", Class)" />
                     }
                     else
                     {

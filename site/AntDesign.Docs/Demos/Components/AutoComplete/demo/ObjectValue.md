@@ -1,8 +1,8 @@
 ﻿---
 order: 1
 title:
-  zh-CN: 使用对象类型选项
-  en-US: Use option with object type
+  zh-CN: 自定义选项
+  en-US: Customized options
 ---
 
 ## zh-CN

@@ -20,7 +20,7 @@ namespace AntDesign
                     var offset = Parent.IsHorizontal
                         ? $"width: {Parent.SlickWidth}px; left: {-Parent.SlickWidth * Parent.IndexOfSlick(this)}px;"
                         : $"height: {Parent.SlickHeight}px; top: {-Parent.SlickHeight * Parent.IndexOfSlick(this)}px;";
-                    return $"outline: none; {offset} position: relative; opacity: {(Active ? 1 : 0)}; z-index: {(Active ? 999 : 998)}; transition: opacity {Parent.Speed}ms {Parent.Easing}, visibility {Parent.Speed}ms {Parent.Easing};";
+                    return $"outline: none; {offset} position: relative; opacity: {(Active ? 1 : 0)}; z-index: {(Active ? 999 : 998)}; transition: opacity {Parent.TransitionDuration}ms {Parent.Easing}, visibility {Parent.TransitionDuration}ms {Parent.Easing};";
                 }
                 else
                 {

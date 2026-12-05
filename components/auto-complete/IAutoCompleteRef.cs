@@ -27,6 +27,10 @@ namespace AntDesign
 
         void RemoveOption(AutoCompleteOption option);
 
+        string SemanticClass(string slot);
+
+        string MergeSemanticStyle(string slot, string existing);
+
         void SetActiveItem(AutoCompleteOption item);
 
         Task SetSelectedItem(AutoCompleteOption item);

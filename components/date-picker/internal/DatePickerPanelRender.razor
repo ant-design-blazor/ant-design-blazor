@@ -1,0 +1,18 @@
+@namespace AntDesign.Internal
+
+@if (PanelRender is null)
+{
+    @ChildContent
+}
+else
+{
+    @PanelRender(ChildContent)
+}
+
+@code {
+    [Parameter]
+    public RenderFragment ChildContent { get; set; }
+
+    [Parameter]
+    public RenderFragment<RenderFragment> PanelRender { get; set; }
+}

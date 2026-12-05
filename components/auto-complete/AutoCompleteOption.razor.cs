@@ -64,11 +64,14 @@ namespace AntDesign
         private void SetClassMap()
         {
             ClassMapper.Clear().Add("ant-select-item").Add("ant-select-item-option")
+                .Add(AutoComplete?.SemanticClass("popup.listItem"))
                 //.If("ant-select-item-option-grouped", () => this.AutocompleteOptgroup)
                 .If("ant-select-item-option-selected", () => CalcSelected())
                 .If("ant-select-item-option-active", () => CalcActive())
                 .If("ant-select-item-option-disabled", () => this.Disabled);
         }
+
+        private string ResolvedStyle => AutoComplete?.MergeSemanticStyle("popup.listItem", Style) ?? Style;
 
         private void OnMouseEnter()
         {

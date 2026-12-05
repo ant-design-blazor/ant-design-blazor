@@ -96,10 +96,18 @@
 @if (ShowToday && !IsRange && Picker != DatePickerType.Time)
 {
     <div class="@(PrefixCls)-footer">
-        <a class="@(PrefixCls)-today-btn"
-           @onclick="e => { OnSelectDate(DateTime.Now); Close(); }">
-            @Locale.Lang.Today
-        </a>
+        @if (NowButton is null)
+        {
+            <a class="@(PrefixCls)-today-btn"
+               @onclick="e => { OnSelectDate(DateTime.Now); Close(); }">
+                @Locale.Lang.Today
+            </a>
+        }
+        else
+        {
+            @NowButton(new DatePickerButtonContext(Locale.Lang.Today, $"{PrefixCls}-today-btn", false,
+                EventCallback.Factory.Create(this, () => { OnSelectDate(DateTime.Now); Close(); })))
+        }
     </div>
 }
 

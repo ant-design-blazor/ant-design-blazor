@@ -1,0 +1,10 @@
+<AutoComplete @bind-Value="value"
+              Options="options"
+              AllowFilter
+              FilterExpression="@((option, input) => option.Label.Contains(input ?? string.Empty, StringComparison.OrdinalIgnoreCase))"
+              Placeholder="Search a city" />
+
+@code {
+    private string value;
+    private readonly List<string> options = new() { "Beijing", "Shanghai", "Guangzhou", "Shenzhen" };
+}

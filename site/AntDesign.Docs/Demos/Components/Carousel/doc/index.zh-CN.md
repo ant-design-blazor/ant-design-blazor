@@ -46,6 +46,7 @@ cover: https://gw.alipayobjects.com/zos/antfincdn/%24C9tmj978R/Carousel.svg
 | InitialSlide | 初始选中的面板索引。 | int | 0 | 6.7.0 | × |
 | SlidesToShow | 同时显示的面板数量。 | int | 1 | 6.7.0 | × |
 | SlidesToScroll | 每次导航切换的面板数量。 | int | 1 | 6.7.0 | × |
+| SlickGoTo | 此值变化时导航到指定面板索引。 | int? | - | 6.7.0 | × |
 | Swipe | 是否启用触屏滑动切换。 | bool | true | 6.7.0 | × |
 | Accessibility | 是否启用方向键键盘导航。 | bool | true | 6.7.0 | × |
 | PauseOnHover | 指针悬停在 Carousel 上时暂停自动播放。 | bool | true | 6.7.0 | × |
@@ -60,6 +61,14 @@ cover: https://gw.alipayobjects.com/zos/antfincdn/%24C9tmj978R/Carousel.svg
 | DotsClass | 指示点的额外类名。 | string | - |  | × |
 | RootClassName | 根节点的额外类名。 | string | - | 6.7.0 | × |
 | Autoplay (`TimeSpan`) | 兼容旧版的自动切换时间间隔写法。 | `TimeSpan` | - | - | × |
+
+### 方法
+
+| 方法 | 说明 |
+| --- | --- |
+| `GoTo(int slide, bool dontAnimate = false)` | 导航到指定面板，可选择不播放切换动画。 |
+| `Next()` | 切换到下一面板。 |
+| `Previous()` | 切换到上一面板。 |
 
 ## 设计 Token
 

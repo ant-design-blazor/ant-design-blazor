@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
+using AntDesign.Core.Documentation;
 using AntDesign.Core.JsInterop.ObservableApi;
 using AntDesign.Internal;
 using AntDesign.JsInterop;
@@ -36,11 +37,54 @@ namespace AntDesign
         [Parameter]
         public string Placeholder { get; set; }
 
+        /// <summary>Custom suffix content rendered inside the input control.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public RenderFragment Suffix { get; set; }
+
+        /// <summary>Content rendered before the input content.</summary>
+        [Parameter]
+        public RenderFragment Prefix { get; set; }
+
+        /// <summary>Whether to show a clear control when the input has a value.</summary>
+        [Parameter]
+        public bool AllowClear { get; set; }
+
+        /// <summary>Custom icon rendered by the clear control.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public RenderFragment ClearIcon { get; set; }
+
+        /// <summary>Called when the input value is cleared.</summary>
+        [Parameter]
+        [PublicApi("4.6.0")]
+        public EventCallback OnClear { get; set; }
+
         /// <summary>
         /// Disable
         /// </summary>
         [Parameter]
         public bool Disabled { get; set; }
+
+        /// <summary>Validation status of the input.</summary>
+        [Parameter]
+        [PublicApi("4.19.0")]
+        public string Status { get; set; }
+
+        /// <summary>Visual variant of the input.</summary>
+        [Parameter]
+        [PublicApi("5.13.0")]
+        public string Variant { get; set; } = "outlined";
+
+        /// <summary>Customize classes for AutoComplete semantic DOM nodes.</summary>
+        [Parameter]
+        [PublicApi("5.25.0")]
+        public OneOf<Dictionary<string, string>, Func<AutoCompleteSemanticContext<TOption>, Dictionary<string, string>>> ClassNames { get; set; }
+
+        /// <summary>Customize styles for AutoComplete semantic DOM nodes.</summary>
+        [Parameter]
+        [PublicApi("5.25.0")]
+        public OneOf<Dictionary<string, Dictionary<string, string>>, Func<AutoCompleteSemanticContext<TOption>, Dictionary<string, Dictionary<string, string>>>> Styles { get; set; }
 
         /// <summary>
         /// Make first option active by default or not
@@ -236,6 +280,51 @@ namespace AntDesign
         public bool ShowPanel { get; set; } = false;
 
         [Inject] private IDomEventListener DomEventListener { get; set; }
+
+        private Dictionary<string, string> ResolvedClassNames => ClassNames.Match(
+            map => map,
+            callback => callback?.Invoke(new AutoCompleteSemanticContext<TOption>(this)));
+
+        private Dictionary<string, Dictionary<string, string>> ResolvedStyles => Styles.Match(
+            map => map,
+            callback => callback?.Invoke(new AutoCompleteSemanticContext<TOption>(this)));
+
+        internal string SemanticClass(string slot)
+            => ResolvedClassNames != null && ResolvedClassNames.TryGetValue(slot, out var value) ? value : null;
+
+        internal string SemanticStyle(string slot)
+        {
+            if (ResolvedStyles == null || !ResolvedStyles.TryGetValue(slot, out var declarations) || declarations == null) return null;
+            return string.Join(" ", declarations.Where(item => !string.IsNullOrWhiteSpace(item.Value))
+                .Select(item => $"{ToCssPropertyName(item.Key)}: {item.Value.Trim().TrimEnd(';')};"));
+        }
+
+        internal string MergeSemanticStyle(string slot, string existing)
+        {
+            var semantic = SemanticStyle(slot);
+            if (string.IsNullOrWhiteSpace(semantic)) return existing;
+            if (string.IsNullOrWhiteSpace(existing)) return semantic;
+            return $"{existing.Trim().TrimEnd(';')}; {semantic}";
+        }
+
+        internal string MergeSemanticClass(string slot, string existing)
+        {
+            var semantic = SemanticClass(slot);
+            if (string.IsNullOrWhiteSpace(semantic)) return existing;
+            if (string.IsNullOrWhiteSpace(existing)) return semantic;
+            return $"{existing} {semantic}";
+        }
+
+        string IAutoCompleteRef.SemanticClass(string slot) => SemanticClass(slot);
+
+        string IAutoCompleteRef.MergeSemanticStyle(string slot, string existing) => MergeSemanticStyle(slot, existing);
+
+        private static string ToCssPropertyName(string propertyName)
+        {
+            if (string.IsNullOrEmpty(propertyName) || !propertyName.Any(char.IsUpper)) return propertyName;
+            return string.Concat(propertyName.Select(character => char.IsUpper(character) ? $"-{char.ToLowerInvariant(character)}" : character.ToString()));
+        }
+
         object IAutoCompleteRef.SelectedValue { get => _selectedValue; set => _selectedValue = value; }
         object IAutoCompleteRef.ActiveValue { get => _activeValue; set => _activeValue = value; }
 

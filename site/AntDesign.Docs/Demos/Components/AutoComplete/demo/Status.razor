@@ -1,0 +1,8 @@
+<Space>
+    <AutoComplete Options="options" Status="error" Placeholder="Error status" />
+    <AutoComplete Options="options" Status="warning" Placeholder="Warning status" />
+</Space>
+
+@code {
+    private readonly List<string> options = new() { "Beijing", "Shanghai", "Guangzhou", "Shenzhen" };
+}

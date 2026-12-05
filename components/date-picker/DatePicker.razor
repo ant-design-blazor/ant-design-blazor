@@ -17,7 +17,9 @@
         <Overlay>
             <div class="@(PrefixCls)-panel-container" @onclick="@PickerClicked">
                 <div class="@_panelClassMapper.Class">
-                    <DatePickerPanelChooser TValue="TValue" DatePicker="@this" OnSelect="async (date, index) => await OnSelect(date, index)" />
+                    <DatePickerPanelRender PanelRender="@PanelRender">
+                        <DatePickerPanelChooser TValue="TValue" DatePicker="@this" OnSelect="async (date, index) => await OnSelect(date, index)" />
+                    </DatePickerPanelRender>
                 </div>
             </div>
         </Overlay>

@@ -103,6 +103,12 @@ namespace AntDesign
         public RenderFragment RenderExtraFooter { get; set; }
 
         [Parameter]
+        public RenderFragment<DatePickerButtonContext> NowButton { get; set; }
+
+        [Parameter]
+        public RenderFragment<DatePickerButtonContext> OkButton { get; set; }
+
+        [Parameter]
         public bool Use12Hours { get; set; }
 
         [Parameter]

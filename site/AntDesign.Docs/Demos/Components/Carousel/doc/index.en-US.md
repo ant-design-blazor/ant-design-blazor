@@ -44,6 +44,7 @@ A carousel component. Scales with its container.
 | InitialSlide | Index of the initially selected slide. | int | 0 | 6.7.0 | × |
 | SlidesToShow | Number of slides visible at once. | int | 1 | 6.7.0 | × |
 | SlidesToScroll | Number of slides advanced per navigation action. | int | 1 | 6.7.0 | × |
+| SlickGoTo | Slide index to navigate to when this value changes. | int? | - | 6.7.0 | × |
 | Swipe | Enable touch swipe navigation. | bool | true | 6.7.0 | × |
 | Accessibility | Enable keyboard navigation with the arrow keys. | bool | true | 6.7.0 | × |
 | PauseOnHover | Pause autoplay while the pointer is over the Carousel. | bool | true | 6.7.0 | × |
@@ -58,6 +59,14 @@ A carousel component. Scales with its container.
 | DotsClass | Additional class name for the dots. | string | - |  | × |
 | RootClassName | Additional class name applied to the root. | string | - | 6.7.0 | × |
 | Autoplay (`TimeSpan`) | Compatibility overload for the autoplay interval. | `TimeSpan` | - | - | × |
+
+### Methods
+
+| Method | Description |
+| --- | --- |
+| `GoTo(int slide, bool dontAnimate = false)` | Navigate to a slide, optionally without a transition. |
+| `Next()` | Navigate to the next slide. |
+| `Previous()` | Navigate to the previous slide. |
 
 ## Design Token
 

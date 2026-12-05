@@ -22,6 +22,7 @@ A basic widget for getting the user input is a text field. Keyboard and mouse ca
 | AddOnBefore | The label text displayed before (on the left side of) the input field.                             | RenderFragment        | -         |
 | AddOnAfter            | The label text displayed after (on the right side of) the input field.           | RenderFragment         |
 | AllowClear | Allow to remove input content with clear icon                               | boolean        | false         |
+| ClearIcon | Custom icon rendered by the clear control. | RenderFragment | Default close-circle icon | 6.7.0 |
 | AllowComplete | Controls the autocomplete attribute of the input HTML element.     | boolean        | true         |
 | AutoFocus            | Focus on input element.           | boolean         | false
 | Bordered | Whether has border style         | boolean         | true
@@ -39,16 +40,19 @@ A basic widget for getting the user input is a text field. Keyboard and mouse ca
 | OnKeyDown |Callback when a key is pressed                                | Action<KeyboardEventArgs>        | -         |
 | OnKeyUp |Callback when a key is released                                | Action<KeyboardEventArgs>        | -         |
 | OnMouseUp |Callback when a mouse button is released                                | Action<MouseEventArgs>        | -         |
+| OnClear | Callback when the input content is cleared. | EventCallback | - | 4.6.0 |
 | OnPressEnter |The callback function that is triggered when Enter key is pressed.                           | Action<KeyboardEventArgs>        | -         |
 | Placeholder              | Provide prompt information that describes the expected value of the input field        | string        | -        |
 | Prefix | The prefix icon for the Input.                           | RenderFragment        | -        |
 | ReadOnly | When present, it specifies that an input field is read-only. | boolean | false    | 0.9
+| Status | Set validation status | `error` \| `warning` | - | 4.19.0 |
 | ShowClear | Overrides whether the clear button should be shown when `AllowClear` is true (otherwise this has no effect). If null, the default behavior is used, and the clear button is only shown if the input is not empty. | boolean?     | -      |
 | Size |The size of the input box. Note: in the context of a form, the `large` size is used. Available: `large` `default` `small`       | string        | -         |
 | StopPropagation Controls onclick & blur event propagation.    | boolean    | false      | 0.10.0
 | Style | Set CSS style. When using, be aware that some styles can be set only by `WrapperStyle` | string | - |  |
 | Suffix | The suffix icon for the Input.                            | RenderFragment        | -         |
 | Type            |The type of input, see: MDN(use `Input.TextArea` instead of type=`textarea`)         | string  | -         |
+| Variant | Visual variant: `outlined`, `filled`, `borderless`, or `underlined`. | string | - | 5.13.0 |
 | Width         | The width of the input box. | string | - |
 | WrapperStyle | Set CSS style of wrapper. Is used when component has visible: `Prefix`/`Suffix` or has parameter set `AllowClear` or for components: `Password` & `Search`. In these cases, html `<span>` elements is used to wrap the html `<input>` element. `WrapperStyle` is used on the `<span>` element.   | string | - |  |
 
@@ -76,6 +80,7 @@ A basic widget for getting the user input is a text field. Keyboard and mouse ca
 | Property | Description | Type | Default | Version |
 | --- | --- | --- | --- | --- |
 | ClassicSearchIcon | Search input is rendered with suffix search icon, not as a button. Will be ignored when EnterButton is not false. | boolean        | false         | 0.9
+| SearchIcon | Custom search action icon. | RenderFragment | default search icon | 6.4.0 |
 | EnterButton | Whether to show an enter button after input. This property conflicts with the `AddonAfter` property | boolean / string        | false         |
 | Loading | Search box with loading. | boolean        | false         |
 | OnSearch | Search input is rendered with suffix search icon, not as a button. Will be ignored when EnterButton is not false. | Action<string>        | -    |

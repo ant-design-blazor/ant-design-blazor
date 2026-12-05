@@ -34,6 +34,7 @@ namespace AntDesign
     public partial class Carousel : AntDomComponentBase
     {
         private const string PrefixCls = "ant-carousel";
+        internal int TransitionDuration => _disableNextTransition ? 0 : Speed;
 
         private string TrackStyle
         {
@@ -41,11 +42,11 @@ namespace AntDesign
             {
                 if (Effect == CarouselEffect.ScrollX && IsHorizontal)
                 {
-                    return $"width: {TotalWidth}px; opacity: 1; transform: translate3d(-{SlickWidth * (IndexOfSlick(ActiveSlick) + CloneCount)}px, 0px, 0px);transition: -webkit-transform {Speed}ms {Easing} 0s;";
+                    return $"width: {TotalWidth}px; opacity: 1; transform: translate3d(-{SlickWidth * (IndexOfSlick(ActiveSlick) + CloneCount)}px, 0px, 0px);transition: -webkit-transform {TransitionDuration}ms {Easing} 0s;";
                 }
                 else if (Effect == CarouselEffect.ScrollX && !IsHorizontal)
                 {
-                    return $"height: {TotalHeight}px; opacity: 1; transform: translate3d(0px, -{SlickHeight * (IndexOfSlick(ActiveSlick) + CloneCount)}px, 0px);transition: -webkit-transform {Speed}ms {Easing} 0s;";
+                    return $"height: {TotalHeight}px; opacity: 1; transform: translate3d(0px, -{SlickHeight * (IndexOfSlick(ActiveSlick) + CloneCount)}px, 0px);transition: -webkit-transform {TransitionDuration}ms {Easing} 0s;";
                 }
                 else if (Effect == CarouselEffect.Fade && IsHorizontal)
                 {
@@ -96,7 +97,10 @@ namespace AntDesign
         private Timer _timer;
         private int _transitionVersion;
         private bool _initialSlideResolved;
+        private int? _lastSlickGoTo;
+        private int? _pendingSlickGoTo;
         private bool _swipe = true;
+        private bool _disableNextTransition;
         private long _animationLockUntilTicks;
         private ClassMapper SlickSliderClassMapper { get; } = new ClassMapper();
         private bool IsVertical => Vertical ?? (EffectiveDotPlacement is CarouselDotPosition.Start or CarouselDotPosition.End or CarouselDotPosition.Left or CarouselDotPosition.Right);
@@ -232,6 +236,11 @@ namespace AntDesign
         [PublicApi("6.7.0")]
         public int InitialSlide { get; set; }
 
+        /// <summary>Slide index to navigate to when the value changes.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public int? SlickGoTo { get; set; }
+
         /// <summary>Ignore slide changes while the current transition is running.</summary>
         [Parameter]
         [PublicApi("6.7.0")]
@@ -337,7 +346,7 @@ namespace AntDesign
         /// Slides the carousel to the specified slide
         /// </summary>
         /// <param name="index"></param>
-        public void GoTo(int index)
+        public void GoTo(int index, bool dontAnimate = false)
         {
             if (_slicks.Count == 0)
             {
@@ -357,7 +366,7 @@ namespace AntDesign
                 index = Math.Clamp(index, 0, CanWrap ? _slicks.Count - 1 : MaxStartIndex);
             }
 
-            Activate(_slicks[index]);
+            Activate(_slicks[index], dontAnimate);
         }
 
         private void SetClass()
@@ -411,6 +420,12 @@ namespace AntDesign
                 throw new ArgumentOutOfRangeException(nameof(TouchThreshold), "TouchThreshold must be greater than zero.");
             }
 
+            if (SlickGoTo != _lastSlickGoTo)
+            {
+                _lastSlickGoTo = SlickGoTo;
+                _pendingSlickGoTo = SlickGoTo;
+            }
+
             UpdateSlideMeasurements();
 
             if (IsAutoplayEnabled)
@@ -429,6 +444,13 @@ namespace AntDesign
                 await Resize();
 
                 DomEventListener.AddShared<JsonElement>("window", "resize", Resize);
+            }
+
+            if (_pendingSlickGoTo.HasValue && _slicks.Count > 0)
+            {
+                var target = _pendingSlickGoTo.Value;
+                _pendingSlickGoTo = null;
+                GoTo(target);
             }
 
             if (AdaptiveHeight && IsHorizontal)
@@ -569,7 +591,7 @@ namespace AntDesign
             return Infinite && activeIndex >= 0 && cloneIndex < activeIndex + VisibleSlideCount - _slicks.Count;
         }
 
-        private void Activate(CarouselSlick slick)
+        private void Activate(CarouselSlick slick, bool dontAnimate = false)
         {
             var currentIndex = IndexOfSlick(ActiveSlick);
             var nextIndex = IndexOfSlick(slick);
@@ -584,29 +606,41 @@ namespace AntDesign
                 return;
             }
 
-            Interlocked.Exchange(ref _animationLockUntilTicks, now + TimeSpan.FromMilliseconds(Speed).Ticks);
+            var transitionDuration = dontAnimate ? 0 : Speed;
+            Interlocked.Exchange(ref _animationLockUntilTicks, now + TimeSpan.FromMilliseconds(transitionDuration).Ticks);
 
             if (currentIndex >= 0 && nextIndex >= 0 && currentIndex != nextIndex)
             {
                 BeforeChange?.Invoke(currentIndex, nextIndex);
                 var transitionVersion = Interlocked.Increment(ref _transitionVersion);
-                _ = NotifyAfterChangeAsync(nextIndex, transitionVersion);
+                _ = NotifyAfterChangeAsync(nextIndex, transitionVersion, transitionDuration);
             }
 
+            _disableNextTransition = dontAnimate;
             this.ActiveSlick = slick;
             InvokeStateHasChanged();
+
+            if (dontAnimate)
+            {
+                CallAfterRender(async () =>
+                {
+                    await Task.Yield();
+                    _disableNextTransition = false;
+                    await InvokeAsync(StateHasChanged);
+                });
+            }
         }
 
-        private async Task NotifyAfterChangeAsync(int index, int transitionVersion)
+        private async Task NotifyAfterChangeAsync(int index, int transitionVersion, int transitionDuration)
         {
             if (!AfterChange.HasDelegate)
             {
                 return;
             }
 
-            if (Speed > 0)
+            if (transitionDuration > 0)
             {
-                await Task.Delay(Speed);
+                await Task.Delay(transitionDuration);
             }
 
             if (transitionVersion == Volatile.Read(ref _transitionVersion))

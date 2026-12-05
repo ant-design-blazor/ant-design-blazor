@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using AntDesign.JsInterop;
@@ -45,6 +46,12 @@ namespace AntDesign
         [Parameter]
         public bool ShowArrow { get; set; } = true;
 
+        /// <summary>Whether to render the body before the panel is first expanded.</summary>
+        /// <default value="false" />
+        [Parameter]
+        [PublicApi("5.6.0")]
+        public bool ForceRender { get; set; }
+
         /// <summary>
         /// Extra string for the corner of the panel
         /// </summary>
@@ -81,6 +88,14 @@ namespace AntDesign
         [Parameter]
         public RenderFragment ChildContent { get; set; }
 
+        /// <summary>Panel-level semantic classes populated by <see cref="Collapse.Items"/>.</summary>
+        [Parameter]
+        public Dictionary<string, string> ItemClassNames { get; set; }
+
+        /// <summary>Panel-level semantic styles populated by <see cref="Collapse.Items"/>.</summary>
+        [Parameter]
+        public Dictionary<string, Dictionary<string, string>> ItemStyles { get; set; }
+
         [CascadingParameter]
         private Collapse Collapse { get; set; }
 
@@ -91,6 +106,7 @@ namespace AntDesign
         private bool _isActive = false;
         private bool _isInactive = true;
         private bool _isHidden = true;
+        private bool _hasBeenActive;
         private bool _isCollapseEnterPrepare;
         private bool _isCollapseEnterStart;
         private bool _isCollapseEnterActive;
@@ -120,7 +136,7 @@ namespace AntDesign
                     CollapseCollapsible.Disabled => "ant-collapse-collapsible-header",
                     _ => null
                 };
-                return MergeClass(classes, collapsibleClass, Collapse?.SemanticClass("header"));
+                return MergeClass(classes, collapsibleClass, Collapse?.SemanticClass("header"), GetItemClass("header"));
             }
         }
 
@@ -128,15 +144,38 @@ namespace AntDesign
 
         private string HeaderTextClass => MergeClass("ant-collapse-header-text", Collapse?.SemanticClass("title"));
 
-        private string ContentBoxClass => MergeClass("ant-collapse-content-box", Collapse?.SemanticClass("body"));
+        private string ContentBoxClass => MergeClass("ant-collapse-content-box", Collapse?.SemanticClass("body"), GetItemClass("body"));
 
-        private string HeaderStyle => Collapse?.SemanticStyle("header");
+        private string HeaderStyle => Collapse?.SemanticStyle("header", GetItemStyle("header"));
 
         private string ExpandIconStyle => Collapse?.SemanticStyle("icon");
 
         private string HeaderTextStyle => Collapse?.SemanticStyle("title");
 
-        private string ContentBoxStyle => Collapse?.SemanticStyle("body");
+        private string ContentBoxStyle => Collapse?.SemanticStyle("body", GetItemStyle("body"));
+
+        private bool ShouldRenderContent => ForceRender || _hasBeenActive || Active;
+
+        private string GetItemClass(string slot)
+            => ItemClassNames != null && ItemClassNames.TryGetValue(slot, out var value) ? value : null;
+
+        private string GetItemStyle(string slot)
+            => ItemStyles != null && ItemStyles.TryGetValue(slot, out var value) ? FormatStyle(value) : null;
+
+        private static string FormatStyle(Dictionary<string, string> declarations)
+        {
+            if (declarations == null || declarations.Count == 0) return null;
+            return string.Join(" ", declarations.Where(item => !string.IsNullOrWhiteSpace(item.Value))
+                .Select(item => $"{ToCssPropertyName(item.Key)}: {item.Value.Trim().TrimEnd(';')};"));
+        }
+
+        private static string ToCssPropertyName(string propertyName)
+        {
+            if (string.IsNullOrEmpty(propertyName) || propertyName.StartsWith("--", StringComparison.Ordinal)) return propertyName;
+            return string.Concat(propertyName.SelectMany(character => char.IsUpper(character)
+                ? new[] { '-', char.ToLowerInvariant(character) }
+                : new[] { character }));
+        }
 
         private static string MergeClass(params string[] classNames)
         {
@@ -173,6 +212,7 @@ namespace AntDesign
             await base.OnInitializedAsync();
             if (Active)
             {
+                _hasBeenActive = true;
                 _isActive = true;
                 _isHidden = false;
                 _isInactive = false;
@@ -210,6 +250,7 @@ namespace AntDesign
 
                 if (Active)
                 {
+                    _hasBeenActive = true;
                     if (Collapse.Animation)
                     {
                         HandleExpand();
@@ -233,6 +274,10 @@ namespace AntDesign
                         _isActive = false;
                         _isInactive = true;
                         _isHidden = true;
+                        if (Collapse.DestroyOnHidden)
+                        {
+                            _hasBeenActive = false;
+                        }
                         StateHasChanged();
                     }
                 }
@@ -324,6 +369,10 @@ namespace AntDesign
 
                     await Task.Delay(450);
                     _isHidden = true; // still height 0
+                    if (Collapse.DestroyOnHidden)
+                    {
+                        _hasBeenActive = false;
+                    }
                     _warpperStyle = "";
                     _isCollapseLeaveActive = false;
                     StateHasChanged();

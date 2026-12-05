@@ -64,6 +64,8 @@ cover: https://gw.alipayobjects.com/zos/alicdn/RT_USzA48/DatePicker.svg
 | style | 自定义输入框样式 | CSSProperties | {} |  |
 | onOpenChange | 弹出日历和关闭日历的回调 | function(open) | 无 |  |
 | onPanelChange | 日历面板切换的回调 | function(value, mode) | - |  |
+| PanelRender | 包装或替换日期选择面板；传入的片段参数是原始面板内容。 | `RenderFragment<RenderFragment>` | - | 4.5.0 |
+| Components | 自定义替换面板及 Today/Now/OK 按钮内容。 | `DatePickerComponents<TValue>` | - | 5.14.0 |
 | OnClearClick | 清除按钮点击时的回调 | Action | - |  |
 | inputReadOnly | 设置输入框为只读（避免在移动设备上打开虚拟键盘） | boolean | false |  |
 | Mask | 指定输入格式，可使输入自动识别为时间值     | string  | - | |
@@ -74,6 +76,8 @@ cover: https://gw.alipayobjects.com/zos/alicdn/RT_USzA48/DatePicker.svg
 | ------- | -------- | ---- |
 | blur()  | 移除焦点 |      |
 | focus() | 获取焦点 |      |
+
+`Components.Panels` 可按面板类型替换面板，并接收 `DatePickerPanelContext<TValue>`，其中包含 picker、面板索引、当前面板日期、导航和选择回调。`Components.NowButton` 和 `Components.OkButton` 可替换对应的底部按钮内容，并接收本地化文本、class、禁用状态及点击回调。Blazor 暂未提供自定义 input 替换功能。
 
 ### DatePicker
 

@@ -21,6 +21,9 @@ namespace AntDesign
         /// <summary>Whether the tab is disabled.</summary>
         public bool Disabled { get; set; }
 
+        /// <summary>Whether the tab can be closed.</summary>
+        public bool Closable { get; set; } = true;
+
         /// <summary>Whether to render the associated pane before it becomes active.</summary>
         public bool ForceRender { get; set; }
     }

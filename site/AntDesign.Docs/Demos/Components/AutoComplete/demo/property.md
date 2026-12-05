@@ -1,5 +1,5 @@
 ﻿---
-order: 7
+order: 90
 title:
   zh-CN: 属性
   en-US: Property

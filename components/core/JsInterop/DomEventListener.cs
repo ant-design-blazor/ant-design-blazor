@@ -96,7 +96,7 @@ public class DomEventListener(IJSRuntime jsRuntime, DomEventSubscriptionStore do
                         return;
 
                     var jsonOpt = JsonSerializerHelper.DefaultOptions;
-                    foreach (var subscription in tempList)
+                    foreach (var subscription in tempList.ToArray())
                     {
                         var tP = JsonSerializer.Deserialize(p, subscription.Type, jsonOpt);
                         subscription.Delegate.DynamicInvoke(tP);
@@ -129,7 +129,7 @@ public class DomEventListener(IJSRuntime jsRuntime, DomEventSubscriptionStore do
                         return;
 
                     var jsonOpt = JsonSerializerHelper.DefaultOptions;
-                    foreach (var subscription in tempList)
+                    foreach (var subscription in tempList.ToArray())
                     {
                         var tP = JsonSerializer.Deserialize(p, subscription.Type, jsonOpt);
                         if (subscription.IsAsync)
