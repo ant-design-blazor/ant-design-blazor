@@ -29,6 +29,12 @@ Simple rectangular container.
 | HeadStyle | Inline styles for the header. Use `Styles["header"]` instead. | `string` | - | Deprecated | × |
 | Loading | Show a loading placeholder while content is being fetched. | `bool` | `false` |  | × |
 | Size | Card size. | `CardSize` | `Default` (medium) |  | × |
+| TabList | Tab headers displayed in the Card header. | `IList<CardTabListItem>` | - |  | × |
+| ActiveTabKey | Controlled active tab key. | `string` | - |  | × |
+| DefaultActiveTabKey | Initial active tab key. | `string` | First tab |  | × |
+| TabBarExtraContent | Additional content in the tab bar. | `RenderFragment` | - |  | × |
+| TabProps | Additional parameters passed to the embedded `Tabs`. | `IDictionary<string, object>` | - |  | × |
+| OnTabChange | Callback invoked when the active tab changes. | `EventCallback<string>` | - |  | × |
 | Title | Card title. | `string` | - |  | × |
 | Type | Card style type. | `CardType` | - |  | × |
 | Styles | Inline styles for semantic nodes, provided as a map or callback. | `OneOf<Dictionary<string, Dictionary<string,string>>, Func<CardSemanticContext, Dictionary<string, Dictionary<string,string>>>>` | - | 5.14.0 | × |
@@ -48,7 +54,7 @@ Simple rectangular container.
 | Description | Description content. | `string` | - |
 | Title | Title content. | `string` | - |
 
-For tabs inside a Card, compose the regular `Tabs` component as Card content.
+`CardTabListItem` provides `Key`, `Title` or `Label`, `Disabled`, and `ForceRender`. Use `TabProps` for additional options supported by `Tabs`.
 
 ### Blazor-specific parameters
 

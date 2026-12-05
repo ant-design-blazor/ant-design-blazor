@@ -30,6 +30,12 @@ cover: https://gw.alipayobjects.com/zos/antfincdn/NqXt8DJhky/Card.svg
 | Hoverable | 鼠标移入时卡片是否浮起。 | `bool` | `false` |  | × |
 | Loading | 内容加载时是否显示占位。 | `bool` | `false` |  | × |
 | Size | 卡片尺寸。 | `CardSize` | `Default`（medium） |  | × |
+| TabList | 显示在卡片头部的页签列表。 | `IList<CardTabListItem>` | - |  | × |
+| ActiveTabKey | 受控的当前页签 key。 | `string` | - |  | × |
+| DefaultActiveTabKey | 初始激活页签 key。 | `string` | 第一个页签 |  | × |
+| TabBarExtraContent | 页签栏中的附加内容。 | `RenderFragment` | - |  | × |
+| TabProps | 传递给内部 `Tabs` 的其他参数。 | `IDictionary<string, object>` | - |  | × |
+| OnTabChange | 当前页签变化时触发。 | `EventCallback<string>` | - |  | × |
 | Title | 卡片标题。 | `string` | - |  | × |
 | Type | 卡片样式类型。 | `CardType` | - |  | × |
 | Styles | 通过字典或回调设置语义节点的行内样式。 | `OneOf<Dictionary<string, Dictionary<string,string>>, Func<CardSemanticContext, Dictionary<string, Dictionary<string,string>>>>` | - | 5.14.0 | × |
@@ -57,7 +63,7 @@ cover: https://gw.alipayobjects.com/zos/antfincdn/NqXt8DJhky/Card.svg
 | Body | 旧版卡片内容插槽，建议使用 `ChildContent`。 | `RenderFragment` | - |
 | ChildContent | 卡片主体内容。 | `RenderFragment` | - |
 
-卡片中的页签请将常规 `Tabs` 组件组合为 Card 内容。
+`CardTabListItem` 支持 `Key`、`Title` 或 `Label`、`Disabled` 和 `ForceRender`。其他 `Tabs` 选项可通过 `TabProps` 传入。
 
 ## Semantic DOM
 

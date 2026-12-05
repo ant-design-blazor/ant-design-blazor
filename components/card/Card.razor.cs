@@ -5,8 +5,10 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Threading.Tasks;
 using AntDesign.Core.Documentation;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Rendering;
 using OneOf;
 
 namespace AntDesign
@@ -47,6 +49,30 @@ namespace AntDesign
         [Parameter]
         [PublicApi("5.24.0")]
         public CardVariant Variant { get; set; } = CardVariant.Outlined;
+
+        /// <summary>List of tab headers displayed in the Card header.</summary>
+        [Parameter]
+        public IList<CardTabListItem> TabList { get; set; }
+
+        /// <summary>Currently selected tab key. When set, the selected tab is controlled by the parent.</summary>
+        [Parameter]
+        public string ActiveTabKey { get; set; }
+
+        /// <summary>Initial selected tab key when <see cref="ActiveTabKey"/> is not set.</summary>
+        [Parameter]
+        public string DefaultActiveTabKey { get; set; }
+
+        /// <summary>Additional content displayed in the tab bar.</summary>
+        [Parameter]
+        public RenderFragment TabBarExtraContent { get; set; }
+
+        /// <summary>Additional parameters passed to the embedded <see cref="Tabs"/> component.</summary>
+        [Parameter]
+        public IDictionary<string, object> TabProps { get; set; }
+
+        /// <summary>Callback invoked when the active tab changes.</summary>
+        [Parameter]
+        public EventCallback<string> OnTabChange { get; set; }
 
         /// <summary>
         /// Content for the card's body. Shown below <see cref="Body"/>
@@ -164,6 +190,76 @@ namespace AntDesign
             return $"{existing.Trim().TrimEnd(';')}; {semanticStyle.Trim().TrimStart(';')}";
         }
 
+        private RenderFragment CardTabBarRegistration => builder =>
+        {
+            var sequence = 0;
+            builder.OpenComponent<Tabs>(sequence++);
+
+            var tabParameters = TabProps == null
+                ? new Dictionary<string, object>()
+                : new Dictionary<string, object>(TabProps);
+
+            tabParameters[nameof(Tabs.Type)] = TabType.Line;
+            tabParameters[nameof(Tabs.Class)] = "ant-card-head-tabs";
+            tabParameters[nameof(Tabs.Size)] = Size == CardSize.Small ? TabSize.Small : TabSize.Large;
+            tabParameters[nameof(Tabs.TabBarExtraContent)] = TabBarExtraContent;
+            tabParameters[nameof(Tabs.OnChange)] = EventCallback.Factory.Create<string>(this, HandleCardTabChangeAsync);
+            if (ActiveTabKey != null)
+            {
+                tabParameters[nameof(Tabs.ActiveKey)] = ActiveTabKey;
+            }
+            else if (DefaultActiveTabKey != null)
+            {
+                tabParameters[nameof(Tabs.DefaultActiveKey)] = DefaultActiveTabKey;
+            }
+
+            builder.AddMultipleAttributes(sequence++, tabParameters);
+            builder.AddAttribute(sequence++, nameof(Tabs.ChildContent), (RenderFragment)(tabBuilder =>
+            {
+                var tabSequence = 0;
+                foreach (var tab in TabList)
+                {
+                    if (tab == null || string.IsNullOrEmpty(tab.Key)) continue;
+
+                    tabBuilder.OpenComponent<TabPane>(tabSequence++);
+                    tabBuilder.AddAttribute(tabSequence++, nameof(TabPane.Key), tab.Key);
+                    if (tab.Label != null)
+                    {
+                        tabBuilder.AddAttribute(tabSequence++, nameof(TabPane.TabTemplate), tab.Label);
+                    }
+                    else if (tab.Title != null)
+                    {
+                        tabBuilder.AddAttribute(tabSequence++, nameof(TabPane.Tab), tab.Title);
+                    }
+                    tabBuilder.AddAttribute(tabSequence++, nameof(TabPane.Disabled), tab.Disabled);
+                    tabBuilder.AddAttribute(tabSequence++, nameof(TabPane.ForceRender), tab.ForceRender);
+                    tabBuilder.CloseComponent();
+                }
+            }));
+            builder.CloseComponent();
+        };
+
+        private async Task HandleCardTabChangeAsync(string key)
+        {
+            if (TabProps != null && TabProps.TryGetValue(nameof(Tabs.OnChange), out var tabChange))
+            {
+                switch (tabChange)
+                {
+                    case EventCallback<string> callback when callback.HasDelegate:
+                        await callback.InvokeAsync(key);
+                        break;
+                    case Func<string, Task> callback:
+                        await callback(key);
+                        break;
+                    case Action<string> callback:
+                        callback(key);
+                        break;
+                }
+            }
+
+            await OnTabChange.InvokeAsync(key);
+        }
+
         private static string FormatStyle(Dictionary<string, string> declarations)
         {
             if (declarations == null || declarations.Count == 0) return null;
@@ -229,11 +325,15 @@ namespace AntDesign
 
         internal void SetTabs(RenderFragment tabs)
         {
+            if (Equals(_cardTabs, tabs)) return;
             this._cardTabs = tabs;
+            _ = InvokeAsync(StateHasChanged);
         }
         internal void SetTabPanels(RenderFragment tabPanels)
         {
+            if (Equals(_cardTabPanels, tabPanels)) return;
             this._cardTabPanels = tabPanels;
+            _ = InvokeAsync(StateHasChanged);
         }
         internal void SetBody(RenderFragment body)
         {

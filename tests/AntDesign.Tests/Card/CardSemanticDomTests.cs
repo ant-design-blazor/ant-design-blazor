@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using Bunit;
 using OneOf;
 using Xunit;
+using Microsoft.AspNetCore.Components;
 
 namespace AntDesign.Tests.Card
 {
@@ -64,6 +65,32 @@ namespace AntDesign.Tests.Card
             var cut = Context.RenderComponent<AntDesign.CardGrid>();
 
             Assert.Contains("ant-card-hoverable", cut.Find(".ant-card-grid").ClassName);
+        }
+
+        [Fact]
+        public void Card_tab_list_renders_tabs_and_reports_active_key_changes()
+        {
+            JSInterop.Mode = JSRuntimeMode.Loose;
+            var changedKey = (string)null;
+            var cut = Context.RenderComponent<AntDesign.Card>(parameters => parameters
+                .Add(x => x.Title, "Card with tabs")
+                .Add(x => x.TabList, new List<CardTabListItem>
+                {
+                    new() { Key = "article", Title = "Article" },
+                    new() { Key = "app", Title = "App" },
+                })
+                .Add(x => x.DefaultActiveTabKey, "article")
+                .Add(x => x.OnTabChange, EventCallback.Factory.Create<string>(this, key => changedKey = key))
+                .AddChildContent("Card body"));
+
+            var tabs = cut.FindAll(".ant-card-head-tabs .ant-tabs-tab");
+            Assert.True(tabs.Count == 2, cut.Markup);
+            Assert.Contains("ant-tabs-tab-active", tabs[0].ClassName);
+
+            tabs[1].Click();
+
+            Assert.Equal("app", changedKey);
+            Assert.Contains("ant-tabs-tab-active", cut.FindAll(".ant-card-head-tabs .ant-tabs-tab")[1].ClassName);
         }
 
         [Fact]

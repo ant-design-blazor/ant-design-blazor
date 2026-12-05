@@ -3,7 +3,7 @@
 
 <CascadingValue Value="this" IsFixed="@true">
     <div @attributes="AdditionalAttributes" class="@RootClass" style="@SemanticStyle("root", Style)" id="@Id" @ref="Ref">
-        @if (TitleTemplate != null || Title != null || Extra != null || _cardTabs != null)
+        @if (TitleTemplate != null || Title != null || Extra != null || _cardTabs != null || TabList?.Count > 0)
         {
             <div class="@MergeClass("ant-card-head", SemanticClass("header"))" style="@SemanticStyle("header", HeadStyle)">
 
@@ -32,6 +32,10 @@
                 @if (_cardTabs != null)
                 {
                     @_cardTabs
+                }
+                @if (TabList?.Count > 0)
+                {
+                    @CardTabBarRegistration
                 }
             </div>
         }

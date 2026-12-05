@@ -1,4 +1,10 @@
 ﻿<div>
+    <Card Title="Card tabs" TabList="@tabList" DefaultActiveTabKey="1" TabBarExtraContent="@TabBarExtra" OnTabChange="OnCardTabChanged">
+        <ChildContent>
+            <p>Selected tab: @activeCardTab</p>
+        </ChildContent>
+    </Card>
+    <br />
     <Card Title="TabbedCard">
         <Extra>
             <a>More</a>
@@ -47,5 +53,20 @@
         </ChildContent>
     </Card>
 </div>
+
+@code {
+    private string activeCardTab = "1";
+
+    private readonly IList<CardTabListItem> tabList = new List<CardTabListItem>
+    {
+        new() { Key = "1", Title = "Article" },
+        new() { Key = "2", Title = "App" },
+        new() { Key = "3", Title = "Project", Disabled = true },
+    };
+
+    private RenderFragment TabBarExtra => builder => builder.AddContent(0, "More");
+
+    private void OnCardTabChanged(string key) => activeCardTab = key;
+}
 
 
