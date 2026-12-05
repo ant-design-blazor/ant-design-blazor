@@ -1,13 +1,13 @@
 ﻿@namespace AntDesign
 @inherits AntDomComponentBase
 
-<div class="@ClassMapper.Class" style="@RootStyle">
+<div class="@ClassMapper.Class" style="@RootStyle" @onmouseenter="HandleMouseEnter" @onmouseleave="HandleMouseLeave">
     <div class="@SlickSliderClassMapper.Class" dir="@(RTL ? "rtl" : "ltr")">
         @if (Arrows)
         {
-            <button type="button" aria-label="Previous slide" data-role="none" class="slick-arrow slick-prev @(IsPreviousDisabled ? "slick-disabled" : string.Empty)" style="display: block;" @onclick="Previous"></button>
+            <button type="button" aria-label="@(IsRTL ? "Next slide" : "Previous slide")" data-role="none" class="slick-arrow slick-prev @(IsPreviousDisabled ? "slick-disabled" : string.Empty)" style="display: block;" @onclick="HandlePreviousArrow"></button>
         }
-        <div class="slick-list" @ref="Ref" style="@SlickListStyle">
+        <div class="slick-list" @ref="Ref" style="@SlickListStyle" tabindex="@(Accessibility ? "0" : null)" @onkeydown="HandleKeyDown">
             <div class="slick-track" style="@TrackStyle">
                 @if (_slicks.Count > 0 && CloneCount > 0)
                 {
@@ -43,7 +43,7 @@
         </div>
         @if (Arrows)
         {
-            <button type="button" aria-label="Next slide" data-role="none" class="slick-arrow slick-next @(IsNextDisabled ? "slick-disabled" : string.Empty)" style="display: block;" @onclick="Next"></button>
+            <button type="button" aria-label="@(IsRTL ? "Previous slide" : "Next slide")" data-role="none" class="slick-arrow slick-next @(IsNextDisabled ? "slick-disabled" : string.Empty)" style="display: block;" @onclick="HandleNextArrow"></button>
         }
         @if (Dots)
         {

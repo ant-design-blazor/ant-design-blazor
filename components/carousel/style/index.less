@@ -2,7 +2,17 @@
 @import '../../style/mixins/index';
 
 @carousel-prefix-cls: ~'@{ant-prefix}-carousel';
-@carousel-dot-margin: 4px;
+@carousel-dot-margin: @margin-xss;
+
+@keyframes ant-carousel-dot-animation {
+  from { width: 0; }
+  to { width: @carousel-dot-active-width; }
+}
+
+@keyframes ant-carousel-dot-vertical-animation {
+  from { height: 0; }
+  to { height: @carousel-dot-active-width; }
+}
 
 .@{carousel-prefix-cls} {
   .reset-component();
@@ -67,7 +77,7 @@
   .slick-track {
     position: relative;
     top: 0;
-    left: 0;
+    inset-inline-start: 0;
     display: block;
 
     &::before,
@@ -127,71 +137,79 @@
     position: absolute;
     top: 50%;
     display: block;
-    width: 20px;
-    height: 20px;
-    margin-top: -10px;
+    width: @carousel-arrow-size;
+    height: @carousel-arrow-size;
+    transform: translateY(-50%);
     padding: 0;
-    color: transparent;
-    font-size: 0;
-    line-height: 0;
+    color: #fff;
+    opacity: 0.4;
     background: transparent;
     border: 0;
     outline: none;
     cursor: pointer;
+    z-index: 1;
+    transition: opacity @animation-duration-slow;
 
     &:hover,
     &:focus {
-      color: transparent;
-      background: transparent;
-      outline: none;
-
-      &::before {
-        opacity: 1;
-      }
+      opacity: 1;
     }
 
-    &.slick-disabled::before {
-      opacity: 0.25;
+    &.slick-disabled {
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    &::after {
+      position: absolute;
+      top: 15%;
+      inset-inline-start: 15%;
+      display: inline-block;
+      width: 70.7%;
+      height: 70.7%;
+      border: 0 solid currentColor;
+      border-inline-start-width: 2px;
+      border-block-start-width: 2px;
+      border-radius: 1px;
+      content: '';
     }
   }
 
   .slick-prev {
-    left: -25px;
+    inset-inline-start: @carousel-arrow-offset;
 
-    &::before {
-      content: '←';
+    &::after {
+      transform: rotate(-45deg);
     }
   }
 
   .slick-next {
-    right: -25px;
+    inset-inline-end: @carousel-arrow-offset;
 
-    &::before {
-      content: '→';
+    &::after {
+      transform: rotate(135deg);
     }
   }
 
   // Dots
   .slick-dots {
     position: absolute;
-    right: 0;
+    inset-inline-end: 0;
     bottom: 0;
-    left: 0;
+    inset-inline-start: 0;
     z-index: 15;
     display: flex !important;
     justify-content: center;
-    margin-right: 15%;
-    margin-bottom: 0;
-    margin-left: 15%;
-    padding-left: 0;
+    margin: 0;
+    padding-inline-start: 0;
     list-style: none;
 
     &-bottom {
-      bottom: 12px;
+      bottom: @carousel-dot-offset;
     }
 
     &-top {
-      top: 12px;
+      top: @carousel-dot-offset;
       bottom: auto;
     }
 
@@ -208,6 +226,21 @@
       text-indent: -999px;
       vertical-align: top;
       transition: all 0.5s;
+      border-radius: @carousel-dot-height;
+      overflow: hidden;
+
+      &::after {
+        position: absolute;
+        top: 0;
+        inset-inline-start: 0;
+        width: 0;
+        height: @carousel-dot-height;
+        content: '';
+        background: transparent;
+        border-radius: @carousel-dot-height;
+        opacity: 1;
+        overflow: hidden;
+      }
 
       button {
         position: relative;
@@ -222,8 +255,9 @@
         border-radius: 1px;
         outline: none;
         cursor: pointer;
-        opacity: 0.3;
+        opacity: 0.2;
         transition: all 0.5s;
+        overflow: hidden;
 
         &:hover,
         &:focus {
@@ -232,10 +266,7 @@
 
         &::after {
           position: absolute;
-          top: -@carousel-dot-margin;
-          right: -@carousel-dot-margin;
-          bottom: -@carousel-dot-margin;
-          left: -@carousel-dot-margin;
+          inset: -@carousel-dot-margin;
           content: '';
         }
       }
@@ -243,8 +274,12 @@
       &.slick-active {
         width: @carousel-dot-active-width;
 
-        & button {
+        &::after {
           background: @component-background;
+          animation: ant-carousel-dot-animation var(--dot-duration) ease-out forwards;
+        }
+
+        & button {
           opacity: 1;
         }
 
@@ -258,6 +293,32 @@
 }
 
 .@{ant-prefix}-carousel-vertical {
+  .slick-prev,
+  .slick-next {
+    top: auto;
+    inset-inline-start: 50%;
+    margin-block-start: 0;
+    transform: translateX(-50%);
+  }
+
+  .slick-prev {
+    top: @carousel-arrow-offset;
+    inset-inline-start: 50%;
+
+    &::after {
+      transform: rotate(45deg);
+    }
+  }
+
+  .slick-next {
+    bottom: @carousel-arrow-offset;
+    inset-inline-end: auto;
+
+    &::after {
+      transform: rotate(-135deg);
+    }
+  }
+
   .slick-dots {
     top: 50%;
     bottom: auto;
@@ -267,14 +328,14 @@
     margin: 0;
     transform: translateY(-50%);
 
-    &-left {
-      right: auto;
-      left: 12px;
+    &-start {
+      inset-inline-end: auto;
+      inset-inline-start: @carousel-dot-offset;
     }
 
-    &-right {
-      right: 12px;
-      left: auto;
+    &-end {
+      inset-inline-end: @carousel-dot-offset;
+      inset-inline-start: auto;
     }
 
     li {
@@ -288,6 +349,11 @@
         height: @carousel-dot-width;
       }
 
+      &::after {
+        width: @carousel-dot-height;
+        height: 0;
+      }
+
       &.slick-active {
         width: @carousel-dot-height;
         height: @carousel-dot-active-width;
@@ -295,6 +361,12 @@
         button {
           width: @carousel-dot-height;
           height: @carousel-dot-active-width;
+        }
+
+        &::after {
+          width: @carousel-dot-height;
+          height: @carousel-dot-active-width;
+          animation-name: ant-carousel-dot-vertical-animation;
         }
       }
     }

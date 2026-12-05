@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using AntDesign.Core.Documentation;
 using AntDesign.JsInterop;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
 using OneOf;
 
@@ -100,6 +101,7 @@ namespace AntDesign
         private ClassMapper SlickSliderClassMapper { get; } = new ClassMapper();
         private bool IsVertical => Vertical ?? (EffectiveDotPlacement is CarouselDotPosition.Start or CarouselDotPosition.End or CarouselDotPosition.Left or CarouselDotPosition.Right);
         internal bool IsHorizontal => !IsVertical;
+        private bool IsRTL => RTL && IsHorizontal;
         private bool IsAutoplayEnabled => Autoplay.IsT0
             ? Autoplay.AsT0
             : Autoplay.IsT1 ? Autoplay.AsT1 != TimeSpan.Zero : true;
@@ -137,6 +139,8 @@ namespace AntDesign
         private bool? _dragVertical;
         private bool? _dragEnabledSwipe;
         private bool? _dragEnabledMouse;
+        private int? _dragTouchThreshold;
+        private bool _isHovered;
         #region Parameters
 
         /// <summary>
@@ -242,6 +246,21 @@ namespace AntDesign
         [Parameter]
         [PublicApi("6.7.0")]
         public int SlidesToScroll { get; set; } = 1;
+
+        /// <summary>Whether keyboard navigation is enabled.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public bool Accessibility { get; set; } = true;
+
+        /// <summary>Pause autoplay while the pointer is over the carousel.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public bool PauseOnHover { get; set; } = true;
+
+        /// <summary>Swipe distance threshold divisor; larger values require a shorter swipe.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public int TouchThreshold { get; set; } = 5;
 
         [Parameter]
         public bool Dots { get; set; } = true;
@@ -351,7 +370,7 @@ namespace AntDesign
                 .Add(PrefixCls)
                 .Add(RootClassName)
                 .If($"{PrefixCls}-vertical", () => IsVertical)
-                .If($"{PrefixCls}-rtl", () => RTL)
+                .If($"{PrefixCls}-rtl", () => IsRTL)
                 .Add("css-var-root");
         }
 
@@ -387,6 +406,11 @@ namespace AntDesign
                 throw new ArgumentOutOfRangeException(nameof(SlidesToScroll), "SlidesToScroll must be greater than zero.");
             }
 
+            if (TouchThreshold < 1)
+            {
+                throw new ArgumentOutOfRangeException(nameof(TouchThreshold), "TouchThreshold must be greater than zero.");
+            }
+
             UpdateSlideMeasurements();
 
             if (IsAutoplayEnabled)
@@ -418,18 +442,19 @@ namespace AntDesign
             }
 
             var vertical = !IsHorizontal;
-            if ((Swipe || Draggable) && (!_dragInitialized || _dragInfinite != Infinite || _dragVertical != vertical || _dragEnabledSwipe != Swipe || _dragEnabledMouse != Draggable))
+            if ((Swipe || Draggable) && (!_dragInitialized || _dragInfinite != Infinite || _dragVertical != vertical || _dragEnabledSwipe != Swipe || _dragEnabledMouse != Draggable || _dragTouchThreshold != TouchThreshold))
             {
                 if (_dragInitialized)
                 {
                     await Js.InvokeVoidAsync("AntDesign.interop.carouselDragHelper.dispose", Ref);
                 }
-                await Js.InvokeVoidAsync("AntDesign.interop.carouselDragHelper.initialize", new { element = Ref, dotNetHelper = _dotNetHelper, vertical, infinite = Infinite, draggable = Draggable, swipe = Swipe, touchThreshold = 5 });
+                await Js.InvokeVoidAsync("AntDesign.interop.carouselDragHelper.initialize", new { element = Ref, dotNetHelper = _dotNetHelper, vertical, infinite = Infinite, draggable = Draggable, swipe = Swipe, touchThreshold = TouchThreshold });
                 _dragInitialized = true;
                 _dragInfinite = Infinite;
                 _dragVertical = vertical;
                 _dragEnabledSwipe = Swipe;
                 _dragEnabledMouse = Draggable;
+                _dragTouchThreshold = TouchThreshold;
             }
             else if (!Swipe && !Draggable && _dragInitialized)
             {
@@ -592,7 +617,7 @@ namespace AntDesign
 
         private async void AutoplaySlick(object state)
         {
-            if (_slicks == null || _slicks.Count == 0)
+            if (_isHovered && PauseOnHover || _slicks == null || _slicks.Count == 0)
             {
                 return;
             }
@@ -619,6 +644,48 @@ namespace AntDesign
             }
 
             await InvokeAsync(() => StateHasChanged());
+        }
+
+        private void HandleMouseEnter()
+        {
+            _isHovered = true;
+        }
+
+        private void HandleMouseLeave()
+        {
+            _isHovered = false;
+            if (IsAutoplayEnabled)
+            {
+                var interval = (int)AutoplayInterval.TotalMilliseconds;
+                _timer?.Change(interval, interval);
+            }
+        }
+
+        private void HandlePreviousArrow()
+        {
+            if (IsRTL) Next(); else Previous();
+        }
+
+        private void HandleNextArrow()
+        {
+            if (IsRTL) Previous(); else Next();
+        }
+
+        private void HandleKeyDown(KeyboardEventArgs args)
+        {
+            if (!Accessibility || !IsHorizontal)
+            {
+                return;
+            }
+
+            if (args.Key == "ArrowLeft")
+            {
+                if (IsRTL) Next(); else Previous();
+            }
+            else if (args.Key == "ArrowRight")
+            {
+                if (IsRTL) Previous(); else Next();
+            }
         }
     }
 }

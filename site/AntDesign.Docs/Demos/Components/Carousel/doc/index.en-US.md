@@ -45,6 +45,9 @@ A carousel component. Scales with its container.
 | SlidesToShow | Number of slides visible at once. | int | 1 | 6.7.0 | × |
 | SlidesToScroll | Number of slides advanced per navigation action. | int | 1 | 6.7.0 | × |
 | Swipe | Enable touch swipe navigation. | bool | true | 6.7.0 | × |
+| Accessibility | Enable keyboard navigation with the arrow keys. | bool | true | 6.7.0 | × |
+| PauseOnHover | Pause autoplay while the pointer is over the Carousel. | bool | true | 6.7.0 | × |
+| TouchThreshold | Swipe distance divisor; larger values require a shorter gesture. | int | 5 | 6.7.0 | × |
 
 #### Blazor API additions
 
@@ -70,4 +73,4 @@ A carousel component. Scales with its container.
 
 `dotWidthActive` is deprecated; use `dotActiveWidth` instead.
 
-Configure RTL through `ConfigProvider.Direction="RTL"`; the Carousel sets the Slick container's `dir` attribute accordingly.
+Configure RTL through `ConfigProvider.Direction="RTL"`. Horizontal carousels apply React v6's RTL class and Slick direction; vertical carousels keep the vertical layout and use logical `start`/`end` dot placement.

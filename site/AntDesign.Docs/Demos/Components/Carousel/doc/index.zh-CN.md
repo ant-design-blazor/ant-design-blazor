@@ -47,6 +47,9 @@ cover: https://gw.alipayobjects.com/zos/antfincdn/%24C9tmj978R/Carousel.svg
 | SlidesToShow | 同时显示的面板数量。 | int | 1 | 6.7.0 | × |
 | SlidesToScroll | 每次导航切换的面板数量。 | int | 1 | 6.7.0 | × |
 | Swipe | 是否启用触屏滑动切换。 | bool | true | 6.7.0 | × |
+| Accessibility | 是否启用方向键键盘导航。 | bool | true | 6.7.0 | × |
+| PauseOnHover | 指针悬停在 Carousel 上时暂停自动播放。 | bool | true | 6.7.0 | × |
+| TouchThreshold | 滑动距离阈值的除数；数值越大，所需滑动距离越短。 | int | 5 | 6.7.0 | × |
 
 #### Blazor 扩展参数
 
@@ -72,4 +75,4 @@ cover: https://gw.alipayobjects.com/zos/antfincdn/%24C9tmj978R/Carousel.svg
 
 `dotWidthActive` 已弃用，请改用 `dotActiveWidth`。
 
-通过 `ConfigProvider.Direction="RTL"` 设置 RTL，Carousel 会同步设置 Slick 容器的 `dir` 属性。
+通过 `ConfigProvider.Direction="RTL"` 设置 RTL。水平轮播会应用 React v6 的 RTL 类和 Slick 方向；垂直轮播保留垂直布局，并使用逻辑方向的 `start` / `end` 指示点位置。
