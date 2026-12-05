@@ -2,10 +2,10 @@
 @inherits AntDomComponentBase
 
 <div @attributes="AdditionalAttributes" class="@ClassMapper.Class" style="@Style" id="@Id" @ref="Ref">
-    <div class="ant-collapse-header" @onclick="OnHeaderClick" role="button" aria-expanded="@(Active?"true":"false")">
+    <div class="@HeaderClass" style="@HeaderStyle" @onclick="OnHeaderClick" role="button" aria-expanded="@(Active?"true":"false")" aria-disabled="@(EffectiveCollapsible == CollapseCollapsible.Disabled ? "true" : "false")">
         @if (ShowArrow)
         {
-            <div class="ant-collapse-expand-icon">
+            <div class="@ExpandIconClass" style="@ExpandIconStyle" @onclick="OnExpandIconClick">
                 @if (Collapse.ExpandIconTemplate != null)
                 {
                     @Collapse.ExpandIconTemplate(Active)
@@ -17,7 +17,7 @@
             </div>
         }
 
-        <div class="ant-collapse-header-text">
+        <div class="@HeaderTextClass" style="@HeaderTextStyle">
             @if (HeaderTemplate != null)@HeaderTemplate else @Header
         </div>
 
@@ -29,7 +29,7 @@
         }
     </div>
     <div class="@_contentClassMapper.Class" @ref="@_warpperRef" style="@_warpperStyle">
-        <div class="ant-collapse-content-box">
+        <div class="@ContentBoxClass" style="@ContentBoxStyle">
             @ChildContent
         </div>
     </div>

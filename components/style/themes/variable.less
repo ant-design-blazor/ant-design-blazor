@@ -801,8 +801,8 @@
 @card-head-font-size-sm: @font-size-base;
 @card-head-padding: 16px;
 @card-head-padding-sm: (@card-head-padding / 2);
-@card-head-height: 48px;
-@card-head-height-sm: 36px;
+@card-head-height: 56px;
+@card-head-height-sm: 38px;
 @card-inner-head-padding: 12px;
 @card-padding-base: 24px;
 @card-padding-base-sm: (@card-padding-base / 2);
@@ -972,9 +972,15 @@
 // ---
 @collapse-header-padding: @padding-sm @padding-md;
 @collapse-header-padding-extra: 40px;
-@collapse-header-bg: @background-color-light;
+@collapse-header-bg: rgba(0, 0, 0, 0.02);
 @collapse-content-padding: @padding-md;
+@collapse-content-padding-sm: @padding-sm;
+@collapse-content-padding-lg: @padding-lg;
 @collapse-content-bg: @component-background;
+@collapse-borderless-content-padding: @padding-xss @padding-md @padding-md;
+@collapse-borderless-content-bg: transparent;
+@collapse-header-padding-sm: @padding-xs @padding-sm @padding-xs @padding-xs;
+@collapse-header-padding-lg: @padding-md @padding-lg @padding-md @padding-md;
 @collapse-header-arrow-left: 16px;
 
 // Skeleton

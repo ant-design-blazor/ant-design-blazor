@@ -76,3 +76,21 @@ cover: https://gw.alipayobjects.com/zos/antfincdn/NqXt8DJhky/Card.svg
 | cover | 卡片封面容器。 |
 | body | 卡片主体。 |
 | actions | 卡片操作列表。 |
+
+## Design Token
+
+| Token | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| actionsBg | 操作区域的背景色。 | `string` | `#ffffff` |
+| actionsLiMargin | 每个操作项的外边距。 | `string` | `12px 0` |
+| bodyPadding | 卡片内容区内边距。 | `number` | `24` |
+| bodyPaddingSM | 小尺寸卡片内容区内边距。 | `number` | `12` |
+| extraColor | 额外内容的文字颜色。 | `string` | `rgba(0,0,0,0.88)` |
+| headerBg | 卡片头部背景色。 | `string` | `transparent` |
+| headerFontSize | 卡片头部字号。 | `string \| number` | `16` |
+| headerFontSizeSM | 小尺寸卡片头部字号。 | `string \| number` | `14` |
+| headerHeight | 卡片头部高度。 | `string \| number` | `56` |
+| headerHeightSM | 小尺寸卡片头部高度。 | `string \| number` | `38` |
+| headerPadding | 卡片头部内边距。 | `number` | `24` |
+| headerPaddingSM | 小尺寸卡片头部内边距。 | `number` | `12` |
+| tabsMarginBottom | 卡片头部页签的底部外边距。 | `number` | `-17` |

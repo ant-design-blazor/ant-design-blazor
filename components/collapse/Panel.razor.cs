@@ -3,9 +3,11 @@
 // See the LICENSE file in the project root for more information.
 
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using AntDesign.JsInterop;
 using Microsoft.AspNetCore.Components;
+using AntDesign.Core.Documentation;
 
 namespace AntDesign
 {
@@ -30,6 +32,11 @@ namespace AntDesign
         /// <default value="false" />
         [Parameter]
         public bool Disabled { get; set; }
+
+        /// <summary>Overrides the Collapse trigger behavior for this panel.</summary>
+        [Parameter]
+        [PublicApi("4.9.0")]
+        public CollapseCollapsible? Collapsible { get; set; }
 
         /// <summary>
         /// Display an arrow or not for the panel
@@ -94,6 +101,49 @@ namespace AntDesign
 
         private ClassMapper _contentClassMapper = new ClassMapper();
 
+        private CollapseCollapsible EffectiveCollapsible
+            => Disabled ? CollapseCollapsible.Disabled
+                : Collapsible ?? Collapse?.Collapsible ?? CollapseCollapsible.Header;
+
+        private bool CanExpandFromHeader => EffectiveCollapsible == CollapseCollapsible.Header;
+
+        private bool CanExpandFromIcon => ShowArrow && EffectiveCollapsible == CollapseCollapsible.Icon;
+
+        private string HeaderClass
+        {
+            get
+            {
+                var classes = "ant-collapse-header";
+                var collapsibleClass = EffectiveCollapsible switch
+                {
+                    CollapseCollapsible.Icon => "ant-collapse-collapsible-icon",
+                    CollapseCollapsible.Disabled => "ant-collapse-collapsible-header",
+                    _ => null
+                };
+                return MergeClass(classes, collapsibleClass, Collapse?.SemanticClass("header"));
+            }
+        }
+
+        private string ExpandIconClass => MergeClass("ant-collapse-expand-icon", Collapse?.SemanticClass("icon"));
+
+        private string HeaderTextClass => MergeClass("ant-collapse-header-text", Collapse?.SemanticClass("title"));
+
+        private string ContentBoxClass => MergeClass("ant-collapse-content-box", Collapse?.SemanticClass("body"));
+
+        private string HeaderStyle => Collapse?.SemanticStyle("header");
+
+        private string ExpandIconStyle => Collapse?.SemanticStyle("icon");
+
+        private string HeaderTextStyle => Collapse?.SemanticStyle("title");
+
+        private string ContentBoxStyle => Collapse?.SemanticStyle("body");
+
+        private static string MergeClass(params string[] classNames)
+        {
+            var merged = string.Join(" ", classNames.Where(name => !string.IsNullOrWhiteSpace(name)));
+            return string.IsNullOrEmpty(merged) ? null : merged;
+        }
+
         private void SetClassMap()
         {
             ClassMapper
@@ -131,7 +181,15 @@ namespace AntDesign
 
         private void OnHeaderClick()
         {
-            if (!this.Disabled)
+            if (CanExpandFromHeader)
+            {
+                this.Collapse?.TogglePanelState(this);
+            }
+        }
+
+        private void OnExpandIconClick()
+        {
+            if (CanExpandFromIcon)
             {
                 this.Collapse?.TogglePanelState(this);
             }

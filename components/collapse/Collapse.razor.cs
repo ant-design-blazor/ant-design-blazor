@@ -5,8 +5,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
+using AntDesign.Core.Documentation;
 using Microsoft.AspNetCore.Components;
+using OneOf;
 
 namespace AntDesign
 {
@@ -42,12 +45,46 @@ namespace AntDesign
         [Parameter]
         public bool Bordered { get; set; } = true;
 
+        /// <summary>Use a transparent, borderless Collapse surface.</summary>
+        /// <default value="false" />
+        [Parameter]
+        [PublicApi("4.4.0")]
+        public bool Ghost { get; set; }
+
+        /// <summary>Controls the header and content spacing.</summary>
+        /// <default value="CollapseSize.Medium" />
+        [Parameter]
+        [PublicApi("5.2.0")]
+        public CollapseSize Size { get; set; } = CollapseSize.Medium;
+
         /// <summary>
         /// Expand icon position
         /// </summary>
         /// <default value="CollapseExpandIconPosition.Left"/>
         [Parameter]
         public CollapseExpandIconPosition ExpandIconPosition { get; set; } = CollapseExpandIconPosition.Left;
+
+        /// <summary>Sets the expand icon placement at the start or end of the header.</summary>
+        /// <default value="CollapseExpandIconPlacement.Start" />
+        [Parameter]
+        [PublicApi("6.0.0")]
+        public CollapseExpandIconPlacement ExpandIconPlacement { get; set; } = CollapseExpandIconPlacement.Start;
+
+        /// <summary>Specifies whether the header, expand icon, or neither can toggle panels.</summary>
+        /// <default value="CollapseCollapsible.Header" />
+        [Parameter]
+        [PublicApi("4.9.0")]
+        public CollapseCollapsible Collapsible { get; set; } = CollapseCollapsible.Header;
+
+        /// <summary>Customize classes for Collapse semantic elements.</summary>
+        [Parameter]
+        [PublicApi("6.0.0")]
+        public OneOf<Dictionary<string, string>, Func<CollapseSemanticContext, Dictionary<string, string>>> ClassNames { get; set; }
+
+        /// <summary>Customize inline styles for Collapse semantic elements.</summary>
+        [Parameter]
+        [PublicApi("6.0.0")]
+        public OneOf<Dictionary<string, Dictionary<string, string>>, Func<CollapseSemanticContext, Dictionary<string, Dictionary<string, string>>>> Styles { get; set; }
 
         /// <summary>
         /// Default <see cref="Panel"/> element's <see cref="Panel.Key"/>
@@ -111,13 +148,71 @@ namespace AntDesign
         /// </summary>
         private string[] EffectiveActiveKeys => ActiveKeys ?? _internalActiveKeys;
 
+        private Dictionary<string, string> ResolvedClassNames => ClassNames.Match(
+            map => map,
+            callback => callback?.Invoke(new CollapseSemanticContext(this)));
+
+        private Dictionary<string, Dictionary<string, string>> ResolvedStyles => Styles.Match(
+            map => map,
+            callback => callback?.Invoke(new CollapseSemanticContext(this)));
+
+        internal string SemanticClass(string slot)
+            => ResolvedClassNames != null && ResolvedClassNames.TryGetValue(slot, out var value) ? value : null;
+
+        internal string SemanticStyle(string slot, string existing = null)
+        {
+            var semanticStyle = ResolvedStyles != null && ResolvedStyles.TryGetValue(slot, out var value) ? FormatStyle(value) : null;
+            if (string.IsNullOrWhiteSpace(existing)) return semanticStyle;
+            if (string.IsNullOrWhiteSpace(semanticStyle)) return existing;
+            return $"{existing.Trim().TrimEnd(';')}; {semanticStyle.Trim().TrimStart(';')}";
+        }
+
+        private static string FormatStyle(Dictionary<string, string> declarations)
+        {
+            if (declarations == null || declarations.Count == 0) return null;
+
+            var result = new StringBuilder();
+            foreach (var declaration in declarations)
+            {
+                if (string.IsNullOrWhiteSpace(declaration.Value)) continue;
+                if (result.Length > 0) result.Append(' ');
+                result.Append(ToCssPropertyName(declaration.Key)).Append(": ").Append(declaration.Value.Trim().TrimEnd(';')).Append(';');
+            }
+            return result.Length == 0 ? null : result.ToString();
+        }
+
+        private static string ToCssPropertyName(string propertyName)
+        {
+            if (string.IsNullOrEmpty(propertyName) || propertyName.StartsWith("--", StringComparison.Ordinal)) return propertyName;
+            var result = new StringBuilder(propertyName.Length + 4);
+            foreach (var character in propertyName)
+            {
+                if (char.IsUpper(character)) result.Append('-').Append(char.ToLowerInvariant(character));
+                else result.Append(character);
+            }
+            return result.ToString();
+        }
+
+        private string RootClass
+        {
+            get
+            {
+                var semanticClass = SemanticClass("root");
+                return string.IsNullOrWhiteSpace(semanticClass) ? ClassMapper.Class : $"{ClassMapper.Class} {semanticClass}";
+            }
+        }
+
         private void SetClassMap()
         {
             ClassMapper
                 .Add("ant-collapse")
                 .If("ant-collapse-icon-position-left", () => ExpandIconPosition == CollapseExpandIconPosition.Left)
                 .If("ant-collapse-icon-position-right", () => ExpandIconPosition == CollapseExpandIconPosition.Right)
+                .If("ant-collapse-icon-placement-end", () => ExpandIconPlacement == CollapseExpandIconPlacement.End)
                 .If("ant-collapse-borderless", () => !this.Bordered)
+                .If("ant-collapse-ghost", () => Ghost)
+                .If("ant-collapse-small", () => Size == CollapseSize.Small)
+                .If("ant-collapse-large", () => Size == CollapseSize.Large)
                 .If("ant-collapse-rtl", () => RTL);
         }
 

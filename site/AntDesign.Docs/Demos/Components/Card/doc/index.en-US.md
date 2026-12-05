@@ -75,3 +75,21 @@ Simple rectangular container.
 | cover | Card cover wrapper. |
 | body | Card body area. |
 | actions | Card action list. |
+
+## Design Token
+
+| Token | Description | Type | Default |
+| --- | --- | --- | --- |
+| actionsBg | Background color of the action area. | `string` | `#ffffff` |
+| actionsLiMargin | Margin of each action item. | `string` | `12px 0` |
+| bodyPadding | Padding of the card body. | `number` | `24` |
+| bodyPaddingSM | Padding of the small card body. | `number` | `12` |
+| extraColor | Text color of the extra content. | `string` | `rgba(0,0,0,0.88)` |
+| headerBg | Background color of the card header. | `string` | `transparent` |
+| headerFontSize | Font size of the card header. | `string \| number` | `16` |
+| headerFontSizeSM | Font size of the small card header. | `string \| number` | `14` |
+| headerHeight | Height of the card header. | `string \| number` | `56` |
+| headerHeightSM | Height of the small card header. | `string \| number` | `38` |
+| headerPadding | Padding of the card header. | `number` | `24` |
+| headerPaddingSM | Padding of the small card header. | `number` | `12` |
+| tabsMarginBottom | Bottom margin of the tabs within the card header. | `number` | `-17` |

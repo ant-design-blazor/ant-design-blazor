@@ -17,28 +17,56 @@ A content area which can be collapsed and expanded.
 
 ### Collapse
 
-| Property | Description | Type | Default |
-| -------------------- | ------------------------ | ------------------- | ------- |
-| `Accordion`          | Accordion mode           | `boolean`           | `false` |
-| `Bordered`           | Set border style         | `boolean`           | `true`  |
-| `ExpandIconPosition` | Set expand icon position | `'left' \| 'right'` | `left`  |
-| `Animation`          | Whether enable the animation | `boolean` | `false` |
+| Property | Description | Type | Default | Version |
+| --- | --- | --- | --- | --- |
+| `Accordion` | Allow only one panel to stay open. | `bool` | `false` |  |
+| `ActiveKeys` | Currently active panel keys. | `string[]` | - |  |
+| `ActiveKeysChanged` | Two-way binding callback for `ActiveKeys`. | `EventCallback<string[]>` | - |  |
+| `Animation` | Enable expand/collapse animation. | `bool` | `false` | Blazor-only |
+| `Bordered` | Show the outer border. | `bool` | `true` |  |
+| `DefaultActiveKey` | Initially active panel keys. | `string[]` | Empty array |  |
+| `ExpandIcon` | Icon type used by the expand control. | `string` | `Right` |  |
+| `ExpandIconPlacement` | Place the expand icon at the start or end of the header. | `CollapseExpandIconPlacement` (`Start` \| `End`) | `Start` | 6.0.0 |
+| `ExpandIconPosition` | Legacy left/right placement. Prefer `ExpandIconPlacement`. | `CollapseExpandIconPosition` | `Left` | Blazor compatibility |
+| `ExpandIconTemplate` | Custom expand icon template; receives the active state. | `RenderFragment<bool>` | - | Blazor-only |
+| `Ghost` | Use a transparent surface without borders. | `bool` | `false` | 4.4.0 |
+| `OnChange` | Called when the active panel keys change. | `EventCallback<string[]>` | - |  |
+| `Size` | Spacing size of the panel header and body. | `small \| medium \| large` | `medium` | 5.2.0 |
+| `ChildContent` | Panel components rendered inside the Collapse. | `RenderFragment` | - | Blazor-only |
 
 ### Panel
 
 | Property | Description | Type | Default |
-| -------------- | ------------------------------------------- | -------------------------- | ------- |
-| `Disabled`     | If `true`, panel cannot be opened or closed | `boolean`                  | `false` |
-| `Header`       | Title of the panel                          | `string \| RenderFragment` | -       |
-| `ExpandedIcon` | Customize an icon for toggle                | `string \| RenderFragment` | -       |
-| `Extra`        | Extra element in the corner                 | `string \| RenderFragment` | -       |
-| `ShowArrow`    | Display arrow or not                        | `boolean`                  | `true`  |
-| `Active`       | Active status of panel, double binding      | `boolean`                  | -       |
-| `ActiveChange` | Callback function of the active status      | `EventCallback<boolean>`   | -       |
+| --- | --- | --- | --- |
+| `Active` | Whether this panel is expanded. | `bool` | `false` |
+| `ChildContent` | Panel body content. | `RenderFragment` | - |
+| `Disabled` | Prevent the user from changing this panel's state. | `bool` | `false` |
+| `Extra` | Text shown in the panel header's extra area. | `string` | - |
+| `ExtraTemplate` | Template for the header's extra area. | `RenderFragment` | - |
+| `Header` | Panel title text. | `string` | - |
+| `HeaderTemplate` | Template for the panel title. | `RenderFragment` | - |
+| `Key` | Unique key identifying the panel. | `string` | - |
+| `OnActiveChange` | Called when the panel's active state changes. | `EventCallback<bool>` | - |
+| `ShowArrow` | Show the expand arrow. | `bool` | `true` |
 
 ### Methods
 
-| Name    | Description  |
-| ------- | ------------ |
-| Activate(string[] activeKeys)  | Activate the panels by their keys |
-| Deactivate(string[] inactiveKeys) | Deactivate the panels by their keys   |
+| Name | Description |
+| --- | --- |
+| `Activate(params string[] activeKeys)` | Activate panels by key. |
+| `Deactivate(params string[] inactiveKeys)` | Deactivate panels by key. |
+
+## Design Token
+
+| Token | Description | Type | Default |
+| --- | --- | --- | --- |
+| `borderlessContentBg` | Background of content in borderless style. | `string` | `transparent` |
+| `borderlessContentPadding` | Padding of content in borderless style. | `Padding<string \| number>` | `4px 16px 16px` |
+| `contentBg` | Background of content. | `string` | `#ffffff` |
+| `contentPadding` | Padding of content. | `Padding<string \| number>` | `16px 16px` |
+| `contentPaddingLG` | Padding of large content. | `Padding<string \| number>` | `24` |
+| `contentPaddingSM` | Padding of small content. | `Padding<string \| number>` | `12` |
+| `headerBg` | Background of header. | `string` | `rgba(0,0,0,0.02)` |
+| `headerPadding` | Padding of header. | `Padding<string \| number>` | `12px 16px` |
+| `headerPaddingLG` | Padding of large header. | `Padding<string \| number>` | `16px 24px 16px 16px` |
+| `headerPaddingSM` | Padding of small header. | `Padding<string \| number>` | `8px 12px 8px 8px` |
