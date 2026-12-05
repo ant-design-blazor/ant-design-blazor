@@ -59,7 +59,7 @@ public sealed class PropsGenerator : ISourceGenerator
                 continue;
             }
 
-            context.AddSource($"{component.ContainingNamespace.ToDisplayString().Replace('.', '_')}_{component.Name}_{component.Arity}.Props.g.cs", Source(component, propsName, properties, !HasPropertyInBaseTypes(component, "Id"), !HasPropertyInBaseTypes(component, "CascadingPropsCollection")));
+            context.AddSource($"{component.ContainingNamespace.ToDisplayString().Replace('.', '_')}_{component.Name}_{component.Arity}.Props.g.cs", Source(model, component, propsName, properties, !HasPropertyInBaseTypes(component, "Id"), !HasPropertyInBaseTypes(component, "CascadingPropsCollection")));
         }
     }
 
@@ -89,7 +89,7 @@ public sealed class PropsGenerator : ISourceGenerator
         return false;
     }
 
-    private static string Source(INamedTypeSymbol component, string propsName, IEnumerable<IPropertySymbol> properties, bool generateId, bool generatePropsCollection)
+    private static string Source(SemanticModel model, INamedTypeSymbol component, string propsName, IEnumerable<IPropertySymbol> properties, bool generateId, bool generatePropsCollection)
     {
         var cascadingPropsName = "Cascading" + component.Name + "Props";
         var source = new StringBuilder();
@@ -106,7 +106,18 @@ public sealed class PropsGenerator : ISourceGenerator
         {
             var type = property.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
             var field = "_" + char.ToLowerInvariant(property.Name[0]) + property.Name.Substring(1);
-            source.Append("        private ").Append(type).Append(' ').Append(field).AppendLine(";");
+            var initializer = property.DeclaringSyntaxReferences
+                .Select(reference => reference.GetSyntax())
+                .OfType<PropertyDeclarationSyntax>()
+                .Select(declaration => declaration.Initializer?.Value)
+                .FirstOrDefault(value => value is not null);
+            var defaultValue = GetDefaultValueExpression(model, initializer);
+            source.Append("        private ").Append(type).Append(' ').Append(field);
+            if (defaultValue is not null)
+            {
+                source.Append(" = ").Append(defaultValue);
+            }
+            source.AppendLine(";");
             source.Append("        public ").Append(type).Append(' ').Append(property.Name)
                 .Append(" { get => ").Append(field).Append("; set => SetProperty(ref ").Append(field)
                 .Append(", value, nameof(").Append(property.Name).AppendLine(")); }");
@@ -165,6 +176,25 @@ public sealed class PropsGenerator : ISourceGenerator
         source.AppendLine("    }");
         source.AppendLine("}");
         return source.ToString();
+    }
+
+    private static string GetDefaultValueExpression(SemanticModel model, ExpressionSyntax initializer)
+    {
+        if (initializer is null || !model.GetConstantValue(initializer).HasValue)
+        {
+            return null;
+        }
+
+        if (model.GetSymbolInfo(initializer).Symbol is IFieldSymbol field && field.HasConstantValue)
+        {
+            return field.DeclaredAccessibility is Accessibility.Public or Accessibility.Internal or Accessibility.ProtectedOrInternal
+                ? $"{field.ContainingType.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)}.{field.Name}"
+                : null;
+        }
+
+        return initializer is LiteralExpressionSyntax
+            ? initializer.WithoutTrivia().ToFullString()
+            : null;
     }
 
     private static void AppendTypeParameters(StringBuilder source, INamedTypeSymbol component)
