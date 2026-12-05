@@ -19,7 +19,7 @@ namespace AntDesign
         /// </summary>
         /// <default value="false"/>
         [Parameter]
-        public bool Hoverable { get; set; }
+        public bool Hoverable { get; set; } = true;
 
         [CascadingParameter]
         private Card Parent { get; set; }

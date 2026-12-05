@@ -1,54 +1,72 @@
-﻿---
+---
 category: Components
 type: 数据展示
-title: Card 
+title: Card
 subtitle: 卡片
 cols: 1
 cover: https://gw.alipayobjects.com/zos/antfincdn/NqXt8DJhky/Card.svg
 ---
 
-通用卡片容器.
+通用卡片容器，可承载与单一主题相关的多种内容。
 
 ## 何时使用
 
-- 最基础的卡片容器，可承载文字、列表、图片、段落，常用于后台概览页面。
-
+- Card 可用于展示与单一主题相关的内容，包括不同类型和尺寸的元素。
 
 ## API
 
-Card
+### Card
 
-| 参数             | 说明                                         | 类型          | 默认值    |
-| ---------------- | -------------------------------------------- | ------------- | --------- |
-| Actions |卡片操作组，位置在卡片底部   | Array(RenderFragment) |-        |
-| ActionTemplate | 用于放置 CardAction 的模板 | RenderFragment | -
-| Body |卡片主要区域   | RenderFragment |-        |
-| Extra |卡片右上角的操作区域 | RenderFragment |-        |
-| Bordered |是否有边框 | boolean |-        |
-| BodyStyle |内容区域自定义样式 | Css Properties |-        |
-| CardAction | 一个单独的 卡片操作 组件，需要放在 ActionTemplate 内 | CardAction | -
-| Cover |卡片封面 | RenderFragment |-        |
-| Loading |当卡片内容还在加载中时，可以用 loading 展示一个占位 | boolean |-        |
-| size |card 的尺寸 | RenderFragment |-        |
-| Title |卡片标题 | String or RenderFragement |-        |
-| Type |卡片类型，可设置为 inner 或 不设置 | string |-        |
+| 参数 | 说明 | 类型 | 默认值 | 版本 | 全局配置 |
+| --- | --- | --- | --- | --- | --- |
+| Actions | 位于 Card 底部的操作列表。 | `IList<RenderFragment>` | - |  | × |
+| Bordered | 是否显示边框；建议使用 `Variant`。 | `bool` | `true` | 已弃用 | × |
+| BodyStyle | 卡片内容区样式；建议使用 `Styles["body"]`。 | `string` | - | 已弃用 | × |
+| Variant | 卡片形态：`Outlined` 或 `Borderless`。 | `CardVariant` | `Outlined` | 5.24.0 | × |
+| ClassNames | 通过字典或回调设置语义节点的类名。 | `OneOf<Dictionary<string,string>, Func<CardSemanticContext, Dictionary<string,string>>>` | - | 5.14.0 | × |
+| Cover | 卡片封面内容。 | `RenderFragment` | - |  | × |
+| Extra | 卡片右上角的内容。 | `RenderFragment` | - |  | × |
+| HeadStyle | 卡片头部样式；建议使用 `Styles["header"]`。 | `string` | - | 已弃用 | × |
+| Hoverable | 鼠标移入时卡片是否浮起。 | `bool` | `false` |  | × |
+| Loading | 内容加载时是否显示占位。 | `bool` | `false` |  | × |
+| Size | 卡片尺寸。 | `CardSize` | `Default`（medium） |  | × |
+| Title | 卡片标题。 | `string` | - |  | × |
+| Type | 卡片样式类型。 | `CardType` | - |  | × |
+| Styles | 通过字典或回调设置语义节点的行内样式。 | `OneOf<Dictionary<string, Dictionary<string,string>>, Func<CardSemanticContext, Dictionary<string, Dictionary<string,string>>>>` | - | 5.14.0 | × |
+| RootClassName | 添加到根节点的类名。 | `string` | - | 5.14.0 | × |
 
-Card.Grid
+### Card.Grid
 
-| 参数             | 说明                                         | 类型          | 默认值    |
-| ---------------- | -------------------------------------------- | ------------- | --------- |
-| ChildContent |子容器 | RenderFragment |-        |
-| Hoverable |	鼠标移过时可浮起 | boolean |-        |
-| Style | 定义网格容器类名的样式 | CSS Properties |-        |
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| Hoverable | 鼠标移入网格单元时是否浮起。 | `bool` | `true` |
 
-Card.Meta
+### Card.Meta
 
-| 参数             | 说明                                         | 类型          | 默认值    |
-| ---------------- | -------------------------------------------- | ------------- | --------- |
-| Avatar |  头像和图标 | RenderFragment |-        |
-| ChildContent | 子容器 | RenderFragment |-        |
-| Description | 描述内容 | boolean |-        |
-| Style | 定义容器类名的样式 | CSS Properties |-        |
-| Title |	标题内容 | String or RenderFragement |-        |
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| Avatar | 头像或图标内容。 | `RenderFragment` | - |
+| Description | 描述内容。 | `string` | - |
+| Title | 标题内容。 | `string` | - |
 
+### Blazor 扩展参数
 
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| ActionTemplate | 用于组合 `CardAction` 的模板。 | `RenderFragment` | - |
+| Body | 旧版卡片内容插槽，建议使用 `ChildContent`。 | `RenderFragment` | - |
+| ChildContent | 卡片主体内容。 | `RenderFragment` | - |
+
+卡片中的页签请将常规 `Tabs` 组件组合为 Card 内容。
+
+## Semantic DOM
+
+| 节点 | 说明 |
+| --- | --- |
+| root | 卡片容器。 |
+| header | 卡片头部。 |
+| title | 卡片标题。 |
+| extra | 头部附加内容。 |
+| cover | 卡片封面容器。 |
+| body | 卡片主体。 |
+| actions | 卡片操作列表。 |

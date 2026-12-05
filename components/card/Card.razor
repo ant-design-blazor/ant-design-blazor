@@ -2,15 +2,15 @@
 @inherits AntDomComponentBase
 
 <CascadingValue Value="this" IsFixed="@true">
-    <div @attributes="AdditionalAttributes" class="@ClassMapper.Class" style="@Style" id="@Id" @ref="Ref">
+    <div @attributes="AdditionalAttributes" class="@RootClass" style="@SemanticStyle("root", Style)" id="@Id" @ref="Ref">
         @if (TitleTemplate != null || Title != null || Extra != null || _cardTabs != null)
         {
-            <div class="ant-card-head">
+            <div class="@MergeClass("ant-card-head", SemanticClass("header"))" style="@SemanticStyle("header", HeadStyle)">
 
                 <div class="ant-card-head-wrapper">
                     @if (TitleTemplate != null || Title != null)
                     {
-                        <div class="ant-card-head-title">
+                        <div class="@MergeClass("ant-card-head-title", SemanticClass("title"))" style="@SemanticStyle("title")">
                             @if (TitleTemplate != null)
                             {
                                 @TitleTemplate
@@ -22,7 +22,7 @@
                         </div>
                         @if (Extra != null)
                         {
-                            <div class="ant-card-extra">
+                            <div class="@MergeClass("ant-card-extra", SemanticClass("extra"))" style="@SemanticStyle("extra")">
                                 @Extra
                             </div>
                         }
@@ -38,14 +38,14 @@
 
         @if (Cover != null)
         {
-            <div class="ant-card-cover">
+            <div class="@MergeClass("ant-card-cover", SemanticClass("cover"))" style="@SemanticStyle("cover")">
                 @Cover
             </div>
         }
 
         @if (Body != null || ChildContent != null || _cardTabPanels != null)
         {
-            <div class="ant-card-body" style="@BodyStyle">
+            <div class="@MergeClass("ant-card-body", SemanticClass("body"))" style="@SemanticStyle("body", BodyStyle)">
                 @if (!Loading)
                 {
                     @_cardTabPanels
@@ -60,13 +60,13 @@
         }
         @if (ActionTemplate != null)
         {
-            <ul class="ant-card-actions">
+            <ul class="@MergeClass("ant-card-actions", SemanticClass("actions"))" style="@SemanticStyle("actions")">
                 @ActionTemplate
             </ul>
         }
         else if (Actions.Count > 0)
         {
-            <ul class="ant-card-actions">
+            <ul class="@MergeClass("ant-card-actions", SemanticClass("actions"))" style="@SemanticStyle("actions")">
                 @foreach (var action in Actions)
                 {
                     <li style="@($"width:{100 / Actions.Count}%") ">

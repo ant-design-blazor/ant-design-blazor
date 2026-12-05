@@ -1,4 +1,4 @@
-﻿---
+---
 category: Components
 type: Data Display
 title: Card
@@ -10,43 +10,62 @@ Simple rectangular container.
 
 ## When To Use
 
-- A card can be used to display content related to a single subject. The content can consist of multiple elements of varying types and sizes.
-
+- A card can display content related to a single subject. The content can consist of elements of varying types and sizes.
 
 ## API
 
+### Card
 
-Card
+| Property | Description | Type | Default | Version | Global Config |
+| --- | --- | --- | --- | --- | --- |
+| Actions | Action list shown at the bottom of the Card. | `IList<RenderFragment>` | - |  | × |
+| Bordered | Toggles the border. Use `Variant` instead. | `bool` | `true` | Deprecated | × |
+| BodyStyle | Inline styles for the body. Use `Styles["body"]` instead. | `string` | - | Deprecated | × |
+| Variant | Card variant: `Outlined` or `Borderless`. | `CardVariant` | `Outlined` | 5.24.0 | × |
+| ClassNames | Classes for semantic nodes, provided as a map or callback. | `OneOf<Dictionary<string,string>, Func<CardSemanticContext, Dictionary<string,string>>>` | - | 5.14.0 | × |
+| Cover | Card cover content. | `RenderFragment` | - |  | × |
+| Extra | Content in the top-right corner. | `RenderFragment` | - |  | × |
+| Hoverable | Lift the Card when hovered. | `bool` | `false` |  | × |
+| HeadStyle | Inline styles for the header. Use `Styles["header"]` instead. | `string` | - | Deprecated | × |
+| Loading | Show a loading placeholder while content is being fetched. | `bool` | `false` |  | × |
+| Size | Card size. | `CardSize` | `Default` (medium) |  | × |
+| Title | Card title. | `string` | - |  | × |
+| Type | Card style type. | `CardType` | - |  | × |
+| Styles | Inline styles for semantic nodes, provided as a map or callback. | `OneOf<Dictionary<string, Dictionary<string,string>>, Func<CardSemanticContext, Dictionary<string, Dictionary<string,string>>>>` | - | 5.14.0 | × |
+| RootClassName | Additional class name on the root element. | `string` | - | 5.14.0 | × |
 
-| Property             | Description                                         | Type          | Default    |
-| ---------------- | -------------------------------------------- | ------------- | --------- |
-| Actions |The action list, shows at the bottom of the Card.   | Array(RenderFragment) |-        |
-| ActionTemplate | The template placeholder for CardAction | RenderFragment | -
-| Body |Body area on card | RenderFragment |-        |
-| Extra |Content to render in the top-right corner of the card | RenderFragment |-        |
-| Bordered |Toggles rendering of the border around the card | boolean |-        |
-| BodyStyle |Inline style to apply to the card content | Css Properties |-        |
-| CardAction | A component for actions, and it should be put in ActionTemplate | CardAction | -
-| Cover |Card cover | RenderFragment |-        |
-| Loading |Shows a loading indicator while the contents of the card are being fetched | boolean |-        |
-| Size |	Size of card | RenderFragment |-        |
-| Title |	Card title | String or RenderFragement |-        |
-| Type |Card style type, can be set to inner or not set | string |-        |
+### Card.Grid
 
-Card.Grid
+| Property | Description | Type | Default |
+| --- | --- | --- | --- |
+| Hoverable | Lift the grid cell when hovered. | `bool` | `true` |
 
-| Property             | Description                                         | Type          | Default    |
-| ---------------- | -------------------------------------------- | ------------- | --------- |
-| ChildContent | Child container | RenderFragment |-        |
-| Hoverable | Lift up when hovering card grid | boolean |-        |
-| Style | style object of container | CSS Properties |-        |
+### Card.Meta
 
-Card.Meta
+| Property | Description | Type | Default |
+| --- | --- | --- | --- |
+| Avatar | Avatar or icon content. | `RenderFragment` | - |
+| Description | Description content. | `string` | - |
+| Title | Title content. | `string` | - |
 
-| Property             | Description                                         | Type          | Default    |
-| ---------------- | -------------------------------------------- | ------------- | --------- |
-| Avatar | 	avatar or icon | RenderFragment |-        |
-| ChildContent | Child  container | RenderFragment |-        |
-| Description | description content | boolean |-        |
-| Style | style object of container| CSS Properties |-        |
-| Title |	title content | String or RenderFragement |-        |
+For tabs inside a Card, compose the regular `Tabs` component as Card content.
+
+### Blazor-specific parameters
+
+| Property | Description | Type | Default |
+| --- | --- | --- | --- |
+| ActionTemplate | Template for composing `CardAction` components. | `RenderFragment` | - |
+| Body | Legacy body content slot. Prefer `ChildContent`. | `RenderFragment` | - |
+| ChildContent | Card body content. | `RenderFragment` | - |
+
+## Semantic DOM
+
+| Node | Description |
+| --- | --- |
+| root | Card container. |
+| header | Card header area. |
+| title | Card title. |
+| extra | Header extra content. |
+| cover | Card cover wrapper. |
+| body | Card body area. |
+| actions | Card action list. |

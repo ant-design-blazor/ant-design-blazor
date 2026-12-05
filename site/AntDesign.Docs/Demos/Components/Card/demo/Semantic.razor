@@ -1,0 +1,40 @@
+@using OneOf
+
+<div class="card-semantic-demo">
+    <Card Title="Object mapping" ClassNames="@ObjectClasses" Styles="@ObjectStyles">
+        <ChildContent>Customize the root, header, title, and body.</ChildContent>
+    </Card>
+    <Card Title="Callback mapping" ClassNames="@CallbackClasses" Styles="@CallbackStyles">
+        <ChildContent>Callback values are based on the current component parameters.</ChildContent>
+    </Card>
+</div>
+
+@code {
+    private readonly OneOf<Dictionary<string, string>, Func<CardSemanticContext, Dictionary<string, string>>> ObjectClasses =
+        new Dictionary<string, string>
+        {
+            ["root"] = "semantic-card-root",
+            ["title"] = "semantic-card-title",
+            ["body"] = "semantic-card-body",
+        };
+
+    private readonly OneOf<Dictionary<string, Dictionary<string, string>>, Func<CardSemanticContext, Dictionary<string, Dictionary<string, string>>>> ObjectStyles =
+        new Dictionary<string, Dictionary<string, string>>
+        {
+            ["header"] = new() { ["background"] = "#e6f4ff" },
+            ["body"] = new() { ["color"] = "#0958d9" },
+        };
+
+    private readonly OneOf<Dictionary<string, string>, Func<CardSemanticContext, Dictionary<string, string>>> CallbackClasses =
+        new Func<CardSemanticContext, Dictionary<string, string>>(context => new Dictionary<string, string>
+        {
+            ["root"] = "semantic-card-callback",
+            ["title"] = context.Props.Title == "Callback mapping" ? "semantic-card-callback-title" : "",
+        });
+
+    private readonly OneOf<Dictionary<string, Dictionary<string, string>>, Func<CardSemanticContext, Dictionary<string, Dictionary<string, string>>>> CallbackStyles =
+        new Func<CardSemanticContext, Dictionary<string, Dictionary<string, string>>>(_ => new Dictionary<string, Dictionary<string, string>>
+        {
+            ["body"] = new() { ["borderTop"] = "2px solid #91caff" },
+        });
+}

@@ -4,7 +4,10 @@
 
 using System;
 using System.Collections.Generic;
+using System.Text;
+using AntDesign.Core.Documentation;
 using Microsoft.AspNetCore.Components;
+using OneOf;
 
 namespace AntDesign
 {
@@ -25,6 +28,26 @@ namespace AntDesign
     [Documentation(DocumentationCategory.Components, DocumentationType.DataDisplay, "https://gw.alipayobjects.com/zos/antfincdn/NqXt8DJhky/Card.svg", Columns = 1, Title = "Card", SubTitle = "卡片")]
     public partial class Card : AntDomComponentBase
     {
+        /// <summary>Customize classes on Card semantic DOM nodes with a map or a callback.</summary>
+        [Parameter]
+        [PublicApi("5.14.0")]
+        public OneOf<Dictionary<string, string>, Func<CardSemanticContext, Dictionary<string, string>>> ClassNames { get; set; }
+
+        /// <summary>Customize styles on Card semantic DOM nodes with a map or a callback. Values are CSS declarations.</summary>
+        [Parameter]
+        [PublicApi("5.14.0")]
+        public OneOf<Dictionary<string, Dictionary<string, string>>, Func<CardSemanticContext, Dictionary<string, Dictionary<string, string>>>> Styles { get; set; }
+
+        /// <summary>Specifies a custom root class name.</summary>
+        [Parameter]
+        [PublicApi("5.14.0")]
+        public string RootClassName { get; set; }
+
+        /// <summary>Visual variant of the Card.</summary>
+        [Parameter]
+        [PublicApi("5.24.0")]
+        public CardVariant Variant { get; set; } = CardVariant.Outlined;
+
         /// <summary>
         /// Content for the card's body. Shown below <see cref="Body"/>
         /// </summary>
@@ -70,6 +93,10 @@ namespace AntDesign
         /// </summary>
         [Parameter]
         public string BodyStyle { get; set; }
+
+        /// <summary>Legacy inline styles for the header. Prefer <see cref="Styles"/>.</summary>
+        [Parameter]
+        public string HeadStyle { get; set; }
 
         /// <summary>
         /// Cover content for card. Displayed below header and above body
@@ -118,13 +145,63 @@ namespace AntDesign
         private bool _hasGrids;
         internal IList<CardAction> _cardActions;
 
+        private Dictionary<string, string> ResolvedClassNames => ClassNames.Match(
+            map => map,
+            callback => callback?.Invoke(new CardSemanticContext(this)));
+
+        private Dictionary<string, Dictionary<string, string>> ResolvedStyles => Styles.Match(
+            map => map,
+            callback => callback?.Invoke(new CardSemanticContext(this)));
+
+        internal string SemanticClass(string slot)
+            => ResolvedClassNames != null && ResolvedClassNames.TryGetValue(slot, out var value) ? value : null;
+
+        internal string SemanticStyle(string slot, string existing = null)
+        {
+            var semanticStyle = ResolvedStyles != null && ResolvedStyles.TryGetValue(slot, out var value) ? FormatStyle(value) : null;
+            if (string.IsNullOrWhiteSpace(existing)) return semanticStyle;
+            if (string.IsNullOrWhiteSpace(semanticStyle)) return existing;
+            return $"{existing.Trim().TrimEnd(';')}; {semanticStyle.Trim().TrimStart(';')}";
+        }
+
+        private static string FormatStyle(Dictionary<string, string> declarations)
+        {
+            if (declarations == null || declarations.Count == 0) return null;
+
+            var result = new StringBuilder();
+            foreach (var declaration in declarations)
+            {
+                if (string.IsNullOrWhiteSpace(declaration.Value)) continue;
+                if (result.Length > 0) result.Append(' ');
+                result.Append(ToCssPropertyName(declaration.Key)).Append(": ").Append(declaration.Value.Trim().TrimEnd(';')).Append(';');
+            }
+            return result.Length == 0 ? null : result.ToString();
+        }
+
+        private static string ToCssPropertyName(string propertyName)
+        {
+            if (string.IsNullOrEmpty(propertyName) || propertyName.StartsWith("--", StringComparison.Ordinal)) return propertyName;
+            var result = new StringBuilder(propertyName.Length + 4);
+            foreach (var character in propertyName)
+            {
+                if (char.IsUpper(character)) result.Append('-').Append(char.ToLowerInvariant(character));
+                else result.Append(character);
+            }
+            return result.ToString();
+        }
+
+        internal static string MergeClass(string baseClass, string semanticClass)
+            => string.IsNullOrWhiteSpace(semanticClass) ? baseClass : $"{baseClass} {semanticClass}";
+
+        private string RootClass => MergeClass(MergeClass(ClassMapper.Class, RootClassName), SemanticClass("root"));
+
         protected void SetClassMap()
         {
             this.ClassMapper
                 .Add("ant-card")
                 .If("ant-card-rtl", () => RTL)
                 .If("ant-card-loading", () => Loading)
-                .If("ant-card-bordered", () => Bordered)
+                .If("ant-card-bordered", () => Bordered && Variant == CardVariant.Outlined)
                 .If("ant-card-hoverable", () => Hoverable)
                 .If("ant-card-small", () => Size == CardSize.Small)
                 .If("ant-card-contain-grid", () => _hasGrids)
