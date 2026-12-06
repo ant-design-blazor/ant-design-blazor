@@ -11,7 +11,7 @@ task('help', done => {
   console.log('Please specify a gulp task you want to run.');
   console.log(yellow('start:dev    '), 'Start development.');
   console.log(yellow('build:library'), 'Build ant-design-blazor-lib to publish/ directory.');
-  console.log(yellow('build:preview'), 'Build preview site to dist/ directory.');
+  console.log(yellow('build:doc'), 'Build the .NET 11 documentation server.');
   console.log(
     yellow('build:release'),
     'Build releaseable library to publish/ directory and deployable site to dist/ directory.'

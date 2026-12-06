@@ -18,13 +18,11 @@
 
   <Target Name="DebugRunGulp" BeforeTargets="DebugEnsureNodeEnv" Condition=" '$(Configuration)' == 'Debug' And Exists('$(SolutionDir)node_modules') ">
     <Exec WorkingDirectory="$(SolutionDir)" Command="$(AntDesignBuildNodeCommand) ./node_modules/gulp/bin/gulp.js build:library" />
-    <Exec WorkingDirectory="$(SolutionDir)" Command="$(AntDesignBuildNodeCommand) --max-old-space-size=81920 ./node_modules/gulp/bin/gulp.js build:preview" />
   </Target>
 
   <Target Name="PublishRunGulp" AfterTargets="ComputeFilesToPublish">
     <Exec WorkingDirectory="$(SolutionDir)" Command="npm install" />
     <Exec WorkingDirectory="$(SolutionDir)" Command="$(AntDesignBuildNodeCommand) ./node_modules/gulp/bin/gulp.js build:library" />
-    <Exec WorkingDirectory="$(SolutionDir)" Command="$(AntDesignBuildNodeCommand) --max-old-space-size=81920 ./node_modules/gulp/bin/gulp.js build:preview" />
   </Target>
 
   <PropertyGroup>

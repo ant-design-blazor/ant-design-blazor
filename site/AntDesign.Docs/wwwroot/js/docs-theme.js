@@ -28,6 +28,10 @@ export function setThemeStylesheet(href) {
 // Keep the stylesheet switch callable through IJSRuntime even if the
 // importing component is re-rendered or disposed while a theme is loading.
 window.setDocsThemeStylesheet = setThemeStylesheet;
+window.changeColor = async (hex, dotNetReference) => {
+    document.documentElement.style.setProperty('--ant-color-primary', hex);
+    await dotNetReference.invokeMethodAsync('OnColorChanged');
+};
 window.focusDocsThemeSwatch = key => {
     const swatch = [...document.querySelectorAll('[data-theme-key]')].find(item => item.dataset.themeKey === key);
     swatch?.focus();

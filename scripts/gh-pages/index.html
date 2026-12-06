@@ -14,7 +14,9 @@
     <link rel="preconnect" href="https://C9UTAZSOWW-dsn.algolia.net" crossorigin />
     <link rel="preload" id="webassembly" />
     <script type="importmap"></script>
-    <link href="_content/AntDesign.Docs/css/default.css?v={version}" rel="stylesheet" />
+    <link href="_content/AntDesign/css/antd-v6/light.css" rel="stylesheet" />
+    <link href="_content/AntDesign.Docs/css/docs-layout.css" rel="stylesheet" />
+    <link href="_content/AntDesign.Docs/css/dumi-docs.css" rel="stylesheet" />
     <link href="manifest.json" rel="manifest" />
 
 
@@ -280,10 +282,8 @@
         }
 
         window.changeColor = function (hex, ref) {
-            window.less
-                .modifyVars({
-                    '@primary-color': hex
-                }).then(() => ref.invokeMethodAsync('OnColorChanged'))
+            document.documentElement.style.setProperty('--ant-color-primary', hex);
+            ref.invokeMethodAsync('OnColorChanged');
         }
 
         //fetch("/version.json?t=" + new Date().getTime())
@@ -297,11 +297,8 @@
     </script>
 
     <link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/@docsearch/css@3" crossorigin />
-    <link rel="stylesheet/less" type="text/css" href="_content/AntDesign.Docs/color.less" />
     <link rel="stylesheet" type="text/css" href="./css/toast.css" />
     <link rel="stylesheet" data-name="vs/editor/editor.main" href="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs/editor/editor.main.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/less.js/2.7.2/less.min.js" crossorigin="anonymous"
-        referrerpolicy="no-referrer"></script>
     <script src="https://fastly.jsdelivr.net/npm/@docsearch/js@3" crossorigin="anonymous"
         referrerpolicy="no-referrer"></script>
     <script src="_content/AntDesign.Docs/js/docsearch.js"></script>
