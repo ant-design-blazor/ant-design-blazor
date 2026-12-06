@@ -1,4 +1,4 @@
-﻿@namespace AntDesign
+@namespace AntDesign
 
 @if (IsSummary)
 {
@@ -7,20 +7,12 @@
 
 @code{
 
-    [CascadingParameter]
-    private ITable Table { get; set; }
 
-    [CascadingParameter(Name = "IsInitialize")]
-    private bool IsInitialize { get; set; }
 
-    [CascadingParameter(Name = "IsSummary")]
-    private bool IsSummary { get; set; }
 
     /// <summary>
     /// Summary row content.
     /// </summary>
-    [Parameter]
-    public RenderFragment ChildContent { get; set; }
 
     protected override void OnInitialized()
     {

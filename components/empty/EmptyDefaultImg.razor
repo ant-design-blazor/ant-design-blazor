@@ -1,4 +1,4 @@
-﻿@namespace AntDesign
+@namespace AntDesign
 @inherits AntDomComponentBase
 
 <svg @attributes="AdditionalAttributes" class="@PrefixCls"
@@ -34,8 +34,6 @@
 </svg>
 
 @code {
-    [Parameter]
-    public string PrefixCls { get; set; } = "ant-empty-img-default";
 
     protected void SetClass()
     {

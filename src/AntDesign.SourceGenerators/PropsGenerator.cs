@@ -54,6 +54,10 @@ public sealed class PropsGenerator : ISourceGenerator
             var propsMetadataName = component.ContainingNamespace.IsGlobalNamespace
                 ? propsName
                 : component.ContainingNamespace.ToDisplayString() + "." + propsName;
+            if (component.Arity > 0)
+            {
+                propsMetadataName += "`" + component.Arity;
+            }
             if (properties.Length == 0)
             {
                 continue;
