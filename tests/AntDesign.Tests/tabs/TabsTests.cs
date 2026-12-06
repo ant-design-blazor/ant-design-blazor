@@ -41,25 +41,26 @@ namespace AntDesign.Tests.Tabs
             return cut;
         }
 
-        private static RenderFragment CreateTabPanel(string key, bool forceRender = false) => builder =>
+        private static RenderFragment CreateTabPanel(string key, Action<ComponentParameterCollectionBuilder<TabPane>>? configure = null)
         {
-            RenderFragment childContent = contentBuilder => contentBuilder.AddContent(0, $"Content {key}");
-            builder.OpenComponent<TabPane>(0);
-            builder.AddAttribute(1, nameof(TabPane.Key), key);
-            builder.AddAttribute(2, nameof(TabPane.Id), key);
-            builder.AddAttribute(3, nameof(TabPane.Tab), $"Tab {key}");
-            builder.AddAttribute(4, nameof(TabPane.ChildContent), childContent);
-            builder.AddAttribute(5, nameof(TabPane.ForceRender), forceRender);
-            builder.CloseComponent();
-        };
+            var tabPane1Builder = new ComponentParameterCollectionBuilder<TabPane>()
+                .Add(x => x.Key, key)
+                .Add(x => x.Id, key)
+                .Add(x => x.Tab, $"Tab {key}")
+                .Add(x => x.ChildContent, $"Content {key}".ToRenderFragment());
+
+            configure?.Invoke(tabPane1Builder);
+
+            return tabPane1Builder.Build().ToRenderFragment<TabPane>();
+        }
 
         [Fact]
         public void Should_render_the_all_panes_when_ForceRender_is_true()
         {
             var cut = CreateTabs(p =>
             {
-                var tabPane1 = CreateTabPanel("1", forceRender: true);
-                var tabPane2 = CreateTabPanel("2", forceRender: true);
+                var tabPane1 = CreateTabPanel("1", x => x.Add(y => y.ForceRender, true));
+                var tabPane2 = CreateTabPanel("2", x => x.Add(y => y.ForceRender, true));
 
                 tabPane1(p);
                 tabPane2(p);
