@@ -27,7 +27,7 @@ Badge normally appears in proximity to notifications or user avatars with eye-ca
 | Status | Set Badge dot to a status color. Usage of this parameter will make the badge a status dot. | `success` \| `processing` \| `default` \| `error` \| `warning` | `''` |  |
 | Size | If `count` is set, `size` sets the size of badge | `default` \| `small` | - |  |
 | Text | The display text next to the status dot | string | `''` |  |
-| Title | Text to show when hovering over the badge | string | `count` |  |
+| Title | Text to show when hovering over the badge. Defaults to the count; set to `null` or an empty string to remove the native tooltip. React's `false` value maps to `null` in Blazor. | string? | Count | 6.5.0 |
 
 
 ### Badge.Ribbon

@@ -110,6 +110,22 @@ namespace AntDesign.Tests.Avatar
             </span>");
         }
 
+        [Fact]
+        public void Gap_controls_horizontal_text_padding()
+        {
+            JSInterop.Setup<HtmlElement>("AntDesign.interop.domInfoHelper.getInfo", _ => true)
+                .SetResult(new HtmlElement { OffsetWidth = 200 });
+            JSInterop.Setup<DomRect>("AntDesign.interop.domInfoHelper.getBoundingClientRect", _ => true)
+                .SetResult(new DomRect { Width = 64 });
+
+            var cut = RenderComponent<AntDesign.Avatar>(parameters => parameters
+                .Add(x => x.Text, "KR")
+                .Add(x => x.Gap, 8));
+
+            cut.Find(".ant-avatar-string").GetAttribute("style")
+                .Should().Be("transform: scale(0.24) translateX(-50%);");
+        }
+
         [Theory]
         [InlineData(200, 64, 0.28)]
         [InlineData(56, 64, 1)]

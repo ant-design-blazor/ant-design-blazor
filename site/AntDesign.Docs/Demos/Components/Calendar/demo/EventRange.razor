@@ -1,0 +1,32 @@
+<Calendar DateCellRender="RenderEvent" />
+
+@code {
+    private RenderFragment RenderEvent(DateTime date)
+    {
+        var range = date.Day switch
+        {
+            >= 8 and <= 12 => "Release planning",
+            >= 20 and <= 23 => "Design review",
+            _ => null,
+        };
+
+        if (range == null) return null;
+
+        var edge = date.Day is 8 or 20 ? "range-start" : date.Day is 12 or 23 ? "range-end" : "range-middle";
+        return @<div class="calendar-event-range @edge">@range</div>;
+    }
+}
+
+<Style>
+    .calendar-event-range {
+        overflow: hidden;
+        margin: 2px -8px;
+        padding: 1px 8px;
+        color: #1677ff;
+        background: #e6f4ff;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+    .calendar-event-range.range-start { border-radius: 4px 0 0 4px; }
+    .calendar-event-range.range-end { border-radius: 0 4px 4px 0; }
+</Style>

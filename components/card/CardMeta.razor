@@ -1,10 +1,14 @@
 @namespace AntDesign
 @inherits AntDomComponentBase
+@using System.Collections.Generic
+@using System.Text
+@using AntDesign.Core.Documentation
+@using OneOf
 
-<div @attributes="AdditionalAttributes" class="@ClassMapper.Class" style="@Style" id="@Id" @ref="Ref">
+<div @attributes="AdditionalAttributes" class="@RootClass" style="@SemanticStyle("root", Style)" id="@Id" @ref="Ref">
     @if (!string.IsNullOrWhiteSpace(Avatar) || AvatarTemplate != null)
     {
-        <div class="ant-card-meta-avatar">
+        <div class="@MergeClass("ant-card-meta-avatar", SemanticClass("avatar"))" style="@SemanticStyle("avatar")">
             @if (AvatarTemplate != null)
             {
                 @AvatarTemplate
@@ -19,10 +23,10 @@
     @if (!string.IsNullOrWhiteSpace(Title) || TitleTemplate != null
             || !string.IsNullOrWhiteSpace(Description) || DescriptionTemplate != null)
     {
-        <div class="ant-card-meta-detail">
+        <div class="@MergeClass("ant-card-meta-detail", SemanticClass("section"))" style="@SemanticStyle("section")">
             @if (!string.IsNullOrWhiteSpace(Title) || TitleTemplate != null)
             {
-                <div class="ant-card-meta-title">
+                <div class="@MergeClass("ant-card-meta-title", SemanticClass("title"))" style="@SemanticStyle("title")">
                     @if (TitleTemplate != null)
                     {
                         @TitleTemplate
@@ -33,19 +37,76 @@
                     }
                 </div>
             }
-            @if (DescriptionTemplate != null)
-            {
-                @DescriptionTemplate
-            }
-            else
-            {
-                @Description
-            }
+            <div class="@MergeClass("ant-card-meta-description", SemanticClass("description"))" style="@SemanticStyle("description")">
+                @if (DescriptionTemplate != null)
+                {
+                    @DescriptionTemplate
+                }
+                else
+                {
+                    @Description
+                }
+            </div>
         </div>
     }
 </div>
 
 @code{
+
+    private Dictionary<string, string> ResolvedClassNames => ClassNames.Match(
+        map => map,
+        callback => callback?.Invoke(new CardMetaSemanticContext(this)));
+
+    private Dictionary<string, Dictionary<string, string>> ResolvedStyles => Styles.Match(
+        map => map,
+        callback => callback?.Invoke(new CardMetaSemanticContext(this)));
+
+    private string SemanticClass(string slot)
+        => ResolvedClassNames != null && ResolvedClassNames.TryGetValue(slot, out var value) ? value : null;
+
+    private string SemanticStyle(string slot, string existing = null)
+    {
+        var styles = ResolvedStyles;
+        var declarations = styles != null && styles.TryGetValue(slot, out var value) ? value : null;
+        var semanticStyle = FormatStyle(declarations);
+        if (string.IsNullOrWhiteSpace(existing)) return semanticStyle;
+        if (string.IsNullOrWhiteSpace(semanticStyle)) return existing;
+        return $"{existing.Trim().TrimEnd(';')}; {semanticStyle.Trim().TrimStart(';')}";
+    }
+
+    private string RootClass => string.IsNullOrWhiteSpace(SemanticClass("root"))
+        ? ClassMapper.Class
+        : $"{ClassMapper.Class} {SemanticClass("root")}";
+
+    private static string MergeClass(string baseClass, string semanticClass)
+        => string.IsNullOrWhiteSpace(semanticClass) ? baseClass : $"{baseClass} {semanticClass}";
+
+    private static string FormatStyle(Dictionary<string, string> declarations)
+    {
+        if (declarations == null || declarations.Count == 0) return null;
+
+        var result = new StringBuilder();
+        foreach (var declaration in declarations)
+        {
+            if (string.IsNullOrWhiteSpace(declaration.Value)) continue;
+            if (result.Length > 0) result.Append(' ');
+            result.Append(ToCssPropertyName(declaration.Key)).Append(": ").Append(declaration.Value.Trim().TrimEnd(';')).Append(';');
+        }
+
+        return result.Length == 0 ? null : result.ToString();
+    }
+
+    private static string ToCssPropertyName(string propertyName)
+    {
+        if (string.IsNullOrEmpty(propertyName) || propertyName.StartsWith("--", StringComparison.Ordinal)) return propertyName;
+        var result = new StringBuilder(propertyName.Length + 4);
+        foreach (var character in propertyName)
+        {
+            if (char.IsUpper(character)) result.Append('-').Append(char.ToLowerInvariant(character));
+            else result.Append(character);
+        }
+        return result.ToString();
+    }
 
     /// <summary>
     /// Title string
@@ -76,6 +137,16 @@
     /// </summary>
     [Parameter]
     public string Avatar { get; set; }
+
+    /// <summary>Customize classes on Card.Meta semantic DOM nodes.</summary>
+    [Parameter]
+    [PublicApi("6.0.0")]
+    public OneOf<Dictionary<string, string>, Func<CardMetaSemanticContext, Dictionary<string, string>>> ClassNames { get; set; }
+
+    /// <summary>Customize inline styles on Card.Meta semantic DOM nodes.</summary>
+    [Parameter]
+    [PublicApi("6.0.0")]
+    public OneOf<Dictionary<string, Dictionary<string, string>>, Func<CardMetaSemanticContext, Dictionary<string, Dictionary<string, string>>>> Styles { get; set; }
 
     /// <summary>
     /// Avatar content. Takes priority over <see cref="Avatar"/>

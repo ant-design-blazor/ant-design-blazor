@@ -1,4 +1,6 @@
 @using AntDesign.Core.JsInterop.Modules.Components
+@using System.Collections.Generic
+@using OneOf
 @inherits AntDesignTestBase
 
 @code {
@@ -16,13 +18,69 @@
     public void Header_selects_change_calendar_year_and_month()
     {
         var value = new DateTime(2024, 3, 15);
-        var cut = Render<AntDesign.Calendar>(@<Calendar Value="@value" />);
+        CalendarSelectInfo selection = null;
+        var cut = Render<AntDesign.Calendar>(@<Calendar Value="@value" OnSelectWithInfo="info => selection = info" />);
 
         cut.Find(".ant-picker-calendar-year-select .ant-select-selector").TextContent.Trim().Should().Be("2024");
         cut.FindAll(".ant-select-item-option").Single(option => option.TextContent.Trim() == "2026").Click();
         cut.WaitForAssertion(() => cut.Instance.Value.Year.Should().Be(2026));
+        selection.Source.Should().Be("customize");
 
         cut.FindAll(".ant-select-item-option").Single(option => option.TextContent.Trim() == "Aug").Click();
         cut.WaitForAssertion(() => cut.Instance.Value.Month.Should().Be(8));
+    }
+
+    [Fact]
+    public void ShowWeek_and_semantic_styles_are_applied_to_calendar_nodes()
+    {
+        var classNames = new Dictionary<string, string>
+        {
+            ["root"] = "calendar-root-custom",
+            ["header"] = "calendar-header-custom",
+            ["body"] = "calendar-body-custom",
+            ["content"] = "calendar-content-custom",
+            ["item"] = "calendar-item-custom",
+            ["itemContent"] = "calendar-item-content-custom",
+        };
+        var styles = new Dictionary<string, Dictionary<string, string>>
+        {
+            ["root"] = new() { ["--calendar-test"] = "1" },
+            ["item"] = new() { ["color"] = "red" },
+        };
+
+        var cut = RenderComponent<AntDesign.Calendar>(parameters => parameters
+            .Add(x => x.ShowWeek, true)
+            .Add(x => x.ClassNames, (OneOf<Dictionary<string, string>, System.Func<CalendarSemanticContext, Dictionary<string, string>>>)classNames)
+            .Add(x => x.Styles, (OneOf<Dictionary<string, Dictionary<string, string>>, System.Func<CalendarSemanticContext, Dictionary<string, Dictionary<string, string>>>>)styles));
+
+        cut.Find(".ant-picker-date-panel-show-week").Should().NotBeNull();
+        cut.Find(".calendar-root-custom").GetAttribute("style").Should().Contain("--calendar-test: 1");
+        cut.Find(".calendar-header-custom").Should().NotBeNull();
+        cut.Find(".calendar-body-custom").Should().NotBeNull();
+        cut.Find(".calendar-content-custom").Should().NotBeNull();
+        cut.Find(".calendar-item-custom").GetAttribute("style").Should().Contain("color: red");
+        cut.Find(".calendar-item-content-custom").Should().NotBeNull();
+    }
+
+    [Fact]
+    public void Calendar_date_selection_reports_date_source()
+    {
+        CalendarSelectInfo selection = null;
+        var cut = Render<AntDesign.Calendar>(@<Calendar Value="@(new DateTime(2026, 12, 6))" OnSelectWithInfo="info => selection = info" />);
+
+        cut.FindAll(".ant-picker-cell-in-view").First().Click();
+
+        cut.WaitForAssertion(() => selection.Source.Should().Be("date"));
+    }
+
+    [Fact]
+    public void Mode_change_reports_selected_mode()
+    {
+        CalendarMode? changedMode = null;
+        var cut = Render<AntDesign.Calendar>(@<Calendar OnModeChange="mode => changedMode = mode" />);
+
+        cut.FindAll(".ant-radio-button-wrapper").Last().Click();
+
+        cut.WaitForAssertion(() => changedMode.Should().Be(CalendarMode.Year));
     }
 }

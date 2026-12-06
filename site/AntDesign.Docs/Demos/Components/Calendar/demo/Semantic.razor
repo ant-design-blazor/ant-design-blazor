@@ -1,0 +1,19 @@
+<Calendar ClassNames="classNames" Styles="styles" />
+
+@code {
+    private readonly Dictionary<string, string> classNames = new()
+    {
+        ["root"] = "calendar-semantic-root",
+        ["header"] = "calendar-semantic-header",
+        ["body"] = "calendar-semantic-body",
+        ["content"] = "calendar-semantic-content",
+        ["item"] = "calendar-semantic-item",
+        ["itemContent"] = "calendar-semantic-item-content",
+    };
+
+    private readonly Dictionary<string, Dictionary<string, string>> styles = new()
+    {
+        ["root"] = new() { ["border"] = "1px solid #91caff" },
+        ["item"] = new() { ["border-radius"] = "6px" },
+    };
+}

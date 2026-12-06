@@ -2,8 +2,8 @@
 @inherits AntDomComponentBase
 @using AntDesign.Internal
 
-<div class="@(PrefixCls)-header"
-     style="@Style"
+<div class="@(PrefixCls)-header @Calendar.SemanticClass("header")"
+     style="@Calendar.SemanticStyle("header", Style)"
      id="@Id"
      @ref="@Ref">
     @{

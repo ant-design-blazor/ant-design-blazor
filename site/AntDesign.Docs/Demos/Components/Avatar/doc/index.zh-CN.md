@@ -10,24 +10,29 @@ cover: https://gw.alipayobjects.com/zos/antfincdn/aBcnbw68hP/Avatar.svg
 
 ## API
 
-### Avatar Props
+### Avatar
 
-| 参数 | 说明 | 类型 | 默认值 | 版本 |
-| --- | --- | --- | --- | --- |
-| Alt | 图像无法显示时的替代文本 | string | - |  |
-| Icon | 设置头像的自定义图标 | string | - |  |
-| OnError | 图片加载失败的事件 | EventCallback&lt;ErrorEventArgs> | - |  |
-| Shape | 指定头像的形状 | string | - |  |
-| Size | 设置头像的大小 `default` \| `small` \| `large` | string | `default` |  |
-| Src | 图片类头像的资源地址或者图片元素 | string | - |  |
-| SrcSet |设置图片类头像响应式资源地址 | string | - |  |
+| 参数 | 说明 | 类型 | 默认值 | 版本 | 全局配置 |
+| --- | --- | --- | --- | --- | --- |
+| Alt | 图像无法显示时的替代文本。 | `string` | - |  | × |
+| ChildContent | 头像内部内容；图片加载失败时在 `Icon` 之后作为回退。 | `RenderFragment` | - |  | × |
+| Gap | 字符与头像边缘之间的水平间距。 | `int` | `4` | 4.3.0 | × |
+| Icon | 头像使用的自定义图标。 | `string` | - |  | × |
+| OnError | 图片加载失败时触发的回调。 | `EventCallback<ErrorEventArgs>` | - |  | × |
+| Shape | 头像形状。 | `AvatarShape?` | `Circle` |  | × |
+| Size | 预设尺寸或 CSS 长度。当前未提供 React 的断点尺寸对象。 | `OneOf<AvatarSize, string>` | `Default` |  | × |
+| Src | 图片地址。 | `string` | - |  | × |
+| SrcSet | 响应式图片资源列表。 | `string` | - |  | × |
+| Text | 头像中显示的文本。 | `string` | - |  | × |
 
-> Tip：你可以设置 `Icon` 或 `ChildContent` 作为图片加载失败的默认 fallback 行为，优先级为 `Icon` > `ChildContent`
+### Avatar.Group
 
-### AvatarGroup Props
+| 参数 | 说明 | 类型 | 默认值 | 版本 | 全局配置 |
+| --- | --- | --- | --- | --- | --- |
+| ChildContent | 要显示的头像。 | `RenderFragment` | - |  | × |
+| MaxCount | 最多显示的头像数量。 | `int` | `0`（不限制） |  | × |
+| MaxPopoverPlacement | 溢出头像气泡的位置。 | `Placement` | `Top` |  | × |
+| MaxPopoverTrigger | 溢出头像气泡的触发方式。 | `Trigger[]` | `Hover` | 6.7.0 | × |
+| MaxStyle | 溢出头像的行内样式。 | `string` | - |  | × |
 
-| 参数 | 说明 | 类型 | 默认值 | 版本 |
-| --- | --- | --- | --- | --- |
-| MaxCount | 显示的最大头像个数 | int | - |  |
-| MaxPopoverPlacement | 多余头像气泡弹出位置 | `top` \| `bottom` | `top` |  |
-| MaxStyle | 多余头像样式 | string | - |  |
+Blazor 的 `OnError` 是 `EventCallback`，不支持 React `onError` 返回 false 的行为。当前 `Size` 参数也未提供 React 的响应式尺寸对象。

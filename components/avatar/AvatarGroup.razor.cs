@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using System.Collections.Generic;
+using AntDesign.Core.Documentation;
 using Microsoft.AspNetCore.Components;
 
 namespace AntDesign
@@ -31,7 +32,13 @@ namespace AntDesign
         /// The placement of excess avatar Popover
         /// </summary>
         [Parameter]
+        [PublicApi("6.7.0")]
         public Placement MaxPopoverPlacement { get; set; } = Placement.Top;
+
+        /// <summary>Trigger actions for the overflow popover.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public Trigger[] MaxPopoverTrigger { get; set; } = new[] { Trigger.Hover };
 
         private ClassMapper _popoverClassMapper = new ClassMapper();
 

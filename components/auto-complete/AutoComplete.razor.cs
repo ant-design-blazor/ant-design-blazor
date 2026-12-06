@@ -50,6 +50,11 @@ namespace AntDesign
         [Parameter]
         public bool AllowClear { get; set; }
 
+        /// <summary>Clear-control options. Supplying this object enables clear unless Disabled is true.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public AutoCompleteAllowClearConfig AllowClearOptions { get; set; }
+
         /// <summary>Custom icon rendered by the clear control.</summary>
         [Parameter]
         [PublicApi("6.7.0")]
@@ -314,6 +319,17 @@ namespace AntDesign
             if (string.IsNullOrWhiteSpace(existing)) return semantic;
             return $"{existing} {semantic}";
         }
+
+        private AutoCompleteAllowClearConfig GlobalAllowClear => ConfigProvider?.AutoComplete?.AllowClear;
+
+        private bool ShowClearControl => (AllowClear || AllowClearOptions != null) &&
+            !(AllowClearOptions?.Disabled ?? GlobalAllowClear?.Disabled ?? false);
+
+        private RenderFragment ResolvedClearIcon => ClearIcon ?? AllowClearOptions?.ClearIcon ?? GlobalAllowClear?.ClearIcon;
+
+        private string ResolvedClearLabel => AllowClearOptions?.Label ?? GlobalAllowClear?.Label ?? LocaleProvider.CurrentLocale.Global.Clear;
+
+        private int ResolvedClearTabIndex => AllowClearOptions?.TabIndex ?? GlobalAllowClear?.TabIndex ?? 0;
 
         string IAutoCompleteRef.SemanticClass(string slot) => SemanticClass(slot);
 

@@ -29,7 +29,7 @@
 
         @if (_finalShowSup)
         {
-            <sup class="@CountClassMapper.Class" style="@CountStyle @DotColorStyle @Style" title="@(string.IsNullOrWhiteSpace(Title) ? Count.ToString() : Title)">
+            <sup class="@CountClassMapper.Class" style="@CountStyle @DotColorStyle @Style" title="@ResolvedTitle">
                 @if (!Dot && !HasStatusOrColor)
                 {
                     @if (_showOverflowCount)

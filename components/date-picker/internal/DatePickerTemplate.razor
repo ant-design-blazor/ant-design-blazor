@@ -8,8 +8,8 @@
     {
         @RenderPickerHeader
     }
-    <div class="@(PrefixCls)-body">
-        <table class="@(PrefixCls)-content">
+    <div class="@(PrefixCls)-body @CalendarSemanticClass("body")" style="@CalendarSemanticStyle("body")">
+        <table class="@(PrefixCls)-content @CalendarSemanticClass("content")" style="@CalendarSemanticStyle("content")">
             <thead>
                 @RenderTableHeader
             </thead>
@@ -54,11 +54,13 @@
                             string innerCellCls = GetInnerCellCls(currentColDate);
 
                             <td title="@GetColTitle?.Invoke(currentColDate)"
-                                class="@cellCls"
+                                class="@CalendarSemanticClass("item", cellCls)"
+                                style="@CalendarSemanticStyle("item")"
                                 @onmouseenter="e => DateOnMouseEnter(currentColDate)"
                                 @onmouseleave="e => DateOnMouseLeave(currentColDate)"
                                 @onclick="e=> OnValueSelect?.Invoke(currentColDate)" >
-                                <div class="@innerCellCls"
+                                <div class="@CalendarSemanticClass("itemContent", innerCellCls)"
+                                     style="@CalendarSemanticStyle("itemContent")"
                                      @onmouseenter="e => DateOnMouseEnter(currentColDate)">
                                     @if (IsCalendar)
                                     {

@@ -1,10 +1,16 @@
 <Space>
     <AutoComplete Options="options" Value="Beijing" AllowClear ClearIcon="@clearIcon" Placeholder="Custom clear icon" />
     <AutoComplete Options="options" Value="Shanghai" AllowClear OnClear="HandleClear" Placeholder="Clear callback" />
+    <AutoComplete Options="options" Value="Guangzhou" AllowClearOptions="clearOptions" Placeholder="Accessible clear control" />
 </Space>
 
 @code {
     private readonly List<string> options = new() { "Beijing", "Shanghai", "Guangzhou" };
+    private readonly AutoCompleteAllowClearConfig clearOptions = new()
+    {
+        Label = "Clear city",
+        TabIndex = -1,
+    };
 
     private RenderFragment clearIcon => builder =>
     {

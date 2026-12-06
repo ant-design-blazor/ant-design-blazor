@@ -49,11 +49,16 @@ cover: https://gw.alipayobjects.com/zos/antfincdn/NqXt8DJhky/Card.svg
 
 ### Card.Meta
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| Avatar | 头像或图标内容。 | `RenderFragment` | - |
-| Description | 描述内容。 | `string` | - |
-| Title | 标题内容。 | `string` | - |
+| 参数 | 说明 | 类型 | 默认值 | 版本 | 全局配置 |
+| --- | --- | --- | --- | --- | --- |
+| Avatar | 头像图片 URL。 | `string` | - |  | × |
+| AvatarTemplate | 头像或图标内容。 | `RenderFragment` | - |  | × |
+| ClassNames | 通过字典或回调设置 `root`、`section`、`avatar`、`title`、`description` 类名。 | `OneOf<Dictionary<string,string>, Func<CardMetaSemanticContext, Dictionary<string,string>>>` | - | 6.0.0 | × |
+| Description | 描述文本。 | `string` | - |  | × |
+| DescriptionTemplate | 自定义描述内容。 | `RenderFragment` | - |  | × |
+| Styles | 通过字典或回调设置 Card.Meta 语义节点的行内样式。 | `OneOf<Dictionary<string, Dictionary<string,string>>, Func<CardMetaSemanticContext, Dictionary<string, Dictionary<string,string>>>>` | - | 6.0.0 | × |
+| Title | 标题文本。 | `string` | - |  | × |
+| TitleTemplate | 自定义标题内容。 | `RenderFragment` | - |  | × |
 
 ### Blazor 扩展参数
 
@@ -76,6 +81,16 @@ cover: https://gw.alipayobjects.com/zos/antfincdn/NqXt8DJhky/Card.svg
 | cover | 卡片封面容器。 |
 | body | 卡片主体。 |
 | actions | 卡片操作列表。 |
+
+### Card.Meta
+
+| 节点 | 说明 |
+| --- | --- |
+| root | Card.Meta 容器。 |
+| section | 文本内容区域。 |
+| avatar | 头像容器。 |
+| title | 标题文本。 |
+| description | 描述文本容器。 |
 
 ## Design Token
 

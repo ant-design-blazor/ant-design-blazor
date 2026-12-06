@@ -48,11 +48,16 @@ Simple rectangular container.
 
 ### Card.Meta
 
-| Property | Description | Type | Default |
-| --- | --- | --- | --- |
-| Avatar | Avatar or icon content. | `RenderFragment` | - |
-| Description | Description content. | `string` | - |
-| Title | Title content. | `string` | - |
+| Property | Description | Type | Default | Version | Global Config |
+| --- | --- | --- | --- | --- | --- |
+| Avatar | Avatar image URL. | `string` | - |  | × |
+| AvatarTemplate | Avatar or icon content. | `RenderFragment` | - |  | × |
+| ClassNames | Classes for `root`, `section`, `avatar`, `title`, and `description`, supplied as a map or callback. | `OneOf<Dictionary<string,string>, Func<CardMetaSemanticContext, Dictionary<string,string>>>` | - | 6.0.0 | × |
+| Description | Description text. | `string` | - |  | × |
+| DescriptionTemplate | Custom description content. | `RenderFragment` | - |  | × |
+| Styles | Inline styles for Card.Meta semantic nodes, supplied as a map or callback. | `OneOf<Dictionary<string, Dictionary<string,string>>, Func<CardMetaSemanticContext, Dictionary<string, Dictionary<string,string>>>>` | - | 6.0.0 | × |
+| Title | Title text. | `string` | - |  | × |
+| TitleTemplate | Custom title content. | `RenderFragment` | - |  | × |
 
 `CardTabListItem` provides `Key`, `Title` or `Label`, `Disabled`, `Closable`, and `ForceRender`. Use `TabProps` for additional `Tabs` options; these can override the size inferred from the Card.
 
@@ -75,6 +80,16 @@ Simple rectangular container.
 | cover | Card cover wrapper. |
 | body | Card body area. |
 | actions | Card action list. |
+
+### Card.Meta
+
+| Node | Description |
+| --- | --- |
+| root | Card.Meta container. |
+| section | Text content section. |
+| avatar | Avatar wrapper. |
+| title | Title text. |
+| description | Description text wrapper. |
 
 ## Design Token
 

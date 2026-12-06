@@ -28,7 +28,7 @@ cover: https://gw.alipayobjects.com/zos/antfincdn/6%26GF9WHwvY/Badge.svg
 | Status | 将徽章点设置为状态颜色。使用此参数将使徽章成为状态点。 | `success` \| `processing` \| `default` \| `error` \| `warning` | '' |  |
 | Size | 在设置了 `count` 的前提下有效，设置小圆点的大小 | `default` \| `small` | - |  |
 | Text | 状态点旁边的显示文本 | string | '' |  |
-| Title | 设置鼠标放在状态点上时显示的文字 | string | `count` |  |
+| Title | 鼠标悬停徽标时显示的文本，默认使用 Count；设置为 `null` 或空字符串可移除原生提示。React 的 `false` 在 Blazor 中使用 `null` 表示。 | string? | Count | 6.5.0 |
 
 ### Badge.Ribbon
 

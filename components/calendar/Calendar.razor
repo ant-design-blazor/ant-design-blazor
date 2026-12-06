@@ -2,18 +2,20 @@
 @inherits AntDomComponentBase
 @using AntDesign.Internal
 
-<div @attributes="AdditionalAttributes" class="@ClassMapper.Class"
-     style="@Style"
+<div @attributes="AdditionalAttributes" class="@RootClass"
+     style="@SemanticStyle("root", Style)"
      id="@Id"
      @ref="@Ref">
     @if (HeaderRender != null)
     {
-        @HeaderRender.Invoke(new CalendarHeaderRenderArgs {
-            Value = Value,
-            Type = Mode,
-            OnChange = ChangeValue,
-            OnTypeChange = ChangeMode,
-        });
+        <div class="@(PrefixCls + "-header " + SemanticClass("header"))" style="@SemanticStyle("header")">
+            @HeaderRender.Invoke(new CalendarHeaderRenderArgs {
+                Value = Value,
+                Type = Mode,
+                OnChange = ChangeValue,
+                OnTypeChange = ChangeMode,
+            });
+        </div>
     }
     else
     {

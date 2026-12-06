@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Threading.Tasks;
+using AntDesign.Core.Documentation;
 using Microsoft.AspNetCore.Components;
 using OneOf;
 
@@ -126,6 +127,7 @@ namespace AntDesign
         /// Text to show when hovering over the badge. Defaults to the value of Count
         /// </summary>
         [Parameter]
+        [PublicApi("6.5.0")]
         public string Title { get; set; }
 
         /// <summary>
@@ -185,7 +187,11 @@ namespace AntDesign
 
         private int _overflowCount = 99;
 
+        private bool _titleParameterSet;
+
         private bool _showOverflowCount = false;
+
+        private string ResolvedTitle => _titleParameterSet ? (string.IsNullOrWhiteSpace(Title) ? null : Title) : Count?.ToString();
 
         /// <summary>
         /// Sets the default CSS classes.
@@ -234,6 +240,7 @@ namespace AntDesign
 
         public override async Task SetParametersAsync(ParameterView parameters)
         {
+            _titleParameterSet = parameters.TryGetValue<string>(nameof(Title), out _);
             var showSupBefore = RealShowSup;
             var beforeDot = Dot;
             var delayDot = false;

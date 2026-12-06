@@ -93,6 +93,14 @@ namespace AntDesign
         [Parameter]
         public EventCallback OnClear { get; set; }
 
+        /// <summary>Accessible name of the clear control.</summary>
+        [Parameter]
+        public string ClearButtonLabel { get; set; }
+
+        /// <summary>Tab order of the clear control.</summary>
+        [Parameter]
+        public int? ClearButtonTabIndex { get; set; }
+
         /// <summary>
         /// Controls the autocomplete attribute of the input HTML element.
         /// Default = true
@@ -601,6 +609,9 @@ namespace AntDesign
                 (Suffix != null ? $"{PrefixCls}-clear-icon-has-suffix " : "") +
                 (!ShowClear ?? string.IsNullOrEmpty(_inputString) || Disabled ? $"{PrefixCls}-clear-icon-hidden " : "") +
                 (GetSemanticClassName("clear") ?? ""));
+            builder.AddAttribute(40, "role", "button");
+            builder.AddAttribute(41, "tabindex", ClearButtonTabIndex ?? 0);
+            builder.AddAttribute(42, "aria-label", ClearButtonLabel ?? LocaleProvider.CurrentLocale.Global.Clear);
             var clearStyle = GetSemanticStyle("clear");
             if (!string.IsNullOrWhiteSpace(clearStyle)) builder.AddAttribute(33, "style", clearStyle);
             builder.AddAttribute(34, "onclick", CallbackFactory.Create<MouseEventArgs>(this, async _ => await Clear()));

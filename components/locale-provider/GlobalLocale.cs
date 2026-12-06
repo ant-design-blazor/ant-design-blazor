@@ -7,5 +7,7 @@ namespace AntDesign
     public class GlobalLocale
     {
         public string Placeholder { get; set; } = "Please select";
+
+        public string Clear { get; set; } = "Clear";
     }
 }

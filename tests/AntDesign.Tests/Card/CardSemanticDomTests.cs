@@ -139,5 +139,37 @@ namespace AntDesign.Tests.Card
 
             Assert.Equal("border-top: 2px solid #91caff;", cut.Find(".ant-card-body").GetAttribute("style"));
         }
+
+        [Fact]
+        public void Card_meta_semantic_nodes_match_react_slots_and_wrap_description()
+        {
+            var classNames = new Dictionary<string, string>
+            {
+                ["root"] = "meta-root-custom",
+                ["section"] = "meta-section-custom",
+                ["avatar"] = "meta-avatar-custom",
+                ["title"] = "meta-title-custom",
+                ["description"] = "meta-description-custom",
+            };
+            var styles = new Dictionary<string, Dictionary<string, string>>
+            {
+                ["description"] = new() { ["color"] = "#888" },
+            };
+
+            var cut = Context.RenderComponent<AntDesign.CardMeta>(parameters => parameters
+                .Add(x => x.Title, "Meta title")
+                .Add(x => x.Description, "Meta description")
+                .Add(x => x.Avatar, "/avatar.png")
+                .Add(x => x.ClassNames, (OneOf<Dictionary<string, string>, System.Func<CardMetaSemanticContext, Dictionary<string, string>>>)classNames)
+                .Add(x => x.Styles, (OneOf<Dictionary<string, Dictionary<string, string>>, System.Func<CardMetaSemanticContext, Dictionary<string, Dictionary<string, string>>>>)styles));
+
+            Assert.Contains("meta-root-custom", cut.Find(".ant-card-meta").ClassName);
+            Assert.Contains("meta-section-custom", cut.Find(".ant-card-meta-detail").ClassName);
+            Assert.Contains("meta-avatar-custom", cut.Find(".ant-card-meta-avatar").ClassName);
+            Assert.Contains("meta-title-custom", cut.Find(".ant-card-meta-title").ClassName);
+            Assert.Contains("meta-description-custom", cut.Find(".ant-card-meta-description").ClassName);
+            Assert.Equal("color: #888;", cut.Find(".ant-card-meta-description").GetAttribute("style"));
+            Assert.Equal("Meta description", cut.Find(".ant-card-meta-description").TextContent.Trim());
+        }
     }
 }

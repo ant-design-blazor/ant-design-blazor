@@ -113,6 +113,58 @@ namespace AntDesign.Tests.AutoComplete
             component.Find("input").GetAttribute("value").Should().BeNullOrEmpty();
         }
 
+        [Fact]
+        public void AutoComplete_allow_clear_options_configure_accessibility()
+        {
+            JSInterop.Setup<HtmlElement>("AntDesign.interop.domInfoHelper.getInfo", _ => true);
+            var options = new AutoCompleteAllowClearConfig
+            {
+                Label = "Clear city",
+                TabIndex = -1,
+            };
+
+            var component = RenderComponent<AutoComplete<string>>(parameters => parameters
+                .Add(x => x.Value, "Paris")
+                .Add(x => x.AllowClearOptions, options));
+
+            var clear = component.Find(".ant-input-clear-icon");
+            clear.GetAttribute("role").Should().Be("button");
+            clear.GetAttribute("aria-label").Should().Be("Clear city");
+            clear.GetAttribute("tabindex").Should().Be("-1");
+        }
+
+        [Fact]
+        public void AutoComplete_allow_clear_options_can_hide_the_clear_control()
+        {
+            JSInterop.Setup<HtmlElement>("AntDesign.interop.domInfoHelper.getInfo", _ => true);
+            var component = RenderComponent<AutoComplete<string>>(parameters => parameters
+                .Add(x => x.Value, "Paris")
+                .Add(x => x.AllowClear, true)
+                .Add(x => x.AllowClearOptions, new AutoCompleteAllowClearConfig { Disabled = true }));
+
+            component.FindAll(".ant-input-clear-icon").Should().BeEmpty();
+        }
+
+        [Fact]
+        public void AutoComplete_inherits_global_allow_clear_options()
+        {
+            JSInterop.Setup<HtmlElement>("AntDesign.interop.domInfoHelper.getInfo", _ => true);
+            var config = new AutoCompleteConfig
+            {
+                AllowClear = new AutoCompleteAllowClearConfig { Label = "Clear globally", TabIndex = 2 },
+            };
+
+            var component = RenderComponent<ConfigProvider>(parameters => parameters
+                .Add(x => x.AutoComplete, config)
+                .AddChildContent<AutoComplete<string>>(child => child
+                    .Add(x => x.Value, "Paris")
+                    .Add(x => x.AllowClear, true)));
+
+            var clear = component.Find(".ant-input-clear-icon");
+            clear.GetAttribute("aria-label").Should().Be("Clear globally");
+            clear.GetAttribute("tabindex").Should().Be("2");
+        }
+
         [Theory]
         [InlineData("outlined")]
         [InlineData("filled")]

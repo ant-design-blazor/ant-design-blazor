@@ -7,6 +7,12 @@
     <Card Title="Callback mapping" ClassNames="@CallbackClasses" Styles="@CallbackStyles">
         <ChildContent>Callback values are based on the current component parameters.</ChildContent>
     </Card>
+    <Card Title="Card.Meta semantic nodes">
+        <ChildContent>
+            <CardMeta Avatar="https://joeschmoe.io/api/v1/random" Title="Ant Design" Description="A design system for enterprise products."
+                      ClassNames="@MetaClasses" Styles="@MetaStyles" />
+        </ChildContent>
+    </Card>
 </div>
 
 @code {
@@ -37,4 +43,20 @@
         {
             ["body"] = new() { ["borderTop"] = "2px solid #91caff" },
         });
+
+    private readonly OneOf<Dictionary<string, string>, Func<CardMetaSemanticContext, Dictionary<string, string>>> MetaClasses =
+        new Dictionary<string, string>
+        {
+            ["root"] = "semantic-meta-root",
+            ["section"] = "semantic-meta-section",
+            ["avatar"] = "semantic-meta-avatar",
+            ["title"] = "semantic-meta-title",
+            ["description"] = "semantic-meta-description",
+        };
+
+    private readonly OneOf<Dictionary<string, Dictionary<string, string>>, Func<CardMetaSemanticContext, Dictionary<string, Dictionary<string, string>>>> MetaStyles =
+        new Dictionary<string, Dictionary<string, string>>
+        {
+            ["description"] = new() { ["color"] = "#0958d9" },
+        };
 }

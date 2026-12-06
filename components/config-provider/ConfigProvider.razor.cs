@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using System.Threading.Tasks;
+using AntDesign.Core.Documentation;
 using Microsoft.AspNetCore.Components;
 
 namespace AntDesign
@@ -39,6 +40,11 @@ namespace AntDesign
 
         [Parameter]
         public FormConfig Form { get; set; }
+
+        /// <summary>Global AutoComplete configuration.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public AutoCompleteConfig AutoComplete { get; set; }
 
         [Parameter]
         public RenderFragment ChildContent { get; set; }

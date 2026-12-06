@@ -16,6 +16,9 @@ namespace AntDesign
         [CascadingParameter]
         internal IDatePicker DatePicker { get; set; }
 
+        [CascadingParameter]
+        internal Calendar CalendarComponent { get; set; }
+
         [Parameter]
         public string PrefixCls { get; set; }
 
@@ -113,6 +116,20 @@ namespace AntDesign
 
         [Parameter]
         public bool ShowWeek { get; set; }
+
+        protected string CalendarSemanticClass(string slot)
+            => IsCalendar ? CalendarComponent?.SemanticClass(slot) : null;
+
+        protected string CalendarSemanticClass(string slot, string existing)
+        {
+            var semanticClass = CalendarSemanticClass(slot);
+            if (string.IsNullOrWhiteSpace(existing)) return semanticClass;
+            if (string.IsNullOrWhiteSpace(semanticClass)) return existing;
+            return $"{existing} {semanticClass}";
+        }
+
+        protected string CalendarSemanticStyle(string slot, string existing = null)
+            => IsCalendar ? CalendarComponent?.SemanticStyle(slot, existing) : existing;
 
         protected Dictionary<string, object> GetAttributes() => new Dictionary<string, object>()
             {

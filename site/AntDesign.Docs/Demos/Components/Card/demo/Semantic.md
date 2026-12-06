@@ -5,4 +5,4 @@ title:
   en-US: Custom semantic DOM styling
 ---
 
-Customize Card semantic elements with class and style maps or callbacks. A callback receives the current Card parameters.
+Customize Card and Card.Meta semantic elements with class and style maps or callbacks. A callback receives the current component parameters.

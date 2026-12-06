@@ -5,7 +5,10 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Text;
+using AntDesign.Core.Documentation;
 using Microsoft.AspNetCore.Components;
+using OneOf;
 
 namespace AntDesign
 {
@@ -70,12 +73,32 @@ namespace AntDesign
         [Parameter]
         public bool FullScreen { get; set; } = true;
 
+        /// <summary>Whether to display the week number column in month mode.</summary>
+        [Parameter]
+        [PublicApi("5.23.0")]
+        public bool ShowWeek { get; set; }
+
+        /// <summary>Customize Calendar semantic classes.</summary>
+        [Parameter]
+        [PublicApi("6.0.0")]
+        public OneOf<Dictionary<string, string>, Func<CalendarSemanticContext, Dictionary<string, string>>> ClassNames { get; set; }
+
+        /// <summary>Customize Calendar semantic inline styles.</summary>
+        [Parameter]
+        [PublicApi("6.0.0")]
+        public OneOf<Dictionary<string, Dictionary<string, string>>, Func<CalendarSemanticContext, Dictionary<string, Dictionary<string, string>>>> Styles { get; set; }
+
         /// <summary>
         /// Callback executed when a date is selected
         /// </summary>
         [Obsolete("Use OnChange instead")]
         [Parameter]
         public EventCallback<DateTime> OnSelect { get; set; }
+
+        /// <summary>Called when a date is selected, including the selection source (`date`, `month`, `year`, or `customize`).</summary>
+        [Parameter]
+        [PublicApi("5.6.0")]
+        public EventCallback<CalendarSelectInfo> OnSelectWithInfo { get; set; }
 
         /// <summary>
         /// Callback executed when a date is selected
@@ -118,6 +141,11 @@ namespace AntDesign
         /// </summary>
         [Parameter]
         public Action<DateTime, DatePickerType> OnPanelChange { get; set; }
+
+        /// <summary>Called when the calendar switches between month and year mode.</summary>
+        [Parameter]
+        [PublicApi("5.6.0")]
+        public EventCallback<CalendarMode> OnModeChange { get; set; }
 
         /// <summary>
         /// Function to determine if a specific date is disabled
@@ -202,18 +230,85 @@ namespace AntDesign
                ;
         }
 
+        private Dictionary<string, string> ResolvedClassNames => ClassNames.Match(
+            map => map,
+            callback => callback?.Invoke(new CalendarSemanticContext(this)));
+
+        private Dictionary<string, Dictionary<string, string>> ResolvedStyles => Styles.Match(
+            map => map,
+            callback => callback?.Invoke(new CalendarSemanticContext(this)));
+
+        internal string SemanticClass(string slot)
+            => ResolvedClassNames != null && ResolvedClassNames.TryGetValue(slot, out var value) ? value : null;
+
+        internal string SemanticStyle(string slot, string existing = null)
+        {
+            var semanticStyle = ResolvedStyles != null && ResolvedStyles.TryGetValue(slot, out var value) ? FormatStyle(value) : null;
+            if (string.IsNullOrWhiteSpace(existing)) return semanticStyle;
+            if (string.IsNullOrWhiteSpace(semanticStyle)) return existing;
+            return $"{existing.Trim().TrimEnd(';')}; {semanticStyle.Trim().TrimStart(';')}";
+        }
+
+        private string RootClass
+        {
+            get
+            {
+                var semanticClass = SemanticClass("root");
+                return string.IsNullOrWhiteSpace(semanticClass) ? ClassMapper.Class : $"{ClassMapper.Class} {semanticClass}";
+            }
+        }
+
+        private static string FormatStyle(Dictionary<string, string> declarations)
+        {
+            if (declarations == null || declarations.Count == 0) return null;
+
+            var result = new StringBuilder();
+            foreach (var declaration in declarations)
+            {
+                if (string.IsNullOrWhiteSpace(declaration.Value)) continue;
+                if (result.Length > 0) result.Append(' ');
+                result.Append(ToCssPropertyName(declaration.Key)).Append(": ").Append(declaration.Value.Trim().TrimEnd(';')).Append(';');
+            }
+
+            return result.Length == 0 ? null : result.ToString();
+        }
+
+        private static string ToCssPropertyName(string propertyName)
+        {
+            if (string.IsNullOrEmpty(propertyName) || propertyName.StartsWith("--", StringComparison.Ordinal)) return propertyName;
+            var result = new StringBuilder(propertyName.Length + 4);
+            foreach (var character in propertyName)
+            {
+                if (char.IsUpper(character)) result.Append('-').Append(char.ToLowerInvariant(character));
+                else result.Append(character);
+            }
+
+            return result.ToString();
+        }
+
         protected void OnSelectValue(DateTime date)
         {
-            Value = date;
-
-            OnSelect.InvokeAsync(date);
-            OnChange.InvokeAsync(date);
-            StateHasChanged();
+            var source = _picker switch
+            {
+                DatePickerType.Month => CalendarSelectSource.Month,
+                DatePickerType.Year => CalendarSelectSource.Year,
+                _ => CalendarSelectSource.Date,
+            };
+            ApplySelection(date, source);
         }
 
         internal void ChangeValue(DateTime date)
         {
-            OnSelectValue(date);
+            ApplySelection(date, CalendarSelectSource.Customize);
+        }
+
+        private void ApplySelection(DateTime date, CalendarSelectSource source)
+        {
+            Value = date;
+            _ = OnSelect.InvokeAsync(date);
+            _ = OnSelectWithInfo.InvokeAsync(new CalendarSelectInfo(date, source));
+            _ = OnChange.InvokeAsync(date);
+            StateHasChanged();
         }
 
         internal void OnSelectValue(DateTime date, int index)
@@ -236,6 +331,7 @@ namespace AntDesign
             _picker = picker;
 
             OnPanelChange?.Invoke(PickerValues[0], _picker);
+            _ = OnModeChange.InvokeAsync(mode);
 
             StateHasChanged();
         }

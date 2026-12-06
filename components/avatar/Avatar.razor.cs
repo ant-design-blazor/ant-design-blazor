@@ -5,6 +5,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using AntDesign.JsInterop;
+using AntDesign.Core.Documentation;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using OneOf;
@@ -87,6 +88,11 @@ namespace AntDesign
                 }
             }
         }
+
+        /// <summary>Horizontal distance between the text and the avatar edge.</summary>
+        [Parameter]
+        [PublicApi("4.3.0")]
+        public int Gap { get; set; } = 4;
 
         /// <summary>
         /// Image src for the avatar. If this fails to load, <see cref="Icon"/> and <see cref="ChildContent"/>/<see cref="Text"/> will continue to show.
@@ -233,8 +239,9 @@ namespace AntDesign
 
             var childrenWidth = (await JsInvokeAsync<HtmlElement>(JSInteropConstants.GetDomInfo, TextEl))?.OffsetWidth ?? 0;
             var avatarWidth = (await JsInvokeAsync<DomRect>(JSInteropConstants.GetBoundingClientRect, Ref))?.Width ?? 0;
-            var scale = childrenWidth != 0 && avatarWidth - 8 < childrenWidth
-                ? (avatarWidth - 8) / childrenWidth
+            var availableTextWidth = avatarWidth - 2 * Gap;
+            var scale = childrenWidth != 0 && availableTextWidth < childrenWidth
+                ? availableTextWidth / childrenWidth
                 : 1;
 
             _textStyles = $"transform: scale({new CssSizeLength(scale, true)}) translateX(-50%);";

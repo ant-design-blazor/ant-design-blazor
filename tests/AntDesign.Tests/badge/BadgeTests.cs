@@ -61,13 +61,13 @@ namespace AntDesign.Tests.Badge
         [InlineData("")]
         [InlineData("  ")]
         [InlineData(null)]
-        public void ItShouldDisplayCountForTitleWhenInvalidParameterValuePassed(string value)
+        public void ItShouldHideNativeTitleWhenEmptyOrNullTitleIsExplicitlyPassed(string value)
         {
             var systemUnderTest = RenderComponent<AntDesign.Badge>(parameters => parameters
                 .Add(x => x.Count, 25)
                 .Add(x => x.Title, value));
 
-            systemUnderTest.Find("sup").Attributes.Single(x => x.Name == "title").Value.Should().BeEquivalentTo("25");
+            systemUnderTest.Find("sup").Attributes.Should().NotContain(x => x.Name == "title");
         }
 
         [Fact]

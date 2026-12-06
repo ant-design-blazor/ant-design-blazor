@@ -130,5 +130,31 @@ namespace AntDesign.Tests.Avatar
 
             systemUnderTest.MarkupMatches("<div class=\"ant-avatar-group\" diff:ignoreChildren></div>");
         }
+
+        [Fact]
+        public void Max_popover_trigger_is_configurable_and_defaults_to_hover()
+        {
+            JSInterop.Mode = JSRuntimeMode.Loose;
+            var content = (RenderFragment)(builder =>
+            {
+                builder.OpenComponent<AntDesign.Avatar>(0);
+                builder.AddAttribute(1, nameof(AntDesign.Avatar.Icon), "user");
+                builder.CloseComponent();
+                builder.OpenComponent<AntDesign.Avatar>(2);
+                builder.AddAttribute(3, nameof(AntDesign.Avatar.Icon), "user");
+                builder.CloseComponent();
+            });
+            var cut = RenderComponent<AvatarGroup>(parameters => parameters
+                .Add(x => x.MaxCount, 1)
+                .Add(x => x.MaxPopoverTrigger, new[] { Trigger.Click })
+                .Add(x => x.ChildContent, content));
+
+            cut.FindComponent<Popover>().Instance.Trigger.Should().ContainSingle().Which.Should().Be(Trigger.Click);
+
+            var defaultCut = RenderComponent<AvatarGroup>(parameters => parameters
+                .Add(x => x.MaxCount, 1)
+                .Add(x => x.ChildContent, content));
+            defaultCut.FindComponent<Popover>().Instance.Trigger.Should().ContainSingle().Which.Should().Be(Trigger.Hover);
+        }
     }
 }
