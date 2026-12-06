@@ -114,10 +114,6 @@ namespace AntDesign
         private bool _awaitingRangeEnd;
         protected override bool HasActiveRangeSelection => !_suppressPersistedRangeStart;
 
-        /// <summary>Determines whether a date is disabled, with the current range start and picker mode.</summary>
-        [Parameter]
-        public override Func<DateTime, DatePickerDisabledDateInfo, bool> DisabledDate { get; set; }
-
         internal override bool IsDisabledDate(DateTime input)
         {
             return (base.DisabledDateLegacy?.Invoke(input) ?? false)
