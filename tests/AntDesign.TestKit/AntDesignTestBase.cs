@@ -59,7 +59,11 @@ namespace AntDesign.Tests
 
         public new void Dispose()
         {
+#if NET11_0
+            base.Dispose();
+#else
             Context?.Dispose();
+#endif
         }
     }
 
