@@ -1,5 +1,26 @@
 # React/Blazor DOM and style parity runner
 
+## Select and Icon viewport parity — 2026-12-07
+
+Compared React and Blazor Select at the same 1280px viewport. Both expose 28
+demo cards in the same order; the 27 regular demo cards match in width and
+height (393px wide), and both semantic preview bodies are 600px high. The
+outer simplified card is 600px in Blazor versus 602px in React; its inner
+preview dimensions and content structure match, so the 2px delta is limited to
+the wrapper boundary. Earlier captures at unequal viewport widths were
+discarded. The Select test project restored successfully in serial mode, but
+compilation stopped on existing xUnit1031 errors in
+`CalendarNavigationTests.razor` (blocking task operations); no Select test
+result is claimed.
+
+Compared all five live Icon demos at 1280px after scrolling each into the
+viewport and allowing lazy hydration to finish. Basic, Two-tone, Custom Icon,
+Use iconfont.cn, and Multiple resources from iconfont.cn match React in card
+width, total height, and demo-body height (respectively 244/216/256/216/272px
+total, with demo bodies 115/115/127/115/115px). An initial discrepancy was
+only the expected offscreen skeleton placeholder and was excluded. The two
+Select pages and both Icon pages remain open in Chrome for manual review.
+
 ## Alert React v6 API and demo-order follow-up — 2026-12-04
 
 Compared the live React v6 Alert page: it has 13 canonical demos in the order
