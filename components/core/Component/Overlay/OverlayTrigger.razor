@@ -7,7 +7,7 @@
 
 @if (ChildContent != null)
 {
-    <div class="@ClassMapper.Class"
+    <div @attributes="AdditionalAttributes" class="@ClassMapper.Class"
          style="@inlineFlexDisplay @Style"
          id="@Id"
          @ref="@Ref"
@@ -29,6 +29,7 @@
 
 <CascadingValue Value="this" Name="Trigger" IsFixed="@true">
     <Overlay @ref="_overlay"
+             ChildContent="Overlay"
              HiddenMode="HiddenMode"
              OnShow="OnOverlayShow"
              OnHide="OnOverlayHide"
