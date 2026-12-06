@@ -43,16 +43,6 @@ namespace AntDesign
             return Nullable.GetUnderlyingType(type) != null;
         }
 
-        public static Type GetNullableType<T>()
-        {
-            var type = typeof(T);
-            type = Nullable.GetUnderlyingType(type) ?? type;
-            if (type.IsValueType)
-                return typeof(Nullable<>).MakeGenericType(type);
-            else
-                return type;
-        }
-
         public static Type GetUnderlyingType<T>()
         {
             var type = typeof(T);

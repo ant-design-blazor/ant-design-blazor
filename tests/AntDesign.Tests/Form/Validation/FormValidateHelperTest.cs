@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Text.Json;
+using AntDesign.Core.Helpers.MemberPath;
 using AntDesign.Internal.Form.Validate;
 using Xunit;
 
@@ -316,6 +317,27 @@ namespace AntDesign.Tests.Form.Validation
             var isValid = GetValidationResult(rule, value) == null;
 
             Assert.Equal(expectedValid, isValid);
+        }
+
+        [Fact]
+        public void RuleValidate_Fields_UsesDeclaredPropertyAndFieldTypes()
+        {
+            var value = new FieldsTestObj { PropertyName = "long", _fieldName = "long" };
+            PathAccessorRegistry.RegisterGet<FieldsTestObj, string>("PropertyName", item => item.PropertyName, item => item.PropertyName);
+
+            foreach (var memberName in new[] { nameof(FieldsTestObj.PropertyName), nameof(FieldsTestObj._fieldName) })
+            {
+                var rule = new FormValidationRule
+                {
+                    Type = FormFieldType.Object,
+                    Fields = new Dictionary<object, FormValidationRule>
+                    {
+                        { memberName, new FormValidationRule { Type = FormFieldType.String, Max = 3 } }
+                    }
+                };
+
+                Assert.NotNull(GetValidationResult(rule, value));
+            }
         }
 
         public static List<object[]> RuleValidate_Fields_Values => new()

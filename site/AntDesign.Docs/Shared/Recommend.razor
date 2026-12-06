@@ -1,5 +1,5 @@
 ﻿<a class="recommend-block @(Main?"recommend-block-main":"")" href="@Data.Href" target="_blank" rel="noopener noreferrer">
-    <img src="@Data.Img" alt="@Data.Title">
+    <img src="@Data.Img" alt="@Data.Title" loading="lazy" decoding="async">
     @if (Data.Popularize)
     {
         <span class="recommend-popularize">推广</span>

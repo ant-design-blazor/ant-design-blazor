@@ -8,7 +8,11 @@ using Microsoft.AspNetCore.Components;
 
 namespace AntDesign.Filters
 {
+#if NETCOREAPP3_1_OR_GREATER
+    public class NumberFieldFilterType<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] T> : BaseFieldFilterType where T : struct
+#else
     public class NumberFieldFilterType<T> : BaseFieldFilterType where T : struct
+#endif
     {
         public override RenderFragment<TableFilterInputRenderOptions> FilterInput { get; } =
             FilterInputs.Instance.GetNumberInput<T>();

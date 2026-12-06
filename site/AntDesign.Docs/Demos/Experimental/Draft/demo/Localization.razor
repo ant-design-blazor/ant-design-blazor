@@ -3,6 +3,7 @@
 <h4>Default Localization</h4>
 <DraftMonitor TData="string" 
               Data="@_defaultData" 
+              DataJsonTypeInfo="@DraftDemoJsonContext.Default.String"
               DataChanged="@((v) => _defaultData = v)"
               Options="@(new DraftOptions { Key = "demo-localization-default" })" />
 <Input @bind-Value="@_defaultData" Placeholder="Enter some text..." />
@@ -12,6 +13,7 @@
 <h4>Custom Localization</h4>
 <DraftMonitor TData="string" 
               Data="@_customData" 
+              DataJsonTypeInfo="@DraftDemoJsonContext.Default.String"
               DataChanged="@((v) => _customData = v)"
               Locale="@_customLocale"
               Options="@(new DraftOptions { Key = "demo-localization-custom" })" />

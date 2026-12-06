@@ -5,6 +5,15 @@
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
+#if NET7_0_OR_GREATER
+using System.Runtime.CompilerServices;
+#endif
+#if NET6_0_OR_GREATER || NETSTANDARD2_1
+using System.Text.Json.Serialization.Metadata;
+#endif
+#if NET7_0_OR_GREATER
+using System.Diagnostics.CodeAnalysis;
+#endif
 using System.Threading.Tasks;
 using AntDesign.Core.Extensions;
 using AntDesign.Core.Helpers;
@@ -84,38 +93,81 @@ public class DomEventListener(IJSRuntime jsRuntime, DomEventSubscriptionStore do
 
     public virtual void AddShared<T>(object dom, string eventName, Action<T> callback, bool preventDefault = false)
     {
-        var key = FormatKey(dom, eventName);
-        if (!domEventSubscriptionStore.TryGetValue(key, out var list))
+#if NET6_0_OR_GREATER || NETSTANDARD2_1
+        var jsonTypeInfo = DomEventJsonContext.GetTypeInfo<T>();
+        if (jsonTypeInfo != null)
         {
-            list = [];
-            if (domEventSubscriptionStore.TryAdd(key, list))
+            AddSharedCore(dom, eventName, callback, typeof(T), false, preventDefault, json =>
             {
-                var dotNetObject = DotNetObjectReference.Create(new Invoker<string>((p) =>
-                {
-                    if (!domEventSubscriptionStore.TryGetValue(key, out var tempList))
-                        return;
-
-                    var jsonOpt = JsonSerializerHelper.DefaultOptions;
-                    foreach (var subscription in tempList)
-                    {
-                        var tP = JsonSerializer.Deserialize(p, subscription.Type, jsonOpt);
-                        subscription.Delegate.DynamicInvoke(tP);
-                    }
-                }));
-
-                _sharedDotNetObjectStore.Add(key, dotNetObject);
-
-                jsRuntime.InvokeVoidAsync(JSInteropConstants.AddDomEventListener, dom, eventName, preventDefault, dotNetObject);
-            }
-            else
-            {
-                _ = domEventSubscriptionStore.TryGetValue(key, out list);
-            }
+                callback(JsonSerializer.Deserialize(json, jsonTypeInfo));
+                return Task.CompletedTask;
+            });
+            return;
         }
-        list.Add(new DomEventSubscription(callback, typeof(T), _id));
+#endif
+
+        AddSharedReflection<T>(dom, eventName, callback, preventDefault);
+    }
+
+#if NET7_0_OR_GREATER
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The reflection fallback runs only when dynamic code and reflection JSON are available; AOT callers use registered JsonTypeInfo metadata.")]
+    [UnconditionalSuppressMessage("Aot", "IL3050", Justification = "The reflection fallback runs only when dynamic code and reflection JSON are available; AOT callers use registered JsonTypeInfo metadata.")]
+#endif
+    private void AddSharedReflection<T>(object dom, string eventName, Action<T> callback, bool preventDefault)
+    {
+#if NET8_0_OR_GREATER
+        if (!RuntimeFeature.IsDynamicCodeSupported || !JsonSerializer.IsReflectionEnabledByDefault)
+        {
+            throw new NotSupportedException($"No source-generated JSON metadata is registered for DOM event type '{typeof(T)}'. Register it with DomEventJsonTypeInfoRegistry before calling AddShared.");
+        }
+#elif NET7_0_OR_GREATER
+        if (!RuntimeFeature.IsDynamicCodeSupported)
+        {
+            throw new NotSupportedException($"No source-generated JSON metadata is registered for DOM event type '{typeof(T)}'. Register it with DomEventJsonTypeInfoRegistry before calling AddShared.");
+        }
+#endif
+        AddSharedCore(dom, eventName, callback, typeof(T), false, preventDefault, json =>
+        {
+            callback((T)JsonSerializer.Deserialize(json, typeof(T), JsonSerializerHelper.DefaultOptions));
+            return Task.CompletedTask;
+        });
     }
 
     public virtual void AddShared<T>(object dom, string eventName, Func<T, Task> callback, bool preventDefault = false)
+    {
+#if NET6_0_OR_GREATER || NETSTANDARD2_1
+        var jsonTypeInfo = DomEventJsonContext.GetTypeInfo<T>();
+        if (jsonTypeInfo != null)
+        {
+            AddSharedCore(dom, eventName, callback, typeof(T), true, preventDefault, json => callback(JsonSerializer.Deserialize(json, jsonTypeInfo)));
+            return;
+        }
+#endif
+
+        AddSharedReflection<T>(dom, eventName, callback, preventDefault);
+    }
+
+#if NET7_0_OR_GREATER
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The reflection fallback runs only when dynamic code and reflection JSON are available; AOT callers use registered JsonTypeInfo metadata.")]
+    [UnconditionalSuppressMessage("Aot", "IL3050", Justification = "The reflection fallback runs only when dynamic code and reflection JSON are available; AOT callers use registered JsonTypeInfo metadata.")]
+#endif
+    private void AddSharedReflection<T>(object dom, string eventName, Func<T, Task> callback, bool preventDefault)
+    {
+#if NET8_0_OR_GREATER
+        if (!RuntimeFeature.IsDynamicCodeSupported || !JsonSerializer.IsReflectionEnabledByDefault)
+        {
+            throw new NotSupportedException($"No source-generated JSON metadata is registered for DOM event type '{typeof(T)}'. Register it with DomEventJsonTypeInfoRegistry before calling AddShared.");
+        }
+#elif NET7_0_OR_GREATER
+        if (!RuntimeFeature.IsDynamicCodeSupported)
+        {
+            throw new NotSupportedException($"No source-generated JSON metadata is registered for DOM event type '{typeof(T)}'. Register it with DomEventJsonTypeInfoRegistry before calling AddShared.");
+        }
+#endif
+        AddSharedCore(dom, eventName, callback, typeof(T), true, preventDefault, json => callback((T)JsonSerializer.Deserialize(json, typeof(T), JsonSerializerHelper.DefaultOptions)));
+    }
+
+    private void AddSharedCore(object dom, string eventName, Delegate callback, Type type, bool isAsync, bool preventDefault, Func<string, Task> invokeJsonAsync)
     {
         var key = FormatKey(dom, eventName);
         if (!domEventSubscriptionStore.TryGetValue(key, out var list))
@@ -128,18 +180,16 @@ public class DomEventListener(IJSRuntime jsRuntime, DomEventSubscriptionStore do
                     if (!domEventSubscriptionStore.TryGetValue(key, out var tempList))
                         return;
 
-                    var jsonOpt = JsonSerializerHelper.DefaultOptions;
-                    foreach (var subscription in tempList)
+                    DomEventSubscription[] subscriptions;
+                    lock (tempList)
                     {
-                        var tP = JsonSerializer.Deserialize(p, subscription.Type, jsonOpt);
-                        if (subscription.IsAsync)
-                        {
-                            await (Task)subscription.Delegate.DynamicInvoke(tP);
-                        }
-                        else
-                        {
-                            subscription.Delegate.DynamicInvoke(tP);
-                        }
+                        // Take a snapshot so callbacks can safely remove or add subscriptions during dispatch.
+                        subscriptions = tempList.ToArray();
+                    }
+
+                    foreach (var subscription in subscriptions)
+                    {
+                        await subscription.InvokeJsonAsync(p);
                     }
                 }));
 
@@ -152,7 +202,10 @@ public class DomEventListener(IJSRuntime jsRuntime, DomEventSubscriptionStore do
                 _ = domEventSubscriptionStore.TryGetValue(key, out list);
             }
         }
-        list.Add(new DomEventSubscription(callback, typeof(T), _id, true));
+        lock (list)
+        {
+            list.Add(new DomEventSubscription(callback, type, _id, isAsync, invokeJsonAsync));
+        }
     }
 
     public void RemoveShared<T>(object dom, string eventName, Action<T> callback)
@@ -160,10 +213,13 @@ public class DomEventListener(IJSRuntime jsRuntime, DomEventSubscriptionStore do
         var key = FormatKey(dom, eventName);
         if (domEventSubscriptionStore.TryGetValue(key, out var subscriptions))
         {
-            var index = subscriptions.FindIndex(s => s.Id == _id && s.Delegate == (Delegate)callback);
-            if (index >= 0)
+            lock (subscriptions)
             {
-                subscriptions.RemoveAt(index);
+                var index = subscriptions.FindIndex(s => s.Id == _id && s.Delegate == (Delegate)callback);
+                if (index >= 0)
+                {
+                    subscriptions.RemoveAt(index);
+                }
             }
         }
     }
@@ -173,10 +229,13 @@ public class DomEventListener(IJSRuntime jsRuntime, DomEventSubscriptionStore do
         var key = FormatKey(dom, eventName);
         if (domEventSubscriptionStore.TryGetValue(key, out var subscriptions))
         {
-            var index = subscriptions.FindIndex(s => s.Id == _id && s.Delegate == (Delegate)callback);
-            if (index >= 0)
+            lock (subscriptions)
             {
-                subscriptions.RemoveAt(index);
+                var index = subscriptions.FindIndex(s => s.Id == _id && s.Delegate == (Delegate)callback);
+                if (index >= 0)
+                {
+                    subscriptions.RemoveAt(index);
+                }
             }
         }
     }
@@ -191,9 +250,14 @@ public class DomEventListener(IJSRuntime jsRuntime, DomEventSubscriptionStore do
             if (key != null && subscription != null)
             {
                 var tempList = domEventSubscriptionStore[key];
-                tempList.Remove(subscription);
+                bool isEmpty;
+                lock (tempList)
+                {
+                    tempList.Remove(subscription);
+                    isEmpty = tempList.Count == 0;
+                }
 
-                if (tempList.Count == 0 && _sharedDotNetObjectStore.TryGetValue(key, out var dotNetObject))
+                if (isEmpty && _sharedDotNetObjectStore.TryGetValue(key, out var dotNetObject))
                 {
                     jsRuntime.InvokeVoidAsync(JSInteropConstants.RemoveDomEventListener, key.Selector, key.EventName, dotNetObject);
 
@@ -231,8 +295,7 @@ public class DomEventListener(IJSRuntime jsRuntime, DomEventSubscriptionStore do
                     {
                         foreach (var subscription in subscriptions)
                         {
-                            var tP = JsonSerializer.Deserialize(p, subscription.Type);
-                            subscription.Delegate.DynamicInvoke(tP);
+                            _ = subscription.InvokeJsonAsync(p);
                         }
                     })));
                     await jsRuntime.InvokeVoidAsync(JSInteropConstants.ObserverConstants.Resize.Observe, key.ToString(), dom);
@@ -243,7 +306,7 @@ public class DomEventListener(IJSRuntime jsRuntime, DomEventSubscriptionStore do
                 }
             }
 
-            subscriptions.Add(new DomEventSubscription(callback, typeof(List<ResizeObserverEntry>), _id));
+            subscriptions.Add(CreateResizeObserverSubscription(callback));
         }
     }
 
@@ -267,15 +330,7 @@ public class DomEventListener(IJSRuntime jsRuntime, DomEventSubscriptionStore do
                     {
                         foreach (var subscription in subscriptions)
                         {
-                            var tP = JsonSerializer.Deserialize(p, subscription.Type);
-                            if (subscription.IsAsync)
-                            {
-                                await (Task)subscription.Delegate.DynamicInvoke(tP);
-                            }
-                            else
-                            {
-                                subscription.Delegate.DynamicInvoke(tP);
-                            }
+                            await subscription.InvokeJsonAsync(p);
                         }
                     })));
                     await jsRuntime.InvokeVoidAsync(JSInteropConstants.ObserverConstants.Resize.Observe, key.ToString(), dom);
@@ -286,8 +341,36 @@ public class DomEventListener(IJSRuntime jsRuntime, DomEventSubscriptionStore do
                 }
             }
 
-            subscriptions.Add(new DomEventSubscription(callback, typeof(List<ResizeObserverEntry>), _id, true));
+            subscriptions.Add(CreateResizeObserverSubscription(callback));
         }
+    }
+
+    private DomEventSubscription CreateResizeObserverSubscription(Action<List<ResizeObserverEntry>> callback)
+    {
+#if NET6_0_OR_GREATER || NETSTANDARD2_1
+        var jsonTypeInfo = DomEventJsonContext.WebDefault.ResizeObserverEntries;
+        return new DomEventSubscription(callback, typeof(List<ResizeObserverEntry>), _id, false, json =>
+        {
+            callback(JsonSerializer.Deserialize(json, jsonTypeInfo));
+            return Task.CompletedTask;
+        });
+#else
+        return new DomEventSubscription(callback, typeof(List<ResizeObserverEntry>), _id, false, json =>
+        {
+            callback((List<ResizeObserverEntry>)JsonSerializer.Deserialize(json, typeof(List<ResizeObserverEntry>)));
+            return Task.CompletedTask;
+        });
+#endif
+    }
+
+    private DomEventSubscription CreateResizeObserverSubscription(Func<List<ResizeObserverEntry>, Task> callback)
+    {
+#if NET6_0_OR_GREATER || NETSTANDARD2_1
+        var jsonTypeInfo = DomEventJsonContext.WebDefault.ResizeObserverEntries;
+        return new DomEventSubscription(callback, typeof(List<ResizeObserverEntry>), _id, true, json => callback(JsonSerializer.Deserialize(json, jsonTypeInfo)));
+#else
+        return new DomEventSubscription(callback, typeof(List<ResizeObserverEntry>), _id, true, json => callback((List<ResizeObserverEntry>)JsonSerializer.Deserialize(json, typeof(List<ResizeObserverEntry>))));
+#endif
     }
 
     public async ValueTask RemoveResizeObserver(ElementReference dom, Action<List<ResizeObserverEntry>> callback)
@@ -358,6 +441,10 @@ public class DomEventListener(IJSRuntime jsRuntime, DomEventSubscriptionStore do
         });
     }
 
+#if NET7_0_OR_GREATER
+    [RequiresUnreferencedCode("The event argument type must be preserved for JSON deserialization. Use the overload that accepts JsonTypeInfo<T>.")]
+    [RequiresDynamicCode("JSON deserialization may require runtime code generation. Use the overload that accepts JsonTypeInfo<T>.")]
+#endif
     public void AddEventListenerToFirstChild<T>(object dom, string eventName, Action<T> callback, bool preventDefault = false)
     {
         AddEventListenerToFirstChildInternal<string>(dom, eventName, preventDefault, (e) =>
@@ -366,6 +453,16 @@ public class DomEventListener(IJSRuntime jsRuntime, DomEventSubscriptionStore do
             callback(obj);
         });
     }
+
+#if NET6_0_OR_GREATER || NETSTANDARD2_1
+    public void AddEventListenerToFirstChild<T>(object dom, string eventName, Action<T> callback, JsonTypeInfo<T> jsonTypeInfo, bool preventDefault = false)
+    {
+        AddEventListenerToFirstChildInternal<string>(dom, eventName, preventDefault, json =>
+        {
+            callback(JsonSerializer.Deserialize(json, jsonTypeInfo));
+        });
+    }
+#endif
 
     private void AddEventListenerToFirstChildInternal<T>(object dom, string eventName, bool preventDefault, Action<T> callback)
     {

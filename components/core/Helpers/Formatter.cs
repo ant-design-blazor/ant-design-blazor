@@ -4,18 +4,11 @@
 
 using System;
 using System.Globalization;
-using System.Linq.Expressions;
-using System.Reflection;
 using System.Text.RegularExpressions;
-using AntDesign.Core.Reflection;
 
 namespace AntDesign.Core.Helpers;
 
-#if NET5_0 || NET6_0
-internal static partial class Formatter<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] T>
-#else
-internal static partial class Formatter<T>
-#endif
+internal static class Formatter<T>
 {
     // For run tests with another culture. Need to refactor this
 #pragma warning disable IDE1006 // 命名样式
@@ -26,54 +19,29 @@ internal static partial class Formatter<T>
 #endif
 #pragma warning restore IDE1006 // 命名样式
 
-    private static readonly Lazy<Func<T, string, string>> _formatFunc = new(GetFormatLambda, isThreadSafe: true);
-
     public static string Format(T source, string format)
     {
-        return _formatFunc.Value.Invoke(source, format);
+        if (source is null)
+        {
+            return string.Empty;
+        }
+
+        if (source is TimeSpan)
+        {
+            format = FormatterRegexes.ParseSpanTimeFormatString(format);
+        }
+
+        if (source is IFormattable formattable)
+        {
+            return formattable.ToString(format, CurrentCulture);
+        }
+
+        return source.ToString();
     }
+}
 
-    private static Func<T, string, string> GetFormatLambda()
-    {
-        var sourceType = typeof(T);
-        var sourceProperty = Expression.Parameter(typeof(T));
-        var formatString = Expression.Parameter(typeof(string));
-
-        Expression variable = sourceProperty;
-        Expression body = Expression.Call(sourceProperty, typeof(object).GetMethod(nameof(ToString)));
-        Expression hasValueExpression = sourceType.IsValueType ? Expression.Constant(true) : Expression.NotEqual(sourceProperty, Expression.Default(sourceType));
-        Expression parsedFormatString = formatString;
-
-        if (sourceType == typeof(TimeSpan))
-        {
-            parsedFormatString = Expression.Call(typeof(Formatter<TimeSpan>).GetMethod(nameof(ParseSpanTimeFormatString), BindingFlags.NonPublic | BindingFlags.Static), formatString);
-        }
-
-        if (TypeDefined<T>.IsNullable)
-        {
-            sourceType = TypeDefined<T>.NullableType;
-            hasValueExpression = Expression.Equal(Expression.Property(sourceProperty, "HasValue"), Expression.Constant(true));
-            variable = Expression.Condition(hasValueExpression, Expression.Property(sourceProperty, "Value"), Expression.Default(sourceType));
-        }
-
-        if (typeof(IFormattable).IsAssignableFrom(sourceType))
-        {
-            var method = typeof(IFormattable).GetMethod(nameof(ToString), [typeof(string), typeof(IFormatProvider)]);
-            body = Expression.Call(Expression.Convert(variable, sourceType), method, parsedFormatString, Expression.Constant(CurrentCulture));
-        }
-        else
-        {
-            var method = sourceType.GetMethod(nameof(ToString), [typeof(string)]);
-            if (method != null)
-            {
-                body = Expression.Call(Expression.Convert(variable, sourceType), method, parsedFormatString);
-            }
-        }
-
-        var condition = Expression.Condition(hasValueExpression, body, Expression.Constant(string.Empty));
-        return Expression.Lambda<Func<T, string, string>>(condition, sourceProperty, formatString).Compile();
-    }
-
+internal static partial class FormatterRegexes
+{
 #if NET7_0_OR_GREATER
     [GeneratedRegex("[^d|^h|^m|^s|^f|^F]+")]
     private static partial Regex ParseSpanTimeFormatStringRegex();
@@ -82,12 +50,9 @@ internal static partial class Formatter<T>
 #endif
 
     /// <summary>
-    /// parse other characters in format string.
+    /// Parse the non-format characters in a TimeSpan format string.
     /// </summary>
-    /// <remarks>refer to https://docs.microsoft.com/en-us/dotnet/standard/base-types/custom-timespan-format-strings#other-characters</remarks>
-    /// <param name="format"></param>
-    /// <returns></returns>
-    private static string ParseSpanTimeFormatString(string format)
+    internal static string ParseSpanTimeFormatString(string format)
     {
         if (string.IsNullOrWhiteSpace(format))
         {

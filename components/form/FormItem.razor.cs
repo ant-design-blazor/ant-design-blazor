@@ -1,4 +1,4 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
+// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
@@ -6,6 +6,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
@@ -484,7 +485,11 @@ namespace AntDesign
             InvokeAsync(StateHasChanged);
         }
 
+#if NETCOREAPP3_1_OR_GREATER
+        void IFormItem.AddControl<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TValue>(AntInputComponentBase<TValue> control)
+#else
         void IFormItem.AddControl<TValue>(AntInputComponentBase<TValue> control)
+#endif
         {
             if (_control != null) return;
 
@@ -649,6 +654,9 @@ namespace AntDesign
         /// tansform attributes to FormValidationRule for using locale validation message templates
         /// </summary>
         /// <returns></returns>
+#if NET6_0_OR_GREATER
+        [UnconditionalSuppressMessage("Trimming", "IL2077", Justification = "This legacy form path derives enum types from caller model properties at runtime. Trimmed applications must preserve public enum fields used by attribute-based validation.")]
+#endif
         private IEnumerable<FormValidationRule> GetRulesFromAttributes()
         {
             if (_propertyReflector?.ValidationAttributes is null)

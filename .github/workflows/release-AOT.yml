@@ -7,6 +7,10 @@ on:
     branches:
       - doc-fix
 
+concurrency:
+  group: publish-docs-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-site:
     name: Build docs site
@@ -65,9 +69,13 @@ jobs:
 
       - name: Use publish-generated Brotli resources
         run: |
+          set -euo pipefail
           while IFS= read -r -d '' file; do
             if [ -f "${file}.br" ]; then
               rm "${file}"
+            else
+              echo "Missing Brotli resource: ${file}.br" >&2
+              exit 1
             fi
           done < <(find cargo/wwwroot/_framework -type f \( -name '*.wasm' -o -name '*.dll' -o -name '*.pdb' -o -name '*.dat' \) -print0)
 

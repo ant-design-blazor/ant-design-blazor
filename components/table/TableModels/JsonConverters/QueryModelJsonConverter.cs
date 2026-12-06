@@ -1,13 +1,56 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using AntDesign.TableModels;
+#if NET6_0_OR_GREATER || NETSTANDARD2_1
+using System.Text.Json.Serialization.Metadata;
+#endif
 
 namespace AntDesign.TableModels.JsonConverters
 {
     public class QueryModelJsonConverter : JsonConverterFactory
     {
         private const string TypePropertyName = "$type";
+        private static readonly ConcurrentDictionary<Type, JsonConverter> RegisteredQueryModelConverters = new();
+#if NET6_0_OR_GREATER || NETSTANDARD2_1
+        private static readonly ConcurrentDictionary<string, Func<string, ITableSortModel>> RegisteredSortReaders = new(StringComparer.Ordinal);
+        private static readonly ConcurrentDictionary<string, Func<ITableSortModel, string>> RegisteredSortWriters = new(StringComparer.Ordinal);
+        private static readonly ConcurrentDictionary<string, Func<string, ITableFilterModel>> RegisteredFilterReaders = new(StringComparer.Ordinal);
+        private static readonly ConcurrentDictionary<string, Func<ITableFilterModel, string>> RegisteredFilterWriters = new(StringComparer.Ordinal);
+
+        /// <summary>
+        /// Registers a closed query model converter without runtime generic construction.
+        /// A source generator or application module initializer can call this for every used item type.
+        /// </summary>
+        public static void Register<TItem>()
+        {
+            RegisteredQueryModelConverters[typeof(QueryModel<TItem>)] = new QueryModelConverterInner<TItem>();
+        }
+
+        /// <summary>
+        /// Registers source-generated JSON metadata for a closed sort model type.
+        /// </summary>
+        public static void RegisterSortModel<TField>(JsonTypeInfo<SortModel<TField>> jsonTypeInfo)
+        {
+            if (jsonTypeInfo == null) throw new ArgumentNullException(nameof(jsonTypeInfo));
+            var typeName = typeof(SortModel<TField>).AssemblyQualifiedName;
+            RegisteredSortReaders[typeName] = json => (ITableSortModel)JsonSerializer.Deserialize(json, jsonTypeInfo);
+            RegisteredSortWriters[typeName] = model => JsonSerializer.Serialize((SortModel<TField>)model, jsonTypeInfo);
+        }
+
+        /// <summary>
+        /// Registers source-generated JSON metadata for a closed filter model type.
+        /// </summary>
+        public static void RegisterFilterModel<TField>(JsonTypeInfo<FilterModel<TField>> jsonTypeInfo)
+        {
+            if (jsonTypeInfo == null) throw new ArgumentNullException(nameof(jsonTypeInfo));
+            var typeName = typeof(FilterModel<TField>).AssemblyQualifiedName;
+            RegisteredFilterReaders[typeName] = json => (ITableFilterModel)JsonSerializer.Deserialize(json, jsonTypeInfo);
+            RegisteredFilterWriters[typeName] = model => JsonSerializer.Serialize((FilterModel<TField>)model, jsonTypeInfo);
+        }
+#endif
 
         public override bool CanConvert(Type typeToConvert)
         {
@@ -17,6 +60,18 @@ namespace AntDesign.TableModels.JsonConverters
 
         public override JsonConverter CreateConverter(Type typeToConvert, JsonSerializerOptions options)
         {
+#if NET6_0_OR_GREATER
+            if (RegisteredQueryModelConverters.TryGetValue(typeToConvert, out var registeredConverter))
+            {
+                return registeredConverter;
+            }
+            if (typeToConvert == typeof(QueryModel))
+            {
+                return new QueryModelConverterInner<object>();
+            }
+            throw new NotSupportedException($"Register the closed query model type '{typeToConvert}' with {nameof(Register)} for trimming and Native AOT.");
+#endif
+#if !NET6_0_OR_GREATER
             Type converterType;
             if (typeToConvert.IsGenericType)
             {
@@ -29,10 +84,12 @@ namespace AntDesign.TableModels.JsonConverters
             }
             
             return (JsonConverter)Activator.CreateInstance(converterType);
+#endif
         }
 
         private class QueryModelConverterInner<T> : JsonConverter<QueryModel>
         {
+#if !NET6_0_OR_GREATER
             private Type ResolveType(string typeFullName)
             {
                 try
@@ -68,6 +125,7 @@ namespace AntDesign.TableModels.JsonConverters
                     return null;
                 }
             }
+#endif
 
             public override QueryModel Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
             {
@@ -136,29 +194,7 @@ namespace AntDesign.TableModels.JsonConverters
                                         itemDoc = JsonDocument.Parse(root.GetRawText());
                                     }
 
-                                    Type sortModelType;
-                                    if (string.IsNullOrEmpty(typeFullName))
-                                    {
-                                        sortModelType = typeof(SortModel<>).MakeGenericType(typeof(T));
-                                    }
-                                    else
-                                    {
-                                        var type = ResolveType(typeFullName);
-                                        if (type == null)
-                                        {
-                                            // If type resolution fails, try to extract the generic parameter type
-                                            var genericTypeName = typeFullName.Split('`')[0];
-                                            sortModelType = typeof(SortModel<>).MakeGenericType(typeof(T));
-                                        }
-                                        else
-                                        {
-                                            sortModelType = type.IsGenericTypeDefinition ? 
-                                                type.MakeGenericType(typeof(T)) : type;
-                                        }
-                                    }
-
-                                    var sortModelInstance = (ITableSortModel)JsonSerializer.Deserialize(itemDoc.RootElement.GetRawText(), sortModelType, options);
-                                    sortModel.Add(sortModelInstance);
+                                    sortModel.Add(DeserializeSortModel(typeFullName, itemDoc.RootElement.GetRawText(), options));
                                 }
                                 finally
                                 {
@@ -194,29 +230,7 @@ namespace AntDesign.TableModels.JsonConverters
                                         itemDoc = JsonDocument.Parse(root.GetRawText());
                                     }
 
-                                    Type filterModelType;
-                                    if (string.IsNullOrEmpty(typeFullName))
-                                    {
-                                        filterModelType = typeof(FilterModel<>).MakeGenericType(typeof(T));
-                                    }
-                                    else
-                                    {
-                                        var type = ResolveType(typeFullName);
-                                        if (type == null)
-                                        {
-                                            // If type resolution fails, try to extract the generic parameter type
-                                            var genericTypeName = typeFullName.Split('`')[0];
-                                            filterModelType = typeof(FilterModel<>).MakeGenericType(typeof(T));
-                                        }
-                                        else
-                                        {
-                                            filterModelType = type.IsGenericTypeDefinition ? 
-                                                type.MakeGenericType(typeof(T)) : type;
-                                        }
-                                    }
-
-                                    var filterModelInstance = (ITableFilterModel)JsonSerializer.Deserialize(itemDoc.RootElement.GetRawText(), filterModelType, options);
-                                    filterModel.Add(filterModelInstance);
+                                    filterModel.Add(DeserializeFilterModel(typeFullName, itemDoc.RootElement.GetRawText(), options));
                                 }
                                 finally
                                 {
@@ -227,9 +241,7 @@ namespace AntDesign.TableModels.JsonConverters
                     }
                 }
 
-                Type queryModelType = typeof(QueryModel<>).MakeGenericType(typeof(T));
-                var instance = (QueryModel)Activator.CreateInstance(queryModelType, pageIndex, pageSize, startIndex, sortModel, filterModel);
-                return instance;
+                return new QueryModel<T>(pageIndex, pageSize, startIndex, sortModel, filterModel);
             }
 
             public override void Write(Utf8JsonWriter writer, QueryModel value, JsonSerializerOptions options)
@@ -243,10 +255,11 @@ namespace AntDesign.TableModels.JsonConverters
                 writer.WriteStartArray("sortModel");
                 foreach (var sort in value.SortModel)
                 {
-                    var json = JsonSerializer.Serialize(sort, sort.GetType(), options);
+                    var sortTypeName = sort.GetType().AssemblyQualifiedName;
+                    var json = SerializeSortModel(sort, sortTypeName, options);
                     using var doc = JsonDocument.Parse(json);
                     writer.WriteStartObject();
-                    writer.WriteString(TypePropertyName, sort.GetType().AssemblyQualifiedName);
+                    writer.WriteString(TypePropertyName, sortTypeName);
                     foreach (var property in doc.RootElement.EnumerateObject())
                     {
                         property.WriteTo(writer);
@@ -258,10 +271,11 @@ namespace AntDesign.TableModels.JsonConverters
                 writer.WriteStartArray("filterModel");
                 foreach (var filter in value.FilterModel)
                 {
-                    var json = JsonSerializer.Serialize(filter, filter.GetType(), options);
+                    var filterTypeName = filter.GetType().AssemblyQualifiedName;
+                    var json = SerializeFilterModel(filter, filterTypeName, options);
                     using var doc = JsonDocument.Parse(json);
                     writer.WriteStartObject();
-                    writer.WriteString(TypePropertyName, filter.GetType().AssemblyQualifiedName);
+                    writer.WriteString(TypePropertyName, filterTypeName);
                     foreach (var property in doc.RootElement.EnumerateObject())
                     {
                         property.WriteTo(writer);
@@ -272,6 +286,74 @@ namespace AntDesign.TableModels.JsonConverters
 
                 writer.WriteEndObject();
             }
+
+            private ITableSortModel DeserializeSortModel(string typeFullName, string json, JsonSerializerOptions options)
+            {
+#if NET6_0_OR_GREATER || NETSTANDARD2_1
+                if (!string.IsNullOrEmpty(typeFullName) && RegisteredSortReaders.TryGetValue(typeFullName, out var registeredReader))
+                {
+                    return registeredReader(json);
+                }
+#endif
+#if NET6_0_OR_GREATER
+                throw new NotSupportedException($"Register sort model '{typeFullName}' with {nameof(RegisterSortModel)} and generated JSON metadata for trimming and Native AOT.");
+#else
+                var type = string.IsNullOrEmpty(typeFullName) ? null : ResolveType(typeFullName);
+                var modelType = type == null
+                    ? typeof(SortModel<T>)
+                    : type.IsGenericTypeDefinition ? type.MakeGenericType(typeof(T)) : type;
+                return (ITableSortModel)JsonSerializer.Deserialize(json, modelType, options);
+#endif
+            }
+
+            private ITableFilterModel DeserializeFilterModel(string typeFullName, string json, JsonSerializerOptions options)
+            {
+#if NET6_0_OR_GREATER || NETSTANDARD2_1
+                if (!string.IsNullOrEmpty(typeFullName) && RegisteredFilterReaders.TryGetValue(typeFullName, out var registeredReader))
+                {
+                    return registeredReader(json);
+                }
+#endif
+#if NET6_0_OR_GREATER
+                throw new NotSupportedException($"Register filter model '{typeFullName}' with {nameof(RegisterFilterModel)} and generated JSON metadata for trimming and Native AOT.");
+#else
+                var type = string.IsNullOrEmpty(typeFullName) ? null : ResolveType(typeFullName);
+                var modelType = type == null
+                    ? typeof(FilterModel<T>)
+                    : type.IsGenericTypeDefinition ? type.MakeGenericType(typeof(T)) : type;
+                return (ITableFilterModel)JsonSerializer.Deserialize(json, modelType, options);
+#endif
+            }
+
+            private string SerializeSortModel(ITableSortModel model, string typeFullName, JsonSerializerOptions options)
+            {
+#if NET6_0_OR_GREATER || NETSTANDARD2_1
+                if (!string.IsNullOrEmpty(typeFullName) && RegisteredSortWriters.TryGetValue(typeFullName, out var registeredWriter))
+                {
+                    return registeredWriter(model);
+                }
+#endif
+#if NET6_0_OR_GREATER
+                throw new NotSupportedException($"Register sort model '{typeFullName}' with {nameof(RegisterSortModel)} and generated JSON metadata for trimming and Native AOT.");
+#else
+                return JsonSerializer.Serialize(model, model.GetType(), options);
+#endif
+            }
+
+            private string SerializeFilterModel(ITableFilterModel model, string typeFullName, JsonSerializerOptions options)
+            {
+#if NET6_0_OR_GREATER || NETSTANDARD2_1
+                if (!string.IsNullOrEmpty(typeFullName) && RegisteredFilterWriters.TryGetValue(typeFullName, out var registeredWriter))
+                {
+                    return registeredWriter(model);
+                }
+#endif
+#if NET6_0_OR_GREATER
+                throw new NotSupportedException($"Register filter model '{typeFullName}' with {nameof(RegisterFilterModel)} and generated JSON metadata for trimming and Native AOT.");
+#else
+                return JsonSerializer.Serialize(model, model.GetType(), options);
+#endif
+            }
         }
     }
-} 
+}

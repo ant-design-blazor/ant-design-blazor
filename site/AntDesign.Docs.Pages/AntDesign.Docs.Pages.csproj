@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>AntDesign.Docs</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AntDesign.Charts" Version="0.5.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AntDesign.Docs\AntDesign.Docs.csproj" />
+    <ProjectReference Include="..\..\src\AntDesign.SourceGenerators\AntDesign.SourceGenerators.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <RazorComponent Include="..\AntDesign.Docs\Pages\**\*.razor"
+                     Exclude="..\AntDesign.Docs\Pages\Index.razor"
+                     Link="Pages\%(RecursiveDir)%(Filename)%(Extension)" />
+    <RazorComponent Include="..\AntDesign.Docs\Pages\_Imports.razor"
+                     Link="Pages\_Imports.razor" />
+    <RazorComponent Include="..\AntDesign.Docs\Demos\**\*.razor"
+                     Link="Demos\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\AntDesign.Docs\Pages\**\*.cs"
+             Exclude="..\AntDesign.Docs\Pages\Index.razor.cs"
+             Link="Pages\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\AntDesign.Docs\Demos\**\*.cs"
+             Link="Demos\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

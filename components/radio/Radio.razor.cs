@@ -20,7 +20,11 @@ namespace AntDesign
     <seealso cref="RadioGroup{TValue}"/>
     */
     [Documentation(DocumentationCategory.Components, DocumentationType.DataEntry, "https://gw.alipayobjects.com/zos/alicdn/8cYb5seNB/Radio.svg", Title = "Radio", SubTitle = "单选框")]
+#if NETCOREAPP3_1_OR_GREATER
+    public partial class Radio<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] TValue> : AntDomComponentBase
+#else
     public partial class Radio<TValue> : AntDomComponentBase
+#endif
     {
         /// <summary>
         /// Display label content for the radio

@@ -1,8 +1,16 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
+// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
+using System;
 using System.Text.Json;
+#if NET6_0_OR_GREATER || NETSTANDARD2_1
+using System.Text.Json.Serialization.Metadata;
+#endif
+#if NET8_0_OR_GREATER
+using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
+#endif
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 
@@ -24,6 +32,14 @@ namespace AntDesign
         /// </summary>
         [Parameter]
         public TData Data { get; set; }
+
+#if NET6_0_OR_GREATER || NETSTANDARD2_1
+        /// <summary>
+        /// Gets or sets source-generated JSON metadata for the data type. Set this for trimming and Native AOT applications.
+        /// </summary>
+        [Parameter]
+        public JsonTypeInfo<TData> DataJsonTypeInfo { get; set; }
+#endif
 
         /// <summary>
         /// Gets or sets the callback when data changes.
@@ -94,7 +110,7 @@ namespace AntDesign
             await base.OnParametersSetAsync();
             if (_initialized && Enabled && Data != null)
             {
-                var newDataJson = JsonSerializer.Serialize(Data);
+                var newDataJson = SerializeData(Data);
                 if (_currentDataJson != newDataJson)
                 {
                     _currentDataJson = newDataJson;
@@ -122,7 +138,13 @@ namespace AntDesign
             var hasDraft = await DraftService.HasDraftAsync(key, options);
             if (hasDraft)
             {
+#if NET6_0_OR_GREATER || NETSTANDARD2_1
+                var draft = DataJsonTypeInfo == null
+                    ? await DraftService.LoadDraftAsync<TData>(key, options)
+                    : await DraftService.LoadDraftAsync(key, DataJsonTypeInfo, options);
+#else
                 var draft = await DraftService.LoadDraftAsync<TData>(key, options);
+#endif
                 if (draft != null)
                 {
                     // Check if draft should be recovered based on version comparison
@@ -165,7 +187,7 @@ namespace AntDesign
             if (Data != null)
             {
                 _currentData = Data;
-                _currentDataJson = JsonSerializer.Serialize(Data);
+                _currentDataJson = SerializeData(Data);
             }
         }
 
@@ -225,7 +247,7 @@ namespace AntDesign
                 }
 
                 _currentData = recoveredData;
-                _currentDataJson = JsonSerializer.Serialize(recoveredData);
+                _currentDataJson = SerializeData(recoveredData);
                 _pendingDraft = null;
 
                 StateHasChanged();
@@ -259,7 +281,18 @@ namespace AntDesign
             if (string.IsNullOrEmpty(options.Key))
                 options.Key = key;
 
+#if NET6_0_OR_GREATER || NETSTANDARD2_1
+            if (DataJsonTypeInfo == null)
+            {
+                await DraftService.SaveDraftAsync(key, Data, options);
+            }
+            else
+            {
+                await DraftService.SaveDraftAsync(key, Data, DataJsonTypeInfo, options);
+            }
+#else
             await DraftService.SaveDraftAsync(key, Data, options);
+#endif
         }
 
         /// <summary>
@@ -275,7 +308,18 @@ namespace AntDesign
             if (string.IsNullOrEmpty(options.Key))
                 options.Key = key;
 
+#if NET6_0_OR_GREATER || NETSTANDARD2_1
+            if (DataJsonTypeInfo == null)
+            {
+                await DraftService.SaveDraftImmediateAsync(key, Data, options);
+            }
+            else
+            {
+                await DraftService.SaveDraftImmediateAsync(key, Data, DataJsonTypeInfo, options);
+            }
+#else
             await DraftService.SaveDraftImmediateAsync(key, Data, options);
+#endif
         }
 
         /// <summary>
@@ -290,5 +334,35 @@ namespace AntDesign
 
             await DraftService.RemoveDraftAsync(key, options);
         }
+
+#if NET6_0_OR_GREATER || NETSTANDARD2_1
+#if NET8_0_OR_GREATER
+#if NET6_0_OR_GREATER
+        [UnconditionalSuppressMessage(
+#endif
+            "Trimming",
+            "IL2026",
+            Justification = "The reflection-based compatibility fallback is reached only when reflection JSON is enabled; trimmed and Native AOT callers can provide DataJsonTypeInfo.")]
+#endif
+        private string SerializeData(TData data)
+        {
+            if (DataJsonTypeInfo != null)
+            {
+                return JsonSerializer.Serialize(data, DataJsonTypeInfo);
+            }
+
+#if NET8_0_OR_GREATER
+            if (!RuntimeFeature.IsDynamicCodeSupported || !JsonSerializer.IsReflectionEnabledByDefault)
+            {
+                throw new InvalidOperationException(
+                    $"Draft serialization for '{typeof(TData)}' requires source-generated JSON metadata. " +
+                    $"Set {nameof(DataJsonTypeInfo)} on DraftMonitor when trimming or Native AOT is enabled.");
+            }
+#endif
+            return JsonSerializer.Serialize(data);
+        }
+#else
+        private string SerializeData(TData data) => JsonSerializer.Serialize(data);
+#endif
     }
 }
