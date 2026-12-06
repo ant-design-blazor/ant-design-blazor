@@ -1,0 +1,18 @@
+<Listy TItem="Person" DataSource="@_people" Height="320" GroupBy="@(person => person.Team)">
+    <GroupHeaderTemplate Context="team"><strong>@team</strong></GroupHeaderTemplate>
+    <ItemTemplate Context="person">
+        <div><strong>@person.Name</strong><span style="float:right">@person.Time</span><div>@person.Message</div></div>
+    </ItemTemplate>
+</Listy>
+
+@code {
+    private sealed record Person(string Team, string Name, string Time, string Message);
+    private readonly List<Person> _people = new()
+    {
+        new("Design", "Olivia", "08:00", "Commented on your merge request"),
+        new("Design", "Liam", "09:17", "Invited you to the planning review"),
+        new("Engineering", "Emma", "10:34", "Mentioned you in the design review"),
+        new("Engineering", "Noah", "11:51", "Assigned you an accessibility task"),
+        new("Marketing", "Ava", "12:08", "Starred the report you shared"),
+    };
+}

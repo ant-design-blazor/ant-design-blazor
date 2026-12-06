@@ -1,0 +1,9 @@
+<Listy TItem="string" DataSource="@_items" ClassNames="@_classNames" Styles="@_styles">
+    <ItemTemplate Context="item"><span>@item</span></ItemTemplate>
+</Listy>
+
+@code {
+    private readonly List<string> _items = new() { "Olivia", "Liam", "Emma", "Noah" };
+    private readonly Dictionary<string, string> _classNames = new() { ["root"] = "custom-list-root", ["item"] = "custom-list-item" };
+    private readonly Dictionary<string, Dictionary<string, string>> _styles = new() { ["groupHeader"] = new() { ["color"] = "#1677ff" } };
+}

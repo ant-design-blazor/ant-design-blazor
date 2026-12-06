@@ -1,0 +1,16 @@
+<div style="display:flex; align-items:center; gap: 16px; min-height: 80px;">
+    <Avatar ResponsiveSize="@ResponsiveSizes" Icon="user" />
+    <span>Resize the viewport to change the avatar size.</span>
+</div>
+
+@code {
+    private static readonly Dictionary<string, int> ResponsiveSizes = new()
+    {
+        ["xs"] = 24,
+        ["sm"] = 32,
+        ["md"] = 40,
+        ["lg"] = 48,
+        ["xl"] = 56,
+        ["xxl"] = 64,
+    };
+}

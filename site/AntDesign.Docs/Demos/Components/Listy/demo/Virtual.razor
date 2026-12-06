@@ -1,0 +1,9 @@
+<Listy TItem="string" DataSource="@_items" Height="320">
+    <ItemTemplate Context="item">
+        <span>@item</span>
+    </ItemTemplate>
+</Listy>
+
+@code {
+    private readonly List<string> _items = Enumerable.Range(0, 10000).Select(i => $"User {i}").ToList();
+}

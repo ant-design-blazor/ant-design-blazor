@@ -1,0 +1,29 @@
+<Listy TItem="int" DataSource="@_items" Height="280">
+    <ItemTemplate Context="item"><span>Item @item</span></ItemTemplate>
+</Listy>
+<div>@_items.Count items loaded</div>
+
+@code {
+    private readonly List<int> _items = Enumerable.Range(0, 50).ToList();
+    private bool _loading;
+    private bool _loadArmed = true;
+
+    private async Task LoadMore(ListyScrollEventArgs scroll)
+    {
+        var distanceToBottom = scroll.ScrollHeight - scroll.ScrollTop - scroll.ClientHeight;
+        if (distanceToBottom > 160)
+        {
+            _loadArmed = true;
+            return;
+        }
+
+        if (!_loadArmed || _loading || distanceToBottom > 80) return;
+        _loadArmed = false;
+        _loading = true;
+        await Task.Delay(250);
+        var start = _items.Count;
+        _items.AddRange(Enumerable.Range(start, 50));
+        _loading = false;
+        StateHasChanged();
+    }
+}

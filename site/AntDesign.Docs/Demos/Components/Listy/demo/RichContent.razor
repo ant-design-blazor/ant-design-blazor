@@ -1,0 +1,9 @@
+<Listy TItem="int" DataSource="@_items">
+    <ItemTemplate Context="item">
+        <article><strong>Item @item</strong><p>Rich content can have a different height for each row.</p>@if (item % 3 == 0) { <a href="#rich-@item">Read more</a> }</article>
+    </ItemTemplate>
+</Listy>
+
+@code {
+    private readonly List<int> _items = Enumerable.Range(0, 20).ToList();
+}

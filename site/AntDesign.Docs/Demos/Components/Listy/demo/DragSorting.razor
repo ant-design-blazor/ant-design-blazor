@@ -1,0 +1,21 @@
+<Listy TItem="string" DataSource="@_items" Class="listy-drag-demo">
+    <ItemTemplate Context="item">
+        <div draggable="true" @ondragstart="() => _dragging = item" @ondragover:preventDefault @ondrop="() => Move(item)">@item <span style="float:right">⠿</span></div>
+    </ItemTemplate>
+</Listy>
+
+@code {
+    private readonly List<string> _items = Enumerable.Range(0, 10).Select(i => $"Item {i}").ToList();
+    private string _dragging;
+
+    private void Move(string target)
+    {
+        if (string.IsNullOrEmpty(_dragging) || _dragging == target) return;
+        var from = _items.IndexOf(_dragging);
+        var to = _items.IndexOf(target);
+        if (from < 0 || to < 0) return;
+        _items.RemoveAt(from);
+        _items.Insert(to, _dragging);
+        _dragging = null;
+    }
+}

@@ -1,0 +1,12 @@
+<Listy TItem="string" DataSource="@_items" Height="240">
+    <ItemTemplate Context="item">
+        <div style="display:flex;justify-content:space-between;gap:24px">
+            <span>@item</span>
+            <span>Content wider than the viewport</span>
+        </div>
+    </ItemTemplate>
+</Listy>
+
+@code {
+    private readonly List<string> _items = Enumerable.Range(0, 30).Select(i => $"Item {i}").ToList();
+}

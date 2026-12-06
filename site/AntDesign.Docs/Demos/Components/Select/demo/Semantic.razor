@@ -1,0 +1,25 @@
+<Select TItemValue="string" TItem="string" @bind-Value="_value" ClassNames="_classes" Styles="_styles" Style="width: 240px;">
+    <SelectOption Value="@("lucy")" Label="Lucy" />
+    <SelectOption Value="@("jack")" Label="Jack" />
+    <SelectOption Value="@("tom")" Label="Tom" />
+</Select>
+
+@code {
+    private string _value = "lucy";
+
+    private readonly Dictionary<string, string> _classes = new()
+        {
+            ["root"] = "select-semantic-root",
+            ["content"] = "select-semantic-content",
+            ["input"] = "select-semantic-input",
+            ["popup.root"] = "select-semantic-popup",
+            ["popup.listItem"] = "select-semantic-option",
+        };
+
+    private readonly Dictionary<string, string> _styles = new()
+        {
+            ["input"] = "background-color: #f6ffed",
+            ["popup.root"] = "border: 1px solid #91caff",
+            ["popup.listItem"] = "border-radius: 6px",
+        };
+}

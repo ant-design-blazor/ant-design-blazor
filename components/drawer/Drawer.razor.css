@@ -1,0 +1,48 @@
+.ant-drawer-content-wrapper-dragging {
+    transition: none;
+    user-select: none;
+}
+
+.ant-drawer-resizable-dragger {
+    position: absolute;
+    z-index: 1;
+    touch-action: none;
+    user-select: none;
+}
+
+.ant-drawer-resizable-dragger-left,
+.ant-drawer-resizable-dragger-right {
+    top: 0;
+    bottom: 0;
+    width: var(--ant-drawer-dragger-size, 4px);
+    cursor: ew-resize;
+}
+
+.ant-drawer-resizable-dragger-left {
+    right: calc(var(--ant-drawer-dragger-size, 4px) / -2);
+}
+
+.ant-drawer-resizable-dragger-right {
+    left: calc(var(--ant-drawer-dragger-size, 4px) / -2);
+}
+
+.ant-drawer-resizable-dragger-top,
+.ant-drawer-resizable-dragger-bottom {
+    right: 0;
+    left: 0;
+    height: var(--ant-drawer-dragger-size, 4px);
+    cursor: ns-resize;
+}
+
+.ant-drawer-resizable-dragger-top {
+    bottom: calc(var(--ant-drawer-dragger-size, 4px) / -2);
+}
+
+.ant-drawer-resizable-dragger-bottom {
+    top: calc(var(--ant-drawer-dragger-size, 4px) / -2);
+}
+
+.ant-drawer-resizable-dragger:hover,
+.ant-drawer-resizable-dragger-dragging {
+    background: var(--ant-primary-color-border, #91caff);
+}

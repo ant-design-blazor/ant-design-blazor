@@ -1,0 +1,17 @@
+<div>
+    <div style="margin-bottom: 16px;">
+        <span style="margin-right: 8px;">Overflow avatar counts toward the maximum:</span>
+        <Switch @bind-Checked="_overflowInFinal" />
+    </div>
+    <AvatarGroup MaxCount="3" MaxCountIncludesOverflow="@_overflowInFinal">
+        <Avatar Style="background-color: #f56a00">A</Avatar>
+        <Avatar Style="background-color: #7265e6">B</Avatar>
+        <Avatar Style="background-color: #00a2ae">C</Avatar>
+        <Avatar Style="background-color: #1890ff">D</Avatar>
+        <Avatar Style="background-color: #87d068">E</Avatar>
+    </AvatarGroup>
+</div>
+
+@code {
+    private bool _overflowInFinal = true;
+}
