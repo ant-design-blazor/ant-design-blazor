@@ -221,7 +221,7 @@
         cut.Instance.DisabledDate(start.AddDays(20));
 
         ((IDatePicker)cut.Instance).IsRangeSelectionActive.Should().BeFalse();
-        cut.Instance._pickerStatus.Should().OnlyContain(status => status.SelectedValue == null && !status.IsValueSelected);
+        cut.Instance._pickerStatus.All(status => status.SelectedValue == null && !status.IsValueSelected).Should().BeTrue();
         previewValues[1].Should().BeNull();
         ((IDatePicker)cut.Instance).HoverDateTime.Should().BeNull();
         receivedInfo!.From.Should().BeNull();
