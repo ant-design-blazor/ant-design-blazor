@@ -5,10 +5,17 @@
 
 import { task } from 'gulp';
 
-const themeGenerate = require('../../site/generate-theme');
-const colorGenerate = require('../../site/generateColorLess');
-
 /** Parse demos and docs to site directory. */
 task('init:site', done => {
-  colorGenerate().then(themeGenerate).then(done);
+  try {
+    // This legacy site generation path still uses the Less theme pipeline.
+    // Load it only when the preview task is requested so library builds do not
+    // depend on the removed Less build modules.
+    const themeGenerate = require('../../site/generate-theme');
+    const colorGenerate = require('../../site/generateColorLess');
+    colorGenerate().then(themeGenerate).then(done).catch(done);
+  }
+  catch (error) {
+    done(error);
+  }
 });
