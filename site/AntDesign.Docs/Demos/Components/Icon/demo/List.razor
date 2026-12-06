@@ -17,13 +17,25 @@
                 <span class="ant-segmented-item-icon"><Icon Component="@GetThemeIcon("twotone")" Role="img" /></span><span>@GetText("app.docs.components.icon.two-tone", "Two Tone", "双色风格")</span>
             </SegmentedItem>
         </Segmented>
-        <Search Size="InputSize.Large"
-        AllowClear
-        AutoFocus
-        DebounceMilliseconds="300"
-        Class="ant-input-filled"
-        Placeholder="@GetSearchPlaceholder()"
-        OnInput="@(args => OnSearching(args.Value?.ToString()))" />
+        <SpaceCompact Block Size="InputSize.Large" Class="ant-input-search ant-input-search-large">
+            <SpaceCompactItem Position="SpaceCompactItemPosition.First">
+                <Input TValue="string"
+                       Variant="InputVariant.Filled"
+                       AllowClear
+                       Value="@searchValue"
+                       AutoFocus
+                       Placeholder="@GetSearchPlaceholder()"
+                       OnInput="@(args => OnSearching(args.Value?.ToString()))" />
+            </SpaceCompactItem>
+            <SpaceCompactItem Position="SpaceCompactItemPosition.Last">
+                <Button Type="ButtonType.Text"
+                        Size="ButtonSize.Large"
+                        Icon="@IconType.Outline.Search"
+                        Class="ant-input-search-btn ant-input-search-btn-filled"
+                        Style="width:40px;min-width:40px;height:40px;padding-inline:0"
+                        AriaLabel="Search" />
+            </SpaceCompactItem>
+        </SpaceCompact>
     </div>
 </Affix>
 
@@ -108,14 +120,17 @@ else
             ["& > *:last-child"] = new Dictionary<string, object>
             {
                 ["flex"] = "1",
-                // Search renders a four-pixel-taller group wrapper than React's
-                // compact Search. Constrain the wrapper while keeping its
-                // children visible, then align the input group to the toolbar.
                 ["height"] = 40,
                 ["minHeight"] = 40,
                 ["boxSizing"] = "border-box",
                 ["overflow"] = "visible",
-                ["& .ant-input-wrapper"] = new Dictionary<string, object> { ["position"] = "relative", ["top"] = -1 }
+                ["& .ant-btn.ant-input-search-btn"] = new Dictionary<string, object>
+                {
+                    ["width"] = "40px !important",
+                    ["minWidth"] = "40px !important",
+                    ["height"] = "40px !important",
+                    ["paddingInline"] = "0 !important"
+                }
             },
             ["@media only screen and (max-width: 992px)"] = new Dictionary<string, object>
             {
@@ -126,9 +141,7 @@ else
                     ["minWidth"] = 79,
                     ["maxWidth"] = 79,
                     ["height"] = 40,
-                    ["& .ant-input-group-addon"] = new Dictionary<string, object> { ["paddingInline"] = 0 },
-                    ["& .ant-input-wrapper"] = new Dictionary<string, object> { ["height"] = 40 },
-                    ["& .ant-input-search-btn"] = new Dictionary<string, object> { ["width"] = 39 }
+                    ["& .ant-input"] = new Dictionary<string, object> { ["minWidth"] = 0 }
                 },
                 ["& > *:first-child"] = new Dictionary<string, object> { ["height"] = 40 }
             }

@@ -21,6 +21,20 @@ total, with demo bodies 115/115/127/115/115px). An initial discrepancy was
 only the expected offscreen skeleton placeholder and was excluded. The two
 Select pages and both Icon pages remain open in Chrome for manual review.
 
+## Icon gallery search composition — 2026-12-07
+
+Replaced the gallery's `Search` wrapper with the real Blazor `SpaceCompact`,
+`Input`, and `Button` components, matching React's compact search composition
+and retaining the filled input's clear affordance. At the same 1280px viewport,
+both implementations measure 407×40px for the search root; the affix input is
+367/368×40px, its text box 328×24px, and the search button 40×40px. The
+one-pixel affix width difference is rounding/layout distribution; all edges
+align. Search interaction had already been verified on both pages (`Home`
+returns the same three themes and choosing Filled returns `HomeFilled`); this
+round, clicking the clear affordance in both implementations restored an empty
+query. Net11 Release Docs.Server build succeeded (0 errors). The two React and
+two Blazor Select/Icon tabs remain open for manual review.
+
 ## Alert React v6 API and demo-order follow-up — 2026-12-04
 
 Compared the live React v6 Alert page: it has 13 canonical demos in the order
