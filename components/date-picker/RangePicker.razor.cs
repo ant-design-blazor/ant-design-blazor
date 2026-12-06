@@ -109,30 +109,21 @@ namespace AntDesign
 
         private readonly Func<DateTime, bool> _defaultDisabledDateCheck;
 
-        private Func<DateTime, bool> _disabledDate;
         private DateTime? _rangeStartForDisabledDate;
         private bool _suppressPersistedRangeStart;
         private bool _awaitingRangeEnd;
         protected override bool HasActiveRangeSelection => !_suppressPersistedRangeStart;
 
+        /// <summary>Determines whether a date is disabled, with the current range start and picker mode.</summary>
         [Parameter]
-        public override Func<DateTime, bool> DisabledDate
-        {
-            get
-            {
-                return date => _disabledDate?.Invoke(date) == true
-                    || DisabledDateWithInfo?.Invoke(date, new DatePickerDisabledDateInfo(GetRangeStartForDisabledDate(), Picker)) == true
-                    || (DisabledDateWithInfo is null && _defaultDisabledDateCheck(date));
-            }
-            set
-            {
-                _disabledDate = value;
-            }
-        }
+        public override Func<DateTime, DatePickerDisabledDateInfo, bool> DisabledDate { get; set; }
 
-        /// <summary>Determines whether a date is disabled with the current range start and picker mode.</summary>
-        [Parameter]
-        public Func<DateTime, DatePickerDisabledDateInfo, bool> DisabledDateWithInfo { get; set; }
+        internal override bool IsDisabledDate(DateTime input)
+        {
+            return (base.DisabledDateLegacy?.Invoke(input) ?? false)
+                || DisabledDate?.Invoke(input, new DatePickerDisabledDateInfo(GetRangeStartForDisabledDate(), Picker)) == true
+                || (DisabledDate is null && _defaultDisabledDateCheck(input));
+        }
 
         internal void ResetRangeSelectionContext()
         {
@@ -609,7 +600,7 @@ namespace AntDesign
 
         internal override void ChangeValue(DateTime value, int index = 0, bool closeDropdown = true)
         {
-            if (DisabledDate(value))
+            if (IsDisabledDate(value))
             {
                 return;
             }

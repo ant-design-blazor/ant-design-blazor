@@ -162,7 +162,7 @@
         var dateTimeMax = AntDesign.Internal.InternalConvert.ToDateTime(maxValue)!.Value;
 
         var cut = Render<AntDesign.DatePicker<T>>(
-			@<DatePicker @bind-Value="@value" DisabledDate="date=>date<=dateTimeMax" DefaultValue="@defaultValue" ShowTime="showTime" />
+			@<DatePicker @bind-Value="@value" DisabledDate="(date, info)=>date<=dateTimeMax" DefaultValue="@defaultValue" ShowTime="showTime" />
         );
         //Act
         var input = cut.Find("input");

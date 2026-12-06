@@ -7,8 +7,8 @@ title:
 
 ## zh-CN
 
-使用 `DisabledDateWithInfo` 中提供的起始日期，分别限制日期范围为七天和月份范围为六个月。
+使用 `DisabledDate` 中提供的起始日期，分别限制日期范围为七天和月份范围为六个月。
 
 ## en-US
 
-Use the start date provided to `DisabledDateWithInfo` to limit the selectable ranges to seven days or six months.
+Use the start date provided to `DisabledDate` to limit the selectable ranges to seven days or six months.

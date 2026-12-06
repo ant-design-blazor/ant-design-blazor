@@ -364,7 +364,11 @@ namespace AntDesign
         /// Function to determine if a provided date should be disabled
         /// </summary>
         [Parameter]
-        public virtual Func<DateTime, bool> DisabledDate { get; set; } = null;
+        public virtual Func<DateTime, DatePickerDisabledDateInfo, bool> DisabledDate { get; set; }
+
+        /// <summary>Legacy single-argument disabled-date callback.</summary>
+        [Parameter]
+        public Func<DateTime, bool> DisabledDateLegacy { get; set; }
 
         /// <summary>
         /// Function to determine if a hours in a date should be disabled
@@ -1430,9 +1434,10 @@ namespace AntDesign
             Close();
         }
 
-        internal bool IsDisabledDate(DateTime input)
+        internal virtual bool IsDisabledDate(DateTime input)
         {
-            var disabledCurrentDate = DisabledDate is not null && DisabledDate(input);
+            var disabledCurrentDate = (DisabledDate?.Invoke(input, new DatePickerDisabledDateInfo(null, Picker)) ?? false)
+                || (DisabledDateLegacy?.Invoke(input) ?? false);
             if (!disabledCurrentDate)
             {
                 return false;
@@ -1451,7 +1456,7 @@ namespace AntDesign
             // This loop can be optimized so that if it is already available in the lower period, the current period is also available.
             for (var curr = currentPeriodStartDate; curr < currentPeriodEndDate; curr = curr.AddDays(1))
             {
-                if (!DisabledDate(curr))
+                if (!IsDisabledDate(curr))
                 {
                     return false;
                 }

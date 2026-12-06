@@ -116,7 +116,7 @@
     }
 
     [Fact]
-    public void DisabledDateWithInfo_receives_range_start_and_limits_selection_to_seven_days()
+    public void DisabledDate_receives_range_start_and_limits_selection_to_seven_days()
     {
         JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
         var start = new DateTime(2026, 11, 24);
@@ -129,16 +129,16 @@
 
         var cut = Render<RangePicker<DateTime?[]>>(
             @<RangePicker TValue="DateTime?[]"
-                          DisabledDateWithInfo="@disabledDate" />);
+                          DisabledDate="@disabledDate" />);
 
         var changeValue = typeof(RangePicker<DateTime?[]>).GetMethod("ChangeValue", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
         changeValue.Invoke(cut.Instance, new object[] { start, 0, false });
 
-        cut.Instance.DisabledDate(start.AddDays(6)).Should().BeFalse();
+        cut.Instance.IsDisabledDate(start.AddDays(6)).Should().BeFalse();
         receivedInfo!.From.Should().Be(start);
         receivedInfo.Type.Should().Be(DatePickerType.Date);
-        cut.Instance.DisabledDate(start.AddDays(7)).Should().BeTrue();
-        cut.Instance.DisabledDate(start.AddDays(-7)).Should().BeTrue();
+        cut.Instance.IsDisabledDate(start.AddDays(7)).Should().BeTrue();
+        cut.Instance.IsDisabledDate(start.AddDays(-7)).Should().BeTrue();
     }
 
     [Fact]
@@ -153,13 +153,13 @@
         };
         var cut = Render<RangePicker<DateTime?[]>>(
             @<RangePicker TValue="DateTime?[]"
-                          DisabledDateWithInfo="@disabledDate" />);
+                          DisabledDate="@disabledDate" />);
 
         var firstSelection = new DateTime(2026, 11, 18);
         await cut.InvokeAsync(() => cut.Instance.ResetRangeSelectionContext());
         cut.Instance.SetRangeSelectionAnchor(firstSelection);
         cut.Instance.SetRangeSelectionAnchor(firstSelection.AddDays(-6));
-        cut.Instance.DisabledDate(firstSelection.AddDays(6));
+        cut.Instance.IsDisabledDate(firstSelection.AddDays(6));
 
         receivedInfo!.From.Should().Be(firstSelection);
     }
@@ -173,7 +173,7 @@
     [InlineData(DatePickerType.Year, "2025-01-01", false)]
     [InlineData(DatePickerType.Year, "2026-01-01", false)]
     [InlineData(DatePickerType.Year, "2027-01-01", true)]
-    public void DisabledDateWithInfo_can_limit_a_six_month_range_by_picker_type(
+    public void DisabledDate_can_limit_a_six_month_range_by_picker_type(
         DatePickerType picker, string date, bool expectedDisabled)
     {
         JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
@@ -193,12 +193,12 @@
                     || current.Year * 12 + current.Month > maxDate.Year * 12 + maxDate.Month;
         };
         var cut = Render<RangePicker<DateTime?[]>>(
-            @<RangePicker TValue="DateTime?[]" Picker="@picker" DisabledDateWithInfo="@disabledDate" />);
+            @<RangePicker TValue="DateTime?[]" Picker="@picker" DisabledDate="@disabledDate" />);
 
         var changeValue = typeof(RangePicker<DateTime?[]>).GetMethod("ChangeValue", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
         changeValue.Invoke(cut.Instance, new object[] { start, 0, false });
 
-        cut.Instance.DisabledDate(DateTime.Parse(date, CultureInfo.InvariantCulture)).Should().Be(expectedDisabled);
+        cut.Instance.IsDisabledDate(DateTime.Parse(date, CultureInfo.InvariantCulture)).Should().Be(expectedDisabled);
     }
 
     [Fact]
@@ -215,7 +215,7 @@
         var cut = Render<RangePicker<DateTime?[]>>(
             @<RangePicker TValue="DateTime?[]"
                           Value="@(new DateTime?[] { start, start.AddDays(2) })"
-                          DisabledDateWithInfo="@disabledDate" />);
+                          DisabledDate="@disabledDate" />);
 
         var previewValues = (string?[])typeof(DatePickerBase<DateTime?[]>)
             .GetField("_previewValues", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
@@ -229,7 +229,7 @@
         cut.Instance._pickerStatus[1].IsValueSelected = true;
 
         await cut.InvokeAsync(() => cut.Instance.ResetRangeSelectionContext());
-        cut.Instance.DisabledDate(start.AddDays(20));
+        cut.Instance.IsDisabledDate(start.AddDays(20));
 
         ((IDatePicker)cut.Instance).IsRangeSelectionActive.Should().BeFalse();
         cut.Instance._pickerStatus.All(status => status.SelectedValue == null && !status.IsValueSelected).Should().BeTrue();
