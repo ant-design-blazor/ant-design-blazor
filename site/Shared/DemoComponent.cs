@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for more information.
 
 using System.Collections.Generic;
-using System;
 using Microsoft.AspNetCore.Components;
 
 namespace AntDesign.Docs
@@ -42,20 +41,29 @@ namespace AntDesign.Docs
 
         public string Title { get; set; }
 
-        public string Version { get; set; }
-
         public string Description { get; set; }
 
         public string Code { get; set; }
 
-        /// <summary>Strongly typed demo renderer emitted by the docs source generator.</summary>
+        /// <summary>Compile-time demo renderer emitted by dim-sum.</summary>
         public RenderFragment Component { get; set; }
 
-        /// <summary>Repository-relative source file path for edit links.</summary>
+        /// <summary>Compile-time demo type emitted by dim-sum.</summary>
+        public System.Type ComponentType { get; set; }
+
+        /// <summary>Source path relative to the AntDesign.Docs project.</summary>
         public string SourcePath { get; set; }
 
-        /// <summary>Stable demo element id used by the isolated preview page.</summary>
-        public string ComponentId { get; set; }
+        // Generator-only type name used to emit Component and ComponentType.
+        public string TypeName { get; set; }
+
+        public string ComponentTypeName { get; set; }
+
+        public string Version { get; set; }
+
+        public bool Extension { get; set; }
+
+        public string Type { get; set; }
 
         public string Style { get; set; }
 
@@ -64,9 +72,6 @@ namespace AntDesign.Docs
         public string Link { get; set; }
 
         public bool? Docs { get; set; }
-
-        /// <summary>Blazor-specific demo that is kept outside the React-aligned example sequence.</summary>
-        public bool Extension { get; set; }
 
         public bool Debug { get; set; }
 
