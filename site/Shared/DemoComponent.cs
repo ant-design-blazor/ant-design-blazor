@@ -59,6 +59,8 @@ namespace AntDesign.Docs
 
         public string ComponentTypeName { get; set; }
 
+        public string ComponentId => SourcePath ?? ComponentTypeName ?? Name;
+
         public string Version { get; set; }
 
         public bool Extension { get; set; }

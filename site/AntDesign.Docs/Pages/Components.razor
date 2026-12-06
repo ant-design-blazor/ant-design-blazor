@@ -325,8 +325,8 @@
             ? "qr-code"
             : componentName ?? string.Empty;
 
-        return GeneratedDemoIndex.SemanticPreviews.TryGetValue(key, out var previews)
-            ? previews
+        return GeneratedDemoIndex.SemanticDemos.TryGetValue(key, out var previewType)
+            ? new[] { new SemanticPreviewRegistration(key, previewType, false) }
             : Array.Empty<SemanticPreviewRegistration>();
     }
 
