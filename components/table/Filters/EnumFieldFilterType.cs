@@ -10,7 +10,11 @@ using Microsoft.AspNetCore.Components;
 
 namespace AntDesign.Filters
 {
+#if NETCOREAPP3_1_OR_GREATER
+    public class EnumFieldFilterType<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] T> : BaseFieldFilterType
+#else
     public class EnumFieldFilterType<T> : BaseFieldFilterType
+#endif
     {
         private static readonly MethodInfo _enumHasFlag = typeof(Enum).GetMethod(nameof(Enum.HasFlag));
 
@@ -50,7 +54,7 @@ namespace AntDesign.Filters
             if (THelper.IsTypeNullable(fieldValueExpr.Type))
             {
                 Expression notNull = Expression.NotEqual(fieldValueExpr, Expression.Constant(null));
-                fieldValueExpr = Expression.MakeMemberAccess(fieldValueExpr, fieldValueExpr.Type.GetMember(nameof(Nullable<int>.Value))[0]);
+                fieldValueExpr = Expression.Convert(fieldValueExpr, Nullable.GetUnderlyingType(fieldValueExpr.Type));
                 return Expression.AndAlso(notNull, GetCompareExpr());
             }
 

@@ -7,7 +7,6 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using AntDesign.Core.Extensions;
 using AntDesign.Core.Documentation;
-using AntDesign.Core.Extensions;
 using AntDesign.Internal;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
@@ -15,7 +14,11 @@ using OneOf;
 
 namespace AntDesign
 {
+#if NETCOREAPP3_1_OR_GREATER
+    public partial class RangePicker<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] TValue> : DatePickerBase<TValue>
+#else
     public partial class RangePicker<TValue> : DatePickerBase<TValue>
+#endif
     {
         private TValue _value;
         private TValue _lastValue;
@@ -680,20 +683,20 @@ namespace AntDesign
             {
                 if (type.IsAssignableFrom(typeof(DateTime?[])))
                 {
-                    return (TValue)Array.CreateInstance(typeof(DateTime?), 2).Clone();
+                    return (TValue)(object)new DateTime?[2];
                 }
                 else if (type.IsAssignableFrom(typeof(DateTimeOffset?[])))
                 {
-                    return (TValue)Array.CreateInstance(typeof(DateTimeOffset?), 2).Clone();
+                    return (TValue)(object)new DateTimeOffset?[2];
                 }
 #if NET6_0_OR_GREATER
                 else if (type.IsAssignableFrom(typeof(DateOnly?[])))
                 {
-                    return (TValue)Array.CreateInstance(typeof(DateOnly?), 2).Clone();
+                    return (TValue)(object)new DateOnly?[2];
                 }
                 else if (type.IsAssignableFrom(typeof(TimeOnly?[])))
                 {
-                    return (TValue)Array.CreateInstance(typeof(TimeOnly?), 2).Clone();
+                    return (TValue)(object)new TimeOnly?[2];
                 }
 #endif
                 else
@@ -705,20 +708,20 @@ namespace AntDesign
             {
                 if (type.IsAssignableFrom(typeof(DateTime[])))
                 {
-                    return (TValue)Array.CreateInstance(typeof(DateTime), 2).Clone();
+                    return (TValue)(object)new DateTime[2];
                 }
                 else if (type.IsAssignableFrom(typeof(DateTimeOffset[])))
                 {
-                    return (TValue)Array.CreateInstance(typeof(DateTimeOffset), 2).Clone();
+                    return (TValue)(object)new DateTimeOffset[2];
                 }
 #if NET6_0_OR_GREATER
                 else if (type.IsAssignableFrom(typeof(DateOnly[])))
                 {
-                    return (TValue)Array.CreateInstance(typeof(DateOnly), 2).Clone();
+                    return (TValue)(object)new DateOnly[2];
                 }
                 else if (type.IsAssignableFrom(typeof(TimeOnly[])))
                 {
-                    return (TValue)Array.CreateInstance(typeof(DateOnly), 2).Clone();
+                    return (TValue)(object)new TimeOnly[2];
                 }
 #endif
                 else

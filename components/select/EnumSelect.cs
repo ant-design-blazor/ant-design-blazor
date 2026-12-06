@@ -9,7 +9,11 @@ using Microsoft.AspNetCore.Components;
 
 namespace AntDesign
 {
+#if NETCOREAPP3_1_OR_GREATER
+    public class EnumSelect<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] TEnum> : Select<TEnum, TEnum>
+#else
     public class EnumSelect<TEnum> : Select<TEnum, TEnum>
+#endif
     {
         public EnumSelect()
         {

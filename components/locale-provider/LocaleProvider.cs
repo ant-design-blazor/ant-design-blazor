@@ -38,14 +38,19 @@ namespace AntDesign
         {
             var opt = new JsonSerializerOptions()
             {
-#if NET7_0_OR_GREATER
-                TypeInfoResolver = LocaleSourceGenerationContext.Default,
-#endif
                 PropertyNameCaseInsensitive = true,
             };
+#if NET8_0_OR_GREATER
+            opt.Converters.Add(new JsonStringEnumConverter<DayOfWeek>(JsonNamingPolicy.CamelCase));
+#else
             opt.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
+#endif
             return opt;
         }
+
+#if NET7_0_OR_GREATER
+        private static readonly LocaleSourceGenerationContext _localeJsonContext = new(_localeJsonOpt);
+#endif
 
 
         private static readonly ConcurrentDictionary<string, Locale> _localeCache = new();
@@ -171,7 +176,11 @@ namespace AntDesign
                 using var streamReader = new StreamReader(fileStream);
                 var content = streamReader.ReadToEnd();
 
+#if NET7_0_OR_GREATER
+                var result = JsonSerializer.Deserialize(content, _localeJsonContext.Locale);
+#else
                 var result = JsonSerializer.Deserialize<Locale>(content, _localeJsonOpt);
+#endif
                 result.SetCultureInfo(key);
                 return result;
             });
@@ -200,6 +209,7 @@ namespace AntDesign
     }
 
 #if NET7_0_OR_GREATER
+    [JsonSourceGenerationOptions]
     [JsonSerializable(typeof(Locale))]
     internal partial class LocaleSourceGenerationContext : JsonSerializerContext
     {

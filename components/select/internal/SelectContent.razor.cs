@@ -18,7 +18,11 @@ using Microsoft.JSInterop;
 
 namespace AntDesign.Select.Internal
 {
+#if NETCOREAPP3_1_OR_GREATER
+    public partial class SelectContent<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] TItemValue, TItem> : AntDomComponentBase
+#else
     public partial class SelectContent<TItemValue, TItem> : AntDomComponentBase
+#endif
     {
         [CascadingParameter(Name = "ParentSelect")] internal SelectBase<TItemValue, TItem> ParentSelect { get; set; }
         [CascadingParameter(Name = "ParentLabelTemplate")] internal RenderFragment<TItem> ParentLabelTemplate { get; set; }

@@ -13,6 +13,7 @@ using AntDesign.Extensions.Localization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Routing;
 using Microsoft.Extensions.Localization;
+using Microsoft.JSInterop;
 
 namespace AntDesign.Docs.Pages
 {
@@ -34,6 +35,9 @@ namespace AntDesign.Docs.Pages
 
         [Inject]
         private NavigationManager NavigationManager { get; set; }
+
+        [Inject]
+        private IJSRuntime JSRuntime { get; set; }
 
         [CascadingParameter]
         public MainLayout MainLayout { get; set; }
@@ -131,6 +135,12 @@ namespace AntDesign.Docs.Pages
             }
             else
             {
+                if (OperatingSystem.IsBrowser()
+                    && fullPageName.StartsWith("charts/", StringComparison.OrdinalIgnoreCase))
+                {
+                    await JSRuntime.InvokeVoidAsync("loadAntDesignCharts");
+                }
+
                 _currentPageName = fullPageName;
                 _currentLocale = Locale;
                 _demoComponent = await DemoService.GetComponentAsync($"{fullPageName}");

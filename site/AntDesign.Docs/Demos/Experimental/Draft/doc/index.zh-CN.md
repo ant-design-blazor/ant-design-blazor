@@ -9,6 +9,16 @@ cover: https://gw.alipayobjects.com/zos/alicdn/3StSdUlSH/Modal.svg
 
 提供自动草稿保存功能，防止用户因意外关闭页面而丢失数据。
 
+裁剪或 Native AOT 应用请通过 `DataJsonTypeInfo` 传入源生成 JSON 元数据：
+
+```razor
+<DraftMonitor TData="Profile"
+              Data="@profile"
+              DataJsonTypeInfo="@AppJsonContext.Default.Profile" />
+```
+
+在 `JsonSerializerContext` 上使用 `[JsonSerializable(typeof(Profile))]` 生成元数据。原有服务和组件重载仍保留反射式 JSON 序列化行为，兼容现有应用。
+
 ## 何时使用
 
 - 需要填写长表单，防止数据丢失
@@ -22,6 +32,7 @@ cover: https://gw.alipayobjects.com/zos/alicdn/3StSdUlSH/Modal.svg
 | 参数 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
 | Data | 要监控的数据 | TData | - |
+| DataJsonTypeInfo | AOT 和裁剪使用的源生成 JSON 元数据 | JsonTypeInfo&lt;TData&gt; | null |
 | DataChanged | 数据变更回调 | EventCallback<TData> | - |
 | Options | 草稿配置选项 | DraftOptions | - |
 | Enabled | 是否启用 | bool | true |

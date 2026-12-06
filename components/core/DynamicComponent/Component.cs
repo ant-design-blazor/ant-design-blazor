@@ -3,6 +3,8 @@
 // See the LICENSE file in the project root for more information.
 
 using System;
+using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
 using System.Reflection;
 using Microsoft.AspNetCore.Components;
@@ -15,14 +17,26 @@ namespace AntDesign
         private static Assembly _antAssembly;
 
         [Parameter]
+#if NET6_0_OR_GREATER
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)]
+#endif
         public Type Type { get; set; }
 
         [Parameter]
         public string TypeName
         {
+#if NET6_0_OR_GREATER
+            [RequiresUnreferencedCode("Use ComponentTypeRegistry.Register<TComponent> for trimming and Native AOT compatibility.")]
+#endif
             set
             {
                 if (Type != null) return;
+                if (ComponentTypeRegistry.TryGet(value, out var registeredType))
+                {
+                    Type = registeredType;
+                    return;
+                }
+
                 _antAssembly ??= Assembly.GetExecutingAssembly();
                 Type componentType =
                     _antAssembly.GetType($"AntDesign.{value}") ??
@@ -47,6 +61,42 @@ namespace AntDesign
                 builder.AddMultipleAttributes(1, Parameters);
             }
             builder.CloseComponent();
+        }
+    }
+
+    /// <summary>
+    /// Provides statically rooted component types for components selected by name at runtime.
+    /// </summary>
+    public static class ComponentTypeRegistry
+    {
+        private static readonly ConcurrentDictionary<string, Type> Types = new(StringComparer.Ordinal);
+
+        /// <summary>
+        /// Registers a component under its type name and optional additional name.
+        /// </summary>
+        public static void Register<
+#if NET6_0_OR_GREATER
+            [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)]
+#endif
+            TComponent>(string name = null)
+            where TComponent : IComponent
+        {
+            var componentType = typeof(TComponent);
+            Types[componentType.Name] = componentType;
+            Types[componentType.FullName] = componentType;
+            if (!string.IsNullOrEmpty(name))
+            {
+                Types[name] = componentType;
+            }
+        }
+
+        internal static bool TryGet(string name,
+#if NET6_0_OR_GREATER
+            [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)]
+#endif
+            out Type componentType)
+        {
+            return Types.TryGetValue(name ?? string.Empty, out componentType);
         }
     }
 }

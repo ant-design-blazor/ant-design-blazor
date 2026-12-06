@@ -4,11 +4,17 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
+#if NET6_0_OR_GREATER || NETSTANDARD2_1
+using System.Text.Json.Serialization.Metadata;
+#endif
 using AntDesign.Core.Helpers;
+using AntDesign.Core.Helpers.MemberPath;
 
 namespace AntDesign
 {
+    [GeneratePathAccessors]
     public class UploadFileItem
     {
         /// <summary>
@@ -61,10 +67,29 @@ namespace AntDesign
         /// </summary>
         public string Type { get; set; }
 
+#if NET7_0_OR_GREATER
+        [RequiresUnreferencedCode("Use the GetResponse(JsonTypeInfo<TResponseModel>) overload with generated JSON metadata for trimmed applications.")]
+        [RequiresDynamicCode("Use the GetResponse(JsonTypeInfo<TResponseModel>) overload with generated JSON metadata for Native AOT applications.")]
+#endif
         public TResponseModel GetResponse<TResponseModel>(JsonSerializerOptions options = null)
         {
             return JsonSerializer.Deserialize<TResponseModel>(this.Response, options: options ?? JsonSerializerHelper.DefaultOptions);
         }
+
+#if NET6_0_OR_GREATER || NETSTANDARD2_1
+        /// <summary>
+        /// Deserialize the upload response with statically generated JSON metadata.
+        /// </summary>
+        public TResponseModel GetResponse<TResponseModel>(JsonTypeInfo<TResponseModel> jsonTypeInfo)
+        {
+            if (jsonTypeInfo == null)
+            {
+                throw new ArgumentNullException(nameof(jsonTypeInfo));
+            }
+
+            return JsonSerializer.Deserialize(this.Response, jsonTypeInfo);
+        }
+#endif
 
         /// <summary>
         /// File extensions that are considered images

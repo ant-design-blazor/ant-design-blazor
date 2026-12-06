@@ -2,9 +2,10 @@
 
 <Alert Type="@AlertType.Info" Message="Modify data and refresh the page. The system will prompt you to recover the draft." ShowIcon="true" style="margin-bottom: 16px;" />
 
-<DraftMonitor TData="UserProfile"
+<DraftMonitor TData="DraftUserProfile"
               @ref="monitorRef"
               Data="@userProfile"
+              DataJsonTypeInfo="@DraftDemoJsonContext.Default.DraftUserProfile"
               DataChanged="@(v => userProfile = v)"
               Options="@monitorOptions"
               OnRecovered="@OnDraftRecovered"
@@ -55,16 +56,9 @@
 
 @code
 {
-    public class UserProfile
-    {
-        public string Nickname { get; set; }
-        public string Bio { get; set; }
-        public string Interests { get; set; }
-    }
-
-    private UserProfile userProfile = new UserProfile();
+    private DraftUserProfile userProfile = new DraftUserProfile();
     private string message;
-    private DraftMonitor<UserProfile> monitorRef;
+    private DraftMonitor<DraftUserProfile> monitorRef;
 
     private DraftOptions monitorOptions = new DraftOptions
     {
@@ -83,7 +77,7 @@
         _ = monitorRef?.ClearDraftAsync();
     }
 
-    private void OnDraftRecovered(UserProfile recovered)
+    private void OnDraftRecovered(DraftUserProfile recovered)
     {
         message = "Draft recovered!";
         Console.WriteLine($"Draft recovered: {JsonSerializer.Serialize(recovered)}");
@@ -106,7 +100,7 @@
 
     private void ResetProfile()
     {
-        userProfile = new UserProfile();
+        userProfile = new DraftUserProfile();
         message = "Profile reset!";
     }
 }

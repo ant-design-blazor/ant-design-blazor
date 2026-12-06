@@ -6,7 +6,11 @@ using System.Linq;
 
 namespace AntDesign
 {
+#if NETCOREAPP3_1_OR_GREATER
+    public class EnumRadioGroup<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] TEnum> : RadioGroup<TEnum>
+#else
     public class EnumRadioGroup<TEnum> : RadioGroup<TEnum>
+#endif
     {
         public EnumRadioGroup()
         {

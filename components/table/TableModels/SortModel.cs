@@ -91,6 +91,41 @@ namespace AntDesign.TableModels
             }
         }
 
+        IEnumerable<TItem> ITableSortModel.SortList<TItem>(IEnumerable<TItem> source)
+        {
+            if (SortDirection == SortDirection.None)
+            {
+                return source;
+            }
+
+            var lambda = (Expression<Func<TItem, TField>>)_getFieldExpression;
+            var keySelector = lambda.Compile(preferInterpretation: true);
+            if (source is IOrderedEnumerable<TItem> orderedSource)
+            {
+                if (_comparer == null)
+                {
+                    return SortDirection == SortDirection.Ascending
+                        ? orderedSource.ThenBy(keySelector)
+                        : orderedSource.ThenByDescending(keySelector);
+                }
+
+                return SortDirection == SortDirection.Ascending
+                    ? orderedSource.ThenBy(keySelector, this)
+                    : orderedSource.ThenByDescending(keySelector, this);
+            }
+
+            if (_comparer == null)
+            {
+                return SortDirection == SortDirection.Ascending
+                    ? source.OrderBy(keySelector)
+                    : source.OrderByDescending(keySelector);
+            }
+
+            return SortDirection == SortDirection.Ascending
+                ? source.OrderBy(keySelector, this)
+                : source.OrderByDescending(keySelector, this);
+        }
+
         /// <inheritdoc />
         public int Compare(TField x, TField y)
         {
@@ -121,7 +156,7 @@ namespace AntDesign.TableModels
             try
             {
                 // Use PathHelper to build an expression for accessing the field
-                var lambda = PathHelper.GetLambda(FieldName, typeof(TItem), typeof(TItem), typeof(TField), false);
+                var lambda = PathHelper.GetLambda<TItem, TField>(FieldName);
                 _getFieldExpression = lambda;
             }
             catch (Exception ex)
