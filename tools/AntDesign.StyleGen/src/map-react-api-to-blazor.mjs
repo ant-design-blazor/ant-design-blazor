@@ -116,6 +116,7 @@ const scopedShapeNotes = new Map([
   ['treeselect:onChange', 'React onChange changes its value shape by selection mode; Blazor uses ValueChanged for single selection and ValuesChanged for multiple/checkable selection.'],
   ['treeselect:onOpenChange', 'React onOpenChange reports popup visibility changes; Blazor maps this callback to OpenChanged while Open supplies the controlled state.'],
   ['treeselect:onPopupVisibleChange', 'Legacy popup visibility callback; Blazor maps it to OpenChanged.'],
+  ['carousel:dots', 'React supports boolean or an options object with className; Blazor maps the object to CarouselDotsOptions.ClassName and retains DotsClass as a legacy additive parameter.'],
   ['treeselect:popupMatchSelectWidth', 'React accepts boolean or numeric width; Blazor DropdownMatchSelectWidth accepts boolean or CSS width text. React false also disables virtual scrolling, which is not part of this mapped parameter.'],
   ['treeselect:loadData', 'React lazy loading callback maps to OnNodeLoadDelayAsync; Blazor supplies a TreeEventArgs<TItem> context and expects asynchronous completion.'],
   ['treeselect:treeData', 'React treeData maps to DataSource; Blazor additionally requires expressions for key, label, children, and leaf state when the item shape is not the default.'],

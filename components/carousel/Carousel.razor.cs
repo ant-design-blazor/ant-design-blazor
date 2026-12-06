@@ -128,7 +128,21 @@ namespace AntDesign
             CarouselDotPosition.Right or CarouselDotPosition.End => "end",
             _ => EffectiveDotPlacement.ToString().ToLowerInvariant(),
         };
-        internal string DotsClassName => $"slick-dots slick-dots-{DotPositionClass}{(string.IsNullOrWhiteSpace(DotsClass) ? string.Empty : $" {DotsClass}")}";
+        internal bool DotsEnabled => Dots.IsT0 ? Dots.AsT0 : true;
+        internal string EffectiveDotsClassName => $"slick-dots slick-dots-{DotPositionClass}{GetDotsClassNames()}";
+
+        private string GetDotsClassNames()
+        {
+            var className = DotsClass;
+            if (Dots.IsT1 && !string.IsNullOrWhiteSpace(Dots.AsT1?.ClassName))
+            {
+                className = string.IsNullOrWhiteSpace(className)
+                    ? Dots.AsT1.ClassName
+                    : $"{Dots.AsT1.ClassName} {className}";
+            }
+
+            return string.IsNullOrWhiteSpace(className) ? string.Empty : $" {className}";
+        }
         internal bool IsPreviousDisabled => !CanWrap && IndexOfSlick(ActiveSlick) <= 0;
         internal bool IsNextDisabled => !CanWrap && IndexOfSlick(ActiveSlick) >= MaxStartIndex;
 
@@ -245,7 +259,7 @@ namespace AntDesign
         public int SlidesToScroll { get; set; } = 1;
 
         [Parameter]
-        public bool Dots { get; set; } = true;
+        public OneOf<bool, CarouselDotsOptions> Dots { get; set; } = true;
 
         /// <summary>Additional class name applied to the carousel root.</summary>
         [Parameter]

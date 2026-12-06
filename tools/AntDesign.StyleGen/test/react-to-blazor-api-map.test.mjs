@@ -720,6 +720,7 @@ test('maps Carousel rootClassName and Slick controls to public Blazor parameters
       { name: 'slidesToScroll', type: 'number | undefined', kind: 'value' },
       { name: 'draggable', type: 'boolean | undefined', kind: 'value' },
       { name: 'swipe', type: 'boolean | undefined', kind: 'value' },
+      { name: 'dots', type: 'boolean | { className?: string | undefined; } | undefined', kind: 'value' },
     ],
   }] }, { components: [{
     component: 'carousel',
@@ -733,6 +734,7 @@ test('maps Carousel rootClassName and Slick controls to public Blazor parameters
       { name: 'SlidesToScroll', type: 'int', releaseVersion: '6.7.0' },
       { name: 'Draggable', type: 'bool', releaseVersion: '6.7.0' },
       { name: 'Swipe', type: 'bool', releaseVersion: '6.7.0' },
+      { name: 'Dots', type: 'OneOf<bool, CarouselDotsOptions>' },
     ],
   }] });
 
@@ -756,4 +758,7 @@ test('maps Carousel rootClassName and Slick controls to public Blazor parameters
   assert.equal(result.components[0].props[7].status, 'exact');
   assert.equal(result.components[0].props[8].blazorParameter, 'Swipe');
   assert.equal(result.components[0].props[8].status, 'exact');
+  assert.equal(result.components[0].props[9].blazorParameter, 'Dots');
+  assert.equal(result.components[0].props[9].status, 'exact');
+  assert.match(result.components[0].props[9].shapeNote, /CarouselDotsOptions.ClassName/);
 });

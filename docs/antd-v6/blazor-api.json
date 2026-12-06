@@ -6,7 +6,7 @@
   },
   "summary": {
     "components": 76,
-    "parameters": 2964,
+    "parameters": 2965,
     "callbacks": 372
   },
   "components": [
@@ -2000,7 +2000,7 @@
         },
         {
           "name": "Dots",
-          "type": "bool",
+          "type": "OneOf<bool, CarouselDotsOptions>",
           "optional": true,
           "releaseVersion": null
         },

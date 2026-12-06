@@ -1,5 +1,19 @@
 # React/Blazor DOM and style parity runner
 
+## Carousel React v6 dots API — 2026-12-07
+
+React exposes `dots` as a boolean or `{ className }`; Blazor previously
+accepted only a boolean and a separate `DotsClass` parameter. `Dots` now
+accepts `OneOf<bool, CarouselDotsOptions>`, applies `CarouselDotsOptions.ClassName`
+to the `.slick-dots` list, and keeps `DotsClass` as a legacy additive class.
+English and Chinese API docs and the generated API inventory were updated.
+The API map now records this as a documented shape adaptation rather than an
+exact type match.
+
+Live React and Blazor Carousel routes both render without console errors. Their
+React `dots` API table row and Blazor boolean/options type were compared in the
+browser. Component Release/net11 build passes (0 errors), and the API mapper tests pass 31/31. The focused bUnit tests are present but could not execute because unrelated existing `ListyTests` and `SelectSemanticDomTests` fail compilation. A rebuilt Docs.Server Release/net11 instance at port 5944 renders the updated API row; its browser console has no errors. Full Carousel DOM/CSS/geometry/interaction parity remains open.
+
 ## Flex React v6 API coverage — 2026-12-07
 
 The public React Flex API includes the CSS `flex` shorthand and `rootClassName`.

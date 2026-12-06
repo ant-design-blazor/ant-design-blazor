@@ -26,7 +26,7 @@ A carousel component. Scales with its container.
 | AdaptiveHeight | Adjust the slide's height automatically. | bool | false |  | × |
 | DotPlacement | Position of the dots: `top`, `bottom`, `start`, or `end`. | `CarouselDotPosition` | bottom |  | × |
 | DotPosition | Deprecated alias for `DotPlacement`; also accepts `left` and `right`. | `CarouselDotPosition` | bottom | - | × |
-| Dots | Whether to show the navigation dots. | bool | true |  | × |
+| Dots | Whether to show the navigation dots; an options object can provide `ClassName`. | bool or `CarouselDotsOptions` | true |  | × |
 | Draggable | Enable slide navigation by dragging with a mouse. | bool | false |  | × |
 | Infinite | Whether to wrap around at the ends. | bool | true |  | × |
 | Speed | Slide transition duration, in milliseconds. | int | 500 |  | × |
@@ -52,6 +52,6 @@ A carousel component. Scales with its container.
 | --- | --- | --- | --- | --- | --- |
 | ChildContent | Slides rendered by the Carousel. | `RenderFragment` | - |  | × |
 | DotDuration | Legacy convenience alias for `Autoplay.DotDuration`. | bool | false | - | × |
-| DotsClass | Additional class name for the dots. | string | - |  | × |
+| DotsClass | Legacy additional class name for the dots; prefer `Dots.ClassName`. | string | - |  | × |
 | RootClassName | Additional class name applied to the root. | string | - | 6.7.0 | × |
 | Autoplay (`TimeSpan`) | Compatibility overload for the autoplay interval. | `TimeSpan` | - | - | × |

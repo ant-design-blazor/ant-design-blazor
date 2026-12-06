@@ -45,9 +45,9 @@
         {
             <button type="button" aria-label="Next slide" data-role="none" class="slick-arrow slick-next @(IsNextDisabled ? "slick-disabled" : string.Empty)" style="display: block;" @onclick="Next"></button>
         }
-        @if (Dots)
+        @if (DotsEnabled)
         {
-            <ul class="@DotsClassName" style="display: block;">
+            <ul class="@EffectiveDotsClassName" style="display: block;">
                 @for (int i = 0; i < DotCount; i++)
                 {
                     int index = i;

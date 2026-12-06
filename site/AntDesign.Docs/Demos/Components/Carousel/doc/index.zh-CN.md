@@ -28,7 +28,7 @@ cover: https://gw.alipayobjects.com/zos/antfincdn/%24C9tmj978R/Carousel.svg
 | AdaptiveHeight | 根据当前面板自动调整高度。 | bool | false |  | × |
 | DotPlacement | 指示点位置：`top`、`bottom`、`start` 或 `end`。 | `CarouselDotPosition` | bottom |  | × |
 | DotPosition | `DotPlacement` 的弃用别名，也支持 `left` 和 `right`。 | `CarouselDotPosition` | bottom | - | × |
-| Dots | 是否显示导航指示点。 | bool | true |  | × |
+| Dots | 是否显示导航指示点；选项对象可设置 `ClassName`。 | bool 或 `CarouselDotsOptions` | true |  | × |
 | Draggable | 是否允许通过鼠标拖动切换面板。 | bool | false |  | × |
 | Infinite | 是否在首尾循环切换。 | bool | true |  | × |
 | Speed | 面板切换动画时长，单位为毫秒。 | int | 500 |  | × |
@@ -54,6 +54,6 @@ cover: https://gw.alipayobjects.com/zos/antfincdn/%24C9tmj978R/Carousel.svg
 | --- | --- | --- | --- | --- | --- |
 | ChildContent | Carousel 中显示的面板内容。 | `RenderFragment` | - |  | × |
 | DotDuration | `Autoplay.DotDuration` 的旧式便捷参数。 | bool | false | - | × |
-| DotsClass | 指示点的额外类名。 | string | - |  | × |
+| DotsClass | 指示点的旧式额外类名，建议改用 `Dots.ClassName`。 | string | - |  | × |
 | RootClassName | 根节点的额外类名。 | string | - | 6.7.0 | × |
 | Autoplay (`TimeSpan`) | 兼容旧版的自动切换时间间隔写法。 | `TimeSpan` | - | - | × |
