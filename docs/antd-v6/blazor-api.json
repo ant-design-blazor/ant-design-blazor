@@ -6,7 +6,7 @@
   },
   "summary": {
     "components": 76,
-    "parameters": 2962,
+    "parameters": 2964,
     "callbacks": 372
   },
   "components": [
@@ -5385,6 +5385,18 @@
           "type": "string",
           "optional": true,
           "releaseVersion": null
+        },
+        {
+          "name": "RootClassName",
+          "type": "string",
+          "optional": true,
+          "releaseVersion": "6.0.0"
+        },
+        {
+          "name": "FlexValue",
+          "type": "OneOf<string, double>?",
+          "optional": true,
+          "releaseVersion": "6.0.0"
         },
         {
           "name": "Gap",

@@ -34,13 +34,15 @@ tag: New
 | Wrap | 设置元素单行显示还是多行显示。 | nowrap \| wrap \| wrap-reverse \| boolean | nowrap | boolean：5.17.0 | × |
 | Justify | 设置元素在主轴方向上的对齐方式（justify-content）。 | normal \| string | normal | - | × |
 | Align | 设置元素在交叉轴方向上的对齐方式（align-items）。 | normal \| string | normal | - | × |
-| Flex (FlexCss) | CSS flex 简写属性。 | string | normal | - | × |
+| FlexValue（React `flex`） | CSS flex 简写属性，与 React 一样支持字符串和数字。 | string \| number | normal | 6.0.0 | × |
 | Gap | 设置子项之间的间距。 | small \| medium \| large \| string \| number | - | - | × |
 | Component | 自定义根元素类型。 | string | div | - | × |
 | Orientation | Flex 布局方向。 | horizontal \| vertical | horizontal | - | × |
+| RootClassName | 为根元素添加类名。 | string | - | 6.0.0 | × |
 
 ### Blazor 兼容参数
 
 | 属性 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
 | Direction | 兼容旧版的方向参数；设置 Orientation 后以 Orientation 为准。 | FlexDirection | Horizontal |
+| FlexCss | `FlexValue` 的旧版别名；两者同时设置时以 `FlexValue` 为准。 | string | normal |

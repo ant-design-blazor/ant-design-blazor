@@ -63,6 +63,7 @@ const scopedAliases = new Map([
   ['color-picker:rootClassName', 'Class'],
   ['color-picker:onFormatChange', 'FormatChanged'],
   ['tag:onChange', 'CheckedChanged'],
+  ['flex:flex', 'FlexValue'],
   ['badge:rootClassName', 'RootClassName'],
   ['calendar:rootClassName', 'RootClassName'],
   ['card:rootClassName', 'RootClassName'],

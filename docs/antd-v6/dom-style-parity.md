@@ -1,5 +1,24 @@
 # React/Blazor DOM and style parity runner
 
+## Flex React v6 API coverage — 2026-12-07
+
+The public React Flex API includes the CSS `flex` shorthand and `rootClassName`.
+Blazor now exposes the shorthand as `FlexValue` (the C# component type itself is
+named `Flex`, so the member cannot share that name) with `OneOf<string, double>`
+values; it takes precedence over the existing `FlexCss` compatibility
+parameter. `RootClassName` is merged into the actual root class. Both values
+are documented in English and Chinese. The API mapper records
+`flex → FlexValue` as an explicit component-scoped alias; Flex now maps 9/10
+React props, with only internal `prefixCls` left unmapped.
+
+Verification: `AntDesign.csproj` Release/net11 build passes (0 errors), and
+`AntDesign.Docs.Server` Release/net11 build passes (0 errors). The live Blazor
+Flex page renders both new API rows and retains the React demo order before the
+Blazor-only Debug demo. A focused bUnit run is blocked by pre-existing test
+project compile failures in `ListyTests` and `SelectSemanticDomTests` (plus
+xUnit1031 in CalendarNavigationTests); no Flex test result is claimed. React
+and Blazor Flex docs pages remain open in Chrome for manual review.
+
 ## Select and Icon viewport parity — 2026-12-07
 
 Compared React and Blazor Select at the same 1280px viewport. Both expose 28

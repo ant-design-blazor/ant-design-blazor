@@ -4,6 +4,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using AntDesign.Core.Documentation;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
@@ -87,6 +88,21 @@ namespace AntDesign
         [Parameter] public string FlexCss { get; set; } = "normal";
 
         /// <summary>
+        /// Sets the flex CSS shorthand value. This is the React-compatible
+        /// parameter; when specified, it takes precedence over <see cref="FlexCss"/>.
+        /// </summary>
+        [Parameter]
+        [PublicApi("6.0.0")]
+        public OneOf<string, double>? FlexValue { get; set; }
+
+        /// <summary>
+        /// Adds a class name to the root element.
+        /// </summary>
+        [Parameter]
+        [PublicApi("6.0.0")]
+        public string RootClassName { get; set; }
+
+        /// <summary>
         /// Sets the gap between grids
         /// small | middle | large | string | number
         /// </summary>
@@ -159,7 +175,9 @@ namespace AntDesign
             .AddStyle("flex-wrap", Wrap.IsT1 ? Wrap.AsT1 : "")
             .AddStyle("align-items", Align.IsT0 ? "" : Align.AsT1)
             .AddStyle("justify-content", Justify.IsT0 ? "" : Justify.AsT1)
-            .AddStyle("flex", FlexCss == "normal" ? "" : FlexCss)
+            .AddStyle("flex", FlexValue.HasValue
+                ? FlexValue.Value.IsT0 ? FlexValue.Value.AsT0 : FlexValue.Value.AsT1.ToString(CultureInfo.InvariantCulture)
+                : FlexCss == "normal" ? "" : FlexCss)
             .AddStyle("gap", Gap.IsT0 ? "" : Gap.IsT1 ? (CssSizeLength)Gap.AsT1 : (CssSizeLength)Gap.AsT2)
             .Build();
 
@@ -181,6 +199,7 @@ namespace AntDesign
                 .GetIf(() => $"ant-flex-justify-{_justifyMap[Justify.AsT0]}", () => Justify.IsT0 && Justify.AsT0 != FlexJustify.Normal)
                 .GetIf(() => $"ant-flex-gap-{_gapMap[Gap.AsT0]}", () => Gap.IsT0 && Gap.AsT0 != FlexGap.Normal)
                 .GetIf(() => "ant-flex-vertical", () => EffectiveDirection == FlexDirection.Vertical)
+                .GetIf(() => RootClassName, () => !string.IsNullOrWhiteSpace(RootClassName))
                 ;
         }
 

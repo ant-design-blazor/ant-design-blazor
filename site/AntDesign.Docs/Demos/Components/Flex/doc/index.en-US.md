@@ -31,13 +31,15 @@ Flex. Available since `0.17.0`.
 | Wrap | Sets whether the element is displayed on one line or multiple lines. | nowrap \| wrap \| wrap-reverse \| boolean | nowrap | 5.17.0 (boolean) | × |
 | Justify | Alignment of elements along the main axis (justify-content). | normal \| string | normal | - | × |
 | Align | Alignment of elements along the cross axis (align-items). | normal \| string | normal | - | × |
-| Flex (FlexCss) | CSS flex shorthand value. | string | normal | - | × |
+| FlexValue (React `flex`) | CSS flex shorthand value. Accepts the same string or number values as React. | string \| number | normal | 6.0.0 | × |
 | Gap | Gap between items. | small \| medium \| large \| string \| number | - | - | × |
 | Component | Custom root element type. | string | div | - | × |
 | Orientation | Direction of the flex layout. | horizontal \| vertical | horizontal | - | × |
+| RootClassName | Adds a class name to the root element. | string | - | 6.0.0 | × |
 
 ### Blazor compatibility parameters
 
 | Property | Description | Type | Default |
 | --- | --- | --- | --- |
 | Direction | Legacy direction parameter; Orientation takes precedence when set. | FlexDirection | Horizontal |
+| FlexCss | Legacy alias for `FlexValue`; `FlexValue` takes precedence when both are set. | string | normal |

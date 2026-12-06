@@ -75,4 +75,38 @@ public sealed class FlexTests : AntDesignTestBase
 
         Assert.Equal("gap: 12px;", cut.Find("div").GetAttribute("style"));
     }
+
+    [Theory]
+    [InlineData("1 1 auto", "flex: 1 1 auto;")]
+    [InlineData(2d, "flex: 2;")]
+    public void React_flex_shorthand_accepts_string_and_number(object value, string expectedStyle)
+    {
+        var cut = Context.RenderComponent<AntDesign.Flex>(parameters => parameters
+            .Add(component => component.FlexValue, value)
+            .Add(component => component.FlexCss, "0 1 50%")
+            .AddChildContent("content"));
+
+        Assert.Equal(expectedStyle, cut.Find("div").GetAttribute("style"));
+    }
+
+    [Fact]
+    public void Root_class_name_is_merged_with_the_existing_class()
+    {
+        var cut = Context.RenderComponent<AntDesign.Flex>(parameters => parameters
+            .Add(component => component.Class, "custom-class")
+            .Add(component => component.RootClassName, "react-root-class")
+            .AddChildContent("content"));
+
+        Assert.Equal("ant-flex custom-class react-root-class", cut.Find("div").GetAttribute("class"));
+    }
+
+    [Fact]
+    public void Flex_css_remains_a_legacy_fallback()
+    {
+        var cut = Context.RenderComponent<AntDesign.Flex>(parameters => parameters
+            .Add(component => component.FlexCss, "0 1 50%")
+            .AddChildContent("content"));
+
+        Assert.Equal("flex: 0 1 50%;", cut.Find("div").GetAttribute("style"));
+    }
 }
