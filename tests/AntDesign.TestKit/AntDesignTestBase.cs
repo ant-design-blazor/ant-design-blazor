@@ -61,4 +61,22 @@ namespace AntDesign.Tests
             Context?.Dispose();
         }
     }
+
+
+#if NET11_0
+    public static class BunitV1CompatibilityExtensions
+    {
+        public static void SetParametersAndRender<TComponent>(
+            this IRenderedComponent<TComponent> renderedComponent,
+            Action<ComponentParameterCollectionBuilder<TComponent>> parameterBuilder)
+            where TComponent : IComponent => renderedComponent.Render(parameterBuilder);
+
+        public static IReadOnlyList<AngleSharp.Dom.IElement> FindAll<TComponent>(
+            this IRenderedComponent<TComponent> renderedComponent,
+            string selector,
+            bool refresh)
+            where TComponent : IComponent => renderedComponent.FindAll(selector);
+    }
+#endif
+
 }
