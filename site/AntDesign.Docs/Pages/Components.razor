@@ -62,6 +62,10 @@
                                     {
                                         <AnchorLink Href="@($"/{CurrentLanguage}/components/{_demoComponent.Title}#{CodeBox.GetDemoId(_demoComponent.Title, demo.Name)}")" Title="@demo.Title" />
                                     }
+                                    @if (hasSemanticDom)
+                                    {
+                                        <AnchorLink Href="@($"/{CurrentLanguage}/components/{_demoComponent.Title}#components-{_demoComponent.Title.ToLowerInvariant()}-demo-_semantic")" Title="@(CurrentLanguage == "zh-CN" ? "Semantic DOM 预览" : "Semantic DOM preview")" />
+                                    }
                                 </AnchorLink>
                             }
                             @if (!string.IsNullOrEmpty(_demoComponent.ApiDoc))
@@ -248,6 +252,20 @@
                         }
                     </Row>
                 </details>
+            }
+
+            @if (hasSemanticDom)
+            {
+                @foreach (var preview in semanticPreviews)
+                {
+                    <section id="@($"components-{_demoComponent.Title.ToLowerInvariant()}-demo-_semantic")" class="code-box code-box-simplify">
+                        <section class="code-box-demo">
+                            <div class="demo">
+                                <DynamicComponent Type="@preview.ComponentType" @key="preview.Component" />
+                            </div>
+                        </section>
+                    </section>
+                }
             }
            
             <section class="markdown api-container">
