@@ -28,6 +28,8 @@ builder.Services.AddSingleton(sp =>
     }
 });
 builder.Services.AddAntDesignDocs();
+builder.Services.AddScoped<AntDesign.Docs.Services.CompilerService>();
+builder.Services.AddScoped<AntDesign.Docs.Services.IDemoCompiler>(serviceProvider => serviceProvider.GetRequiredService<AntDesign.Docs.Services.CompilerService>());
 
 var app = builder.Build();
 

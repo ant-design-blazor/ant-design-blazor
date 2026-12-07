@@ -38,13 +38,6 @@ namespace Microsoft.Extensions.DependencyInjection
             //}, ServiceLifetime.Singleton);
             //services.AddLocalization(options => options.ResourcesPath = "Resources");
 
-#if !ANTDESIGN_WASM_AOT
-            if (registerDemoCompiler)
-            {
-                services.AddScoped<CompilerService>();
-                services.AddScoped<IDemoCompiler>(serviceProvider => serviceProvider.GetRequiredService<CompilerService>());
-            }
-#endif
             return services;
         }
     }

@@ -17,6 +17,7 @@
   <ItemGroup>
     <ProjectReference Include="..\AntDesign.Docs.Wasm\AntDesign.Docs.Wasm.csproj" />
     <ProjectReference Include="..\AntDesign.Docs.Pages\AntDesign.Docs.Pages.csproj" />
+    <ProjectReference Include="..\AntDesign.Docs.Compiler\AntDesign.Docs.Compiler.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 using AntDesign.Docs.Services;
 using Microsoft.AspNetCore.Components.WebAssembly.Services;
@@ -12,33 +13,8 @@ internal sealed class LazyDemoCompiler : IDemoCompiler
 {
     private static readonly string[] RoslynAssemblies =
     [
+        "AntDesign.Docs.Compiler.dll",
         "System.Reflection.Metadata.dll",
-        "System.Private.Xml.dll",
-        "System.Private.Xml.Linq.dll",
-        "System.Data.Common.dll",
-        "System.Text.Encoding.CodePages.dll",
-        "Microsoft.CSharp.dll",
-        "System.Runtime.Numerics.dll",
-        "System.ComponentModel.Annotations.dll",
-        "Microsoft.AspNetCore.Components.Forms.dll",
-        "System.Drawing.Primitives.dll",
-        "System.IO.Compression.dll",
-        "System.IO.MemoryMappedFiles.dll",
-        "System.Linq.Queryable.dll",
-        "System.Threading.Tasks.Parallel.dll",
-        "System.Diagnostics.TraceSource.dll",
-        "System.Security.Claims.dll",
-        "System.Web.HttpUtility.dll",
-        "System.Runtime.Serialization.Formatters.dll",
-        "System.Runtime.Serialization.Primitives.dll",
-        "System.Transactions.Local.dll",
-        "System.Xml.XPath.XDocument.dll",
-        "System.Xml.ReaderWriter.dll",
-        "System.Xml.XDocument.dll",
-        "System.Xml.Linq.dll",
-        "System.Diagnostics.Tracing.dll",
-        "System.Diagnostics.StackTrace.dll",
-        "Microsoft.Extensions.Validation.dll",
         "Microsoft.AspNetCore.Razor.Language.dll",
         "Microsoft.CodeAnalysis.dll",
         "Microsoft.CodeAnalysis.CSharp.dll",
@@ -48,6 +24,7 @@ internal sealed class LazyDemoCompiler : IDemoCompiler
     private readonly LazyAssemblyLoader _assemblyLoader;
     private readonly IServiceProvider _serviceProvider;
     private Task _loadTask;
+    private IDemoCompiler _compiler;
 
     public LazyDemoCompiler(LazyAssemblyLoader assemblyLoader, IServiceProvider serviceProvider)
     {
@@ -72,6 +49,20 @@ internal sealed class LazyDemoCompiler : IDemoCompiler
             : _assemblyLoader.LoadAssembliesAsync(missingAssemblies);
         await _loadTask;
 
-        return await _serviceProvider.GetRequiredService<CompilerService>().CompileAsync(source);
+        _compiler ??= CreateCompiler();
+        return await _compiler.CompileAsync(source);
+    }
+
+    [UnconditionalSuppressMessage(
+        "Trimming",
+        "IL2026",
+        Justification = "The compiler assembly is rooted in the WASM project and is loaded before its public CompilerService type is created.")]
+    private IDemoCompiler CreateCompiler()
+    {
+        var assembly = AppDomain.CurrentDomain.GetAssemblies()
+            .Single(candidate => string.Equals(candidate.GetName().Name, "AntDesign.Docs.Compiler", StringComparison.Ordinal));
+        var compilerType = assembly.GetType("AntDesign.Docs.Services.CompilerService", throwOnError: true);
+        var httpClient = _serviceProvider.GetRequiredService<System.Net.Http.HttpClient>();
+        return (IDemoCompiler)Activator.CreateInstance(compilerType, httpClient);
     }
 }

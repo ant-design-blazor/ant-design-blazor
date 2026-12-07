@@ -10,29 +10,16 @@
     </Alert>
 }
 
-@if (IsAotBuild)
+@if (!_loaded)
 {
     <div class="highlight">
         <HighlightedCode Code="@Value" CanLoad Language="html"></HighlightedCode>
     </div>
 }
-else
-{
-    @if (!_loaded)
-    {
-        <div class="highlight">
-            <HighlightedCode Code="@Value" CanLoad Language="html"></HighlightedCode>
-        </div>
-    }
-    <Monaco Value=@_source Language="@_language" ValueChanged=@OnValueChanged @ref="@_monaco" OnLoaded="OnLoaded" />
-}
+
+<Monaco Value=@_source Language="@_language" ValueChanged=@OnValueChanged @ref="@_monaco" OnLoaded="OnLoaded" />
 
 @code {
-#if !ANTDESIGN_WASM_AOT
-    private const bool IsAotBuild = false;
-#else
-    private const bool IsAotBuild = true;
-#endif
     private string Copy => $"copy('{_monaco?.Id}')";
     private Monaco _monaco;
     private ElementReference pre;
@@ -103,12 +90,8 @@ else
             if (Compiled.HasDelegate == false)
                 return;
 
-#if ANTDESIGN_WASM_AOT
-            throw new NotSupportedException("Editing and compiling demo code isn't available in the AOT docs build.");
-#else
             var type = await Compiler.CompileAsync(_source);
             await Compiled.InvokeAsync(type);
-#endif
         }
         catch (Exception ex)
         {
