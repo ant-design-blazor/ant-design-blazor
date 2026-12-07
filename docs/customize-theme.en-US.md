@@ -92,6 +92,30 @@ private static readonly ThemeConfig SelectTheme = new ThemeConfig()
 
 Every component page's Design Token section documents that component's available tokens. Components without dedicated tokens inherit global tokens and state so explicitly when applicable.
 
+### Motion token
+
+The global `motion` token is included in the generated C# token contract. In the current Blazor styles it is emitted as a CSS variable, but it is not yet a global animation switch equivalent to React's `motion: false`. Setting it to `false` alone does not suppress all component transitions and keyframes. For reduced-motion accessibility, honor the user's operating-system preference in application CSS:
+
+```csharp
+var ReducedMotionTheme = new ThemeConfig
+{
+    Token = new ThemeToken { ["motion"] = "false" }
+};
+```
+
+The token and `prefers-reduced-motion` are separate mechanisms. For application content, a CSS media query can honor the operating-system preference:
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+```
+
 ## Nested themes and CSS variables
 
 Nested `ConfigProvider` instances create a local theme scope. Unspecified global values inherit from the parent; overrides only affect descendants of that provider. By default `CssVar` is enabled, and the provider emits resolved tokens as `--ant-*` CSS custom properties on its scope element. Component tokens use names such as `--ant-select-option-selected-bg`.
@@ -118,11 +142,80 @@ For a CSS-only adjustment, target the provider scope instead of `:root` so the o
 
 Prefer `ThemeConfig` for tokens that participate in derivation (for example `colorPrimary`); CSS overrides do not recalculate dependent tokens. Set `CssVar = false` only when you intentionally do not want the provider to emit runtime variables.
 
+## Advanced
+
+### Zero-runtime styles
+
+React v6's `zeroRuntime` option disables runtime CSS-in-JS generation and requires importing `antd/dist/antd.css`. Blazor does not expose that switch: component styles are shipped as CSS, while `ConfigProvider` emits scoped token variables when `ThemeConfig.CssVar` is enabled. `CssVar = false` only disables those theme variables; it is not a zero-runtime mode and does not replace the component stylesheet.
+
+### Switch themes dynamically
+
+Update the `ThemeConfig` supplied to `ConfigProvider` and let the owning component render again. The component subtree receives the new scoped tokens:
+
+```razor
+<ConfigProvider ThemeConfig="@CurrentTheme">
+    <Button Type="ButtonType.Primary">Themed action</Button>
+</ConfigProvider>
+
+@code {
+    private ThemeConfig CurrentTheme = new();
+
+    private void UseDarkTheme() => CurrentTheme = new ThemeConfig { Algorithm = "dark" };
+}
+```
+
+### Consume Design Tokens
+
+For values used by your own CSS, read the scoped CSS variable so nested themes continue to work:
+
+```css
+.brand-panel {
+  color: var(--ant-color-text);
+  background: var(--ant-color-bg-container);
+}
+```
+
+For C# code, `ThemeConfig.GetResolvedTokenValues()` returns the resolved global token dictionary. `IThemeContext.Token.Get(name)` reads a token with a fallback, and `IThemeContext.Token.CssVar(name)` returns its CSS-variable expression when defining component styles.
+
+### Export tokens for static rendering
+
+The `IStaticStyleExporter` service exports scoped token and component-token CSS, with an optional `<style>` tag. Pass application-owned static styles in `StaticCss` when they should be emitted together:
+
+```csharp
+var result = exporter.Export(new StaticStyleRequest
+{
+    Theme = BrandTheme,
+    Selector = ".ant-theme[data-theme='brand']",
+    StaticCss = ".brand-panel { border-radius: var(--ant-border-radius); }",
+    IncludeStyleTag = true,
+});
+```
+
+The result includes the CSS, a style tag, cache key, scope, and digest. This is a Blazor static-style export API; React's `@ant-design/static-style-extract` package is not used.
+
+### Theme editor
+
+Use the [Theme Preview](/) on the home page to adjust tokens interactively and copy the generated C# theme configuration. React's standalone Theme Editor link and React-specific examples are not Blazor APIs.
+
 ## Token model
 
 Ant Design v6 organizes global tokens by derivation: Seed tokens express design intent, the selected algorithm derives Map tokens, and Alias tokens provide names convenient for component styles. A global override may replace a derived token, but changing a Seed token is preferred when related colors, dimensions, or states should remain coherent. Component tokens form a separate, component-scoped layer.
 
 The full current C# surface is generated from `components/theme/interface/seeds.ts`, `components/theme/interface/maps/`, and `components/theme/interface/alias.ts` in the Ant Design repository by `generate-csharp-theme-tokens`. The repository's synchronization report validates that Seed/Alias fields and typed shortcuts remain present; the map token groups are available through `ThemeConfig.Map` and the common token indexer.
+
+## API mapping
+
+| React v6 theme option | Blazor v6 equivalent | Notes |
+| --- | --- | --- |
+| `token` | `ThemeConfig.Token`, `Seed`, `Map`, `Alias` | The string indexer accepts generated token names. |
+| `inherit` | `ThemeConfig.Inherit` | Defaults to `true`; a child theme can start fresh with `false`. |
+| `algorithm` | `ThemeConfig.Algorithm` | Blazor currently selects one named algorithm: `default`, `dark`, or `compact`; React can compose algorithms. |
+| `components` | `Components` / `SetComponentToken` | Component tokens are scoped to that component within the provider. |
+| `cssVar` | `ThemeConfig.CssVar` and `ThemeConfig.ThemeScope` | Blazor emits `--ant-*` variables on its provider scope. React's `cssVar.prefix` and `cssVar.key` are not exposed as equivalent properties. |
+| `hashed` | — | No React CSS-in-JS hash option is needed for the shipped Blazor component styles. |
+| `zeroRuntime` | — | Blazor already ships component CSS; this React runtime switch has no direct Blazor equivalent. |
+
+React's `useToken` hook, `getDesignToken`, and theme-context remount FAQ are React lifecycle APIs. Use the C# token APIs and the Blazor provider scope described above instead.
 
 ## Migration note
 

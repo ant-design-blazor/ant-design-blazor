@@ -1717,6 +1717,7 @@ html.rtl .rc-footer-item-icon {
 .docs-main-content .design-token-motion-point-start { fill: #f5222d; }
 .markdown.api-container.component-token-documentation-heading-only {
   /* React keeps token and FAQ headings in one markdown flow, so their vertical margins collapse. */
+  margin-top: -64px;
   margin-bottom: -14px;
 }
 .markdown table td > a:not(:last-child) {
@@ -1788,6 +1789,58 @@ html.rtl .rc-footer-item-icon {
 }
 .markdown.api-container table.component-api-table td:nth-child(5) {
   width: 8%;
+  font-size: 13px;
+}
+.markdown.api-container table.component-api-table tr:has(> td:first-child > del) {
+  display: none;
+}
+.markdown.api-container #select-props + table {
+  width: 100%;
+  margin: 0;
+  direction: ltr;
+  empty-cells: show;
+  overflow: auto hidden;
+  font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, Courier, monospace;
+  font-size: 13px;
+  line-height: 1.57143;
+  border: 0 solid rgba(0, 0, 0, 0.06);
+  border-width: 0 1px;
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+.markdown.api-container #select-props + table th,
+.markdown.api-container #select-props + table td {
+  padding: 12px 24px;
+  text-align: left;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+.markdown.api-container #select-props + table th {
+  color: #5c6b77;
+  font-weight: 500;
+  white-space: nowrap;
+  background: rgba(0, 0, 0, 0.02);
+  border-width: 1px 0 2px;
+}
+.markdown.api-container #select-props + table td {
+  border-width: 1px 0;
+}
+.markdown.api-container #select-props + table td:first-child {
+  width: 18%;
+  min-width: 58px;
+  color: rgba(0, 0, 0, 0.88);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.markdown.api-container #select-props + table td:nth-child(2) {
+  min-width: 160px;
+}
+.markdown.api-container #select-props + table td:nth-child(3) {
+  width: 22%;
+  color: #c41d7f;
+  font-size: 13px;
+}
+.markdown.api-container #select-props + table td:nth-child(4),
+.markdown.api-container #select-props + table td:nth-child(5) {
   font-size: 13px;
 }
 .markdown blockquote {

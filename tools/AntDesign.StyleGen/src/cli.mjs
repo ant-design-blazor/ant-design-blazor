@@ -180,12 +180,24 @@ async function discoverThemes(themePath, root) {
     v4: 'Ant Design V4',
     serene: 'Serene',
   };
-  return themeNames.map((key) => ({
+  const themes = themeNames.map((key) => ({
     key: key === 'default' ? 'light' : key,
     name: labels[key] ?? key,
     appearance: key === 'dark' ? 'dark' : 'light',
     source: sourcePath,
   }));
+  const overlays = await readJson(join(new URL('..', import.meta.url).pathname, 'fixtures/react-preview-themes/catalog.json'), 'supplemental React preview theme catalog');
+  for (const overlay of overlays) {
+    if (themes.some((theme) => theme.key === overlay.key)) continue;
+    const index = themes.findIndex((theme) => theme.key === overlay.insertAfter);
+    themes.splice(index < 0 ? themes.length : index + 1, 0, {
+      key: overlay.key,
+      name: overlay.name,
+      appearance: overlay.appearance,
+      source: overlay.source,
+    });
+  }
+  return themes;
 }
 
 async function sync(args) {
@@ -753,6 +765,7 @@ async function generatePreviewThemeCatalog(args) {
   const indexPath = join(previewRoot, 'index.ts');
   const indexSource = existsSync(indexPath) ? await readFile(indexPath, 'utf8') : '';
   const metadata = extractPreviewThemeMetadata(indexSource);
+  const supplementalMetadata = await readJson(join(new URL('..', import.meta.url).pathname, 'fixtures/react-preview-themes/catalog.json'), 'supplemental React preview theme catalog');
   const compatiblePath = join(resolve(args['antd-path']), 'node_modules/@ant-design/compatible/lib/theme/index.js');
   const compatible = existsSync(compatiblePath) ? extractCompatibleV4Defaults(await readFile(compatiblePath, 'utf8')) : null;
   const previewThemeComponents = parseThemeLiteral(findNamedObject(indexSource, 'previewThemeComponents'), { DEFAULT_COLOR: '#1677FF' });
@@ -762,14 +775,17 @@ async function generatePreviewThemeCatalog(args) {
     Progress: parseThemeLiteral(findNamedObject(indexSource, 'darkPreviewProgressToken'), { DEFAULT_COLOR: '#1677FF' }),
   };
   for (const theme of themes) {
-    const entry = metadata.find(item => item.key === theme.key);
+    const entry = metadata.find(item => item.key === theme.key) ?? supplementalMetadata.find(item => item.key === theme.key);
     if (!entry) throw new Error(`Missing React preview metadata for ${theme.key}`);
     theme.icon = entry.icon;
     theme.background = entry.background;
     theme.darkBackground = entry.darkBackground;
     theme.name = entry.name;
     theme.algorithm = theme.key === 'dark' ? 'dark' : 'default';
-    const sourcePath = join(previewRoot, `${theme.key}Theme.ts`);
+    const upstreamSourcePath = join(previewRoot, `${theme.key}Theme.ts`);
+    const sourcePath = existsSync(upstreamSourcePath)
+      ? upstreamSourcePath
+      : join(new URL('..', import.meta.url).pathname, 'fixtures/react-preview-themes', `${theme.key}Theme.ts`);
     if (existsSync(sourcePath)) {
       const source = await readFile(sourcePath, 'utf8');
       theme.algorithm = extractPreviewAlgorithm(source);

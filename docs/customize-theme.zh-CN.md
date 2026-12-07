@@ -92,6 +92,30 @@ private static readonly ThemeConfig SelectTheme = new ThemeConfig()
 
 每个组件文档下方的 Design Token 章节会说明该组件支持的 token。没有专属 token 的组件会注明继承全局 token 与状态样式。
 
+### Motion token
+
+全局 `motion` token 已包含在生成的 C# token API 中。当前 Blazor 样式会将它作为 CSS 变量输出，但它还不是与 React `motion: false` 等效的全局动画开关。仅将它设为 `false` 不会关闭所有组件过渡和关键帧动画。无障碍减少动态效果时，应在应用 CSS 中遵循用户的系统偏好：
+
+```csharp
+var ReducedMotionTheme = new ThemeConfig
+{
+    Token = new ThemeToken { ["motion"] = "false" }
+};
+```
+
+该 token 与 `prefers-reduced-motion` 是相互独立的机制。应用可通过媒体查询遵循操作系统的动态效果偏好：
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+```
+
 ## 嵌套主题与 CSS 变量
 
 嵌套的 `ConfigProvider` 会创建局部主题作用域。未指定的全局值从父级继承，覆盖值只影响该 Provider 的后代。默认启用 `CssVar`，Provider 会在作用域元素上输出解析后的 `--ant-*` CSS 自定义属性。组件 token 的变量示例为 `--ant-select-option-selected-bg`。
@@ -118,11 +142,80 @@ private static readonly ThemeConfig SelectTheme = new ThemeConfig()
 
 对于参与派生的 token（例如 `colorPrimary`），优先使用 `ThemeConfig`；CSS 覆盖不会重新计算相关派生 token。只有明确不需要 Provider 输出运行时变量时才设置 `CssVar = false`。
 
+## 进阶
+
+### 零运行时样式
+
+React v6 的 `zeroRuntime` 会关闭运行时 CSS-in-JS 样式生成，并要求引入 `antd/dist/antd.css`。Blazor 没有对应开关：组件样式以 CSS 随包提供，`ConfigProvider` 在 `ThemeConfig.CssVar` 启用时输出作用域 token 变量。`CssVar = false` 只会关闭这些主题变量，不代表零运行时模式，也不会替代组件样式表。
+
+### 动态切换主题
+
+更新传给 `ConfigProvider` 的 `ThemeConfig`，并让所属组件重新渲染，组件子树便会接收新的作用域 token：
+
+```razor
+<ConfigProvider ThemeConfig="@CurrentTheme">
+    <Button Type="ButtonType.Primary">主题按钮</Button>
+</ConfigProvider>
+
+@code {
+    private ThemeConfig CurrentTheme = new();
+
+    private void UseDarkTheme() => CurrentTheme = new ThemeConfig { Algorithm = "dark" };
+}
+```
+
+### 使用 Design Token
+
+在自定义 CSS 中读取作用域 CSS 变量，以支持嵌套主题：
+
+```css
+.brand-panel {
+  color: var(--ant-color-text);
+  background: var(--ant-color-bg-container);
+}
+```
+
+在 C# 代码中，`ThemeConfig.GetResolvedTokenValues()` 返回解析后的全局 token 字典。`IThemeContext.Token.Get(name)` 可读取 token 并提供回退值；定义组件样式时，`IThemeContext.Token.CssVar(name)` 会返回对应的 CSS 变量表达式。
+
+### 静态渲染时导出 token
+
+`IStaticStyleExporter` 服务可导出作用域 token 和组件 token CSS，并可选生成 `<style>` 标签。需要一起输出应用自己的静态样式时，可设置 `StaticCss`：
+
+```csharp
+var result = exporter.Export(new StaticStyleRequest
+{
+    Theme = BrandTheme,
+    Selector = ".ant-theme[data-theme='brand']",
+    StaticCss = ".brand-panel { border-radius: var(--ant-border-radius); }",
+    IncludeStyleTag = true,
+});
+```
+
+结果包含 CSS、style 标签、缓存键、作用域和摘要。这是 Blazor 的静态样式导出 API，不使用 React 的 `@ant-design/static-style-extract` 包。
+
+### 主题编辑器
+
+可在[文档首页的主题预览](/)中交互调整 token，并复制生成的 C# 主题配置。React 独立主题编辑器链接和 React 专用示例并非 Blazor API。
+
 ## Token 分层
 
 Ant Design v6 全局 token 按推导关系组织：Seed token 表达设计意图，选定的算法派生 Map token，Alias token 提供更适合组件样式使用的名称。需要联动调整颜色、尺寸或状态时，优先修改 Seed token；也可以显式覆盖某个派生 token。组件 token 则属于独立的组件作用域。
 
 当前 C# 全局 token API 从 Ant Design 仓库的 `components/theme/interface/seeds.ts`、`components/theme/interface/maps/` 和 `components/theme/interface/alias.ts` 生成，使用 `generate-csharp-theme-tokens` 同步。同步报告会验证 Seed/Alias 属性和快捷属性是否缺漏；Map token 分组可通过 `ThemeConfig.Map` 和全局 token 索引器访问。
+
+## API 对照
+
+| React v6 主题选项 | Blazor v6 对应 API | 说明 |
+| --- | --- | --- |
+| `token` | `ThemeConfig.Token`、`Seed`、`Map`、`Alias` | 字符串索引器接受生成的 token 名称。 |
+| `inherit` | `ThemeConfig.Inherit` | 默认 `true`；子主题可设为 `false`。 |
+| `algorithm` | `ThemeConfig.Algorithm` | Blazor 当前选择一个命名算法：`default`、`dark` 或 `compact`；React 支持组合算法。 |
+| `components` | `Components` / `SetComponentToken` | 组件 token 限定在该 Provider 内对应组件的作用域。 |
+| `cssVar` | `ThemeConfig.CssVar` 和 `ThemeConfig.ThemeScope` | Blazor 在 Provider 作用域输出 `--ant-*` 变量；没有与 React `cssVar.prefix`、`cssVar.key` 对应的属性。 |
+| `hashed` | — | Blazor 随包提供组件样式，不需要 React CSS-in-JS hash 选项。 |
+| `zeroRuntime` | — | Blazor 已提供组件 CSS；React 的运行时开关没有直接的 Blazor 对应项。 |
+
+React 的 `useToken` Hook、`getDesignToken` 和主题 context 导致组件重新挂载的 FAQ 都是 React 生命周期 API。Blazor 应使用上文的 C# token API 和 Provider 作用域。
 
 ## 迁移说明
 

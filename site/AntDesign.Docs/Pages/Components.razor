@@ -254,20 +254,6 @@
                 </details>
             }
 
-            @if (hasSemanticDom)
-            {
-                @foreach (var preview in semanticPreviews)
-                {
-                    <section id="@($"components-{_demoComponent.Title.ToLowerInvariant()}-demo-_semantic")" class="code-box code-box-simplify">
-                        <section class="code-box-demo">
-                            <div class="demo">
-                                <DynamicComponent Type="@preview.ComponentType" @key="preview.Component" />
-                            </div>
-                        </section>
-                    </section>
-                }
-            }
-           
             <section class="markdown api-container">
                 @((MarkupString)_demoComponent.ApiDoc)
             </section>
@@ -278,16 +264,22 @@
                     <h2 id="semantic-dom">@(CurrentLanguage == "zh-CN" ? "语义 DOM" : "Semantic DOM")</h2>
                     @foreach (var preview in semanticPreviews)
                     {
-                        @if (preview.WrapInSemanticDom)
-                        {
-                            <SemanticDomPreview Component="@preview.Component" Language="@CurrentLanguage" @key="preview.Component">
-                                <DynamicComponent Type="@preview.ComponentType" />
-                            </SemanticDomPreview>
-                        }
-                        else
-                        {
-                            <DynamicComponent Type="@preview.ComponentType" @key="preview.Component" />
-                        }
+                        <section id="@($"components-{_demoComponent.Title.ToLowerInvariant()}-demo-_semantic")" class="code-box code-box-simplify">
+                            <section class="code-box-demo">
+                                <div class="demo">
+                                    @if (preview.WrapInSemanticDom)
+                                    {
+                                        <SemanticDomPreview Component="@preview.Component" Language="@CurrentLanguage" @key="preview.Component">
+                                            <DynamicComponent Type="@preview.ComponentType" />
+                                        </SemanticDomPreview>
+                                    }
+                                    else
+                                    {
+                                        <DynamicComponent Type="@preview.ComponentType" @key="preview.Component" />
+                                    }
+                                </div>
+                            </section>
+                        </section>
                     }
                 </section>
             }

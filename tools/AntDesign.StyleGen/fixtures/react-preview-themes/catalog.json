@@ -1,0 +1,12 @@
+[
+  {
+    "key": "lobe",
+    "name": "LobeHub",
+    "appearance": "light",
+    "source": ".dumi/pages/index/components/ThemePreview/previewThemes/lobeTheme.ts",
+    "icon": "https://unpkg.com/@lobehub/icons-static-svg@1.79.0/icons/lobehub-color.svg",
+    "background": "",
+    "darkBackground": false,
+    "insertAfter": "geek"
+  }
+]

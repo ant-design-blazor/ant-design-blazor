@@ -1,5 +1,5 @@
 ---
-order: 9
+order: 24
 debug: true
 title:
   zh-CN: 旧版待处理节点

@@ -1,5 +1,5 @@
 ---
-order: 3
+order: 2
 title:
   zh-CN: 加载和反向排序
   en-US: Loading and Reversing

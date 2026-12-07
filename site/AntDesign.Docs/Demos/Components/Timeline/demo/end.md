@@ -1,5 +1,5 @@
 ---
-order: 8
+order: 6
 title:
   zh-CN: 结束位置
   en-US: End alternate

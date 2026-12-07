@@ -1,0 +1,21 @@
+@using AntDesign.Docs.Components
+
+<SemanticDomPreview Component="carousel" Language="@EffectiveLanguage">
+    <Carousel Arrows="true">
+        <CarouselSlick>
+            <div style="height:160px;display:grid;place-items:center;color:#fff;background:#364d79;font-size:32px">1</div>
+        </CarouselSlick>
+        <CarouselSlick>
+            <div style="height:160px;display:grid;place-items:center;color:#fff;background:#586f9b;font-size:32px">2</div>
+        </CarouselSlick>
+        <CarouselSlick>
+            <div style="height:160px;display:grid;place-items:center;color:#fff;background:#7b8eae;font-size:32px">3</div>
+        </CarouselSlick>
+    </Carousel>
+</SemanticDomPreview>
+
+@code {
+    [Parameter] public string Language { get; set; }
+    [Inject] private AntDesign.Extensions.Localization.ILocalizationService LocalizationService { get; set; }
+    private string EffectiveLanguage => string.IsNullOrWhiteSpace(Language) ? LocalizationService.CurrentCulture.Name : Language;
+}

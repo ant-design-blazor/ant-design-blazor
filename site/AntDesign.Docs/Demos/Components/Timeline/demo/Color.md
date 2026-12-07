@@ -1,5 +1,5 @@
 ---
-order: 1
+order: 20
 title:
   zh-CN: 圆圈颜色
   en-US: Color

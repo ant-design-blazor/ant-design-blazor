@@ -1,5 +1,5 @@
 ---
-order: 11
+order: 9
 title:
   zh-CN: 语义 DOM 示例
   en-US: Semantic Sample

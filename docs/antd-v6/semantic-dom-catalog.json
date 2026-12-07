@@ -364,7 +364,50 @@
     },
     {
       "name": "carousel",
-      "nodes": []
+      "nodes": [
+        {
+          "name": "root",
+          "selector": ".ant-carousel",
+          "description": "轮播组件根元素，包含面板、导航箭头和指示点",
+          "version": "6.0.0"
+        },
+        {
+          "name": "list",
+          "selector": ".slick-list",
+          "description": "面板视口，裁剪轨道中超出可视区域的内容",
+          "version": "6.0.0"
+        },
+        {
+          "name": "track",
+          "selector": ".slick-track",
+          "description": "承载并排列所有轮播面板的轨道",
+          "version": "6.0.0"
+        },
+        {
+          "name": "slide",
+          "selector": ".slick-slide",
+          "description": "单个轮播面板",
+          "version": "6.0.0"
+        },
+        {
+          "name": "prevArrow",
+          "selector": ".slick-prev",
+          "description": "切换到上一组面板的导航按钮",
+          "version": "6.0.0"
+        },
+        {
+          "name": "nextArrow",
+          "selector": ".slick-next",
+          "description": "切换到下一组面板的导航按钮",
+          "version": "6.0.0"
+        },
+        {
+          "name": "dots",
+          "selector": ".slick-dots",
+          "description": "面板分页指示点列表",
+          "version": "6.0.0"
+        }
+      ]
     },
     {
       "name": "cascader",
@@ -2154,8 +2197,8 @@
         },
         {
           "name": "root",
-          "selector": ".ant-steps",
-          "description": "根元素",
+          "selector": ".ant-timeline",
+          "description": "时间轴根元素",
           "version": "6.0.0"
         },
         {

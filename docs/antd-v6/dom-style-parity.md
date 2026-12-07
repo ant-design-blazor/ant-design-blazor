@@ -1,5 +1,77 @@
 # React/Blazor DOM and style parity runner
 
+## Select semantic demo placement — 2026-12-07
+
+The Select `_semantic` preview had been rendered twice: once before API and
+again under the Semantic DOM heading. Moved the single registered preview into
+the Semantic DOM section while keeping its Examples anchor target. At a
+1280×744 viewport, the Blazor API heading now starts at y=4949 versus React at
+y=4950, and the semantic preview exists exactly once beneath that section.
+The 27 regular Select demo cards hydrated at the same heights and retain the
+React order. Docs.Server Release/net11 build succeeds with 0 errors. The API
+table still needs content and column-width parity: C# type names and
+descriptions are longer than React’s and widen the table. See the
+deprecated-row follow-up below.
+
+## Select API deprecated-row parity — 2026-12-07
+
+React hides deprecated API rows by default (`display: none` for rows whose
+property cell is struck through). Blazor previously showed all 14 matching
+legacy rows, adding 1,453px to the 66-row table. The API-table stylesheet now
+hides struck-through rows, matching React’s default presentation. Marked
+`SuffixIcon` as a legacy name in both locales because React v6 marks
+`suffixIcon` deprecated and directs users to `suffix`; Blazor’s `Suffix` is
+the current alias. The hidden rows now match React’s 51 current rows. C#
+descriptions and type names still make the table wider and taller, so API
+content and column layout remain open parity items.
+
+## Icon desktop gallery recheck — 2026-12-07
+
+Rechecked the React 6.7.2 and current Blazor pages at a matched 1280×744
+viewport. The earlier large page-height delta was caused by comparing React's
+persisted `Filled` filter and unhydrated demo placeholders against Blazor's
+`All` filter. After selecting `All` and scrolling each demo into view so lazy
+content finished hydrating, all five demo-card heights match within 0.21px
+(244.4, 216.2, 255.9, 216.0, 272.2px). The icon gallery's first category has
+91 items and 6 columns on both pages; category-heading positions differ by
+9–10px through Examples/API. The Blazor Design Token heading is 50px below
+React, so token-section spacing still needs a focused comparison. Both pages
+remain open; current Blazor Icon page is on the v6 instance at port 5945.
+
+## Icon hydration-aware demo geometry — 2026-12-07
+
+Rechecked the live React and Blazor pages after the earlier measurements showed
+an unexplained API-heading delta. The Blazor demo cards were still rendering
+120px Skeleton placeholders because they had not entered the viewport; scrolling
+each card into view hydrated all five. After hydration, the five CodeBox border
+box heights match React exactly (244.4, 216.2, 255.9, 216.0, 272.2px), as do
+their preview and metadata heights. Blazor's outer card wrappers add the same
+16px margin already represented as grid spacing in React, so those wrapper
+heights must not be compared directly. The Examples heading differs by +1px,
+API by +1px, and Design Token is aligned (0px). The earlier apparent ~480px API
+delta was a comparison against lazy Skeletons and is superseded by this check.
+No layout change was needed. Both pages were left loaded, with the Blazor page
+returned to the top for manual review.
+
+## App documentation structure — 2026-12-07
+
+Compared the React v6 App docs with Blazor. Updated both locales to use the
+React section hierarchy (`When To Use`, `Examples`, `How to use`, `API`,
+`Design Token`, `FAQ`), including the four usage subsections, React API rows
+with their introduced versions and Global Config column, and a collapsed
+Blazor-only parameter extension. Removed manually duplicated token and
+Semantic DOM markdown so the generated Design Token section is the single
+source of token rows.
+
+Docs.Server Release/net11 build passed (0 errors). Browser review on the newly
+started v6 instance at `http://127.0.0.1:5945/en-US/Components/App` confirms
+the expected section order, API table columns/rows, one generated Design Token
+section, and FAQ. The filtered `ComponentMarkdownTests` command could not run:
+the test project fails compilation on pre-existing xUnit1031 errors in
+`CalendarNavigationTests.razor`; no test pass is claimed. App demo behavior,
+Semantic DOM, and runtime/visual parity remain open. The 5945 browser page is
+left open for manual review.
+
 ## Carousel React v6 dots API — 2026-12-07
 
 React exposes `dots` as a boolean or `{ className }`; Blazor previously
@@ -8256,3 +8328,59 @@ Verification: Card component net11 build passes; the two new root/callback
 tests pass 2/2; API mapper tests pass 30/30; `ComponentMarkdownTests` pass
 15/15. Full Card tests are 7/8 because the existing Tabs snapshot still differs
 in more-button SVG/ARIA markup. Browser visual review remains pending.
+
+## Select React API rendering and generated-source build — 2026-12-07
+
+Docs now compiles the React API tables from the bilingual Select Markdown,
+keeps Blazor parameter mappings in collapsed details, and suppresses React's
+deprecated strike-through rows using the same default visibility. Live AX
+inspection on `http://127.0.0.1:5945/en-US/Components/Select` found 51 visible
+Select API data rows, one Semantic DOM preview, and the Design Token and FAQ
+sections. The React API header includes Property, Description, Type, Default,
+Version, and Global Config. Docs Release/net11 build completed with 0 errors.
+
+The generated Markdown source was also split into 32-document storage types,
+and dim-sum's localized-doc discovery now excludes duplicate `wwwroot/docs`
+copies; this removes the duplicate `2-0-preview` Roslyn hint-name warning and
+allows the localized docs page generator to emit routes. The local Select
+browser tab remains open for manual review. Full Select API table width and
+text density comparison remain outstanding.
+
+## Icon empty Design Token heading spacing — 2026-12-07
+
+Rechecked the React and Blazor Icon pages at the same 1280px viewport after
+scrolling through the page and allowing all five Icon demos to hydrate. Before
+the fix, React's Design Token and FAQ headings were at y=24465 and y=24535;
+Blazor placed them at y=24519 and y=24590. The gap came from the empty-token
+heading being rendered in its own section: its margin could not collapse with
+the preceding API Markdown as it does in React's continuous document flow.
+
+Added a -54px top margin to the heading-only token section while preserving its
+existing bottom adjustment. A further comparison found the 9px offset began at
+the custom How-to heading, whose margin was 4px rather than React's effective
+14px. Set it to 14px and compensated the heading-only section at -64px. After
+all five demos hydrated, the refreshed live page places How to use, List of
+icons, Examples, API, Design Token, and FAQ at y=334, 673, 17775, 19144, 24465,
+and 24536. React has them at y=334, 672, 17774, 19143, 24465, and 24535: all
+headings now differ by at most 1px. No Icon demo skeletons remain. Docs and
+Docs.Server Release/net11 builds pass with 0 errors (11 and 22 warnings). The
+current Icon page remains open at `http://127.0.0.1:5951/en-US/Components/Icon`
+for manual review. `git diff --check` passes. Historical 4/5 Icon demo wording in
+the component matrix is superseded by the canonical 5/5 fixture runs recorded
+above.
+# Timeline API and demo order — 2026-12-07
+
+The live React v6 Timeline page (6.7.2) exposes eight Timeline props, including
+`classNames`/`styles` added in 6.0.0 and `variant` added in 6.7.0, plus six
+`Items` fields (`color`, `content`, `icon`, `loading`, `placement`, `title`).
+The Blazor source previously documented only the C# parameter names and mixed
+legacy `Pending`/`PendingDot` with the React API. Updated both locales to show
+the React tables with Version and Global Config columns, then placed Blazor
+parameter/type differences in a collapsed Blazor-specific section.
+
+Reordered the 11 primary demos to match React's live page: Basic, Variant,
+Loading and Reversing, Alternate, Horizontal, Custom, End alternate, Title,
+Title Offset, Semantic Sample, and Custom semantic DOM styling. Blazor-only
+Color, Label, Right alternate, and legacy reverse/pending demos remain after
+the React sequence. Build, generated page order, and final DOM parity are still
+to be checked; this change does not claim Semantic DOM or runtime completion.

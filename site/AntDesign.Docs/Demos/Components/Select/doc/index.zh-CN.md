@@ -19,7 +19,79 @@ cover: https://gw.alipayobjects.com/zos/alicdn/_0XzgOis7/Select.svg
 
 ### Select props
 
-以下先列出 React v6 Select 对应的 API。React 的 `onChange` 在 Blazor 中对应单选的 `ValueChanged`，以及多选或标签模式的 `ValuesChanged`；需要获取选项对象时使用 `OnSelect`。搜索文本变化通过 `SearchValueChanged` 或 `ShowSearch.OnSearch` 获取。
+
+| 参数 | 说明 | 类型 | 默认值 | 版本 | [全局配置](/components/config-provider#component-config) |
+| --- | --- | --- | --- | --- | --- |
+| allowClear | 是否显示清除按钮 | boolean &#124; <a href="/components/select-cn#allowclearconfig">AllowClearConfig</a> | false | - | 6.4.0 |
+| ~~autoClearSearchValue~~ | 是否在选中项后清空搜索框，只在 <code>mode</code> 为 <code>multiple</code> 或 <code>tags</code> 时有效 | boolean | true |  | × |
+| autoComplete | 输入框的 HTML <code>autocomplete</code> 属性 | string | <code>new-password</code> | - | 6.7.0 |
+| ~~bordered~~ | 是否带边框，请使用 <code>variant</code> 替代 | boolean | true | - | × |
+| classNames | 用于自定义 Select 组件内部各语义化结构的 class，支持对象或函数 | Record&lt;<a href="/components/select-cn#semantic-dom">SemanticDOM</a>, string&gt; &#124; (info: &#123; props &#125;) =&gt; Record&lt;<a href="/components/select-cn#semantic-dom">SemanticDOM</a>, string&gt; | - |  | 5.25.0 |
+| defaultActiveFirstOption | 是否默认高亮第一个选项 | boolean | true |  | × |
+| defaultOpen | 是否默认展开下拉菜单 | boolean | - |  | × |
+| defaultValue | 指定默认选中的条目 | string &#124; string[] &#124;<br>number &#124; number[] &#124; <br>LabeledValue &#124; LabeledValue[] | - |  | × |
+| disabled | 是否禁用 | boolean | false |  | × |
+| ~~dropdownClassName~~ | 下拉菜单的 className 属性，请使用 <code>classNames.popup.root</code> 替代 | string | - | - | × |
+| ~~dropdownMatchSelectWidth~~ | 下拉菜单和选择器是否同宽，请使用 <code>popupMatchSelectWidth</code> 替代 | boolean &#124; number | true | - | × |
+| ~~popupClassName~~ | 下拉菜单的 className 属性，使用 <code>classNames.popup.root</code> 替换 | string | - | 4.23.0 | × |
+| popupMatchSelectWidth | 下拉菜单和选择器同宽。默认将设置 <code>min-width</code>，当值小于选择框宽度时会被忽略。false 时会关闭虚拟滚动 | boolean &#124; number | true | 5.5.0 | × |
+| ~~dropdownRender~~ | 自定义下拉框内容，使用 <code>popupRender</code> 替换 | (originNode: ReactElement) =&gt; ReactNode | - |  | × |
+| popupRender | 自定义下拉框内容 | (originNode: ReactElement) =&gt; ReactNode | - | 5.25.0 | × |
+| ~~dropdownStyle~~ | 下拉菜单的 style 属性，使用 <code>styles.popup.root</code> 替换 | CSSProperties | - |  | × |
+| fieldNames | 自定义节点 label、value、options、groupLabel 的字段 | object | { label: <code>label</code>, value: <code>value</code>, options: <code>options</code>, groupLabel: <code>label</code> } | 4.17.0（<code>groupLabel</code> 在 5.6.0 新增） | × |
+| ~~filterOption~~ | 是否根据输入项进行筛选。当其为一个函数时，会接收 <code>inputValue</code> <code>option</code> 两个参数，当 <code>option</code> 符合筛选条件时，应返回 true，反之则返回 false。<a href="/components/select-cn#select-demo-search">示例</a> | boolean &#124; function(inputValue, option) | true |  | × |
+| ~~filterSort~~ | 搜索时对筛选结果项的排序函数, 类似<a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort">Array.sort</a>里的 compareFunction | (optionA: Option, optionB: Option, info: &#123; searchValue: string &#125;) =&gt; number | - | <code>searchValue</code>: 5.19.0 | × |
+| getPopupContainer | 菜单渲染父节点。默认渲染到 body 上，如果你遇到菜单滚动定位问题，试试修改为滚动的区域，并相对其定位。<a href="https://codesandbox.io/s/4j168r7jw0">示例</a> | function(triggerNode) | () =&gt; document.body |  | × |
+| labelInValue | 是否把每个选项的 label 包装到 value 中，会把 Select 的 value 类型从 <code>string</code> 变为 { value: string, label: ReactNode } 的格式 | boolean | false |  | × |
+| listHeight | 设置弹窗滚动高度 | number | 256 |  | × |
+| loading | 加载中状态 | boolean | false |  | × |
+| loadingIcon | 自定义的加载图标 | ReactNode | <code>&lt;LoadingOutlined spin /&gt;</code> | 6.4.0 | 6.4.0 |
+| maxCount | 指定可选中的最多 items 数量，仅在 <code>mode</code> 为 <code>multiple</code> 或 <code>tags</code> 时生效 | number | - | 5.13.0 | × |
+| maxTagCount | 最多显示多少个 tag，响应式模式会对性能产生损耗 | number &#124; <code>responsive</code> | - | responsive: 4.10 | × |
+| maxTagPlaceholder | 隐藏 tag 时显示的内容 | ReactNode &#124; function(omittedValues) | - |  | × |
+| maxTagTextLength | 最大显示的 tag 文本长度 | number | - |  | × |
+| menuItemSelectedIcon | 自定义多选时当前选中的条目图标 | ReactNode | <code>&lt;CheckOutlined /&gt;</code> |  | 6.4.0 |
+| mode | 设置 Select 的模式为多选或标签 | <code>multiple</code> &#124; <code>tags</code> | - |  | × |
+| notFoundContent | 当下拉列表为空时显示的内容 | ReactNode | <code>暂无数据</code> |  | × |
+| open | 是否展开下拉菜单 | boolean | - |  | × |
+| ~~optionFilterProp~~ | 已废弃，见 <code>showSearch.optionFilterProp</code> |  |  |  | × |
+| optionLabelProp | 回填到选择框的 Option 的属性值，默认是 Option 的子元素。比如在子元素需要高亮效果时，此值可以设为 <code>value</code>。<a href="https://codesandbox.io/s/antd-reproduction-template-tk678">示例</a> | string | <code>children</code> |  | × |
+| options | 数据化配置选项内容，相比 jsx 定义会获得更好的渲染性能 | { label, value }[] | - |  | × |
+| optionRender | 自定义渲染下拉选项 | (option: FlattenOptionData&lt;BaseOptionType&gt; , info: &#123; index: number &#125;) =&gt; React.ReactNode | - | 5.11.0 | × |
+| placeholder | 选择框默认文本 | ReactNode | - |  | × |
+| placement | 选择框弹出的位置 | <code>bottomLeft</code> <code>bottomRight</code> <code>topLeft</code> <code>topRight</code> | bottomLeft |  | × |
+| prefix | 自定义前缀 | ReactNode | - | 5.22.0 | × |
+| removeIcon | 自定义的多选框清除图标 | ReactNode | <code>&lt;CloseOutlined /&gt;</code> |  | 6.4.0 |
+| ~~searchValue~~ | 控制搜索文本 | string | - |  | × |
+| ~~showArrow~~ | 是否显示箭头图标，请使用 <code>suffix=&#123;null&#125;</code> 替代 | boolean | true | - | × |
+| showSearch | 配置是否可搜索 | boolean &#124; <a href="/components/select-cn#showsearch">Object</a> | 单选为 false，多选为 true | Object: 6.0.0 | 6.4.0 |
+| size | 选择框大小 | <code>large</code> &#124; <code>medium</code> &#124; <code>small</code> | <code>medium</code> |  | × |
+| status | 设置校验状态 | 'error' &#124; 'warning' | - | 4.19.0 | × |
+| styles | 用于自定义 Select 组件内部各语义化结构的行内 style，支持对象或函数 | Record&lt;<a href="/components/select-cn#semantic-dom">SemanticDOM</a>, CSSProperties&gt; &#124; (info: &#123; props &#125;) =&gt; Record&lt;<a href="/components/select-cn#semantic-dom">SemanticDOM</a>, CSSProperties&gt; | - |  | 5.25.0 |
+| suffix | 自定义的选择框后缀。以防止后缀被用于其他交互，替换的后缀默认不会响应展开、收缩事件，可以通过添加 <code>pointer-events: none</code> 样式透传。 | ReactNode &#124; (props) =&gt; ReactNode | <code>&lt;DownOutlined /&gt;</code> | 6.7.0 | 6.7.0 |
+| ~~suffixIcon~~ | 自定义的选择框后缀图标，请使用 <code>suffix</code> 替代 | ReactNode | <code>&lt;DownOutlined /&gt;</code> |  | 6.4.0 |
+| tagRender | 自定义 tag 内容 render，仅在 <code>mode</code> 为 <code>multiple</code> 或 <code>tags</code> 时生效 | (props) =&gt; ReactNode | - |  | × |
+| labelRender | 自定义当前选中的 label 内容 render （LabelInValueType的定义见 <a href="https://github.com/react-component/select/blob/b39c28aa2a94e7754ebc570f200ab5fd33bd31e7/src/Select.tsx#L70">LabelInValueType</a>） | (props: LabelInValueType) =&gt; ReactNode | - | 5.15.0 | × |
+| tokenSeparators | 自动分词的分隔符或自定义分词函数，仅在 <code>mode="tags"</code> 或 <code>mode="multiple"</code> 时生效 | string[] &#124; ((input: string) =&gt; string[]) | - | function: 6.5.0 | × |
+| value | 指定当前选中的条目，多选时为一个数组。（value 数组引用未变化时，Select 不会更新） | string &#124; string[] &#124; <br>number &#124; number[] &#124; <br>LabeledValue &#124; LabeledValue[] | - |  | × |
+| variant | 形态变体 | <code>outlined</code> &#124; <code>borderless</code> &#124; <code>filled</code> &#124; <code>underlined</code> | <code>outlined</code> | 5.13.0 &#124; <code>underlined</code>: 5.24.0 | 5.19.0 |
+| virtual | 设置 false 时关闭虚拟滚动 | boolean | true | 4.1.0 | × |
+| onActive | 键盘和鼠标交互时触发 | function(value: string &#124; number &#124; LabeledValue) | - |  | × |
+| onBlur | 失去焦点时回调 | function | - |  | × |
+| onChange | 选中 option，或 input 的 value 变化时，调用此函数 | function(value, option:Option &#124; Array&lt;Option&gt;) | - |  | × |
+| onClear | 清除内容时回调 | function | - | 4.6.0 | × |
+| onDeselect | 取消选中时调用，参数为选中项的 value (或 key) 值，仅在 <code>multiple</code> 或 <code>tags</code> 模式下生效 | function(value: string &#124; number &#124; LabeledValue) | - |  | × |
+| ~~onDropdownVisibleChange~~ | 展开下拉菜单的回调，使用 <code>onOpenChange</code> 替换 | (open: boolean) =&gt; void | - |  | × |
+| onOpenChange | 展开下拉菜单的回调 | (open: boolean) =&gt; void | - |  | × |
+| onFocus | 获得焦点时回调 | (event: FocusEvent) =&gt; void | - |  | × |
+| onInputKeyDown | 按键按下时回调 | (event: KeyboardEvent) =&gt; void | - |  | × |
+| onPopupScroll | 下拉列表滚动时的回调 | (event: UIEvent) =&gt; void | - |  | × |
+| ~~onSearch~~ | 文本框值变化时回调 | function(value: string) | - |  | × |
+| onSelect | 被选中时调用，参数为选中项的 value (或 key) 值 | function(value: string &#124; number &#124; LabeledValue, option: Option) | - |  | × |
+
+<details class="docs-blazor-api"><summary>Blazor API 映射（C# 参数）</summary>
+
+以下折叠表格列出 Blazor 参数及其与 React v6 API 的映射。
 
 | 参数 | 说明 | 类型 | 默认值 | 版本 | [全局配置](/components/config-provider#component-config) |
 | --- | --- | --- | --- | --- | --- |
@@ -70,7 +142,7 @@ cover: https://gw.alipayobjects.com/zos/alicdn/_0XzgOis7/Select.svg
 | Status | 设置 `error` 或 `warning` 校验状态；未设置时继承 `FormItem` 的校验状态 | string | - |  | × |
 | Styles | 自定义 Select 语义节点的内联样式。弹出层等嵌套节点使用 `popup.root` 这样的点分键。 | IReadOnlyDictionary&lt;string, string> | - | 6.0.0 | 5.25.0 |
 | Suffix | 自定义后缀内容，与 React 兼容的 `SuffixIcon` 别名。 | RenderFragment | - | 6.7.0 | × |
-| SuffixIcon | 自定义后缀图标，对应 React v6 的 `suffixIcon`。 | RenderFragment | 内置箭头 |  | 6.4.0 |
+| ~~SuffixIcon~~ | 自定义后缀图标的旧名称。请使用与 React `suffix` API 对应的 `Suffix`。 | RenderFragment | 内置箭头 |  | 6.4.0 |
 | TagRender | 自定义 `multiple` 或 `tags` 模式下的已选标签。模板上下文为 `SelectTagRenderInfo<TItemValue, TItem>`。 | RenderFragment&lt;SelectTagRenderInfo&lt;TItemValue, TItem>> | - | 6.0.0 | × |
 | LabelRender | 自定义当前选中项的标签。与 React 参数名称对应；模板上下文为选项源数据项。 | RenderFragment&lt;TItem> | - | 6.0.0 | × |
 | TokenSeparators | 创建标签时用于分词的字符，或将当前输入映射为已提交值的函数，与 React v6 一致。 | `OneOf<char[], Func<string, IEnumerable<string>>>` | - | 6.5.0 | × |
@@ -89,6 +161,8 @@ cover: https://gw.alipayobjects.com/zos/alicdn/_0XzgOis7/Select.svg
 | OnPopupScroll | 下拉弹层滚动时调用。 | EventCallback&lt;EventArgs> | - | 6.0.0 | × |
 | ~~OnSearch~~ | 已弃用的顶层搜索回调。请改在 `ShowSearch` 中配置 `OnSearch`。 | Action&lt;string> | - |  | × |
 | OnSelect | 选择选项时调用，参数为包含值、标签和源数据的选项对象。 | EventCallback&lt;SelectOptionItem&lt;TItemValue, TItem>> | - | 6.0.0 | × |
+
+</details>
 
 ### AllowClearConfig
 

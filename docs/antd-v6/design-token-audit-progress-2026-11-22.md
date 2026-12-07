@@ -1,5 +1,15 @@
 # Design Token and runtime parity audit progress — 2026-11-22
 
+## Carousel Semantic DOM coverage — 2026-12-07
+
+The Carousel entry in the Semantic DOM catalog was empty. Added semantic
+selectors for the actual Blazor Slick markup: root, list viewport, track,
+slide, previous/next arrows, and pagination dots. Added the bilingual
+`_semantic` demo metadata and a preview composed from the real Carousel and
+CarouselSlick components. The docs build (Release/net11) succeeds with 0
+errors; catalog JSON validation confirms all seven nodes and `git diff
+--check` passes. The semantic preview still needs live browser verification.
+
 This checklist tracks the focused React v6 to Blazor Design Token audit requested for this synchronization effort. “Token comparison complete” means the live React/Blazor token rows and generated source were compared; it does not mean the component's API, demos, Semantic DOM, or runtime/visual parity is complete.
 
 Scope note: This inventory tracks the 68 components in the Ant Design React v6 core. ProComponents are outside this synchronization scope.
@@ -7,6 +17,10 @@ Scope note: This inventory tracks the 68 components in the Ant Design React v6 c
 The broader current runtime evidence is in [runtime-parity-summary-2026-11-12.md](runtime-parity-summary-2026-11-12.md).
 
 2026-11-30 global token reference follow-up: added React's displayed default value for all 234 global tokens, preserved the Blazor CSS-variable column, and rendered color swatches plus cubic-bezier previews for the eight motion-easing values. English and Chinese source docs and their static site copies are generated from the same inputs. React's extracted default snapshot is `react-global-token-defaults.json`; coverage check reports 234 rows, zero missing defaults, 117 color swatches, and eight motion previews. Focused generator tests pass (3/3). Live browser page on port 5036 remains open for manual inspection, but it is serving stale compiled markdown and its .NET module boot currently fails; refreshed runtime visual confirmation is still needed after a Docs rebuild.
+
+2026-12-07 Icon desktop recheck: React's existing browser tab had retained the `Filled` gallery filter, while Blazor was on `All`; comparing those states had produced a false gallery/demo-height mismatch. At 1280×744, with React switched to `All` and each lazy demo hydrated, all five demo-card heights match within 0.21px and the gallery grid is 6 columns with 91 icons in the first category on both. Major Icon demo geometry is therefore verified at this viewport; Design Token and FAQ headings now align after hydration (0px and +1px respectively); all six section headings match within 1px after hydration.
+
+2026-12-07 Select structure recheck: the 27 regular demo cards hydrate at React-matching heights and order. Moved the single `_semantic` preview from before API into the Semantic DOM section, removing a duplicate render; its Examples anchor still targets the same preview. At 1280px, API heading position is y=4949 vs React y=4950, and the semantic demo appears once after API. Broader API/token table dimensions remain open: the 66-row Select API table is 6660px tall in Blazor vs 5570px in React, partly due to longer C# type names/descriptions; token table density also differs. Docs.Server net11 build passes; browser DOM check passes.
 
 2026-11-30 verification refresh (supersedes the stale-preview note above): Docs WebApp Release/net11 rebuilt and runs interactively on port 5036. The live global-token page renders all 234 rows with 117 swatches and 8 motion previews. All 68 component token audits remain complete; API/demo/Semantic DOM/runtime parity is tracked separately in `runtime-parity-summary-2026-11-12.md` and `dom-style-parity.md`. Select closed/open fixture checks pass; open interaction measured 41ms in a direct pointer test, while runner timing is inconsistent and remains under controlled follow-up. Icon Basic/Two-tone/Custom DOM/CSS checks pass; IconFont still has a CDN duplicate-symbol order difference, and its multi-resource demo selector was corrected. Browser pages for Blazor and React token docs and Blazor Icon remain open for manual inspection.
 
@@ -43,7 +57,7 @@ The broader current runtime evidence is in [runtime-parity-summary-2026-11-12.md
 | Mentions | Token 对照完成（20 个组件 Token、44 个全局 Token；名称、说明、类型和值一致，`lineHeight` 浮点精度为格式差异） |
 | Radio | Token 对照完成（14 个组件 Token、28 个全局 Token；名称、说明、类型和值一致，`lineHeight` 浮点精度为格式差异） |
 | Rate | Token 对照完成（6 个组件 Token、5 个全局 Token；名称、说明、类型和值一致，`lineHeight` 浮点精度为格式差异） |
-| Select | React/Blazor 组件 Token 24 行、全局 Token 62 行的名称和描述一致；2026-12-03 修复 double 固定精度导致的 lineHeight 默认值截断，现为 React 相同的 1.5714285714285714，剩余 rgba/阴影字符串空格仅为格式差异；局部 `Direction` 覆盖 4/4 通过；修复局部容器 Overlay 漏监听窗口滚动，Semantic DOM 单选预览 DOM/CSS/几何/视觉一致，滚动监听回归 2/2 通过；responsive maxTagCount、multi-field search、option render、custom tag render 4 个浏览器 fixture 均 1/1 通过；Tag 默认关闭图标结构已贴近 React，Tag.Tests 30/30、显式 MaxTagCount 回归 1/1 通过；新增可选 `ListItemHeight` 以匹配 React 虚拟行高调节，并修复弹层打开期间变更行高时的 spacer、translateY 和虚拟窗口测量同步；Select API tests 6/6、selectHelper JS 测试 1/1、组件 net11 构建通过；React 公共 `SelectProps` 映射为 80 exact / 4 alias / 9 missing，其中 8 项是未列入 Ant Design Select 文档的底层 rc props，另 1 项 `prefixCls` 由 ConfigProvider 提供；Select 英文/中文文档 API 表表现已重排为 React 文档中的 64 项顺序，增加第六列 Global Config，并将 8 个 Blazor 扩展移入折叠区（扩展参数合计 48 项）；`onChange` 映射为 `ValueChanged` 与 `ValuesChanged` 两行；7 个 `showSearch` 配置字段均有对应，嵌套 `searchIcon` 由 `SelectShowSearchOptions.SearchIcon` 承载；基础状态/弹层 fixture 3/3、尺寸/变体/placement fixture 6/6、虚拟列表 1/1、suffix 1/1、交互 4/4、Semantic style 2/2，合计 17 个场景 DOM/CSS/几何/视觉通过；修复未匹配 value 时跳过 `LabelRender` 的回退分支，新增 API 回归 1/1；全页 inventory 对 React 28 个 demo 中 27 个 Blazor 对应 demo 复核通过，匹配项 DOM/CSS/几何差异 0（`_semantic` 独立渲染；Blazor 额外 26 个文档/扩展示例）；Semantic DOM 单选/多选预览的 DOM、popup computed CSS、几何与视觉检查 2/2 通过；修复受控 `Open=true` 时外部模式切换关闭 Select 弹层的问题，React/Blazor 均保持打开。**2026-11-30 浏览器复核**：React 与 Blazor Select 实时 DOM 均含 27 个正式 demo，顺序完全一致；React/Blazor 主 API 表各 64 行；英文 `Select Methods` 标题已按 React 大小写统一。Overlay 配置复用定向 JS 测试 14/14 通过；打开 Select 时复用 pointerdown 已锁定的弹层宽度，避免 Blazor 回调重复准备/测量。重建当前 Browserify bundle 后，Chrome 冷启动首开测得 pointerdown 后 524ms `aria-expanded=true`、748ms 弹层可见；同页热开为 28ms `aria-expanded=true`、244ms 弹层可见。Overlay 配置复用测试 14/14 通过，源码改动已进入本地运行 bundle；冷启动仍慢且只有单轮冷热样本，性能收益还需稳定复测。完整 API、全部示例与交互/runtime parity 仍开放；WASM 可视交互验收暂阻塞于测试静态资源：5036 的 `dotnet.js` gzip 变体返回 200/0 字节，5003 发布目录缺失 manifest 引用的 `AntDesign.ko1cf34978.wasm`，浏览器实际落入 skeleton；不要据此声称交互通过。 ; 2026-11-30 overlay fast path: the immediate pointer-open path now returns the cached position, width, and inherited theme tokens in one JS interop call, replacing three sequential calls. Focused overlay tests pass 16/16 and Docs WebApp Release/net11 builds with 0 errors. Browser timing is pending: the rebuilt app boot manifest requests empty fingerprinted PDB assets and fails SRI, so WASM interaction did not start.；2026-11-30 补齐 React v6.7 的 `AutoComplete` / `Suffix` 主 API：参数添加 `[PublicApi("6.7.0")]`，中英文文档由 Blazor 扩展折叠区移入 React-compatible 主表；源码 API 清单与映射已重新生成，releaseVersion 均为 6.7.0。SelectApiTests 9/9、API 提取器测试 2/2、Docs Server net11 build 0 错误。实时页面主表 67 行，含两项新增参数；相较 React 的 66 行，额外一行来自单个 `onChange` 映射到 `ValueChanged` 与 `ValuesChanged` 两个模式回调。 ；实时 React Token 表核实 Blazor 原漏列 `colorPrimaryBorder`，已补入 Select Global Token catalog 和默认值渲染；组件 Token 24 行、全局 Token 62 行现与 React 一致。ComponentTokenDocumentationTests 16/16；Docs Server net11 build 0 错误；浏览器确认描述、CSS 变量和 `#91caff` 色块正确。 ; 2026-12-01 API follow-up：英文和中文页面现只在 Select 顶层 API 表列出 `AutoComplete`，从 `ShowSearch` 配置表与 Blazor 扩展区移除重复项；Docs net11 构建通过、Select Markdown 定向回归 2/2 通过。; 2026-12-01 WebApp SSR+WASM runtime 对照：Select 基础弹层 3/3、交互 4/4 场景 DOM/计算样式/视觉样式均零差异；发现并修复 Select 内置图标误设 `Role=""` 的结构差异，恢复与 React 一致的 `role="img"` 和 aria-label；SelectApiTests 10/10 通过。完整 Select API/demo/Semantic DOM 覆盖仍继续。；2026-12-02 runtime复跑：当前 10 份 Select fixture 共 17/17 DOM、计算样式、几何与视觉样式场景通过；OptionRender 只归一化无引用运行时 ID。完整 API/demo/Semantic DOM 与 broader runtime parity 仍开放。|
+| Select | React/Blazor 组件 Token 24 行、全局 Token 62 行的名称和描述一致；2026-12-03 修复 double 固定精度导致的 lineHeight 默认值截断，现为 React 相同的 1.5714285714285714，剩余 rgba/阴影字符串空格仅为格式差异；局部 `Direction` 覆盖 4/4 通过；修复局部容器 Overlay 漏监听窗口滚动，Semantic DOM 单选预览 DOM/CSS/几何/视觉一致，滚动监听回归 2/2 通过；responsive maxTagCount、multi-field search、option render、custom tag render 4 个浏览器 fixture 均 1/1 通过；Tag 默认关闭图标结构已贴近 React，Tag.Tests 30/30、显式 MaxTagCount 回归 1/1 通过；新增可选 `ListItemHeight` 以匹配 React 虚拟行高调节，并修复弹层打开期间变更行高时的 spacer、translateY 和虚拟窗口测量同步；Select API tests 6/6、selectHelper JS 测试 1/1、组件 net11 构建通过；React 公共 `SelectProps` 映射为 80 exact / 4 alias / 9 missing，其中 8 项是未列入 Ant Design Select 文档的底层 rc props，另 1 项 `prefixCls` 由 ConfigProvider 提供；Select 英文/中文文档 API 表表现已重排为 React 文档中的 64 项顺序，增加第六列 Global Config，并将 8 个 Blazor 扩展移入折叠区（扩展参数合计 48 项）；`onChange` 映射为 `ValueChanged` 与 `ValuesChanged` 两行；7 个 `showSearch` 配置字段均有对应，嵌套 `searchIcon` 由 `SelectShowSearchOptions.SearchIcon` 承载；基础状态/弹层 fixture 3/3、尺寸/变体/placement fixture 6/6、虚拟列表 1/1、suffix 1/1、交互 4/4、Semantic style 2/2，合计 17 个场景 DOM/CSS/几何/视觉通过；修复未匹配 value 时跳过 `LabelRender` 的回退分支，新增 API 回归 1/1；全页 inventory 对 React 28 个 demo 中 27 个 Blazor 对应 demo 复核通过，匹配项 DOM/CSS/几何差异 0（`_semantic` 独立渲染；Blazor 额外 26 个文档/扩展示例）；Semantic DOM 单选/多选预览的 DOM、popup computed CSS、几何与视觉检查 2/2 通过；修复受控 `Open=true` 时外部模式切换关闭 Select 弹层的问题，React/Blazor 均保持打开。**2026-11-30 浏览器复核**：React 与 Blazor Select 实时 DOM 均含 27 个正式 demo，顺序完全一致；React/Blazor 主 API 表各 64 行；英文 `Select Methods` 标题已按 React 大小写统一。Overlay 配置复用定向 JS 测试 14/14 通过；打开 Select 时复用 pointerdown 已锁定的弹层宽度，避免 Blazor 回调重复准备/测量。重建当前 Browserify bundle 后，Chrome 冷启动首开测得 pointerdown 后 524ms `aria-expanded=true`、748ms 弹层可见；同页热开为 28ms `aria-expanded=true`、244ms 弹层可见。Overlay 配置复用测试 14/14 通过，源码改动已进入本地运行 bundle；冷启动仍慢且只有单轮冷热样本，性能收益还需稳定复测。完整 API、全部示例与交互/runtime parity 仍开放；WASM 可视交互验收暂阻塞于测试静态资源：5036 的 `dotnet.js` gzip 变体返回 200/0 字节，5003 发布目录缺失 manifest 引用的 `AntDesign.ko1cf34978.wasm`，浏览器实际落入 skeleton；不要据此声称交互通过。 ; 2026-11-30 overlay fast path: the immediate pointer-open path now returns the cached position, width, and inherited theme tokens in one JS interop call, replacing three sequential calls. Focused overlay tests pass 16/16 and Docs WebApp Release/net11 builds with 0 errors. Browser timing is pending: the rebuilt app boot manifest requests empty fingerprinted PDB assets and fails SRI, so WASM interaction did not start.；2026-11-30 补齐 React v6.7 的 `AutoComplete` / `Suffix` 主 API：参数添加 `[PublicApi("6.7.0")]`，中英文文档由 Blazor 扩展折叠区移入 React-compatible 主表；源码 API 清单与映射已重新生成，releaseVersion 均为 6.7.0。SelectApiTests 9/9、API 提取器测试 2/2、Docs Server net11 build 0 错误。实时页面主表 67 行，含两项新增参数；相较 React 的 66 行，额外一行来自单个 `onChange` 映射到 `ValueChanged` 与 `ValuesChanged` 两个模式回调。 ；实时 React Token 表核实 Blazor 原漏列 `colorPrimaryBorder`，已补入 Select Global Token catalog 和默认值渲染；组件 Token 24 行、全局 Token 62 行现与 React 一致。ComponentTokenDocumentationTests 16/16；Docs Server net11 build 0 错误；浏览器确认描述、CSS 变量和 `#91caff` 色块正确。 ; 2026-12-01 API follow-up：英文和中文页面现只在 Select 顶层 API 表列出 `AutoComplete`，从 `ShowSearch` 配置表与 Blazor 扩展区移除重复项；Docs net11 构建通过、Select Markdown 定向回归 2/2 通过。; 2026-12-01 WebApp SSR+WASM runtime 对照：Select 基础弹层 3/3、交互 4/4 场景 DOM/计算样式/视觉样式均零差异；发现并修复 Select 内置图标误设 `Role=""` 的结构差异，恢复与 React 一致的 `role="img"` 和 aria-label；SelectApiTests 10/10 通过。完整 Select API/demo/Semantic DOM 覆盖仍继续。；2026-12-02 runtime复跑：当前 10 份 Select fixture 共 17/17 DOM、计算样式、几何与视觉样式场景通过；OptionRender 只归一化无引用运行时 ID。完整 API/demo/Semantic DOM 与 broader runtime parity 仍开放；2026-12-07 将唯一 `_semantic` 预览移至 Semantic DOM 章节，React/Blazor 章节锚点 y=4950/4949；同步默认隐藏删除线 API 行（Select 51/51 当前行可见），`SuffixIcon` 标为 React `suffix` 的旧名称。API 列宽/文案密度仍未对齐。|
 
 | Slider | Token 对照完成（18 个组件 Token、12 个全局 Token；名称、说明、类型和值一致，`lineHeight` 浮点精度为格式差异） |
 | Switch | Token 对照完成（13 个组件 Token、15 个全局 Token；名称、说明、类型和值一致，`#fff`、浮点精度及小数前导零为格式差异） |
@@ -66,7 +80,7 @@ The broader current runtime evidence is in [runtime-parity-summary-2026-11-12.md
 | Statistic | Token 对照完成（2 个组件 Token、8 个全局 Token；名称、说明、类型和值匹配，数字精度与 rgba 空格为格式差异） |
 | Table | Token 对照完成；custom filter panel placement 根因已修复，浏览器 DOM/CSS/几何对照 2/2 通过；`Size` 映射为 Blazor `Default` 对应 React `large`；筛选、排序受控 API 及展开行受控 `ExpandedRowKeys` / `ExpandedRowKeysChanged` 已实现并同步映射文档；Selection 新增 `HideSelectAll`、静态/模板 `ColumnTitle`、`GetTitleCheckboxProps`，默认 `CheckStrictly=true`，双语文档和 API map 同步；GetCheckboxProps 已覆盖默认 quick-render 路径；PreserveSelectedRowKeys 已实现并通过保留/清理场景；自定义 `Selections` 下拉和 `TableSelectionMenuItem` API 已接入，回调接收当前页可选行 key；`Selections=true` 已实现 Select all data、Invert current page、Select none，禁用行保留选择状态；7 项 Selection 定向测试通过；API 映射和双语文档已更新，浏览器确认映射内容；Align/Width/Fixed 映射已补记；React 42/42 个目录示例在 Blazor 中存在并逐项顺序一致，36 个 Blazor 扩展示例后置；其他 API、Demo、Semantic DOM 和完整视觉 parity 仍开放 |
 | Tag | Token 对照完成（组件 Token 文档由通用文档框架生成）；Tag API map 21 exact / 3 alias / 1 missing / 6 shape notes，新增 Disabled/Customize close demo；Tag 默认关闭图标补齐 CloseOutlined 类型；Select custom-tag-render 复验 1/1 DOM/CSS/几何/视觉通过；Tag 测试 30/30、API map 测试 8/8、组件和文档构建通过；剩余 Semantic DOM、Demo 全量和浏览器视觉 parity 开放 |
-| Timeline | Token 对照完成；API、Demo、Semantic DOM 和运行时 parity 仍开放 |
+| Timeline | Token 对照完成；2026-12-07 按 live React v6 修复双语 API 表（React props/Items、Version、Global Config；Blazor 扩展单独折叠），同步 demo 顺序与 Title Offset 文案；增加真实 Timeline Semantic DOM 预览并修正 root 选择器。Docs/Server net11 构建通过；5961 页面已核实标题、顺序、Semantic DOM、Token 区块。完整 DOM/CSS/交互 parity 仍开放 |
 | Tooltip | Token 对照完成；API、Demo、Semantic DOM 和运行时 parity 仍开放 |
 | Tour | Token 对照完成；API、Demo、Semantic DOM 和运行时 parity 仍开放 |
 | Tree | Token 对照完成；API、Demo、Semantic DOM 和运行时 parity 仍开放 |
@@ -82,7 +96,7 @@ The broader current runtime evidence is in [runtime-parity-summary-2026-11-12.md
 | Spin | Token 对照完成；API、Demo、Semantic DOM 和运行时 parity 仍开放 |
 | Watermark | Token 对照完成；API、Demo、Semantic DOM 和运行时 parity 仍开放 |
 | Affix | Token 对照完成；API、Demo、Semantic DOM 和运行时 parity 仍开放 |
-| App | Token 对照完成；API、Demo、Semantic DOM 和运行时 parity 仍开放 |
+| App | Token 对照完成；2026-12-07 按 React v6 补齐 How to use 章节层级、API 公开表（含版本/Global Config）、Blazor 扩展折叠区和 FAQ；Docs.Server net11 构建通过，5945 页面已核对章节、表格和自动生成的 Design Token。定向测试被无关 CalendarNavigationTests 的 xUnit1031 编译错误阻断。Demo 行为、Semantic DOM 和运行时 parity 仍开放 |
 | ConfigProvider | Token 对照完成；API、Demo、Semantic DOM 和运行时 parity 仍开放 |
 | BorderBeam | Token 对照完成（无组件专属 Token；3 个全局 Token，与 React 文档的名称、说明及值一致） |
 
@@ -206,3 +220,87 @@ Select demo order follow-up: compared live React and Blazor code-box IDs; both c
 2026-12-07 Select/Icon viewport checkpoint：同一 1280px viewport 下，Select 的 28 个 React/Blazor demo 锚点与顺序一致，27 个普通 demo 卡片尺寸一致；`_semantic` 内部 600px 预览一致，外层 Blazor/React 分别 600/602px（2px wrapper delta）。Select 定向测试在 serial restore/build 后仍被现有 `CalendarNavigationTests.razor` 的 xUnit1031 blocking-task 编译错误阻断，未宣称通过。Icon 五个正式 demo 滚动进入视口并完成 lazy hydration 后，卡片宽度、高度与 demo-body 高度逐项一致；骨架屏阶段的尺寸不作为 parity 差异。React 与 Blazor Select/Icon 页面共四个标签继续保持打开供手工检查。完整组件当前状态仍以本文件上方 68 项矩阵为准；下一步继续 Icon API、Semantic DOM 和图库 DOM/交互对照，然后按组件矩阵推进。
 
 2026-12-07 全局 Less 清理：删除 415 个旧 Less 源文件和旧主题生成/同步流程，npm 锁文件移除 Less 主题相关依赖；文档构建改用 Docs.Server/net11，gh-pages 引用已编译 v6 CSS。仓库源码扫描不再发现 Less 文件或 Less 构建/运行时引用（CSS 注释中的历史路径也已改成通用描述）；Docs.Server Release/net11 build 成功，0 errors（4462 warnings），`git diff --check` 通过。离线环境缺少 Gulp 可执行依赖，`build:lib` 未能验证。此清理尚未提交；React v6 组件 API/demo/Semantic DOM/runtime parity 仍按 68 项矩阵继续。
+
+## Select React API page and Docs build follow-up — 2026-12-07
+
+The English and Chinese Select pages now present the React v6 API tables first
+with the React column order and Version / Global Config columns; Blazor
+parameter mappings remain available in collapsed sections. Deprecated
+strikethrough rows are hidden to match React's default table view (51 visible
+rows, plus the header). The single Semantic DOM preview remains in its proper
+section after API. Browser AX inspection confirms one semantic preview,
+Design Token, FAQ, and the updated page on port 5945. Docs net11 Release builds
+with 0 errors. Generated Markdown payloads are sharded into storage types of
+32 documents each to keep the compiler responsive. Also fixed dim-sum's
+localized-doc input filter so the source generator no longer collides on
+duplicate `2-0-preview` hint names from `wwwroot/docs`; the rebuilt Docs output
+has no corresponding generator warning. Select API table width/text density
+and complete visual parity remain open; App demo behavior, Semantic DOM, and
+runtime parity remain open as well. The browser page is left open for manual
+inspection.
+
+## Global theme guide React v6 coverage — 2026-12-07
+
+Compared the global customization guide with the current React v6 source
+(`docs/react/customize-theme.en-US.md` and `docs/react/customize-theme.zh-CN.md`).
+Expanded both Blazor locales with the missing motion-token behavior note,
+zero-runtime comparison, dynamic theme switching, token consumption, static
+token CSS export, theme preview entry point, React-to-Blazor Theme API map,
+and the React-only lifecycle API distinctions. The docs explicitly state that
+Blazor's generated `motion` CSS variable is not currently a global animation
+switch, avoiding a false parity claim. Existing generated tables still contain
+234 global tokens and their color/motion visuals.
+
+Docs and Docs.Server Release/net11 builds passed (0 errors; 552 and 22
+warnings respectively). The rendered page returned HTTP 200 (170,056 bytes)
+and includes the new API mapping, static token export, global token reference,
+and motion sections. The page is open in the browser at
+`http://127.0.0.1:5947/en-US/docs/customize-theme` for manual review. The
+68-component token audit remains recorded separately in the component matrix;
+API/demo/Semantic DOM/runtime parity remains in progress.
+
+2026-12-07 Icon live API check: React and Blazor render the same five demo
+titles in the same order, four API tables with matching row counts (5/4/2/5),
+identical six-column headers and identical normalized cell text. Both expose one
+Design Token heading, matching the tokenless React Icon page. API table width
+differs by 0–8px from the surrounding documentation column width; source cell
+content is identical, so no table-specific width override was added. Remaining
+Icon checks include full DOM/CSS/runtime and iconfont loading parity.
+
+2026-12-07 Icon empty-token heading spacing: After all five demos hydrate, the
+Blazor Design Token and FAQ headings now match React at y=24465/24536 versus
+24465/24535 (0px/+1px). Examples/API remain consistently 9px lower in Blazor.
+Docs and Docs.Server Release/net11 builds pass (0 errors); current Icon page is
+open at port 5949 for manual review. Continue with remaining Icon runtime cases,
+then proceed through the component parity matrix.
+
+2026-12-07 Select API table styles: React and Blazor live Select pages both
+render the main API table with 66 rows and six columns. Blazor's markdown table
+lacks the `component-api-table` class, so added Select-specific styling for its
+main table. Browser verification in Development confirms 13px SFMono and
+20.4286px line height; static CSS/JS load without 404 and the Blazor circuit
+connects normally. Docs.Server Release/net11 build passes with 0 errors.
+After correcting escaped braces and `suffix={null}` in English/Chinese API
+types, browser comparison now shows identical React/Blazor table width (1182px)
+and column widths (236/181/306/167/140/150px). API row text and type markup match
+for the corrected signatures. Full interaction parity remains open.
+
+2026-12-07 IconFont live runtime check: React and Blazor both load the same
+three iconfont scripts (font_8d5l8fzk5b87iudi.js,
+font_1788592_a5xf2bdic3u.js, and font_1788044_0dwu4guekcwr.js); both iconfont
+demos render the same four `use` references and 128 SVG symbols are present.
+The duplicate `icon-facebook` symbol definitions are byte-identical and in the
+same order in this run. This verifies the current page state, while repeated
+cold-load race behavior remains a separate runtime parity check.
+
+2026-12-07 IconFont geometry follow-up: compared all seven visible `<use>` references between the React Icon page and Blazor Icon page (`icon-tuichu`, `icon-facebook`, `icon-twitter`, `icon-javascript`, `icon-java`, `icon-shoppingcart`, `icon-python`). Each is 14×14px in both pages; computed font size/color also match for every reference. Both pages load the same three iconfont JS URLs in the same order (React uses HTTPS and local Blazor uses HTTP). This supplements the earlier symbol-count/duplicate-definition check; the older “same four references” note is incomplete and should be read as referring to the subset captured then. IconFont layout/runtime is aligned in the current hydrated state; true uncached CDN race behavior remains unverified. Next: finish Icon interactions and Semantic DOM/API visual details, then continue the component matrix.
+
+2026-12-07 Icon gallery interaction: using real browser input, selected Filled and confirmed the gallery filtered to Filled icon names; selected All and confirmed the mixed Outlined/Filled/TwoTone entries returned. This exposed why the earlier DOM `.click()` check was misleading: it changed the native radio state without invoking Blazor's label click handler. React and Blazor both expose the same four filters (All, Outlined, Filled, Two Tone); Blazor was left on All for manual review. No code change needed for this interaction.
+
+2026-12-07 Icon hydration-aware layout check: the earlier apparent ~480px
+Examples-to-API discrepancy was caused by Blazor CodeBox demos still rendering
+120px Skeleton placeholders offscreen. Scrolled all five demos into view to
+hydrate them. Their React/Blazor CodeBox, preview, and metadata heights now
+match exactly (244.4, 216.2, 255.9, 216.0, 272.2px); Examples and API headings
+differ by +1px and Design Token aligns exactly. The page was returned to its
+top position for manual inspection; no styling fix was needed.

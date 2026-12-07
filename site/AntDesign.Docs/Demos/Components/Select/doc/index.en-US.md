@@ -18,7 +18,79 @@ A dropdown menu for displaying choices.
 
 ### Select props
 
-React v6 Select APIs are listed first. React's `onChange` is represented by `ValueChanged` in single mode and `ValuesChanged` in multiple or tags mode; use `OnSelect` when the selected option item is needed. Search text changes are reported through `SearchValueChanged` or `ShowSearch.OnSearch`.
+
+| Property | Description | Type | Default | Version | [Global Config](/components/config-provider#component-config) |
+| --- | --- | --- | --- | --- | --- |
+| allowClear | Whether to show a clear button | boolean &#124; <a href="/components/select#allowclearconfig">AllowClearConfig</a> | false | - | 6.4.0 |
+| ~~autoClearSearchValue~~ | Whether the current search will be cleared on selecting an item. Only applies when <code>mode</code> is set to <code>multiple</code> or <code>tags</code> | boolean | true |  | × |
+| autoComplete | The HTML <code>autocomplete</code> attribute of the input | string | <code>new-password</code> | - | 6.7.0 |
+| ~~bordered~~ | Whether has border style, please use <code>variant</code> instead | boolean | true | - | × |
+| classNames | Customize class for each semantic structure inside the Select component. Supports object or function. | Record&lt;<a href="/components/select#semantic-dom">SemanticDOM</a>, string&gt; &#124; (info: &#123; props &#125;)=&gt; Record&lt;<a href="/components/select#semantic-dom">SemanticDOM</a>, string&gt; | - |  | 5.25.0 |
+| defaultActiveFirstOption | Whether active first option by default | boolean | true |  | × |
+| defaultOpen | Initial open state of dropdown | boolean | - |  | × |
+| defaultValue | Initial selected option | string &#124; string[] &#124; <br>number &#124; number[] &#124; <br>LabeledValue &#124; LabeledValue[] | - |  | × |
+| disabled | Whether disabled select | boolean | false |  | × |
+| ~~dropdownClassName~~ | The className of dropdown menu, please use <code>classNames.popup.root</code> instead | string | - | - | × |
+| ~~dropdownMatchSelectWidth~~ | Determine whether the popup menu and the select input are the same width, please use <code>popupMatchSelectWidth</code> instead | boolean &#124; number | true | - | × |
+| ~~popupClassName~~ | The className of dropdown menu, use <code>classNames.popup.root</code> instead | string | - | 4.23.0 | × |
+| popupMatchSelectWidth | Determine whether the popup menu and the select input are the same width. Default set <code>min-width</code> same as input. Will ignore when value less than select width. <code>false</code> will disable virtual scroll | boolean &#124; number | true | 5.5.0 | × |
+| ~~dropdownRender~~ | Customize dropdown content, use <code>popupRender</code> instead | (originNode: ReactElement) =&gt; ReactNode | - |  | × |
+| popupRender | Customize dropdown content | (originNode: ReactElement) =&gt; ReactNode | - | 5.25.0 | × |
+| ~~dropdownStyle~~ | The style of dropdown menu, use <code>styles.popup.root</code> instead | CSSProperties | - |  | × |
+| fieldNames | Customize node label, value, options，groupLabel field name | object | { label: <code>label</code>, value: <code>value</code>, options: <code>options</code>, groupLabel: <code>label</code> } | 4.17.0 (<code>groupLabel</code> added in 5.6.0) | × |
+| ~~filterOption~~ | If true, filter options by input, if function, filter options against it. The function will receive two arguments, <code>inputValue</code> and <code>option</code>, if the function returns <code>true</code>, the option will be included in the filtered set; Otherwise, it will be excluded | boolean &#124; function(inputValue, option) | true |  | × |
+| ~~filterSort~~ | Sort function for search options sorting, see <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort">Array.sort</a>'s compareFunction | (optionA: Option, optionB: Option, info: &#123; searchValue: string &#125;) =&gt; number | - | <code>searchValue</code>: 5.19.0 | × |
+| getPopupContainer | Parent Node which the selector should be rendered to. Default to <code>body</code>. When position issues happen, try to modify it into scrollable content and position it relative. <a href="https://codesandbox.io/s/4j168r7jw0">Example</a> | function(triggerNode) | () =&gt; document.body |  | × |
+| labelInValue | Whether to embed label in value, turn the format of value from <code>string</code> to { value: string, label: ReactNode } | boolean | false |  | × |
+| listHeight | Config popup height | number | 256 |  | × |
+| loading | Indicate loading state | boolean | false |  | × |
+| loadingIcon | Customize the loading icon | ReactNode | <code>&lt;LoadingOutlined spin /&gt;</code> | 6.4.0 | 6.4.0 |
+| maxCount | The max number of items can be selected, only applies when <code>mode</code> is <code>multiple</code> or <code>tags</code> | number | - | 5.13.0 | × |
+| maxTagCount | Max tag count to show. <code>responsive</code> will cost render performance | number &#124; <code>responsive</code> | - | responsive: 4.10 | × |
+| maxTagPlaceholder | Placeholder for not showing tags | ReactNode &#124; function(omittedValues) | - |  | × |
+| maxTagTextLength | Max tag text length to show | number | - |  | × |
+| menuItemSelectedIcon | The custom menuItemSelected icon with multiple options | ReactNode | <code>&lt;CheckOutlined /&gt;</code> |  | 6.4.0 |
+| mode | Set mode of Select | <code>multiple</code> &#124; <code>tags</code> | - |  | × |
+| notFoundContent | Specify content to show when no result matches | ReactNode | <code>No data</code> |  | × |
+| open | Controlled open state of dropdown | boolean | - |  | × |
+| ~~optionFilterProp~~ | Deprecated, see <code>showSearch.optionFilterProp</code> |  |  |  | × |
+| optionLabelProp | Which prop value of option will render as content of select. <a href="https://codesandbox.io/s/antd-reproduction-template-tk678">Example</a> | string | <code>children</code> |  | × |
+| options | Select options. Will get better perf than jsx definition | { label, value }[] | - |  | × |
+| optionRender | Customize the rendering dropdown options | (option: FlattenOptionData&lt;BaseOptionType&gt; , info: &#123; index: number &#125;) =&gt; React.ReactNode | - | 5.11.0 | × |
+| placeholder | Placeholder of select | ReactNode | - |  | × |
+| placement | The position where the selection box pops up | <code>bottomLeft</code> <code>bottomRight</code> <code>topLeft</code> <code>topRight</code> | bottomLeft |  | × |
+| prefix | The custom prefix | ReactNode | - | 5.22.0 | × |
+| removeIcon | The custom remove icon | ReactNode | <code>&lt;CloseOutlined /&gt;</code> |  | 6.4.0 |
+| ~~searchValue~~ | The current input "search" text | string | - |  | × |
+| ~~showArrow~~ | Whether to show the arrow icon, please use <code>suffix=&#123;null&#125;</code> instead | boolean | true | - | × |
+| showSearch | Whether select is searchable | boolean &#124; <a href="/components/select#showsearch">Object</a> | single: false, multiple: true | Object: 6.0.0 | 6.4.0 |
+| size | Size of Select input | <code>large</code> &#124; <code>medium</code> &#124; <code>small</code> | <code>medium</code> |  | × |
+| status | Set validation status | 'error' &#124; 'warning' | - | 4.19.0 | × |
+| styles | Customize inline style for each semantic structure inside the Select component. Supports object or function. | Record&lt;<a href="/components/select#semantic-dom">SemanticDOM</a>, CSSProperties&gt; &#124; (info: &#123; props &#125;)=&gt; Record&lt;<a href="/components/select#semantic-dom">SemanticDOM</a>, CSSProperties&gt; | - |  | 5.25.0 |
+| suffix | The custom suffix. Custom suffixes will not respond to clicks to open, because the replaced suffix may be designed for other interactions. You can use <code>pointer-events: none</code> style to bypass | ReactNode &#124; (props) =&gt; ReactNode | <code>&lt;DownOutlined /&gt;</code> | 6.7.0 | 6.7.0 |
+| ~~suffixIcon~~ | The custom suffix icon. Please use <code>suffix</code> instead | ReactNode | <code>&lt;DownOutlined /&gt;</code> |  | 6.4.0 |
+| tagRender | Customize tag render, only applies when <code>mode</code> is set to <code>multiple</code> or <code>tags</code> | (props) =&gt; ReactNode | - |  | × |
+| labelRender | Customize selected label render (LabelInValueType definition see <a href="https://github.com/react-component/select/blob/b39c28aa2a94e7754ebc570f200ab5fd33bd31e7/src/Select.tsx#L70">LabelInValueType</a>) | (props: LabelInValueType) =&gt; ReactNode | - | 5.15.0 | × |
+| tokenSeparators | Separator used to tokenize, only applies when <code>mode="tags"</code> or <code>mode="multiple"</code> | string[] &#124; ((input: string) =&gt; string[]) | - | function: 6.5.0 | × |
+| value | Current selected option (considered as a immutable array) | string &#124; string[] &#124; <br>number &#124; number[] &#124; <br>LabeledValue &#124; LabeledValue[] | - |  | × |
+| variant | Variants of selector | <code>outlined</code> &#124; <code>borderless</code> &#124; <code>filled</code> &#124; <code>underlined</code> | <code>outlined</code> | 5.13.0 &#124; <code>underlined</code>: 5.24.0 | 5.19.0 |
+| virtual | Disable virtual scroll when set to false | boolean | true | 4.1.0 | × |
+| onActive | Called when keyboard or mouse interaction occurs | function(value: string &#124; number &#124; LabeledValue) | - |  | × |
+| onBlur | Called when blur | function | - |  | × |
+| onChange | Called when select an option or input value change | function(value, option:Option &#124; Array&lt;Option&gt;) | - |  | × |
+| onClear | Called when clear | function | - | 4.6.0 | × |
+| onDeselect | Called when an option is deselected, param is the selected option's value. Only called for <code>multiple</code> or <code>tags</code>, effective in multiple or tags mode only | function(value: string &#124; number &#124; LabeledValue) | - |  | × |
+| ~~onDropdownVisibleChange~~ | Called when dropdown open, use <code>onOpenChange</code> instead | (open: boolean) =&gt; void | - |  | × |
+| onOpenChange | Called when dropdown open | (open: boolean) =&gt; void | - |  | × |
+| onFocus | Called when focus | (event: FocusEvent) =&gt; void | - |  | × |
+| onInputKeyDown | Called when key pressed | (event: KeyboardEvent) =&gt; void | - |  | × |
+| onPopupScroll | Called when dropdown scrolls | (event: UIEvent) =&gt; void | - |  | × |
+| ~~onSearch~~ | Callback function that is fired when input changed | function(value: string) | - |  | × |
+| onSelect | Called when an option is selected, the params are option's value (or key) and option instance | function(value: string &#124; number &#124; LabeledValue, option: Option) | - |  | × |
+
+<details class="docs-blazor-api"><summary>Blazor API mapping (C# parameters)</summary>
+
+The rows below document the Blazor component parameters and explain their mapping to React v6.
 
 | Property | Description | Type | Default | Version | [Global Config](/components/config-provider#component-config) |
 | --- | --- | --- | --- | --- | --- |
@@ -69,7 +141,7 @@ React v6 Select APIs are listed first. React's `onChange` is represented by `Val
 | Status | Set validation status to `error` or `warning`; inherits from `FormItem` when omitted. | string | - |  | × |
 | Styles | Customize inline styles for semantic parts of the Select component. Use dotted keys such as `popup.root` for nested popup parts. | IReadOnlyDictionary&lt;string, string> | - | 6.0.0 | 5.25.0 |
 | Suffix | Custom suffix content. React-compatible alias for `SuffixIcon`. | RenderFragment | - | 6.7.0 | × |
-| SuffixIcon | Custom suffix icon, corresponding to React v6 `suffixIcon`. | RenderFragment | Built-in arrow |  | 6.4.0 |
+| ~~SuffixIcon~~ | Legacy name for the custom suffix icon. Use `Suffix`, matching React's `suffix` API. | RenderFragment | Built-in arrow |  | 6.4.0 |
 | TagRender | Customize a selected tag in `multiple` or `tags` mode. The template receives `SelectTagRenderInfo<TItemValue, TItem>`. | RenderFragment&lt;SelectTagRenderInfo&lt;TItemValue, TItem>> | - | 6.0.0 | × |
 | LabelRender | Customize the currently selected label. React-compatible name for `LabelTemplate`; the template receives the selected source item. | RenderFragment&lt;TItem> | - | 6.0.0 | × |
 | TokenSeparators | Characters used to split tags, or a function that maps the current input to committed values, matching React v6. | `OneOf<char[], Func<string, IEnumerable<string>>>` | - | 6.5.0 | × |
@@ -88,6 +160,8 @@ React v6 Select APIs are listed first. React's `onChange` is represented by `Val
 | OnPopupScroll | Called when the dropdown popup scrolls. | EventCallback&lt;EventArgs> | - | 6.0.0 | × |
 | ~~OnSearch~~ | Deprecated top-level callback for search input changes. Configure `OnSearch` inside `ShowSearch` instead. | Action&lt;string> | - |  | × |
 | OnSelect | Called when an option is selected. Receives the option item, including its value, label, and source data. | EventCallback&lt;SelectOptionItem&lt;TItemValue, TItem>> | - | 6.0.0 | × |
+
+</details>
 
 ### AllowClearConfig
 

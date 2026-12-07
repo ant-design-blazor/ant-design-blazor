@@ -1,8 +1,8 @@
 ---
-order: 9
+order: 8
 title:
   zh-CN: 标题间距
-  en-US: Title Span
+  en-US: Title Offset
 ---
 
 ## zh-CN

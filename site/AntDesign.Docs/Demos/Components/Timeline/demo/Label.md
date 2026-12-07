@@ -1,8 +1,8 @@
 ---
-order: 6
+order: 21
 title:
   zh-CN: 标签
-  en-US: label
+  en-US: Label
 ---
 
 ## zh-CN

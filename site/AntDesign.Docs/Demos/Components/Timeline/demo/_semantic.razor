@@ -1,0 +1,29 @@
+@using AntDesign.Docs.Components
+
+<SemanticDomPreview Component="timeline" Language="@EffectiveLanguage">
+    <Timeline Mode="TimelineMode.Alternate" ClassNames="_classes">
+        <TimelineItem Label="2015-09-01">Create a services site</TimelineItem>
+        <TimelineItem Label="2015-09-02" Color="TimelineDotColor.Green">Solve initial network problems</TimelineItem>
+        <TimelineItem Label="2015-09-03" Color="TimelineDotColor.Red">Complete technical testing</TimelineItem>
+    </Timeline>
+</SemanticDomPreview>
+
+@code {
+    [Parameter] public string Language { get; set; }
+    [Inject] private AntDesign.Extensions.Localization.ILocalizationService LocalizationService { get; set; }
+
+    private string EffectiveLanguage => string.IsNullOrWhiteSpace(Language) ? LocalizationService.CurrentCulture.Name : Language;
+
+    private static readonly IReadOnlyDictionary<string, string> _classes = new Dictionary<string, string>
+    {
+        ["root"] = "semantic-mark-root",
+        ["item"] = "semantic-mark-item",
+        ["itemWrapper"] = "semantic-mark-itemWrapper",
+        ["itemIcon"] = "semantic-mark-itemIcon",
+        ["itemSection"] = "semantic-mark-itemSection",
+        ["itemHeader"] = "semantic-mark-itemHeader",
+        ["itemTitle"] = "semantic-mark-itemTitle",
+        ["itemContent"] = "semantic-mark-itemContent",
+        ["itemRail"] = "semantic-mark-itemRail"
+    };
+}
