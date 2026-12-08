@@ -33,7 +33,9 @@ if ! command -v dotnet >/dev/null 2>&1 || ! dotnet --list-sdks | grep -q '^11\.'
 fi
 
 if [[ "${ENABLE_AOT}" == "true" ]]; then
-  dotnet workload install wasm-tools
+  if ! dotnet workload list | grep -Eq '^[[:space:]]*wasm-tools[[:space:]]'; then
+    dotnet workload install wasm-tools
+  fi
 fi
 npm install
 
