@@ -7,7 +7,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Json;
-using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Routing;
@@ -84,16 +83,30 @@ namespace AntDesign.Docs.Shared
 
             try
             {
-                var contributors = await HttpClient.GetFromJsonAsync<Dictionary<string, AvatarInfo[]>>(
-                    "_content/AntDesign.Docs/data/contributors.json");
-                _avatarList = (contributors ?? new Dictionary<string, AvatarInfo[]>())
-                    .Where(entry => FilePaths.Contains(entry.Key, StringComparer.Ordinal))
-                    .SelectMany(entry => entry.Value)
-                    .GroupBy(x => x.Username, StringComparer.OrdinalIgnoreCase)
-                    .Select(x => x.First())
+                const string componentsPrefix = "site/AntDesign.Docs/Demos/Components/";
+                var componentPath = FilePaths.FirstOrDefault(path =>
+                    path.StartsWith(componentsPrefix, StringComparison.OrdinalIgnoreCase));
+                if (componentPath == null)
+                {
+                    _avatarList = Array.Empty<AvatarInfo>();
+                    StateHasChanged();
+                    return;
+                }
+
+                var component = componentPath[componentsPrefix.Length..].Split('/')[0];
+                var usernames = await HttpClient.GetFromJsonAsync<string[]>(
+                    $"https://ant.design/contributors/components/{component.ToLowerInvariant()}.json");
+                _avatarList = (usernames ?? Array.Empty<string>())
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .Select(username => new AvatarInfo
+                    {
+                        Username = username,
+                        Url = $"https://github.com/{username}.png?size=80",
+                        ProfileUrl = $"https://github.com/{username}"
+                    })
                     .ToArray();
             }
-            catch (Exception exception) when (exception is HttpRequestException or JsonException)
+            catch (HttpRequestException)
             {
                 _avatarList = Array.Empty<AvatarInfo>();
             }

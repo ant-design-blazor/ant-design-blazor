@@ -45,7 +45,6 @@ fi
 VERSION="${VERSION:-${CF_PAGES_COMMIT_SHA:-dev}}"
 
 echo "Building docs version: ${VERSION}"
-python3 "${SCRIPT_DIR}/generate-doc-contributors.py"
 echo "/* updated $(date '+%Y-%m-%d %H:%M:%S') */" >> site/AntDesign.Docs.Wasm/wwwroot/service-worker.published.js
 # Keep the Blazor app shell owned by the WASM project. Copy only Pages metadata
 # and fallback files so an old gh-pages/index.html cannot replace its boot logic.
