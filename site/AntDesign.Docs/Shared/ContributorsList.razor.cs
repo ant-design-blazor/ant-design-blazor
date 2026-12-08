@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Json;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Routing;
@@ -76,11 +77,26 @@ namespace AntDesign.Docs.Shared
         private async Task GetContributors()
         {
             if (FilePaths?.Any() != true)
+            {
+                _avatarList = Array.Empty<AvatarInfo>();
                 return;
+            }
 
-            var taskList = FilePaths.Select(filePath => HttpClient.GetFromJsonAsync<AvatarInfo[]>($"https://proapi.azurewebsites.net/doc/getAvatarList?filename={filePath}&owner=ant-design-blazor&repo=ant-design-blazor")).ToArray();
-            await Task.WhenAll(taskList);
-            _avatarList = taskList.SelectMany(x => x.Result).Distinct().ToArray();
+            try
+            {
+                var contributors = await HttpClient.GetFromJsonAsync<Dictionary<string, AvatarInfo[]>>(
+                    "_content/AntDesign.Docs/data/contributors.json");
+                _avatarList = (contributors ?? new Dictionary<string, AvatarInfo[]>())
+                    .Where(entry => FilePaths.Contains(entry.Key, StringComparer.Ordinal))
+                    .SelectMany(entry => entry.Value)
+                    .GroupBy(x => x.Username, StringComparer.OrdinalIgnoreCase)
+                    .Select(x => x.First())
+                    .ToArray();
+            }
+            catch (Exception exception) when (exception is HttpRequestException or JsonException)
+            {
+                _avatarList = Array.Empty<AvatarInfo>();
+            }
             StateHasChanged();
         }
 
@@ -89,11 +105,11 @@ namespace AntDesign.Docs.Shared
             Navigation.LocationChanged -= OnLocationChanged;
         }
 
-        public struct AvatarInfo
+        public sealed class AvatarInfo
         {
             public string Username { get; set; }
             public string Url { get; set; }
-            public string ProfileUrl => $"https://github.com/{Username}";
+            public string ProfileUrl { get; set; }
         }
     }
 }
