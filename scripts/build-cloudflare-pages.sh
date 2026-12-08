@@ -76,8 +76,8 @@ find "${OUTPUT_DIR}" -type f -name '*.html' -exec bash -c \
   'if [ "$(grep -o "<title>" "$1" | wc -l)" -gt 1 ]; then perl -0777 -i -pe "s/<title>.*?<\/title>//s" "$1"; fi' _ {} \;
 
 if [[ "${KEEP_ORIGINALS}" != "true" ]]; then
-  # Cloudflare Pages has a 25 MiB per-file limit. Blazor publish already creates
-  # Brotli copies, so remove only originals that have a matching .br file.
+  # Cloudflare Pages limits each file to 25 MiB and GitHub Pages rejects files
+  # over 100 MiB. Publish only the Brotli variant when one is available.
   while IFS= read -r -d '' file; do
     if [[ -f "${file}.br" ]]; then
       rm "${file}"
@@ -88,6 +88,18 @@ if [[ "${KEEP_ORIGINALS}" != "true" ]]; then
   done < <(find "${OUTPUT_DIR}/_framework" -type f \( \
     -name '*.wasm' -o -name '*.dll' -o -name '*.pdb' -o -name '*.dat' \
     \) -print0)
+
+  while IFS= read -r -d '' file; do
+    if [[ -f "${file%.gz}.br" ]]; then
+      rm "${file}"
+    fi
+  done < <(find "${OUTPUT_DIR}/_framework" -type f -name '*.gz' -print0)
+fi
+
+oversized_file="$(find "${OUTPUT_DIR}" -type f -size +25M -print -quit)"
+if [[ -n "${oversized_file}" ]]; then
+  echo "Cloudflare Pages file exceeds the 25 MiB limit: ${oversized_file}" >&2
+  exit 1
 fi
 
 echo "Cloudflare Pages files generated in ${OUTPUT_DIR}"

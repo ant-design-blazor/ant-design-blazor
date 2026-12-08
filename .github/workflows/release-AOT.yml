@@ -47,7 +47,7 @@ jobs:
         env:
           PACKAGE_VERSION: ${{ github.ref_name }}
           ENABLE_AOT: true
-          KEEP_ORIGINALS: true
+          KEEP_ORIGINALS: false
 
       - name: Upload site artifact
         uses: actions/upload-artifact@v4
@@ -79,6 +79,11 @@ jobs:
               exit 1
             fi
           done < <(find cargo/wwwroot/_framework -type f \( -name '*.wasm' -o -name '*.dll' -o -name '*.pdb' -o -name '*.dat' \) -print0)
+          while IFS= read -r -d '' file; do
+            if [ -f "${file%.gz}.br" ]; then
+              rm "${file}"
+            fi
+          done < <(find cargo/wwwroot/_framework -type f -name '*.gz' -print0)
 
       - name: Deploy to Cloudflare Pages 🚀
         uses: cloudflare/wrangler-action@v3
