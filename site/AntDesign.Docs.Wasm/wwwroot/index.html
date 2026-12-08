@@ -7,13 +7,30 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=0">
     <meta no-antblazor-css />
     <title>Ant Design of Blazor</title>
+    <meta name="author" content="James Yeung">
+    <meta name="description" content="🌈A set of enterprise-class UI components based on Ant Design and Blazor WebAssembly.">
     <base href="/" />
     <link rel="icon" href="logo.png" type="image/x-icon">
     <link rel="preconnect" href="https://C9UTAZSOWW-dsn.algolia.net" crossorigin />
-    <link href="_content/AntDesign.Docs/css/default.css" rel="stylesheet">
+    <link href="_content/AntDesign.Docs/css/default.css?v={version}" rel="stylesheet">
+    <link href="manifest.json?v={version}" rel="manifest" />
+    <link href="css/toast.css" rel="stylesheet" />
 </head>
 
 <body>
+    <script>
+        // Restore paths encoded by the GitHub Pages 404 fallback before Blazor routes.
+        (function (location) {
+            const query = new URLSearchParams(location.search);
+            if (query.has('p')) {
+                const path = (query.get('p') || '').replace(/~and~/g, '&');
+                const search = (query.get('q') || '').replace(/~and~/g, '&');
+                window.history.replaceState(null, null,
+                    location.pathname.replace(/\/$/, '') + path +
+                    (search ? '?' + search : '') + location.hash);
+            }
+        })(window.location);
+    </script>
     <noscript>Out-of-the-box mid-stage front/design solution!</noscript>
     <!-- AntDesign.Charts checks for its interop script before loading chart scripts in its initializer. -->
     <script type="application/json" src="_content/AntDesign.Charts/ant-design-charts-blazor.js"></script>
@@ -197,10 +214,13 @@
             </div>
         </div>
     </app>
+    <div id="toast-zh" class="toast">文档已更新，请点击 <a class="reload" onclick="reload()">此处</a> 更新。</div>
+    <div id="toast-en" class="toast">A new version of this app is available. Click <a class="reload" onclick="reload()">here</a> to update.</div>
 
     <script>
         window.DocSearchInit = window.DocSearchInit || function () { };
     </script>
+    <script src="js/docs-shell.js"></script>
     <script>
         window.docsStaticLandingPage = /^\/(?:en-US|zh-CN)?\/?$/i.test(window.location.pathname);
         window.docsWasmStartTask = null;
@@ -325,8 +345,8 @@
             if (!window.antDesignChartsLoadTask) {
                 window.antDesignChartsLoadTask = (async function () {
                     for (const src of [
-                        '_content/AntDesign.Charts/g2plot.min.js',
-                        '_content/AntDesign.Charts/ant-design-charts-blazor.js'
+                        '_content/AntDesign.Charts/g2plot.min.js?v={version}',
+                        '_content/AntDesign.Charts/ant-design-charts-blazor.js?v={version}'
                     ]) {
                         await new Promise((resolve, reject) => {
                             const script = document.createElement('script');
@@ -349,7 +369,7 @@
             if (!window.docsPrismTask) {
                 window.docsPrismTask = new Promise((resolve, reject) => {
                     const prismScript = document.createElement('script');
-                    prismScript.src = '_content/AntDesign.Docs/js/prism.js';
+                    prismScript.src = '_content/AntDesign.Docs/js/prism.js?v={version}';
                     prismScript.onload = resolve;
                     prismScript.onerror = () => reject(new Error('Failed to load Prism.'));
                     document.head.appendChild(prismScript);
@@ -376,7 +396,7 @@
                 window.docsLessThemeTask = new Promise((resolve, reject) => {
                     const lessStylesheet = document.createElement('link');
                     lessStylesheet.rel = 'stylesheet/less';
-                    lessStylesheet.href = '_content/AntDesign.Docs/color.less';
+                    lessStylesheet.href = '_content/AntDesign.Docs/color.less?v={version}';
                     document.head.appendChild(lessStylesheet);
 
                     const lessScript = document.createElement('script');

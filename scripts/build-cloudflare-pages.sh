@@ -46,11 +46,17 @@ VERSION="${VERSION:-${CF_PAGES_COMMIT_SHA:-dev}}"
 
 echo "Building docs version: ${VERSION}"
 echo "/* updated $(date '+%Y-%m-%d %H:%M:%S') */" >> site/AntDesign.Docs.Wasm/wwwroot/service-worker.published.js
-cp -rf scripts/gh-pages/* scripts/gh-pages/.nojekyll scripts/gh-pages/.spa site/AntDesign.Docs.Wasm/wwwroot
-sed -i "s/{version}/${VERSION}/g" site/AntDesign.Docs/Shared/HeaderMenu.razor
-sed -i "s/{version}/${VERSION}/g" site/AntDesign.Docs.Wasm/wwwroot/version.json
-sed -i "s/{version}/${VERSION}/g" site/AntDesign.Docs.Wasm/wwwroot/index.html
-sed -i "s/{version}/${VERSION}/g" site/AntDesign.Docs.Wasm/wwwroot/service-worker.published.js
+# Keep the Blazor app shell owned by the WASM project. Copy only Pages metadata
+# and fallback files so an old gh-pages/index.html cannot replace its boot logic.
+cp -f scripts/gh-pages/.nojekyll scripts/gh-pages/.spa scripts/gh-pages/404.html site/AntDesign.Docs.Wasm/wwwroot/
+replace_version() {
+  sed -i.bak "s/{version}/${VERSION}/g" "$1"
+  rm -f "$1.bak"
+}
+replace_version site/AntDesign.Docs/Shared/HeaderMenu.razor
+replace_version site/AntDesign.Docs.Wasm/wwwroot/version.json
+replace_version site/AntDesign.Docs.Wasm/wwwroot/index.html
+replace_version site/AntDesign.Docs.Wasm/wwwroot/service-worker.published.js
 
 # Building Docs.Build runs its Gulp targets to generate the component JS/CSS and
 # docs assets, then runs RunCli to generate the JSON data consumed by the site.
