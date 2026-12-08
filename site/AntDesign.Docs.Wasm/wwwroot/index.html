@@ -442,8 +442,37 @@
             await window.ensureMonacoLoaded();
             console.log(id);
             var instance = monaco.editor.create(element, options);
+            var isComposing = false;
+            var compositionChanged = false;
+            var lastNotifiedValue = instance.getValue();
+            var notifyValueChanged = function () {
+                var value = instance.getValue();
+                if (value === lastNotifiedValue) {
+                    return;
+                }
+
+                lastNotifiedValue = value;
+                ref.invokeMethodAsync('OnChangeAsync', value);
+            };
+
+            element.addEventListener('compositionstart', function () {
+                isComposing = true;
+                compositionChanged = false;
+            });
+            element.addEventListener('compositionend', function () {
+                isComposing = false;
+                if (compositionChanged) {
+                    // Let Monaco apply the IME's final text before notifying Blazor.
+                    setTimeout(notifyValueChanged, 0);
+                }
+            });
             instance.onDidChangeModelContent(function () {
-                ref.invokeMethodAsync('OnChangeAsync', instance.getValue());
+                if (isComposing) {
+                    compositionChanged = true;
+                    return;
+                }
+
+                notifyValueChanged();
             });
             instances[id] = instance;
             return instance;

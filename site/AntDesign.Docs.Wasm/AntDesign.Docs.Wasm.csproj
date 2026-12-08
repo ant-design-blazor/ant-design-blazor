@@ -12,6 +12,8 @@
 
   <PropertyGroup Condition="'$(EnableAOT)' == 'true'">
     <RunAOTCompilation>true</RunAOTCompilation>
+    <!-- Keep lazy Roslyn assemblies out of the shared AOT generic-instantiation module. -->
+    <WasmDedup>false</WasmDedup>
     <DefineConstants>$(DefineConstants);ANTDESIGN_WASM_AOT</DefineConstants>
     <!-- The in-browser Roslyn service reads metadata references from framework assemblies. -->
     <WasmEnableWebcil>false</WasmEnableWebcil>
