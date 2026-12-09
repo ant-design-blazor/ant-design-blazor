@@ -240,6 +240,7 @@
             if (!window.docsWasmStartTask) {
                 window.docsWasmStartTask = (async function () {
                     await loadDocsScript('decode.js');
+                    window.BrotliDecodeBytes = bytes => new Uint8Array(BrotliDecode(new Int8Array(bytes)));
                     await loadDocsScript('_framework/blazor.webassembly.js', { autostart: 'false' });
             const assetsResponse = await fetch('service-worker-assets.js', { cache: 'no-cache' });
             if (!assetsResponse.ok) {

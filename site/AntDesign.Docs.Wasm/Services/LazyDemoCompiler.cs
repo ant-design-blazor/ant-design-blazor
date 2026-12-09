@@ -63,6 +63,7 @@ internal sealed class LazyDemoCompiler : IDemoCompiler
             .Single(candidate => string.Equals(candidate.GetName().Name, "AntDesign.Docs.Compiler", StringComparison.Ordinal));
         var compilerType = assembly.GetType("AntDesign.Docs.Services.CompilerService", throwOnError: true);
         var httpClient = _serviceProvider.GetRequiredService<System.Net.Http.HttpClient>();
-        return (IDemoCompiler)Activator.CreateInstance(compilerType, httpClient);
+        var jsRuntime = _serviceProvider.GetRequiredService<Microsoft.JSInterop.IJSRuntime>();
+        return (IDemoCompiler)Activator.CreateInstance(compilerType, httpClient, jsRuntime);
     }
 }

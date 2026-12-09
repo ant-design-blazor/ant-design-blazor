@@ -18,6 +18,7 @@ using Microsoft.AspNetCore.Razor.Language;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Razor;
+using Microsoft.JSInterop;
 
 namespace AntDesign.Docs.Services
 {
@@ -93,10 +94,12 @@ namespace AntDesign.Docs.Services
 @using System.Text.Json
 ";
         private readonly HttpClient _httpClient;
+        private readonly IJSRuntime _jsRuntime;
 
-        public CompilerService(HttpClient httpClient)
+        public CompilerService(HttpClient httpClient, IJSRuntime jsRuntime)
         {
             this._httpClient = httpClient;
+            this._jsRuntime = jsRuntime;
         }
 
         private async Task InitializeAsync()
@@ -191,11 +194,14 @@ namespace AntDesign.Docs.Services
                             throw new FileNotFoundException($"No published metadata asset was found for assembly '{assemblyName}'.");
                         }
 
-                        var result = await _httpClient.GetAsync(assetUrl);
+                        var result = await _httpClient.GetAsync($"{assetUrl}.br");
 
                         result.EnsureSuccessStatusCode();
 
-                        list.Add(await result.Content.ReadAsStreamAsync());
+                        var compressedBytes = await result.Content.ReadAsByteArrayAsync();
+                        var assemblyBytes = await _jsRuntime.InvokeAsync<byte[]>("BrotliDecodeBytes", compressedBytes);
+                        var assemblyStream = new MemoryStream(assemblyBytes);
+                        list.Add(assemblyStream);
                     })
                 );
 
