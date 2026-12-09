@@ -2,6 +2,7 @@
 @using AntDesign.Docs.Services
 @inject IJSRuntime JSRuntime
 @inject IDemoCompiler Compiler
+@inject IStringLocalizer Localizer
 
 @if (_error != null)
 {
@@ -17,7 +18,9 @@
     </div>
 }
 
-<Monaco Value=@_source Language="@_language" ValueChanged=@OnValueChanged @ref="@_monaco" OnLoaded="OnLoaded" />
+<Spin Spinning="@_loading" Tip="@Localizer["app.demo.compiling"]">
+    <Monaco Value=@_source Language="@_language" ValueChanged=@OnValueChanged @ref="@_monaco" OnLoaded="OnLoaded" />
+</Spin>
 
 @code {
     private string Copy => $"copy('{_monaco?.Id}')";
@@ -85,6 +88,7 @@
             _loading = true;
            // await _monaco.SetReadOnly(true);
 
+            await InvokeAsync(StateHasChanged);
             await Task.Yield();
 
             if (Compiled.HasDelegate == false)
