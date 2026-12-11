@@ -225,10 +225,6 @@
         window.docsStaticLandingPage = /^\/(?:en-US|zh-CN)?\/?$/i.test(window.location.pathname);
         window.docsWasmStartTask = null;
 
-        if (window.docsStaticLandingPage) {
-            document.querySelector('[b-prerendering-loader]')?.remove();
-        }
-
         function loadDocsScript(src, attributes) {
             return new Promise((resolve, reject) => {
                 const script = document.createElement('script');
