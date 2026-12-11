@@ -708,7 +708,7 @@ namespace AntDesign
                 StateHasChanged();
             }
 
-            if (_cachedValues != null && Values != null && !_cachedValues.SequenceEqual(Values))
+            if (_cachedValues != null && (Values == null || !_cachedValues.SequenceEqual(Values)))
             {
                 UpdateValuesSelection();
                 StateHasChanged();
