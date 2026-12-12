@@ -57,8 +57,8 @@
 </div>
 
 @code {
-    [Parameter, EditorRequired] public IEnumerable<TItem> DataSource { get; set; } = Array.Empty<TItem>();
-    [Parameter, EditorRequired] public Func<TItem, string> KeySelector { get; set; }
+    [Parameter] public IEnumerable<TItem> DataSource { get; set; } = Array.Empty<TItem>();
+    [Parameter] public Func<TItem, string> KeySelector { get; set; } = _ => string.Empty;
     [Parameter] public Func<TItem, bool> IsItemDisabled { get; set; } = _ => false;
     [Parameter] public TransferDirection Direction { get; set; }
     [Parameter] public string Title { get; set; }
@@ -102,7 +102,7 @@
                 {
                     <Checkbox HideEmptyLabel="true"
                               Checked="SelectedKeys.Contains(key)" Disabled="@itemDisabled"
-                              CheckedChange="@(checkedState => SelectItemAsync(key, checkedState))" />
+                              CheckedChange="@(EventCallback.Factory.Create<bool>(this, checkedState => SelectItemAsync(key, checkedState)))" />
                 }
                 <span class="ant-transfer-list-content-item-text" @onclick="@(Selectable && !itemDisabled ? () => SelectItemAsync(key, !SelectedKeys.Contains(key)) : null)">
                     @if (ItemTemplate != null)
