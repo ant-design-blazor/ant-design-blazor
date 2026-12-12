@@ -274,21 +274,20 @@
                 throw new Error('The WASM response did not include a valid content range.');
             }
 
-            const chunkCount = Math.ceil(totalSize / chunkSize);
             const chunks = [firstChunk.bytes];
             for (let start = chunkSize; start < totalSize; start += chunkSize) {
                 const end = Math.min(start + chunkSize - 1, totalSize - 1);
-                chunks.push(fetchByteRange(url, start, end).then(result => result.bytes));
+                const chunk = await fetchByteRange(url, start, end);
+                chunks.push(chunk.bytes);
             }
 
-            const completedChunks = await Promise.all(chunks);
             const combined = new Uint8Array(totalSize);
             let offset = 0;
-            for (const chunk of completedChunks) {
+            for (const chunk of chunks) {
                 combined.set(chunk, offset);
                 offset += chunk.length;
             }
-            if (offset !== totalSize || chunkCount !== completedChunks.length) {
+            if (offset !== totalSize) {
                 throw new Error('The WASM range responses did not cover the full file.');
             }
 
