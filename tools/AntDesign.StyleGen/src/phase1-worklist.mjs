@@ -1,0 +1,156 @@
+#!/usr/bin/env node
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { extractBlazorApi } from './extract-blazor-api-to-json.mjs';
+import { extractReactApi } from './extract-react-api-to-json.mjs';
+import { findParameter, mapReactApiToBlazor } from './map-react-api-to-blazor.mjs';
+
+const normalize = name => name.replaceAll('-', '').toLowerCase();
+const languages = ['en-US', 'zh-CN'];
+
+// Account for subordinate option objects, events and methods without merging
+// different tables that happen to use the same property name.
+export function readTables(markdown) {
+  const result = [];
+  const lines = markdown.replaceAll('\r', '').replace(/^```[^\n]*\n[\s\S]*?^```.*$/gm, '').split('\n');
+  let inApi = false, heading = '';
+  for (let i = 0; i < lines.length; ++i) {
+    const title = lines[i].match(/^## (.+)/);
+    if (title) {
+      heading = title[1].split(' {#')[0].trim();
+      if (/^API$/i.test(heading)) inApi = true;
+      if (/^(FAQ|Semantic DOM|Design Token)$/i.test(heading)) inApi = false;
+    }
+    if (!inApi) continue;
+    const sub = lines[i].match(/^### (.+)/);
+    if (sub) heading = sub[1].split(' {#')[0];
+    const header = lines[i].match(/^\|\s*(Property|Name|Shape)\s*\|/i);
+    if (!header || !/^\|\s*:?-+/.test(lines[i + 1] ?? '')) continue;
+    i += 2;
+    for (;i < lines.length && lines[i].startsWith('|');++i) {
+      const key = lines[i].split('|')[1].trim().replace(/^\[([^\]]+)\]\(.+\)$/, '$1');
+      result.push({ heading, column: header[1], key: key.replaceAll('~~', ''), deprecated: key.startsWith('~~') });
+    }
+    i--;
+  }
+  return result;
+}
+
+export function inspectPage(html, doc) {
+  const issues = [];
+  for (const [title, id] of [['API','api'],['Semantic DOM','semantic-dom'],['Design Token','design-token']]) {
+    if (new RegExp('^## ' + title + '(?:\\s|$)', 'm').test(doc) && !html.includes('id="' + id + '"')) issues.push(id);
+  }
+  if (/^## Examples\s*$/m.test(doc) && !/id="components-[^"]+-demo-/.test(html)) issues.push('examples');
+  return issues;
+}
+
+// Tooltip, Popover, Popconfirm and Skeleton embed shared Markdown tables.
+function readDoc(file, root) {
+  return readFileSync(file, 'utf8').replace(/<embed src="([^"]+\.md)"><\/embed>/g, (_, ref) => {
+    const path = resolve(dirname(file), ref);
+    if (!path.startsWith(root + '/')) throw new Error('Invalid shared documentation path ' + ref);
+    return readFileSync(path, 'utf8');
+  });
+}
+
+async function collect(root, upstream, url) {
+  const {upstream: baseline} = JSON.parse(readFileSync(join(root, '.vibedev/generated/antd-v6/ir/manifest.json')));
+  const sha = execFileSync('git', ['-C', upstream, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+  if (sha !== baseline.revision) throw new Error('Use the React checkout pinned in the StyleGen manifest: ' + baseline.revision);
+  const blazor = extractBlazorApi(root);
+  const raw = mapReactApiToBlazor(extractReactApi(upstream), blazor);
+  const target = join(root, 'site/AntDesign.Docs/Demos/Components');
+  const docs = readdirSync(target);
+  const components = [];
+  for (const name of readdirSync(join(upstream, 'components')).sort()) {
+    const path = join(upstream, 'components', name, 'index.en-US.md');
+    if (name.startsWith('_') || name === 'overview' || !existsSync(path)) continue;
+    const markdown = readDoc(path, join(upstream, 'components'));
+    const mapped = raw.components.find(c => c.component === name);
+    const group = blazor.components.find(c => c.component === (mapped?.blazorComponent ?? name));
+    const page = docs.find(d => normalize(d) === normalize(name));
+    const rows = readTables(markdown).map(row => {
+      if (row.column !== 'Property' || row.deprecated) return row;
+      const prop = mapped?.props.find(p => p.reactProp === row.key);
+      const fallback = findParameter(name, group, row.key);
+      return { ...row, target: prop?.blazorParameter ?? fallback.parameter?.name ?? null,
+        shape: !!prop?.shapeNote || fallback.status === 'shape-difference' };
+    });
+    if (!rows.length) throw new Error('No API table parsed for ' + name);
+    components.push({ name, page, rows, issues: {}, markdown });
+  }
+  let next = 0;
+  async function worker() {
+    while (next < components.length) {
+      const item = components[next++];
+      for (const lang of languages) {
+        const address = new URL('/' + lang + '/components/' + normalize(item.name), url);
+        const response = await fetch(address, {signal: AbortSignal.timeout(90000)}).catch(error => {
+          throw new Error('Unable to check ' + address, {cause: error});
+        });
+        const html = await response.text();
+        item.issues[lang] = !response.ok ? ['HTTP ' + response.status] :
+          !html.includes('docs-main-content') ? ['layout'] : inspectPage(html, item.markdown);
+      }
+      if (process.env.DEBUG) console.error(item.name);
+      delete item.markdown;
+    }
+  }
+  await Promise.all([worker(), worker()]);
+  return {baseline, components, raw: raw.summary};
+}
+
+export function report({baseline,components,raw}) {
+  const freq = new Map();
+  const totals = {props:0, missing:0, shape:0, extra:0, events:0, legacy:0, flagged:0};
+  const table = [], details = [];
+  for (const component of components) {
+    const {name, page, rows, issues} = component;
+    const props = rows.filter(r => r.column === 'Property' && !r.deprecated);
+    const missing = props.filter(p => !p.target);
+    const shape = props.filter(p => p.target && p.shape);
+    const other = rows.filter(r => r.column !== 'Property' && !r.deprecated);
+    const legacy = rows.filter(r => r.deprecated);
+    for (const row of missing) {
+      if (!freq.has(row.key)) freq.set(row.key,new Set());
+      freq.get(row.key).add(page ?? name);
+    }
+    const flags = languages.flatMap(lang => issues[lang].map(i => lang.slice(0,2) + '/' + i));
+    totals.props += props.length;
+    totals.shape += shape.length;
+    totals.missing += missing.length;
+    totals.extra += other.length;
+    totals.events += missing.filter(row => /^on[A-Z]/.test(row.key)).length;
+    totals.legacy += legacy.length;
+    totals.flagged += Number(flags.length > 0);
+    table.push({name:page ?? name, count:missing.length, line:'| ' + [page ?? name,props.length,missing.length,shape.length,other.length,legacy.length,flags.join('、') || '—'].join(' | ') + ' |'});
+    if (missing.length) details.push('- **' + (page ?? name) + '**　' + [...new Set(missing.map(p => p.key))].join('、'));
+  }
+  const top = [...freq].sort((a,b) => b[1].size - a[1].size).filter(([,v]) => v.size > 1);
+  return [
+    '# 第一阶段组件复核清单', '',
+    'React ' + baseline.version + '（' + baseline.revision.slice(0,10) + '），' + components.length + ' 个公开组件页。由 phase1-worklist.mjs 读取两端源码并访问本地中英文文档生成。', '',
+    '类型扫描得到 ' + raw.reactProps + ' 个候选，其中 ' + raw.missing + ' 个尚未匹配。该扫描还包含内部接口。下表独立统计英文文档从 API 标题到 Semantic DOM、Design Token 或 FAQ 前的 Property、Name 和 Shape 表格，包括通过 embed 引用的共享表格，保留子表同名行，覆盖 Icon 等外部包。', '',
+    '共 ' + totals.props + ' 行有效 Property，其中 ' + totals.missing + ' 行未找到同名参数或登记的别名（含 ' + totals.events + ' 行 onXxx 事件候选），' + totals.shape + ' 行已找到参数但带有类型或语义差异标记。另有 ' + totals.extra + ' 行 Name 或 Shape 和 ' + totals.legacy + ' 行弃用项需分别复核。匹配只代表候选，目录内不同子组件可能同名，仍需验证归属、默认值、事件和实际行为。', '',
+    '## 共用能力的复核顺序','',
+    '按未匹配属性涉及的不同组件数降序，前十项如下。','',
+    ...top.slice(0,10).map(([k,v]) => '- `' + k + '` 涉及 ' + v.size + ' 个组件'), '',
+    '## 各组件', '',
+    '两种语言有 ' + totals.flagged + ' 个组件待查页面结构。标记仅检查 React 要求的 API、Semantic DOM、Design Token 标准锚点和示例入口。— 表示本次未发现这些问题。', '',
+    '| 组件 | Property | 待定位 | 已标差异 | Name / Shape | 弃用 | 首屏待查 |',
+    '| --- | ---: | ---: | ---: | ---: | ---: | --- |',
+    ...table.sort((a,b) => b.count - a.count || a.name.localeCompare(b.name)).map(t => t.line),'',
+    '## 待定位属性', '', '同一组件内同名属性仅在此处合并。原始表名和每一行的候选映射可通过命令的 JSON 输出查看。','',...details,'',
+  ].join('\n');
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  const [url, output, json] = process.argv.slice(2);
+  if (!process.env.ANTD_PATH || !url || !output) throw new Error('Set ANTD_PATH and pass docs origin, markdown output and optional JSON output');
+  const data = await collect(process.cwd(), resolve(process.env.ANTD_PATH), url);
+  writeFileSync(output, report(data));
+  if (json) writeFileSync(json, JSON.stringify(data, null, 2) + '\n');
+}

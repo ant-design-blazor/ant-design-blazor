@@ -76,6 +76,7 @@ public sealed class MenuDocumentationTests : DocumentationTestBase
         var menu = await Services.GetRequiredService<DemoService>().GetComponentAsync("components/menu");
         var demo = menu.DemoList.Single(x => x.Name == "responsive");
         var cut = RenderComponent<AntDesign.Docs.Shared.CodeBox>(p => p.Add(x => x.Demo, demo).Add(x => x.ComponentName, "Menu"));
+        await cut.Instance.RenderDemoWhenVisible();
         cut.WaitForAssertion(() => Assert.NotNull(cut.Find(".code-box-demo > .demo .ant-menu")));
         Assert.Matches(@"\.code-box-demo\s*>\s*\.demo\s*\{\s*overflow:\s*auto;?\s*\}", string.Join("\n", cut.FindAll("style").Select(x => x.TextContent)));
     }

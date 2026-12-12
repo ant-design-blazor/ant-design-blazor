@@ -202,7 +202,7 @@ const scopedShapeNotes = new Map([
 
 const normalize = value => value.replace(/[^a-z0-9]/gi, '').toLowerCase();
 
-function findParameter(componentName, component, reactName) {
+export function findParameter(componentName, component, reactName) {
   if (normalize(componentName) === 'avatar' && normalize(reactName) === 'max') {
     const parameter = component?.parameters.find(item => item.name === 'MaxCount');
     if (parameter) return { parameter, status: 'shape-difference', reason: 'group-overflow-config-split' };
