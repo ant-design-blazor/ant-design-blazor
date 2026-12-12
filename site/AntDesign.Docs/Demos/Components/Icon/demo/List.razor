@@ -52,21 +52,21 @@ else
     {
         <h3>@GetCategoryTitle(item.Category)</h3>
 
-        <ul class="@galleryStyles["iconList"]">
+        <ul @key="item.Category" class="@galleryStyles["iconList"]">
             @foreach (var icon in item.Icons)
             {
-                <li class="@($"{galleryStyles["iconItem"]} {GetIconThemeClass(icon)} {(copiedIconName == icon.ComponentType.Name ? "copied" : string.Empty)}")" style="cursor: pointer;" @onclick="(() => OnCopyClick(icon))">
+                <li @key="icon.ComponentType" class="@($"{galleryStyles["iconItem"]} {GetIconThemeClass(icon)} {(copiedIconName == icon.ComponentType.Name ? "copied" : string.Empty)}")" style="cursor: pointer;" @onclick="(() => OnCopyClick(icon))">
                     @if (NewIconNames.Contains(icon.ComponentType.Name, StringComparer.Ordinal))
                     {
                         <span class="@galleryStyles["newIconVersion"]">6.5.0</span>
                     }
                     @if (icon.Theme == "twotone")
                     {
-                        <Icon Type="@icon.Name" Theme="IconThemeType.TwoTone" TwoToneColor='@(new[] { "#1677ff" })' @key="@icon.ComponentType.Name" />
+                        <Icon Type="@icon.Name" Theme="IconThemeType.TwoTone" TwoToneColor='@(GalleryColors)' />
                     }
                     else
                     {
-                        <Icon Type="@icon.Name" Theme="@(icon.Theme == "filled" ? IconThemeType.Fill : IconThemeType.Outline)" @key="@icon.ComponentType.Name" />
+                        <Icon Type="@icon.Name" Theme="@(icon.Theme == "filled" ? IconThemeType.Fill : IconThemeType.Outline)" />
                     }
                     <span class="@galleryStyles["iconName"]">@icon.ComponentType.Name</span>
                 </li>
@@ -95,6 +95,7 @@ else
         .Select(icon => System.Text.RegularExpressions.Regex.Replace(icon.ComponentType.Name, "(Outlined|Filled|TwoTone)$", string.Empty))
         .Distinct(StringComparer.Ordinal)
         .Count();
+    private static readonly string[] GalleryColors = ["#1677ff", "#e6f4ff"];
     private string? copiedIconName;
     private static readonly IReadOnlyList<IconDisplayCategory> AllCategories = BuildCategories();
     private IReadOnlyList<IconDisplayCategory> displayIcons = AllCategories;

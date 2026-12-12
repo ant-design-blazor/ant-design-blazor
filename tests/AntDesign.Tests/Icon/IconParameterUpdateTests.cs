@@ -8,6 +8,42 @@ namespace AntDesign.Tests.Icon;
 public sealed class IconParameterUpdateTests : AntDesignTestBase
 {
     [Fact]
+    public void Named_icons_keep_wrapper_spin_and_revert_to_the_catalog_after_overrides()
+    {
+        var cut = RenderComponent<AntDesign.Icon>(p => p.Add(x => x.Type, "home").Add(x => x.Spin, true));
+        Assert.Contains("anticon-spin", cut.Find("span").ClassList);
+        var original = cut.Find("svg").OuterHtml;
+        cut.SetParametersAndRender(p => p.Add(x => x.Width, "2em").Add(x => x.Height, "3em")
+            .Add(x => x.Fill, "red").Add(x => x.Rotate, 45));
+        var svg = cut.Find("svg");
+        Assert.Equal("2em", svg.GetAttribute("width"));
+        Assert.Equal("3em", svg.GetAttribute("height"));
+        Assert.Equal("red", svg.GetAttribute("fill"));
+        Assert.Contains("rotate(45deg)", svg.GetAttribute("style"));
+        cut.SetParametersAndRender(p => p.Add(x => x.Width, "1em").Add(x => x.Height, "1em")
+            .Add(x => x.Fill, "currentColor").Add(x => x.Rotate, 0));
+        Assert.Equal(original, cut.Find("svg").OuterHtml);
+    }
+
+    [Fact]
+    public void Svg_root_overrides_preserve_other_attributes_and_nested_fills()
+    {
+        const string svg = """<svg data-width="42" WIDTH='10' fill="red"><path fill="none" /></svg>""";
+        var cut = RenderComponent<AntDesign.Icon>(p => p.Add(x => x.Type, svg)
+            .Add(x => x.Width, "2em").Add(x => x.Fill, "url(#brush$1)"));
+        var root = cut.Find("svg");
+        Assert.Equal("2em", root.GetAttribute("width"));
+        Assert.Equal("42", root.GetAttribute("data-width"));
+        Assert.Equal("url(#brush$1)", root.GetAttribute("fill"));
+        Assert.Equal("true", root.GetAttribute("aria-hidden"));
+        Assert.Equal("none", cut.Find("path").GetAttribute("fill"));
+
+        cut.SetParametersAndRender(p => p.Add(x => x.Width, "3em").Add(x => x.Fill, "currentColor"));
+        Assert.Equal("3em", cut.Find("svg").GetAttribute("width"));
+        Assert.Equal("currentColor", cut.Find("svg").GetAttribute("fill"));
+    }
+
+    [Fact]
     public void Accessibility_attributes_follow_parameter_changes_and_remove_old_values()
     {
         var cut = RenderComponent<AntDesign.Icon>(p => p.Add(x => x.Type, "home")

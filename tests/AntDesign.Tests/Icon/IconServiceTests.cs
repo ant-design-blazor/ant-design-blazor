@@ -15,7 +15,7 @@ namespace AntDesign.Tests.Icon
     {
         [Theory]
         [MemberData(nameof(IconTestData))]
-        public void AllIconsShouldHaveSameWrappingSvgCode(string iconName, IconThemeType type)
+        public void Catalog_svg_roots_supply_the_default_v6_attributes(string iconName, IconThemeType type)
         {
             RenderFragment fragment = builder =>
             {
@@ -23,11 +23,14 @@ namespace AntDesign.Tests.Icon
             };
 
             var renderedComponent = Render(fragment);
-            renderedComponent.MarkupMatches(@"<svg 
-                xmlns=""http://www.w3.org/2000/svg"" 
-                class=""icon"" 
-                viewBox=""0 0 1024 1024"" 
-                diff:ignoreChildren></svg>");
+            var svg = Assert.Single(renderedComponent.FindAll("svg"));
+            Assert.Equal(iconName, svg.GetAttribute("data-icon"));
+            Assert.Equal("1em", svg.GetAttribute("width"));
+            Assert.Equal("1em", svg.GetAttribute("height"));
+            Assert.Equal("currentColor", svg.GetAttribute("fill"));
+            Assert.Equal("true", svg.GetAttribute("aria-hidden"));
+            Assert.Equal("false", svg.GetAttribute("focusable"));
+            Assert.Contains(svg.GetAttribute("viewBox"), new[] { "64 64 896 896", "0 0 1024 1024" });
         }
 
         [Theory]

@@ -46,7 +46,9 @@ node "$tools/phase1-worklist.mjs" http://127.0.0.1:5945 docs/antd-v6/phase1-work
 node "$tools/verify-preview-tokens.mjs" http://127.0.0.1:5945/en-US/ http://127.0.0.1:9540 > /tmp/phase1-preview.json
 node "$tools/verify-semantic-previews.mjs" http://127.0.0.1:5945 http://127.0.0.1:9540 en-US
 node "$tools/verify-semantic-previews.mjs" http://127.0.0.1:5945 http://127.0.0.1:9540 zh-CN descriptions select checkbox cascader dropdown menu
-dotnet test tests/AntDesign.Tests -f net11.0 -c Release --filter 'FullyQualifiedName~.Theming.|FullyQualifiedName~ComponentTokenDocumentationTests|FullyQualifiedName~HomeThemePreview|FullyQualifiedName~IconSearch|FullyQualifiedName~SelectSemantic|FullyQualifiedName~SemanticDomPreviewTests|FullyQualifiedName~DescriptionsSemanticTests|FullyQualifiedName~CollapseDemoParityTests|FullyQualifiedName~TreeSelectSemanticCatalogTests|FullyQualifiedName~.Docs.HeaderResponsiveTests|FullyQualifiedName~.Docs.MenuDocumentationTests'
+node "$tools/verify-icon-gallery.mjs" http://127.0.0.1:5945 http://127.0.0.1:9540 en-US
+node "$tools/verify-icon-gallery.mjs" http://127.0.0.1:5945 http://127.0.0.1:9540 zh-CN
+dotnet test tests/AntDesign.Tests -f net11.0 -c Release --filter 'FullyQualifiedName~AntDesign.Tests.Icon.|FullyQualifiedName~.Theming.|FullyQualifiedName~ComponentTokenDocumentationTests|FullyQualifiedName~HomeThemePreview|FullyQualifiedName~IconSearch|FullyQualifiedName~SelectSemantic|FullyQualifiedName~SemanticDomPreviewTests|FullyQualifiedName~DescriptionsSemanticTests|FullyQualifiedName~CollapseDemoParityTests|FullyQualifiedName~TreeSelectSemanticCatalogTests|FullyQualifiedName~.Docs.HeaderResponsiveTests|FullyQualifiedName~.Docs.MenuDocumentationTests'
 node --test --test-concurrency=2 tools/AntDesign.StyleGen/test/*.test.mjs
 ```
 

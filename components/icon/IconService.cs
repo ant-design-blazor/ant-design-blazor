@@ -75,22 +75,24 @@ namespace AntDesign
                 return null;
             }
 
-            var svgStyle = icon.Rotate == 0 ? string.Empty : $"transform: rotate({icon.Rotate}deg);";
-            var svgAttributes = new Dictionary<string, string>
+            // The v6 catalog ships complete SVG roots, including data-icon and accessibility attributes.
+            var iconSvg = svg;
+            if (isCustomSvg || icon.Width != "1em" || icon.Height != "1em" || icon.Fill != "currentColor" || icon.Rotate != 0)
             {
-                ["focusable"] = "false",
-                ["width"] = icon.Width,
-                ["height"] = icon.Height,
-                ["fill"] = icon.Fill,
-                ["aria-hidden"] = "true"
-            };
-            if (!icon.Type.EndsWith("</svg>", StringComparison.OrdinalIgnoreCase))
-            {
-                svgAttributes["data-icon"] = icon.Type.ToLowerInvariant();
+                var svgAttributes = new Dictionary<string, string>
+                {
+                    ["focusable"] = "false",
+                    ["width"] = icon.Width,
+                    ["height"] = icon.Height,
+                    ["fill"] = icon.Fill,
+                    ["aria-hidden"] = "true"
+                };
+                if (!isCustomSvg)
+                    svgAttributes["data-icon"] = icon.Type.ToLowerInvariant();
+                if (icon.Rotate != 0)
+                    svgAttributes["style"] = $"transform: rotate({icon.Rotate}deg);";
+                iconSvg = SetSvgRootAttributes(svg, svgAttributes);
             }
-            if (!string.IsNullOrEmpty(svgStyle))
-                svgAttributes["style"] = svgStyle;
-            var iconSvg = SetSvgRootAttributes(svg, svgAttributes);
 
             if (icon.Theme == IconThemeType.TwoTone
                 && (!string.IsNullOrWhiteSpace(icon.PrimaryColor) || !string.IsNullOrWhiteSpace(icon.SecondaryColor)))
@@ -113,10 +115,11 @@ namespace AntDesign
             {
                 var value = WebUtility.HtmlEncode(attribute.Value ?? string.Empty);
                 var pattern = $"(?<![\\w:-]){Regex.Escape(attribute.Key)}\\s*=\\s*(?:\"[^\"]*\"|'[^']*')";
-                var matcher = new Regex(pattern, RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+                // Use the bounded Regex cache for the attributes shared by all icons.
+                var match = Regex.Match(root, pattern, RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
                 var replacement = $"{attribute.Key}=\"{value}\"";
-                root = matcher.IsMatch(root)
-                    ? matcher.Replace(root, _ => replacement, 1)
+                root = match.Success
+                    ? root.Remove(match.Index, match.Length).Insert(match.Index, replacement)
                     : root.Insert(root.Length - 1, $" {replacement}");
             }
 

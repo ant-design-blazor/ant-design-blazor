@@ -228,7 +228,8 @@ namespace AntDesign
                 {
                     classes.Add($"anticon-{Type}");
                 }
-                if (Spin || Type == "loading")
+                // IconFont already applies its spin class to the inner SVG.
+                if (string.IsNullOrEmpty(IconFont) && (Spin || Type == "loading"))
                 {
                     classes.Add("anticon-spin");
                 }
