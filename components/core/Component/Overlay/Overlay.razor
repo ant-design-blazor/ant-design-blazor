@@ -2,6 +2,7 @@
 @inherits AntDomComponentBase
 
 @if ((!Trigger.DestroyOnHidden && _hasAddOverlayToBody == true)
+    || _isOverlayDuringShowing || _isOverlayShow
     || _isWaitForOverlayFirstRender
     || (HiddenMode && !Trigger.DestroyOnHidden)
     || Trigger.Visible)

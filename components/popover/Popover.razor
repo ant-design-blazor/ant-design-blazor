@@ -25,6 +25,7 @@
 <CascadingValue Value="this" Name="Trigger" IsFixed="@true">
     <CascadingValue Value="@ArrowPointAtCenter" Name="ArrowPointAtCenter">
         <Overlay @ref="_overlay"
+                 RequestedPlacement="@Placement"
                  CssVarClass="@($"{PrefixCls}-css-var")"
                  VerticalOffset="12"
                  HorizontalOffset="12"

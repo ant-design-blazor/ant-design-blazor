@@ -33,8 +33,8 @@ public sealed class HomeThemePreviewTests : DocumentationTestBase
         var swatches = cut.FindAll("[role='tab'].home-theme-swatch");
         Assert.Equal(GeneratedPreviewThemes.All.Count, swatches.Count);
         Assert.Equal(
-            GeneratedPreviewThemes.All.Select(theme => theme.Name == "Serene" ? "Serene Icon" : theme.Name),
-            swatches.Select(item => item.QuerySelector("img")?.GetAttribute("alt") ?? item.QuerySelector("svg title")?.TextContent));
+            GeneratedPreviewThemes.All.Select(theme => theme.Name),
+            swatches.Select(item => item.GetAttribute("aria-label")));
         Assert.Equal("true", swatches[0].GetAttribute("aria-selected"));
         Assert.All(swatches.Skip(1), swatch => Assert.Equal("false", swatch.GetAttribute("aria-selected")));
         Assert.NotNull(cut.Find(".home-theme-components"));
@@ -59,7 +59,7 @@ public sealed class HomeThemePreviewTests : DocumentationTestBase
         Assert.Equal("true", cut.Find("[role='tab'][data-theme-key='dark']").GetAttribute("aria-selected"));
         Assert.Equal("false", cut.Find("[role='tab'][data-theme-key='light']").GetAttribute("aria-selected"));
 
-        cut.FindAll("[role='tab'].home-theme-swatch").First(swatch => swatch.QuerySelector("img")?.GetAttribute("title") == "Geek").Click();
+        cut.FindAll("[role='tab'].home-theme-swatch").First(swatch => swatch.GetAttribute("aria-label") == "Geek").Click();
         var darkBackgroundCss = cut.Find("#home-theme-preview-style").TextContent;
         Assert.Contains("rgba(255,255,255,.14)", darkBackgroundCss);
         Assert.Contains("rgba(255,255,255,.78)", darkBackgroundCss);
@@ -99,7 +99,8 @@ public sealed class HomeThemePreviewTests : DocumentationTestBase
         Assert.Equal("https://ant.design/theme-editor", editLink.GetAttribute("href"));
         Assert.Equal("_blank", editLink.GetAttribute("target"));
         Assert.Contains("noopener", editLink.GetAttribute("rel"));
-        Assert.Equal(editLink.QuerySelector("button")?.GetAttribute("aria-label"), editLink.GetAttribute("title"));
+        Assert.Null(editLink.GetAttribute("title"));
+        Assert.NotEmpty(editLink.QuerySelector("button")?.GetAttribute("aria-label") ?? string.Empty);
         Assert.Equal(3, cut.FindAll(".home-theme-actions button").Count);
         Assert.Contains("background-position:50% 0%", generatedCss);
         Assert.DoesNotContain("background-color:var(--home-theme-bg)", generatedCss);
@@ -130,7 +131,7 @@ public sealed class HomeThemePreviewTests : DocumentationTestBase
         var themeTools = cut.Find(".adb-home-theme-preview-theme-tools");
         Assert.Equal(GeneratedPreviewThemes.All.Count, themeTools.QuerySelectorAll(":scope > [role='tab']").Length);
         Assert.Equal("DIV", themeTools.QuerySelector(":scope > [role='tab']").TagName);
-        Assert.Equal("Ant Design", themeTools.QuerySelector(":scope > [role='tab'] img").GetAttribute("title"));
+        Assert.Equal("Ant Design", themeTools.QuerySelector(":scope > [role='tab']").GetAttribute("aria-label"));
         Assert.Null(themeTools.QuerySelector(":scope > [role='tablist']"));
         Assert.NotNull(themeTools.QuerySelector(":scope > .adb-home-theme-preview-actions"));
         Assert.Equal(3, cut.FindAll(".adb-home-theme-preview-actions > div").Count);
@@ -142,9 +143,9 @@ public sealed class HomeThemePreviewTests : DocumentationTestBase
         var cut = Context.RenderComponent<HomeThemePreview>();
         var lightHeadingClass = cut.Find(".home-theme-heading").GetAttribute("class");
 
-        cut.FindAll("[role='tab'].home-theme-swatch").First(swatch => swatch.QuerySelector("img")?.GetAttribute("title") == "Geek").Click();
+        cut.FindAll("[role='tab'].home-theme-swatch").First(swatch => swatch.GetAttribute("aria-label") == "Geek").Click();
 
-        Assert.Equal("true", cut.FindAll("[role='tab'].home-theme-swatch").First(swatch => swatch.QuerySelector("img")?.GetAttribute("title") == "Geek").GetAttribute("aria-selected"));
+        Assert.Equal("true", cut.FindAll("[role='tab'].home-theme-swatch").First(swatch => swatch.GetAttribute("aria-label") == "Geek").GetAttribute("aria-selected"));
         Assert.NotEqual(lightHeadingClass, cut.Find(".home-theme-heading").GetAttribute("class"));
         Assert.Contains("color:#fff", cut.Find("#home-theme-preview-style").TextContent);
     }
@@ -159,7 +160,8 @@ public sealed class HomeThemePreviewTests : DocumentationTestBase
         Assert.All(cut.FindAll("[role='tab'].home-theme-swatch"), swatch =>
         {
             Assert.NotEmpty(swatch.GetAttribute("tabindex") ?? string.Empty);
-            Assert.NotEmpty(swatch.QuerySelector("img")?.GetAttribute("title") ?? swatch.QuerySelector("svg title")?.TextContent ?? string.Empty);
+            Assert.NotEmpty(swatch.GetAttribute("aria-label") ?? string.Empty);
+            Assert.Null(swatch.QuerySelector("[title], svg title"));
             Assert.Equal("tab", swatch.GetAttribute("role"));
         });
     }
@@ -271,7 +273,7 @@ public sealed class HomeThemePreviewTests : DocumentationTestBase
                 foreach (var token in component.Value)
                     Assert.Equal(token.Value, provider.ThemeConfig.Components[component.Key][token.Key]);
         }
-        Assert.NotEmpty(cut.FindAll("svg title").Where(title => title.TextContent == "Serene Icon"));
+        Assert.NotNull(cut.Find(".home-theme-swatch[aria-label='Serene'] svg[aria-hidden='true']"));
         Assert.All(cut.FindComponents<AntDesign.Progress>().Where(p => p.Instance.Type == ProgressType.Line), p => Assert.True(p.Instance.ShowInfo));
         Assert.Empty(cut.FindAll(".home-theme-progress-list > span"));
         Assert.NotNull(cut.Find(".ant-space-compact"));
@@ -318,7 +320,11 @@ public sealed class HomeThemePreviewTests : DocumentationTestBase
         var cut = Context.RenderComponent<HomeThemePreview>();
         var actions = cut.FindAll(".home-theme-actions button");
         Assert.Equal(3, actions.Count);
-        Assert.All(actions, button => Assert.Equal(button.GetAttribute("aria-label"), button.GetAttribute("title")));
+        Assert.All(actions, button =>
+        {
+            Assert.NotEmpty(button.GetAttribute("aria-label") ?? string.Empty);
+            Assert.Null(button.GetAttribute("title"));
+        });
         Assert.NotNull(actions[2].QuerySelector("svg path[d^='M7.02 3.635']"));
 
         actions[0].Click();

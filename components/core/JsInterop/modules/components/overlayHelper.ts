@@ -17,13 +17,23 @@ function resolveOffset(element: HTMLElement, fallback: number, cssExpression?: s
   return Number.isFinite(resolved) && resolved > 0 ? resolved : fallback;
 }
 
-function getInheritedAntDesignTokenStyle(triggerSelector: string): string {
+// A portaled tooltip must measure with the same font as its trigger. Changing
+// the font after width is locked can wrap even a single short word.
+function tooltipFont(overlay: HTMLElement, trigger: HTMLElement, wrapped: boolean): string {
+  if (!overlay?.classList.contains('ant-tooltip')) return '';
+  const target = wrapped ? trigger.firstElementChild ?? trigger : trigger;
+  return window.getComputedStyle(target).fontFamily;
+}
+
+function getInheritedAntDesignTokenStyle(triggerSelector: string, overlay: HTMLElement, wrapped: boolean): string {
   const trigger = domInfoHelper.get(triggerSelector) as HTMLElement;
   if (!trigger) return '';
 
   const triggerStyle = window.getComputedStyle(trigger);
   const bodyStyle = window.getComputedStyle(document.body);
   const declarations: string[] = [];
+  const font = tooltipFont(overlay, trigger, wrapped);
+  if (font) declarations.push(`font-family:${font}`);
   for (let index = 0; index < triggerStyle.length; index++) {
     const property = triggerStyle.item(index);
     if (!property.startsWith('--ant-')) continue;
@@ -35,7 +45,9 @@ function getInheritedAntDesignTokenStyle(triggerSelector: string): string {
   return declarations.join(';');
 }
 
-function prepareOverlayInContainer(overlay: HTMLElement, trigger: HTMLElement, containerSelector: string | HTMLElement): void {
+function prepareOverlayInContainer(overlay: HTMLElement, trigger: HTMLElement, containerSelector: string | HTMLElement, wrapped: boolean): void {
+  const font = tooltipFont(overlay, trigger, wrapped);
+  if (font) overlay.style.fontFamily = font;
   // Measure in the same DOM context in which the popup will be displayed.
   // Select popup content can resolve different typography and sizing tokens
   // after it leaves a scoped ConfigProvider, so copy those tokens before the
@@ -72,8 +84,8 @@ export class overlayHelper {
     rebuild: () => void;
   } } = {};
 
-  static getInheritedAntDesignTokenStyle(triggerSelector: string): string {
-    return getInheritedAntDesignTokenStyle(triggerSelector);
+  static getInheritedAntDesignTokenStyle(triggerSelector: string, overlay: HTMLElement, wrapped = false): string {
+    return getInheritedAntDesignTokenStyle(triggerSelector, overlay, wrapped);
   }
 
   static getCurrentPlacement(blazorId: string): Placement | null {
@@ -300,7 +312,7 @@ export class overlayHelper {
       // especially noticeable on large Select data sets.
       const widthTrigger = selectRoot ?? trigger;
       if (widthMode) {
-        prepareOverlayInContainer(overlay, widthTrigger, containerSelector);
+        prepareOverlayInContainer(overlay, widthTrigger, containerSelector, triggerIsWrappedInDiv);
         this.prepareOverlayWidth(overlay, widthTrigger, widthMode, width, maxWidth);
       }
       this.addOverlayToContainer(
@@ -488,7 +500,8 @@ export class overlayHelper {
     containerSelector: string | HTMLElement,
     mode: ImmediateOpenWidthMode,
     width: string,
-    maxWidth: string
+    maxWidth: string,
+    triggerIsWrappedInDiv = false
   ): string {
     const overlay = domInfoHelper.get(overlaySelector) as HTMLElement;
     const trigger = domInfoHelper.get(triggerSelector) as HTMLElement;
@@ -519,7 +532,7 @@ export class overlayHelper {
       // parsing overlay.style.width here would lose the final 1/64px quantum.
       const triggerWidth = (selectRoot ?? trigger).getBoundingClientRect().width;
       if (!isVisible) {
-        prepareOverlayInContainer(overlay, selectRoot ?? trigger, containerSelector);
+        prepareOverlayInContainer(overlay, selectRoot ?? trigger, containerSelector, triggerIsWrappedInDiv);
         this.prepareOverlayWidth(overlay, selectRoot ?? trigger, 'match-trigger', width, maxWidth);
       }
       return String(triggerWidth);
@@ -529,7 +542,7 @@ export class overlayHelper {
       return String(existingWidth);
     }
 
-    prepareOverlayInContainer(overlay, selectRoot ?? trigger, containerSelector);
+    prepareOverlayInContainer(overlay, selectRoot ?? trigger, containerSelector, triggerIsWrappedInDiv);
     return String(this.prepareOverlayWidth(overlay, selectRoot ?? trigger, mode as Exclude<ImmediateOpenWidthMode, ''>, width, maxWidth));
   }
 
@@ -557,7 +570,10 @@ export class overlayHelper {
     verticalOffset: number, horizontalOffset: number, offsetCssExpression: string, arrowPointAtCenter: boolean,
     overlayTop?: number, overlayLeft?: number
   ): overlayPosition {      
-    const overlayElement = domInfoHelper.get(overlaySelector) as HTMLDivElement;    
+    // A detached Blazor element reference arrives as null. domInfoHelper.get
+    // defaults null to body, which is only valid for the popup container.
+    if (!overlaySelector || !triggerSelector) return null;
+    const overlayElement = domInfoHelper.get(overlaySelector) as HTMLDivElement;
     const containerElement = domInfoHelper.get(containerSelector) as HTMLElement;
     const triggerElement = domInfoHelper.get(triggerSelector) as HTMLElement;    
     if (!overlayElement || !containerElement || !triggerElement) return null;

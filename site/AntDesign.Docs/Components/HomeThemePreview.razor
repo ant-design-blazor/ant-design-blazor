@@ -32,18 +32,18 @@
                     <Tooltip Title="@theme.Name" Placement="Placement.Top">
                     <Unbound Context="trigger">
                     <div @ref="trigger.Current" class="@GetSwatchClass(theme.Key)"
-                            role="tab"
+                            role="tab" aria-label="@theme.Name"
                             data-theme-key="@theme.Key" tabindex="@(theme.Key == _selected ? 0 : -1)"
                             aria-selected="@((_selected == theme.Key).ToString().ToLowerInvariant())"
                             @onkeydown="args => ChangeThemeFromKeyboard(args)"
                             @onclick="() => SelectTheme(theme.Key)">
                         @if (theme.Icon == "SereneIcon")
                         {
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="1em" height="1em" fill="none" role="img" focusable="false"><title>Serene Icon</title><circle cx="32" cy="32" r="31" fill="#f8f6f2" stroke="#e2dcd5" stroke-width="1" /><circle cx="32" cy="30" r="14" stroke="#312721" stroke-width="2" /><circle cx="32" cy="46" r="3" fill="#c7a56b" /></svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="1em" height="1em" fill="none" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="31" fill="#f8f6f2" stroke="#e2dcd5" stroke-width="1" /><circle cx="32" cy="30" r="14" stroke="#312721" stroke-width="2" /><circle cx="32" cy="46" r="3" fill="#c7a56b" /></svg>
                         }
                         else
                         {
-                            <img src="@theme.Icon" alt="@theme.Name" title="@theme.Name" draggable="false" />
+                            <img src="@theme.Icon" alt="@theme.Name" draggable="false" />
                         }
                     </div>
                     </Unbound>
@@ -51,12 +51,12 @@
                 }
               <div class="@GetClass("home-theme-actions", "actions")">
                 <div class="@_styles["actionCopy"]">
-                  <Tooltip Title="@Localizer["app.home.theme-copy"].Value" Placement="Placement.Top"><Button Type="ButtonType.Text" Icon="@IconType.Outline.Copy" AriaLabel="@Localizer["app.home.theme-copy"]" Title="@Localizer["app.home.theme-copy"].Value" OnClick="CopyThemeAsync" /></Tooltip>
+                  <Tooltip Title="@Localizer["app.home.theme-copy"].Value" Placement="Placement.Top"><Button Type="ButtonType.Text" Icon="@IconType.Outline.Copy" AriaLabel="@Localizer["app.home.theme-copy"]" OnClick="CopyThemeAsync" /></Tooltip>
                 </div>
-                <div class="@_styles["actionEdit"]"><Tooltip Title="@Localizer["app.home.theme-edit"].Value" Placement="Placement.Top"><a href="@GetThemeEditorUrl()" target="_blank" rel="noopener noreferrer" title="@Localizer["app.home.theme-edit"].Value"><Button Type="ButtonType.Text" Icon="@IconType.Outline.BgColors" AriaLabel="@Localizer["app.home.theme-edit"]" Title="@Localizer["app.home.theme-edit"].Value" /></a></Tooltip></div>
+                <div class="@_styles["actionEdit"]"><Tooltip Title="@Localizer["app.home.theme-edit"].Value" Placement="Placement.Top"><a href="@GetThemeEditorUrl()" target="_blank" rel="noopener noreferrer"><Button Type="ButtonType.Text" Icon="@IconType.Outline.BgColors" AriaLabel="@Localizer["app.home.theme-edit"]" /></a></Tooltip></div>
                 <div class="@_styles["actionAi"]">
                   <Tooltip Title="@Localizer["app.home.theme-ai"].Value" Placement="Placement.Top">
-                    <Button Type="ButtonType.Text" AriaLabel="@Localizer["app.home.theme-ai"]" Title="@Localizer["app.home.theme-ai"].Value" OnClick="OpenPromptDrawerAsync">
+                    <Button Type="ButtonType.Text" AriaLabel="@Localizer["app.home.theme-ai"]" OnClick="OpenPromptDrawerAsync">
                       <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" role="img" aria-hidden="true" focusable="false"><path d="M7.02 3.635 19.538 16.153a1.863 1.863 0 0 1 0 2.635l-1.317 1.318a1.863 1.863 0 0 1-2.635 0L3.068 7.588A2.795 2.795 0 1 1 7.02 3.635Zm2.09 14.428a.932.932 0 1 0 0 1.864.932.932 0 0 0 0-1.864Zm-.043-9.747L7.75 9.635l9.154 9.153 1.318-1.317-9.154-9.155ZM3.52 12.473c.514 0 .931.417.931.931v.932h.932a.932.932 0 1 1 0 1.864h-.932v.931a.932.932 0 0 1-1.863 0l-.001-.931h-.93a.932.932 0 0 1 0-1.864h.93v-.932c0-.514.418-.931.933-.931Zm15.374-3.727a1.398 1.398 0 1 1 0 2.795 1.398 1.398 0 0 1 0-2.795ZM4.385 4.953a.932.932 0 0 0 0 1.317l2.046 2.047L7.75 7 5.703 4.953a.932.932 0 0 0-1.318 0ZM14.701.36a.932.932 0 0 1 .931.932v.931h.932a.932.932 0 0 1 0 1.864h-.933l.001.932a.932.932 0 1 1-1.863 0l-.001-.932h-.93a.932.932 0 1 1 0-1.864h.93v-.931a.932.932 0 0 1 .933-.932Z" /></svg>
                     </Button>
                   </Tooltip>

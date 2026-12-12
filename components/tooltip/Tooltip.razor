@@ -26,6 +26,7 @@
     <CascadingValue Value="@ArrowPointAtCenter" Name="ArrowPointAtCenter">
         @* React v6 resolves half the popup arrow width plus marginXXS from the active theme. *@
         <Overlay @ref="_overlay"
+                 RequestedPlacement="@Placement"
                  CssVarClass="@($"{PrefixCls}-css-var")"
                  VerticalOffset="12"
                  HorizontalOffset="12"

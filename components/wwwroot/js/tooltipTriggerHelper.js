@@ -5,9 +5,6 @@ export function setTooltipTriggerState(element, className, tooltipId, open, wrap
   if (open) {
     const popup = document.getElementById(tooltipId)?.closest('.ant-tooltip');
     if (popup) {
-      // The popup is portaled outside the docs' scoped typography container.
-      popup.style.fontFamily = window.getComputedStyle(trigger).fontFamily;
-
       const arrow = popup.querySelector('.ant-tooltip-arrow');
       if (arrow) {
         const popupRect = popup.getBoundingClientRect();

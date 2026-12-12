@@ -203,7 +203,7 @@ namespace AntDesign.Internal
                     // when the cascading theme changes so an already-open
                     // popup follows its ConfigProvider.
                     _overlayInheritedTokenStyle = await JsInvokeAsync<string>(
-                        JSInteropConstants.OverlayComponentHelper.GetInheritedAntDesignTokenStyle, Trigger.Ref);
+                        JSInteropConstants.OverlayComponentHelper.GetInheritedAntDesignTokenStyle, Trigger.Ref, Ref, Trigger.IsTriggerWrappedInDiv);
                 }
             }
 
@@ -612,7 +612,7 @@ namespace AntDesign.Internal
                 // quantum narrower than its trigger after the Blazor render.
                 var measuredWidth = await JsInvokeAsync<string>(JSInteropConstants.OverlayComponentHelper.PrepareOverlayWidthForShow,
                     Ref, Trigger.Ref, Trigger.EffectivePopupContainer, Trigger.EffectivePopupWidthMode,
-                    Trigger.EffectivePopupWidth, Trigger.EffectivePopupMaxWidth);
+                    Trigger.EffectivePopupWidth, Trigger.EffectivePopupMaxWidth, Trigger.IsTriggerWrappedInDiv);
                 if (double.TryParse(measuredWidth, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var parsedWidth) && parsedWidth > 0)
                 {
                     var width = measuredWidth;
@@ -636,7 +636,7 @@ namespace AntDesign.Internal
             if (Trigger?.Ref.Id is not null)
             {
                 _overlayInheritedTokenStyle = await JsInvokeAsync<string>(
-                    JSInteropConstants.OverlayComponentHelper.GetInheritedAntDesignTokenStyle, Trigger.Ref);
+                    JSInteropConstants.OverlayComponentHelper.GetInheritedAntDesignTokenStyle, Trigger.Ref, Ref, Trigger.IsTriggerWrappedInDiv);
             }
 
             if (Trigger.CheckPlacementChanged() || !_hasAddOverlayToBody)
