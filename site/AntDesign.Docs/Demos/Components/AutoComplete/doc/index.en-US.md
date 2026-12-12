@@ -27,16 +27,19 @@ The differences with Select are:
 | Options | Suggestion data. Text labels default to ToString(). | `IEnumerable<TOption>` | - |
 | OptionDataItems | Supply separate values and labels. | `IEnumerable<AutoCompleteDataItem<TOption>>` | - |
 | OptionTemplate | Customize each suggestion. | `RenderFragment<AutoCompleteDataItem<TOption>>` | - |
+| Prefix | Content before the built-in input. | `RenderFragment` | - |
 | Placeholder | Hint when the field is empty. | `string` | - |
 | Disabled | Disable input. | `bool` | false |
 | AllowClear | Show the clear button. | `bool` | false |
 | ClearIconTemplate | Custom clear icon. | `RenderFragment` | - |
-| Open | Control suggestion panel visibility. | `bool?` | null |
+| Open | Control panel visibility. Empty suggestions keep the default panel closed. | `bool?` | null |
 | DefaultActiveFirstOption | Highlight the first option initially. | `bool` | true |
 | Backfill | Fill the input while navigating with the keyboard. | `bool` | false |
 | DebounceMilliseconds | Input debounce delay in milliseconds. | `int` | 250 |
 | AllowFilter | Filter the available options by input. | `bool` | false |
 | FilterExpression | Test an option against the input text. | `Func<AutoCompleteDataItem<TOption>, string, bool>` | - |
+| GetPopupContainer | Choose a popup container from the trigger element. | `Func<ElementReference, ElementReference>` | - |
+| PopupMatchSelectWidth | Match input width, fit options (false), set a minimum in pixels, or supply a CSS width. | `OneOf<bool, double, string>` | true |
 | PopupContainerSelector | CSS selector for the popup host. | `string` | body |
 | Variant | Input appearance. | `string` | outlined |
 | Status | Validation state. | `FormValidateStatus` | Default |
@@ -44,12 +47,17 @@ The differences with Select are:
 | Styles | Inline styles by semantic node. | `IReadOnlyDictionary<string, string>` | - |
 | OnOpenChange | Called when the suggestion panel opens or closes. | `EventCallback<bool>` | - |
 | OnInput | Called when the input text changes. | `EventCallback<ChangeEventArgs>` | - |
+| OnFocus | The input gained focus. | `EventCallback<FocusEventArgs>` | - |
+| OnBlur | The input lost focus. | `EventCallback<FocusEventArgs>` | - |
+| OnInputKeyDown | A key was pressed in the input. | `EventCallback<KeyboardEventArgs>` | - |
+| OnSearch | Search text changed through typing or clearing. Selecting an option does not trigger a search. | `EventCallback<string>` | - |
+| OnClear | The clear button was clicked. | `EventCallback` | - |
 | OnSelectionChange | Called when an option is selected. | `EventCallback<AutoCompleteOption>` | - |
 | OnActiveChange | Called when the highlighted option changes. | `EventCallback<AutoCompleteOption>` | - |
 
 ### Semantic styling
 
-`ClassNames` and `Styles` support the `root`, `input`, `popup`/`popup.root`,
+`ClassNames` and `Styles` support the `root`, `prefix`, `content`, `placeholder`, `input`, `clear`, `popup`/`popup.root`,
 `popup.list`, and `popup.listItem` slots. The popup list and each option can be
 customized independently.
 

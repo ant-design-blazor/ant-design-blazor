@@ -1,0 +1,118 @@
+#!/usr/bin/env node
+// Compare the open controls from antd's real _semantic demos, independently
+// of dumi's page shell. The interactive state sweep lives in verify-semantic-previews.
+import { createRequire } from 'node:module';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+const [origin, output] = process.argv.slice(2);
+const source = process.env.ANTD_PATH;
+if (!source || !origin || !output) throw new Error('Set ANTD_PATH and pass docs origin and output directory');
+const require = createRequire(resolve(source, 'package.json'));
+const esbuild = createRequire(require.resolve('tsx'))('esbuild');
+const { PNG } = require('pngjs');
+const keys = ['auto-complete', 'cascader', 'tree-select', 'select'];
+const bundle = await esbuild.build({
+  absWorkingDir: resolve(source), write: false, bundle: true, jsx: 'automatic',
+  define: { 'process.env.NODE_ENV': '"production"' },
+  stdin: {
+    resolveDir: resolve(source), loader: 'tsx',
+    contents: `import { createRoot } from 'react-dom/client';
+      ${keys.map((key, i) => `import Demo${i} from './components/${key}/demo/_semantic.tsx';`).join('\n')}
+      const Demo = [Demo0, Demo1, Demo2, Demo3][window.demoIndex];
+      createRoot(document.querySelector('main')).render(<Demo/>);`
+  },
+  plugins: [{
+    name: 'docs-host',
+    setup(build) {
+      build.onResolve({ filter: /^antd$/ }, () => ({ path: resolve(source, 'components/index.ts') }));
+      build.onResolve({ filter: /^(?:\.\/SemanticPreview|\.\.\/\.\.\/hooks\/useLocale)$/ }, args => {
+        if (args.importer.endsWith('SelectSemanticTemplate.tsx')) return { path: args.path, namespace: 'host' };
+      });
+      // Only replace dumi's outer documentation and locale providers. Both
+      // templates, their options and the underlying controls come from source.
+      build.onLoad({ filter: /.*/, namespace: 'host' }, args => ({
+        resolveDir: resolve(source),
+        contents: args.path.endsWith('useLocale') ? 'export default data => [data.en];'
+          : "import { createContext } from 'react'; export const SemanticActiveContext = createContext(null); export default props => props.children;"
+      }));
+    }
+  }]
+});
+mkdirSync(output, { recursive: true });
+const browser = await require('puppeteer').launch({ channel: 'chrome', pipe: true,
+  defaultViewport: { width: 1440, height: 930, deviceScaleFactor: 1 } });
+const summary = {};
+try {
+  for (const [index, key] of keys.entries()) {
+    const images = [];
+    const stats = {};
+    let originFraction;
+    for (const side of ['blazor', 'react']) {
+      const page = await browser.newPage();
+      const scope = side === 'react' ? 'main' : '.adb-semantic-preview-content';
+      const font = { content: scope + ' * { font-family: Arial, sans-serif !important; }' };
+      if (side === 'react') {
+        await page.setContent('<!doctype html><body style="background:white"><main style="margin:120px"></main></body>');
+        await page.addStyleTag(font);
+        // Use the same fractional pixel origin for text rasterization. Only
+        // position the outer host, never change the control or its popup.
+        await page.evaluate((id, [x, y]) => {
+          window.demoIndex = id;
+          document.querySelector('main').style.margin = (120 + y) + 'px ' + (120 + x) + 'px';
+        }, index, originFraction);
+        await page.addScriptTag({ content: bundle.outputFiles[0].text });
+      } else {
+        await page.goto(new URL('/en-US/components/' + key.replaceAll('-', '') + '?theme=light#semantic-dom', origin).href,
+          { waitUntil: 'domcontentloaded' });
+        await page.addStyleTag(font);
+        await page.waitForFunction(() => document.querySelector('[data-semantic-node] button[aria-pressed]')
+          ?.getAttributeNames().some(name => name.startsWith('_bl_')));
+      }
+      await page.waitForFunction(selector => document.querySelector(selector + ' .ant-select-dropdown')
+        ?.checkVisibility({ opacityProperty: true, visibilityProperty: true }), {}, scope);
+      await page.evaluate(async () => { await document.fonts.ready; });
+      await new Promise(resolve => setTimeout(resolve, 900));
+      const { rect, nodes, dom } = await page.evaluate(selector => {
+        const host = document.querySelector(selector);
+        const input = host.querySelector('.ant-select').getBoundingClientRect();
+        const slots = ['ant-select', 'ant-select-content', 'ant-select-input', 'ant-select-clear',
+          'ant-select-dropdown', 'ant-select-item', 'ant-cascader-menu', 'ant-select-tree-title'];
+        const nodes = {};
+        for (const slot of slots) {
+          const el = host.querySelector('.' + slot);
+          if (!el) continue;
+          const box = el.getBoundingClientRect();
+          const css = getComputedStyle(el);
+          nodes[slot] = { rect: [box.left - input.left, box.top - input.top, box.width, box.height].map(Math.round),
+            font: [css.fontFamily, css.fontSize, css.fontWeight, css.lineHeight, css.letterSpacing],
+            fontVariant: css.fontVariant, fontFeatures: css.fontFeatureSettings, smoothing: css.webkitFontSmoothing,
+            opacity: css.opacity, background: css.backgroundColor, color: css.color };
+        }
+        return { rect: {x: input.x + scrollX, y: input.y + scrollY}, nodes, dom: host.innerHTML };
+      }, scope);
+      if (!nodes['ant-select-dropdown']?.rect[2]) throw new Error(key + ' has no measurable popup');
+      const fraction = [rect.x, rect.y].map(value => value - Math.round(value));
+      if (side === 'blazor') originFraction = fraction;
+      nodes.originFraction = fraction;
+      const file = resolve(output, key + '-' + side);
+      writeFileSync(file + '.html', dom);
+      stats[side] = nodes;
+      const png = await page.screenshot({ path: file + '.png', captureBeyondViewport: false,
+        clip: { x: Math.round(rect.x) - 8, y: Math.round(rect.y) - 8, width: 324, height: 236 } });
+      images.push(PNG.sync.read(Buffer.from(png)));
+      await page.close();
+    }
+    const [a, b] = images;
+    if (a.width !== b.width || a.height !== b.height) throw new Error('Inconsistent capture size');
+    let different = 0;
+    for (let i = 0; i < a.data.length; i += 4) {
+      if ([0, 1, 2].some(c => Math.abs(a.data[i + c] - b.data[i + c]) > 16)) different++;
+    }
+    summary[key] = { ...stats, different, pixels: a.width * a.height };
+    console.log(key, stats.react['ant-select-dropdown'].rect, stats.blazor['ant-select-dropdown'].rect, different);
+  }
+  writeFileSync(resolve(output, 'comparison.json'), JSON.stringify(summary, null, 2));
+} finally {
+  await browser.close();
+}

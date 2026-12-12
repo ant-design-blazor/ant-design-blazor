@@ -2,6 +2,7 @@
 @inherits AntInputComponentBase<string>
 @typeparam TOption
 @using AntDesign.Internal
+@using AntDesign.Select.Internal
 
 <div class="@RootClass" style="@RootStyle" @ref="_rootReference">
 <CascadingValue Value='$"ant-select-dropdown"' Name="PrefixCls">
@@ -13,6 +14,9 @@
                     TriggerReference="@_rootReference"
                     BoundaryAdjustMode="@BoundaryAdjustMode"
                     PopupContainerSelector="@PopupContainerSelector"
+                    GetPopupContainer="@GetPopupContainer"
+                    PopupWidthMode="@SelectPopupWidth.Mode(PopupMatchSelectWidth)"
+                    PopupWidth="@SelectPopupWidth.Value(PopupMatchSelectWidth)"
                     OverlayEnterCls="ant-slide-up-enter ant-slide-up-enter-active ant-slide-up"
                     OverlayLeaveCls="ant-slide-up-leave ant-slide-up-leave-active ant-slide-up"
                     OverlayClassName="@PopupClass"
@@ -69,6 +73,10 @@
             <CascadingValue Value="this" IsFixed="@true">
                 @if (ChildContent == null)
                 {
+                    @if (Prefix != null)
+                    {
+                        <div class="@SemanticClass("prefix", "ant-select-prefix")" style="@SemanticStyle("prefix")">@Prefix</div>
+                    }
                     <div @ref="context.Current" class="@ContentClass" style="@ContentStyle" title="@ContentTitle">
                         @if (string.IsNullOrEmpty(CurrentValue) && !string.IsNullOrEmpty(Placeholder))
                         {
@@ -78,8 +86,23 @@
                         {
                             @CurrentValue
                         }
-                        <AutoCompleteInput @bind-Value="@CurrentValue" Disabled="@Disabled" AllowClear="@AllowClear" ClearIconTemplate="@ClearIconTemplate" Variant="@InputStyleVariant" Bordered="@InputBordered" InputElementSuffixClass="@InputStatusClass" Style="@InputStyle" Id="@Id" DebounceMilliseconds="DebounceMilliseconds" BindOnInput AutoComplete AdditionalAttributes="@InputAttributes" Class="@InputClass" />
+                        <AutoCompleteInput @bind-Value="@CurrentValue" Disabled="@Disabled" Variant="@InputStyleVariant" Bordered="@InputBordered" InputElementSuffixClass="@InputStatusClass" Style="@InputStyle" Id="@Id" DebounceMilliseconds="DebounceMilliseconds" BindOnInput AutoComplete AdditionalAttributes="@InputAttributes" Class="@InputClass" />
                     </div>
+                    @if (AllowClear && !Disabled && !string.IsNullOrEmpty(CurrentValue))
+                    {
+                        <button class="@SemanticClass("clear", "ant-select-clear")" style="@SemanticStyle("clear")"
+                                type="button" aria-label="Clear" @onmousedown:preventDefault
+                                @onclick="ClearAsync" @onclick:stopPropagation>
+                            @if (ClearIconTemplate != null)
+                            {
+                                @ClearIconTemplate
+                            }
+                            else
+                            {
+                                <Icon Type="@IconType.Fill.CloseCircle" Theme="IconThemeType.Fill" />
+                            }
+                        </button>
+                    }
                 }
                 else
                 {

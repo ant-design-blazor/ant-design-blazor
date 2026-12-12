@@ -349,6 +349,9 @@ namespace AntDesign
         protected bool _isDropdownVisible;
 
         protected bool DropdownVisible => Open || (!OpenChanged.HasDelegate && _isDropdownVisible);
+        // A read-only Open=true has no owner to accept a close request.
+        // DefaultOpen and two-way bindings still respond to outside clicks.
+        protected bool KeepDropdownOpen => Open && !OpenChanged.HasDelegate && !OnOpenChange.HasDelegate;
 
         /// <summary>
         /// Callback function that is called when open state changes.
@@ -540,7 +543,13 @@ namespace AntDesign
         public RenderFragment<ForwardRef> Unbound { get; set; }
 
 
-        internal bool IsResponsive { get; set; }
+        // Only the multiple/tag layout renders the overflow measurement refs.
+        private bool _responsiveTags;
+        internal bool IsResponsive
+        {
+            get => Mode != SelectMode.Default && _responsiveTags;
+            set => _responsiveTags = value;
+        }
 
         internal List<SelectOptionItem<TItemValue, TItem>> SelectOptionItems { get; } = new();
         internal NullKeyDictionary<TItemValue, SelectOptionItem<TItemValue, TItem>> SelectedOptionItems { get; } = new();
@@ -1699,7 +1708,8 @@ namespace AntDesign
         /// <returns></returns>
         internal async Task CloseAsync()
         {
-            await _dropDown.Hide(true);
+            if (!KeepDropdownOpen)
+                await _dropDown.Hide(true);
         }
 
         protected async Task OpenAsync()

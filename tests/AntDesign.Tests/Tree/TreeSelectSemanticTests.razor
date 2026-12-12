@@ -61,6 +61,10 @@
         Assert.Contains("outline: 1px solid blue", popup.QuerySelector(".semantic-popup-item").GetAttribute("style"));
         Assert.Contains("font-weight: 700", popup.QuerySelector(".semantic-popup-title").GetAttribute("style"));
         Assert.Contains("color: red", popup.QuerySelector(".semantic-popup-switcher").GetAttribute("style"));
+
+        Assert.Equal("Parent", cut.Find(".ant-select-tree-treenode-active .semantic-popup-title").TextContent.Trim());
+        cut.Find(".ant-select-tree-list").MouseMove();
+        Assert.Empty(cut.FindAll(".ant-select-tree-treenode-active"));
     }
 
     [Theory]

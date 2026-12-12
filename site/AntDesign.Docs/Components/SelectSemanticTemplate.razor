@@ -1,0 +1,92 @@
+@namespace AntDesign.Docs.Components
+@using AntDesign.Docs.Services
+
+<SemanticDomPreview Component="@Component" Language="@Language" NodesOverride="@_nodes" LocalPopup>
+    <ActiveContent Context="active">
+        <Flex RefBack="@_container" Direction="FlexDirection.Vertical" Gap="FlexGap.Middle" Align="FlexAlign.Center"
+              Style="position:absolute; margin-bottom:80px;">
+            @if (!SingleOnly)
+            {
+                <Segmented TValue="string" Options="@Modes" AriaLabel="segmented control" AriaOrientation="horizontal"
+                           Role="radiogroup" TabIndex="0" Value="@_mode" ValueChanged="@SwitchMode" />
+            }
+            @ChildContent(new Preview(this, active == "placeholder"))
+        </Flex>
+    </ActiveContent>
+</SemanticDomPreview>
+
+@code {
+    [Parameter, EditorRequired] public string Component { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public RenderFragment<Preview> ChildContent { get; set; } = null!;
+    [Parameter] public string? Language { get; set; }
+    [Parameter] public string? DefaultValue { get; set; }
+    [Parameter] public string? MultipleDefaultValue { get; set; }
+    [Parameter] public bool SingleOnly { get; set; }
+    [CascadingParameter(Name = "DocumentationLanguage")] private string? DocumentationLanguage { get; set; }
+
+    private static readonly SegmentedOption<string>[] Modes = [new("single", "Single"), new("multiple", "Multiple")];
+    private static readonly string[] Single = ["root", "prefix", "content", "placeholder", "clear", "input", "suffix", "popup.root", "popup.list", "popup.listItem"];
+    private static readonly string[] Multiple = ["root", "prefix", "content", "placeholder", "clear", "item", "itemContent", "itemRemove", "input", "suffix", "popup.root", "popup.list", "popup.listItem"];
+    private static readonly string[] TreeSingle = ["root", "prefix", "placeholder", "input", "suffix", "popup.root", "popup.item", "popup.itemTitle", "popup.itemSwitcher"];
+    private static readonly string[] TreeMultiple = ["root", "prefix", "content", "item", "itemContent", "itemRemove", "input", "placeholder", "suffix", "popup.root", "popup.item", "popup.itemTitle", "popup.itemSwitcher"];
+    private static readonly IReadOnlyDictionary<string, string> Markers = Multiple.Concat(TreeMultiple).Distinct()
+        .ToDictionary(name => name, name => "semantic-mark-" + name.Replace('.', '-'));
+    // Inline markers exercise Styles without changing the measured layout.
+    private static readonly Dictionary<string, string> TreeStyles = Markers.ToDictionary(
+        slot => slot.Key, slot => $"--{slot.Value}:1");
+    private static readonly Dictionary<string, string> SlotStyles = new(TreeStyles)
+    {
+        ["clear"] = TreeStyles["clear"] + ";opacity:1",
+        ["suffix"] = TreeStyles["suffix"] + ";margin-inline-end:24px;opacity:1"
+    };
+    private readonly ForwardRef _container = new();
+    private IReadOnlyList<SemanticDomNode> _nodes = [];
+    private string _mode = "single";
+    private string? _value;
+    private string[] _values = [];
+
+    protected override void OnInitialized() => ResetSelection();
+    protected override void OnParametersSet() => UpdateNodes();
+
+    private void SwitchMode(string mode)
+    {
+        _mode = mode;
+        ResetSelection();
+        UpdateNodes();
+    }
+
+    private void ResetSelection()
+    {
+        _value = DefaultValue;
+        _values = (MultipleDefaultValue ?? DefaultValue) is { } value ? [value] : [];
+    }
+
+    private void UpdateNodes()
+    {
+        var locale = Language ?? DocumentationLanguage ?? "zh-CN";
+        var nodes = SemanticDomCatalog.Get(Component, locale).ToDictionary(node => node.Name);
+        var order = Component == "tree-select"
+            ? (_mode == "single" ? TreeSingle : TreeMultiple)
+            : (_mode == "single" ? Single : Multiple);
+        _nodes = order.Where(nodes.ContainsKey).Select(name => nodes[name] with
+        {
+            Version = name == "popup.itemSwitcher" ? "6.4.0" : null
+        }).ToArray();
+    }
+
+    // Applying a temporary empty value can raise a change event. Capture the
+    // active state with each callback so it cannot erase the last user choice.
+    public sealed record Preview(SelectSemanticTemplate Owner, bool Placeholder)
+    {
+        public bool Multiple => Owner._mode == "multiple";
+        public string? Value => Placeholder ? null : Owner._value;
+        public string[] Values => Placeholder ? [] : Owner._values;
+        public EventCallback<string> ValueChanged => EventCallback.Factory.Create<string>(Owner,
+            value => { if (!Placeholder) Owner._value = value; });
+        public EventCallback<IEnumerable<string>> ValuesChanged => EventCallback.Factory.Create<IEnumerable<string>>(Owner,
+            values => { if (!Placeholder) Owner._values = values?.ToArray() ?? []; });
+        public ElementReference GetPopupContainer(ElementReference _) => Owner._container.Current;
+        public IReadOnlyDictionary<string, string> ClassNames => Markers;
+        public IReadOnlyDictionary<string, string> Styles => Owner.Component == "tree-select" ? TreeStyles : SlotStyles;
+    }
+}

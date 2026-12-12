@@ -1,13 +1,19 @@
 @using AntDesign.Docs.Components
 
-<SemanticDomPreview Component="tree-select">
-    <TreeSelect TItem="string" TItemValue="string" DefaultValue="@("leaf")" AllowClear TreeDefaultExpandAll Style="width:240px">
-        <PrefixIcon>Tree</PrefixIcon>
+<SelectSemanticTemplate Component="tree-select" MultipleDefaultValue="aojunhao123" Context="preview">
+    <TreeSelect @key="preview.Multiple" TItem="string" TItemValue="string" Multiple="@preview.Multiple"
+                Open Placement="AntDesign.Placement.BottomLeft" AllowClear EnableSearch TreeDefaultExpandAll
+                ValueChanged="@preview.ValueChanged" Value="@(preview.Multiple ? null : preview.Value)"
+                ValuesChanged="@preview.ValuesChanged" Values="@(preview.Multiple ? preview.Values : null)"
+                Placeholder="Please select" Style="width:300px" MaxTagCount="AntDesign.Select.ResponsiveTag.Responsive"
+                BoundaryAdjustMode="TriggerBoundaryAdjustMode.None" GetPopupContainer="@preview.GetPopupContainer" ClassNames="@preview.ClassNames" Styles="@preview.Styles">
+        <PrefixIcon>prefix</PrefixIcon>
         <ChildContent>
-            <TreeNode TItem="string" Key="group" Title="Group">
-                <TreeNode TItem="string" Key="leaf" Title="Leaf" />
-                <TreeNode TItem="string" Key="leaf-2" Title="Another leaf" />
+            <TreeNode TItem="string" Key="contributors" Title="contributors">
+                <TreeNode TItem="string" Key="aojunhao123" Title="aojunhao123" />
+                <TreeNode TItem="string" Key="thinkasany" Title="thinkasany" />
+                <TreeNode TItem="string" Key="meet-student" Title="meet-student" />
             </TreeNode>
         </ChildContent>
     </TreeSelect>
-</SemanticDomPreview>
+</SelectSemanticTemplate>

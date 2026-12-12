@@ -19,9 +19,11 @@ namespace AntDesign.Tests.AutoComplete
         {
             JSInterop.Setup<HtmlElement>("AntDesign.interop.domInfoHelper.getInfo", _ => true);
             var component = RenderComponent<AutoComplete<string>>(parameters => parameters
-                .Add(x => x.Class, "test"));
+                .Add(x => x.Class, "test")
+                .Add(x => x.ClassNames, new Dictionary<string, string> { ["input"] = "custom-input" }));
 
-            component.Find("input").ClassList.Contains("test").Should().BeTrue();
+            component.Find(".ant-select-auto-complete").ClassList.Should().Contain("test");
+            component.Find("input.ant-select-input").ClassList.Should().Contain("custom-input");
         }
 
         [Fact]
@@ -32,6 +34,75 @@ namespace AntDesign.Tests.AutoComplete
             var component = RenderComponent<AutoComplete<string>>();
 
             component.Find(".ant-select-auto-complete").QuerySelector("input").Should().NotBeNull();
+        }
+
+        [Fact]
+        public void Built_in_input_renders_prefix_and_clear_as_select_slots_and_clears_once()
+        {
+            JSInterop.Setup<HtmlElement>("AntDesign.interop.domInfoHelper.getInfo", _ => true);
+            var events = new List<string>();
+            var cut = RenderComponent<AutoComplete<string>>(parameters => parameters
+                .Add(x => x.Prefix, "prefix")
+                .Add(x => x.Value, "Ada")
+                .Add(x => x.AllowClear, true)
+                .Add(x => x.ClearIconTemplate, "reset")
+                .Add(x => x.ValueChanged, value => events.Add("value:" + value))
+                .Add(x => x.OnSearch, value => events.Add("search:" + value))
+                .Add(x => x.OnClear, () => events.Add("clear"))
+                .Add(x => x.ClassNames, new Dictionary<string, string> { ["prefix"] = "pre", ["clear"] = "erase" })
+                .Add(x => x.Styles, new Dictionary<string, string> { ["prefix"] = "color:red", ["clear"] = "opacity:1" }));
+
+            var prefix = cut.Find(".ant-select > .ant-select-prefix.pre");
+            prefix.TextContent.Should().Be("prefix");
+            prefix.GetAttribute("style").Should().Contain("color:red");
+            cut.FindAll(".ant-input-affix-wrapper").Should().BeEmpty();
+            var button = cut.Find(".ant-select > button.ant-select-clear.erase");
+            button.GetAttribute("style").Should().Contain("opacity:1");
+            button.TextContent.Trim().Should().Be("reset");
+            button.Click();
+            events.Should().Equal("value:", "clear", "search:");
+            cut.Instance.Value.Should().BeEmpty();
+            cut.FindAll(".ant-select-clear").Should().BeEmpty();
+        }
+
+        [Fact]
+        public async Task Controlled_empty_suggestions_stay_closed_and_input_events_are_forwarded()
+        {
+            JSInterop.Setup<HtmlElement>("AntDesign.interop.domInfoHelper.getInfo", _ => true);
+            var events = new List<string>();
+            var cut = RenderComponent<AutoComplete<string>>(parameters => parameters
+                .Add(x => x.Open, true)
+                .Add(x => x.Options, new string[0])
+                .Add(x => x.DebounceMilliseconds, 0)
+                .Add(x => x.OnFocus, _ => events.Add("focus"))
+                .Add(x => x.OnInputKeyDown, e => events.Add(e.Key))
+                .Add(x => x.OnSearch, text => events.Add("search:" + text))
+                .Add(x => x.OnBlur, _ => events.Add("blur")));
+
+            var input = cut.Find("input");
+            // Input registers focus through its JS listener.
+            await cut.InvokeAsync(() => ((IAutoCompleteRef)cut.Instance).InputFocus(new()));
+            input.KeyDown("a");
+            input.Input("a");
+            input.Blur();
+            events.Should().Equal("focus", "a", "search:a", "blur");
+            cut.FindAll(".ant-select-open").Should().BeEmpty();
+            cut.Find("input").GetAttribute("aria-expanded").Should().Be("false");
+        }
+
+        [Fact]
+        public void Overlay_owns_popup_width_instead_of_widening_the_padded_inner_list()
+        {
+            var cut = RenderComponent<AutoComplete<string>>(parameters => parameters
+                .Add(x => x.PopupMatchSelectWidth, 320d)
+                .Add(x => x.Value, "text"));
+            var overlay = cut.FindComponent<AntDesign.Internal.OverlayTrigger>().Instance;
+            overlay.PopupWidthMode.Should().Be("min-width");
+            overlay.PopupWidth.Should().Be("320px");
+            cut.Find(".ant-select-content").ClassList.Should().Contain("ant-select-content-has-search-value");
+            cut.Instance.PopupListStyle.Should().NotContain("min-width");
+            cut.SetParametersAndRender(p => p.Add(x => x.PopupMatchSelectWidth, false));
+            overlay.PopupWidthMode.Should().Be("content");
         }
 
         [Fact]

@@ -1,5 +1,28 @@
 @using AntDesign.Docs.Components
 
-<SemanticDomPreview Component="cascader">
-    <CascaderSemanticPreview />
-</SemanticDomPreview>
+<SelectSemanticTemplate Component="cascader" DefaultValue="thinkasany" Context="preview">
+    <Cascader @key="preview.Multiple" Options="@_options" Multiple="@preview.Multiple" Open
+              ValueChanged="@preview.ValueChanged" Value="@(preview.Multiple ? null : preview.Value)"
+              ValuesChanged="@preview.ValuesChanged" Values="@(preview.Multiple ? preview.Values : null)"
+              Placement="AntDesign.Placement.BottomLeft" AllowClear Placeholder="Please select" Style="width:200px"
+              MaxTagCount="AntDesign.Select.ResponsiveTag.Responsive" BoundaryAdjustMode="TriggerBoundaryAdjustMode.None" GetPopupContainer="@preview.GetPopupContainer"
+              ClassNames="@preview.ClassNames" Styles="@preview.Styles">
+        <PrefixIcon>prefix</PrefixIcon>
+    </Cascader>
+</SelectSemanticTemplate>
+
+@code {
+    private readonly List<CascaderNode> _options =
+    [
+        new()
+        {
+            Value = "contributors", Label = "contributors",
+            Children =
+            [
+                new() { Value = "aojunhao123", Label = "aojunhao123" },
+                new() { Value = "thinkasany", Label = "thinkasany" },
+                new() { Value = "meet-student", Label = "meet-student" }
+            ]
+        }
+    ];
+}

@@ -62,12 +62,8 @@ namespace AntDesign
         internal override IReadOnlyDictionary<string, string> ResolvedClassNames => _resolvedClassNames;
         internal override IReadOnlyDictionary<string, string> ResolvedStyles => _resolvedStyles;
 
-        protected override string ImmediatePopupWidthMode => DropdownMatchSelectWidth.IsT0
-            ? (DropdownMatchSelectWidth.AsT0 ? "match-trigger" : "content")
-            : DropdownMatchSelectWidth.IsT1 ? "min-width" : "custom";
-        protected override string ImmediatePopupWidth => DropdownMatchSelectWidth.IsT1
-            ? $"{DropdownMatchSelectWidth.AsT1.ToString("0.###", CultureInfo.InvariantCulture)}px"
-            : DropdownMatchSelectWidth.IsT2 ? DropdownMatchSelectWidth.AsT2 : string.Empty;
+        protected override string ImmediatePopupWidthMode => SelectPopupWidth.Mode(PopupMatchSelectWidth);
+        protected override string ImmediatePopupWidth => SelectPopupWidth.Value(PopupMatchSelectWidth);
         protected override string ImmediatePopupMaxWidth => DropdownMaxWidth;
 
         #region Parameters
@@ -1383,7 +1379,9 @@ namespace AntDesign
 
         protected override async Task OnOverlayVisibleChangeAsync(bool visible)
         {
-            _isDropdownVisible = visible;
+            // A controlled open must not become the fallback visibility when
+            // the owner sets Open back to false.
+            _isDropdownVisible = visible && !Open;
 
             // Focus an interactively opened Select, but don't steal focus when
             // the popup is controlled open (for example, the Semantic DOM

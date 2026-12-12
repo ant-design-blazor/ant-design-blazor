@@ -1239,7 +1239,7 @@ public sealed class AntDesignV6DomStructureTests : AntDesignTestBase
 
         Assert.NotNull(cut.Find(".ant-select.ant-cascader"));
         Assert.NotNull(cut.Find(".ant-select-input"));
-        Assert.Equal("Choose a location", cut.Find(".ant-select-selection-placeholder").TextContent);
+        Assert.Equal("Choose a location", cut.Find(".ant-select-placeholder").TextContent);
         Assert.NotNull(cut.Find(".ant-select-suffix"));
     }
 

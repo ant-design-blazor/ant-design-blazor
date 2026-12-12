@@ -151,16 +151,11 @@ namespace AntDesign.Select.Internal
                 }
                 if (ParentSelect.IsResponsive)
                 {
-                    _currentItemCount = ParentSelect.SelectedOptionItems.Count;
-                    //even though it is run in OnAfterRender, it may happen that the browser
-                    //did not manage to render yet the element; force a continuous check
-                    //until the element gets the id
-                    while (_aggregateTag.Id is null)
-                    {
-                        await Task.Delay(5);
-                    }
-
-                    _aggregateTagElement = await Js.InvokeAsync<DomRect>(JSInteropConstants.GetBoundingClientRect, _aggregateTag, _aggregateTag.Id, true);
+                    _currentItemCount = ParentSelect.GetOrderedSelectedItems().Count;
+                    // An empty selector displays a placeholder without a rest tag.
+                    // Observe the content now and measure the tag when it appears.
+                    if (_aggregateTag.Id != null)
+                        _aggregateTagElement = await Js.InvokeAsync<DomRect>(JSInteropConstants.GetBoundingClientRect, _aggregateTag, _aggregateTag.Id, true);
 
                     if (_suffixRef.Id != default)
                     {
@@ -175,10 +170,12 @@ namespace AntDesign.Select.Internal
                 DomEventListener.AddExclusive<JsonElement>(ParentSelect._inputRef, "focusout", OnBlurInternal);
                 DomEventListener.AddExclusive<JsonElement>(ParentSelect._inputRef, "focus", OnFocusInternal);
             }
-            else if (_firstRender && _currentItemCount != ParentSelect.SelectedOptionItems.Count)
+            else if (_firstRender && ParentSelect.IsResponsive && _currentItemCount != ParentSelect.GetOrderedSelectedItems().Count)
             {
-                _currentItemCount = ParentSelect.SelectedOptionItems.Count;
-                _aggregateTagElement = await Js.InvokeAsync<DomRect>(JSInteropConstants.GetBoundingClientRect, _aggregateTag);
+                _currentItemCount = ParentSelect.GetOrderedSelectedItems().Count;
+                _aggregateTagElement = _currentItemCount == 0 || _aggregateTag.Id == null
+                    ? null
+                    : await Js.InvokeAsync<DomRect>(JSInteropConstants.GetBoundingClientRect, _aggregateTag);
                 await CalculateResponsiveTags(_refocus);
             }
 
@@ -192,7 +189,7 @@ namespace AntDesign.Select.Internal
 
         internal async Task CalculateResponsiveTags(bool forceInputFocus = false, DomRect entry = null)
         {
-            if (!ParentSelect.IsResponsive)
+            if (!ParentSelect.IsResponsive || _aggregateTagElement == null)
                 return;
 
             if (entry is null)
@@ -200,19 +197,21 @@ namespace AntDesign.Select.Internal
             else
                 _overflowElement = entry;
 
+            if (_overflowElement == null) return;
             var selectedItems = ParentSelect.GetOrderedSelectedItems();
             foreach (var item in selectedItems)
             {
                 if (item.Width == 0)
                 {
                     var itemElement = await Js.InvokeAsync<DomRect>(JSInteropConstants.GetBoundingClientRect, item.SelectedTagRef);
+                    if (itemElement == null) return;
                     item.Width = itemElement.Width;
                 }
             }
 
             // The prefix and arrow are siblings of the measured content, so only
             // the input shares this width with the tags and overflow indicator.
-            var inputWidth = Math.Max(4m, _suffixElement.Width) + (_inputString?.Length ?? 0) * 8;
+            var inputWidth = Math.Max(4m, _suffixElement?.Width ?? 0m) + (_inputString?.Length ?? 0) * 8;
             var (count, start) = MeasureTags(selectedItems, _overflowElement.Width, inputWidth, _aggregateTagElement.Width);
             if (_calculatedMaxCount != count || _suffixFixedStart != start)
             {

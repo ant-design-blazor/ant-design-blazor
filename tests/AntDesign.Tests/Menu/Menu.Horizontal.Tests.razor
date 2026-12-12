@@ -78,25 +78,27 @@
         //Act
         //Assert
         cut.MarkupMatches(@"
-            <ul class=""ant-menu-css-var ant-menu ant-menu-root ant-menu-light ant-menu-horizontal"" id:ignore direction=""ltr"" role=""menu"">
-		        <li class=""ant-menu-item"" role=""menuitem"" style="""">
+            <ul class=""ant-menu-css-var ant-menu ant-menu-root ant-menu-light ant-menu-horizontal"" id:ignore dir=""ltr"" role=""menu"" data-menu-list=""true"" tabindex=""0"">
+		        <li class=""ant-menu-item ant-menu-item-only-child"" role=""menuitem"" data-menu-id:ignore tabindex=""-1"">
 			        <span class=""ant-menu-title-content"">
                         Navigation One
 			        </span>
 		        </li>
-                <li class=""ant-menu-submenu ant-menu-submenu-vertical"" role=""menuitem"" style=""position:relative;"">
-                    <div class=""ant-menu-submenu-title"" role=""button"" aria-haspopup=""true"" aria-expanded=""false"">
+                <li class=""ant-menu-submenu ant-menu-submenu-horizontal"" role=""none"">
+                    <div class=""ant-menu-submenu-title"" role=""menuitem"" tabindex=""-1"" aria-haspopup=""true"" aria-expanded=""false"" aria-controls:ignore data-menu-id:ignore>
                         <span class=""ant-menu-title-content"">
                             Navigation Two
                         </span>
+                        <i class=""ant-menu-submenu-arrow""></i>
                     </div>
                 </li>
-                <li class=""ant-menu-item"" role=""menuitem"" style="""">
+                <li class=""ant-menu-item ant-menu-item-only-child"" role=""menuitem"" data-menu-id:ignore tabindex=""-1"">
         			<span class=""ant-menu-title-content"">
                         Navigation Three
 			        </span>
 		        </li>
-            </ul>");
+            </ul>
+            <div aria-hidden=""true"" style:ignore></div>");
     }
 
     [Fact]
@@ -175,20 +177,22 @@
         await cut.InvokeAsync(() => topExpandable.Instance.Show());
         var topOverlay = topExpandable.FindComponent<AntDesign.Internal.Overlay>();
         //Assert
+        Assert.Equal(topExpandable.Find(".ant-menu-submenu-title").GetAttribute("aria-controls"),
+            topOverlay.Find("ul[role=menu]").Id);
         topOverlay.MarkupMatches(@"
             <div class=""ant-menu-submenu ant-menu-css-var ant-menu-submenu-popup ant-menu ant-menu-light ant-menu-submenu-placement-bottomLeft ant-slide-up-enter ant-slide-up-enter-active ant-slide-up"" style:ignore>
-                <ul direction=""ltr"" class=""ant-menu ant-menu-sub ant-menu-light ant-menu-vertical"" style=""max-width:100%;min-width:min(123px,calc(100vw - 32px))"" role=""menu"">
+                <ul id:ignore direction=""ltr"" class=""ant-menu ant-menu-sub ant-menu-light ant-menu-vertical"" style=""max-width:100%;min-width:min(123px,calc(100vw - 32px))"" role=""menu"">
                     <li class=""ant-menu-item-group"">
                         <div class=""ant-menu-item-group-title"">
                             Item 1
                         </div>
                         <ul class=""ant-menu-item-group-list"">
-		                    <li class=""ant-menu-item"" role=""menuitem"" style="""">
+		                    <li class=""ant-menu-item ant-menu-item-only-child"" role=""menuitem"" data-menu-id:ignore tabindex=""-1"">
 			                    <span class=""ant-menu-title-content"">
                                     Option 1
 			                    </span>
 		                    </li>
-		                    <li class=""ant-menu-item"" role=""menuitem"" style="""">
+		                    <li class=""ant-menu-item ant-menu-item-only-child"" role=""menuitem"" data-menu-id:ignore tabindex=""-1"">
 			                    <span class=""ant-menu-title-content"">
                                     Option 2
 			                    </span>
@@ -201,13 +205,13 @@
                             Item 2
                         </div>
                         <ul class=""ant-menu-item-group-list"">
-			                    <li class=""ant-menu-item"" role=""menuitem"" style="""">
+			                    <li class=""ant-menu-item ant-menu-item-only-child"" role=""menuitem"" data-menu-id:ignore tabindex=""-1"">
 			                    <span class=""ant-menu-title-content"">
                                     Option 3
 			                    </span>
 		                    </li>
-                            <li class=""ant-menu-submenu ant-menu-submenu-vertical"" role=""menuitem"" style=""position:relative;"">
-                                <div class=""ant-menu-submenu-title"" role=""button"" aria-haspopup=""true"" aria-expanded=""false"">
+                            <li class=""ant-menu-submenu ant-menu-submenu-vertical"" role=""none"">
+                                <div class=""ant-menu-submenu-title"" role=""menuitem"" tabindex=""-1"" aria-haspopup=""true"" aria-expanded=""false"" aria-controls:ignore data-menu-id:ignore>
                                     <span class=""ant-menu-title-content"">
                                         Option 4
                                     </span>
@@ -236,16 +240,21 @@
         await topExpandable.InvokeAsync(() => midExpandable.Instance.Show());
         var midOverlay = midExpandable.FindComponent<AntDesign.Internal.Overlay>();
         //Assert
+        Assert.Equal(midExpandable.Find(".ant-menu-submenu-title").GetAttribute("aria-controls"),
+            midOverlay.Find("ul[role=menu]").Id);
+        // The nested menu requests rightTop. The mocked position solver
+        // returns bottomLeft, which determines the rendered placement class.
+        Assert.Equal(Placement.RightTop, midExpandable.Instance.Placement);
         midOverlay.MarkupMatches(@"
-            <div style:ignore class=""ant-menu-submenu ant-menu-css-var ant-menu-submenu-popup ant-menu ant-menu-light ant-menu-submenu-placement-rightTop ant-zoom-big-enter ant-zoom-big-enter-active ant-zoom-big"">
-                <ul direction=""ltr"" class=""ant-menu ant-menu-sub ant-menu-light ant-menu-vertical"" style=""max-width:100%;min-width:min(123px,calc(100vw - 32px))"" role=""menu"">
-                    <li class=""ant-menu-item"" role=""menuitem"" style="""">
+            <div style:ignore class=""ant-menu-submenu ant-menu-css-var ant-menu-submenu-popup ant-menu ant-menu-light ant-menu-submenu-placement-bottomLeft ant-zoom-big-enter ant-zoom-big-enter-active ant-zoom-big"">
+                <ul id:ignore direction=""ltr"" class=""ant-menu ant-menu-sub ant-menu-light ant-menu-vertical"" style=""max-width:100%;min-width:min(123px,calc(100vw - 32px))"" role=""menu"">
+                    <li class=""ant-menu-item ant-menu-item-only-child"" role=""menuitem"" data-menu-id:ignore tabindex=""-1"">
                 		<span class=""ant-menu-title-content"">
                             Option 1
                 		</span>
 		            </li>
-                    <li class=""ant-menu-submenu ant-menu-submenu-vertical"" role=""menuitem"" style=""position:relative;"">
-                        <div class=""ant-menu-submenu-title"" role=""button"" aria-haspopup=""true"" aria-expanded=""false"">
+                    <li class=""ant-menu-submenu ant-menu-submenu-vertical"" role=""none"">
+                        <div class=""ant-menu-submenu-title"" role=""menuitem"" tabindex=""-1"" aria-haspopup=""true"" aria-expanded=""false"" aria-controls:ignore data-menu-id:ignore>
                             <span class=""ant-menu-title-content"">
                                 Option 5
                             </span>
@@ -274,15 +283,20 @@
         await midExpandable.InvokeAsync(() => bottomExpandable.Instance.Show());
         var bottomOverlay = bottomExpandable.FindComponent<AntDesign.Internal.Overlay>();
         //Assert
+        Assert.Equal(bottomExpandable.Find(".ant-menu-submenu-title").GetAttribute("aria-controls"),
+            bottomOverlay.Find("ul[role=menu]").Id);
+        // The nested menu requests rightTop. The mocked position solver
+        // returns bottomLeft, which determines the rendered placement class.
+        Assert.Equal(Placement.RightTop, bottomExpandable.Instance.Placement);
         bottomOverlay.MarkupMatches(@"
-            <div style:ignore class=""ant-menu-submenu ant-menu-css-var ant-menu-submenu-popup ant-menu ant-menu-light ant-menu-submenu-placement-rightTop ant-zoom-big-enter ant-zoom-big-enter-active ant-zoom-big"">
-                <ul direction=""ltr"" class=""ant-menu ant-menu-sub ant-menu-light ant-menu-vertical"" style=""max-width:100%;min-width:min(123px,calc(100vw - 32px))"" role=""menu"">
-                    <li class=""ant-menu-item"" role=""menuitem"" style="""">
+            <div style:ignore class=""ant-menu-submenu ant-menu-css-var ant-menu-submenu-popup ant-menu ant-menu-light ant-menu-submenu-placement-bottomLeft ant-zoom-big-enter ant-zoom-big-enter-active ant-zoom-big"">
+                <ul id:ignore direction=""ltr"" class=""ant-menu ant-menu-sub ant-menu-light ant-menu-vertical"" style=""max-width:100%;min-width:min(123px,calc(100vw - 32px))"" role=""menu"">
+                    <li class=""ant-menu-item ant-menu-item-only-child"" role=""menuitem"" data-menu-id:ignore tabindex=""-1"">
                 		<span class=""ant-menu-title-content"">
                             Option 1
                 		</span>
 		            </li>
-                    <li class=""ant-menu-item"" role=""menuitem"" style="""">
+                    <li class=""ant-menu-item ant-menu-item-only-child"" role=""menuitem"" data-menu-id:ignore tabindex=""-1"">
                 		<span class=""ant-menu-title-content"">
                             Option 2
                 		</span>

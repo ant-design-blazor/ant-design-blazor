@@ -561,20 +561,23 @@ namespace AntDesign
 
         protected override async Task OnOverlayVisibleChangeAsync(bool visible)
         {
+            await OnOpenChange.InvokeAsync(visible);
             if (visible)
             {
                 OnOverlayShow();
+                _tree?.ResetSelectActiveNode();
 
                 // Width is measured by Overlay while the rendered popup is
                 // hidden, before it is positioned and its enter motion starts.
                 // Applying it here used to resize the popup after it was
                 // already visible (and sometimes after the animation began).
                 await SetDropdownStyleAsync();
-                FocusIfInSearch();
+                if (!Open)
+                    FocusIfInSearch();
             }
             else
             {
-                OnOverlayHide();
+                await OnOverlayHide();
                 await SetInputBlurAsync();
             }
         }

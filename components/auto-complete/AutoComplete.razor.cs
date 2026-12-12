@@ -7,9 +7,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
-using AntDesign.Core.JsInterop.ObservableApi;
 using AntDesign.Internal;
-using AntDesign.JsInterop;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using OneOf;
@@ -42,6 +40,30 @@ namespace AntDesign
         [Parameter]
         public bool Disabled { get; set; }
 
+        /// <summary>Content displayed before the built-in input.</summary>
+        [Parameter]
+        public RenderFragment Prefix { get; set; }
+
+        /// <summary>Invoked when the clear button is pressed.</summary>
+        [Parameter]
+        public EventCallback OnClear { get; set; }
+
+        /// <summary>Invoked for a user search, including clearing the input.</summary>
+        [Parameter]
+        public EventCallback<string> OnSearch { get; set; }
+
+        /// <summary>Invoked when the autocomplete input gains focus.</summary>
+        [Parameter]
+        public EventCallback<FocusEventArgs> OnFocus { get; set; }
+
+        /// <summary>Invoked when the autocomplete input loses focus.</summary>
+        [Parameter]
+        public EventCallback<FocusEventArgs> OnBlur { get; set; }
+
+        /// <summary>Invoked when a key is pressed in the input.</summary>
+        [Parameter]
+        public EventCallback<KeyboardEventArgs> OnInputKeyDown { get; set; }
+
         /// <summary>Show a clear control when the input has a value.</summary>
         [Parameter]
         public bool AllowClear { get; set; }
@@ -62,11 +84,11 @@ namespace AntDesign
         [Parameter]
         public FormValidateStatus Status { get; set; } = FormValidateStatus.Default;
 
-        /// <summary>Semantic class names for root, input, popup, popup list, and popup list items.</summary>
+        /// <summary>Semantic class names for root, prefix, content, placeholder, input, clear and popup elements.</summary>
         [Parameter]
         public IReadOnlyDictionary<string, string> ClassNames { get; set; }
 
-        /// <summary>Semantic inline styles for root, input, popup, popup list, and popup list items.</summary>
+        /// <summary>Semantic inline styles for root, prefix, content, placeholder, input, clear and popup elements.</summary>
         [Parameter]
         public IReadOnlyDictionary<string, string> Styles { get; set; }
 
@@ -246,6 +268,14 @@ namespace AntDesign
         [Parameter]
         public string PopupContainerSelector { get; set; } = "body";
 
+        /// <summary>Resolve the container for the dropdown relative to its trigger.</summary>
+        [Parameter]
+        public Func<ElementReference, ElementReference> GetPopupContainer { get; set; }
+
+        /// <summary>Match the trigger width, fit the options (false), set a minimum in pixels, or supply a CSS width.</summary>
+        [Parameter]
+        public OneOf<bool, double, string> PopupMatchSelectWidth { get; set; } = true;
+
         /// <summary>
         /// Selected item from dropdown
         /// </summary>
@@ -267,11 +297,11 @@ namespace AntDesign
         [Obsolete("This property is useless, please remove it.")]
         public bool ShowPanel { get; set; } = false;
 
-        [Inject] private IDomEventListener DomEventListener { get; set; }
         object IAutoCompleteRef.SelectedValue { get => _selectedValue; set => _selectedValue = value; }
         object IAutoCompleteRef.ActiveValue { get => _activeValue; set => _activeValue = value; }
 
         private bool _isOptionsZero = true;
+        private bool CanShowPanel => !Disabled && (!_isOptionsZero || OverlayTemplate != null);
 
         private IAutoCompleteInput _inputComponent;
 
@@ -279,7 +309,6 @@ namespace AntDesign
         // cache of the last computed labels to avoid unnecessary UI updates
         private string[] _lastFilteredLabels = Array.Empty<string>();
 
-        private string _minWidth = "";
         private bool _parPanelVisible = false;
 
         private OverlayTrigger _overlayTrigger;
@@ -301,6 +330,7 @@ namespace AntDesign
                 if (!string.IsNullOrWhiteSpace(Class)) classes += $" {Class}";
                 if (Disabled) classes += " ant-select-disabled";
                 if (status != FormValidateStatus.Default) classes += $" ant-select-status-{status.ToString().ToLowerInvariant()}";
+                if (AllowClear) classes += " ant-select-allow-clear";
                 if (_isFocused) classes += " ant-select-focused";
                 classes += " ant-select-single";
                 if (_isOpened) classes += " ant-select-open";
@@ -310,7 +340,9 @@ namespace AntDesign
         }
 
         internal string RootStyle => SemanticStyle("root", Style);
-        internal string ContentClass => SemanticClass("content", $"ant-select-content{(string.IsNullOrEmpty(CurrentValue) ? "" : " ant-select-content-has-value")}{(_isFocused && !string.IsNullOrEmpty(CurrentValue) ? " ant-select-content-has-search-value" : "")}");
+        internal string ContentClass => SemanticClass("content", string.IsNullOrEmpty(CurrentValue)
+            ? "ant-select-content"
+            : "ant-select-content ant-select-content-has-value ant-select-content-has-search-value");
         internal string ContentTitle => string.IsNullOrEmpty(CurrentValue) ? null : CurrentValue;
         internal string ContentStyle => SemanticStyle("content");
         internal string ListboxId => $"{Id}_list";
@@ -354,7 +386,7 @@ namespace AntDesign
         internal string PopupClass => SemanticClass("popup.root", SemanticClass("popup", OverlayClassName));
         internal string PopupStyle => SemanticStyle("popup.root", SemanticStyle("popup", OverlayStyle));
         internal string PopupListClass => SemanticClass("popup.list", "ant-select-dropdown-list");
-        internal string PopupListStyle => SemanticStyle("popup.list", $"position:relative; max-height:256px; overflow-y:auto; overflow-anchor:none; {_minWidth}");
+        internal string PopupListStyle => SemanticStyle("popup.list", "position:relative; max-height:256px; overflow-y:auto; overflow-anchor:none;");
 
         internal string InputStatusClass
         {
@@ -408,6 +440,8 @@ namespace AntDesign
         async Task IAutoCompleteRef.InputFocus(FocusEventArgs e)
         {
             _isFocused = true;
+            await OnFocus.InvokeAsync(e);
+            InvokeStateHasChanged();
             if (!_isOptionsZero)
             {
                 await this.OpenPanel();
@@ -417,12 +451,23 @@ namespace AntDesign
         Task IAutoCompleteRef.InputBlur(FocusEventArgs e)
         {
             _isFocused = false;
-            return Task.CompletedTask;
+            InvokeStateHasChanged();
+            return OnBlur.InvokeAsync(e);
         }
 
         async Task IAutoCompleteRef.InputInput(ChangeEventArgs args)
         {
             if (OnInput.HasDelegate) await OnInput.InvokeAsync(args);
+            await OnSearch.InvokeAsync(args.Value?.ToString() ?? string.Empty);
+        }
+
+        private async Task ClearAsync()
+        {
+            SelectedItem = null;
+            _selectedValue = null;
+            CurrentValue = string.Empty;
+            await OnClear.InvokeAsync();
+            await OnSearch.InvokeAsync(string.Empty);
         }
 
         async Task IAutoCompleteRef.InputValueChange(string value)
@@ -433,6 +478,7 @@ namespace AntDesign
 
         async Task IAutoCompleteRef.InputKeyDown(KeyboardEventArgs args)
         {
+            await OnInputKeyDown.InvokeAsync(args);
             var key = args.Key;
 
             if (this._isOpened)
@@ -465,22 +511,17 @@ namespace AntDesign
 
         protected override void OnInitialized()
         {
-            _isOptionsZero = Options?.Any() != true;
+            _isOptionsZero = _filteredOptions?.Any() != true;
             base.OnInitialized();
-        }
-
-        protected override async Task OnFirstAfterRenderAsync()
-        {
-            await SetOverlayWidth();
-            await DomEventListener.AddResizeObserver(_overlayTrigger.RefBack.Current, UpdateWidth);
-            await base.OnFirstAfterRenderAsync();
         }
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {
             await base.OnAfterRenderAsync(firstRender);
-            if (!Open.HasValue || _overlayTrigger == null || Open.Value == _isOpened) return;
-            if (Open.Value) await OpenPanel();
+            if (_overlayTrigger == null || !Open.HasValue) return;
+            var shouldOpen = Open.Value && CanShowPanel;
+            if (shouldOpen == _isOpened) return;
+            if (shouldOpen) await OpenPanel();
             else await ClosePanel();
         }
 
@@ -528,7 +569,7 @@ namespace AntDesign
         /// </summary>
         private async Task OpenPanel()
         {
-            if (this._isOpened == false)
+            if (!_isOpened && Open != false && CanShowPanel)
             {
                 this._isOpened = true;
 
@@ -635,7 +676,7 @@ namespace AntDesign
             if (_overlayTrigger != null)
             {
                 // if options count == 0 then close overlay
-                if (_isOptionsZero && _overlayTrigger.IsOverlayShow())
+                if (!CanShowPanel && _overlayTrigger.IsOverlayShow())
                 {
                     await ClosePanel();
                 }
@@ -647,6 +688,7 @@ namespace AntDesign
             }
 
             var items = _filteredOptions;
+            if (items == null) return;
 
             if (items.Any(x => CompareWith(x.Value, this._activeValue)) == false)
             {
@@ -694,27 +736,6 @@ namespace AntDesign
             {
                 this._isOpened = visible;
             }
-        }
-
-        private async Task UpdateWidth(List<ResizeObserverEntry> entry)
-        {
-            await SetOverlayWidth();
-            InvokeStateHasChanged();
-        }
-
-        private async Task SetOverlayWidth()
-        {
-            if (_overlayTrigger?.RefBack?.Current == null) return;
-            HtmlElement element = await JsInvokeAsync<HtmlElement>(JSInteropConstants.GetDomInfo, _overlayTrigger.RefBack.Current);
-            if (element == null) return;
-            _minWidth = $"min-width:{element.ClientWidth}px";
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            if (_overlayTrigger?.RefBack?.Current != null)
-                DomEventListener.RemoveResizeObserver(_overlayTrigger.RefBack.Current, UpdateWidth);
-            base.Dispose(disposing);
         }
 
         void IAutoCompleteRef.SetActiveItem(AutoCompleteOption item)

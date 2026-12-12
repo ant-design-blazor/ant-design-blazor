@@ -39,6 +39,38 @@ namespace AntDesign
 
         internal bool IsInTreeSelect => TreeSelect != null;
 
+        internal TreeNode<TItem> ActiveSelectNode { get; private set; }
+
+        // Match TreeSelect's initial keyboard target until the pointer takes over.
+        internal void ResetSelectActiveNode()
+        {
+            if (!IsInTreeSelect)
+                return;
+
+            var searching = !string.IsNullOrEmpty(_searchValue);
+            var selected = !Multiple && !Checkable && !searching
+                ? _allNodes.FirstOrDefault(node => node.Selected && node.RealDisplay && !node.Disabled)
+                : null;
+            SetSelectActiveNode(selected ?? _allNodes.FirstOrDefault(node =>
+                node.RealDisplay && !node.Disabled && (node.Selectable || Checkable) && (!searching || node.Matched)));
+        }
+
+        private void SetSelectActiveNode(TreeNode<TItem> node)
+        {
+            if (ActiveSelectNode == node)
+                return;
+
+            var previous = ActiveSelectNode;
+            ActiveSelectNode = node;
+            previous?.RefreshActiveState();
+            node?.RefreshActiveState();
+            InvokeStateHasChanged();
+        }
+
+        private EventCallback<MouseEventArgs> OnSelectPointerMove => ActiveSelectNode == null
+            ? default
+            : EventCallback.Factory.Create<MouseEventArgs>(this, () => SetSelectActiveNode(null));
+
         internal string GetTreeSelectSemanticClass(string slot, string baseClass = null) =>
             TreeSelect?.GetPopupSemanticClass(slot, baseClass) ?? baseClass;
 
@@ -219,6 +251,8 @@ namespace AntDesign
         internal void RemoveNode(TreeNode<TItem> treeNode)
         {
             _allNodes.Remove(treeNode);
+            if (ActiveSelectNode == treeNode)
+                ActiveSelectNode = null;
             _nodeHasChanged = true;
             CallAfterRender(() =>
             {
@@ -578,6 +612,7 @@ namespace AntDesign
                 {
                     _searchValue = value;
                     SearchNodes();
+                    ResetSelectActiveNode();
                 }
             }
         }
@@ -1140,6 +1175,7 @@ namespace AntDesign
                 if (TreeSelect is not null)
                 {
                     IsCtrlKeyDown = true;
+                    ResetSelectActiveNode();
                 }
                 else
                 {

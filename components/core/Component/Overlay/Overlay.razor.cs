@@ -117,6 +117,11 @@ namespace AntDesign.Internal
         [Parameter]
         public AntDesign.Placement RequestedPlacement { get; set; }
 
+        // The trigger cascades a fixed reference. Pass the changing visibility
+        // explicitly so Blazor can detect an update with unchanged child content.
+        [Parameter]
+        public bool? RequestedVisible { get; set; }
+
         [Inject]
         private IDomEventListener DomEventListener { get; set; }
 
@@ -211,11 +216,12 @@ namespace AntDesign.Internal
             // Defer opening until after the trigger and overlay have element refs;
             // otherwise AddOverlayToBody exits before positioning and the popup
             // remains hidden even though the trigger thinks it is open.
-            if (_afterFirstRender && !_isOverlayShow && Trigger.Visible && !_preVisible)
+            var visible = RequestedVisible ?? Trigger.Visible;
+            if (_afterFirstRender && !_isOverlayShow && visible && !_preVisible)
             {
                 await Show(_overlayLeft, _overlayTop);
             }
-            else if (_afterFirstRender && _isOverlayShow && !Trigger.Visible && _preVisible)
+            else if (_afterFirstRender && _isOverlayShow && !visible && _preVisible)
             {
                 await Hide(true);
             }
@@ -224,7 +230,7 @@ namespace AntDesign.Internal
             {
                 await UpdatePosition(_overlayLeft, _overlayTop);
             }
-            _preVisible = Trigger.Visible;
+            _preVisible = visible;
             await base.OnParametersSetAsync();
         }
 
@@ -235,7 +241,7 @@ namespace AntDesign.Internal
                 _afterFirstRender = true;
                 DomEventListener.AddShared<JsonElement>("window", "beforeunload", Reloading);
 
-                if (Trigger.Visible && !_isOverlayShow)
+                if ((RequestedVisible ?? Trigger.Visible) && !_isOverlayShow)
                 {
                     await Show(_overlayLeft, _overlayTop);
                 }

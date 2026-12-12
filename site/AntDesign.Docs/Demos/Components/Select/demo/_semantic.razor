@@ -1,99 +1,17 @@
 @using AntDesign.Docs.Components
-@using AntDesign.Docs.Services
 
-<SemanticDomPreview Component="select" Language="@EffectiveLanguage" NodesOverride="@VisibleNodes" LocalPopup>
-    <ActiveContent Context="active">
-        @{ var showPlaceholder = active == "placeholder"; }
-        @* Select may notify while applying values. Install the current callback first so
-           previewing the empty state never writes it back to the user's selection. *@
-        <Flex RefBack="@_popupContainerRef" Direction="FlexDirection.Vertical" Gap="FlexGap.Middle" Align="FlexAlign.Center"
-              Style="position:absolute; margin-bottom:80px;">
-            <Segmented TValue="string" Options="@_modes" AriaLabel="segmented control" AriaOrientation="horizontal" Role="radiogroup" TabIndex="0" Value="@_mode" ValueChanged="@SwitchMode" />
-            @if (IsMultiple)
-            {
-                <Select TItemValue="string" TItem="string" Mode="SelectMode.Multiple" Open="@_semanticPopupOpen" OpenChanged="@OnSemanticOpenChanged"
-                        Placement="AntDesign.Placement.BottomLeft" AllowClear
-                        ValuesChanged="@((IEnumerable<string> values) => { if (!showPlaceholder) _values = values?.ToArray() ?? []; })"
-                        Values="@(showPlaceholder ? Array.Empty<string>() : _values)"
-                        MaxTagCount="AntDesign.Select.ResponsiveTag.Responsive" Placeholder="Please select"
-                        Style="width:300px" DataSource="_options" GetPopupContainer="@GetPopupContainerElement" ClassNames="_semanticClasses" Styles="_semanticStyles">
-                    <PrefixIcon>prefix</PrefixIcon>
-                </Select>
-            }
-            else
-            {
-                <Select TItemValue="string" TItem="string" Open="@_semanticPopupOpen" OpenChanged="@OnSemanticOpenChanged"
-                        Placement="AntDesign.Placement.BottomLeft" AllowClear Placeholder="Please select"
-                        ValueChanged="@((string value) => { if (!showPlaceholder) _value = value; })"
-                        Value="@(showPlaceholder ? null : _value)"
-                        Style="width:300px" DataSource="_options" GetPopupContainer="@GetPopupContainerElement" ClassNames="_semanticClasses" Styles="_semanticStyles">
-                    <PrefixIcon>prefix</PrefixIcon>
-                </Select>
-            }
-        </Flex>
-    </ActiveContent>
-</SemanticDomPreview>
+<SelectSemanticTemplate Component="select" Language="@Language" DefaultValue="aojunhao123" Context="preview">
+    <Select @key="preview.Multiple" TItemValue="string" TItem="string" Mode="@(preview.Multiple ? SelectMode.Multiple : SelectMode.Default)"
+            Open Placement="AntDesign.Placement.BottomLeft" AllowClear Placeholder="Please select"
+            ValueChanged="@preview.ValueChanged" Value="@(preview.Multiple ? null : preview.Value)"
+            ValuesChanged="@preview.ValuesChanged" Values="@(preview.Multiple ? preview.Values : null)"
+            MaxTagCount="AntDesign.Select.ResponsiveTag.Responsive" Style="width:300px" DataSource="_options"
+            BoundaryAdjustMode="TriggerBoundaryAdjustMode.None" GetPopupContainer="@preview.GetPopupContainer" ClassNames="@preview.ClassNames" Styles="@preview.Styles">
+        <PrefixIcon>prefix</PrefixIcon>
+    </Select>
+</SelectSemanticTemplate>
 
 @code {
-    [Parameter] public string Language { get; set; }
-    [Inject] private AntDesign.Extensions.Localization.ILocalizationService LocalizationService { get; set; }
-    private string EffectiveLanguage => string.IsNullOrWhiteSpace(Language) ? LocalizationService.CurrentCulture.Name : Language;
-    private string _mode = "single";
-    private bool IsMultiple => _mode == "multiple";
-    private bool _semanticPopupOpen = true;
-    private Task OnSemanticOpenChanged(bool _)
-    {
-        _semanticPopupOpen = true;
-        return Task.CompletedTask;
-    }
-    private static readonly string[] _singleNodeOrder = ["root", "prefix", "content", "placeholder", "clear", "input", "suffix", "popup.root", "popup.list", "popup.listItem"];
-    private static readonly string[] _multipleNodeOrder = ["root", "prefix", "content", "placeholder", "clear", "item", "itemContent", "itemRemove", "input", "suffix", "popup.root", "popup.list", "popup.listItem"];
-    private readonly ForwardRef _popupContainerRef = new();
-    private IReadOnlyList<SemanticDomNode> VisibleNodes
-    {
-        get
-        {
-            var nodes = SemanticDomCatalog.Get("select", EffectiveLanguage).ToDictionary(node => node.Name);
-            var order = _mode == "multiple" ? _multipleNodeOrder : _singleNodeOrder;
-            return order.Where(nodes.ContainsKey).Select(name => nodes[name] with { Version = null }).ToArray();
-        }
-    }
-    private static readonly SegmentedOption<string>[] _modes =
-    [
-        new("single", "Single"),
-        new("multiple", "Multiple")
-    ];
+    [Parameter] public string? Language { get; set; }
     private static readonly string[] _options = ["aojunhao123", "thinkasany", "meet-student"];
-    private string? _value = _options[0];
-    private string[] _values = [_options[0]];
-
-    private void SwitchMode(string mode)
-    {
-        _mode = mode;
-        _value = _options[0];
-        _values = [_options[0]];
-    }
-
-    private ElementReference GetPopupContainerElement(ElementReference _) => _popupContainerRef.Current;
-    private static readonly IReadOnlyDictionary<string, string> _semanticClasses = new Dictionary<string, string>
-    {
-        ["root"] = "semantic-mark-root",
-        ["prefix"] = "semantic-mark-prefix",
-        ["content"] = "semantic-mark-content",
-        ["placeholder"] = "semantic-mark-placeholder",
-        ["item"] = "semantic-mark-item",
-        ["itemContent"] = "semantic-mark-itemContent",
-        ["itemRemove"] = "semantic-mark-itemRemove",
-        ["input"] = "semantic-mark-input",
-        ["suffix"] = "semantic-mark-suffix",
-        ["clear"] = "semantic-mark-clear",
-        ["popup.root"] = "semantic-mark-popup-root",
-        ["popup.list"] = "semantic-mark-popup-list",
-        ["popup.listItem"] = "semantic-mark-popup-listItem"
-    };
-    private static readonly IReadOnlyDictionary<string, string> _semanticStyles = new Dictionary<string, string>
-    {
-        ["clear"] = "opacity: 1",
-        ["suffix"] = "margin-inline-end: 24px; opacity: 1",
-    };
 }

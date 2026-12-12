@@ -24,7 +24,7 @@
                             ImmediateOpenWidth="@ImmediatePopupWidth"
                             ImmediateOpenMaxWidth="@ImmediatePopupMaxWidth"
                             ImmediateOpenOnPointerDown
-                            ComplexAutoCloseAndVisible
+                            ComplexAutoCloseAndVisible="@(!KeepDropdownOpen)"
                             BoundaryAdjustMode="@BoundaryAdjustMode"
                             OnBeforeVisibleChange="@OnOverlayBeforeVisibleChangeAsync"
                             OnMouseEnter="@(() => { OnMouseEnter?.Invoke(); })"

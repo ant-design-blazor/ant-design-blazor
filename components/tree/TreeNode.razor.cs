@@ -324,11 +324,14 @@ namespace AntDesign
             return ParentNode?.ChildNodes ?? TreeComponent.ChildNodes;
         }
 
+        internal void RefreshActiveState() => InvokeStateHasChanged();
+
         private void SetTreeNodeClassMapper()
         {
             ClassMapper
                 .Add("ant-tree-treenode")
                 .If("ant-select-tree-treenode", () => TreeComponent.IsInTreeSelect)
+                .If("ant-select-tree-treenode-active", () => TreeComponent.ActiveSelectNode == this)
                 .If("ant-tree-treenode-disabled", () => Disabled)
                 .If("ant-tree-treenode-switcher-open", () => SwitcherOpen)
                 .If("ant-tree-treenode-switcher-close", () => SwitcherClose)

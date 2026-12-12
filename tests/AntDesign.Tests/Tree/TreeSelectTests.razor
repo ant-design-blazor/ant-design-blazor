@@ -126,7 +126,7 @@
             </TreeSelect>);
 
         cut.Render();
-        await cut.InvokeAsync(() => cut.Find(".ant-select-selection-item-remove").MouseDown());
+        await cut.InvokeAsync(() => cut.Find(".ant-select-selection-item-remove").Click());
 
         cut.WaitForAssertion(() => changedValues.Should().BeEmpty());
         changedItems.Should().BeEmpty();

@@ -170,28 +170,25 @@ public sealed class SemanticDomPreviewTests : DocumentationTestBase
     }
 
     [Fact]
-    public void Exposes_cascader_slots_and_highlights_its_portaled_popup()
+    public void Exposes_cascader_slots_and_scopes_highlights_to_its_local_popup()
     {
         JSInterop.Mode = JSRuntimeMode.Loose;
         JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true)
             .SetResult(new OverlayPosition { Placement = Placement.BottomLeft, ZIndex = 5000 });
-        var cut = Context.RenderComponent<SemanticDomPreview>(parameters => parameters
-            .Add(x => x.Component, "cascader")
-            .AddChildContent<CascaderSemanticPreview>());
+        var cut = Context.RenderComponent<Microsoft.AspNetCore.Components.DynamicComponent>(parameters => parameters
+            .Add(x => x.Type, AntDesign.Docs.GeneratedDemoIndex.SemanticDemos["cascader"]));
 
         var items = cut.FindAll(".adb-semantic-preview-item");
         Assert.Equal(new[]
         {
-            "clear", "content", "input", "item", "itemContent", "itemRemove", "placeholder", "popup.list", "popup.listItem", "popup.root", "prefix", "root", "suffix"
+            "root", "prefix", "content", "placeholder", "clear", "input", "suffix", "popup.root", "popup.list", "popup.listItem"
         }, items.Select(item => item.GetAttribute("data-semantic-node")).ToArray());
         Assert.Equal(new[]
         {
-            ".ant-select-clear", ".ant-select-content", ".ant-select-input",
-            ".ant-select-selection-item", ".ant-select-selection-item-content", ".ant-select-selection-item-remove",
-            ".ant-select-placeholder", ".ant-cascader-menu", ".ant-cascader-menu-item", ".ant-select-dropdown", ".ant-select-prefix",
-            ".ant-select", ".ant-select-suffix"
+            ".ant-select", ".ant-select-prefix", ".ant-select-content", ".ant-select-placeholder", ".ant-select-clear",
+            ".ant-select-input", ".ant-select-suffix", ".ant-select-dropdown", ".ant-cascader-menu", ".ant-cascader-menu-item"
         }, items.Select(item => item.GetAttribute("data-selector")).ToArray());
-        Assert.NotNull(cut.Find(".ant-select.ant-cascader"));
+        Assert.DoesNotContain("ant-select-focused", cut.Find(".ant-select.ant-cascader").ClassList);
         Assert.Equal("prefix", cut.Find(".ant-select-prefix").TextContent.Trim());
         Assert.Equal("DIV", cut.Find(".ant-select > .ant-select-prefix").TagName);
         Assert.DoesNotContain("padding-left", cut.Find(".ant-select-content").GetAttribute("style") ?? "");
@@ -203,6 +200,10 @@ public sealed class SemanticDomPreviewTests : DocumentationTestBase
         var css = cut.Find("style").TextContent;
         Assert.Contains("data-active-semantic=\"cascader-popup.root\"", css);
         Assert.Contains(".ant-select-dropdown", css);
+        Assert.DoesNotContain("body:has(", css);
+        cut.FindAll(".ant-segmented-item-input")[1].Change(true);
+        Assert.Equal(13, cut.FindAll(".adb-semantic-preview-item").Count);
+        Assert.NotNull(cut.Find(".ant-select-selection-item-remove"));
     }
 
     [Fact]

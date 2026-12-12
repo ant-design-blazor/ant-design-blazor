@@ -55,6 +55,23 @@
     }
 
     [Fact]
+    public async Task Read_only_open_ignores_internal_close_and_single_mode_skips_tag_measurements()
+    {
+        var cut = Context.RenderComponent<Select<string, string>>(p => p
+            .Add(x => x.Open, true)
+            .Add(x => x.MaxTagCount, AntDesign.Select.ResponsiveTag.Responsive)
+            .Add(x => x.DataSource, new[] { "A", "B" }));
+        Assert.False(cut.Instance.IsResponsive);
+        cut.WaitForAssertion(() => Assert.Equal("true", cut.Find("input").GetAttribute("aria-expanded")));
+        await cut.InvokeAsync(cut.Instance.CloseAsync);
+        Assert.Equal("true", cut.Find("input").GetAttribute("aria-expanded"));
+        cut.SetParametersAndRender(p => p.Add(x => x.Open, false));
+        Assert.False(cut.Instance.Open);
+        Assert.False(cut.FindComponent<AntDesign.Internal.OverlayTrigger>().Instance.Visible);
+        cut.WaitForAssertion(() => Assert.Equal("false", cut.Find("input").GetAttribute("aria-expanded")));
+    }
+
+    [Fact]
     public void Semantic_class_and_style_callbacks_apply_to_root_and_popup_slots()
     {
         JSInterop.Setup<string>(JSInteropConstants.OverlayComponentHelper.PrepareOverlayWidthForShow, _ => true).SetResult("120");

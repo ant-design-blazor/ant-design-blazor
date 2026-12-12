@@ -3,7 +3,7 @@
 @typeparam TItem
 
 <div class="@ClassMapper.Class" style="@Style" @ref="Ref">
-    <div class="ant-tree-list @(IsInTreeSelect ? "ant-select-tree-list" : null)">
+    <div @onmousemove="OnSelectPointerMove" class="ant-tree-list @(IsInTreeSelect ? "ant-select-tree-list" : null)">
         <div class="ant-tree-list-holder @(IsInTreeSelect ? "ant-select-tree-list-holder" : null)">
             <div class="ant-tree-list-holder-inner @(IsInTreeSelect ? "ant-select-tree-list-holder-inner" : null)">
             <CascadingValue Value="this" Name="Tree" IsFixed="@true">

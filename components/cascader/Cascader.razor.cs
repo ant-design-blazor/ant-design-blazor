@@ -156,11 +156,11 @@ namespace AntDesign
         private bool _showClearIcon;
         private string _displayText;
         private bool _initialized;
-        private bool _focused;
 
         protected override string OverlayClassName => GetSemanticClass("popup.root", "ant-cascader-dropdown ant-select-css-var ant-cascader-css-var");
 
         protected override string DefaultWidth => "";
+        protected override string ImmediatePopupWidthMode => "content-only";
 
         private Trigger[] OpenTriggers => ExpandTrigger switch
         {
@@ -227,7 +227,6 @@ namespace AntDesign
 
             _selectedType = SelectedTypeEnum.Click;
             _hoverSelectedNodes.Clear();
-            _focused = true;
         }
 
         /// <summary>
@@ -241,7 +240,7 @@ namespace AntDesign
                 _searchValue = string.Empty;
             }
 
-            _focused = false;
+            Focused = false;
         }
 
         /// <summary>
@@ -279,6 +278,8 @@ namespace AntDesign
             {
                 if (node.HasChildren)
                     SetSelectedNode(node, SelectedTypeEnum.Click);
+                else
+                    await NodeCheckboxChanged(node, !IsNodeChecked(node));
                 return;
             }
             SetSelectedNode(node, SelectedTypeEnum.Click);
@@ -318,31 +319,6 @@ namespace AntDesign
             if (node.Disabled || node.DisableCheckbox)
                 return;
 
-            SetNodeChecked(node, isChecked);
-            await InvokeAsync(StateHasChanged);
-            RefreshComponentState();
-        }
-
-        internal RenderFragment RenderCheckbox(CascaderNode node, bool isChecked, bool isIndeterminate) => builder =>
-        {
-            builder.OpenComponent<CascadingValue<string>>(0);
-            builder.AddAttribute(1, nameof(CascadingValue<string>.Name), "PrefixCls");
-            builder.AddAttribute(2, nameof(CascadingValue<string>.Value), "ant-cascader-checkbox");
-            builder.AddAttribute(3, nameof(CascadingValue<string>.IsFixed), true);
-            builder.AddAttribute(4, nameof(CascadingValue<string>.ChildContent), (RenderFragment)(checkboxBuilder =>
-            {
-                checkboxBuilder.OpenComponent<Checkbox>(0);
-                checkboxBuilder.AddAttribute(1, nameof(Checkbox.Checked), isChecked);
-                checkboxBuilder.AddAttribute(2, nameof(Checkbox.Indeterminate), isIndeterminate);
-                checkboxBuilder.AddAttribute(3, nameof(Checkbox.Disabled), node.Disabled || node.DisableCheckbox);
-                checkboxBuilder.AddAttribute(4, nameof(Checkbox.CheckedChanged), EventCallback.Factory.Create<bool>(this, value => NodeCheckboxChanged(node, value)));
-                checkboxBuilder.CloseComponent();
-            }));
-            builder.CloseComponent();
-        };
-
-        private void SetNodeChecked(CascaderNode node, bool isChecked)
-        {
             var leaves = GetCheckableLeaves(node).ToArray();
             if (leaves.Length == 0)
                 return;
@@ -354,7 +330,8 @@ namespace AntDesign
                 else checkedValues.Remove(leaf.Value);
             }
             ApplyCheckedValues(checkedValues);
-            _ = NotifyMultipleValueChanged();
+            await NotifyMultipleValueChanged();
+            RefreshComponentState();
         }
 
         private async Task NotifyMultipleValueChanged()
@@ -756,7 +733,7 @@ namespace AntDesign
                 .GetIf(() => "ant-select-single", () => !Multiple)
                 .Add("ant-select-css-var ant-cascader-css-var")
                 .If("ant-select-open", () => _dropdownOpened)
-                .If("ant-select-focused", () => _focused)
+                .If("ant-select-focused", () => Focused)
                 .If("ant-select-show-search", () => ShowSearch)
                 .If($"ant-select-lg", () => Size == InputSize.Large)
                 .If($"ant-select-sm", () => Size == InputSize.Small)
@@ -787,10 +764,8 @@ namespace AntDesign
         {
             _dropdownOpened = visible;
 
-            if (OpenChanged.HasDelegate)
-            {
-                await OpenChanged.InvokeAsync(visible);
-            }
+            // OverlayTrigger forwards OpenChanged. Notify the independent event once.
+            await OnOpenChange.InvokeAsync(visible);
 
             if (visible)
             {

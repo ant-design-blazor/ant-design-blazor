@@ -138,7 +138,7 @@
             ["width"] = "100%"
         };
 
-        if (Component.Equals("select", StringComparison.OrdinalIgnoreCase))
+        if (Component.ToLowerInvariant() is "select" or "tree-select" or "auto-complete" or "cascader")
         {
             // React's SelectSemanticTemplate aligns its control at the top of
             // the semantic preview column, whose list gives the row a 600px

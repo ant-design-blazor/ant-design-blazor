@@ -1590,33 +1590,34 @@ html.rtl .rc-footer-item-icon {
   direction: rtl;
   text-align: right;
 }
-.markdown ul > li {
+/* Semantic previews contain live components whose list items have their own layout. */
+.markdown ul > li:not(:where(.adb-semantic-preview-content *)) {
   margin-left: 20px;
   padding-left: 4px;
   list-style-type: circle;
 }
-.rtl .markdown ul > li {
+.rtl .markdown ul > li:not(:where(.adb-semantic-preview-content *)) {
   margin-right: 20px;
   margin-left: 0;
   padding-right: 4px;
   padding-left: 0;
 }
-.markdown ul > li:empty {
+.markdown ul > li:not(:where(.adb-semantic-preview-content *)):empty {
   display: none;
 }
-.markdown ol > li {
+.markdown ol > li:not(:where(.adb-semantic-preview-content *)) {
   margin-left: 20px;
   padding-left: 4px;
   list-style-type: decimal;
 }
-.ant-row-rtl .markdown ol > li {
+.ant-row-rtl .markdown ol > li:not(:where(.adb-semantic-preview-content *)) {
   margin-right: 20px;
   margin-left: 0;
   padding-right: 4px;
   padding-left: 0;
 }
-.markdown ul > li > p,
-.markdown ol > li > p {
+.markdown ul > li:not(:where(.adb-semantic-preview-content *)) > p,
+.markdown ol > li:not(:where(.adb-semantic-preview-content *)) > p {
   margin: 0.2em 0;
 }
 .markdown code {

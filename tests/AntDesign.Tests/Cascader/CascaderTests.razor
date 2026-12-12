@@ -219,8 +219,9 @@
         IEnumerable<string> selected = Array.Empty<string>();
         var cut = Render<AntDesign.Cascader>(@<AntDesign.Cascader Options="@options" Multiple Open="true" ValuesChanged="values => selected = values" />);
 
-        await cut.InvokeAsync(() => cut.Find("li[data-path-key='bamboo'] input.ant-checkbox-input")
-            .ChangeAsync(new Microsoft.AspNetCore.Components.ChangeEventArgs { Value = true }));
+        var branch = cut.Find("li[data-path-key='bamboo'] > .ant-cascader-checkbox");
+        Assert.NotNull(branch.QuerySelector(".ant-cascader-checkbox-inner"));
+        await cut.InvokeAsync(() => branch.Click());
 
         Assert.Equal(new[] { "fish", "cards" }, selected);
         Assert.NotEmpty(cut.FindAll(".ant-cascader-checkbox-checked"));
@@ -323,10 +324,20 @@
         IEnumerable<string> selected = Array.Empty<string>();
         var cut = Render<AntDesign.Cascader>(@<AntDesign.Cascader Options="@options" Multiple Open="true" ShowCheckedStrategy="CascaderCheckedStrategy.ShowParent" ValuesChanged="values => selected = values" />);
 
-        await cut.InvokeAsync(() => cut.Find("li[data-path-key='Bamboo'] input.ant-cascader-checkbox-input").ChangeAsync(new Microsoft.AspNetCore.Components.ChangeEventArgs { Value = true }));
+        await cut.InvokeAsync(() => cut.Find("li[data-path-key='bamboo'] > .ant-cascader-checkbox").Click());
 
         selected.Should().BeEquivalentTo(new[] { "fish", "cards" });
         cut.FindAll(".ant-cascader-checkbox-checked").Should().NotBeEmpty();
-        cut.Find(".ant-select-selection-item-content").TextContent.Should().Be("Bamboo");
+        cut.Find(".ant-select-selection-item-content").TextContent.Trim().Should().Be("Bamboo");
+
+        await cut.InvokeAsync(() => cut.Find("li[title='Bamboo']").Click());
+        await cut.InvokeAsync(() => cut.Find("li[title='Little']").Click());
+        await cut.InvokeAsync(() => cut.Find("li[title='Fish']").Click());
+        selected.Should().Equal("cards");
+        cut.Find("li[title='Bamboo']").GetAttribute("aria-checked").Should().Be("mixed");
+        cut.Find("li[title='Little'] > .ant-cascader-checkbox").ClassList.Should().Contain("ant-cascader-checkbox-indeterminate");
+        await cut.InvokeAsync(() => cut.Find("li[title='Cards']").Click());
+        selected.Should().BeEmpty();
+        cut.Find("li[title='Bamboo']").GetAttribute("aria-checked").Should().Be("false");
     }
 }

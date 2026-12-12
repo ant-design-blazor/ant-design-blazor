@@ -70,10 +70,10 @@
                   ["onclick"] = cascader._callbackFactory.Create(cascader, onClick),
                   ["onmouseover"] = cascader._callbackFactory.Create(cascader, e => cascader.NodeOnMouseOver(node))
                 };
-            <li class="@context.cascader.GetSemanticClass("popup.listItem", $"ant-cascader-menu-item {expandClass} {activeClass} {disabledClass} {loadingClass}".Trim())" style="@context.cascader.GetSemanticStyle("popup.listItem")" role="@(cascader.Multiple ? "menuitemcheckbox" : "menuitem")" title="@node.Label" aria-checked="@(cascader.Multiple ? checkedNode.ToString().ToLowerInvariant() : null)" aria-busy="@(node.IsLoading ? "true" : null)" data-path-key="@GetPathKey(node)" @attributes="events">
+            <li class="@context.cascader.GetSemanticClass("popup.listItem", $"ant-cascader-menu-item {expandClass} {activeClass} {disabledClass} {loadingClass}".Trim())" style="@context.cascader.GetSemanticStyle("popup.listItem")" role="@(cascader.Multiple ? "menuitemcheckbox" : "menuitem")" title="@node.Label" aria-checked="@(cascader.Multiple ? (indeterminateNode ? "mixed" : checkedNode.ToString().ToLowerInvariant()) : null)" aria-busy="@(node.IsLoading ? "true" : null)" data-path-key="@GetPathKey(node)" @attributes="events">
               @if (cascader.Multiple)
               {
-                <span @onclick:stopPropagation @onmouseover:stopPropagation>@cascader.RenderCheckbox(node, checkedNode, indeterminateNode)</span>
+                @cascader.RenderCheckbox(node, checkedNode, indeterminateNode)
               }
               <div class="ant-cascader-menu-item-content">
                 @node.Label
@@ -85,9 +85,7 @@
               else if (node.IsExpandable)
               {
                 <div class="ant-cascader-menu-item-expand-icon">
-                  <span role="img" aria-label="right" class="anticon anticon-right">
-                    <svg viewBox="64 64 896 896" focusable="false" data-icon="right" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M765.7 486.8L314.9 134.7A7.97 7.97 0 00302 141v77.3c0 4.9 2.3 9.6 6.1 12.6l360 281.1-360 281.1c-3.9 3-6.1 7.7-6.1 12.6V883c0 6.7 7.7 10.4 12.9 6.3l450.8-352.1a31.96 31.96 0 000-50.4z"></path></svg>
-                  </span>
+                  <RightOutlined />
                 </div>
               }
             </li>
@@ -119,15 +117,21 @@
                   ["onclick"] = cascader._callbackFactory.Create(cascader, onClick),
                 };
             var label = node.Label.Replace(cascader._searchValue, $"<span class=\"ant-cascader-menu-item-keyword\">{cascader._searchValue}</span>");
-            <li class="@cascader.GetSemanticClass("popup.listItem", $"ant-cascader-menu-item {expandClass} {activeClass} {disabledClass}".Trim())" style="@cascader.GetSemanticStyle("popup.listItem")" title="@node.Label" role="@(cascader.Multiple ? "menuitemcheckbox" : "menuitem")" aria-checked="@(cascader.Multiple ? checkedNode.ToString().ToLowerInvariant() : null)" data-path-key="@GetPathKey(node)" @attributes="events">
+            <li class="@cascader.GetSemanticClass("popup.listItem", $"ant-cascader-menu-item {expandClass} {activeClass} {disabledClass}".Trim())" style="@cascader.GetSemanticStyle("popup.listItem")" title="@node.Label" role="@(cascader.Multiple ? "menuitemcheckbox" : "menuitem")" aria-checked="@(cascader.Multiple ? (indeterminateNode ? "mixed" : checkedNode.ToString().ToLowerInvariant()) : null)" data-path-key="@GetPathKey(node)" @attributes="events">
               @if (cascader.Multiple)
               {
-                <span @onclick:stopPropagation>@cascader.RenderCheckbox(node, checkedNode, indeterminateNode)</span>
+                @cascader.RenderCheckbox(node, checkedNode, indeterminateNode)
               }
               @((MarkupString)label)
             </li>
           }
         </Template>;
+
+  private RenderFragment RenderCheckbox(CascaderNode node, bool isChecked, bool indeterminate) => @<span
+      class="@($"ant-cascader-checkbox{(isChecked ? " ant-cascader-checkbox-checked" : "")}{(indeterminate ? " ant-cascader-checkbox-indeterminate" : "")}{(node.Disabled || node.DisableCheckbox ? " ant-cascader-checkbox-disabled" : "")}")"
+      @onclick:stopPropagation @onmouseover:stopPropagation @onclick="() => NodeCheckboxChanged(node, !isChecked)">
+      <span class="ant-cascader-checkbox-inner"></span>
+  </span>;
 
   protected override RenderFragment RenderTriggerContent(ForwardRef forwardRef)
   {
