@@ -3,88 +3,94 @@
   "phase": 1,
   "source": {
     "repository": "ant-design",
-    "revision": "599b251da933709d7b25fc9e9018ed7f4c093b96",
-    "version": "6.6.4",
+    "revision": "bf7ab6fd4f786344d96bc8b818e14bdb09150522",
+    "version": "6.7.3",
     "generator": "@ant-design-blazor/react-css-baseline"
   },
   "themes": [
     {
-      "key": "blossom",
-      "path": "css/antd-v6/blossom.css",
-      "sha256": "b457d49a20e976592121fff5742ee3b16cbf0b43a64b3c05352182771418b938",
-      "bytes": 1018290
-    },
-    {
-      "key": "bootstrap",
-      "path": "css/antd-v6/bootstrap.css",
-      "sha256": "eb689fea043c9985966d091db06c71ff3f98aa180e0d5d5e569cbea49c54e909",
-      "bytes": 1018789
-    },
-    {
-      "key": "cartoon",
-      "path": "css/antd-v6/cartoon.css",
-      "sha256": "21e340fd95e85606c02a78d802501c014cc65637b96ee9c5ea4a988d9e349e8e",
-      "bytes": 1018964
-    },
-    {
-      "key": "dark",
-      "path": "css/antd-v6/dark.css",
-      "sha256": "f2bfa291f1aa604f1419faa3920e5c69fea56d8a538e141f1a028d653e8ac82f",
-      "bytes": 1020829
-    },
-    {
-      "key": "geek",
-      "path": "css/antd-v6/geek.css",
-      "sha256": "cbb0048e141239169b737e5bf232142cb93460e30c3cd9043c07b74e023367c4",
-      "bytes": 1019340
-    },
-    {
-      "key": "glass",
-      "path": "css/antd-v6/glass.css",
-      "sha256": "d459cadafc9be2d2f67a87361022fa1a8db7c86faf00cdf73af4466f8e69358b",
-      "bytes": 1020418
-    },
-    {
-      "key": "illustration",
-      "path": "css/antd-v6/illustration.css",
-      "sha256": "0c8898e12004fd0c8f797fa63138777a6b635be81047c2152929a9209c65a3a9",
-      "bytes": 1018504
-    },
-    {
-      "key": "lark",
-      "path": "css/antd-v6/lark.css",
-      "sha256": "1f086fcfda7ba5412bb1d380f8ca879f947dda84f87059240dcade34f16d1c2c",
-      "bytes": 1018263
-    },
-    {
       "key": "light",
       "path": "css/antd-v6/light.css",
-      "sha256": "ab1e175c66c9d0dddba20b221a83098557cdcfc174b0732e0c01df00de7886a1",
-      "bytes": 1018362
+      "sha256": "62e47f59fafa587396cfc0966e4796a1a4ff84ccd90c43866f7e7cd5643a1dbe",
+      "bytes": 1019967
     },
     {
       "key": "mui",
       "path": "css/antd-v6/mui.css",
-      "sha256": "c02993bc83068a3f069844ef8786a3f755006f2071cb21ba24fa0f42010f3aa5",
-      "bytes": 1021035
-    },
-    {
-      "key": "serene",
-      "path": "css/antd-v6/serene.css",
-      "sha256": "6cba6f83c9a2771abd3aa161a76f2db64c272753ad249da26e1d46fc5055bbac",
-      "bytes": 1017482
+      "sha256": "40b09273f10522c2ecbae48f605e306b2ea21e5212331905d809588f153fceff",
+      "bytes": 1022670
     },
     {
       "key": "shadcn",
       "path": "css/antd-v6/shadcn.css",
-      "sha256": "e8bb495a6008e58284bb1a22e7610ad9a6a2f392c6d807c53392519866246733",
-      "bytes": 1017611
+      "sha256": "36aa93b078821ebdc28b80c9e355773a62ab33c9c4da4831da951357143a6f63",
+      "bytes": 1019216
+    },
+    {
+      "key": "bootstrap",
+      "path": "css/antd-v6/bootstrap.css",
+      "sha256": "5e51e2aeba7d415fd39328d112185f45bee083f15d3a4d08e62e73b5b63ac94b",
+      "bytes": 1020394
+    },
+    {
+      "key": "cartoon",
+      "path": "css/antd-v6/cartoon.css",
+      "sha256": "ff3f382171247b6204303186b8a744ec28ffd88311a96b0bdfc39d173997b827",
+      "bytes": 1020600
+    },
+    {
+      "key": "dark",
+      "path": "css/antd-v6/dark.css",
+      "sha256": "dd2c310f16ea8e979ed437f4e90b982165bb7a5c65ffe397220ab84c0b64e824",
+      "bytes": 1022441
+    },
+    {
+      "key": "illustration",
+      "path": "css/antd-v6/illustration.css",
+      "sha256": "0db2d0219f38e36556075dabf7cea11baae39e5cd742b2a365779dc0bba3fbdb",
+      "bytes": 1020109
+    },
+    {
+      "key": "glass",
+      "path": "css/antd-v6/glass.css",
+      "sha256": "3b13b753bad0ca4723038668f468a40836380f16a82003c767f850484e1c6e8c",
+      "bytes": 1022054
+    },
+    {
+      "key": "geek",
+      "path": "css/antd-v6/geek.css",
+      "sha256": "579191b86415ef1fcd859b3c6f0a705f445fabc6d9ee200cae731b957cf7da30",
+      "bytes": 1020975
+    },
+    {
+      "key": "lobe",
+      "path": "css/antd-v6/lobe.css",
+      "sha256": "3c62f7e372da5833817e79526a47ef82c70ad2698165753525453d289251af25",
+      "bytes": 1020851
+    },
+    {
+      "key": "lark",
+      "path": "css/antd-v6/lark.css",
+      "sha256": "efd3cb60b8b78e6f68b5798648aa3561681523ace5a47ab765d2a75274fd7f90",
+      "bytes": 1019898
+    },
+    {
+      "key": "blossom",
+      "path": "css/antd-v6/blossom.css",
+      "sha256": "73124b15342e00bfdba8348bc75305bf1769c91b723c15ddde78fb3ec2428654",
+      "bytes": 1019926
     },
     {
       "key": "v4",
       "path": "css/antd-v6/v4.css",
-      "sha256": "e519e9c112b23079ee4ee00cf636df66d52ea02cb924235dec00163f2d9a3f8f",
-      "bytes": 1018259
+      "sha256": "5a757e7df0f89fb4aee064122bd44a779d257e756715cddc62dd7c1dfe37c4da",
+      "bytes": 1024723
+    },
+    {
+      "key": "serene",
+      "path": "css/antd-v6/serene.css",
+      "sha256": "937dfaeab70569b6d5a9e7f4948f08b3ec36cd0afa0c702f485de8c83686e416",
+      "bytes": 1018772
     }
   ]
 }

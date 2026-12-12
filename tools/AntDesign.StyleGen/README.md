@@ -2,6 +2,8 @@
 
 从 React `ant-design` 的指定 Git revision 重新生成 Blazor v6 的迁移输入、强类型 Token、React CSS 基准和颜色算法测试快照：
 
+当前发布基线为 `6.7.3`。使用单独的 React 检出目录时，设置 `ANTD_PATH` 可让测试和进度审计读取同一份源码及其生成的 `components/version/token*.json`。同步命令使用 `--antd-path "$ANTD_PATH"`。同步器通过 React 服务端渲染执行上游预览主题 hook，C# 预览配置和 CSS 提取共用解析结果，包括调色板、展开属性和动态表达式。
+
 ## React API canonical IR
 
 React API 是迁移的唯一源头。先从 React 组件源码提取 Props、继承的 Props、原始
@@ -78,7 +80,7 @@ node tools/AntDesign.StyleGen/src/extract-react-v6-api-migrations.mjs \
 node tools/AntDesign.StyleGen/src/extract-react-tag-api-diff.mjs \
   /Volumes/Data/GitHub/ant-design \
   4.24.16 \
-  6.6.4 \
+  6.7.3 \
   docs/antd-v6/react-v4-v6-api-diff.json
 ```
 

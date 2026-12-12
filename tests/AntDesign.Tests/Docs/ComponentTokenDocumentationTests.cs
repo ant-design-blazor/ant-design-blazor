@@ -71,7 +71,7 @@ public sealed class ComponentTokenDocumentationTests : AntDesignTestBase
         var cut = RenderComponent<ComponentTokenDocumentation>(parameters => parameters
             .Add(x => x.Component, "time-picker").Add(x => x.Language, "en-US"));
         Assert.Equal(40, cut.FindAll(".component-token-documentation .component-token-table table tbody tr").Count);
-        Assert.Equal(63, cut.FindAll(".component-token-documentation .global-token-table tbody tr").Count);
+        Assert.Equal(69, cut.FindAll(".component-token-documentation .global-token-table tbody tr").Count);
     }
 
     [Theory]
@@ -90,7 +90,7 @@ public sealed class ComponentTokenDocumentationTests : AntDesignTestBase
     }
 
     [Fact]
-    public void Token_groups_match_the_React_collapsible_headers_and_toggle_independently()
+    public async System.Threading.Tasks.Task Token_groups_match_the_React_collapsible_headers_and_toggle_independently()
     {
         var cut = RenderComponent<ComponentTokenDocumentation>(parameters => parameters
             .Add(x => x.Component, "select").Add(x => x.Language, "en-US"));
@@ -106,12 +106,12 @@ public sealed class ComponentTokenDocumentationTests : AntDesignTestBase
         Assert.Equal(24, cut.FindAll(".component-token-table tbody tr").Count);
         Assert.Equal(62, cut.FindAll(".global-token-table tbody tr").Count);
 
-        headers[0].Click();
+        await headers[0].ClickAsync(new());
         Assert.Equal("false", cut.FindAll(".component-token-section-heading")[0].GetAttribute("aria-expanded"));
         Assert.Empty(cut.FindAll(".component-token-table tbody tr"));
         Assert.Equal(62, cut.FindAll(".global-token-table tbody tr").Count);
 
-        cut.FindAll(".component-token-section-heading")[1].Click();
+        await cut.FindAll(".component-token-section-heading")[1].ClickAsync(new());
         Assert.Empty(cut.FindAll(".global-token-table tbody tr"));
     }
 
@@ -160,12 +160,12 @@ public sealed class ComponentTokenDocumentationTests : AntDesignTestBase
     public void Qrcode_renders_the_global_tokens_it_uses_in_both_locales()
     {
         var cut = RenderComponent<ComponentTokenDocumentation>(parameters => parameters.Add(x => x.Component, "qr-code"));
-        Assert.Equal(12, cut.FindAll(".global-token-table tbody tr").Count);
+        Assert.Equal(10, cut.FindAll(".global-token-table tbody tr").Count);
         Assert.Contains("rgba(0, 0, 0, 0.88)", cut.Markup);
         Assert.Contains("Default text color", cut.Markup);
 
         cut.SetParametersAndRender(parameters => parameters.Add(x => x.Language, "zh-CN"));
-        Assert.Equal(12, cut.FindAll(".global-token-table tbody tr").Count);
+        Assert.Equal(10, cut.FindAll(".global-token-table tbody tr").Count);
         Assert.Contains("最深的文本色", cut.Find(".global-token-table").TextContent);
         Assert.Equal(ComponentTokenCatalog.GetGlobal("QRCode").Count, ComponentTokenCatalog.GetGlobal("qr-code").Count);
     }
@@ -214,7 +214,7 @@ public sealed class ComponentTokenDocumentationTests : AntDesignTestBase
             .Add(x => x.Component, "anchor")
             .Add(x => x.Language, language));
 
-        Assert.Equal(12, cut.FindAll(".global-token-table tbody tr").Count);
+        Assert.Equal(11, cut.FindAll(".global-token-table tbody tr").Count);
         Assert.DoesNotContain(cut.FindAll(".global-token-table tbody tr"),
             item => item.Children[0].TextContent.Trim() == "colorPrimaryBorder");
     }

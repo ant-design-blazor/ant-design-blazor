@@ -17,7 +17,7 @@ namespace AntDesign.Docs.Shared
     public partial class HeaderMenu : ComponentBase, IDisposable
     {
         // Keep this aligned with the current React v6 documentation package.
-        private const string VersionLabel = "6.7.1";
+        private const string VersionLabel = AntDesign.Theming.GeneratedComponentTokens.UpstreamVersion;
 
         private sealed record VersionOption(string Label, string Url);
 

@@ -54,6 +54,12 @@
     "source": ".dumi/pages/index/components/ThemePreview/previewThemes/index.ts"
   },
   {
+    "key": "lobe",
+    "name": "LobeHub",
+    "appearance": "light",
+    "source": ".dumi/pages/index/components/ThemePreview/previewThemes/index.ts"
+  },
+  {
     "key": "lark",
     "name": "Document",
     "appearance": "light",

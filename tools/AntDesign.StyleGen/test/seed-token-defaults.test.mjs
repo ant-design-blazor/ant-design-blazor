@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { reactRoot } from './upstream.mjs';
 import { extractSeedTokenDefaults, renderSeedTokenDefaults } from '../src/seed-token-defaults.mjs';
 
 test('React seed defaults preserve object spreads, empty strings, zeroes, booleans, and template literals', () => {
@@ -10,8 +11,7 @@ test('React seed defaults preserve object spreads, empty strings, zeroes, boolea
 
 test('generated C# seed defaults match the pinned React source', () => {
   const root = new URL('../../../', import.meta.url);
-  const inventory = JSON.parse(readFileSync(new URL('docs/antd-v6/semantic-dom-inventory.json', root), 'utf8'));
-  const source = readFileSync(new URL(`${inventory.source.path}/theme/themes/seed.ts`, root), 'utf8');
+  const source = readFileSync(new URL('components/theme/themes/seed.ts', reactRoot), 'utf8');
   const generated = readFileSync(new URL('components/theming/GeneratedThemeTokens.cs', root), 'utf8');
   assert.ok(generated.includes(renderSeedTokenDefaults(source)));
   const defaults = extractSeedTokenDefaults(source);

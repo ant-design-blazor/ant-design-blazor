@@ -13,8 +13,8 @@
       "pending": 0
     },
     "themes": {
-      "total": 13,
-      "migrated": 17,
+      "total": 14,
+      "migrated": 14,
       "pending": 0
     },
     "algorithms": {
@@ -87,8 +87,8 @@
       "pending": 0
     },
     "componentGlobalTokenRows": {
-      "total": 1464,
-      "migrated": 1464,
+      "total": 1473,
+      "migrated": 1473,
       "pending": 0
     }
   },

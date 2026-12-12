@@ -2,15 +2,26 @@
   "schemaVersion": 1,
   "upstream": {
     "repository": "ant-design",
-    "revision": "599b251da933709d7b25fc9e9018ed7f4c093b96"
+    "revision": "bf7ab6fd4f786344d96bc8b818e14bdb09150522",
+    "version": "6.7.3"
   },
   "outputs": {
     "ir": ".vibedev/generated/antd-v6/ir/style-ir.json",
+    "iconCategories": ".vibedev/generated/antd-v6/icon-categories.tsv",
+    "iconCategoriesSource": "site/AntDesign.Docs/Services/IconSearchCategories.g.cs",
     "components": "components/theming/GeneratedComponentTokens.cs",
     "theme": "components/theming/GeneratedThemeTokens.cs",
+    "themeReference": "tests/AntDesign.Tests/Theming/Fixtures/react-theme-tokens.json",
+    "globalTokenDefaults": "docs/antd-v6/react-global-token-defaults.json",
     "shortcuts": "components/theming/ThemeTokenProperties.cs",
     "themes": "components/theming/GeneratedPreviewThemes.cs",
+    "globalTokenDocs": [
+      "docs/customize-theme.en-US.md",
+      "docs/customize-theme.zh-CN.md"
+    ],
     "reactBaseline": ".vibedev/generated/antd-v6/react-baseline",
+    "themeCss": "components/wwwroot/css/antd-v6/manifest.json",
+    "compactCss": "components/wwwroot/css/antd-v6/docs-theme-modes.manifest.json",
     "colorTests": ".vibedev/generated/antd-v6/color-test-cases.json",
     "structure": ".vibedev/generated/antd-v6/structure-report.json"
   },

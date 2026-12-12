@@ -166,6 +166,7 @@
     <Error Condition="!Exists('$(MSBuildThisFileDirectory)wwwroot\css\antd-v6\glass.css')" Text="The Ant Design v6 glass CSS is missing." />
     <Error Condition="!Exists('$(MSBuildThisFileDirectory)wwwroot\css\antd-v6\geek.css')" Text="The Ant Design v6 geek CSS is missing." />
     <Error Condition="!Exists('$(MSBuildThisFileDirectory)wwwroot\css\antd-v6\lark.css')" Text="The Ant Design v6 lark CSS is missing." />
+    <Error Condition="!Exists('$(MSBuildThisFileDirectory)wwwroot\css\antd-v6\lobe.css')" Text="The Ant Design v6 lobe CSS is missing." />
     <Error Condition="!Exists('$(MSBuildThisFileDirectory)wwwroot\css\antd-v6\blossom.css')" Text="The Ant Design v6 blossom CSS is missing." />
     <Error Condition="!Exists('$(MSBuildThisFileDirectory)wwwroot\css\antd-v6\v4.css')" Text="The Ant Design v6 v4 CSS is missing." />
     <Error Condition="!Exists('$(MSBuildThisFileDirectory)wwwroot\css\antd-v6\serene.css')" Text="The Ant Design v6 serene CSS is missing." />

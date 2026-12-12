@@ -2,15 +2,15 @@
   "schemaVersion": 1,
   "upstream": {
     "repository": "ant-design",
-    "revision": "599b251da933709d7b25fc9e9018ed7f4c093b96",
-    "version": "6.6.4"
+    "revision": "bf7ab6fd4f786344d96bc8b818e14bdb09150522",
+    "version": "6.7.3"
   },
   "generator": {
     "name": "@ant-design-blazor/style-generator",
     "version": "0.1.0"
   },
-  "generatedAt": "2026-12-02T16:13:04.089Z",
-  "sourcePath": "/Volumes/Data/GitHub/ant-design",
+  "generatedAt": "bf7ab6fd4f786344d96bc8b818e14bdb09150522",
+  "sourcePath": "<antd-path>",
   "artifacts": {
     "ir": "style-ir.json",
     "components": "components.json",

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": {
     "repository": "ant-design/ant-design",
-    "revision": "599b251da933709d7b25fc9e9018ed7f4c093b96",
+    "revision": "bf7ab6fd4f786344d96bc8b818e14bdb09150522",
     "entry": "components/theme/getDesignToken.ts"
   },
   "scenarios": [

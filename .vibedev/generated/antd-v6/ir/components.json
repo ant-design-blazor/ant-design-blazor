@@ -25,10 +25,10 @@
     "hasTokenTable": true,
     "tokenDefinitions": [
       {
-        "name": "borderRadius",
+        "name": "containerBorderRadius",
         "type": "CSSProperties['borderRadius']",
-        "description": "组件圆角",
-        "descriptionEn": "Border radius of alert"
+        "description": "容器圆角",
+        "descriptionEn": "Border radius of the container"
       },
       {
         "name": "defaultPadding",

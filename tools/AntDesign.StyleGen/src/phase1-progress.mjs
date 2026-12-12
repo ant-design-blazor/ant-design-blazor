@@ -21,7 +21,8 @@ const structureMigrated = semanticEntries.filter(entry => entry.migrationStatus 
 const semanticCoverage = getSemanticCatalogCoverage(inventory, semanticCatalog, semanticMdCatalog);
 const metric = (total, migrated) => ({ total, migrated, pending: Math.max(total - migrated, 0) });
 
-const reactComponentsRoot = process.argv[4] ? path.resolve(process.argv[4], 'components')
+const reactRoot = process.argv[4] || process.env.ANTD_PATH;
+const reactComponentsRoot = reactRoot ? path.resolve(reactRoot, 'components')
   : path.resolve(repoRoot, inventory.source?.path ?? '../ant-design/components');
 const previewThemes = extractPreviewThemeMetadata(fs.readFileSync(
   path.resolve(reactComponentsRoot, '../.dumi/pages/index/components/ThemePreview/previewThemes/index.ts'), 'utf8'));

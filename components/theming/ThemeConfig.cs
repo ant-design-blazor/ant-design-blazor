@@ -54,6 +54,7 @@ namespace AntDesign.Theming
             var values = new Dictionary<string, string>(StringComparer.Ordinal);
             foreach (var tokenProperty in typeof(TToken).GetProperties())
             {
+                if (tokenProperty.IsDefined(typeof(ObsoleteAttribute), false)) continue;
                 var value = tokenProperty.GetValue(token);
                 if (value == null || value is string text && string.IsNullOrWhiteSpace(text)) continue;
                 if (value is byte or sbyte or short or ushort or int or uint or long or ulong or float or double or decimal
@@ -181,7 +182,7 @@ namespace AntDesign.Theming
             if (value == null) return result;
             foreach (var property in value.GetType().GetProperties(BindingFlags.Instance | BindingFlags.Public))
             {
-                if (!property.CanRead || property.PropertyType.IsClass && property.PropertyType != typeof(string)) continue;
+                if (!property.CanRead || property.IsDefined(typeof(ObsoleteAttribute), false) || property.PropertyType.IsClass && property.PropertyType != typeof(string)) continue;
                 var item = property.GetValue(value);
                 var serialized = SerializeScalar(item);
                 if (serialized != null) result[ToCamelCase(property.Name)] = serialized;

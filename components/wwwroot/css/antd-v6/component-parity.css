@@ -415,3 +415,6 @@ html[data-theme='dark'] .ant-empty-img-simple-path {
     0% { background-position: -66.6667% 100%, 0 0; }
     100% { background-position: calc(166.667% + 233.333% * var(--ant-typography-shimmer-wait-time, 1) / var(--ant-typography-shimmer-motion-time, 1)) 100%, 0 0; }
 }
+
+/* Table filter checkboxes should inherit the filter text weight. */
+.ant-checkbox .ant-checkbox-input { font-weight: inherit; }

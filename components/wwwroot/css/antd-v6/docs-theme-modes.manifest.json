@@ -1,8 +1,8 @@
 {
   "upstream": {
     "repository": "ant-design",
-    "revision": "599b251da933709d7b25fc9e9018ed7f4c093b96",
-    "version": "6.6.4"
+    "revision": "bf7ab6fd4f786344d96bc8b818e14bdb09150522",
+    "version": "6.7.3"
   },
   "generator": {
     "name": "@ant-design-blazor/react-css-baseline",
@@ -13,12 +13,12 @@
     {
       "key": "light-compact",
       "file": "light-compact.css",
-      "sha256": "b335f304d00d16905511c286bafb4aa28eac64ac2cab180de74f85a915f57b8c"
+      "sha256": "67310bce30a40cd894a885cbef018e91ac447905330b0a7a430539c213962bc5"
     },
     {
       "key": "dark-compact",
       "file": "dark-compact.css",
-      "sha256": "1a1c1969c4da6eb6e5788a0df1493e2c204b57a9cddf38881aec59776fa1e99a"
+      "sha256": "9bfa317902db68e69e6e2d6943cc2a3ccb31c596edcacf6ef7b69e6bd804c932"
     }
   ]
 }

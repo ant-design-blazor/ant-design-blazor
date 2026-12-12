@@ -1,7 +1,11 @@
 {
   "valid": true,
-  "componentTokenCount": 73,
+  "componentTokenCount": 488,
+  "globalTokenCount": 234,
+  "globalShortcutCount": 246,
   "missingComponentTokens": [],
   "missingThemeFields": [],
-  "missingShortcuts": []
+  "missingShortcuts": [],
+  "missingGlobalDefinitions": [],
+  "globalDocsMissing": []
 }

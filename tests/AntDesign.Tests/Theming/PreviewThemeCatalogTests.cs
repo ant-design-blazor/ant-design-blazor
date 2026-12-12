@@ -16,6 +16,7 @@ namespace AntDesign.Tests.Theming
             Assert.Equal("Document", GeneratedPreviewThemes.All.Single(theme => theme.Key == "lark").Name);
             var lobe = GeneratedPreviewThemes.All.Single(theme => theme.Key == "lobe");
             Assert.Equal("LobeHub", lobe.Name);
+            Assert.Equal(89, lobe.Tokens.Count);
             Assert.Equal("#222222", lobe.Tokens["colorPrimary"]);
             Assert.Equal("#ffffff", lobe.Tokens["colorBgBase"]);
             Assert.Empty(lobe.Unresolved);

@@ -17,6 +17,7 @@ namespace AntDesign
         public static readonly GlobalTheme Glass = new(nameof(Glass).ToLowerInvariant(), V6("glass"));
         public static readonly GlobalTheme Geek = new(nameof(Geek).ToLowerInvariant(), V6("geek"));
         public static readonly GlobalTheme Lark = new(nameof(Lark).ToLowerInvariant(), V6("lark"));
+        public static readonly GlobalTheme Lobe = new(nameof(Lobe).ToLowerInvariant(), V6("lobe"));
         public static readonly GlobalTheme Blossom = new(nameof(Blossom).ToLowerInvariant(), V6("blossom"));
         public static readonly GlobalTheme V4 = new(nameof(V4), V6("v4"));
         public static readonly GlobalTheme Serene = new(nameof(Serene).ToLowerInvariant(), V6("serene"));

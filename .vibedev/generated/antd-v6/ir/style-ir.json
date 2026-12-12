@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "upstream": {
     "repository": "ant-design",
-    "revision": "599b251da933709d7b25fc9e9018ed7f4c093b96",
-    "version": "6.6.4"
+    "revision": "bf7ab6fd4f786344d96bc8b818e14bdb09150522",
+    "version": "6.7.3"
   },
   "generator": {
     "name": "@ant-design-blazor/style-generator",
@@ -26,16 +26,16 @@
       "reserved": false
     },
     {
-      "name": "borderRadius",
+      "name": "containerBorderRadius",
       "kind": "component",
       "type": "color",
       "sourceType": "CSSProperties['borderRadius']",
-      "description": "组件圆角",
-      "descriptionEn": "Border radius of alert",
+      "description": "容器圆角",
+      "descriptionEn": "Border radius of the container",
       "defaultValue": "8",
       "documented": true,
       "value": null,
-      "cssVariable": "--ant-alert-border-radius",
+      "cssVariable": "--ant-alert-container-border-radius",
       "component": "alert",
       "source": "components/alert/style/index.ts",
       "reserved": false
@@ -10507,6 +10507,12 @@
     {
       "key": "geek",
       "name": "Geek",
+      "appearance": "light",
+      "source": ".dumi/pages/index/components/ThemePreview/previewThemes/index.ts"
+    },
+    {
+      "key": "lobe",
+      "name": "LobeHub",
       "appearance": "light",
       "source": ".dumi/pages/index/components/ThemePreview/previewThemes/index.ts"
     },

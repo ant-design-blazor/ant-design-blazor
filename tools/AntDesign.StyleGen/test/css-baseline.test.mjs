@@ -40,12 +40,13 @@ test('generates the phase-one React CSS catalog for all components and themes', 
     assert.equal(components.total, 72);
     assert.equal(components.generated, 72);
     assert.deepEqual(components.unsupported, []);
-    assert.equal(themes.length, 13);
+    assert.equal(themes.length, 14);
     assert.deepEqual(docsThemeModes.map((theme) => theme.key), ['light-compact', 'dark-compact']);
-    assert.equal(manifest.upstream.version, '6.6.4');
-    assert.ok(manifest.artifacts.length >= 72 * 13);
+    assert.equal(manifest.upstream.version, '6.7.3');
+    assert.ok(manifest.artifacts.length >= 72 * 14);
     assert.ok(existsSync(join(output, 'themes', 'light.css')));
     assert.ok(existsSync(join(output, 'themes', 'serene.css')));
+    assert.ok(existsSync(join(docsThemeOutput, 'lobe.css')));
     assert.ok(existsSync(join(output, 'themes', 'light-compact.css')));
     assert.ok(existsSync(join(output, 'themes', 'dark-compact.css')));
     assert.equal(await readFile(join(docsThemeOutput, 'light-compact.css'), 'utf8'), await readFile(join(output, 'themes', 'light-compact.css'), 'utf8'));

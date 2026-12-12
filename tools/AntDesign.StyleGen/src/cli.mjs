@@ -6,16 +6,16 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createArtifact, createBaseline, readBaseline, sha256, writeBaseline } from './baseline.mjs';
 import { compareArtifactSets, compareCss } from './style-diff.mjs';
-import { generateReactCssBaseline } from './react-css-baseline.mjs';
+import { generateReactCssBaseline, publishThemeCss } from './react-css-baseline.mjs';
 import { generateIconCategoriesSource, syncAntDesignIconCategories } from './icon-categories.mjs';
 import { csharpTokenType, extractComponentTokenDefinitions, mergeDocumentedComponentTokens } from './component-tokens.mjs';
 import { globalTokenDefaults, syncGlobalTokenDocs } from './global-token-docs.mjs';
 import { collectComponentGlobalTokens, renderComponentGlobalTokenCatalog } from './component-global-tokens.mjs';
 import { renderSeedTokenDefaults } from './seed-token-defaults.mjs';
 import { generateReactThemeReference } from './react-theme-reference.mjs';
-import { extractPreviewThemeMetadata, extractPreviewAlgorithm, extractCompatibleV4Defaults } from './preview-theme-metadata.mjs';
+import { extractPreviewThemeMetadata } from './preview-theme-metadata.mjs';
 import { syncColorSpec } from './color-spec-catalog.mjs';
-import ts from 'typescript';
+import { loadReactPreview } from './react-preview-runtime.mjs';
 
 const usage = `Usage:
   node src/cli.mjs sync --antd-path <path> [--blazor-path <path>] [--revision <revision>] --output <path>
@@ -24,7 +24,7 @@ const usage = `Usage:
   node src/cli.mjs generate-csharp-theme-tokens --antd-path <path> --output <GeneratedThemeTokens.cs>
   node src/cli.mjs generate-theme-reference --antd-path <path> --output <react-theme-tokens.json>
   node src/cli.mjs sync-color-spec --antd-path <path> --output <ColorSpecCatalog.g.cs> [--check]
-  node src/cli.mjs generate-preview-theme-catalog --ir <themes.json> --output <GeneratedPreviewThemes.cs>
+  node src/cli.mjs generate-preview-theme-catalog --antd-path <path> --ir <themes.json> --output <GeneratedPreviewThemes.cs>
   node src/cli.mjs sync-v6 --antd-path <path> [--blazor-path <path>] [--revision <revision>] [--output <path>]
   node src/cli.mjs export-llms --docs-url <running-docs-site-url> --output <static-site-root>
   node src/cli.mjs generate-llms-tokens --ir <style-ir.json> --antd-path <path> --output <llms-tokens.json>
@@ -163,41 +163,10 @@ async function discoverBlazorComponents(componentsPath) {
 async function discoverThemes(themePath, root) {
   const indexPath = join(themePath, 'index.ts');
   const source = await readFile(indexPath, 'utf8');
-  const themeNames = [...source.matchAll(/name:\s+locale\.([A-Za-z0-9]+)/g)].map((match) => match[1]);
   const sourcePath = relative(root, indexPath).replaceAll('\\', '/');
-  const labels = {
-    default: 'Ant Design',
-    dark: 'Dark',
-    mui: 'MUI',
-    shadcn: 'shadcn',
-    bootstrap: 'Bootstrap',
-    cartoon: 'Cartoon',
-    illustration: 'Illustration',
-    glass: 'Glass',
-    geek: 'Geek',
-    lark: 'Document',
-    blossom: 'Blossom',
-    v4: 'Ant Design V4',
-    serene: 'Serene',
-  };
-  const themes = themeNames.map((key) => ({
-    key: key === 'default' ? 'light' : key,
-    name: labels[key] ?? key,
-    appearance: key === 'dark' ? 'dark' : 'light',
-    source: sourcePath,
+  return extractPreviewThemeMetadata(source).map(({ key, name }) => ({
+    key, name, appearance: key === 'dark' ? 'dark' : 'light', source: sourcePath,
   }));
-  const overlays = await readJson(join(new URL('..', import.meta.url).pathname, 'fixtures/react-preview-themes/catalog.json'), 'supplemental React preview theme catalog');
-  for (const overlay of overlays) {
-    if (themes.some((theme) => theme.key === overlay.key)) continue;
-    const index = themes.findIndex((theme) => theme.key === overlay.insertAfter);
-    themes.splice(index < 0 ? themes.length : index + 1, 0, {
-      key: overlay.key,
-      name: overlay.name,
-      appearance: overlay.appearance,
-      source: overlay.source,
-    });
-  }
-  return themes;
 }
 
 async function sync(args) {
@@ -454,6 +423,10 @@ async function generateCsharpTokens(args) {
     ...[...byComponent.entries()].flatMap(([component, componentTokens]) => [
       `    public sealed class ${pascal(component)}ComponentToken`,
       '    {',
+      ...(component === 'alert' && componentTokens.some(token => token.name === 'containerBorderRadius') ? [
+        '        [System.Obsolete("Use ContainerBorderRadius instead.")]',
+        '        public OneOf<string, double> BorderRadius { get => ContainerBorderRadius; set => ContainerBorderRadius = value; }',
+      ] : []),
       ...componentTokens.map((token) => `        public ${csharpTokenType(token.sourceType ?? token.type)} ${pascal(token.name)} { get; set; }`),
       '    }',
       '',
@@ -478,6 +451,7 @@ async function generateCsharpTokens(args) {
     '',
     '    public static class GeneratedComponentTokens',
     '    {',
+    `        public const string UpstreamVersion = ${JSON.stringify(ir.upstream.version)};`,
     '        public static IReadOnlyList<ComponentTokenDefinition> All { get; } = new ReadOnlyCollection<ComponentTokenDefinition>(new[]',
     '        {',
     ...tokens.map((token) => `            new ComponentTokenDefinition(${quote(token.component)}, ${quote(token.name)}, ${quote(token.cssVariable)}, ${quote(token.sourceType ?? token.type)}, ${quote(csharpTokenType(token.sourceType ?? token.type))}, ${quote(token.description ?? '')}, ${quote(token.descriptionEn ?? '')}, ${quote(token.defaultValue ?? '')}, ${Boolean(token.deprecated).toString().toLowerCase()}, ${Boolean(token.documented).toString().toLowerCase()}, ${Boolean(token.reserved).toString().toLowerCase()}),`),
@@ -666,7 +640,8 @@ async function syncV6(args) {
     chinesePaths: [join(blazorPath, 'docs/customize-theme.zh-CN.md'), join(blazorPath, 'site/AntDesign.Docs/wwwroot/docs/customize-theme.zh-CN.md')],
   });
   await writeLlmsTokenInputs({ ir: join(irOutput, 'style-ir.json'), antdPath, defaults, output: join(blazorPath, 'docs/antd-v6/llms-tokens.json') });
-  await generatePreviewThemeCatalog({ ir: join(irOutput, 'themes.json'), 'antd-path': antdPath, output: generatedThemes });
+  const runtime = loadReactPreview(antdPath);
+  await generatePreviewThemeCatalog({ runtime, ir: join(irOutput, 'themes.json'), 'antd-path': antdPath, output: generatedThemes });
   const structure = await verifyGeneratedStructure({
     antdPath,
     ir: join(irOutput, 'style-ir.json'),
@@ -676,6 +651,13 @@ async function syncV6(args) {
     globalTokenDocs: [join(blazorPath, 'docs/customize-theme.en-US.md'), join(blazorPath, 'docs/customize-theme.zh-CN.md')],
   });
   await updateBaseline({ 'antd-path': antdPath, output: baselineOutput, revision, 'react-css': args['react-css'], 'input-id': 'antd-react-css' });
+
+  const upstream = { repository: 'ant-design', revision, version: (await readJson(join(antdPath, 'package.json'))).version };
+  const cssRoot = join(blazorPath, 'components/wwwroot/css');
+  await publishThemeCss(runtime, upstream, join(cssRoot, 'antd-v6'));
+  const { manifest: rawManifest, cssById: rawStyles } = await readBaseline(baselineOutput);
+  const fullStyle = rawManifest.artifacts[0];
+  await writeFile(join(cssRoot, 'ant-design-blazor.v6.css'), rawStyles.get(fullStyle.id));
 
   const colorsTestSource = join(antdPath, 'node_modules', '@ant-design', 'colors', 'tests');
   const colorTests = {
@@ -691,7 +673,7 @@ async function syncV6(args) {
   await writeFile(join(output, 'color-test-cases.json'), `${JSON.stringify(colorTests, null, 2)}\n`, 'utf8');
   const manifest = {
     schemaVersion: 1,
-    upstream: { repository: 'ant-design', revision: git(antdPath, ['rev-parse', `${revision}^{commit}`]) },
+    upstream,
     outputs: {
       ir: relative(blazorPath, join(irOutput, 'style-ir.json')),
       iconCategories: relative(blazorPath, iconCategoriesOutput),
@@ -704,6 +686,8 @@ async function syncV6(args) {
       themes: relative(blazorPath, generatedThemes),
       globalTokenDocs: [relative(blazorPath, join(blazorPath, 'docs/customize-theme.en-US.md')), relative(blazorPath, join(blazorPath, 'docs/customize-theme.zh-CN.md'))],
       reactBaseline: relative(blazorPath, baselineOutput),
+      themeCss: relative(blazorPath, join(cssRoot, 'antd-v6/manifest.json')),
+      compactCss: relative(blazorPath, join(cssRoot, 'antd-v6/docs-theme-modes.manifest.json')),
       colorTests: relative(blazorPath, join(output, 'color-test-cases.json')),
       structure: relative(blazorPath, join(output, 'structure-report.json')),
     },
@@ -771,59 +755,21 @@ async function exportLlms(args) {
 }
 
 async function generatePreviewThemeCatalog(args) {
-  if (!args.ir || !args.output) throw new Error('generate-preview-theme-catalog requires --ir and --output');
-  const themes = await readJson(resolve(args.ir), 'theme catalog');
-  const previewRoot = join(resolve(args['antd-path']), '.dumi/pages/index/components/ThemePreview/previewThemes');
-  const indexPath = join(previewRoot, 'index.ts');
-  const indexSource = existsSync(indexPath) ? await readFile(indexPath, 'utf8') : '';
-  const metadata = extractPreviewThemeMetadata(indexSource);
-  const supplementalMetadata = await readJson(join(new URL('..', import.meta.url).pathname, 'fixtures/react-preview-themes/catalog.json'), 'supplemental React preview theme catalog');
-  const compatiblePath = join(resolve(args['antd-path']), 'node_modules/@ant-design/compatible/lib/theme/index.js');
-  const compatible = existsSync(compatiblePath) ? extractCompatibleV4Defaults(await readFile(compatiblePath, 'utf8')) : null;
-  const previewThemeComponents = parseThemeLiteral(findNamedObject(indexSource, 'previewThemeComponents'), { DEFAULT_COLOR: '#1677FF' });
-  const darkPreviewComponents = {
-    Layout: parseThemeLiteral(findNamedObject(indexSource, 'darkPreviewLayoutToken')),
-    Menu: parseThemeLiteral(findNamedObject(indexSource, 'darkPreviewMenuToken')),
-    Progress: parseThemeLiteral(findNamedObject(indexSource, 'darkPreviewProgressToken'), { DEFAULT_COLOR: '#1677FF' }),
-  };
-  for (const theme of themes) {
-    const entry = metadata.find(item => item.key === theme.key) ?? supplementalMetadata.find(item => item.key === theme.key);
-    if (!entry) throw new Error(`Missing React preview metadata for ${theme.key}`);
-    theme.icon = entry.icon;
-    theme.background = entry.background;
-    theme.darkBackground = entry.darkBackground;
-    theme.name = entry.name;
-    theme.algorithm = theme.key === 'dark' ? 'dark' : 'default';
-    const upstreamSourcePath = join(previewRoot, `${theme.key}Theme.ts`);
-    const sourcePath = existsSync(upstreamSourcePath)
-      ? upstreamSourcePath
-      : join(new URL('..', import.meta.url).pathname, 'fixtures/react-preview-themes', `${theme.key}Theme.ts`);
-    if (existsSync(sourcePath)) {
-      const source = await readFile(sourcePath, 'utf8');
-      theme.algorithm = extractPreviewAlgorithm(source);
-      theme.tokens = extractThemeObject(source, 'token', { DEFAULT_COLOR: '#1677FF' });
-      theme.components = extractThemeObject(source, 'components', { DEFAULT_COLOR: '#1677FF', DEFAULT_COLOR_V4: '#1890ff' });
-      theme.unresolved = [...new Set([...findUnresolvedSpreads(source, 'token'), ...findUnresolvedSpreads(source, 'components')])];
-      if (theme.key === 'v4' && compatible) {
-        theme.tokens = compatible.token;
-        theme.components = mergeThemeObjects(compatible.components, theme.components);
-        theme.components.Progress.defaultColor = compatible.token.colorPrimary;
-        theme.unresolved = ['algorithm:@ant-design/compatible/defaultAlgorithm'];
-      }
-      theme.source = `.dumi/pages/index/components/ThemePreview/previewThemes/${theme.key}Theme.ts`;
-    } else {
-      theme.tokens = {};
-      theme.components = {};
-      theme.unresolved = [];
-    }
-    // The light and dark entries are created by getBasePreviewThemeProps in index.ts,
-    // so their component tokens do not live in a per-theme file. Keep that shared
-    // source in the generated catalog instead of silently generating empty themes.
-    if (theme.key === 'light' || theme.key === 'dark') {
-      theme.components = mergeThemeObjects(previewThemeComponents, theme.key === 'dark' ? darkPreviewComponents : {});
-      theme.source = '.dumi/pages/index/components/ThemePreview/previewThemes/index.ts';
-    }
-  }
+  if (!args.ir || !args.output || (!args.runtime && !args['antd-path'])) throw new Error('generate-preview-theme-catalog requires --antd-path, --ir and --output');
+  const entries = await readJson(resolve(args.ir), 'theme catalog');
+  const { themes: previews } = args.runtime ?? loadReactPreview(resolve(args['antd-path']));
+  if (entries.length !== previews.length) throw new Error('Regenerate themes.json from the current React checkout');
+  const themes = entries.map((entry, index) => {
+    const preview = previews[index];
+    if (preview.key !== entry.key) throw new Error('React theme order changed at ' + entry.key);
+    const algorithms = [preview.algorithm].flat();
+    return {
+      ...preview, appearance: entry.appearance, tokens: preview.token,
+      algorithm: algorithms.includes('darkAlgorithm') ? 'dark' : 'default',
+      source: ['light', 'dark'].includes(entry.key) ? entry.source : entry.source.replace(/index\.ts$/, entry.key + 'Theme.ts'),
+      unresolved: algorithms.includes('compatibleAlgorithm') ? ['algorithm:@ant-design/compatible/defaultAlgorithm'] : [],
+    };
+  });
   const quote = (value) => JSON.stringify(String(value));
   const lines = [
     '// <auto-generated /> Generated by AntDesign.StyleGen. Do not edit manually.',
@@ -862,181 +808,6 @@ async function generatePreviewThemeCatalog(args) {
   await mkdir(dirname(output), { recursive: true });
   await writeFile(output, lines.join('\n'), 'utf8');
   console.log(JSON.stringify({ output, themes: themes.length }, null, 2));
-}
-
-function findObjectAfter(source, property) {
-  const match = new RegExp(`\\b${property}\\s*:`).exec(source);
-  if (!match) return null;
-  const start = source.indexOf('{', match.index + match[0].length);
-  if (start < 0) return null;
-  let depth = 0; let quote = null; let escaped = false;
-  for (let index = start; index < source.length; index += 1) {
-    const character = source[index];
-    if (quote) { if (escaped) escaped = false; else if (character === '\\') escaped = true; else if (character === quote) quote = null; continue; }
-    if (character === '"' || character === "'") { quote = character; continue; }
-    if (character === '{') depth += 1;
-    if (character === '}' && --depth === 0) return source.slice(start, index + 1);
-  }
-  return null;
-}
-
-function splitTopLevel(source) {
-  const result = []; let start = 1; let depth = 0; let quote = null; let escaped = false;
-  for (let index = 1; index < source.length - 1; index += 1) {
-    const character = source[index];
-    if (quote) { if (escaped) escaped = false; else if (character === '\\') escaped = true; else if (character === quote) quote = null; continue; }
-    if (character === '"' || character === "'") { quote = character; continue; }
-    if ('{[('.includes(character)) depth += 1;
-    if ('}])'.includes(character)) depth -= 1;
-    if (character === ',' && depth === 0) { result.push(source.slice(start, index).trim()); start = index + 1; }
-  }
-  if (source.slice(start, -1).trim()) result.push(source.slice(start, -1).trim());
-  return result;
-}
-
-function parseThemeLiteral(value, replacements = {}) {
-  const object = value?.trim();
-  if (!object?.startsWith('{')) return {};
-  const result = {};
-  for (const entry of splitTopLevel(object)) {
-    if (entry.startsWith('...')) continue;
-    const colon = entry.indexOf(':');
-    if (colon < 0) continue;
-    const key = entry.slice(0, colon).trim().replace(/^['"]|['"]$/g, '');
-    const raw = entry.slice(colon + 1).trim();
-    if (raw.startsWith('{')) result[key] = parseThemeLiteral(raw, replacements);
-    else if (/^['"]/.test(raw)) result[key] = raw.slice(1, raw.lastIndexOf(raw[0])).replace(/\\(['"])/g, '$1');
-    else if (/^(true|false)$/.test(raw)) result[key] = raw;
-    else if (/^-?\d+(\.\d+)?$/.test(raw)) result[key] = raw;
-    else if (replacements[raw] !== undefined) result[key] = replacements[raw];
-    else if (/^.+\?\?.+$/.test(raw)) {
-      const fallback = raw.split('??').pop().trim();
-      if (replacements[fallback] !== undefined) result[key] = replacements[fallback];
-    } else if (/^(theme\.)/.test(raw)) result[key] = raw.replace(/^theme\./, '');
-  }
-  return result;
-}
-
-function extractThemeObject(source, property, replacements = {}) {
-  const file = ts.createSourceFile('preview-theme.ts', source, ts.ScriptTarget.Latest, true);
-  const declarations = new Map();
-  const collect = node => {
-    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer) {
-      declarations.set(node.name.text, node.initializer);
-    }
-    ts.forEachChild(node, collect);
-  };
-  collect(file);
-
-  const readPropertyName = name => ts.isIdentifier(name) || ts.isStringLiteral(name) ? name.text : undefined;
-  const evaluate = (node, resolving = new Set()) => {
-    if (!node) return undefined;
-    if (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isTypeAssertionExpression(node) || ts.isSatisfiesExpression(node)) {
-      return evaluate(node.expression, resolving);
-    }
-    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return node.text;
-    if (ts.isNumericLiteral(node)) return Number(node.text);
-    if (node.kind === ts.SyntaxKind.TrueKeyword) return true;
-    if (node.kind === ts.SyntaxKind.FalseKeyword) return false;
-    if (ts.isIdentifier(node)) {
-      if (Object.hasOwn(replacements, node.text)) return replacements[node.text];
-      const declaration = declarations.get(node.text);
-      if (!declaration || resolving.has(node.text)) return undefined;
-      const next = new Set(resolving);
-      next.add(node.text);
-      return evaluate(declaration, next);
-    }
-    if (ts.isObjectLiteralExpression(node)) {
-      const result = {};
-      for (const member of node.properties) {
-        if (ts.isSpreadAssignment(member)) {
-          const spread = evaluate(member.expression, resolving);
-          if (spread && typeof spread === 'object' && !Array.isArray(spread)) Object.assign(result, spread);
-        } else if (ts.isPropertyAssignment(member)) {
-          const name = readPropertyName(member.name);
-          if (name !== undefined) result[name] = evaluate(member.initializer, resolving);
-        } else if (ts.isShorthandPropertyAssignment(member)) {
-          result[member.name.text] = evaluate(member.name, resolving);
-        }
-      }
-      return result;
-    }
-    if (ts.isArrayLiteralExpression(node)) return node.elements.map(item => evaluate(item, resolving));
-    if (ts.isPropertyAccessExpression(node)) {
-      const object = evaluate(node.expression, resolving);
-      return object?.[node.name.text];
-    }
-    if (ts.isElementAccessExpression(node)) {
-      const object = evaluate(node.expression, resolving);
-      const index = evaluate(node.argumentExpression, resolving);
-      return object?.[index];
-    }
-    if (ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.MinusToken) return -evaluate(node.operand, resolving);
-    return undefined;
-  };
-
-  let result;
-  const find = node => {
-    if (result !== undefined) return;
-    if (ts.isPropertyAssignment(node) && readPropertyName(node.name) === property && ts.isObjectLiteralExpression(node.initializer)) {
-      result = evaluate(node.initializer);
-      return;
-    }
-    ts.forEachChild(node, find);
-  };
-  find(file);
-  return result ?? parseThemeLiteral(findObjectAfter(source, property), replacements);
-}
-
-function findNamedObject(source, name) {
-  const match = new RegExp(`\\b${name}\\s*(?:=|:)`).exec(source);
-  if (!match) return null;
-  const start = source.indexOf('{', match.index + match[0].length);
-  if (start < 0) return null;
-  let depth = 0; let quote = null; let escaped = false;
-  for (let index = start; index < source.length; index += 1) {
-    const character = source[index];
-    if (quote) { if (escaped) escaped = false; else if (character === '\\') escaped = true; else if (character === quote) quote = null; continue; }
-    if (character === '"' || character === "'") { quote = character; continue; }
-    if (character === '{') depth += 1;
-    if (character === '}' && --depth === 0) return source.slice(start, index + 1);
-  }
-  return null;
-}
-
-function mergeThemeObjects(base, override) {
-  const result = structuredClone(base ?? {});
-  for (const [key, value] of Object.entries(override ?? {})) {
-    result[key] = value && typeof value === 'object' && !Array.isArray(value)
-      ? { ...(result[key] ?? {}), ...value }
-      : value;
-  }
-  return result;
-}
-
-function findUnresolvedSpreads(source, property) {
-  const object = findObjectAfter(source, property);
-  if (!object) return [];
-  const file = ts.createSourceFile('preview-theme.ts', source, ts.ScriptTarget.Latest, true);
-  const localLiteralDeclarations = new Set();
-  const collect = node => {
-    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer) {
-      let initializer = node.initializer;
-      while (ts.isParenthesizedExpression(initializer) || ts.isAsExpression(initializer)
-        || ts.isTypeAssertionExpression(initializer) || ts.isSatisfiesExpression(initializer)) {
-        initializer = initializer.expression;
-      }
-      if (ts.isObjectLiteralExpression(initializer) || ts.isArrayLiteralExpression(initializer)) {
-        localLiteralDeclarations.add(node.name.text);
-      }
-    }
-    ts.forEachChild(node, collect);
-  };
-  collect(file);
-  return [...object.matchAll(/\.\.\.([^,}]+)/g)]
-    .map((match) => match[1].trim())
-    .filter(reference => !/^[A-Za-z_$][\w$]*$/.test(reference) || !localLiteralDeclarations.has(reference))
-    .map(reference => `${property}:${reference}`);
 }
 
 function toCsharpStringDictionary(value) {

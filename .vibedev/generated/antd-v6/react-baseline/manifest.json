@@ -2,19 +2,19 @@
   "schemaVersion": 1,
   "upstream": {
     "repository": "ant-design",
-    "revision": "599b251da933709d7b25fc9e9018ed7f4c093b96",
-    "version": "6.6.4"
+    "revision": "bf7ab6fd4f786344d96bc8b818e14bdb09150522",
+    "version": "6.7.3"
   },
   "generator": {
     "name": "antd-react-static-style-extract",
-    "version": "6.6.4"
+    "version": "6.7.3"
   },
   "protocol": {
     "encoding": "utf-8",
     "lineEnding": "lf",
     "trailingNewline": "preserve"
   },
-  "inputDigest": "1aed8c88cf588be7a371e5dd42d5c167949486052b7edc929ff1c956496e1151",
+  "inputDigest": "bc621ea5a24302215e268c4b0eca637e1fd439b465b58b92013f02f4d744733c",
   "artifacts": [
     {
       "id": "antd.light.static",
@@ -25,8 +25,8 @@
       "encoding": "utf-8",
       "lineEnding": "lf",
       "trailingNewline": "none",
-      "sha256": "e7723478f4eb19eff63128a25f5a00d607d4eb35d36305c1a402cdb2666d736a",
-      "byteLength": 684516
+      "sha256": "050a14992d80c68f6805559a5e2666ea7bb7a2d540cd317fc6a6d8446f9ccee4",
+      "byteLength": 1020154
     }
   ]
 }

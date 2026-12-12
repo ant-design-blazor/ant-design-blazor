@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { reactRoot } from './upstream.mjs';
 import { extractPreviewThemeMetadata, extractPreviewAlgorithm, extractCompatibleV4Defaults } from '../src/preview-theme-metadata.mjs';
 
 test('preview metadata comes from catalog entries, not commented images or handwritten color lists', () => {
@@ -14,11 +15,10 @@ test('preview metadata comes from catalog entries, not commented images or handw
 
 test('the pinned React preview catalog and compatible literals are reflected in generated C# metadata', () => {
   const root = new URL('../../../', import.meta.url);
-  const inventory = JSON.parse(readFileSync(new URL('docs/antd-v6/semantic-dom-inventory.json', root), 'utf8'));
-  const upstream = new URL(`${inventory.source.path}/../`, root);
+  const upstream = reactRoot;
   const preview = new URL('.dumi/pages/index/components/ThemePreview/previewThemes/', upstream);
   const metadata = extractPreviewThemeMetadata(readFileSync(new URL('index.ts', preview), 'utf8'));
-  assert.equal(metadata.length, 13);
+  assert.equal(metadata.length, 14);
   assert.equal(metadata.find(t => t.key === 'glass').background, '');
   assert.equal(metadata.find(t => t.key === 'lark').name, 'Document');
   assert.equal(metadata.find(t => t.key === 'geek').darkBackground, true);

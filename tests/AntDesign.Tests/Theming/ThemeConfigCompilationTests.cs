@@ -7,6 +7,18 @@ namespace AntDesign.Tests.Theming
     public sealed class ThemeConfigCompilationTests
     {
         [Fact]
+        public void AlertLegacyBorderRadiusSetsOnlyTheReactContainerToken()
+        {
+#pragma warning disable CS0618
+            var alert = new AlertComponentToken { BorderRadius = 6d };
+#pragma warning restore CS0618
+            var config = new ThemeConfig().SetComponentToken("Alert", alert);
+            Assert.Equal(6d, alert.ContainerBorderRadius.AsT1);
+            Assert.Contains("ContainerBorderRadius", config.Components["Alert"].Keys);
+            Assert.DoesNotContain("BorderRadius", config.Components["Alert"].Keys);
+        }
+
+        [Fact]
         public void DefaultAndDarkAlgorithmsResolveGeneratedSeedAndHeadingDefaults()
         {
             var light = new ThemeConfig().GetResolvedTokenValues();
