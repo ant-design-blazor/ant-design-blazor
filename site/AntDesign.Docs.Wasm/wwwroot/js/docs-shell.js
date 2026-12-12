@@ -1,14 +1,18 @@
 (function () {
     let newWorker;
 
-    // The landing page is fully prerendered and intentionally doesn't start WASM.
-    // Remove the prerender-only loading layer and inert wrapper so static links
-    // and the delegated landing-page controls remain usable.
+    // Show the server-prerendered page while the WASM runtime and AOT assets
+    // download. Keep non-landing content inert until Blazor hydrates it.
+    document.querySelector('[b-prerendering-loader]')?.remove();
+    const prerenderedContent = document.querySelector('[b-prerendering-container]');
+    if (prerenderedContent) {
+        prerenderedContent.removeAttribute('style');
+    }
+
+    // The static landing page never starts WASM, so its prerendered content
+    // must also be interactive without hydration.
     if (/^\/(?:en-US|zh-CN)?\/?$/i.test(window.location.pathname)) {
-        document.querySelector('[b-prerendering-loader]')?.remove();
-        const prerenderedContent = document.querySelector('[b-prerendering-container]');
         prerenderedContent?.removeAttribute('inert');
-        prerenderedContent?.removeAttribute('style');
     }
 
     function showUpdateBar() {
