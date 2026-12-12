@@ -1,167 +1,40 @@
 @using AntDesign.Theming
 @using AntDesign.Docs.Services
 
-@{
-    var tokens = ComponentTokenCatalog.Get(Component);
-    var globalTokens = ComponentTokenCatalog.GetGlobal(Component);
-    var headingOnly = tokens.Count == 0 && globalTokens.Count == 0;
-}
-
-<section class="markdown api-container component-token-documentation@(headingOnly ? " component-token-documentation-heading-only" : string.Empty)">
-    <h2 id="design-token">@(IsChinese ? "Design Token" : "Design Token")</h2>
-    @if (tokens.Count > 0)
+<section class="component-token-documentation">
+    <div class="markdown api-container @(_componentRows.Length == 0 && _globalRows.Length == 0 ? "component-token-documentation-heading-only" : "")">
+        <h2 id="design-token">Design Token</h2>
+    </div>
+    @if (_componentRows.Length > 0)
     {
-        <div class="component-token-section-heading" role="button" tabindex="0"
-             aria-expanded="@(_componentTokensExpanded ? "true" : "false")" @onclick="() => ToggleSection(component: true)"
-             @onkeydown="args => OnSectionKeyDown(args, component: true)">
-            <Icon Type="@IconType.Outline.Right" Class="@GetSectionArrowClass(_componentTokensExpanded)" />
-            <span>@(IsChinese ? "组件 Token" : "Component Token")</span>
-            <Tooltip Title="@(IsChinese ? "通过 ConfigProvider 的 ThemeConfig.Components 自定义组件 Token。" : "Customize component tokens through ConfigProvider ThemeConfig.Components.")">
-                <span class="component-token-section-help"><Icon Type="@IconType.Outline.QuestionCircle" />@(IsChinese ? "如何使用？" : "How to use?")</span>
-            </Tooltip>
-        </div>
-        @if (_componentTokensExpanded)
-        {
-        <table class="api properties-api component-token-table">
-            <thead>
-                <tr>
-                    <th>@(IsChinese ? "Token" : "Token")</th>
-                    <th>@(IsChinese ? "说明" : "Description")</th>
-                    <th>@(IsChinese ? "CSS 变量" : "CSS Variable")</th>
-                    <th>@(IsChinese ? "C# 类型" : "C# Type")</th>
-                    <th>@(IsChinese ? "默认值" : "Default Value")</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var token in tokens)
-                {
-                    <tr>
-                        <td class="api-code-identifier">@token.Name</td>
-                        <td class="api-description">
-                            @if (IsChinese)
-                            {
-                                @token.Description
-                            }
-                            else
-                            {
-                                @token.DescriptionEn
-                            }
-                            @if (token.Deprecated)
-                            {
-                                <span class="ant-tag">@(IsChinese ? "已弃用" : "Deprecated")</span>
-                            }
-                        </td>
-                        <td><code>@token.CssVariable</code></td>
-                        <td><code>@token.CSharpType</code></td>
-                        <td><DesignTokenValue TokenName="@token.Name" Value="@token.DefaultValue" IsColor="@IsColorToken(token.Name, token.Type, token.DefaultValue)" /></td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-        }
+        <DesignTokenTable Rows="@_componentRows" Language="@Language" Owner="@_owner" TableClass="component-token-table" />
     }
-    @if (globalTokens.Count > 0)
+    @if (_globalRows.Length > 0)
     {
-        <div class="component-token-section-heading" role="button" tabindex="0"
-             aria-expanded="@(_globalTokensExpanded ? "true" : "false")" @onclick="() => ToggleSection(component: false)"
-             @onkeydown="args => OnSectionKeyDown(args, component: false)">
-            <Icon Type="@IconType.Outline.Right" Class="@GetSectionArrowClass(_globalTokensExpanded)" />
-            <span>@(IsChinese ? "全局 Token" : "Global Token")</span>
-            <Tooltip Title="@(IsChinese ? "通过 ConfigProvider 的 ThemeConfig.Token 自定义全局 Token。完整列表见定制主题文档。" : "Customize global tokens through ConfigProvider ThemeConfig.Token. See Customize Theme for the full reference.")">
-                <span class="component-token-section-help"><Icon Type="@IconType.Outline.QuestionCircle" />@(IsChinese ? "如何使用？" : "How to use?")</span>
-            </Tooltip>
-        </div>
-        @if (_globalTokensExpanded)
-        {
-        <table class="api properties-api global-token-table">
-            <thead>
-                <tr>
-                    <th>Token</th>
-                    <th>@(IsChinese ? "说明" : "Description")</th>
-                    <th>@(IsChinese ? "CSS 变量" : "CSS Variable")</th>
-                    <th>@(IsChinese ? "类型" : "Type")</th>
-                    <th>@(IsChinese ? "默认值" : "Default Value")</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var token in globalTokens)
-                {
-                    <tr>
-                        <td class="api-code-identifier">@token.Name</td>
-                        <td class="api-description">@(IsChinese ? token.Description : token.DescriptionEn)</td>
-                        <td><code>@token.CssVariable</code></td>
-                        <td><code>@token.Type</code></td>
-                        <td><DesignTokenValue TokenName="@token.Name" Value="@(DefaultGlobalTokens.TryGetValue(token.Name, out var value) ? value : "—")" IsColor="@IsColorToken(token.Name, token.Type, DefaultGlobalTokens.TryGetValue(token.Name, out var globalValue) ? globalValue : "—")" /></td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-        }
+        <DesignTokenTable Rows="@_globalRows" Language="@Language" TableClass="global-token-table" />
     }
-    <style>
-        .component-token-section-heading { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; cursor: pointer; font-size: 14px; line-height: 22px; }
-        .component-token-section-arrow { color: var(--ant-color-text-secondary, rgba(0,0,0,.45)); transition: transform var(--ant-motion-duration-mid, .2s); }
-        .component-token-section-arrow-expanded { transform: rotate(90deg); }
-        .component-token-section-help { display: inline-flex; align-items: center; gap: 4px; color: var(--ant-color-text-tertiary, rgba(0,0,0,.45)); cursor: help; }
-        .design-token-color-value, .design-token-motion-value { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; }
-        .design-token-color-swatch { display: inline-block; flex: 0 0 10px; width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 0 1px rgb(0 0 0 / 10%); }
-        .design-token-motion-value { align-items: flex-start; flex-direction: column; }
-        .design-token-motion-curve { display: block; flex: 0 0 180px; width: 180px; height: 180px; overflow: visible; }
-        .design-token-motion-control { fill: none; stroke: var(--ant-color-primary-active, #0958d9); stroke-width: 2; stroke-dasharray: 4 2; }
-        .design-token-motion-path { fill: none; stroke: var(--ant-color-primary, #1677ff); stroke-width: 4; }
-        .design-token-motion-point-start { fill: var(--ant-green-6, #52c41a); }
-        .design-token-motion-point-end { fill: var(--ant-red-6, #f5222d); }
-    </style>
 </section>
 
 @code {
     [Parameter] public string Component { get; set; } = string.Empty;
     [Parameter] public string Language { get; set; } = "en-US";
 
-    private bool IsChinese => string.Equals(Language, "zh-CN", StringComparison.OrdinalIgnoreCase);
-    private bool _componentTokensExpanded = true;
-    private bool _globalTokensExpanded = true;
-
-    private void ToggleSection(bool component)
-    {
-        if (component) _componentTokensExpanded = !_componentTokensExpanded;
-        else _globalTokensExpanded = !_globalTokensExpanded;
-    }
-
-    private void OnSectionKeyDown(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs args, bool component)
-    {
-        if (args.Key is "Enter" or " ") ToggleSection(component);
-    }
-
-    private static string GetSectionArrowClass(bool expanded) => expanded
-        ? "component-token-section-arrow component-token-section-arrow-expanded"
-        : "component-token-section-arrow";
-
-    private static bool IsColorToken(string name, string type, string value)
-    {
-        if (name?.Contains("shadow", StringComparison.OrdinalIgnoreCase) == true
-            || name?.Contains("gradient", StringComparison.OrdinalIgnoreCase) == true)
-        {
-            return false;
-        }
-
-        if (string.Equals(type, "color", StringComparison.OrdinalIgnoreCase)
-            || (name?.StartsWith("color", StringComparison.OrdinalIgnoreCase) ?? false)
-            || (name?.EndsWith("color", StringComparison.OrdinalIgnoreCase) ?? false)
-            || (name?.EndsWith("bg", StringComparison.OrdinalIgnoreCase) ?? false)
-            || (name?.EndsWith("border", StringComparison.OrdinalIgnoreCase) ?? false)
-            || (name?.EndsWith("outline", StringComparison.OrdinalIgnoreCase) ?? false))
-        {
-            return true;
-        }
-
-        var cssValue = value?.Trim();
-        return !string.IsNullOrEmpty(cssValue)
-            && (cssValue.StartsWith('#')
-                || cssValue.StartsWith("rgb(", StringComparison.OrdinalIgnoreCase)
-                || cssValue.StartsWith("rgba(", StringComparison.OrdinalIgnoreCase)
-                || cssValue.StartsWith("hsl(", StringComparison.OrdinalIgnoreCase)
-                || cssValue.StartsWith("hsla(", StringComparison.OrdinalIgnoreCase));
-    }
     private static readonly IReadOnlyDictionary<string, string> DefaultGlobalTokens = new ThemeConfig().GetResolvedTokenValues();
+    private DesignTokenTable.Row[] _componentRows = Array.Empty<DesignTokenTable.Row>();
+    private DesignTokenTable.Row[] _globalRows = Array.Empty<DesignTokenTable.Row>();
+    private string _owner;
+
+    protected override void OnParametersSet()
+    {
+        var chinese = Language == "zh-CN";
+        var tokens = ComponentTokenCatalog.Get(Component);
+        _owner = tokens.Count == 0 ? null : string.Concat(tokens[0].Component.Split('-')
+            .Select(part => char.ToUpperInvariant(part[0]) + part.Substring(1)));
+        _componentRows = tokens.Select(token => new DesignTokenTable.Row(
+            token.Name, chinese ? token.Description : token.DescriptionEn, token.CssVariable,
+            token.CSharpType, token.DefaultValue, token.Deprecated)).ToArray();
+        _globalRows = ComponentTokenCatalog.GetGlobal(Component).Select(token => new DesignTokenTable.Row(
+            token.Name, chinese ? token.Description : token.DescriptionEn, token.CssVariable,
+            token.Type, DefaultGlobalTokens.TryGetValue(token.Name, out var value) ? value : "—")).ToArray();
+    }
 }

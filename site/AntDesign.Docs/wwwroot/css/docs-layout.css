@@ -1668,15 +1668,88 @@ html.rtl .rc-footer-item-icon {
   text-align: left;
   border: 1px solid rgba(0, 0, 0, 0.06);
 }
-.markdown .design-token-color-value,
-.docs-main-content .design-token-color-value {
+.component-token-title,
+.component-token-section-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--ant-margin-xs, 8px);
+}
+.component-token-title {
+  margin-bottom: var(--ant-margin, 16px);
+}
+.component-token-section-heading {
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  font-size: var(--ant-font-size-lg, 16px);
+  font-weight: bold;
+  background: none;
+  border: 0;
+}
+.component-token-section-heading svg {
+  transition: transform var(--ant-motion-duration-slow, .3s);
+}
+.component-token-section-heading[aria-expanded=true] svg {
+  transform: rotate(90deg);
+}
+.component-token-title .component-token-section-help {
+  color: #999;
+  font-size: var(--ant-font-size-sm, 12px);
+}
+.component-token-example {
+  font-size: var(--ant-font-size-sm, 12px);
+  overflow: auto;
+}
+.component-token-documentation .ant-table-wrapper {
+  margin-bottom: var(--ant-margin, 16px);
+}
+.component-token-documentation .ant-table-wrapper .ant-table {
+  --ant-table-header-border-radius: 0px;
+  --ant-border-radius: 0px;
+  --ant-border-radius-sm: 0px;
+}
+.component-token-documentation .ant-table-content {
+  overflow-x: auto;
+}
+.component-token-documentation .design-token-type,
+.component-token-documentation .design-token-color-value {
+  padding: .2em .4em;
+  font-size: .9em;
+  font-family: monospace;
+  background: var(--ant-color-fill-tertiary, rgba(0, 0, 0, .04));
+}
+.component-token-documentation .design-token-type {
+  margin: 0 1px;
+  border: 1px solid var(--ant-color-split);
+}
+.component-token-documentation .design-token-color-swatch {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-inline-end: var(--ant-margin-xxs, 4px);
+  border: 1px solid var(--ant-color-split);
+  border-radius: 50%;
+}
+.design-token-color-preview .ant-popover-container {
+  width: 120px;
+  height: 120px;
+  background-color: var(--ant-tooltip-arrow-background-color);
+}
+.design-token-motion-label {
+  display: flex;
+  align-items: center;
+}
+.design-token-motion-label a {
+  padding-inline: var(--ant-padding-xs, 8px);
+}
+.markdown .design-token-color-value {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   white-space: nowrap;
 }
-.markdown .design-token-color-swatch,
-.docs-main-content .design-token-color-swatch {
+.markdown .design-token-color-swatch {
   display: inline-block;
   width: 16px;
   height: 16px;
@@ -1685,36 +1758,36 @@ html.rtl .rc-footer-item-icon {
   border-radius: 50%;
 }
 .markdown .design-token-motion-value,
-.docs-main-content .design-token-motion-value {
+.component-token-documentation .design-token-motion-value {
   display: inline-flex;
   min-width: 180px;
   flex-direction: column;
   gap: 8px;
 }
 .markdown .design-token-motion-curve,
-.docs-main-content .design-token-motion-curve {
+.component-token-documentation .design-token-motion-curve {
   display: block;
   width: 180px;
   height: 180px;
   border: 1px solid var(--ant-color-border-secondary, #f0f0f0);
 }
 .markdown .design-token-motion-path,
-.docs-main-content .design-token-motion-path {
+.component-token-documentation .design-token-motion-path {
   fill: none;
   stroke: var(--ant-color-primary, #1677ff);
   stroke-width: 4;
 }
 .markdown .design-token-motion-control,
-.docs-main-content .design-token-motion-control {
+.component-token-documentation .design-token-motion-control {
   fill: none;
-  stroke: var(--ant-color-primary, #1677ff);
+  stroke: var(--ant-color-primary-active, #0958d9);
   stroke-width: 2;
-  stroke-dasharray: 4 3;
+  stroke-dasharray: 4 2;
 }
 .markdown .design-token-motion-point-end,
-.docs-main-content .design-token-motion-point-end { fill: #52c41a; }
+.component-token-documentation .design-token-motion-point-end { fill: var(--ant-red-6, #f5222d); }
 .markdown .design-token-motion-point-start,
-.docs-main-content .design-token-motion-point-start { fill: #f5222d; }
+.component-token-documentation .design-token-motion-point-start { fill: var(--ant-green-6, #52c41a); }
 .markdown.api-container.component-token-documentation-heading-only {
   /* React keeps token and FAQ headings in one markdown flow, so their vertical margins collapse. */
   margin-top: -64px;

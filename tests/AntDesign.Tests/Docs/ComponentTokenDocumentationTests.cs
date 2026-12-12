@@ -9,6 +9,12 @@ namespace AntDesign.Tests.Docs;
 
 public sealed class ComponentTokenDocumentationTests : AntDesignTestBase
 {
+    public ComponentTokenDocumentationTests()
+    {
+        JSInterop.SetupVoid(JSInteropConstants.TableComponentHelper.BindTableRowHover, _ => true).SetVoidResult();
+        JSInterop.SetupVoid(JSInteropConstants.TableComponentHelper.UnbindTableRowHover, _ => true).SetVoidResult();
+    }
+
     [Theory]
     [InlineData("en-US")]
     [InlineData("zh-CN")]
@@ -16,10 +22,10 @@ public sealed class ComponentTokenDocumentationTests : AntDesignTestBase
     {
         var cut = RenderComponent<ComponentTokenDocumentation>(parameters => parameters
             .Add(x => x.Component, "collapse").Add(x => x.Language, language));
-        var row = cut.FindAll("table:not(.global-token-table) tbody tr")
-            .Single(row => row.Children[0].TextContent == "headerPadding");
-        Assert.Equal("OneOf<string, double>", row.Children[3].TextContent);
-        Assert.DoesNotContain("CSSProperties", cut.Find("table:not(.global-token-table)").TextContent);
+        var row = cut.FindAll(".component-token-table table tbody tr")
+            .Single(row => row.Children[0].TextContent.Trim() == "headerPadding");
+        Assert.Equal("OneOf<string, double>", row.Children[2].TextContent.Trim());
+        Assert.DoesNotContain("CSSProperties", cut.Find(".component-token-table table").TextContent);
         Assert.Equal("CSSProperties['padding']", ComponentTokenCatalog.Get("collapse").Single(token => token.Name == "headerPadding").Type);
     }
 
@@ -38,8 +44,8 @@ public sealed class ComponentTokenDocumentationTests : AntDesignTestBase
                      ("defaultBgDisabled", "type='default' 禁用状态下的背景颜色"),
                  })
         {
-            var row = cut.FindAll("table:not(.global-token-table) tbody tr")
-                .Single(row => row.Children[0].TextContent == name);
+            var row = cut.FindAll(".component-token-table table tbody tr")
+                .Single(row => row.Children[0].TextContent.Trim() == name);
             Assert.Equal(language == "zh-CN" ? descriptionZh : string.Empty, row.Children[1].TextContent.Trim());
         }
     }
@@ -53,7 +59,7 @@ public sealed class ComponentTokenDocumentationTests : AntDesignTestBase
 
         var cut = RenderComponent<ComponentTokenDocumentation>(parameters => parameters
             .Add(x => x.Component, "date-picker").Add(x => x.Language, "en-US"));
-        Assert.Contains(cut.FindAll(".component-token-documentation table:not(.global-token-table) tbody tr"), row => row.Children[0].TextContent == "addonBg");
+        Assert.Contains(cut.FindAll(".component-token-documentation .component-token-table table tbody tr"), row => row.Children[0].TextContent.Trim() == "addonBg");
     }
 
     [Fact]
@@ -64,7 +70,7 @@ public sealed class ComponentTokenDocumentationTests : AntDesignTestBase
 
         var cut = RenderComponent<ComponentTokenDocumentation>(parameters => parameters
             .Add(x => x.Component, "time-picker").Add(x => x.Language, "en-US"));
-        Assert.Equal(40, cut.FindAll(".component-token-documentation table:not(.global-token-table) tbody tr").Count);
+        Assert.Equal(40, cut.FindAll(".component-token-documentation .component-token-table table tbody tr").Count);
         Assert.Equal(63, cut.FindAll(".component-token-documentation .global-token-table tbody tr").Count);
     }
 
@@ -78,7 +84,7 @@ public sealed class ComponentTokenDocumentationTests : AntDesignTestBase
             .Add(x => x.Language, language));
 
         Assert.Equal("Design Token", cut.Find(".component-token-documentation h2#design-token").TextContent.Trim());
-        Assert.Contains("component-token-documentation-heading-only", cut.Find(".component-token-documentation").ClassName);
+        Assert.Contains("component-token-documentation-heading-only", cut.Find(".component-token-documentation .api-container").ClassName);
         Assert.Empty(cut.FindAll(".component-token-documentation p, .component-token-documentation table, .component-token-documentation h3"));
         Assert.Empty(cut.FindAll(".component-token-documentation table"));
     }
@@ -91,6 +97,9 @@ public sealed class ComponentTokenDocumentationTests : AntDesignTestBase
 
         var headers = cut.FindAll(".component-token-section-heading");
         Assert.Contains("Component Token", headers[0].TextContent);
+        Assert.Equal(4, cut.FindAll(".component-token-table thead th").Count);
+        Assert.Equal("--ant-select-active-border-color", cut.Find(".component-token-table tbody td span").GetAttribute("title"));
+        Assert.Equal("#1677ff", cut.Find(".component-token-table tbody td:last-child .design-token-color-value").TextContent);
         Assert.Contains("Global Token", headers[1].TextContent);
         Assert.All(headers, header => Assert.Equal("true", header.GetAttribute("aria-expanded")));
         Assert.Empty(cut.FindAll(".component-token-documentation h3"));
@@ -170,7 +179,7 @@ public sealed class ComponentTokenDocumentationTests : AntDesignTestBase
             .Add(x => x.Component, "AutoComplete")
             .Add(x => x.Language, language));
 
-        Assert.Equal(24, cut.FindAll(".component-token-documentation table:not(.global-token-table) tbody tr").Count);
+        Assert.Equal(24, cut.FindAll(".component-token-documentation .component-token-table table tbody tr").Count);
         Assert.Equal(62, cut.FindAll(".component-token-documentation .global-token-table tbody tr").Count);
         Assert.DoesNotContain("does not define component-specific Design Tokens", cut.Find(".component-token-documentation").TextContent);
         Assert.Equal(ComponentTokenCatalog.Get("Select").Select(token => token.Name), ComponentTokenCatalog.Get("AutoComplete").Select(token => token.Name));
@@ -180,7 +189,7 @@ public sealed class ComponentTokenDocumentationTests : AntDesignTestBase
         var routeKeyCut = RenderComponent<ComponentTokenDocumentation>(parameters => parameters
             .Add(x => x.Component, "auto-complete")
             .Add(x => x.Language, language));
-        Assert.Equal(24, routeKeyCut.FindAll(".component-token-documentation table:not(.global-token-table) tbody tr").Count);
+        Assert.Equal(24, routeKeyCut.FindAll(".component-token-documentation .component-token-table table tbody tr").Count);
         Assert.Equal(62, routeKeyCut.FindAll(".component-token-documentation .global-token-table tbody tr").Count);
     }
 
@@ -193,7 +202,7 @@ public sealed class ComponentTokenDocumentationTests : AntDesignTestBase
 
         Assert.Equal(62, cut.FindAll(".global-token-table tbody tr").Count);
         Assert.Contains(cut.FindAll(".global-token-table tbody tr"),
-            item => item.Children[0].TextContent == "colorPrimaryBorder");
+            item => item.Children[0].TextContent.Trim() == "colorPrimaryBorder");
     }
 
     [Theory]
@@ -207,7 +216,7 @@ public sealed class ComponentTokenDocumentationTests : AntDesignTestBase
 
         Assert.Equal(12, cut.FindAll(".global-token-table tbody tr").Count);
         Assert.DoesNotContain(cut.FindAll(".global-token-table tbody tr"),
-            item => item.Children[0].TextContent == "colorPrimaryBorder");
+            item => item.Children[0].TextContent.Trim() == "colorPrimaryBorder");
     }
 
     [Fact]

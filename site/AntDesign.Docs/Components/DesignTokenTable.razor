@@ -1,0 +1,67 @@
+@using AntDesign.TableModels
+
+<div class="component-token-title">
+    <button type="button" class="component-token-section-heading" aria-expanded="@(_expanded ? "true" : "false")"
+            @onclick="() => _expanded = !_expanded">
+        <Icon Type="@IconType.Outline.Right" />
+        @(Owner == null ? (Chinese ? "全局 Token" : "Global Token") : (Chinese ? "组件 Token" : "Component Token"))
+    </button>
+    <Popover DestroyOnHidden Placement="Placement.Top" PopupWidthMode="custom" PopupWidth="400px"
+             PopupMaxWidth="calc(100vw - 24px)" Trigger="new[] { Trigger.Hover, Trigger.Focus }">
+        <ContentTemplate>
+            <pre class="component-token-example" dir="ltr"><code>@Example</code></pre>
+            <a href="@($"/{Language}/docs/customize-theme")" target="_blank" rel="noopener noreferrer">
+                <Icon Type="@IconType.Outline.Link" /> @Help
+            </a>
+        </ContentTemplate>
+        <ChildContent>
+            <a class="component-token-section-help" href="@($"/{Language}/docs/customize-theme")" target="_blank" rel="noopener noreferrer">
+                <Icon Type="@IconType.Outline.QuestionCircle" /> @Help
+            </a>
+        </ChildContent>
+    </Popover>
+</div>
+@if (_expanded)
+{
+    <Table TItem="Row" RootClassName="@TableClass" DataSource="@Rows" RowKey="row => row.Name"
+           Size="TableSize.Medium" Bordered HidePagination>
+        <PropertyColumn Property="row => row.Name" Title="@(Chinese ? "Token 名称" : "Token Name")" CellRender="RenderName" />
+        <PropertyColumn Property="row => row.Description" Title="@(Chinese ? "描述" : "Description")" CellRender="RenderDescription" />
+        <PropertyColumn Property="row => row.Type" Title="@(Chinese ? "类型" : "Type")" CellRender="RenderType" />
+        <PropertyColumn Property="row => row.Value" Title="@(Chinese ? "默认值" : "Default Value")" CellRender="RenderValue" />
+    </Table>
+}
+
+@code {
+    public sealed record Row(string Name, string Description, string CssVariable, string Type, string Value, bool Deprecated = false);
+
+    [Parameter] public Row[] Rows { get; set; } = Array.Empty<Row>();
+    [Parameter] public string Language { get; set; }
+    [Parameter] public string Owner { get; set; }
+    [Parameter] public string TableClass { get; set; }
+
+    private RenderFragment<CellData<string>> RenderName => cell =>
+        @<span title="@(((Row)cell.RowData.Record).CssVariable)">@cell.FieldValue</span>;
+
+    private RenderFragment<CellData<string>> RenderDescription => cell =>
+        @<span>
+            @cell.FieldValue
+            @if (((Row)cell.RowData.Record).Deprecated)
+            {
+                <Tag>@(Chinese ? "已弃用" : "Deprecated")</Tag>
+            }
+        </span>;
+
+    private RenderFragment<CellData<string>> RenderType => cell =>
+        @<span class="design-token-type">@cell.FieldValue</span>;
+
+    private RenderFragment<CellData<string>> RenderValue => cell =>
+        @<DesignTokenValue TokenName="@(((Row)cell.RowData.Record).Name)" Value="@cell.FieldValue" Chinese="@Chinese" />;
+
+    private bool _expanded = true;
+    private bool Chinese => Language == "zh-CN";
+    private string Help => Chinese ? "如何定制？" : "How to use?";
+    private string Example => Owner == null
+        ? "var theme = new ThemeConfig\n{\n    Token = { [\"colorPrimary\"] = \"#722ed1\" }\n};"
+        : $"var theme = new ThemeConfig()\n    .SetComponentToken(\"{Owner}\",\n        new {Owner}ComponentToken\n        {{\n            // {(Chinese ? "在此设置组件 Token" : "Set component tokens here")}\n        }});";
+}
