@@ -222,8 +222,6 @@
     </script>
     <script src="js/docs-shell.js"></script>
     <script>
-        window.docsWasmStartTask = null;
-
         function loadDocsScript(src, attributes) {
             return new Promise((resolve, reject) => {
                 const script = document.createElement('script');
@@ -235,9 +233,7 @@
             });
         }
 
-        window.startDocsWasm = function () {
-            if (!window.docsWasmStartTask) {
-                window.docsWasmStartTask = (async function () {
+        (async function () {
                     await loadDocsScript('decode.js');
                     window.BrotliDecodeBytes = bytes => new Uint8Array(BrotliDecode(new Int8Array(bytes)));
                     await loadDocsScript('_framework/blazor.webassembly.js', { autostart: 'false' });
@@ -297,17 +293,9 @@
             }
             });
 
-                })().catch(error => {
-                    window.docsWasmStartTask = null;
+        })().catch(error => {
                     console.error('Failed to start Blazor WebAssembly.', error);
-                    throw error;
-                });
-            }
-
-            return window.docsWasmStartTask;
-        };
-
-        window.startDocsWasm();
+        });
     </script>
     <script>
         window.loadAntDesignCharts = function () {
