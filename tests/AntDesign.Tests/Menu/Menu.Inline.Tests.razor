@@ -4,6 +4,7 @@
 @code {
     public Menu_Inline_Tests()
     {
+        JSInterop.SetupVoid(JSInteropConstants.CollapseHelper.Toggle, _ => true).SetVoidResult();
         JSInterop.Setup<AntDesign.JsInterop.DomRect>(JSInteropConstants.GetBoundingClientRect, _ => true)
             .SetResult(new AntDesign.JsInterop.DomRect());
         JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true)
@@ -43,452 +44,59 @@
     ;
     }
 
-    [Fact]
-    public void Basic_inline_menu_renders_correctly()
+    [Theory]
+    [InlineData(false, null, true)]
+    [InlineData(true, null, false)]
+    [InlineData(true, "1", false)]
+    [InlineData(false, "1", false)]
+    [InlineData(false, "nav2", false)]
+    public void Inline_menu_preserves_groups_selection_and_initial_expansion(bool open, string selected, bool icon)
     {
-        //Arrange
-
-        var cut = Render<AntDesign.Menu>(GetBasicInlineRender(false, hasIcon: true));
-        //Act
-        //Assert
-        cut.MarkupMatches(@"
-            <ul class=""ant-menu-css-var ant-menu ant-menu-root ant-menu-light ant-menu-inline"" style=""width: 256px;"" id:ignore direction=""ltr"" role=""menu"">
-                <li class=""ant-menu-submenu ant-menu-submenu-inline"" role=""menuitem"" style=""position:relative;"">
-                    <div class=""ant-menu-submenu-title"" style=""padding-left: 24px; "" role=""button"" aria-haspopup=""true"">
-                        <span class=""ant-menu-title-content"">
-                            <span role=""img"" class=""anticon anticon-mail"" id:ignore>
-                                <svg focusable=""false"" width=""1em"" height=""1em"" fill=""currentColor"" style=""pointer-events: none;"" xmlns:ignore class=""icon"" viewBox=""0 0 1024 1024"">
-                                    <path d=""M928 160H96c-17.7 0-32 14.3-32 32v640c0 17.7 14.3 32 32 32h832c17.7 0 32-14.3 32-32V192c0-17.7-14.3-32-32-32zm-40 110.8V792H136V270.8l-27.6-21.5 39.3-50.5 42.8 33.3h643.1l42.8-33.3 39.3 50.5-27.7 21.5zM833.6 232L512 482 190.4 232l-42.8-33.3-39.3 50.5 27.6 21.5 341.6 265.6a55.99 55.99 0 0 0 68.7 0L888 270.8l27.6-21.5-39.3-50.5-42.7 33.2z""></path>
-                                </svg>
-                            </span>
-                            Navigation One
-                        </span>
-                        <i class=""ant-menu-submenu-arrow""></i>
-                    </div>
-                    <ul direction=""ltr"" class=""ant-menu ant-menu-sub ant-menu-light ant-menu-inline ant-menu-hidden"" role=""menu"">
-                        <li class=""ant-menu-item-group"">
-                            <div class=""ant-menu-item-group-title"">
-                                Item 1
-                            </div>
-                            <ul class=""ant-menu-item-group-list"">
-                                <li class=""ant-menu-item"" role=""menuitem"" style=""padding-left:48px;"">
-			                        <span class=""ant-menu-title-content"">
-                                        Option 1
-			                        </span>
-		                        </li>
-                                <li class=""ant-menu-item"" role=""menuitem"" style=""padding-left:48px;"">
-			                        <span class=""ant-menu-title-content"">
-                                        Option 2
-			                        </span>
-		                        </li>
-                            </ul>
-                        </li>
-                        <li class=""ant-menu-item-group"">
-                            <div class=""ant-menu-item-group-title"">
-                                Item 2
-                            </div>
-                            <ul class=""ant-menu-item-group-list"">
-                                <li class=""ant-menu-item"" role=""menuitem"" style=""padding-left:48px;"">
-			                        <span class=""ant-menu-title-content"">
-                                        Option 3
-			                        </span>
-		                        </li>
-                                <li class=""ant-menu-item"" role=""menuitem"" style=""padding-left:48px;"">
-			                        <span class=""ant-menu-title-content"">
-                                        Option 4
-			                        </span>
-		                        </li>
-
-                            </ul>
-                        </li>
-                    </ul>
-                </li>
-		        <li class=""ant-menu-item"" role=""menuitem"" style=""padding-left:24px;"">
-			        <span class=""ant-menu-title-content"">
-                        Navigation Two
-			        </span>
-		        </li>
-            </ul>");
+        var cut = Render<AntDesign.Menu>(GetBasicInlineRender(open, selected == null ? null : new[] { selected }, icon));
+        var root = cut.Find("ul.ant-menu.ant-menu-inline.ant-menu-light.ant-menu-root.ant-menu-css-var[role=menu]");
+        Assert.Equal("ltr", root.GetAttribute("dir"));
+        Assert.Equal("width: 256px;", root.GetAttribute("style"));
+        var title = cut.Find(".ant-menu-submenu-inline > .ant-menu-submenu-title[role=button]");
+        Assert.Equal("Navigation One", title.TextContent.Trim());
+        Assert.Equal("24px", title.GetAttribute("style").Split(':')[1].Trim(';'));
+        Assert.Equal(icon, title.QuerySelector("span.anticon-mail[role=img] svg[data-icon=mail] path") != null);
+        Assert.NotNull(title.QuerySelector("i.ant-menu-submenu-arrow"));
+        var list = cut.Find(".ant-menu-sub.ant-menu-inline[role=menu]");
+        Assert.Equal(list.Id, title.GetAttribute("aria-controls"));
+        Assert.Equal(open ? "true" : "false", title.GetAttribute("aria-expanded"));
+        Assert.Equal(open, cut.Find(".ant-menu-submenu").ClassList.Contains("ant-menu-submenu-open"));
+        Assert.Equal(!open, list.ClassList.Contains("ant-menu-hidden"));
+        Assert.Equal(!open, list.HasAttribute("inert"));
+        Assert.DoesNotContain("ant-motion-collapse", list.ClassList);
+        Assert.Equal(new[] { "Item 1", "Item 2" }, list.QuerySelectorAll(".ant-menu-item-group > .ant-menu-item-group-title").Select(group => group.TextContent.Trim()));
+        var items = list.QuerySelectorAll(".ant-menu-item-group-list > .ant-menu-item[role=menuitem]");
+        Assert.Equal(new[] { "Option 1", "Option 2", "Option 3", "Option 4" }, items.Select(item => item.TextContent.Trim()));
+        Assert.All(items, item => Assert.Contains("padding-left:48px", item.GetAttribute("style")));
+        Assert.Equal("Navigation Two", cut.Find(".ant-menu-root > .ant-menu-item").TextContent.Trim());
+        Assert.Equal(selected == "1", cut.Find(".ant-menu-submenu").ClassList.Contains("ant-menu-submenu-selected"));
+        if (selected == null)
+            Assert.Empty(cut.FindAll(".ant-menu-item-selected"));
+        else
+            Assert.Equal(selected == "1" ? "Option 1" : "Navigation Two", cut.Find(".ant-menu-item-selected").TextContent.Trim());
+        Assert.DoesNotContain(JSInterop.Invocations, call => call.Identifier == JSInteropConstants.CollapseHelper.Toggle);
     }
 
-    [Fact]
-    public void Basic_inline_expanded_menu_renders_correctly()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Inline_menu_clicks_toggle_motion_and_preserve_nested_selection(bool animation)
     {
-        //Arrange
-
-        var cut = Render<AntDesign.Menu>(GetBasicInlineRender(true));
-        //Act
-        //Assert
-        cut.MarkupMatches(@"
-            <ul class=""ant-menu-css-var ant-menu ant-menu-root ant-menu-light ant-menu-inline"" style=""width: 256px;"" id:ignore direction=""ltr"" role=""menu"">
-                <li class=""ant-menu-submenu ant-menu-submenu-inline ant-menu-submenu-open"" role=""menuitem"" style=""position:relative;"">
-                    <div class=""ant-menu-submenu-title"" style=""padding-left: 24px; "" role=""button"" aria-haspopup=""true"">
-                        <span class=""ant-menu-title-content"">
-                            Navigation One
-                        </span>
-                        <i class=""ant-menu-submenu-arrow""></i>
-                    </div>
-                    <ul direction=""ltr"" class=""ant-menu ant-menu-sub ant-menu-light ant-menu-inline"" role=""menu""  aria-expanded="""">
-                        <li class=""ant-menu-item-group"">
-                            <div class=""ant-menu-item-group-title"">
-                                Item 1
-                            </div>
-                            <ul class=""ant-menu-item-group-list"">
-                                <li class=""ant-menu-item"" role=""menuitem"" style=""padding-left:48px;"">
-			                        <span class=""ant-menu-title-content"">
-                                        Option 1
-			                        </span>
-		                        </li>
-                                <li class=""ant-menu-item"" role=""menuitem"" style=""padding-left:48px;"">
-			                        <span class=""ant-menu-title-content"">
-                                        Option 2
-			                        </span>
-		                        </li>
-                            </ul>
-                        </li>
-                        <li class=""ant-menu-item-group"">
-                            <div class=""ant-menu-item-group-title"">
-                                Item 2
-                            </div>
-                            <ul class=""ant-menu-item-group-list"">
-                                <li class=""ant-menu-item"" role=""menuitem"" style=""padding-left:48px;"">
-			                        <span class=""ant-menu-title-content"">
-                                        Option 3
-			                        </span>
-		                        </li>
-                                <li class=""ant-menu-item"" role=""menuitem"" style=""padding-left:48px;"">
-			                        <span class=""ant-menu-title-content"">
-                                        Option 4
-			                        </span>
-		                        </li>
-
-                            </ul>
-                        </li>
-                    </ul>
-                </li>
-		        <li class=""ant-menu-item"" role=""menuitem"" style=""padding-left:24px;"">
-			        <span class=""ant-menu-title-content"">
-                        Navigation Two
-			        </span>
-		        </li>
-            </ul>");
-    }
-
-    [Fact]
-    public void Basic_inline_menu_expanded_with_selected_nested_option_renders_correctly()
-    {
-        //Arrange
-
-        var cut = Render<AntDesign.Menu>(GetBasicInlineRender(true, new string[] { "1" }));
-        //Act
-        //Assert
-        cut.MarkupMatches(@"
-            <ul class=""ant-menu-css-var ant-menu ant-menu-root ant-menu-light ant-menu-inline"" style=""width: 256px;"" id:ignore direction=""ltr"" role=""menu"">
-                <li class=""ant-menu-submenu ant-menu-submenu-inline ant-menu-submenu-selected ant-menu-submenu-open"" role=""menuitem"" style=""position:relative;"">
-                    <div class=""ant-menu-submenu-title"" style=""padding-left: 24px; "" role=""button"" aria-haspopup=""true"">
-                        <span class=""ant-menu-title-content"">
-                            Navigation One
-                        </span>
-                        <i class=""ant-menu-submenu-arrow""></i>
-                    </div>
-                    <ul direction=""ltr"" class=""ant-menu ant-menu-sub ant-menu-light ant-menu-inline"" role=""menu""  aria-expanded="""">
-                        <li class=""ant-menu-item-group"">
-                            <div class=""ant-menu-item-group-title"">
-                                Item 1
-                            </div>
-                            <ul class=""ant-menu-item-group-list"">
-                                <li class=""ant-menu-item ant-menu-item-selected"" role=""menuitem"" style=""padding-left:48px;"">
-			                        <span class=""ant-menu-title-content"">
-                                        Option 1
-			                        </span>
-		                        </li>
-                                <li class=""ant-menu-item"" role=""menuitem"" style=""padding-left:48px;"">
-			                        <span class=""ant-menu-title-content"">
-                                        Option 2
-			                        </span>
-		                        </li>
-                            </ul>
-                        </li>
-                        <li class=""ant-menu-item-group"">
-                            <div class=""ant-menu-item-group-title"">
-                                Item 2
-                            </div>
-                            <ul class=""ant-menu-item-group-list"">
-                                <li class=""ant-menu-item"" role=""menuitem"" style=""padding-left:48px;"">
-			                        <span class=""ant-menu-title-content"">
-                                        Option 3
-			                        </span>
-		                        </li>
-                                <li class=""ant-menu-item"" role=""menuitem"" style=""padding-left:48px;"">
-			                        <span class=""ant-menu-title-content"">
-                                        Option 4
-			                        </span>
-		                        </li>
-
-                            </ul>
-                        </li>
-                    </ul>
-                </li>
-		        <li class=""ant-menu-item"" role=""menuitem"" style=""padding-left:24px;"">
-			        <span class=""ant-menu-title-content"">
-                        Navigation Two
-			        </span>
-		        </li>
-            </ul>");
-    }
-
-    [Fact]
-    public void Basic_inline_menu_with_selected_nested_option_renders_correctly()
-    {
-        //Arrange
-
-        var cut = Render<AntDesign.Menu>(GetBasicInlineRender(false, new string[] { "1" }));
-        //Act
-        //Assert
-        cut.MarkupMatches(@"
-            <ul class=""ant-menu-css-var ant-menu ant-menu-root ant-menu-light ant-menu-inline"" style=""width: 256px;"" id:ignore direction=""ltr"" role=""menu"">
-                <li class=""ant-menu-submenu ant-menu-submenu-inline ant-menu-submenu-selected"" role=""menuitem"" style=""position:relative;"">
-                    <div class=""ant-menu-submenu-title"" style=""padding-left: 24px; "" role=""button"" aria-haspopup=""true"">
-                        <span class=""ant-menu-title-content"">
-                            Navigation One
-                        </span>
-                        <i class=""ant-menu-submenu-arrow""></i>
-                    </div>
-                    <ul direction=""ltr"" class=""ant-menu ant-menu-sub ant-menu-light ant-menu-inline ant-menu-hidden"" role=""menu"">
-                        <li class=""ant-menu-item-group"">
-                            <div class=""ant-menu-item-group-title"">
-                                Item 1
-                            </div>
-                            <ul class=""ant-menu-item-group-list"">
-                                <li class=""ant-menu-item ant-menu-item-selected"" role=""menuitem"" style=""padding-left:48px;"">
-			                        <span class=""ant-menu-title-content"">
-                                        Option 1
-			                        </span>
-		                        </li>
-                                <li class=""ant-menu-item"" role=""menuitem"" style=""padding-left:48px;"">
-			                        <span class=""ant-menu-title-content"">
-                                        Option 2
-			                        </span>
-		                        </li>
-                            </ul>
-                        </li>
-                        <li class=""ant-menu-item-group"">
-                            <div class=""ant-menu-item-group-title"">
-                                Item 2
-                            </div>
-                            <ul class=""ant-menu-item-group-list"">
-                                <li class=""ant-menu-item"" role=""menuitem"" style=""padding-left:48px;"">
-			                        <span class=""ant-menu-title-content"">
-                                        Option 3
-			                        </span>
-		                        </li>
-                                <li class=""ant-menu-item"" role=""menuitem"" style=""padding-left:48px;"">
-			                        <span class=""ant-menu-title-content"">
-                                        Option 4
-			                        </span>
-		                        </li>
-
-                            </ul>
-                        </li>
-                    </ul>
-                </li>
-		        <li class=""ant-menu-item"" role=""menuitem"" style=""padding-left:24px;"">
-			        <span class=""ant-menu-title-content"">
-                        Navigation Two
-			        </span>
-		        </li>
-            </ul>");
-    }
-
-    [Fact]
-    public void Basic_inline_menu_with_selected_top_option_renders_correctly()
-    {
-        //Arrange
-
-        var cut = Render<AntDesign.Menu>(GetBasicInlineRender(false, new string[] { "nav2" }));
-        //Act
-        //Assert
-        cut.MarkupMatches(@"
-            <ul class=""ant-menu-css-var ant-menu ant-menu-root ant-menu-light ant-menu-inline"" style=""width: 256px;"" id:ignore direction=""ltr"" role=""menu"">
-                <li class=""ant-menu-submenu ant-menu-submenu-inline"" role=""menuitem"" style=""position:relative;"">
-                    <div class=""ant-menu-submenu-title"" style=""padding-left: 24px; "" role=""button"" aria-haspopup=""true"">
-                        <span class=""ant-menu-title-content"">
-                            Navigation One
-                        </span>
-                        <i class=""ant-menu-submenu-arrow""></i>
-                    </div>
-                    <ul direction=""ltr"" class=""ant-menu ant-menu-sub ant-menu-light ant-menu-inline ant-menu-hidden"" role=""menu"">
-                        <li class=""ant-menu-item-group"">
-                            <div class=""ant-menu-item-group-title"">
-                                Item 1
-                            </div>
-                            <ul class=""ant-menu-item-group-list"">
-                                <li class=""ant-menu-item"" role=""menuitem"" style=""padding-left:48px;"">
-			                        <span class=""ant-menu-title-content"">
-                                        Option 1
-			                        </span>
-		                        </li>
-                                <li class=""ant-menu-item"" role=""menuitem"" style=""padding-left:48px;"">
-			                        <span class=""ant-menu-title-content"">
-                                        Option 2
-			                        </span>
-		                        </li>
-                            </ul>
-                        </li>
-                        <li class=""ant-menu-item-group"">
-                            <div class=""ant-menu-item-group-title"">
-                                Item 2
-                            </div>
-                            <ul class=""ant-menu-item-group-list"">
-                                <li class=""ant-menu-item"" role=""menuitem"" style=""padding-left:48px;"">
-			                        <span class=""ant-menu-title-content"">
-                                        Option 3
-			                        </span>
-		                        </li>
-                                <li class=""ant-menu-item"" role=""menuitem"" style=""padding-left:48px;"">
-			                        <span class=""ant-menu-title-content"">
-                                        Option 4
-			                        </span>
-		                        </li>
-
-                            </ul>
-                        </li>
-                    </ul>
-                </li>
-		        <li class=""ant-menu-item ant-menu-item-selected"" role=""menuitem"" style=""padding-left:24px;"">
-			        <span class=""ant-menu-title-content"">
-                        Navigation Two
-			        </span>
-		        </li>
-            </ul>");
-    }
-
-    [Fact]
-    public void Basic_inline_menu_onClick_opens_submenu()
-    {
-        //Arrange
-
-        var cut = Render<AntDesign.Menu>(GetBasicInlineRender(false));
-        //Act
-        cut.Find("li div").Click();
-        //Assert
-        cut.MarkupMatches(@"
-            <ul class=""ant-menu-css-var ant-menu ant-menu-root ant-menu-light ant-menu-inline"" style=""width: 256px;"" id:ignore direction=""ltr"" role=""menu"">
-                <li class=""ant-menu-submenu ant-menu-submenu-inline ant-menu-submenu-open"" role=""menuitem"" style=""position:relative;"">
-                    <div class=""ant-menu-submenu-title"" style=""padding-left: 24px; "" role=""button"" aria-haspopup=""true"">
-                        <span class=""ant-menu-title-content"">
-                            Navigation One
-                        </span>
-                        <i class=""ant-menu-submenu-arrow""></i>
-                    </div>
-                    <ul direction=""ltr"" class=""ant-menu ant-menu-sub ant-menu-light ant-menu-inline"" role=""menu"" aria-expanded="""">
-                        <li class=""ant-menu-item-group"">
-                            <div class=""ant-menu-item-group-title"">
-                                Item 1
-                            </div>
-                            <ul class=""ant-menu-item-group-list"">
-                                <li class=""ant-menu-item"" role=""menuitem"" style=""padding-left:48px;"">
-			                        <span class=""ant-menu-title-content"">
-                                        Option 1
-			                        </span>
-		                        </li>
-                                <li class=""ant-menu-item"" role=""menuitem"" style=""padding-left:48px;"">
-			                        <span class=""ant-menu-title-content"">
-                                        Option 2
-			                        </span>
-		                        </li>
-                            </ul>
-                        </li>
-                        <li class=""ant-menu-item-group"">
-                            <div class=""ant-menu-item-group-title"">
-                                Item 2
-                            </div>
-                            <ul class=""ant-menu-item-group-list"">
-                                <li class=""ant-menu-item"" role=""menuitem"" style=""padding-left:48px;"">
-			                        <span class=""ant-menu-title-content"">
-                                        Option 3
-			                        </span>
-		                        </li>
-                                <li class=""ant-menu-item"" role=""menuitem"" style=""padding-left:48px;"">
-			                        <span class=""ant-menu-title-content"">
-                                        Option 4
-			                        </span>
-		                        </li>
-
-                            </ul>
-                        </li>
-                    </ul>
-                </li>
-		        <li class=""ant-menu-item"" role=""menuitem"" style=""padding-left:24px;"">
-			        <span class=""ant-menu-title-content"">
-                        Navigation Two
-			        </span>
-		        </li>
-            </ul>");
-    }
-
-    [Fact]
-    public void Basic_inline_menu_click_to_select_submenu_option()
-    {
-        //Arrange
-
-        var cut = Render<AntDesign.Menu>(GetBasicInlineRender(false));
-        //Act
-        cut.Find("li div").Click();
-        cut.Find("li ul li ul li").Click();
-        //Assert
-        cut.MarkupMatches(@"
-            <ul class=""ant-menu-css-var ant-menu ant-menu-root ant-menu-light ant-menu-inline"" style=""width: 256px;"" id:ignore direction=""ltr"" role=""menu"">
-                <li class=""ant-menu-submenu ant-menu-submenu-inline ant-menu-submenu-selected ant-menu-submenu-open"" role=""menuitem"" style=""position:relative;"">
-                    <div class=""ant-menu-submenu-title"" style=""padding-left: 24px; "" role=""button"" aria-haspopup=""true"">
-                        <span class=""ant-menu-title-content"">
-                            Navigation One
-                        </span>
-                        <i class=""ant-menu-submenu-arrow""></i>
-                    </div>
-                    <ul direction=""ltr"" class=""ant-menu ant-menu-sub ant-menu-light ant-menu-inline"" role=""menu"" aria-expanded="""">
-                        <li class=""ant-menu-item-group"">
-                            <div class=""ant-menu-item-group-title"">
-                                Item 1
-                            </div>
-                            <ul class=""ant-menu-item-group-list"">
-                                <li class=""ant-menu-item ant-menu-item-selected"" role=""menuitem"" style=""padding-left:48px;"">
-			                        <span class=""ant-menu-title-content"">
-                                        Option 1
-			                        </span>
-		                        </li>
-                                <li class=""ant-menu-item"" role=""menuitem"" style=""padding-left:48px;"">
-			                        <span class=""ant-menu-title-content"">
-                                        Option 2
-			                        </span>
-		                        </li>
-                            </ul>
-                        </li>
-                        <li class=""ant-menu-item-group"">
-                            <div class=""ant-menu-item-group-title"">
-                                Item 2
-                            </div>
-                            <ul class=""ant-menu-item-group-list"">
-                                <li class=""ant-menu-item"" role=""menuitem"" style=""padding-left:48px;"">
-			                        <span class=""ant-menu-title-content"">
-                                        Option 3
-			                        </span>
-		                        </li>
-                                <li class=""ant-menu-item"" role=""menuitem"" style=""padding-left:48px;"">
-			                        <span class=""ant-menu-title-content"">
-                                        Option 4
-			                        </span>
-		                        </li>
-
-                            </ul>
-                        </li>
-                    </ul>
-                </li>
-		        <li class=""ant-menu-item"" role=""menuitem"" style=""padding-left:24px;"">
-			        <span class=""ant-menu-title-content"">
-                        Navigation Two
-			        </span>
-		        </li>
-            </ul>");
+        var cut = Render(@<Menu Mode="MenuMode.Inline" Animation="animation">
+            <SubMenu Key="sub" Title="Sub"><MenuItem Key="one">Option 1</MenuItem></SubMenu>
+        </Menu>);
+        await cut.Find(".ant-menu-submenu-title").ClickAsync(new());
+        Assert.Empty(cut.FindAll(".ant-menu-hidden"));
+        Assert.Equal("true", cut.Find(".ant-menu-submenu-title").GetAttribute("aria-expanded"));
+        await cut.Find(".ant-menu-item").ClickAsync(new());
+        Assert.NotNull(cut.Find(".ant-menu-submenu-selected .ant-menu-item-selected"));
+        await cut.Find(".ant-menu-submenu-title").ClickAsync(new());
+        Assert.NotNull(cut.Find(".ant-menu-hidden[inert]"));
+        var calls = JSInterop.Invocations.Where(call => call.Identifier == JSInteropConstants.CollapseHelper.Toggle);
+        Assert.Equal(animation ? new[] { true, false } : Array.Empty<bool>(), calls.Select(call => (bool)call.Arguments[1]));
     }
 }

@@ -54,6 +54,25 @@
         }
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Programmatic_changes_only_animate_when_enabled_and_ignore_stale_completion(bool enabled)
+    {
+        var cut = Render(@<AntDesign.Collapse Animation="enabled" DefaultActiveKey="@(new[] { "one" })">
+            <Panel Key="one" Header="One">Content</Panel>
+        </AntDesign.Collapse>);
+        var collapse = cut.FindComponent<AntDesign.Collapse>().Instance;
+        await cut.InvokeAsync(() => collapse.Deactivate("one"));
+        await cut.InvokeAsync(() => collapse.SetPanelClientHidden("one", false));
+        Assert.NotNull(cut.Find(".ant-collapse-panel-hidden[hidden][inert]"));
+        await cut.InvokeAsync(() => collapse.Activate("one"));
+        await cut.InvokeAsync(() => collapse.SetPanelClientHidden("one", true));
+        Assert.Empty(cut.FindAll(".ant-collapse-panel-hidden, .ant-collapse-panel[inert]"));
+        var motions = JSInterop.Invocations.Where(call => call.Identifier == JSInteropConstants.CollapseHelper.Toggle);
+        Assert.Equal(enabled ? new[] { false, true } : Array.Empty<bool>(), motions.Select(call => (bool)call.Arguments[1]));
+    }
+
     [Fact]
     public void Default_active_panels_do_not_run_appear_motion()
     {

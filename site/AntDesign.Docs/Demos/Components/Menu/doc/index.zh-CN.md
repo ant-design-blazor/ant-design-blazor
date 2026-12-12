@@ -36,6 +36,7 @@ cover: https://gw.alipayobjects.com/zos/alicdn/3XZcjGpvK/Menu.svg
 
 | 参数 | 说明 | 类型 | 默认值 | 版本 |
 | --- | --- | --- | --- | --- |
+| Animation | 内联子菜单展开和收起时播放动画 | boolean | true |  |
 | Accordion | SubMenu 手风琴模式 | boolean | false |
 | ClassNames | 按 Semantic DOM 路径自定义菜单节点 class，例如 `root`、`item`、`popup.root` 和 `subMenu.item` | `IReadOnlyDictionary<string, string>` | - | 6.0.0 |
 | DefaultOpenKeys | 初始展开的 SubMenu 菜单项 key 数组 | string\[] |  |  |

@@ -246,7 +246,7 @@ namespace AntDesign
         /// Enable or disable animation
         /// </summary>
         [Parameter]
-        public bool Animation { get; set; }
+        public bool Animation { get; set; } = true;
 
         [Inject] private MenuService MenusService { get; set; }
 

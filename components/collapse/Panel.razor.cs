@@ -4,7 +4,7 @@
 
 using System;
 using System.Threading.Tasks;
-using AntDesign.JsInterop;
+using AntDesign.Internal;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 
@@ -82,22 +82,9 @@ namespace AntDesign
         [CascadingParameter]
         private Collapse Collapse { get; set; }
 
-        private ElementReference _warpperRef;
-        private decimal _warpperHight;
-        private string _warpperStyle;
-
-        private bool _isActive = false;
+        private ElementReference _panel;
+        private readonly CollapseMotion _motion = new();
         private bool _hasRendered;
-        private bool _initialized;
-        private bool _isInactive = true;
-        private bool _isHidden = true;
-        private bool _isCollapseEnterPrepare;
-        private bool _isCollapseEnterStart;
-        private bool _isCollapseEnterActive;
-
-        private bool _isCollapseLeavePrepare;
-        private bool _isCollapseLeaveStart;
-        private bool _isCollapseLeaveActive;
 
         private ClassMapper _contentClassMapper = new ClassMapper();
         private CollapseCollapsible? EffectiveCollapsible => Disabled ? CollapseCollapsible.Disabled : Collapsible ?? this.Collapse?.Collapsible;
@@ -122,19 +109,10 @@ namespace AntDesign
 
             _contentClassMapper
                 .Add("ant-collapse-panel")
-                .If("ant-collapse-panel-active", () => _isActive)
-                .If("ant-collapse-panel-inactive", () => _isInactive)
-                .If("ant-collapse-panel-hidden", () => _isHidden)
-                // This stable class lets the client set height inline without a
-                // later Blazor render removing the transition declaration.
-                .If("ant-motion-collapse", () => Collapse.Animation)
-                .If("ant-motion-collapse-enter ant-motion-collapse-enter-prepare", () => _isCollapseEnterPrepare)
-                .If("ant-motion-collapse-enter ant-motion-collapse-enter-start", () => _isCollapseEnterStart)
-                .If("ant-motion-collapse-enter ant-motion-collapse-enter-active", () => _isCollapseEnterActive)
-                .If("ant-motion-collapse-leave ant-motion-collapse-leave-prepare", () => _isCollapseLeavePrepare)
-                .If("ant-motion-collapse-leave ant-motion-collapse-leave-start", () => _isCollapseLeaveStart)
-                .If("ant-motion-collapse-leave ant-motion-collapse-leave-active", () => _isCollapseLeaveActive)
-                ;
+                .If("ant-collapse-panel-active", () => Active)
+                .If("ant-collapse-panel-inactive", () => !Active)
+                .If("ant-collapse-panel-hidden", () => _motion.Hidden)
+                .If("ant-motion-collapse", () => Collapse.Animation);
         }
 
         protected override async Task OnInitializedAsync()
@@ -142,14 +120,15 @@ namespace AntDesign
             this.Collapse?.AddPanel(this);
             SetClassMap();
             await base.OnInitializedAsync();
-            if (Active)
+        }
+
+        protected override async Task OnAfterRenderAsync(bool firstRender)
+        {
+            await base.OnAfterRenderAsync(firstRender);
+            if (_hasRendered && await _motion.RunAsync(_panel, "ant-collapse-panel-hidden", JsInvokeAsync) && !IsDisposed)
             {
-                _hasRendered = true;
-                _isActive = true;
-                _isHidden = false;
-                _isInactive = false;
+                StateHasChanged();
             }
-            _initialized = true;
         }
 
         private void OnHeaderClick()
@@ -203,41 +182,10 @@ namespace AntDesign
 
         internal void SetActiveInt(bool active)
         {
-            if (this.Active != active)
-            {
-                this.Active = active;
-                this.OnActiveChange.InvokeAsync(active);
-
-                if (Active)
-                {
-                    _hasRendered = true;
-                    if (_initialized && Collapse.Animation)
-                    {
-                        HandleExpand();
-                    }
-                    else
-                    {
-                        _isActive = true;
-                        _isInactive = false;
-                        _isHidden = false;
-                        StateHasChanged();
-                    }
-                }
-                else
-                {
-                    if (_initialized && Collapse.Animation)
-                    {
-                        HandleCollapse();
-                    }
-                    else
-                    {
-                        _isActive = false;
-                        _isInactive = true;
-                        _isHidden = true;
-                        StateHasChanged();
-                    }
-                }
-            }
+            if (Active == active) return;
+            Active = active;
+            OnActiveChange.InvokeAsync(active);
+            StateHasChanged();
         }
 
         internal async Task SetActiveFromClientAsync(bool active, bool deferInitialContent = false)
@@ -246,12 +194,8 @@ namespace AntDesign
 
             var needsInitialEnter = deferInitialContent && active && !_hasRendered;
             Active = active;
-            _isActive = active;
-            _isInactive = !active;
-            // Match React's lazy panel content mount. The client motion helper
-            // removes this hidden state after the server has rendered the body,
-            // then animates it locally without a second server round trip.
-            _isHidden = needsInitialEnter;
+            // The root's delegated listener already started the transition.
+            _motion.Reset(active, needsInitialEnter);
             _hasRendered = true;
             StateHasChanged();
             if (OnActiveChange.HasDelegate)
@@ -262,7 +206,7 @@ namespace AntDesign
 
         internal void SetClientHidden(bool hidden)
         {
-            _isHidden = hidden;
+            _motion.Reset(Active, hidden);
             StateHasChanged();
         }
 
@@ -286,81 +230,5 @@ namespace AntDesign
         /// Toggle the active state of the panel
         /// </summary>
         public void Toggle() => SetActive(!this.Active);
-
-        private async Task UpdateHeight()
-        {
-            var rect = await JsInvokeAsync<HtmlElement>(JSInteropConstants.GetDomInfo, _warpperRef);
-            _warpperHight = rect.ScrollHeight;
-        }
-
-        private void HandleExpand()
-        {
-            _isActive = true;
-            _isInactive = false;
-            _isHidden = false;
-            _isCollapseEnterPrepare = true;
-
-            CallAfterRender(async () =>
-            {
-                await UpdateHeight();
-
-                _isCollapseEnterPrepare = false;
-                _isCollapseEnterStart = true;
-                _warpperStyle = "height: 0px; opacity: 0;";
-
-                CallAfterRender(async () =>
-                {
-                    _isCollapseEnterStart = false;
-                    _isCollapseEnterActive = true;
-                    StateHasChanged();
-                    await Task.Delay(100);
-
-                    _warpperStyle = FormattableString.Invariant($"height: {_warpperHight}px; opacity: 1;");
-                    StateHasChanged();
-                    await Task.Delay(450);
-
-                    _isCollapseEnterActive = false;
-                    _warpperStyle = "";
-                    StateHasChanged();
-                });
-
-                StateHasChanged();
-            });
-        }
-
-        private void HandleCollapse()
-        {
-            _isActive = false;
-            _isInactive = true;
-            _isCollapseLeavePrepare = true;
-
-            CallAfterRender(async () =>
-            {
-                _isCollapseLeavePrepare = false;
-                _isCollapseLeaveStart = true;
-                _warpperStyle = FormattableString.Invariant($"height: {_warpperHight}px;");
-
-                CallAfterRender(async () =>
-                {
-                    await Task.Delay(100);
-                    _isCollapseLeaveStart = false;
-                    _isCollapseLeaveActive = true;
-
-                    _warpperStyle = "height: 0px; opacity: 0;";//still active
-                    StateHasChanged();
-
-                    await Task.Delay(450);
-                    _isHidden = true; // still height 0
-                    _warpperStyle = "";
-                    _isCollapseLeaveActive = false;
-                    StateHasChanged();
-                });
-
-                StateHasChanged();
-                await Task.Yield();
-            });
-
-            StateHasChanged();
-        }
     }
 }

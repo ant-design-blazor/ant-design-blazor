@@ -26,7 +26,7 @@ A content area which can be collapsed and expanded.
 | `Collapsible`        | Null: whole header; Header: title and icon only; Icon: icon only; Disabled: no interaction | `CollapseCollapsible?` | `null` |
 | `ClassNames` / `Styles` | Customize semantic DOM slots | `IReadOnlyDictionary<string, string>` | - |
 | `ExpandIconPosition` | Set expand icon position | `'left' \| 'right'` | `left`  |
-| `Animation`          | Whether enable the animation | `boolean` | `false` |
+| `Animation`          | Whether enable the animation | `boolean` | `true` |
 
 ### Panel
 

@@ -113,7 +113,7 @@ namespace AntDesign
         /// Whether enable the expand/collapse animation
         /// </summary>
         [Parameter]
-        public bool Animation { get; set; }
+        public bool Animation { get; set; } = true;
 
 
         #endregion Parameter
@@ -231,8 +231,8 @@ namespace AntDesign
         public Task SetPanelClientHidden(string key, bool hidden)
         {
             var panel = Items.FirstOrDefault(item => item.Key == key);
-            // A close transition can finish after the same panel has already been reopened.
-            if (panel == null || (hidden && panel.Active)) return Task.CompletedTask;
+            // Ignore a completion queued before the next toggle.
+            if (panel == null || hidden == panel.Active) return Task.CompletedTask;
             panel.SetClientHidden(hidden);
             return Task.CompletedTask;
         }
@@ -301,11 +301,6 @@ namespace AntDesign
             if (OnChange.HasDelegate)
             {
                 OnChange.InvokeAsync(selectedKeys);
-            }
-
-            if (panel.OnActiveChange.HasDelegate)
-            {
-                panel.OnActiveChange.InvokeAsync(panel.Active);
             }
         }
 

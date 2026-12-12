@@ -35,6 +35,7 @@ More layouts with navigation: [Layout](/components/layout).
 
 | Param | Description | Type | Default value | Version |
 | --- | --- | --- | --- | --- |
+| Animation | Animate inline submenus when they expand and collapse | boolean | true |  |
 | Accordion | SubMenu accordion mode | boolean | false |
 | ClassNames | Customize classes for Menu Semantic DOM paths, such as `root`, `item`, `popup.root`, and `subMenu.item` | `IReadOnlyDictionary<string, string>` | - | 6.0.0 |
 | DefaultOpenKeys | Array with the keys of default opened sub menus | string\[] |  |  |

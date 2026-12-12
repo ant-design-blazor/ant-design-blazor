@@ -392,6 +392,7 @@ namespace AntDesign
         public static class CollapseHelper
         {
             private const string FUNC_PREFIX = JSInteropConstants.FUNC_PREFIX + "collapseHelper.";
+            public static string Toggle => $"{FUNC_PREFIX}toggle";
             public static string Attach => $"{FUNC_PREFIX}attach";
             public static string Detach => $"{FUNC_PREFIX}detach";
         }

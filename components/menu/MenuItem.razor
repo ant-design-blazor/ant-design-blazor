@@ -25,7 +25,7 @@
     {
         var slot = overflow ? "subMenu.item" : SemanticSlot("item");
         var itemStyle = overflow ? RootMenu.GetSemanticStyle(slot, Style) : RootMenu.OverflowItemStyle(Id, RootMenu.GetSemanticStyle(slot, $"{PaddingStyle} {Style}"));
-        return@<li class="@RootMenu.GetSemanticClass(slot, ClassMapper.Class)" role="menuitem" style="@(string.IsNullOrWhiteSpace(itemStyle) ? null : itemStyle)" data-menu-id="@RootMenu.GetMenuDataId(Key)" data-menu-overflow-item="@(!overflow ? RootMenu.OverflowItemId(Id, IsOverflowRoot) : null)" aria-disabled="@(Disabled ? "true" : null)" aria-hidden="@(!overflow && RootMenu.IsOverflowed(Id) ? "true" : null)" tabindex="@(!Disabled ? "-1" : null)" @onclick="HandleOnClick" @key="Key" @ref="refBack.Current">
+        return@<li class="@RootMenu.GetSemanticClass(slot, ClassMapper.Class)" role="menuitem" style="@(string.IsNullOrWhiteSpace(itemStyle) ? null : itemStyle)" data-menu-id="@RootMenu.GetMenuDataId(Key)" data-menu-overflow-item="@(!overflow ? RootMenu.OverflowItemId(Id, IsOverflowRoot) : null)" aria-disabled="@(Disabled ? "true" : null)" aria-hidden="@(!overflow && RootMenu.IsOverflowed(Id) ? "true" : null)" inert="@(!overflow && RootMenu.IsOverflowed(Id))" tabindex="@(!Disabled ? "-1" : null)" @onclick="HandleOnClick" @key="Key" @ref="refBack.Current">
             @if (overflow) { @OverflowIcon } else { @icon }@ItemContent(overflow)
         </li>;
     }

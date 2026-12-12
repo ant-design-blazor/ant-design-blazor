@@ -2,6 +2,11 @@
 @using AntDesign.Icons
 @inherits AntDomComponentBase
 
+@{
+    _hasRendered |= Active;
+    _motion.Prepare(Active, Collapse.Animation);
+}
+
 <div class="@ClassMapper.Class" style="@Style" id="@Id" @ref="Ref" data-collapse-key="@(Collapse.Animation ? Key : null)">
     <div class="@HeaderClass" style="@Collapse.SemanticStyle("header")" data-collapse-trigger="@(Collapse.Animation && HeaderOwnsInteraction ? "" : null)" @onclick="OnHeaderClick" @onkeydown="OnHeaderKeyDown" role="@(HeaderOwnsInteraction ? TriggerRole : null)" aria-disabled="@(HeaderOwnsInteraction ? IsInteractionDisabled.ToString().ToLowerInvariant() : null)" aria-expanded="@(HeaderOwnsInteraction ? Active.ToString().ToLowerInvariant() : null)" tabindex="@(HeaderOwnsInteraction ? (IsInteractionDisabled ? -1 : 0) : null)">
         @if (ShowArrow)
@@ -35,7 +40,7 @@
     </div>
     @if (_hasRendered)
     {
-        <div class="@_contentClassMapper.Class" @ref="@_warpperRef" style="@(string.IsNullOrWhiteSpace(_warpperStyle) ? null : _warpperStyle)" hidden="@_isHidden" inert="@(!_isActive)" role="@(Collapse.Accordion ? "tabpanel" : null)">
+        <div class="@_contentClassMapper.Class" @ref="@_panel" hidden="@_motion.Hidden" inert="@(!Active)" role="@(Collapse.Accordion ? "tabpanel" : null)">
             <div class="@Collapse.SemanticClass("body", "ant-collapse-body")" style="@Collapse.SemanticStyle("body")">@ChildContent</div>
         </div>
     }

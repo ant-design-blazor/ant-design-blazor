@@ -3,17 +3,18 @@
 @using AntDesign.Internal
 
 @{
+    _motion.Prepare(IsOpen, RootMenu.InternalMode == MenuMode.Inline && RootMenu.Animation);
     string prefixCls = $"{RootMenu.PrefixCls}-submenu";
 }
 
 @if (RootMenu.InternalMode == MenuMode.Inline)
 {
     <li class="@ClassMapper.Class" role="menuitem" @key="Key" style="@($"position:relative;{Style}")" @ref="Ref">
-        <div class="@(prefixCls)-title" style="@PaddingStyle" role="button" aria-label="@(TitleTemplate != null ? Title : null)" @onclick="HandleOnTitleClick" aria-haspopup="true" aria-controls="@RootMenu.GetSubMenuPopupId(Key)" aria-disabled="@(Disabled ? "true" : null)" data-menu-id="@RootMenu.GetMenuDataId(Key)">
+        <div class="@(prefixCls)-title" style="@PaddingStyle" role="button" aria-label="@(TitleTemplate != null ? Title : null)" @onclick="HandleOnTitleClick" aria-haspopup="true" aria-expanded="@(IsOpen ? "true" : "false")" aria-controls="@RootMenu.GetSubMenuPopupId(Key)" aria-disabled="@(Disabled ? "true" : null)" data-menu-id="@RootMenu.GetMenuDataId(Key)">
             @SubMenuTitleContent
             <i class="@(prefixCls)-arrow"></i>
         </div>
-        <ul id="@RootMenu.GetSubMenuPopupId(Key)" direction="ltr" class="@SubMenuMapper.Class" style="@_warpperStyle" @ref="@_warpperRef" role="menu" aria-expanded="@IsOpen">
+        <ul id="@RootMenu.GetSubMenuPopupId(Key)" direction="ltr" class="@SubMenuMapper.Class" @ref="@_inlineMenu" hidden="@_motion.Hidden" inert="@(!IsOpen)" role="menu">
             <CascadingValue Value="this" IsFixed="@true">
                 @ChildContent
             </CascadingValue>

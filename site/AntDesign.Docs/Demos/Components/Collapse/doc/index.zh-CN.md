@@ -27,7 +27,7 @@ cover: https://gw.alipayobjects.com/zos/alicdn/IxH16B9RD/Collapse.svg
 | `Collapsible`        | null：整个头部；Header：仅标题和图标；Icon：仅图标；Disabled：禁用 | `CollapseCollapsible?` | `null` |
 | `ClassNames` / `Styles` | 自定义 Semantic DOM 节点 | `IReadOnlyDictionary<string, string>` | - |
 | `ExpandIconPosition` | 设置图标位置          | `'left' \| 'right'` | `left`  |
-| `Animation`          | 是否开启动画          | `boolean` | `false` |
+| `Animation`          | 是否开启动画          | `boolean` | `true` |
 
 ### Panel
 
