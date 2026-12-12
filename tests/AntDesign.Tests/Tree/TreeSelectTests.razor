@@ -133,4 +133,30 @@
         values.Should().BeEmpty();
         cut.Instance.SelectedOptionItems.Should().BeEmpty();
     }
+
+    [Fact]
+    public void Values_bound_before_the_data_source_loads_are_shown()
+    {
+        JSInterop.Setup<AntDesign.JsInterop.DomRect>(JSInteropConstants.GetBoundingClientRect, _ => true)
+            .SetResult(new AntDesign.JsInterop.DomRect());
+
+        // The bound values are known before the data source has loaded, e.g. an edit form whose record loads first.
+        IEnumerable<string> changedValues = null;
+        var cut = RenderComponent<TreeSelect<string, CheckItem>>(parameters => parameters
+            .Add(p => p.Multiple, true)
+            .Add(p => p.DataSource, Array.Empty<CheckItem>())
+            .Add(p => p.KeyExpression, node => node.DataItem.Key)
+            .Add(p => p.TitleExpression, node => node.DataItem.Key)
+            .Add(p => p.ChildrenExpression, node => node.DataItem.Children)
+            .Add(p => p.Values, new[] { "node-2" })
+            .Add(p => p.ValuesChanged, newValues => changedValues = newValues.ToArray()));
+
+        cut.SetParametersAndRender(parameters => parameters
+            .Add(p => p.DataSource, new[] { new CheckItem(1, new CheckItem(2), new CheckItem(3)) }));
+
+        cut.WaitForAssertion(() => cut.FindAll(".ant-select-selection-item-content")
+            .Select(tag => tag.TextContent.Trim()).Should().Equal("node-2"));
+        cut.Instance.Values.Should().Equal("node-2");
+        changedValues.Should().Equal("node-2");
+    }
 }
