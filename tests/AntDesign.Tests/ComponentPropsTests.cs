@@ -41,5 +41,19 @@ namespace AntDesign.Tests
 
             cut.Find(".ant-btn").ClassList.Should().Contain("ant-btn-circle");
         }
+
+        [Fact]
+        public void Component_props_provider_applies_an_inherited_parameter()
+        {
+            var cut = RenderComponent<ComponentPropsProvider>(parameters => parameters
+                .Add(p => p.Props, new ComponentPropsCollection(new InputProps<string> { Class = "inherited-class" }))
+                .Add(p => p.ChildContent, builder =>
+                {
+                    builder.OpenComponent<AntDesign.Input<string>>(0);
+                    builder.CloseComponent();
+                }));
+
+            cut.Find("input").ClassList.Should().Contain("inherited-class");
+        }
     }
 }

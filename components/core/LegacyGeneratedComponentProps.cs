@@ -8,6 +8,48 @@ namespace AntDesign
         {
             private global::Microsoft.AspNetCore.Components.RenderFragment<global::AntDesign.TableModels.CellData> _cellRender;
             public global::Microsoft.AspNetCore.Components.RenderFragment<global::AntDesign.TableModels.CellData> CellRender { get => _cellRender; set => SetProperty(ref _cellRender, value, nameof(CellRender)); }
+            private string _title;
+            public string Title { get => _title; set => SetProperty(ref _title, value, nameof(Title)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _titleTemplate;
+            public global::Microsoft.AspNetCore.Components.RenderFragment TitleTemplate { get => _titleTemplate; set => SetProperty(ref _titleTemplate, value, nameof(TitleTemplate)); }
+            private string _width;
+            public string Width { get => _width; set => SetProperty(ref _width, value, nameof(Width)); }
+            private string _headerStyle;
+            public string HeaderStyle { get => _headerStyle; set => SetProperty(ref _headerStyle, value, nameof(HeaderStyle)); }
+            private int _rowSpan = 1;
+            public int RowSpan { get => _rowSpan; set => SetProperty(ref _rowSpan, value, nameof(RowSpan)); }
+            private global::System.Func<global::AntDesign.TableModels.RowData, int> _rowSpanFunc;
+            public global::System.Func<global::AntDesign.TableModels.RowData, int> RowSpanFunc { get => _rowSpanFunc; set => SetProperty(ref _rowSpanFunc, value, nameof(RowSpanFunc)); }
+            private int _colSpan = 1;
+            public int ColSpan { get => _colSpan; set => SetProperty(ref _colSpan, value, nameof(ColSpan)); }
+            private global::System.Func<global::AntDesign.TableModels.RowData, int> _colSpanFunc;
+            public global::System.Func<global::AntDesign.TableModels.RowData, int> ColSpanFunc { get => _colSpanFunc; set => SetProperty(ref _colSpanFunc, value, nameof(ColSpanFunc)); }
+            private int _headerColSpan = 1;
+            public int HeaderColSpan { get => _headerColSpan; set => SetProperty(ref _headerColSpan, value, nameof(HeaderColSpan)); }
+            private global::AntDesign.ColumnFixPlacement? _fixed;
+            public global::AntDesign.ColumnFixPlacement? Fixed { get => _fixed; set => SetProperty(ref _fixed, value, nameof(Fixed)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
+            public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private bool _ellipsis;
+            public bool Ellipsis { get => _ellipsis; set => SetProperty(ref _ellipsis, value, nameof(Ellipsis)); }
+            private bool? _ellipsisShowTitle;
+            public bool? EllipsisShowTitle { get => _ellipsisShowTitle; set => SetProperty(ref _ellipsisShowTitle, value, nameof(EllipsisShowTitle)); }
+            private bool _hidden;
+            public bool Hidden { get => _hidden; set => SetProperty(ref _hidden, value, nameof(Hidden)); }
+            private global::AntDesign.ColumnAlign _align;
+            public global::AntDesign.ColumnAlign Align { get => _align; set => SetProperty(ref _align, value, nameof(Align)); }
+            private int _colIndex;
+            public int ColIndex { get => _colIndex; set => SetProperty(ref _colIndex, value, nameof(ColIndex)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -26,6 +68,16 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
             private global::Microsoft.AspNetCore.Components.EventCallback<bool> _onChange;
             public global::Microsoft.AspNetCore.Components.EventCallback<bool> OnChange { get => _onChange; set => SetProperty(ref _onChange, value, nameof(OnChange)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -58,6 +110,16 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.MouseEventArgs> OnClose { get => _onClose; set => SetProperty(ref _onClose, value, nameof(OnClose)); }
             private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -74,6 +136,16 @@ namespace AntDesign
             public string Title { get => _title; set => SetProperty(ref _title, value, nameof(Title)); }
             private string _target;
             public string Target { get => _target; set => SetProperty(ref _target, value, nameof(Target)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -106,6 +178,16 @@ namespace AntDesign
             public int? TargetOffset { get => _targetOffset; set => SetProperty(ref _targetOffset, value, nameof(TargetOffset)); }
             private global::Microsoft.AspNetCore.Components.EventCallback<string> _onChange;
             public global::Microsoft.AspNetCore.Components.EventCallback<string> OnChange { get => _onChange; set => SetProperty(ref _onChange, value, nameof(OnChange)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -140,6 +222,16 @@ namespace AntDesign
             public global::AntDesign.PaginationOptions Pagination { get => _pagination; set => SetProperty(ref _pagination, value, nameof(Pagination)); }
             private global::Microsoft.AspNetCore.Components.RenderFragment<TItem> _childContent;
             public global::Microsoft.AspNetCore.Components.RenderFragment<TItem> ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -154,6 +246,16 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.RenderFragment LabelFragment { get => _labelFragment; set => SetProperty(ref _labelFragment, value, nameof(LabelFragment)); }
             private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -170,6 +272,16 @@ namespace AntDesign
             public string Label { get => _label; set => SetProperty(ref _label, value, nameof(Label)); }
             private bool _disabled = false;
             public bool Disabled { get => _disabled; set => SetProperty(ref _disabled, value, nameof(Disabled)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -228,6 +340,28 @@ namespace AntDesign
             public global::AntDesign.TriggerBoundaryAdjustMode BoundaryAdjustMode { get => _boundaryAdjustMode; set => SetProperty(ref _boundaryAdjustMode, value, nameof(BoundaryAdjustMode)); }
             private bool _showPanel = false;
             public bool ShowPanel { get => _showPanel; set => SetProperty(ref _showPanel, value, nameof(ShowPanel)); }
+            private string _value;
+            public string Value { get => _value; set => SetProperty(ref _value, value, nameof(Value)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<string> _valueChanged;
+            public global::Microsoft.AspNetCore.Components.EventCallback<string> ValueChanged { get => _valueChanged; set => SetProperty(ref _valueChanged, value, nameof(ValueChanged)); }
+            private global::System.Linq.Expressions.Expression<global::System.Func<string>> _valueExpression;
+            public global::System.Linq.Expressions.Expression<global::System.Func<string>> ValueExpression { get => _valueExpression; set => SetProperty(ref _valueExpression, value, nameof(ValueExpression)); }
+            private global::System.Linq.Expressions.Expression<global::System.Func<global::System.Collections.Generic.IEnumerable<string>>> _valuesExpression;
+            public global::System.Linq.Expressions.Expression<global::System.Func<global::System.Collections.Generic.IEnumerable<string>>> ValuesExpression { get => _valuesExpression; set => SetProperty(ref _valuesExpression, value, nameof(ValuesExpression)); }
+            private global::AntDesign.InputSize _size = global::AntDesign.InputSize.Default;
+            public global::AntDesign.InputSize Size { get => _size; set => SetProperty(ref _size, value, nameof(Size)); }
+            private global::System.Globalization.CultureInfo _cultureInfo;
+            public global::System.Globalization.CultureInfo CultureInfo { get => _cultureInfo; set => SetProperty(ref _cultureInfo, value, nameof(CultureInfo)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -244,6 +378,16 @@ namespace AntDesign
             public string MaxStyle { get => _maxStyle; set => SetProperty(ref _maxStyle, value, nameof(MaxStyle)); }
             private global::AntDesign.Placement _maxPopoverPlacement = global::AntDesign.Placement.Top;
             public global::AntDesign.Placement MaxPopoverPlacement { get => _maxPopoverPlacement; set => SetProperty(ref _maxPopoverPlacement, value, nameof(MaxPopoverPlacement)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -270,6 +414,16 @@ namespace AntDesign
             public string Icon { get => _icon; set => SetProperty(ref _icon, value, nameof(Icon)); }
             private global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.ErrorEventArgs> _onError;
             public global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.ErrorEventArgs> OnError { get => _onError; set => SetProperty(ref _onError, value, nameof(OnError)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -288,6 +442,16 @@ namespace AntDesign
             public string TargetSelector { get => _targetSelector; set => SetProperty(ref _targetSelector, value, nameof(TargetSelector)); }
             private global::Microsoft.AspNetCore.Components.EventCallback _onClick;
             public global::Microsoft.AspNetCore.Components.EventCallback OnClick { get => _onClick; set => SetProperty(ref _onClick, value, nameof(OnClick)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -306,6 +470,16 @@ namespace AntDesign
             public string Placement { get => _placement; set => SetProperty(ref _placement, value, nameof(Placement)); }
             private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -340,6 +514,16 @@ namespace AntDesign
             public global::AntDesign.BadgeSize? Size { get => _size; set => SetProperty(ref _size, value, nameof(Size)); }
             private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -354,6 +538,16 @@ namespace AntDesign
             public bool AutoGenerate { get => _autoGenerate; set => SetProperty(ref _autoGenerate, value, nameof(AutoGenerate)); }
             private string _separator = "/";
             public string Separator { get => _separator; set => SetProperty(ref _separator, value, nameof(Separator)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -366,6 +560,16 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
             private global::AntDesign.ButtonGroupSize? _size;
             public global::AntDesign.ButtonGroupSize? Size { get => _size; set => SetProperty(ref _size, value, nameof(Size)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -410,6 +614,16 @@ namespace AntDesign
             public global::AntDesign.ButtonType? Type { get => _type; set => SetProperty(ref _type, value, nameof(Type)); }
             private bool _noSpanWrap;
             public bool NoSpanWrap { get => _noSpanWrap; set => SetProperty(ref _noSpanWrap, value, nameof(NoSpanWrap)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -452,6 +666,16 @@ namespace AntDesign
             public global::System.Globalization.CultureInfo CultureInfo { get => _cultureInfo; set => SetProperty(ref _cultureInfo, value, nameof(CultureInfo)); }
             private global::System.Globalization.Calendar _dateCalendar;
             public global::System.Globalization.Calendar DateCalendar { get => _dateCalendar; set => SetProperty(ref _dateCalendar, value, nameof(DateCalendar)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -462,6 +686,16 @@ namespace AntDesign
         {
             private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -474,6 +708,16 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
             private bool _hoverable;
             public bool Hoverable { get => _hoverable; set => SetProperty(ref _hoverable, value, nameof(Hoverable)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -494,6 +738,16 @@ namespace AntDesign
             public string Avatar { get => _avatar; set => SetProperty(ref _avatar, value, nameof(Avatar)); }
             private global::Microsoft.AspNetCore.Components.RenderFragment _avatarTemplate;
             public global::Microsoft.AspNetCore.Components.RenderFragment AvatarTemplate { get => _avatarTemplate; set => SetProperty(ref _avatarTemplate, value, nameof(AvatarTemplate)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -530,6 +784,16 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.RenderFragment TitleTemplate { get => _titleTemplate; set => SetProperty(ref _titleTemplate, value, nameof(TitleTemplate)); }
             private global::Microsoft.AspNetCore.Components.RenderFragment _extra;
             public global::Microsoft.AspNetCore.Components.RenderFragment Extra { get => _extra; set => SetProperty(ref _extra, value, nameof(Extra)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -540,6 +804,12 @@ namespace AntDesign
         {
             private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -562,6 +832,16 @@ namespace AntDesign
             public string DotsClass { get => _dotsClass; set => SetProperty(ref _dotsClass, value, nameof(DotsClass)); }
             private bool _enableSwipe;
             public bool EnableSwipe { get => _enableSwipe; set => SetProperty(ref _enableSwipe, value, nameof(EnableSwipe)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -592,6 +872,116 @@ namespace AntDesign
             public global::System.Collections.Generic.IEnumerable<global::AntDesign.CascaderNode> Options { get => _options; set => SetProperty(ref _options, value, nameof(Options)); }
             private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private global::AntDesign.TriggerBoundaryAdjustMode _boundaryAdjustMode = global::AntDesign.TriggerBoundaryAdjustMode.InView;
+            public global::AntDesign.TriggerBoundaryAdjustMode BoundaryAdjustMode { get => _boundaryAdjustMode; set => SetProperty(ref _boundaryAdjustMode, value, nameof(BoundaryAdjustMode)); }
+            private bool _allowClear;
+            public bool AllowClear { get => _allowClear; set => SetProperty(ref _allowClear, value, nameof(AllowClear)); }
+            private bool _autoClearSearchValue = true;
+            public bool AutoClearSearchValue { get => _autoClearSearchValue; set => SetProperty(ref _autoClearSearchValue, value, nameof(AutoClearSearchValue)); }
+            private bool _disabled;
+            public bool Disabled { get => _disabled; set => SetProperty(ref _disabled, value, nameof(Disabled)); }
+            private global::AntDesign.SelectMode _mode = global::AntDesign.SelectMode.Default;
+            public global::AntDesign.SelectMode Mode { get => _mode; set => SetProperty(ref _mode, value, nameof(Mode)); }
+            private bool _enableSearch;
+            public bool EnableSearch { get => _enableSearch; set => SetProperty(ref _enableSearch, value, nameof(EnableSearch)); }
+            private int _searchDebounceMilliseconds = 250;
+            public int SearchDebounceMilliseconds { get => _searchDebounceMilliseconds; set => SetProperty(ref _searchDebounceMilliseconds, value, nameof(SearchDebounceMilliseconds)); }
+            private bool _loading;
+            public bool Loading { get => _loading; set => SetProperty(ref _loading, value, nameof(Loading)); }
+            private bool _open;
+            public bool Open { get => _open; set => SetProperty(ref _open, value, nameof(Open)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<bool> _openChanged;
+            public global::Microsoft.AspNetCore.Components.EventCallback<bool> OpenChanged { get => _openChanged; set => SetProperty(ref _openChanged, value, nameof(OpenChanged)); }
+            private string _placeholder;
+            public string Placeholder { get => _placeholder; set => SetProperty(ref _placeholder, value, nameof(Placeholder)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback _onFocus;
+            public global::Microsoft.AspNetCore.Components.EventCallback OnFocus { get => _onFocus; set => SetProperty(ref _onFocus, value, nameof(OnFocus)); }
+            private bool _autoFocus;
+            public bool AutoFocus { get => _autoFocus; set => SetProperty(ref _autoFocus, value, nameof(AutoFocus)); }
+            private global::AntDesign.SortDirection _sortByGroup = global::AntDesign.SortDirection.None;
+            public global::AntDesign.SortDirection SortByGroup { get => _sortByGroup; set => SetProperty(ref _sortByGroup, value, nameof(SortByGroup)); }
+            private global::AntDesign.SortDirection _sortByLabel = global::AntDesign.SortDirection.None;
+            public global::AntDesign.SortDirection SortByLabel { get => _sortByLabel; set => SetProperty(ref _sortByLabel, value, nameof(SortByLabel)); }
+            private bool _hideSelected;
+            public bool HideSelected { get => _hideSelected; set => SetProperty(ref _hideSelected, value, nameof(HideSelected)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<string> _valueChanged;
+            public global::Microsoft.AspNetCore.Components.EventCallback<string> ValueChanged { get => _valueChanged; set => SetProperty(ref _valueChanged, value, nameof(ValueChanged)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<global::System.Collections.Generic.IEnumerable<string>> _valuesChanged;
+            public global::Microsoft.AspNetCore.Components.EventCallback<global::System.Collections.Generic.IEnumerable<string>> ValuesChanged { get => _valuesChanged; set => SetProperty(ref _valuesChanged, value, nameof(ValuesChanged)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _suffixIcon;
+            public global::Microsoft.AspNetCore.Components.RenderFragment SuffixIcon { get => _suffixIcon; set => SetProperty(ref _suffixIcon, value, nameof(SuffixIcon)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _prefixIcon;
+            public global::Microsoft.AspNetCore.Components.RenderFragment PrefixIcon { get => _prefixIcon; set => SetProperty(ref _prefixIcon, value, nameof(PrefixIcon)); }
+            private string _accessKey;
+            public string AccessKey { get => _accessKey; set => SetProperty(ref _accessKey, value, nameof(AccessKey)); }
+            private global::System.Collections.Generic.IEnumerable<string> _defaultValues;
+            public global::System.Collections.Generic.IEnumerable<string> DefaultValues { get => _defaultValues; set => SetProperty(ref _defaultValues, value, nameof(DefaultValues)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback _onClearSelected;
+            public global::Microsoft.AspNetCore.Components.EventCallback OnClearSelected { get => _onClearSelected; set => SetProperty(ref _onClearSelected, value, nameof(OnClearSelected)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment<global::AntDesign.ForwardRef> _unbound;
+            public global::Microsoft.AspNetCore.Components.RenderFragment<global::AntDesign.ForwardRef> Unbound { get => _unbound; set => SetProperty(ref _unbound, value, nameof(Unbound)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<string> _onSelectedItemChanged;
+            public global::Microsoft.AspNetCore.Components.EventCallback<string> OnSelectedItemChanged { get => _onSelectedItemChanged; set => SetProperty(ref _onSelectedItemChanged, value, nameof(OnSelectedItemChanged)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<global::System.Collections.Generic.IEnumerable<string>> _onSelectedItemsChanged;
+            public global::Microsoft.AspNetCore.Components.EventCallback<global::System.Collections.Generic.IEnumerable<string>> OnSelectedItemsChanged { get => _onSelectedItemsChanged; set => SetProperty(ref _onSelectedItemsChanged, value, nameof(OnSelectedItemsChanged)); }
+            private global::System.Collections.Generic.IEnumerable<string> _values;
+            public global::System.Collections.Generic.IEnumerable<string> Values { get => _values; set => SetProperty(ref _values, value, nameof(Values)); }
+            private global::System.Func<string, string> _customTagLabelToValue;
+            public global::System.Func<string, string> CustomTagLabelToValue { get => _customTagLabelToValue; set => SetProperty(ref _customTagLabelToValue, value, nameof(CustomTagLabelToValue)); }
+            private int _maxTagTextLength;
+            public int MaxTagTextLength { get => _maxTagTextLength; set => SetProperty(ref _maxTagTextLength, value, nameof(MaxTagTextLength)); }
+            private bool _labelInValue;
+            public bool LabelInValue { get => _labelInValue; set => SetProperty(ref _labelInValue, value, nameof(LabelInValue)); }
+            private global::OneOf.OneOf<int, global::AntDesign.Select.ResponsiveTag> _maxTagCount;
+            public global::OneOf.OneOf<int, global::AntDesign.Select.ResponsiveTag> MaxTagCount { get => _maxTagCount; set => SetProperty(ref _maxTagCount, value, nameof(MaxTagCount)); }
+            private string _valueOnClear;
+            public string ValueOnClear { get => _valueOnClear; set => SetProperty(ref _valueOnClear, value, nameof(ValueOnClear)); }
+            private global::System.Func<string, string> _itemLabel;
+            public global::System.Func<string, string> ItemLabel { get => _itemLabel; set => SetProperty(ref _itemLabel, value, nameof(ItemLabel)); }
+            private global::System.Func<string, string> _itemValue;
+            public global::System.Func<string, string> ItemValue { get => _itemValue; set => SetProperty(ref _itemValue, value, nameof(ItemValue)); }
+            private string _labelName;
+            public string LabelName { get => _labelName; set => SetProperty(ref _labelName, value, nameof(LabelName)); }
+            private string _valueName;
+            public string ValueName { get => _valueName; set => SetProperty(ref _valueName, value, nameof(ValueName)); }
+            private global::System.Action _onMouseEnter;
+            public global::System.Action OnMouseEnter { get => _onMouseEnter; set => SetProperty(ref _onMouseEnter, value, nameof(OnMouseEnter)); }
+            private global::System.Action _onMouseLeave;
+            public global::System.Action OnMouseLeave { get => _onMouseLeave; set => SetProperty(ref _onMouseLeave, value, nameof(OnMouseLeave)); }
+            private string _popupContainerSelector = "body";
+            public string PopupContainerSelector { get => _popupContainerSelector; set => SetProperty(ref _popupContainerSelector, value, nameof(PopupContainerSelector)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment<global::Microsoft.AspNetCore.Components.RenderFragment> _dropdownRender;
+            public global::Microsoft.AspNetCore.Components.RenderFragment<global::Microsoft.AspNetCore.Components.RenderFragment> DropdownRender { get => _dropdownRender; set => SetProperty(ref _dropdownRender, value, nameof(DropdownRender)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment<string> _labelTemplate;
+            public global::Microsoft.AspNetCore.Components.RenderFragment<string> LabelTemplate { get => _labelTemplate; set => SetProperty(ref _labelTemplate, value, nameof(LabelTemplate)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment<global::System.Collections.Generic.IEnumerable<string>> _maxTagPlaceholder;
+            public global::Microsoft.AspNetCore.Components.RenderFragment<global::System.Collections.Generic.IEnumerable<string>> MaxTagPlaceholder { get => _maxTagPlaceholder; set => SetProperty(ref _maxTagPlaceholder, value, nameof(MaxTagPlaceholder)); }
+            private bool _showSearchIcon = true;
+            public bool ShowSearchIcon { get => _showSearchIcon; set => SetProperty(ref _showSearchIcon, value, nameof(ShowSearchIcon)); }
+            private bool _showArrowIcon = true;
+            public bool ShowArrowIcon { get => _showArrowIcon; set => SetProperty(ref _showArrowIcon, value, nameof(ShowArrowIcon)); }
+            private global::AntDesign.Placement _placement = global::AntDesign.Placement.BottomLeft;
+            public global::AntDesign.Placement Placement { get => _placement; set => SetProperty(ref _placement, value, nameof(Placement)); }
+            private string _value;
+            public string Value { get => _value; set => SetProperty(ref _value, value, nameof(Value)); }
+            private global::System.Linq.Expressions.Expression<global::System.Func<string>> _valueExpression;
+            public global::System.Linq.Expressions.Expression<global::System.Func<string>> ValueExpression { get => _valueExpression; set => SetProperty(ref _valueExpression, value, nameof(ValueExpression)); }
+            private global::System.Linq.Expressions.Expression<global::System.Func<global::System.Collections.Generic.IEnumerable<string>>> _valuesExpression;
+            public global::System.Linq.Expressions.Expression<global::System.Func<global::System.Collections.Generic.IEnumerable<string>>> ValuesExpression { get => _valuesExpression; set => SetProperty(ref _valuesExpression, value, nameof(ValuesExpression)); }
+            private global::AntDesign.InputSize _size = global::AntDesign.InputSize.Default;
+            public global::AntDesign.InputSize Size { get => _size; set => SetProperty(ref _size, value, nameof(Size)); }
+            private global::System.Globalization.CultureInfo _cultureInfo;
+            public global::System.Globalization.CultureInfo CultureInfo { get => _cultureInfo; set => SetProperty(ref _cultureInfo, value, nameof(CultureInfo)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -610,6 +1000,28 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.EventCallback<TValue[]> OnChange { get => _onChange; set => SetProperty(ref _onChange, value, nameof(OnChange)); }
             private bool _disabled;
             public bool Disabled { get => _disabled; set => SetProperty(ref _disabled, value, nameof(Disabled)); }
+            private TValue[] _value;
+            public TValue[] Value { get => _value; set => SetProperty(ref _value, value, nameof(Value)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<TValue[]> _valueChanged;
+            public global::Microsoft.AspNetCore.Components.EventCallback<TValue[]> ValueChanged { get => _valueChanged; set => SetProperty(ref _valueChanged, value, nameof(ValueChanged)); }
+            private global::System.Linq.Expressions.Expression<global::System.Func<TValue[]>> _valueExpression;
+            public global::System.Linq.Expressions.Expression<global::System.Func<TValue[]>> ValueExpression { get => _valueExpression; set => SetProperty(ref _valueExpression, value, nameof(ValueExpression)); }
+            private global::System.Linq.Expressions.Expression<global::System.Func<global::System.Collections.Generic.IEnumerable<TValue[]>>> _valuesExpression;
+            public global::System.Linq.Expressions.Expression<global::System.Func<global::System.Collections.Generic.IEnumerable<TValue[]>>> ValuesExpression { get => _valuesExpression; set => SetProperty(ref _valuesExpression, value, nameof(ValuesExpression)); }
+            private global::AntDesign.InputSize _size = global::AntDesign.InputSize.Default;
+            public global::AntDesign.InputSize Size { get => _size; set => SetProperty(ref _size, value, nameof(Size)); }
+            private global::System.Globalization.CultureInfo _cultureInfo;
+            public global::System.Globalization.CultureInfo CultureInfo { get => _cultureInfo; set => SetProperty(ref _cultureInfo, value, nameof(CultureInfo)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -628,6 +1040,38 @@ namespace AntDesign
             public bool Indeterminate { get => _indeterminate; set => SetProperty(ref _indeterminate, value, nameof(Indeterminate)); }
             private string _label;
             public string Label { get => _label; set => SetProperty(ref _label, value, nameof(Label)); }
+            private bool _autoFocus;
+            public bool AutoFocus { get => _autoFocus; set => SetProperty(ref _autoFocus, value, nameof(AutoFocus)); }
+            private bool _checked;
+            public bool Checked { get => _checked; set => SetProperty(ref _checked, value, nameof(Checked)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<bool> _onChange;
+            public global::Microsoft.AspNetCore.Components.EventCallback<bool> OnChange { get => _onChange; set => SetProperty(ref _onChange, value, nameof(OnChange)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<bool> _checkedChanged;
+            public global::Microsoft.AspNetCore.Components.EventCallback<bool> CheckedChanged { get => _checkedChanged; set => SetProperty(ref _checkedChanged, value, nameof(CheckedChanged)); }
+            private bool _disabled;
+            public bool Disabled { get => _disabled; set => SetProperty(ref _disabled, value, nameof(Disabled)); }
+            private bool _value;
+            public bool Value { get => _value; set => SetProperty(ref _value, value, nameof(Value)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<bool> _valueChanged;
+            public global::Microsoft.AspNetCore.Components.EventCallback<bool> ValueChanged { get => _valueChanged; set => SetProperty(ref _valueChanged, value, nameof(ValueChanged)); }
+            private global::System.Linq.Expressions.Expression<global::System.Func<bool>> _valueExpression;
+            public global::System.Linq.Expressions.Expression<global::System.Func<bool>> ValueExpression { get => _valueExpression; set => SetProperty(ref _valueExpression, value, nameof(ValueExpression)); }
+            private global::System.Linq.Expressions.Expression<global::System.Func<global::System.Collections.Generic.IEnumerable<bool>>> _valuesExpression;
+            public global::System.Linq.Expressions.Expression<global::System.Func<global::System.Collections.Generic.IEnumerable<bool>>> ValuesExpression { get => _valuesExpression; set => SetProperty(ref _valuesExpression, value, nameof(ValuesExpression)); }
+            private global::AntDesign.InputSize _size = global::AntDesign.InputSize.Default;
+            public global::AntDesign.InputSize Size { get => _size; set => SetProperty(ref _size, value, nameof(Size)); }
+            private global::System.Globalization.CultureInfo _cultureInfo;
+            public global::System.Globalization.CultureInfo CultureInfo { get => _cultureInfo; set => SetProperty(ref _cultureInfo, value, nameof(CultureInfo)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -662,6 +1106,16 @@ namespace AntDesign
             public global::OneOf.OneOf<int, global::AntDesign.EmbeddedProperty> Xl { get => _xl; set => SetProperty(ref _xl, value, nameof(Xl)); }
             private global::OneOf.OneOf<int, global::AntDesign.EmbeddedProperty> _xxl;
             public global::OneOf.OneOf<int, global::AntDesign.EmbeddedProperty> Xxl { get => _xxl; set => SetProperty(ref _xxl, value, nameof(Xxl)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -692,6 +1146,16 @@ namespace AntDesign
             public bool Animation { get => _animation; set => SetProperty(ref _animation, value, nameof(Animation)); }
             private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -752,6 +1216,46 @@ namespace AntDesign
             public bool Filtered { get => _filtered; set => SetProperty(ref _filtered, value, nameof(Filtered)); }
             private global::Microsoft.AspNetCore.Components.RenderFragment<global::AntDesign.TableModels.CellData<TData>> _cellRender;
             public global::Microsoft.AspNetCore.Components.RenderFragment<global::AntDesign.TableModels.CellData<TData>> CellRender { get => _cellRender; set => SetProperty(ref _cellRender, value, nameof(CellRender)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _titleTemplate;
+            public global::Microsoft.AspNetCore.Components.RenderFragment TitleTemplate { get => _titleTemplate; set => SetProperty(ref _titleTemplate, value, nameof(TitleTemplate)); }
+            private string _width;
+            public string Width { get => _width; set => SetProperty(ref _width, value, nameof(Width)); }
+            private string _headerStyle;
+            public string HeaderStyle { get => _headerStyle; set => SetProperty(ref _headerStyle, value, nameof(HeaderStyle)); }
+            private int _rowSpan = 1;
+            public int RowSpan { get => _rowSpan; set => SetProperty(ref _rowSpan, value, nameof(RowSpan)); }
+            private global::System.Func<global::AntDesign.TableModels.RowData, int> _rowSpanFunc;
+            public global::System.Func<global::AntDesign.TableModels.RowData, int> RowSpanFunc { get => _rowSpanFunc; set => SetProperty(ref _rowSpanFunc, value, nameof(RowSpanFunc)); }
+            private int _colSpan = 1;
+            public int ColSpan { get => _colSpan; set => SetProperty(ref _colSpan, value, nameof(ColSpan)); }
+            private global::System.Func<global::AntDesign.TableModels.RowData, int> _colSpanFunc;
+            public global::System.Func<global::AntDesign.TableModels.RowData, int> ColSpanFunc { get => _colSpanFunc; set => SetProperty(ref _colSpanFunc, value, nameof(ColSpanFunc)); }
+            private int _headerColSpan = 1;
+            public int HeaderColSpan { get => _headerColSpan; set => SetProperty(ref _headerColSpan, value, nameof(HeaderColSpan)); }
+            private global::AntDesign.ColumnFixPlacement? _fixed;
+            public global::AntDesign.ColumnFixPlacement? Fixed { get => _fixed; set => SetProperty(ref _fixed, value, nameof(Fixed)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
+            public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private bool _ellipsis;
+            public bool Ellipsis { get => _ellipsis; set => SetProperty(ref _ellipsis, value, nameof(Ellipsis)); }
+            private bool? _ellipsisShowTitle;
+            public bool? EllipsisShowTitle { get => _ellipsisShowTitle; set => SetProperty(ref _ellipsisShowTitle, value, nameof(EllipsisShowTitle)); }
+            private bool _hidden;
+            public bool Hidden { get => _hidden; set => SetProperty(ref _hidden, value, nameof(Hidden)); }
+            private global::AntDesign.ColumnAlign _align;
+            public global::AntDesign.ColumnAlign Align { get => _align; set => SetProperty(ref _align, value, nameof(Align)); }
+            private int _colIndex;
+            public int ColIndex { get => _colIndex; set => SetProperty(ref _colIndex, value, nameof(ColIndex)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -782,6 +1286,16 @@ namespace AntDesign
             public global::System.Collections.Generic.IList<global::Microsoft.AspNetCore.Components.RenderFragment> Actions { get => _actions; set => SetProperty(ref _actions, value, nameof(Actions)); }
             private global::AntDesign.CommentPlacement _placement = global::AntDesign.CommentPlacement.Left;
             public global::AntDesign.CommentPlacement Placement { get => _placement; set => SetProperty(ref _placement, value, nameof(Placement)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -798,6 +1312,10 @@ namespace AntDesign
             public global::AntDesign.FormConfig Form { get => _form; set => SetProperty(ref _form, value, nameof(Form)); }
             private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -812,6 +1330,16 @@ namespace AntDesign
             public global::AntDesign.ConfirmRef ConfirmRef { get => _confirmRef; set => SetProperty(ref _confirmRef, value, nameof(ConfirmRef)); }
             private global::Microsoft.AspNetCore.Components.EventCallback<global::AntDesign.ConfirmRef> _onRemove;
             public global::Microsoft.AspNetCore.Components.EventCallback<global::AntDesign.ConfirmRef> OnRemove { get => _onRemove; set => SetProperty(ref _onRemove, value, nameof(OnRemove)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -822,6 +1350,16 @@ namespace AntDesign
         {
             private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -834,6 +1372,10 @@ namespace AntDesign.Core.Component.ResizeObserver
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
             private global::Microsoft.AspNetCore.Components.EventCallback<global::AntDesign.JsInterop.DomRect> _onResize;
             public global::Microsoft.AspNetCore.Components.EventCallback<global::AntDesign.JsInterop.DomRect> OnResize { get => _onResize; set => SetProperty(ref _onResize, value, nameof(OnResize)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -848,6 +1390,32 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.EventCallback OnFinish { get => _onFinish; set => SetProperty(ref _onFinish, value, nameof(OnFinish)); }
             private int _refreshInterval;
             public int RefreshInterval { get => _refreshInterval; set => SetProperty(ref _refreshInterval, value, nameof(RefreshInterval)); }
+            private string _prefix;
+            public string Prefix { get => _prefix; set => SetProperty(ref _prefix, value, nameof(Prefix)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _prefixTemplate;
+            public global::Microsoft.AspNetCore.Components.RenderFragment PrefixTemplate { get => _prefixTemplate; set => SetProperty(ref _prefixTemplate, value, nameof(PrefixTemplate)); }
+            private string _suffix;
+            public string Suffix { get => _suffix; set => SetProperty(ref _suffix, value, nameof(Suffix)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _suffixTemplate;
+            public global::Microsoft.AspNetCore.Components.RenderFragment SuffixTemplate { get => _suffixTemplate; set => SetProperty(ref _suffixTemplate, value, nameof(SuffixTemplate)); }
+            private string _title;
+            public string Title { get => _title; set => SetProperty(ref _title, value, nameof(Title)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _titleTemplate;
+            public global::Microsoft.AspNetCore.Components.RenderFragment TitleTemplate { get => _titleTemplate; set => SetProperty(ref _titleTemplate, value, nameof(TitleTemplate)); }
+            private string _valueStyle;
+            public string ValueStyle { get => _valueStyle; set => SetProperty(ref _valueStyle, value, nameof(ValueStyle)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
+            public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -860,6 +1428,108 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.EventCallback<global::AntDesign.DateTimeChangedEventArgs<TValue>> OnChange { get => _onChange; set => SetProperty(ref _onChange, value, nameof(OnChange)); }
             private bool _disabled;
             public bool Disabled { get => _disabled; set => SetProperty(ref _disabled, value, nameof(Disabled)); }
+            private bool _changeOnClose = true;
+            public bool ChangeOnClose { get => _changeOnClose; set => SetProperty(ref _changeOnClose, value, nameof(ChangeOnClose)); }
+            private global::AntDesign.DatePickerType _picker;
+            public global::AntDesign.DatePickerType Picker { get => _picker; set => SetProperty(ref _picker, value, nameof(Picker)); }
+            private string _popupContainerSelector;
+            public string PopupContainerSelector { get => _popupContainerSelector; set => SetProperty(ref _popupContainerSelector, value, nameof(PopupContainerSelector)); }
+            private global::AntDesign.TriggerBoundaryAdjustMode _boundaryAdjustMode = global::AntDesign.TriggerBoundaryAdjustMode.InView;
+            public global::AntDesign.TriggerBoundaryAdjustMode BoundaryAdjustMode { get => _boundaryAdjustMode; set => SetProperty(ref _boundaryAdjustMode, value, nameof(BoundaryAdjustMode)); }
+            private bool _bordered = true;
+            public bool Bordered { get => _bordered; set => SetProperty(ref _bordered, value, nameof(Bordered)); }
+            private bool _autoFocus = false;
+            public bool AutoFocus { get => _autoFocus; set => SetProperty(ref _autoFocus, value, nameof(AutoFocus)); }
+            private bool _open;
+            public bool Open { get => _open; set => SetProperty(ref _open, value, nameof(Open)); }
+            private bool _inputReadOnly = false;
+            public bool InputReadOnly { get => _inputReadOnly; set => SetProperty(ref _inputReadOnly, value, nameof(InputReadOnly)); }
+            private bool _showToday = true;
+            public bool ShowToday { get => _showToday; set => SetProperty(ref _showToday, value, nameof(ShowToday)); }
+            private string _mask;
+            public string Mask { get => _mask; set => SetProperty(ref _mask, value, nameof(Mask)); }
+            private global::AntDesign.DatePickerLocale _locale;
+            public global::AntDesign.DatePickerLocale Locale { get => _locale; set => SetProperty(ref _locale, value, nameof(Locale)); }
+            private global::System.Globalization.CultureInfo _cultureInfo;
+            public global::System.Globalization.CultureInfo CultureInfo { get => _cultureInfo; set => SetProperty(ref _cultureInfo, value, nameof(CultureInfo)); }
+            private global::System.Globalization.Calendar _dateCalendar;
+            public global::System.Globalization.Calendar DateCalendar { get => _dateCalendar; set => SetProperty(ref _dateCalendar, value, nameof(DateCalendar)); }
+            private global::OneOf.OneOf<bool, string> _showTime;
+            public global::OneOf.OneOf<bool, string> ShowTime { get => _showTime; set => SetProperty(ref _showTime, value, nameof(ShowTime)); }
+            private global::System.TimeSpan? _defaultTime;
+            public global::System.TimeSpan? DefaultTime { get => _defaultTime; set => SetProperty(ref _defaultTime, value, nameof(DefaultTime)); }
+            private bool _allowClear = true;
+            public bool AllowClear { get => _allowClear; set => SetProperty(ref _allowClear, value, nameof(AllowClear)); }
+            private global::OneOf.OneOf<string, string[]> _placeholder;
+            public global::OneOf.OneOf<string, string[]> Placeholder { get => _placeholder; set => SetProperty(ref _placeholder, value, nameof(Placeholder)); }
+            private string _popupStyle;
+            public string PopupStyle { get => _popupStyle; set => SetProperty(ref _popupStyle, value, nameof(PopupStyle)); }
+            private string _className;
+            public string ClassName { get => _className; set => SetProperty(ref _className, value, nameof(ClassName)); }
+            private string _dropdownClassName;
+            public string DropdownClassName { get => _dropdownClassName; set => SetProperty(ref _dropdownClassName, value, nameof(DropdownClassName)); }
+            private string _format;
+            public string Format { get => _format; set => SetProperty(ref _format, value, nameof(Format)); }
+            private TValue _defaultValue;
+            public TValue DefaultValue { get => _defaultValue; set => SetProperty(ref _defaultValue, value, nameof(DefaultValue)); }
+            private TValue _defaultPickerValue;
+            public TValue DefaultPickerValue { get => _defaultPickerValue; set => SetProperty(ref _defaultPickerValue, value, nameof(DefaultPickerValue)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _suffixIcon;
+            public global::Microsoft.AspNetCore.Components.RenderFragment SuffixIcon { get => _suffixIcon; set => SetProperty(ref _suffixIcon, value, nameof(SuffixIcon)); }
+            private global::System.Collections.Generic.Dictionary<string, global::System.DateTime?[]> _ranges;
+            public global::System.Collections.Generic.Dictionary<string, global::System.DateTime?[]> Ranges { get => _ranges; set => SetProperty(ref _ranges, value, nameof(Ranges)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _renderExtraFooter;
+            public global::Microsoft.AspNetCore.Components.RenderFragment RenderExtraFooter { get => _renderExtraFooter; set => SetProperty(ref _renderExtraFooter, value, nameof(RenderExtraFooter)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback _onClearClick;
+            public global::Microsoft.AspNetCore.Components.EventCallback OnClearClick { get => _onClearClick; set => SetProperty(ref _onClearClick, value, nameof(OnClearClick)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback _onClear;
+            public global::Microsoft.AspNetCore.Components.EventCallback OnClear { get => _onClear; set => SetProperty(ref _onClear, value, nameof(OnClear)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback _onOk;
+            public global::Microsoft.AspNetCore.Components.EventCallback OnOk { get => _onOk; set => SetProperty(ref _onOk, value, nameof(OnOk)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<bool> _onOpenChange;
+            public global::Microsoft.AspNetCore.Components.EventCallback<bool> OnOpenChange { get => _onOpenChange; set => SetProperty(ref _onOpenChange, value, nameof(OnOpenChange)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<global::AntDesign.DateTimeChangedEventArgs<TValue>> _onPanelChange;
+            public global::Microsoft.AspNetCore.Components.EventCallback<global::AntDesign.DateTimeChangedEventArgs<TValue>> OnPanelChange { get => _onPanelChange; set => SetProperty(ref _onPanelChange, value, nameof(OnPanelChange)); }
+            private global::System.Func<global::System.DateTime, bool> _disabledDate = null;
+            public global::System.Func<global::System.DateTime, bool> DisabledDate { get => _disabledDate; set => SetProperty(ref _disabledDate, value, nameof(DisabledDate)); }
+            private global::System.Func<global::System.DateTime, int[]> _disabledHours = null;
+            public global::System.Func<global::System.DateTime, int[]> DisabledHours { get => _disabledHours; set => SetProperty(ref _disabledHours, value, nameof(DisabledHours)); }
+            private global::System.Func<global::System.DateTime, int[]> _disabledMinutes = null;
+            public global::System.Func<global::System.DateTime, int[]> DisabledMinutes { get => _disabledMinutes; set => SetProperty(ref _disabledMinutes, value, nameof(DisabledMinutes)); }
+            private global::System.Func<global::System.DateTime, int[]> _disabledSeconds = null;
+            public global::System.Func<global::System.DateTime, int[]> DisabledSeconds { get => _disabledSeconds; set => SetProperty(ref _disabledSeconds, value, nameof(DisabledSeconds)); }
+            private global::System.Func<global::System.DateTime, global::AntDesign.DatePickerDisabledTime> _disabledTime = null;
+            public global::System.Func<global::System.DateTime, global::AntDesign.DatePickerDisabledTime> DisabledTime { get => _disabledTime; set => SetProperty(ref _disabledTime, value, nameof(DisabledTime)); }
+            private global::System.Func<global::System.DateTime, global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> _dateRender;
+            public global::System.Func<global::System.DateTime, global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> DateRender { get => _dateRender; set => SetProperty(ref _dateRender, value, nameof(DateRender)); }
+            private global::System.Func<global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> _monthCellRender;
+            public global::System.Func<global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> MonthCellRender { get => _monthCellRender; set => SetProperty(ref _monthCellRender, value, nameof(MonthCellRender)); }
+            private global::AntDesign.Placement _placement = global::AntDesign.Placement.BottomLeft;
+            public global::AntDesign.Placement Placement { get => _placement; set => SetProperty(ref _placement, value, nameof(Placement)); }
+            private bool _use12Hours;
+            public bool Use12Hours { get => _use12Hours; set => SetProperty(ref _use12Hours, value, nameof(Use12Hours)); }
+            private bool _showWeek;
+            public bool ShowWeek { get => _showWeek; set => SetProperty(ref _showWeek, value, nameof(ShowWeek)); }
+            private TValue _value;
+            public TValue Value { get => _value; set => SetProperty(ref _value, value, nameof(Value)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<TValue> _valueChanged;
+            public global::Microsoft.AspNetCore.Components.EventCallback<TValue> ValueChanged { get => _valueChanged; set => SetProperty(ref _valueChanged, value, nameof(ValueChanged)); }
+            private global::System.Linq.Expressions.Expression<global::System.Func<TValue>> _valueExpression;
+            public global::System.Linq.Expressions.Expression<global::System.Func<TValue>> ValueExpression { get => _valueExpression; set => SetProperty(ref _valueExpression, value, nameof(ValueExpression)); }
+            private global::System.Linq.Expressions.Expression<global::System.Func<global::System.Collections.Generic.IEnumerable<TValue>>> _valuesExpression;
+            public global::System.Linq.Expressions.Expression<global::System.Func<global::System.Collections.Generic.IEnumerable<TValue>>> ValuesExpression { get => _valuesExpression; set => SetProperty(ref _valuesExpression, value, nameof(ValuesExpression)); }
+            private global::AntDesign.InputSize _size = global::AntDesign.InputSize.Default;
+            public global::AntDesign.InputSize Size { get => _size; set => SetProperty(ref _size, value, nameof(Size)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -880,6 +1550,16 @@ namespace AntDesign
             public string LabelStyle { get => _labelStyle; set => SetProperty(ref _labelStyle, value, nameof(LabelStyle)); }
             private string _contentStyle;
             public string ContentStyle { get => _contentStyle; set => SetProperty(ref _contentStyle, value, nameof(ContentStyle)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -904,6 +1584,16 @@ namespace AntDesign
             public bool Colon { get => _colon; set => SetProperty(ref _colon, value, nameof(Colon)); }
             private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -924,6 +1614,16 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.EventCallback OnAfterShow { get => _onAfterShow; set => SetProperty(ref _onAfterShow, value, nameof(OnAfterShow)); }
             private global::Microsoft.AspNetCore.Components.EventCallback _onAfterHide;
             public global::Microsoft.AspNetCore.Components.EventCallback OnAfterHide { get => _onAfterHide; set => SetProperty(ref _onAfterHide, value, nameof(OnAfterHide)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -942,6 +1642,16 @@ namespace AntDesign
             public bool Visible { get => _visible; set => SetProperty(ref _visible, value, nameof(Visible)); }
             private global::Microsoft.AspNetCore.Components.EventCallback<bool> _visibleChanged;
             public global::Microsoft.AspNetCore.Components.EventCallback<bool> VisibleChanged { get => _visibleChanged; set => SetProperty(ref _visibleChanged, value, nameof(VisibleChanged)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -962,6 +1672,16 @@ namespace AntDesign
             public global::AntDesign.DividerOrientation Orientation { get => _orientation; set => SetProperty(ref _orientation, value, nameof(Orientation)); }
             private bool _dashed = false;
             public bool Dashed { get => _dashed; set => SetProperty(ref _dashed, value, nameof(Dashed)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -974,6 +1694,52 @@ namespace AntDesign
             public string Url { get => _url; set => SetProperty(ref _url, value, nameof(Url)); }
             private string _fileName;
             public string FileName { get => _fileName; set => SetProperty(ref _fileName, value, nameof(FileName)); }
+            private string _ariaLabel;
+            public string AriaLabel { get => _ariaLabel; set => SetProperty(ref _ariaLabel, value, nameof(AriaLabel)); }
+            private global::AntDesign.Color _color = global::AntDesign.Color.None;
+            public global::AntDesign.Color Color { get => _color; set => SetProperty(ref _color, value, nameof(Color)); }
+            private bool _block = false;
+            public bool Block { get => _block; set => SetProperty(ref _block, value, nameof(Block)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
+            public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private bool _danger;
+            public bool Danger { get => _danger; set => SetProperty(ref _danger, value, nameof(Danger)); }
+            private bool _disabled;
+            public bool Disabled { get => _disabled; set => SetProperty(ref _disabled, value, nameof(Disabled)); }
+            private bool _ghost;
+            public bool Ghost { get => _ghost; set => SetProperty(ref _ghost, value, nameof(Ghost)); }
+            private string _htmlType = "button";
+            public string HtmlType { get => _htmlType; set => SetProperty(ref _htmlType, value, nameof(HtmlType)); }
+            private string _icon;
+            public string Icon { get => _icon; set => SetProperty(ref _icon, value, nameof(Icon)); }
+            private string _iconFont;
+            public string IconFont { get => _iconFont; set => SetProperty(ref _iconFont, value, nameof(IconFont)); }
+            private bool _loading;
+            public bool Loading { get => _loading; set => SetProperty(ref _loading, value, nameof(Loading)); }
+            private bool _autoLoading;
+            public bool AutoLoading { get => _autoLoading; set => SetProperty(ref _autoLoading, value, nameof(AutoLoading)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.MouseEventArgs> _onClick;
+            public global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.MouseEventArgs> OnClick { get => _onClick; set => SetProperty(ref _onClick, value, nameof(OnClick)); }
+            private bool _onClickStopPropagation = true;
+            public bool OnClickStopPropagation { get => _onClickStopPropagation; set => SetProperty(ref _onClickStopPropagation, value, nameof(OnClickStopPropagation)); }
+            private global::AntDesign.ButtonShape _shape = global::AntDesign.ButtonShape.Rectangle;
+            public global::AntDesign.ButtonShape Shape { get => _shape; set => SetProperty(ref _shape, value, nameof(Shape)); }
+            private global::AntDesign.ButtonSize _size = global::AntDesign.ButtonSize.Default;
+            public global::AntDesign.ButtonSize Size { get => _size; set => SetProperty(ref _size, value, nameof(Size)); }
+            private global::AntDesign.ButtonType? _type = global::AntDesign.ButtonType.Default;
+            public global::AntDesign.ButtonType? Type { get => _type; set => SetProperty(ref _type, value, nameof(Type)); }
+            private bool _noSpanWrap;
+            public bool NoSpanWrap { get => _noSpanWrap; set => SetProperty(ref _noSpanWrap, value, nameof(NoSpanWrap)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -1000,6 +1766,16 @@ namespace AntDesign
             public global::AntDesign.Locales.DraftLocale Locale { get => _locale; set => SetProperty(ref _locale, value, nameof(Locale)); }
             private global::Microsoft.AspNetCore.Components.RenderFragment<global::AntDesign.DraftData<TData>> _recoveryContentTemplate;
             public global::Microsoft.AspNetCore.Components.RenderFragment<global::AntDesign.DraftData<TData>> RecoveryContentTemplate { get => _recoveryContentTemplate; set => SetProperty(ref _recoveryContentTemplate, value, nameof(RecoveryContentTemplate)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -1052,6 +1828,16 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.EventCallback OnClose { get => _onClose; set => SetProperty(ref _onClose, value, nameof(OnClose)); }
             private global::Microsoft.AspNetCore.Components.RenderFragment _handler;
             public global::Microsoft.AspNetCore.Components.RenderFragment Handler { get => _handler; set => SetProperty(ref _handler, value, nameof(Handler)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -1064,6 +1850,74 @@ namespace AntDesign
             public bool Arrow { get => _arrow; set => SetProperty(ref _arrow, value, nameof(Arrow)); }
             private bool _arrowPointAtCenter;
             public bool ArrowPointAtCenter { get => _arrowPointAtCenter; set => SetProperty(ref _arrowPointAtCenter, value, nameof(ArrowPointAtCenter)); }
+            private global::AntDesign.TriggerBoundaryAdjustMode _boundaryAdjustMode = global::AntDesign.TriggerBoundaryAdjustMode.InView;
+            public global::AntDesign.TriggerBoundaryAdjustMode BoundaryAdjustMode { get => _boundaryAdjustMode; set => SetProperty(ref _boundaryAdjustMode, value, nameof(BoundaryAdjustMode)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
+            public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private bool _complexAutoCloseAndVisible = false;
+            public bool ComplexAutoCloseAndVisible { get => _complexAutoCloseAndVisible; set => SetProperty(ref _complexAutoCloseAndVisible, value, nameof(ComplexAutoCloseAndVisible)); }
+            private bool _disabled;
+            public bool Disabled { get => _disabled; set => SetProperty(ref _disabled, value, nameof(Disabled)); }
+            private bool _hiddenMode = false;
+            public bool HiddenMode { get => _hiddenMode; set => SetProperty(ref _hiddenMode, value, nameof(HiddenMode)); }
+            private bool _inlineFlexMode = false;
+            public bool InlineFlexMode { get => _inlineFlexMode; set => SetProperty(ref _inlineFlexMode, value, nameof(InlineFlexMode)); }
+            private bool _isButton = false;
+            public bool IsButton { get => _isButton; set => SetProperty(ref _isButton, value, nameof(IsButton)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.MouseEventArgs> _onClick;
+            public global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.MouseEventArgs> OnClick { get => _onClick; set => SetProperty(ref _onClick, value, nameof(OnClick)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback _onMaskClick;
+            public global::Microsoft.AspNetCore.Components.EventCallback OnMaskClick { get => _onMaskClick; set => SetProperty(ref _onMaskClick, value, nameof(OnMaskClick)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback _onMouseEnter;
+            public global::Microsoft.AspNetCore.Components.EventCallback OnMouseEnter { get => _onMouseEnter; set => SetProperty(ref _onMouseEnter, value, nameof(OnMouseEnter)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback _onMouseLeave;
+            public global::Microsoft.AspNetCore.Components.EventCallback OnMouseLeave { get => _onMouseLeave; set => SetProperty(ref _onMouseLeave, value, nameof(OnMouseLeave)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<bool> _onOverlayHiding;
+            public global::Microsoft.AspNetCore.Components.EventCallback<bool> OnOverlayHiding { get => _onOverlayHiding; set => SetProperty(ref _onOverlayHiding, value, nameof(OnOverlayHiding)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<bool> _onVisibleChange;
+            public global::Microsoft.AspNetCore.Components.EventCallback<bool> OnVisibleChange { get => _onVisibleChange; set => SetProperty(ref _onVisibleChange, value, nameof(OnVisibleChange)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _overlay;
+            public global::Microsoft.AspNetCore.Components.RenderFragment Overlay { get => _overlay; set => SetProperty(ref _overlay, value, nameof(Overlay)); }
+            private string _overlayClassName;
+            public string OverlayClassName { get => _overlayClassName; set => SetProperty(ref _overlayClassName, value, nameof(OverlayClassName)); }
+            private string _overlayEnterCls;
+            public string OverlayEnterCls { get => _overlayEnterCls; set => SetProperty(ref _overlayEnterCls, value, nameof(OverlayEnterCls)); }
+            private global::AntDesign.OverlayAnimationOptions _overlayAnimation;
+            public global::AntDesign.OverlayAnimationOptions OverlayAnimation { get => _overlayAnimation; set => SetProperty(ref _overlayAnimation, value, nameof(OverlayAnimation)); }
+            private string _overlayHiddenCls;
+            public string OverlayHiddenCls { get => _overlayHiddenCls; set => SetProperty(ref _overlayHiddenCls, value, nameof(OverlayHiddenCls)); }
+            private string _overlayLeaveCls;
+            public string OverlayLeaveCls { get => _overlayLeaveCls; set => SetProperty(ref _overlayLeaveCls, value, nameof(OverlayLeaveCls)); }
+            private string _overlayStyle;
+            public string OverlayStyle { get => _overlayStyle; set => SetProperty(ref _overlayStyle, value, nameof(OverlayStyle)); }
+            private global::AntDesign.Placement _placement = global::AntDesign.Placement.BottomLeft;
+            public global::AntDesign.Placement Placement { get => _placement; set => SetProperty(ref _placement, value, nameof(Placement)); }
+            private string _placementCls;
+            public string PlacementCls { get => _placementCls; set => SetProperty(ref _placementCls, value, nameof(PlacementCls)); }
+            private string _popupContainerSelector = "body";
+            public string PopupContainerSelector { get => _popupContainerSelector; set => SetProperty(ref _popupContainerSelector, value, nameof(PopupContainerSelector)); }
+            private global::AntDesign.Trigger[] _trigger;
+            public global::AntDesign.Trigger[] Trigger { get => _trigger; set => SetProperty(ref _trigger, value, nameof(Trigger)); }
+            private string _triggerCls;
+            public string TriggerCls { get => _triggerCls; set => SetProperty(ref _triggerCls, value, nameof(TriggerCls)); }
+            private global::Microsoft.AspNetCore.Components.ElementReference _triggerReference;
+            public global::Microsoft.AspNetCore.Components.ElementReference TriggerReference { get => _triggerReference; set => SetProperty(ref _triggerReference, value, nameof(TriggerReference)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment<global::AntDesign.ForwardRef> _unbound;
+            public global::Microsoft.AspNetCore.Components.RenderFragment<global::AntDesign.ForwardRef> Unbound { get => _unbound; set => SetProperty(ref _unbound, value, nameof(Unbound)); }
+            private bool _visible = false;
+            public bool Visible { get => _visible; set => SetProperty(ref _visible, value, nameof(Visible)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<bool> _visibleChanged;
+            public global::Microsoft.AspNetCore.Components.EventCallback<bool> VisibleChanged { get => _visibleChanged; set => SetProperty(ref _visibleChanged, value, nameof(VisibleChanged)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -1074,6 +1928,16 @@ namespace AntDesign
         {
             private string _prefixCls = "ant-empty-img-default";
             public string PrefixCls { get => _prefixCls; set => SetProperty(ref _prefixCls, value, nameof(PrefixCls)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -1084,6 +1948,16 @@ namespace AntDesign
         {
             private string _prefixCls = "ant-empty-img-simple";
             public string PrefixCls { get => _prefixCls; set => SetProperty(ref _prefixCls, value, nameof(PrefixCls)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -1108,6 +1982,16 @@ namespace AntDesign
             public string Image { get => _image; set => SetProperty(ref _image, value, nameof(Image)); }
             private global::Microsoft.AspNetCore.Components.RenderFragment _imageTemplate;
             public global::Microsoft.AspNetCore.Components.RenderFragment ImageTemplate { get => _imageTemplate; set => SetProperty(ref _imageTemplate, value, nameof(ImageTemplate)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -1134,6 +2018,16 @@ namespace AntDesign
             public string Component { get => _component; set => SetProperty(ref _component, value, nameof(Component)); }
             private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -1144,6 +2038,16 @@ namespace AntDesign
         {
             private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -1192,6 +2096,16 @@ namespace AntDesign
             public string Help { get => _help; set => SetProperty(ref _help, value, nameof(Help)); }
             private string _toolTip;
             public string ToolTip { get => _toolTip; set => SetProperty(ref _toolTip, value, nameof(ToolTip)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -1204,6 +2118,10 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.EventCallback<global::AntDesign.FormProviderFinishEventArgs> OnFormFinish { get => _onFormFinish; set => SetProperty(ref _onFormFinish, value, nameof(OnFormFinish)); }
             private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -1264,6 +2182,16 @@ namespace AntDesign
             public string Autocomplete { get => _autocomplete; set => SetProperty(ref _autocomplete, value, nameof(Autocomplete)); }
             private global::AntDesign.Form.Locale.FormLocale _locale;
             public global::AntDesign.Form.Locale.FormLocale Locale { get => _locale; set => SetProperty(ref _locale, value, nameof(Locale)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -1274,6 +2202,16 @@ namespace AntDesign
         {
             private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -1314,6 +2252,16 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.MouseEventArgs> OnClick { get => _onClick; set => SetProperty(ref _onClick, value, nameof(OnClick)); }
             private global::Microsoft.AspNetCore.Components.RenderFragment _component;
             public global::Microsoft.AspNetCore.Components.RenderFragment Component { get => _component; set => SetProperty(ref _component, value, nameof(Component)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -1346,6 +2294,16 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.MouseEventArgs> OnClick { get => _onClick; set => SetProperty(ref _onClick, value, nameof(OnClick)); }
             private global::AntDesign.ImageLocale _locale;
             public global::AntDesign.ImageLocale Locale { get => _locale; set => SetProperty(ref _locale, value, nameof(Locale)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -1360,6 +2318,16 @@ namespace AntDesign
             public bool Compact { get => _compact; set => SetProperty(ref _compact, value, nameof(Compact)); }
             private global::AntDesign.InputSize _size;
             public global::AntDesign.InputSize Size { get => _size; set => SetProperty(ref _size, value, nameof(Size)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -1400,6 +2368,28 @@ namespace AntDesign
             public global::OneOf.OneOf<string, global::Microsoft.AspNetCore.Components.RenderFragment> Prefix { get => _prefix; set => SetProperty(ref _prefix, value, nameof(Prefix)); }
             private string _width;
             public string Width { get => _width; set => SetProperty(ref _width, value, nameof(Width)); }
+            private TValue _value;
+            public TValue Value { get => _value; set => SetProperty(ref _value, value, nameof(Value)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<TValue> _valueChanged;
+            public global::Microsoft.AspNetCore.Components.EventCallback<TValue> ValueChanged { get => _valueChanged; set => SetProperty(ref _valueChanged, value, nameof(ValueChanged)); }
+            private global::System.Linq.Expressions.Expression<global::System.Func<TValue>> _valueExpression;
+            public global::System.Linq.Expressions.Expression<global::System.Func<TValue>> ValueExpression { get => _valueExpression; set => SetProperty(ref _valueExpression, value, nameof(ValueExpression)); }
+            private global::System.Linq.Expressions.Expression<global::System.Func<global::System.Collections.Generic.IEnumerable<TValue>>> _valuesExpression;
+            public global::System.Linq.Expressions.Expression<global::System.Func<global::System.Collections.Generic.IEnumerable<TValue>>> ValuesExpression { get => _valuesExpression; set => SetProperty(ref _valuesExpression, value, nameof(ValuesExpression)); }
+            private global::AntDesign.InputSize _size = global::AntDesign.InputSize.Default;
+            public global::AntDesign.InputSize Size { get => _size; set => SetProperty(ref _size, value, nameof(Size)); }
+            private global::System.Globalization.CultureInfo _cultureInfo;
+            public global::System.Globalization.CultureInfo CultureInfo { get => _cultureInfo; set => SetProperty(ref _cultureInfo, value, nameof(CultureInfo)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -1414,13 +2404,101 @@ namespace AntDesign
             public bool ShowPassword { get => _showPassword; set => SetProperty(ref _showPassword, value, nameof(ShowPassword)); }
             private bool _visibilityToggle = true;
             public bool VisibilityToggle { get => _visibilityToggle; set => SetProperty(ref _visibilityToggle, value, nameof(VisibilityToggle)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _addOnBefore;
+            public global::Microsoft.AspNetCore.Components.RenderFragment AddOnBefore { get => _addOnBefore; set => SetProperty(ref _addOnBefore, value, nameof(AddOnBefore)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _addOnAfter;
+            public global::Microsoft.AspNetCore.Components.RenderFragment AddOnAfter { get => _addOnAfter; set => SetProperty(ref _addOnAfter, value, nameof(AddOnAfter)); }
+            private bool _allowClear;
+            public bool AllowClear { get => _allowClear; set => SetProperty(ref _allowClear, value, nameof(AllowClear)); }
+            private bool? _showClear;
+            public bool? ShowClear { get => _showClear; set => SetProperty(ref _showClear, value, nameof(ShowClear)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback _onClear;
+            public global::Microsoft.AspNetCore.Components.EventCallback OnClear { get => _onClear; set => SetProperty(ref _onClear, value, nameof(OnClear)); }
+            private bool _autoComplete = true;
+            public bool AutoComplete { get => _autoComplete; set => SetProperty(ref _autoComplete, value, nameof(AutoComplete)); }
+            private bool _autoFocus;
+            public bool AutoFocus { get => _autoFocus; set => SetProperty(ref _autoFocus, value, nameof(AutoFocus)); }
+            private bool _bordered = true;
+            public bool Bordered { get => _bordered; set => SetProperty(ref _bordered, value, nameof(Bordered)); }
+            private bool _bindOnInput;
+            public bool BindOnInput { get => _bindOnInput; set => SetProperty(ref _bindOnInput, value, nameof(BindOnInput)); }
+            private int _debounceMilliseconds;
+            public int DebounceMilliseconds { get => _debounceMilliseconds; set => SetProperty(ref _debounceMilliseconds, value, nameof(DebounceMilliseconds)); }
+            private string _defaultValue;
+            public string DefaultValue { get => _defaultValue; set => SetProperty(ref _defaultValue, value, nameof(DefaultValue)); }
+            private bool _disabled;
+            public bool Disabled { get => _disabled; set => SetProperty(ref _disabled, value, nameof(Disabled)); }
+            private string _inputElementSuffixClass;
+            public string InputElementSuffixClass { get => _inputElementSuffixClass; set => SetProperty(ref _inputElementSuffixClass, value, nameof(InputElementSuffixClass)); }
+            private int _maxLength;
+            public int MaxLength { get => _maxLength; set => SetProperty(ref _maxLength, value, nameof(MaxLength)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.FocusEventArgs> _onBlur;
+            public global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.FocusEventArgs> OnBlur { get => _onBlur; set => SetProperty(ref _onBlur, value, nameof(OnBlur)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<string> _onChange;
+            public global::Microsoft.AspNetCore.Components.EventCallback<string> OnChange { get => _onChange; set => SetProperty(ref _onChange, value, nameof(OnChange)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.FocusEventArgs> _onFocus;
+            public global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.FocusEventArgs> OnFocus { get => _onFocus; set => SetProperty(ref _onFocus, value, nameof(OnFocus)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.ChangeEventArgs> _onInput;
+            public global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.ChangeEventArgs> OnInput { get => _onInput; set => SetProperty(ref _onInput, value, nameof(OnInput)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.KeyboardEventArgs> _onKeyDown;
+            public global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.KeyboardEventArgs> OnKeyDown { get => _onKeyDown; set => SetProperty(ref _onKeyDown, value, nameof(OnKeyDown)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.KeyboardEventArgs> _onKeyUp;
+            public global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.KeyboardEventArgs> OnKeyUp { get => _onKeyUp; set => SetProperty(ref _onKeyUp, value, nameof(OnKeyUp)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.MouseEventArgs> _onMouseUp;
+            public global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.MouseEventArgs> OnMouseUp { get => _onMouseUp; set => SetProperty(ref _onMouseUp, value, nameof(OnMouseUp)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<global::AntDesign.PressEnterEventArgs> _onPressEnter;
+            public global::Microsoft.AspNetCore.Components.EventCallback<global::AntDesign.PressEnterEventArgs> OnPressEnter { get => _onPressEnter; set => SetProperty(ref _onPressEnter, value, nameof(OnPressEnter)); }
+            private string _placeholder;
+            public string Placeholder { get => _placeholder; set => SetProperty(ref _placeholder, value, nameof(Placeholder)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _prefix;
+            public global::Microsoft.AspNetCore.Components.RenderFragment Prefix { get => _prefix; set => SetProperty(ref _prefix, value, nameof(Prefix)); }
+            private bool _readOnly;
+            public bool ReadOnly { get => _readOnly; set => SetProperty(ref _readOnly, value, nameof(ReadOnly)); }
+            private bool _stopPropagation;
+            public bool StopPropagation { get => _stopPropagation; set => SetProperty(ref _stopPropagation, value, nameof(StopPropagation)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _suffix;
+            public global::Microsoft.AspNetCore.Components.RenderFragment Suffix { get => _suffix; set => SetProperty(ref _suffix, value, nameof(Suffix)); }
+            private global::AntDesign.InputType _type = global::AntDesign.InputType.Text;
+            public global::AntDesign.InputType Type { get => _type; set => SetProperty(ref _type, value, nameof(Type)); }
+            private string _wrapperStyle;
+            public string WrapperStyle { get => _wrapperStyle; set => SetProperty(ref _wrapperStyle, value, nameof(WrapperStyle)); }
+            private string _wrapperClass;
+            public string WrapperClass { get => _wrapperClass; set => SetProperty(ref _wrapperClass, value, nameof(WrapperClass)); }
+            private bool _showCount;
+            public bool ShowCount { get => _showCount; set => SetProperty(ref _showCount, value, nameof(ShowCount)); }
+            private string _width;
+            public string Width { get => _width; set => SetProperty(ref _width, value, nameof(Width)); }
+            private bool _defaultToEmptyString;
+            public bool DefaultToEmptyString { get => _defaultToEmptyString; set => SetProperty(ref _defaultToEmptyString, value, nameof(DefaultToEmptyString)); }
+            private string _value;
+            public string Value { get => _value; set => SetProperty(ref _value, value, nameof(Value)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<string> _valueChanged;
+            public global::Microsoft.AspNetCore.Components.EventCallback<string> ValueChanged { get => _valueChanged; set => SetProperty(ref _valueChanged, value, nameof(ValueChanged)); }
+            private global::System.Linq.Expressions.Expression<global::System.Func<string>> _valueExpression;
+            public global::System.Linq.Expressions.Expression<global::System.Func<string>> ValueExpression { get => _valueExpression; set => SetProperty(ref _valueExpression, value, nameof(ValueExpression)); }
+            private global::System.Linq.Expressions.Expression<global::System.Func<global::System.Collections.Generic.IEnumerable<string>>> _valuesExpression;
+            public global::System.Linq.Expressions.Expression<global::System.Func<global::System.Collections.Generic.IEnumerable<string>>> ValuesExpression { get => _valuesExpression; set => SetProperty(ref _valuesExpression, value, nameof(ValuesExpression)); }
+            private global::AntDesign.InputSize _size = global::AntDesign.InputSize.Default;
+            public global::AntDesign.InputSize Size { get => _size; set => SetProperty(ref _size, value, nameof(Size)); }
+            private global::System.Globalization.CultureInfo _cultureInfo;
+            public global::System.Globalization.CultureInfo CultureInfo { get => _cultureInfo; set => SetProperty(ref _cultureInfo, value, nameof(CultureInfo)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
 namespace AntDesign.Internal
 {
     public sealed class CalendarPanelChooserProps : global::AntDesign.ComponentProps
-    
+
         {
             private global::AntDesign.Calendar _calendar;
             public global::AntDesign.Calendar Calendar { get => _calendar; set => SetProperty(ref _calendar, value, nameof(Calendar)); }
@@ -1428,18 +2506,88 @@ namespace AntDesign.Internal
             public global::System.Action<global::System.DateTime, int> OnSelect { get => _onSelect; set => SetProperty(ref _onSelect, value, nameof(OnSelect)); }
             private int _pickerIndex;
             public int PickerIndex { get => _pickerIndex; set => SetProperty(ref _pickerIndex, value, nameof(PickerIndex)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
 namespace AntDesign.Internal
 {
     public sealed class DatePickerDatePanelProps<TValue> : global::AntDesign.ComponentProps
-    
+
         {
             private bool _isWeek = false;
             public bool IsWeek { get => _isWeek; set => SetProperty(ref _isWeek, value, nameof(IsWeek)); }
             private bool _showToday = false;
             public bool ShowToday { get => _showToday; set => SetProperty(ref _showToday, value, nameof(ShowToday)); }
+            private string _prefixCls;
+            public string PrefixCls { get => _prefixCls; set => SetProperty(ref _prefixCls, value, nameof(PrefixCls)); }
+            private global::AntDesign.DatePickerType _picker;
+            public global::AntDesign.DatePickerType Picker { get => _picker; set => SetProperty(ref _picker, value, nameof(Picker)); }
+            private bool _isRange = false;
+            public bool IsRange { get => _isRange; set => SetProperty(ref _isRange, value, nameof(IsRange)); }
+            private bool _isCalendar = false;
+            public bool IsCalendar { get => _isCalendar; set => SetProperty(ref _isCalendar, value, nameof(IsCalendar)); }
+            private bool _isShowHeader = true;
+            public bool IsShowHeader { get => _isShowHeader; set => SetProperty(ref _isShowHeader, value, nameof(IsShowHeader)); }
+            private bool _isShowTime = false;
+            public bool IsShowTime { get => _isShowTime; set => SetProperty(ref _isShowTime, value, nameof(IsShowTime)); }
+            private global::AntDesign.DatePickerLocale _locale;
+            public global::AntDesign.DatePickerLocale Locale { get => _locale; set => SetProperty(ref _locale, value, nameof(Locale)); }
+            private global::System.Globalization.CultureInfo _cultureInfo;
+            public global::System.Globalization.CultureInfo CultureInfo { get => _cultureInfo; set => SetProperty(ref _cultureInfo, value, nameof(CultureInfo)); }
+            private global::System.Globalization.Calendar _dateCalendar;
+            public global::System.Globalization.Calendar DateCalendar { get => _dateCalendar; set => SetProperty(ref _dateCalendar, value, nameof(DateCalendar)); }
+            private global::System.Action _closePanel;
+            public global::System.Action ClosePanel { get => _closePanel; set => SetProperty(ref _closePanel, value, nameof(ClosePanel)); }
+            private global::System.Action<global::System.DateTime, int?> _changePickerValue;
+            public global::System.Action<global::System.DateTime, int?> ChangePickerValue { get => _changePickerValue; set => SetProperty(ref _changePickerValue, value, nameof(ChangePickerValue)); }
+            private global::System.Action<global::System.DateTime, int> _changeValue;
+            public global::System.Action<global::System.DateTime, int> ChangeValue { get => _changeValue; set => SetProperty(ref _changeValue, value, nameof(ChangeValue)); }
+            private global::System.Action<global::AntDesign.DatePickerType, int> _changePickerType;
+            public global::System.Action<global::AntDesign.DatePickerType, int> ChangePickerType { get => _changePickerType; set => SetProperty(ref _changePickerType, value, nameof(ChangePickerType)); }
+            private global::System.Func<int, global::System.DateTime> _getIndexPickerValue;
+            public global::System.Func<int, global::System.DateTime> GetIndexPickerValue { get => _getIndexPickerValue; set => SetProperty(ref _getIndexPickerValue, value, nameof(GetIndexPickerValue)); }
+            private global::System.Func<int, global::System.DateTime?> _getIndexValue;
+            public global::System.Func<int, global::System.DateTime?> GetIndexValue { get => _getIndexValue; set => SetProperty(ref _getIndexValue, value, nameof(GetIndexValue)); }
+            private global::System.Func<global::System.DateTime, bool> _disabledDate = null;
+            public global::System.Func<global::System.DateTime, bool> DisabledDate { get => _disabledDate; set => SetProperty(ref _disabledDate, value, nameof(DisabledDate)); }
+            private global::System.Func<global::System.DateTime, global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> _dateRender;
+            public global::System.Func<global::System.DateTime, global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> DateRender { get => _dateRender; set => SetProperty(ref _dateRender, value, nameof(DateRender)); }
+            private global::System.Func<global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> _monthCellRender;
+            public global::System.Func<global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> MonthCellRender { get => _monthCellRender; set => SetProperty(ref _monthCellRender, value, nameof(MonthCellRender)); }
+            private global::System.Func<global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> _calendarDateRender;
+            public global::System.Func<global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> CalendarDateRender { get => _calendarDateRender; set => SetProperty(ref _calendarDateRender, value, nameof(CalendarDateRender)); }
+            private global::System.Func<global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> _calendarMonthCellRender;
+            public global::System.Func<global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> CalendarMonthCellRender { get => _calendarMonthCellRender; set => SetProperty(ref _calendarMonthCellRender, value, nameof(CalendarMonthCellRender)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _renderExtraFooter;
+            public global::Microsoft.AspNetCore.Components.RenderFragment RenderExtraFooter { get => _renderExtraFooter; set => SetProperty(ref _renderExtraFooter, value, nameof(RenderExtraFooter)); }
+            private bool _use12Hours;
+            public bool Use12Hours { get => _use12Hours; set => SetProperty(ref _use12Hours, value, nameof(Use12Hours)); }
+            private bool _showWeek;
+            public bool ShowWeek { get => _showWeek; set => SetProperty(ref _showWeek, value, nameof(ShowWeek)); }
+            private global::System.Action<global::System.DateTime, int> _onSelect;
+            public global::System.Action<global::System.DateTime, int> OnSelect { get => _onSelect; set => SetProperty(ref _onSelect, value, nameof(OnSelect)); }
+            private int _pickerIndex = 0;
+            public int PickerIndex { get => _pickerIndex; set => SetProperty(ref _pickerIndex, value, nameof(PickerIndex)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -1476,6 +2624,66 @@ namespace AntDesign.Internal
             public global::Microsoft.AspNetCore.Components.EventCallback<global::System.DateTime?[]> OnRangeItemClicked { get => _onRangeItemClicked; set => SetProperty(ref _onRangeItemClicked, value, nameof(OnRangeItemClicked)); }
             private global::Microsoft.AspNetCore.Components.EventCallback<bool> _onOpenChange;
             public global::Microsoft.AspNetCore.Components.EventCallback<bool> OnOpenChange { get => _onOpenChange; set => SetProperty(ref _onOpenChange, value, nameof(OnOpenChange)); }
+            private string _prefixCls;
+            public string PrefixCls { get => _prefixCls; set => SetProperty(ref _prefixCls, value, nameof(PrefixCls)); }
+            private global::AntDesign.DatePickerType _picker;
+            public global::AntDesign.DatePickerType Picker { get => _picker; set => SetProperty(ref _picker, value, nameof(Picker)); }
+            private bool _isRange = false;
+            public bool IsRange { get => _isRange; set => SetProperty(ref _isRange, value, nameof(IsRange)); }
+            private bool _isCalendar = false;
+            public bool IsCalendar { get => _isCalendar; set => SetProperty(ref _isCalendar, value, nameof(IsCalendar)); }
+            private bool _isShowHeader = true;
+            public bool IsShowHeader { get => _isShowHeader; set => SetProperty(ref _isShowHeader, value, nameof(IsShowHeader)); }
+            private bool _isShowTime = false;
+            public bool IsShowTime { get => _isShowTime; set => SetProperty(ref _isShowTime, value, nameof(IsShowTime)); }
+            private global::AntDesign.DatePickerLocale _locale;
+            public global::AntDesign.DatePickerLocale Locale { get => _locale; set => SetProperty(ref _locale, value, nameof(Locale)); }
+            private global::System.Globalization.CultureInfo _cultureInfo;
+            public global::System.Globalization.CultureInfo CultureInfo { get => _cultureInfo; set => SetProperty(ref _cultureInfo, value, nameof(CultureInfo)); }
+            private global::System.Globalization.Calendar _dateCalendar;
+            public global::System.Globalization.Calendar DateCalendar { get => _dateCalendar; set => SetProperty(ref _dateCalendar, value, nameof(DateCalendar)); }
+            private global::System.Action _closePanel;
+            public global::System.Action ClosePanel { get => _closePanel; set => SetProperty(ref _closePanel, value, nameof(ClosePanel)); }
+            private global::System.Action<global::System.DateTime, int?> _changePickerValue;
+            public global::System.Action<global::System.DateTime, int?> ChangePickerValue { get => _changePickerValue; set => SetProperty(ref _changePickerValue, value, nameof(ChangePickerValue)); }
+            private global::System.Action<global::System.DateTime, int> _changeValue;
+            public global::System.Action<global::System.DateTime, int> ChangeValue { get => _changeValue; set => SetProperty(ref _changeValue, value, nameof(ChangeValue)); }
+            private global::System.Action<global::AntDesign.DatePickerType, int> _changePickerType;
+            public global::System.Action<global::AntDesign.DatePickerType, int> ChangePickerType { get => _changePickerType; set => SetProperty(ref _changePickerType, value, nameof(ChangePickerType)); }
+            private global::System.Func<int, global::System.DateTime> _getIndexPickerValue;
+            public global::System.Func<int, global::System.DateTime> GetIndexPickerValue { get => _getIndexPickerValue; set => SetProperty(ref _getIndexPickerValue, value, nameof(GetIndexPickerValue)); }
+            private global::System.Func<int, global::System.DateTime?> _getIndexValue;
+            public global::System.Func<int, global::System.DateTime?> GetIndexValue { get => _getIndexValue; set => SetProperty(ref _getIndexValue, value, nameof(GetIndexValue)); }
+            private global::System.Func<global::System.DateTime, bool> _disabledDate = null;
+            public global::System.Func<global::System.DateTime, bool> DisabledDate { get => _disabledDate; set => SetProperty(ref _disabledDate, value, nameof(DisabledDate)); }
+            private global::System.Func<global::System.DateTime, global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> _dateRender;
+            public global::System.Func<global::System.DateTime, global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> DateRender { get => _dateRender; set => SetProperty(ref _dateRender, value, nameof(DateRender)); }
+            private global::System.Func<global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> _monthCellRender;
+            public global::System.Func<global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> MonthCellRender { get => _monthCellRender; set => SetProperty(ref _monthCellRender, value, nameof(MonthCellRender)); }
+            private global::System.Func<global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> _calendarDateRender;
+            public global::System.Func<global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> CalendarDateRender { get => _calendarDateRender; set => SetProperty(ref _calendarDateRender, value, nameof(CalendarDateRender)); }
+            private global::System.Func<global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> _calendarMonthCellRender;
+            public global::System.Func<global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> CalendarMonthCellRender { get => _calendarMonthCellRender; set => SetProperty(ref _calendarMonthCellRender, value, nameof(CalendarMonthCellRender)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _renderExtraFooter;
+            public global::Microsoft.AspNetCore.Components.RenderFragment RenderExtraFooter { get => _renderExtraFooter; set => SetProperty(ref _renderExtraFooter, value, nameof(RenderExtraFooter)); }
+            private bool _use12Hours;
+            public bool Use12Hours { get => _use12Hours; set => SetProperty(ref _use12Hours, value, nameof(Use12Hours)); }
+            private bool _showWeek;
+            public bool ShowWeek { get => _showWeek; set => SetProperty(ref _showWeek, value, nameof(ShowWeek)); }
+            private global::System.Action<global::System.DateTime, int> _onSelect;
+            public global::System.Action<global::System.DateTime, int> OnSelect { get => _onSelect; set => SetProperty(ref _onSelect, value, nameof(OnSelect)); }
+            private int _pickerIndex = 0;
+            public int PickerIndex { get => _pickerIndex; set => SetProperty(ref _pickerIndex, value, nameof(PickerIndex)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -1496,6 +2704,66 @@ namespace AntDesign.Internal
             public bool ShowNextChange { get => _showNextChange; set => SetProperty(ref _showNextChange, value, nameof(ShowNextChange)); }
             private bool _showSuperNextChange = true;
             public bool ShowSuperNextChange { get => _showSuperNextChange; set => SetProperty(ref _showSuperNextChange, value, nameof(ShowSuperNextChange)); }
+            private string _prefixCls;
+            public string PrefixCls { get => _prefixCls; set => SetProperty(ref _prefixCls, value, nameof(PrefixCls)); }
+            private global::AntDesign.DatePickerType _picker;
+            public global::AntDesign.DatePickerType Picker { get => _picker; set => SetProperty(ref _picker, value, nameof(Picker)); }
+            private bool _isRange = false;
+            public bool IsRange { get => _isRange; set => SetProperty(ref _isRange, value, nameof(IsRange)); }
+            private bool _isCalendar = false;
+            public bool IsCalendar { get => _isCalendar; set => SetProperty(ref _isCalendar, value, nameof(IsCalendar)); }
+            private bool _isShowHeader = true;
+            public bool IsShowHeader { get => _isShowHeader; set => SetProperty(ref _isShowHeader, value, nameof(IsShowHeader)); }
+            private bool _isShowTime = false;
+            public bool IsShowTime { get => _isShowTime; set => SetProperty(ref _isShowTime, value, nameof(IsShowTime)); }
+            private global::AntDesign.DatePickerLocale _locale;
+            public global::AntDesign.DatePickerLocale Locale { get => _locale; set => SetProperty(ref _locale, value, nameof(Locale)); }
+            private global::System.Globalization.CultureInfo _cultureInfo;
+            public global::System.Globalization.CultureInfo CultureInfo { get => _cultureInfo; set => SetProperty(ref _cultureInfo, value, nameof(CultureInfo)); }
+            private global::System.Globalization.Calendar _dateCalendar;
+            public global::System.Globalization.Calendar DateCalendar { get => _dateCalendar; set => SetProperty(ref _dateCalendar, value, nameof(DateCalendar)); }
+            private global::System.Action _closePanel;
+            public global::System.Action ClosePanel { get => _closePanel; set => SetProperty(ref _closePanel, value, nameof(ClosePanel)); }
+            private global::System.Action<global::System.DateTime, int?> _changePickerValue;
+            public global::System.Action<global::System.DateTime, int?> ChangePickerValue { get => _changePickerValue; set => SetProperty(ref _changePickerValue, value, nameof(ChangePickerValue)); }
+            private global::System.Action<global::System.DateTime, int> _changeValue;
+            public global::System.Action<global::System.DateTime, int> ChangeValue { get => _changeValue; set => SetProperty(ref _changeValue, value, nameof(ChangeValue)); }
+            private global::System.Action<global::AntDesign.DatePickerType, int> _changePickerType;
+            public global::System.Action<global::AntDesign.DatePickerType, int> ChangePickerType { get => _changePickerType; set => SetProperty(ref _changePickerType, value, nameof(ChangePickerType)); }
+            private global::System.Func<int, global::System.DateTime> _getIndexPickerValue;
+            public global::System.Func<int, global::System.DateTime> GetIndexPickerValue { get => _getIndexPickerValue; set => SetProperty(ref _getIndexPickerValue, value, nameof(GetIndexPickerValue)); }
+            private global::System.Func<int, global::System.DateTime?> _getIndexValue;
+            public global::System.Func<int, global::System.DateTime?> GetIndexValue { get => _getIndexValue; set => SetProperty(ref _getIndexValue, value, nameof(GetIndexValue)); }
+            private global::System.Func<global::System.DateTime, bool> _disabledDate = null;
+            public global::System.Func<global::System.DateTime, bool> DisabledDate { get => _disabledDate; set => SetProperty(ref _disabledDate, value, nameof(DisabledDate)); }
+            private global::System.Func<global::System.DateTime, global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> _dateRender;
+            public global::System.Func<global::System.DateTime, global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> DateRender { get => _dateRender; set => SetProperty(ref _dateRender, value, nameof(DateRender)); }
+            private global::System.Func<global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> _monthCellRender;
+            public global::System.Func<global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> MonthCellRender { get => _monthCellRender; set => SetProperty(ref _monthCellRender, value, nameof(MonthCellRender)); }
+            private global::System.Func<global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> _calendarDateRender;
+            public global::System.Func<global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> CalendarDateRender { get => _calendarDateRender; set => SetProperty(ref _calendarDateRender, value, nameof(CalendarDateRender)); }
+            private global::System.Func<global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> _calendarMonthCellRender;
+            public global::System.Func<global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> CalendarMonthCellRender { get => _calendarMonthCellRender; set => SetProperty(ref _calendarMonthCellRender, value, nameof(CalendarMonthCellRender)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _renderExtraFooter;
+            public global::Microsoft.AspNetCore.Components.RenderFragment RenderExtraFooter { get => _renderExtraFooter; set => SetProperty(ref _renderExtraFooter, value, nameof(RenderExtraFooter)); }
+            private bool _use12Hours;
+            public bool Use12Hours { get => _use12Hours; set => SetProperty(ref _use12Hours, value, nameof(Use12Hours)); }
+            private bool _showWeek;
+            public bool ShowWeek { get => _showWeek; set => SetProperty(ref _showWeek, value, nameof(ShowWeek)); }
+            private global::System.Action<global::System.DateTime, int> _onSelect;
+            public global::System.Action<global::System.DateTime, int> OnSelect { get => _onSelect; set => SetProperty(ref _onSelect, value, nameof(OnSelect)); }
+            private int _pickerIndex = 0;
+            public int PickerIndex { get => _pickerIndex; set => SetProperty(ref _pickerIndex, value, nameof(PickerIndex)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -1556,6 +2824,16 @@ namespace AntDesign.Internal
             public global::Microsoft.AspNetCore.Components.RenderFragment FeedbackIcon { get => _feedbackIcon; set => SetProperty(ref _feedbackIcon, value, nameof(FeedbackIcon)); }
             private bool _active;
             public bool Active { get => _active; set => SetProperty(ref _active, value, nameof(Active)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -1570,6 +2848,16 @@ namespace AntDesign.Internal
             public global::System.Action<global::System.DateTime, int> OnSelect { get => _onSelect; set => SetProperty(ref _onSelect, value, nameof(OnSelect)); }
             private int _pickerIndex;
             public int PickerIndex { get => _pickerIndex; set => SetProperty(ref _pickerIndex, value, nameof(PickerIndex)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -1614,6 +2902,66 @@ namespace AntDesign.Internal
             public int MaxCol { get => _maxCol; set => SetProperty(ref _maxCol, value, nameof(MaxCol)); }
             private int _skipDays;
             public int SkipDays { get => _skipDays; set => SetProperty(ref _skipDays, value, nameof(SkipDays)); }
+            private string _prefixCls;
+            public string PrefixCls { get => _prefixCls; set => SetProperty(ref _prefixCls, value, nameof(PrefixCls)); }
+            private global::AntDesign.DatePickerType _picker;
+            public global::AntDesign.DatePickerType Picker { get => _picker; set => SetProperty(ref _picker, value, nameof(Picker)); }
+            private bool _isRange = false;
+            public bool IsRange { get => _isRange; set => SetProperty(ref _isRange, value, nameof(IsRange)); }
+            private bool _isCalendar = false;
+            public bool IsCalendar { get => _isCalendar; set => SetProperty(ref _isCalendar, value, nameof(IsCalendar)); }
+            private bool _isShowHeader = true;
+            public bool IsShowHeader { get => _isShowHeader; set => SetProperty(ref _isShowHeader, value, nameof(IsShowHeader)); }
+            private bool _isShowTime = false;
+            public bool IsShowTime { get => _isShowTime; set => SetProperty(ref _isShowTime, value, nameof(IsShowTime)); }
+            private global::AntDesign.DatePickerLocale _locale;
+            public global::AntDesign.DatePickerLocale Locale { get => _locale; set => SetProperty(ref _locale, value, nameof(Locale)); }
+            private global::System.Globalization.CultureInfo _cultureInfo;
+            public global::System.Globalization.CultureInfo CultureInfo { get => _cultureInfo; set => SetProperty(ref _cultureInfo, value, nameof(CultureInfo)); }
+            private global::System.Globalization.Calendar _dateCalendar;
+            public global::System.Globalization.Calendar DateCalendar { get => _dateCalendar; set => SetProperty(ref _dateCalendar, value, nameof(DateCalendar)); }
+            private global::System.Action _closePanel;
+            public global::System.Action ClosePanel { get => _closePanel; set => SetProperty(ref _closePanel, value, nameof(ClosePanel)); }
+            private global::System.Action<global::System.DateTime, int?> _changePickerValue;
+            public global::System.Action<global::System.DateTime, int?> ChangePickerValue { get => _changePickerValue; set => SetProperty(ref _changePickerValue, value, nameof(ChangePickerValue)); }
+            private global::System.Action<global::System.DateTime, int> _changeValue;
+            public global::System.Action<global::System.DateTime, int> ChangeValue { get => _changeValue; set => SetProperty(ref _changeValue, value, nameof(ChangeValue)); }
+            private global::System.Action<global::AntDesign.DatePickerType, int> _changePickerType;
+            public global::System.Action<global::AntDesign.DatePickerType, int> ChangePickerType { get => _changePickerType; set => SetProperty(ref _changePickerType, value, nameof(ChangePickerType)); }
+            private global::System.Func<int, global::System.DateTime> _getIndexPickerValue;
+            public global::System.Func<int, global::System.DateTime> GetIndexPickerValue { get => _getIndexPickerValue; set => SetProperty(ref _getIndexPickerValue, value, nameof(GetIndexPickerValue)); }
+            private global::System.Func<int, global::System.DateTime?> _getIndexValue;
+            public global::System.Func<int, global::System.DateTime?> GetIndexValue { get => _getIndexValue; set => SetProperty(ref _getIndexValue, value, nameof(GetIndexValue)); }
+            private global::System.Func<global::System.DateTime, bool> _disabledDate = null;
+            public global::System.Func<global::System.DateTime, bool> DisabledDate { get => _disabledDate; set => SetProperty(ref _disabledDate, value, nameof(DisabledDate)); }
+            private global::System.Func<global::System.DateTime, global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> _dateRender;
+            public global::System.Func<global::System.DateTime, global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> DateRender { get => _dateRender; set => SetProperty(ref _dateRender, value, nameof(DateRender)); }
+            private global::System.Func<global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> _monthCellRender;
+            public global::System.Func<global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> MonthCellRender { get => _monthCellRender; set => SetProperty(ref _monthCellRender, value, nameof(MonthCellRender)); }
+            private global::System.Func<global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> _calendarDateRender;
+            public global::System.Func<global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> CalendarDateRender { get => _calendarDateRender; set => SetProperty(ref _calendarDateRender, value, nameof(CalendarDateRender)); }
+            private global::System.Func<global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> _calendarMonthCellRender;
+            public global::System.Func<global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> CalendarMonthCellRender { get => _calendarMonthCellRender; set => SetProperty(ref _calendarMonthCellRender, value, nameof(CalendarMonthCellRender)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _renderExtraFooter;
+            public global::Microsoft.AspNetCore.Components.RenderFragment RenderExtraFooter { get => _renderExtraFooter; set => SetProperty(ref _renderExtraFooter, value, nameof(RenderExtraFooter)); }
+            private bool _use12Hours;
+            public bool Use12Hours { get => _use12Hours; set => SetProperty(ref _use12Hours, value, nameof(Use12Hours)); }
+            private bool _showWeek;
+            public bool ShowWeek { get => _showWeek; set => SetProperty(ref _showWeek, value, nameof(ShowWeek)); }
+            private global::System.Action<global::System.DateTime, int> _onSelect;
+            public global::System.Action<global::System.DateTime, int> OnSelect { get => _onSelect; set => SetProperty(ref _onSelect, value, nameof(OnSelect)); }
+            private int _pickerIndex = 0;
+            public int PickerIndex { get => _pickerIndex; set => SetProperty(ref _pickerIndex, value, nameof(PickerIndex)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -1626,6 +2974,16 @@ namespace AntDesign.Internal
             public global::Microsoft.AspNetCore.Components.RenderFragment LeftButton { get => _leftButton; set => SetProperty(ref _leftButton, value, nameof(LeftButton)); }
             private global::Microsoft.AspNetCore.Components.RenderFragment _rightButton;
             public global::Microsoft.AspNetCore.Components.RenderFragment RightButton { get => _rightButton; set => SetProperty(ref _rightButton, value, nameof(RightButton)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -1692,6 +3050,16 @@ namespace AntDesign.Internal
             public bool Visible { get => _visible; set => SetProperty(ref _visible, value, nameof(Visible)); }
             private global::Microsoft.AspNetCore.Components.EventCallback<bool> _visibleChanged;
             public global::Microsoft.AspNetCore.Components.EventCallback<bool> VisibleChanged { get => _visibleChanged; set => SetProperty(ref _visibleChanged, value, nameof(VisibleChanged)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -1724,6 +3092,16 @@ namespace AntDesign.Internal
             public int HorizontalOffset { get => _horizontalOffset; set => SetProperty(ref _horizontalOffset, value, nameof(HorizontalOffset)); }
             private bool _hiddenMode = false;
             public bool HiddenMode { get => _hiddenMode; set => SetProperty(ref _hiddenMode, value, nameof(HiddenMode)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -1734,6 +3112,74 @@ namespace AntDesign.Internal
         {
             private string _triggerClass;
             public string TriggerClass { get => _triggerClass; set => SetProperty(ref _triggerClass, value, nameof(TriggerClass)); }
+            private global::AntDesign.TriggerBoundaryAdjustMode _boundaryAdjustMode = global::AntDesign.TriggerBoundaryAdjustMode.InView;
+            public global::AntDesign.TriggerBoundaryAdjustMode BoundaryAdjustMode { get => _boundaryAdjustMode; set => SetProperty(ref _boundaryAdjustMode, value, nameof(BoundaryAdjustMode)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
+            public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private bool _complexAutoCloseAndVisible = false;
+            public bool ComplexAutoCloseAndVisible { get => _complexAutoCloseAndVisible; set => SetProperty(ref _complexAutoCloseAndVisible, value, nameof(ComplexAutoCloseAndVisible)); }
+            private bool _disabled;
+            public bool Disabled { get => _disabled; set => SetProperty(ref _disabled, value, nameof(Disabled)); }
+            private bool _hiddenMode = false;
+            public bool HiddenMode { get => _hiddenMode; set => SetProperty(ref _hiddenMode, value, nameof(HiddenMode)); }
+            private bool _inlineFlexMode = false;
+            public bool InlineFlexMode { get => _inlineFlexMode; set => SetProperty(ref _inlineFlexMode, value, nameof(InlineFlexMode)); }
+            private bool _isButton = false;
+            public bool IsButton { get => _isButton; set => SetProperty(ref _isButton, value, nameof(IsButton)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.MouseEventArgs> _onClick;
+            public global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.MouseEventArgs> OnClick { get => _onClick; set => SetProperty(ref _onClick, value, nameof(OnClick)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback _onMaskClick;
+            public global::Microsoft.AspNetCore.Components.EventCallback OnMaskClick { get => _onMaskClick; set => SetProperty(ref _onMaskClick, value, nameof(OnMaskClick)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback _onMouseEnter;
+            public global::Microsoft.AspNetCore.Components.EventCallback OnMouseEnter { get => _onMouseEnter; set => SetProperty(ref _onMouseEnter, value, nameof(OnMouseEnter)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback _onMouseLeave;
+            public global::Microsoft.AspNetCore.Components.EventCallback OnMouseLeave { get => _onMouseLeave; set => SetProperty(ref _onMouseLeave, value, nameof(OnMouseLeave)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<bool> _onOverlayHiding;
+            public global::Microsoft.AspNetCore.Components.EventCallback<bool> OnOverlayHiding { get => _onOverlayHiding; set => SetProperty(ref _onOverlayHiding, value, nameof(OnOverlayHiding)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<bool> _onVisibleChange;
+            public global::Microsoft.AspNetCore.Components.EventCallback<bool> OnVisibleChange { get => _onVisibleChange; set => SetProperty(ref _onVisibleChange, value, nameof(OnVisibleChange)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _overlay;
+            public global::Microsoft.AspNetCore.Components.RenderFragment Overlay { get => _overlay; set => SetProperty(ref _overlay, value, nameof(Overlay)); }
+            private string _overlayClassName;
+            public string OverlayClassName { get => _overlayClassName; set => SetProperty(ref _overlayClassName, value, nameof(OverlayClassName)); }
+            private string _overlayEnterCls;
+            public string OverlayEnterCls { get => _overlayEnterCls; set => SetProperty(ref _overlayEnterCls, value, nameof(OverlayEnterCls)); }
+            private global::AntDesign.OverlayAnimationOptions _overlayAnimation;
+            public global::AntDesign.OverlayAnimationOptions OverlayAnimation { get => _overlayAnimation; set => SetProperty(ref _overlayAnimation, value, nameof(OverlayAnimation)); }
+            private string _overlayHiddenCls;
+            public string OverlayHiddenCls { get => _overlayHiddenCls; set => SetProperty(ref _overlayHiddenCls, value, nameof(OverlayHiddenCls)); }
+            private string _overlayLeaveCls;
+            public string OverlayLeaveCls { get => _overlayLeaveCls; set => SetProperty(ref _overlayLeaveCls, value, nameof(OverlayLeaveCls)); }
+            private string _overlayStyle;
+            public string OverlayStyle { get => _overlayStyle; set => SetProperty(ref _overlayStyle, value, nameof(OverlayStyle)); }
+            private global::AntDesign.Placement _placement = global::AntDesign.Placement.BottomLeft;
+            public global::AntDesign.Placement Placement { get => _placement; set => SetProperty(ref _placement, value, nameof(Placement)); }
+            private string _placementCls;
+            public string PlacementCls { get => _placementCls; set => SetProperty(ref _placementCls, value, nameof(PlacementCls)); }
+            private string _popupContainerSelector = "body";
+            public string PopupContainerSelector { get => _popupContainerSelector; set => SetProperty(ref _popupContainerSelector, value, nameof(PopupContainerSelector)); }
+            private global::AntDesign.Trigger[] _trigger;
+            public global::AntDesign.Trigger[] Trigger { get => _trigger; set => SetProperty(ref _trigger, value, nameof(Trigger)); }
+            private string _triggerCls;
+            public string TriggerCls { get => _triggerCls; set => SetProperty(ref _triggerCls, value, nameof(TriggerCls)); }
+            private global::Microsoft.AspNetCore.Components.ElementReference _triggerReference;
+            public global::Microsoft.AspNetCore.Components.ElementReference TriggerReference { get => _triggerReference; set => SetProperty(ref _triggerReference, value, nameof(TriggerReference)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment<global::AntDesign.ForwardRef> _unbound;
+            public global::Microsoft.AspNetCore.Components.RenderFragment<global::AntDesign.ForwardRef> Unbound { get => _unbound; set => SetProperty(ref _unbound, value, nameof(Unbound)); }
+            private bool _visible = false;
+            public bool Visible { get => _visible; set => SetProperty(ref _visible, value, nameof(Visible)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<bool> _visibleChanged;
+            public global::Microsoft.AspNetCore.Components.EventCallback<bool> VisibleChanged { get => _visibleChanged; set => SetProperty(ref _visibleChanged, value, nameof(VisibleChanged)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -1766,6 +3212,16 @@ namespace AntDesign.Internal
             public global::OneOf.OneOf<global::System.Net.Http.HttpMethod, string> Method { get => _method; set => SetProperty(ref _method, value, nameof(Method)); }
             private bool _disabled;
             public bool Disabled { get => _disabled; set => SetProperty(ref _disabled, value, nameof(Disabled)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -1776,6 +3232,16 @@ namespace AntDesign
         {
             private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -1796,6 +3262,16 @@ namespace AntDesign
             public string Description { get => _description; set => SetProperty(ref _description, value, nameof(Description)); }
             private global::Microsoft.AspNetCore.Components.RenderFragment _descriptionTemplate;
             public global::Microsoft.AspNetCore.Components.RenderFragment DescriptionTemplate { get => _descriptionTemplate; set => SetProperty(ref _descriptionTemplate, value, nameof(DescriptionTemplate)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -1814,6 +3290,16 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.EventCallback OnClick { get => _onClick; set => SetProperty(ref _onClick, value, nameof(OnClick)); }
             private bool _noFlex;
             public bool NoFlex { get => _noFlex; set => SetProperty(ref _noFlex, value, nameof(NoFlex)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -1826,6 +3312,16 @@ namespace AntDesign
             public string Value { get => _value; set => SetProperty(ref _value, value, nameof(Value)); }
             private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -1862,6 +3358,16 @@ namespace AntDesign
             public string Prefix { get => _prefix; set => SetProperty(ref _prefix, value, nameof(Prefix)); }
             private global::Microsoft.AspNetCore.Components.EventCallback<(string searchValue, string prefix)> _onSearch;
             public global::Microsoft.AspNetCore.Components.EventCallback<(string searchValue, string prefix)> OnSearch { get => _onSearch; set => SetProperty(ref _onSearch, value, nameof(OnSearch)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -1878,6 +3384,16 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
             private string _key;
             public string Key { get => _key; set => SetProperty(ref _key, value, nameof(Key)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -1906,6 +3422,16 @@ namespace AntDesign
             public string Icon { get => _icon; set => SetProperty(ref _icon, value, nameof(Icon)); }
             private global::Microsoft.AspNetCore.Components.RenderFragment _iconTemplate;
             public global::Microsoft.AspNetCore.Components.RenderFragment IconTemplate { get => _iconTemplate; set => SetProperty(ref _iconTemplate, value, nameof(IconTemplate)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -1956,6 +3482,16 @@ namespace AntDesign
             public bool ShowCollapsedTooltip { get => _showCollapsedTooltip; set => SetProperty(ref _showCollapsedTooltip, value, nameof(ShowCollapsedTooltip)); }
             private bool _animation;
             public bool Animation { get => _animation; set => SetProperty(ref _animation, value, nameof(Animation)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -1970,6 +3506,16 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.EventCallback<global::AntDesign.MessageItem> OnMouseEnter { get => _onMouseEnter; set => SetProperty(ref _onMouseEnter, value, nameof(OnMouseEnter)); }
             private global::Microsoft.AspNetCore.Components.EventCallback<global::AntDesign.MessageItem> _onMouseLeave;
             public global::Microsoft.AspNetCore.Components.EventCallback<global::AntDesign.MessageItem> OnMouseLeave { get => _onMouseLeave; set => SetProperty(ref _onMouseLeave, value, nameof(OnMouseLeave)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -2058,6 +3604,16 @@ namespace AntDesign
             public bool Resizable { get => _resizable; set => SetProperty(ref _resizable, value, nameof(Resizable)); }
             private bool _forceRender;
             public bool ForceRender { get => _forceRender; set => SetProperty(ref _forceRender, value, nameof(ForceRender)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -2074,6 +3630,16 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.EventCallback<global::AntDesign.NotificationItem> OnMouseEnter { get => _onMouseEnter; set => SetProperty(ref _onMouseEnter, value, nameof(OnMouseEnter)); }
             private global::Microsoft.AspNetCore.Components.EventCallback<global::AntDesign.NotificationItem> _onMouseLeave;
             public global::Microsoft.AspNetCore.Components.EventCallback<global::AntDesign.NotificationItem> OnMouseLeave { get => _onMouseLeave; set => SetProperty(ref _onMouseLeave, value, nameof(OnMouseLeave)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -2114,6 +3680,16 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.RenderFragment PageHeaderTags { get => _pageHeaderTags; set => SetProperty(ref _pageHeaderTags, value, nameof(PageHeaderTags)); }
             private global::Microsoft.AspNetCore.Components.RenderFragment _pageHeaderExtra;
             public global::Microsoft.AspNetCore.Components.RenderFragment PageHeaderExtra { get => _pageHeaderExtra; set => SetProperty(ref _pageHeaderExtra, value, nameof(PageHeaderExtra)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -2142,6 +3718,16 @@ namespace AntDesign
             public global::OneOf.OneOf<bool, global::Microsoft.AspNetCore.Components.RenderFragment>? GoButton { get => _goButton; set => SetProperty(ref _goButton, value, nameof(GoButton)); }
             private global::AntDesign.PaginationLocale _locale;
             public global::AntDesign.PaginationLocale Locale { get => _locale; set => SetProperty(ref _locale, value, nameof(Locale)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -2168,6 +3754,16 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.RenderFragment<global::AntDesign.PaginationItemRenderContext> ItemRender { get => _itemRender; set => SetProperty(ref _itemRender, value, nameof(ItemRender)); }
             private global::System.Collections.Generic.Dictionary<string, object> _unmatchedAttributes;
             public global::System.Collections.Generic.Dictionary<string, object> UnmatchedAttributes { get => _unmatchedAttributes; set => SetProperty(ref _unmatchedAttributes, value, nameof(UnmatchedAttributes)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -2236,6 +3832,16 @@ namespace AntDesign
             public int TotalBoundaryShowSizeChanger { get => _totalBoundaryShowSizeChanger; set => SetProperty(ref _totalBoundaryShowSizeChanger, value, nameof(TotalBoundaryShowSizeChanger)); }
             private global::System.Collections.Generic.Dictionary<string, object> _unmatchedAttributes;
             public global::System.Collections.Generic.Dictionary<string, object> UnmatchedAttributes { get => _unmatchedAttributes; set => SetProperty(ref _unmatchedAttributes, value, nameof(UnmatchedAttributes)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -2264,6 +3870,16 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.EventCallback<bool> OnActiveChange { get => _onActiveChange; set => SetProperty(ref _onActiveChange, value, nameof(OnActiveChange)); }
             private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -2302,6 +3918,74 @@ namespace AntDesign
             public double MouseEnterDelay { get => _mouseEnterDelay; set => SetProperty(ref _mouseEnterDelay, value, nameof(MouseEnterDelay)); }
             private double _mouseLeaveDelay = 0.1;
             public double MouseLeaveDelay { get => _mouseLeaveDelay; set => SetProperty(ref _mouseLeaveDelay, value, nameof(MouseLeaveDelay)); }
+            private global::AntDesign.TriggerBoundaryAdjustMode _boundaryAdjustMode = global::AntDesign.TriggerBoundaryAdjustMode.InView;
+            public global::AntDesign.TriggerBoundaryAdjustMode BoundaryAdjustMode { get => _boundaryAdjustMode; set => SetProperty(ref _boundaryAdjustMode, value, nameof(BoundaryAdjustMode)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
+            public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private bool _complexAutoCloseAndVisible = false;
+            public bool ComplexAutoCloseAndVisible { get => _complexAutoCloseAndVisible; set => SetProperty(ref _complexAutoCloseAndVisible, value, nameof(ComplexAutoCloseAndVisible)); }
+            private bool _disabled;
+            public bool Disabled { get => _disabled; set => SetProperty(ref _disabled, value, nameof(Disabled)); }
+            private bool _hiddenMode = false;
+            public bool HiddenMode { get => _hiddenMode; set => SetProperty(ref _hiddenMode, value, nameof(HiddenMode)); }
+            private bool _inlineFlexMode = false;
+            public bool InlineFlexMode { get => _inlineFlexMode; set => SetProperty(ref _inlineFlexMode, value, nameof(InlineFlexMode)); }
+            private bool _isButton = false;
+            public bool IsButton { get => _isButton; set => SetProperty(ref _isButton, value, nameof(IsButton)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.MouseEventArgs> _onClick;
+            public global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.MouseEventArgs> OnClick { get => _onClick; set => SetProperty(ref _onClick, value, nameof(OnClick)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback _onMaskClick;
+            public global::Microsoft.AspNetCore.Components.EventCallback OnMaskClick { get => _onMaskClick; set => SetProperty(ref _onMaskClick, value, nameof(OnMaskClick)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback _onMouseEnter;
+            public global::Microsoft.AspNetCore.Components.EventCallback OnMouseEnter { get => _onMouseEnter; set => SetProperty(ref _onMouseEnter, value, nameof(OnMouseEnter)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback _onMouseLeave;
+            public global::Microsoft.AspNetCore.Components.EventCallback OnMouseLeave { get => _onMouseLeave; set => SetProperty(ref _onMouseLeave, value, nameof(OnMouseLeave)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<bool> _onOverlayHiding;
+            public global::Microsoft.AspNetCore.Components.EventCallback<bool> OnOverlayHiding { get => _onOverlayHiding; set => SetProperty(ref _onOverlayHiding, value, nameof(OnOverlayHiding)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<bool> _onVisibleChange;
+            public global::Microsoft.AspNetCore.Components.EventCallback<bool> OnVisibleChange { get => _onVisibleChange; set => SetProperty(ref _onVisibleChange, value, nameof(OnVisibleChange)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _overlay;
+            public global::Microsoft.AspNetCore.Components.RenderFragment Overlay { get => _overlay; set => SetProperty(ref _overlay, value, nameof(Overlay)); }
+            private string _overlayClassName;
+            public string OverlayClassName { get => _overlayClassName; set => SetProperty(ref _overlayClassName, value, nameof(OverlayClassName)); }
+            private string _overlayEnterCls;
+            public string OverlayEnterCls { get => _overlayEnterCls; set => SetProperty(ref _overlayEnterCls, value, nameof(OverlayEnterCls)); }
+            private global::AntDesign.OverlayAnimationOptions _overlayAnimation;
+            public global::AntDesign.OverlayAnimationOptions OverlayAnimation { get => _overlayAnimation; set => SetProperty(ref _overlayAnimation, value, nameof(OverlayAnimation)); }
+            private string _overlayHiddenCls;
+            public string OverlayHiddenCls { get => _overlayHiddenCls; set => SetProperty(ref _overlayHiddenCls, value, nameof(OverlayHiddenCls)); }
+            private string _overlayLeaveCls;
+            public string OverlayLeaveCls { get => _overlayLeaveCls; set => SetProperty(ref _overlayLeaveCls, value, nameof(OverlayLeaveCls)); }
+            private string _overlayStyle;
+            public string OverlayStyle { get => _overlayStyle; set => SetProperty(ref _overlayStyle, value, nameof(OverlayStyle)); }
+            private global::AntDesign.Placement _placement = global::AntDesign.Placement.BottomLeft;
+            public global::AntDesign.Placement Placement { get => _placement; set => SetProperty(ref _placement, value, nameof(Placement)); }
+            private string _placementCls;
+            public string PlacementCls { get => _placementCls; set => SetProperty(ref _placementCls, value, nameof(PlacementCls)); }
+            private string _popupContainerSelector = "body";
+            public string PopupContainerSelector { get => _popupContainerSelector; set => SetProperty(ref _popupContainerSelector, value, nameof(PopupContainerSelector)); }
+            private global::AntDesign.Trigger[] _trigger;
+            public global::AntDesign.Trigger[] Trigger { get => _trigger; set => SetProperty(ref _trigger, value, nameof(Trigger)); }
+            private string _triggerCls;
+            public string TriggerCls { get => _triggerCls; set => SetProperty(ref _triggerCls, value, nameof(TriggerCls)); }
+            private global::Microsoft.AspNetCore.Components.ElementReference _triggerReference;
+            public global::Microsoft.AspNetCore.Components.ElementReference TriggerReference { get => _triggerReference; set => SetProperty(ref _triggerReference, value, nameof(TriggerReference)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment<global::AntDesign.ForwardRef> _unbound;
+            public global::Microsoft.AspNetCore.Components.RenderFragment<global::AntDesign.ForwardRef> Unbound { get => _unbound; set => SetProperty(ref _unbound, value, nameof(Unbound)); }
+            private bool _visible = false;
+            public bool Visible { get => _visible; set => SetProperty(ref _visible, value, nameof(Visible)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<bool> _visibleChanged;
+            public global::Microsoft.AspNetCore.Components.EventCallback<bool> VisibleChanged { get => _visibleChanged; set => SetProperty(ref _visibleChanged, value, nameof(VisibleChanged)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -2324,6 +4008,74 @@ namespace AntDesign
             public double MouseEnterDelay { get => _mouseEnterDelay; set => SetProperty(ref _mouseEnterDelay, value, nameof(MouseEnterDelay)); }
             private double _mouseLeaveDelay = 0.1;
             public double MouseLeaveDelay { get => _mouseLeaveDelay; set => SetProperty(ref _mouseLeaveDelay, value, nameof(MouseLeaveDelay)); }
+            private global::AntDesign.TriggerBoundaryAdjustMode _boundaryAdjustMode = global::AntDesign.TriggerBoundaryAdjustMode.InView;
+            public global::AntDesign.TriggerBoundaryAdjustMode BoundaryAdjustMode { get => _boundaryAdjustMode; set => SetProperty(ref _boundaryAdjustMode, value, nameof(BoundaryAdjustMode)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
+            public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private bool _complexAutoCloseAndVisible = false;
+            public bool ComplexAutoCloseAndVisible { get => _complexAutoCloseAndVisible; set => SetProperty(ref _complexAutoCloseAndVisible, value, nameof(ComplexAutoCloseAndVisible)); }
+            private bool _disabled;
+            public bool Disabled { get => _disabled; set => SetProperty(ref _disabled, value, nameof(Disabled)); }
+            private bool _hiddenMode = false;
+            public bool HiddenMode { get => _hiddenMode; set => SetProperty(ref _hiddenMode, value, nameof(HiddenMode)); }
+            private bool _inlineFlexMode = false;
+            public bool InlineFlexMode { get => _inlineFlexMode; set => SetProperty(ref _inlineFlexMode, value, nameof(InlineFlexMode)); }
+            private bool _isButton = false;
+            public bool IsButton { get => _isButton; set => SetProperty(ref _isButton, value, nameof(IsButton)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.MouseEventArgs> _onClick;
+            public global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.MouseEventArgs> OnClick { get => _onClick; set => SetProperty(ref _onClick, value, nameof(OnClick)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback _onMaskClick;
+            public global::Microsoft.AspNetCore.Components.EventCallback OnMaskClick { get => _onMaskClick; set => SetProperty(ref _onMaskClick, value, nameof(OnMaskClick)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback _onMouseEnter;
+            public global::Microsoft.AspNetCore.Components.EventCallback OnMouseEnter { get => _onMouseEnter; set => SetProperty(ref _onMouseEnter, value, nameof(OnMouseEnter)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback _onMouseLeave;
+            public global::Microsoft.AspNetCore.Components.EventCallback OnMouseLeave { get => _onMouseLeave; set => SetProperty(ref _onMouseLeave, value, nameof(OnMouseLeave)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<bool> _onOverlayHiding;
+            public global::Microsoft.AspNetCore.Components.EventCallback<bool> OnOverlayHiding { get => _onOverlayHiding; set => SetProperty(ref _onOverlayHiding, value, nameof(OnOverlayHiding)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<bool> _onVisibleChange;
+            public global::Microsoft.AspNetCore.Components.EventCallback<bool> OnVisibleChange { get => _onVisibleChange; set => SetProperty(ref _onVisibleChange, value, nameof(OnVisibleChange)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _overlay;
+            public global::Microsoft.AspNetCore.Components.RenderFragment Overlay { get => _overlay; set => SetProperty(ref _overlay, value, nameof(Overlay)); }
+            private string _overlayClassName;
+            public string OverlayClassName { get => _overlayClassName; set => SetProperty(ref _overlayClassName, value, nameof(OverlayClassName)); }
+            private string _overlayEnterCls;
+            public string OverlayEnterCls { get => _overlayEnterCls; set => SetProperty(ref _overlayEnterCls, value, nameof(OverlayEnterCls)); }
+            private global::AntDesign.OverlayAnimationOptions _overlayAnimation;
+            public global::AntDesign.OverlayAnimationOptions OverlayAnimation { get => _overlayAnimation; set => SetProperty(ref _overlayAnimation, value, nameof(OverlayAnimation)); }
+            private string _overlayHiddenCls;
+            public string OverlayHiddenCls { get => _overlayHiddenCls; set => SetProperty(ref _overlayHiddenCls, value, nameof(OverlayHiddenCls)); }
+            private string _overlayLeaveCls;
+            public string OverlayLeaveCls { get => _overlayLeaveCls; set => SetProperty(ref _overlayLeaveCls, value, nameof(OverlayLeaveCls)); }
+            private string _overlayStyle;
+            public string OverlayStyle { get => _overlayStyle; set => SetProperty(ref _overlayStyle, value, nameof(OverlayStyle)); }
+            private global::AntDesign.Placement _placement = global::AntDesign.Placement.BottomLeft;
+            public global::AntDesign.Placement Placement { get => _placement; set => SetProperty(ref _placement, value, nameof(Placement)); }
+            private string _placementCls;
+            public string PlacementCls { get => _placementCls; set => SetProperty(ref _placementCls, value, nameof(PlacementCls)); }
+            private string _popupContainerSelector = "body";
+            public string PopupContainerSelector { get => _popupContainerSelector; set => SetProperty(ref _popupContainerSelector, value, nameof(PopupContainerSelector)); }
+            private global::AntDesign.Trigger[] _trigger;
+            public global::AntDesign.Trigger[] Trigger { get => _trigger; set => SetProperty(ref _trigger, value, nameof(Trigger)); }
+            private string _triggerCls;
+            public string TriggerCls { get => _triggerCls; set => SetProperty(ref _triggerCls, value, nameof(TriggerCls)); }
+            private global::Microsoft.AspNetCore.Components.ElementReference _triggerReference;
+            public global::Microsoft.AspNetCore.Components.ElementReference TriggerReference { get => _triggerReference; set => SetProperty(ref _triggerReference, value, nameof(TriggerReference)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment<global::AntDesign.ForwardRef> _unbound;
+            public global::Microsoft.AspNetCore.Components.RenderFragment<global::AntDesign.ForwardRef> Unbound { get => _unbound; set => SetProperty(ref _unbound, value, nameof(Unbound)); }
+            private bool _visible = false;
+            public bool Visible { get => _visible; set => SetProperty(ref _visible, value, nameof(Visible)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<bool> _visibleChanged;
+            public global::Microsoft.AspNetCore.Components.EventCallback<bool> VisibleChanged { get => _visibleChanged; set => SetProperty(ref _visibleChanged, value, nameof(VisibleChanged)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -2362,6 +4114,16 @@ namespace AntDesign
             public int GapDegree { get => _gapDegree; set => SetProperty(ref _gapDegree, value, nameof(GapDegree)); }
             private global::AntDesign.ProgressGapPosition _gapPosition = global::AntDesign.ProgressGapPosition.Bottom;
             public global::AntDesign.ProgressGapPosition GapPosition { get => _gapPosition; set => SetProperty(ref _gapPosition, value, nameof(GapPosition)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -2384,6 +4146,28 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.EventCallback<TValue> OnChange { get => _onChange; set => SetProperty(ref _onChange, value, nameof(OnChange)); }
             private global::OneOf.OneOf<string[], global::AntDesign.RadioOption<TValue>[]> _options;
             public global::OneOf.OneOf<string[], global::AntDesign.RadioOption<TValue>[]> Options { get => _options; set => SetProperty(ref _options, value, nameof(Options)); }
+            private TValue _value;
+            public TValue Value { get => _value; set => SetProperty(ref _value, value, nameof(Value)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<TValue> _valueChanged;
+            public global::Microsoft.AspNetCore.Components.EventCallback<TValue> ValueChanged { get => _valueChanged; set => SetProperty(ref _valueChanged, value, nameof(ValueChanged)); }
+            private global::System.Linq.Expressions.Expression<global::System.Func<TValue>> _valueExpression;
+            public global::System.Linq.Expressions.Expression<global::System.Func<TValue>> ValueExpression { get => _valueExpression; set => SetProperty(ref _valueExpression, value, nameof(ValueExpression)); }
+            private global::System.Linq.Expressions.Expression<global::System.Func<global::System.Collections.Generic.IEnumerable<TValue>>> _valuesExpression;
+            public global::System.Linq.Expressions.Expression<global::System.Func<global::System.Collections.Generic.IEnumerable<TValue>>> ValuesExpression { get => _valuesExpression; set => SetProperty(ref _valuesExpression, value, nameof(ValuesExpression)); }
+            private global::AntDesign.InputSize _size = global::AntDesign.InputSize.Default;
+            public global::AntDesign.InputSize Size { get => _size; set => SetProperty(ref _size, value, nameof(Size)); }
+            private global::System.Globalization.CultureInfo _cultureInfo;
+            public global::System.Globalization.CultureInfo CultureInfo { get => _cultureInfo; set => SetProperty(ref _cultureInfo, value, nameof(CultureInfo)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -2410,6 +4194,16 @@ namespace AntDesign
             public bool Disabled { get => _disabled; set => SetProperty(ref _disabled, value, nameof(Disabled)); }
             private global::Microsoft.AspNetCore.Components.EventCallback<bool> _checkedChange;
             public global::Microsoft.AspNetCore.Components.EventCallback<bool> CheckedChange { get => _checkedChange; set => SetProperty(ref _checkedChange, value, nameof(CheckedChange)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -2426,6 +4220,104 @@ namespace AntDesign
             public global::System.Func<global::System.DateTime, bool> DisabledDate { get => _disabledDate; set => SetProperty(ref _disabledDate, value, nameof(DisabledDate)); }
             private global::OneOf.OneOf<bool, bool[]> _disabled;
             public global::OneOf.OneOf<bool, bool[]> Disabled { get => _disabled; set => SetProperty(ref _disabled, value, nameof(Disabled)); }
+            private bool _changeOnClose = true;
+            public bool ChangeOnClose { get => _changeOnClose; set => SetProperty(ref _changeOnClose, value, nameof(ChangeOnClose)); }
+            private global::AntDesign.DatePickerType _picker;
+            public global::AntDesign.DatePickerType Picker { get => _picker; set => SetProperty(ref _picker, value, nameof(Picker)); }
+            private string _popupContainerSelector;
+            public string PopupContainerSelector { get => _popupContainerSelector; set => SetProperty(ref _popupContainerSelector, value, nameof(PopupContainerSelector)); }
+            private global::AntDesign.TriggerBoundaryAdjustMode _boundaryAdjustMode = global::AntDesign.TriggerBoundaryAdjustMode.InView;
+            public global::AntDesign.TriggerBoundaryAdjustMode BoundaryAdjustMode { get => _boundaryAdjustMode; set => SetProperty(ref _boundaryAdjustMode, value, nameof(BoundaryAdjustMode)); }
+            private bool _bordered = true;
+            public bool Bordered { get => _bordered; set => SetProperty(ref _bordered, value, nameof(Bordered)); }
+            private bool _autoFocus = false;
+            public bool AutoFocus { get => _autoFocus; set => SetProperty(ref _autoFocus, value, nameof(AutoFocus)); }
+            private bool _open;
+            public bool Open { get => _open; set => SetProperty(ref _open, value, nameof(Open)); }
+            private bool _inputReadOnly = false;
+            public bool InputReadOnly { get => _inputReadOnly; set => SetProperty(ref _inputReadOnly, value, nameof(InputReadOnly)); }
+            private bool _showToday = true;
+            public bool ShowToday { get => _showToday; set => SetProperty(ref _showToday, value, nameof(ShowToday)); }
+            private string _mask;
+            public string Mask { get => _mask; set => SetProperty(ref _mask, value, nameof(Mask)); }
+            private global::AntDesign.DatePickerLocale _locale;
+            public global::AntDesign.DatePickerLocale Locale { get => _locale; set => SetProperty(ref _locale, value, nameof(Locale)); }
+            private global::System.Globalization.CultureInfo _cultureInfo;
+            public global::System.Globalization.CultureInfo CultureInfo { get => _cultureInfo; set => SetProperty(ref _cultureInfo, value, nameof(CultureInfo)); }
+            private global::System.Globalization.Calendar _dateCalendar;
+            public global::System.Globalization.Calendar DateCalendar { get => _dateCalendar; set => SetProperty(ref _dateCalendar, value, nameof(DateCalendar)); }
+            private global::OneOf.OneOf<bool, string> _showTime;
+            public global::OneOf.OneOf<bool, string> ShowTime { get => _showTime; set => SetProperty(ref _showTime, value, nameof(ShowTime)); }
+            private global::System.TimeSpan? _defaultTime;
+            public global::System.TimeSpan? DefaultTime { get => _defaultTime; set => SetProperty(ref _defaultTime, value, nameof(DefaultTime)); }
+            private bool _allowClear = true;
+            public bool AllowClear { get => _allowClear; set => SetProperty(ref _allowClear, value, nameof(AllowClear)); }
+            private global::OneOf.OneOf<string, string[]> _placeholder;
+            public global::OneOf.OneOf<string, string[]> Placeholder { get => _placeholder; set => SetProperty(ref _placeholder, value, nameof(Placeholder)); }
+            private string _popupStyle;
+            public string PopupStyle { get => _popupStyle; set => SetProperty(ref _popupStyle, value, nameof(PopupStyle)); }
+            private string _className;
+            public string ClassName { get => _className; set => SetProperty(ref _className, value, nameof(ClassName)); }
+            private string _dropdownClassName;
+            public string DropdownClassName { get => _dropdownClassName; set => SetProperty(ref _dropdownClassName, value, nameof(DropdownClassName)); }
+            private string _format;
+            public string Format { get => _format; set => SetProperty(ref _format, value, nameof(Format)); }
+            private TValue _defaultValue;
+            public TValue DefaultValue { get => _defaultValue; set => SetProperty(ref _defaultValue, value, nameof(DefaultValue)); }
+            private TValue _defaultPickerValue;
+            public TValue DefaultPickerValue { get => _defaultPickerValue; set => SetProperty(ref _defaultPickerValue, value, nameof(DefaultPickerValue)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _suffixIcon;
+            public global::Microsoft.AspNetCore.Components.RenderFragment SuffixIcon { get => _suffixIcon; set => SetProperty(ref _suffixIcon, value, nameof(SuffixIcon)); }
+            private global::System.Collections.Generic.Dictionary<string, global::System.DateTime?[]> _ranges;
+            public global::System.Collections.Generic.Dictionary<string, global::System.DateTime?[]> Ranges { get => _ranges; set => SetProperty(ref _ranges, value, nameof(Ranges)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _renderExtraFooter;
+            public global::Microsoft.AspNetCore.Components.RenderFragment RenderExtraFooter { get => _renderExtraFooter; set => SetProperty(ref _renderExtraFooter, value, nameof(RenderExtraFooter)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback _onClearClick;
+            public global::Microsoft.AspNetCore.Components.EventCallback OnClearClick { get => _onClearClick; set => SetProperty(ref _onClearClick, value, nameof(OnClearClick)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback _onClear;
+            public global::Microsoft.AspNetCore.Components.EventCallback OnClear { get => _onClear; set => SetProperty(ref _onClear, value, nameof(OnClear)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback _onOk;
+            public global::Microsoft.AspNetCore.Components.EventCallback OnOk { get => _onOk; set => SetProperty(ref _onOk, value, nameof(OnOk)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<bool> _onOpenChange;
+            public global::Microsoft.AspNetCore.Components.EventCallback<bool> OnOpenChange { get => _onOpenChange; set => SetProperty(ref _onOpenChange, value, nameof(OnOpenChange)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<global::AntDesign.DateTimeChangedEventArgs<TValue>> _onPanelChange;
+            public global::Microsoft.AspNetCore.Components.EventCallback<global::AntDesign.DateTimeChangedEventArgs<TValue>> OnPanelChange { get => _onPanelChange; set => SetProperty(ref _onPanelChange, value, nameof(OnPanelChange)); }
+            private global::System.Func<global::System.DateTime, int[]> _disabledHours = null;
+            public global::System.Func<global::System.DateTime, int[]> DisabledHours { get => _disabledHours; set => SetProperty(ref _disabledHours, value, nameof(DisabledHours)); }
+            private global::System.Func<global::System.DateTime, int[]> _disabledMinutes = null;
+            public global::System.Func<global::System.DateTime, int[]> DisabledMinutes { get => _disabledMinutes; set => SetProperty(ref _disabledMinutes, value, nameof(DisabledMinutes)); }
+            private global::System.Func<global::System.DateTime, int[]> _disabledSeconds = null;
+            public global::System.Func<global::System.DateTime, int[]> DisabledSeconds { get => _disabledSeconds; set => SetProperty(ref _disabledSeconds, value, nameof(DisabledSeconds)); }
+            private global::System.Func<global::System.DateTime, global::AntDesign.DatePickerDisabledTime> _disabledTime = null;
+            public global::System.Func<global::System.DateTime, global::AntDesign.DatePickerDisabledTime> DisabledTime { get => _disabledTime; set => SetProperty(ref _disabledTime, value, nameof(DisabledTime)); }
+            private global::System.Func<global::System.DateTime, global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> _dateRender;
+            public global::System.Func<global::System.DateTime, global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> DateRender { get => _dateRender; set => SetProperty(ref _dateRender, value, nameof(DateRender)); }
+            private global::System.Func<global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> _monthCellRender;
+            public global::System.Func<global::System.DateTime, global::Microsoft.AspNetCore.Components.RenderFragment> MonthCellRender { get => _monthCellRender; set => SetProperty(ref _monthCellRender, value, nameof(MonthCellRender)); }
+            private global::AntDesign.Placement _placement = global::AntDesign.Placement.BottomLeft;
+            public global::AntDesign.Placement Placement { get => _placement; set => SetProperty(ref _placement, value, nameof(Placement)); }
+            private bool _use12Hours;
+            public bool Use12Hours { get => _use12Hours; set => SetProperty(ref _use12Hours, value, nameof(Use12Hours)); }
+            private bool _showWeek;
+            public bool ShowWeek { get => _showWeek; set => SetProperty(ref _showWeek, value, nameof(ShowWeek)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<TValue> _valueChanged;
+            public global::Microsoft.AspNetCore.Components.EventCallback<TValue> ValueChanged { get => _valueChanged; set => SetProperty(ref _valueChanged, value, nameof(ValueChanged)); }
+            private global::System.Linq.Expressions.Expression<global::System.Func<TValue>> _valueExpression;
+            public global::System.Linq.Expressions.Expression<global::System.Func<TValue>> ValueExpression { get => _valueExpression; set => SetProperty(ref _valueExpression, value, nameof(ValueExpression)); }
+            private global::System.Linq.Expressions.Expression<global::System.Func<global::System.Collections.Generic.IEnumerable<TValue>>> _valuesExpression;
+            public global::System.Linq.Expressions.Expression<global::System.Func<global::System.Collections.Generic.IEnumerable<TValue>>> ValuesExpression { get => _valuesExpression; set => SetProperty(ref _valuesExpression, value, nameof(ValuesExpression)); }
+            private global::AntDesign.InputSize _size = global::AntDesign.InputSize.Default;
+            public global::AntDesign.InputSize Size { get => _size; set => SetProperty(ref _size, value, nameof(Size)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -2450,6 +4342,16 @@ namespace AntDesign
             public bool HasHalf { get => _hasHalf; set => SetProperty(ref _hasHalf, value, nameof(HasHalf)); }
             private bool _isFocused;
             public bool IsFocused { get => _isFocused; set => SetProperty(ref _isFocused, value, nameof(IsFocused)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -2482,6 +4384,16 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.FocusEventArgs> OnBlur { get => _onBlur; set => SetProperty(ref _onBlur, value, nameof(OnBlur)); }
             private global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.FocusEventArgs> _onFocus;
             public global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.FocusEventArgs> OnFocus { get => _onFocus; set => SetProperty(ref _onFocus, value, nameof(OnFocus)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -2508,6 +4420,16 @@ namespace AntDesign
             public bool IsShowIcon { get => _isShowIcon; set => SetProperty(ref _isShowIcon, value, nameof(IsShowIcon)); }
             private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -2530,6 +4452,68 @@ namespace AntDesign
             public bool HidePages { get => _hidePages; set => SetProperty(ref _hidePages, value, nameof(HidePages)); }
             private global::AntDesign.ReuseTabsRouteData _reuseTabsRouteData;
             public global::AntDesign.ReuseTabsRouteData ReuseTabsRouteData { get => _reuseTabsRouteData; set => SetProperty(ref _reuseTabsRouteData, value, nameof(ReuseTabsRouteData)); }
+            private string _activeKey;
+            public string ActiveKey { get => _activeKey; set => SetProperty(ref _activeKey, value, nameof(ActiveKey)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<string> _activeKeyChanged;
+            public global::Microsoft.AspNetCore.Components.EventCallback<string> ActiveKeyChanged { get => _activeKeyChanged; set => SetProperty(ref _activeKeyChanged, value, nameof(ActiveKeyChanged)); }
+            private bool _animated;
+            public bool Animated { get => _animated; set => SetProperty(ref _animated, value, nameof(Animated)); }
+            private bool _inkBarAnimated = true;
+            public bool InkBarAnimated { get => _inkBarAnimated; set => SetProperty(ref _inkBarAnimated, value, nameof(InkBarAnimated)); }
+            private object _renderTabBar;
+            public object RenderTabBar { get => _renderTabBar; set => SetProperty(ref _renderTabBar, value, nameof(RenderTabBar)); }
+            private string _defaultActiveKey;
+            public string DefaultActiveKey { get => _defaultActiveKey; set => SetProperty(ref _defaultActiveKey, value, nameof(DefaultActiveKey)); }
+            private bool _hideAdd = false;
+            public bool HideAdd { get => _hideAdd; set => SetProperty(ref _hideAdd, value, nameof(HideAdd)); }
+            private global::AntDesign.TabSize _size = global::AntDesign.TabSize.Default;
+            public global::AntDesign.TabSize Size { get => _size; set => SetProperty(ref _size, value, nameof(Size)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _tabBarExtraContent;
+            public global::Microsoft.AspNetCore.Components.RenderFragment TabBarExtraContent { get => _tabBarExtraContent; set => SetProperty(ref _tabBarExtraContent, value, nameof(TabBarExtraContent)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _tabBarExtraContentLeft;
+            public global::Microsoft.AspNetCore.Components.RenderFragment TabBarExtraContentLeft { get => _tabBarExtraContentLeft; set => SetProperty(ref _tabBarExtraContentLeft, value, nameof(TabBarExtraContentLeft)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _tabBarExtraContentRight;
+            public global::Microsoft.AspNetCore.Components.RenderFragment TabBarExtraContentRight { get => _tabBarExtraContentRight; set => SetProperty(ref _tabBarExtraContentRight, value, nameof(TabBarExtraContentRight)); }
+            private int _tabBarGutter;
+            public int TabBarGutter { get => _tabBarGutter; set => SetProperty(ref _tabBarGutter, value, nameof(TabBarGutter)); }
+            private string _tabBarStyle;
+            public string TabBarStyle { get => _tabBarStyle; set => SetProperty(ref _tabBarStyle, value, nameof(TabBarStyle)); }
+            private string _tabBarClass;
+            public string TabBarClass { get => _tabBarClass; set => SetProperty(ref _tabBarClass, value, nameof(TabBarClass)); }
+            private global::AntDesign.TabPosition _tabPosition = global::AntDesign.TabPosition.Top;
+            public global::AntDesign.TabPosition TabPosition { get => _tabPosition; set => SetProperty(ref _tabPosition, value, nameof(TabPosition)); }
+            private global::AntDesign.TabType _type = global::AntDesign.TabType.Line;
+            public global::AntDesign.TabType Type { get => _type; set => SetProperty(ref _type, value, nameof(Type)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<string> _onChange;
+            public global::Microsoft.AspNetCore.Components.EventCallback<string> OnChange { get => _onChange; set => SetProperty(ref _onChange, value, nameof(OnChange)); }
+            private global::System.Func<string, string, global::System.Threading.Tasks.Task<bool>> _onEdit;
+            public global::System.Func<string, string, global::System.Threading.Tasks.Task<bool>> OnEdit { get => _onEdit; set => SetProperty(ref _onEdit, value, nameof(OnEdit)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<string> _onClose;
+            public global::Microsoft.AspNetCore.Components.EventCallback<string> OnClose { get => _onClose; set => SetProperty(ref _onClose, value, nameof(OnClose)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback _onAddClick;
+            public global::Microsoft.AspNetCore.Components.EventCallback OnAddClick { get => _onAddClick; set => SetProperty(ref _onAddClick, value, nameof(OnAddClick)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<string> _afterTabCreated;
+            public global::Microsoft.AspNetCore.Components.EventCallback<string> AfterTabCreated { get => _afterTabCreated; set => SetProperty(ref _afterTabCreated, value, nameof(AfterTabCreated)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<string> _onTabClick;
+            public global::Microsoft.AspNetCore.Components.EventCallback<string> OnTabClick { get => _onTabClick; set => SetProperty(ref _onTabClick, value, nameof(OnTabClick)); }
+            private bool _draggable;
+            public bool Draggable { get => _draggable; set => SetProperty(ref _draggable, value, nameof(Draggable)); }
+            private bool _centered;
+            public bool Centered { get => _centered; set => SetProperty(ref _centered, value, nameof(Centered)); }
+            private bool _standaloneInCard;
+            public bool StandaloneInCard { get => _standaloneInCard; set => SetProperty(ref _standaloneInCard, value, nameof(StandaloneInCard)); }
+            private bool _enableSwipe;
+            public bool EnableSwipe { get => _enableSwipe; set => SetProperty(ref _enableSwipe, value, nameof(EnableSwipe)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -2554,6 +4538,16 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.EventCallback<global::AntDesign.BreakpointType> OnBreakpoint { get => _onBreakpoint; set => SetProperty(ref _onBreakpoint, value, nameof(OnBreakpoint)); }
             private global::AntDesign.BreakpointType? _defaultBreakpoint = global::AntDesign.BreakpointType.Xxl;
             public global::AntDesign.BreakpointType? DefaultBreakpoint { get => _defaultBreakpoint; set => SetProperty(ref _defaultBreakpoint, value, nameof(DefaultBreakpoint)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -2570,6 +4564,94 @@ namespace AntDesign
             public bool Loading { get => _loading; set => SetProperty(ref _loading, value, nameof(Loading)); }
             private global::Microsoft.AspNetCore.Components.EventCallback<string> _onSearch;
             public global::Microsoft.AspNetCore.Components.EventCallback<string> OnSearch { get => _onSearch; set => SetProperty(ref _onSearch, value, nameof(OnSearch)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _addOnBefore;
+            public global::Microsoft.AspNetCore.Components.RenderFragment AddOnBefore { get => _addOnBefore; set => SetProperty(ref _addOnBefore, value, nameof(AddOnBefore)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _addOnAfter;
+            public global::Microsoft.AspNetCore.Components.RenderFragment AddOnAfter { get => _addOnAfter; set => SetProperty(ref _addOnAfter, value, nameof(AddOnAfter)); }
+            private bool _allowClear;
+            public bool AllowClear { get => _allowClear; set => SetProperty(ref _allowClear, value, nameof(AllowClear)); }
+            private bool? _showClear;
+            public bool? ShowClear { get => _showClear; set => SetProperty(ref _showClear, value, nameof(ShowClear)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback _onClear;
+            public global::Microsoft.AspNetCore.Components.EventCallback OnClear { get => _onClear; set => SetProperty(ref _onClear, value, nameof(OnClear)); }
+            private bool _autoComplete = true;
+            public bool AutoComplete { get => _autoComplete; set => SetProperty(ref _autoComplete, value, nameof(AutoComplete)); }
+            private bool _autoFocus;
+            public bool AutoFocus { get => _autoFocus; set => SetProperty(ref _autoFocus, value, nameof(AutoFocus)); }
+            private bool _bordered = true;
+            public bool Bordered { get => _bordered; set => SetProperty(ref _bordered, value, nameof(Bordered)); }
+            private bool _bindOnInput;
+            public bool BindOnInput { get => _bindOnInput; set => SetProperty(ref _bindOnInput, value, nameof(BindOnInput)); }
+            private int _debounceMilliseconds;
+            public int DebounceMilliseconds { get => _debounceMilliseconds; set => SetProperty(ref _debounceMilliseconds, value, nameof(DebounceMilliseconds)); }
+            private string _defaultValue;
+            public string DefaultValue { get => _defaultValue; set => SetProperty(ref _defaultValue, value, nameof(DefaultValue)); }
+            private bool _disabled;
+            public bool Disabled { get => _disabled; set => SetProperty(ref _disabled, value, nameof(Disabled)); }
+            private string _inputElementSuffixClass;
+            public string InputElementSuffixClass { get => _inputElementSuffixClass; set => SetProperty(ref _inputElementSuffixClass, value, nameof(InputElementSuffixClass)); }
+            private int _maxLength;
+            public int MaxLength { get => _maxLength; set => SetProperty(ref _maxLength, value, nameof(MaxLength)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.FocusEventArgs> _onBlur;
+            public global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.FocusEventArgs> OnBlur { get => _onBlur; set => SetProperty(ref _onBlur, value, nameof(OnBlur)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<string> _onChange;
+            public global::Microsoft.AspNetCore.Components.EventCallback<string> OnChange { get => _onChange; set => SetProperty(ref _onChange, value, nameof(OnChange)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.FocusEventArgs> _onFocus;
+            public global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.FocusEventArgs> OnFocus { get => _onFocus; set => SetProperty(ref _onFocus, value, nameof(OnFocus)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.ChangeEventArgs> _onInput;
+            public global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.ChangeEventArgs> OnInput { get => _onInput; set => SetProperty(ref _onInput, value, nameof(OnInput)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.KeyboardEventArgs> _onKeyDown;
+            public global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.KeyboardEventArgs> OnKeyDown { get => _onKeyDown; set => SetProperty(ref _onKeyDown, value, nameof(OnKeyDown)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.KeyboardEventArgs> _onKeyUp;
+            public global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.KeyboardEventArgs> OnKeyUp { get => _onKeyUp; set => SetProperty(ref _onKeyUp, value, nameof(OnKeyUp)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.MouseEventArgs> _onMouseUp;
+            public global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.MouseEventArgs> OnMouseUp { get => _onMouseUp; set => SetProperty(ref _onMouseUp, value, nameof(OnMouseUp)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<global::AntDesign.PressEnterEventArgs> _onPressEnter;
+            public global::Microsoft.AspNetCore.Components.EventCallback<global::AntDesign.PressEnterEventArgs> OnPressEnter { get => _onPressEnter; set => SetProperty(ref _onPressEnter, value, nameof(OnPressEnter)); }
+            private string _placeholder;
+            public string Placeholder { get => _placeholder; set => SetProperty(ref _placeholder, value, nameof(Placeholder)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _prefix;
+            public global::Microsoft.AspNetCore.Components.RenderFragment Prefix { get => _prefix; set => SetProperty(ref _prefix, value, nameof(Prefix)); }
+            private bool _readOnly;
+            public bool ReadOnly { get => _readOnly; set => SetProperty(ref _readOnly, value, nameof(ReadOnly)); }
+            private bool _stopPropagation;
+            public bool StopPropagation { get => _stopPropagation; set => SetProperty(ref _stopPropagation, value, nameof(StopPropagation)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _suffix;
+            public global::Microsoft.AspNetCore.Components.RenderFragment Suffix { get => _suffix; set => SetProperty(ref _suffix, value, nameof(Suffix)); }
+            private global::AntDesign.InputType _type = global::AntDesign.InputType.Text;
+            public global::AntDesign.InputType Type { get => _type; set => SetProperty(ref _type, value, nameof(Type)); }
+            private string _wrapperStyle;
+            public string WrapperStyle { get => _wrapperStyle; set => SetProperty(ref _wrapperStyle, value, nameof(WrapperStyle)); }
+            private string _wrapperClass;
+            public string WrapperClass { get => _wrapperClass; set => SetProperty(ref _wrapperClass, value, nameof(WrapperClass)); }
+            private bool _showCount;
+            public bool ShowCount { get => _showCount; set => SetProperty(ref _showCount, value, nameof(ShowCount)); }
+            private string _width;
+            public string Width { get => _width; set => SetProperty(ref _width, value, nameof(Width)); }
+            private bool _defaultToEmptyString;
+            public bool DefaultToEmptyString { get => _defaultToEmptyString; set => SetProperty(ref _defaultToEmptyString, value, nameof(DefaultToEmptyString)); }
+            private string _value;
+            public string Value { get => _value; set => SetProperty(ref _value, value, nameof(Value)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<string> _valueChanged;
+            public global::Microsoft.AspNetCore.Components.EventCallback<string> ValueChanged { get => _valueChanged; set => SetProperty(ref _valueChanged, value, nameof(ValueChanged)); }
+            private global::System.Linq.Expressions.Expression<global::System.Func<string>> _valueExpression;
+            public global::System.Linq.Expressions.Expression<global::System.Func<string>> ValueExpression { get => _valueExpression; set => SetProperty(ref _valueExpression, value, nameof(ValueExpression)); }
+            private global::System.Linq.Expressions.Expression<global::System.Func<global::System.Collections.Generic.IEnumerable<string>>> _valuesExpression;
+            public global::System.Linq.Expressions.Expression<global::System.Func<global::System.Collections.Generic.IEnumerable<string>>> ValuesExpression { get => _valuesExpression; set => SetProperty(ref _valuesExpression, value, nameof(ValuesExpression)); }
+            private global::AntDesign.InputSize _size = global::AntDesign.InputSize.Default;
+            public global::AntDesign.InputSize Size { get => _size; set => SetProperty(ref _size, value, nameof(Size)); }
+            private global::System.Globalization.CultureInfo _cultureInfo;
+            public global::System.Globalization.CultureInfo CultureInfo { get => _cultureInfo; set => SetProperty(ref _cultureInfo, value, nameof(CultureInfo)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -2588,6 +4670,16 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
             private string _icon;
             public string Icon { get => _icon; set => SetProperty(ref _icon, value, nameof(Icon)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -2616,6 +4708,16 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
             private bool _block;
             public bool Block { get => _block; set => SetProperty(ref _block, value, nameof(Block)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -2634,6 +4736,16 @@ namespace AntDesign
             public TItem Item { get => _item; set => SetProperty(ref _item, value, nameof(Item)); }
             private global::Microsoft.AspNetCore.Components.RenderFragment<TItem> _childContent;
             public global::Microsoft.AspNetCore.Components.RenderFragment<TItem> ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -2702,6 +4814,110 @@ namespace AntDesign
             public string ListboxStyle { get => _listboxStyle; set => SetProperty(ref _listboxStyle, value, nameof(ListboxStyle)); }
             private global::System.Func<global::AntDesign.Select.Internal.SelectOptionItem<TItemValue, TItem>, string, bool> _filterExpression;
             public global::System.Func<global::AntDesign.Select.Internal.SelectOptionItem<TItemValue, TItem>, string, bool> FilterExpression { get => _filterExpression; set => SetProperty(ref _filterExpression, value, nameof(FilterExpression)); }
+            private global::AntDesign.TriggerBoundaryAdjustMode _boundaryAdjustMode = global::AntDesign.TriggerBoundaryAdjustMode.InView;
+            public global::AntDesign.TriggerBoundaryAdjustMode BoundaryAdjustMode { get => _boundaryAdjustMode; set => SetProperty(ref _boundaryAdjustMode, value, nameof(BoundaryAdjustMode)); }
+            private bool _allowClear;
+            public bool AllowClear { get => _allowClear; set => SetProperty(ref _allowClear, value, nameof(AllowClear)); }
+            private bool _autoClearSearchValue = true;
+            public bool AutoClearSearchValue { get => _autoClearSearchValue; set => SetProperty(ref _autoClearSearchValue, value, nameof(AutoClearSearchValue)); }
+            private bool _disabled;
+            public bool Disabled { get => _disabled; set => SetProperty(ref _disabled, value, nameof(Disabled)); }
+            private global::AntDesign.SelectMode _mode = global::AntDesign.SelectMode.Default;
+            public global::AntDesign.SelectMode Mode { get => _mode; set => SetProperty(ref _mode, value, nameof(Mode)); }
+            private bool _enableSearch;
+            public bool EnableSearch { get => _enableSearch; set => SetProperty(ref _enableSearch, value, nameof(EnableSearch)); }
+            private int _searchDebounceMilliseconds = 250;
+            public int SearchDebounceMilliseconds { get => _searchDebounceMilliseconds; set => SetProperty(ref _searchDebounceMilliseconds, value, nameof(SearchDebounceMilliseconds)); }
+            private bool _loading;
+            public bool Loading { get => _loading; set => SetProperty(ref _loading, value, nameof(Loading)); }
+            private bool _open;
+            public bool Open { get => _open; set => SetProperty(ref _open, value, nameof(Open)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<bool> _openChanged;
+            public global::Microsoft.AspNetCore.Components.EventCallback<bool> OpenChanged { get => _openChanged; set => SetProperty(ref _openChanged, value, nameof(OpenChanged)); }
+            private string _placeholder;
+            public string Placeholder { get => _placeholder; set => SetProperty(ref _placeholder, value, nameof(Placeholder)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback _onFocus;
+            public global::Microsoft.AspNetCore.Components.EventCallback OnFocus { get => _onFocus; set => SetProperty(ref _onFocus, value, nameof(OnFocus)); }
+            private bool _autoFocus;
+            public bool AutoFocus { get => _autoFocus; set => SetProperty(ref _autoFocus, value, nameof(AutoFocus)); }
+            private global::AntDesign.SortDirection _sortByGroup = global::AntDesign.SortDirection.None;
+            public global::AntDesign.SortDirection SortByGroup { get => _sortByGroup; set => SetProperty(ref _sortByGroup, value, nameof(SortByGroup)); }
+            private global::AntDesign.SortDirection _sortByLabel = global::AntDesign.SortDirection.None;
+            public global::AntDesign.SortDirection SortByLabel { get => _sortByLabel; set => SetProperty(ref _sortByLabel, value, nameof(SortByLabel)); }
+            private bool _hideSelected;
+            public bool HideSelected { get => _hideSelected; set => SetProperty(ref _hideSelected, value, nameof(HideSelected)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<global::System.Collections.Generic.IEnumerable<TItemValue>> _valuesChanged;
+            public global::Microsoft.AspNetCore.Components.EventCallback<global::System.Collections.Generic.IEnumerable<TItemValue>> ValuesChanged { get => _valuesChanged; set => SetProperty(ref _valuesChanged, value, nameof(ValuesChanged)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _suffixIcon;
+            public global::Microsoft.AspNetCore.Components.RenderFragment SuffixIcon { get => _suffixIcon; set => SetProperty(ref _suffixIcon, value, nameof(SuffixIcon)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _prefixIcon;
+            public global::Microsoft.AspNetCore.Components.RenderFragment PrefixIcon { get => _prefixIcon; set => SetProperty(ref _prefixIcon, value, nameof(PrefixIcon)); }
+            private string _accessKey;
+            public string AccessKey { get => _accessKey; set => SetProperty(ref _accessKey, value, nameof(AccessKey)); }
+            private global::System.Collections.Generic.IEnumerable<TItemValue> _defaultValues;
+            public global::System.Collections.Generic.IEnumerable<TItemValue> DefaultValues { get => _defaultValues; set => SetProperty(ref _defaultValues, value, nameof(DefaultValues)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback _onClearSelected;
+            public global::Microsoft.AspNetCore.Components.EventCallback OnClearSelected { get => _onClearSelected; set => SetProperty(ref _onClearSelected, value, nameof(OnClearSelected)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment<global::AntDesign.ForwardRef> _unbound;
+            public global::Microsoft.AspNetCore.Components.RenderFragment<global::AntDesign.ForwardRef> Unbound { get => _unbound; set => SetProperty(ref _unbound, value, nameof(Unbound)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<TItem> _onSelectedItemChanged;
+            public global::Microsoft.AspNetCore.Components.EventCallback<TItem> OnSelectedItemChanged { get => _onSelectedItemChanged; set => SetProperty(ref _onSelectedItemChanged, value, nameof(OnSelectedItemChanged)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<global::System.Collections.Generic.IEnumerable<TItem>> _onSelectedItemsChanged;
+            public global::Microsoft.AspNetCore.Components.EventCallback<global::System.Collections.Generic.IEnumerable<TItem>> OnSelectedItemsChanged { get => _onSelectedItemsChanged; set => SetProperty(ref _onSelectedItemsChanged, value, nameof(OnSelectedItemsChanged)); }
+            private global::System.Collections.Generic.IEnumerable<TItemValue> _values;
+            public global::System.Collections.Generic.IEnumerable<TItemValue> Values { get => _values; set => SetProperty(ref _values, value, nameof(Values)); }
+            private global::System.Func<string, TItemValue> _customTagLabelToValue;
+            public global::System.Func<string, TItemValue> CustomTagLabelToValue { get => _customTagLabelToValue; set => SetProperty(ref _customTagLabelToValue, value, nameof(CustomTagLabelToValue)); }
+            private int _maxTagTextLength;
+            public int MaxTagTextLength { get => _maxTagTextLength; set => SetProperty(ref _maxTagTextLength, value, nameof(MaxTagTextLength)); }
+            private bool _labelInValue;
+            public bool LabelInValue { get => _labelInValue; set => SetProperty(ref _labelInValue, value, nameof(LabelInValue)); }
+            private global::OneOf.OneOf<int, global::AntDesign.Select.ResponsiveTag> _maxTagCount;
+            public global::OneOf.OneOf<int, global::AntDesign.Select.ResponsiveTag> MaxTagCount { get => _maxTagCount; set => SetProperty(ref _maxTagCount, value, nameof(MaxTagCount)); }
+            private TItemValue _valueOnClear;
+            public TItemValue ValueOnClear { get => _valueOnClear; set => SetProperty(ref _valueOnClear, value, nameof(ValueOnClear)); }
+            private global::System.Func<TItem, string> _itemLabel;
+            public global::System.Func<TItem, string> ItemLabel { get => _itemLabel; set => SetProperty(ref _itemLabel, value, nameof(ItemLabel)); }
+            private global::System.Func<TItem, TItemValue> _itemValue;
+            public global::System.Func<TItem, TItemValue> ItemValue { get => _itemValue; set => SetProperty(ref _itemValue, value, nameof(ItemValue)); }
+            private string _labelName;
+            public string LabelName { get => _labelName; set => SetProperty(ref _labelName, value, nameof(LabelName)); }
+            private string _valueName;
+            public string ValueName { get => _valueName; set => SetProperty(ref _valueName, value, nameof(ValueName)); }
+            private global::System.Action _onMouseEnter;
+            public global::System.Action OnMouseEnter { get => _onMouseEnter; set => SetProperty(ref _onMouseEnter, value, nameof(OnMouseEnter)); }
+            private global::System.Action _onMouseLeave;
+            public global::System.Action OnMouseLeave { get => _onMouseLeave; set => SetProperty(ref _onMouseLeave, value, nameof(OnMouseLeave)); }
+            private string _popupContainerSelector = "body";
+            public string PopupContainerSelector { get => _popupContainerSelector; set => SetProperty(ref _popupContainerSelector, value, nameof(PopupContainerSelector)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment<global::Microsoft.AspNetCore.Components.RenderFragment> _dropdownRender;
+            public global::Microsoft.AspNetCore.Components.RenderFragment<global::Microsoft.AspNetCore.Components.RenderFragment> DropdownRender { get => _dropdownRender; set => SetProperty(ref _dropdownRender, value, nameof(DropdownRender)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment<TItem> _labelTemplate;
+            public global::Microsoft.AspNetCore.Components.RenderFragment<TItem> LabelTemplate { get => _labelTemplate; set => SetProperty(ref _labelTemplate, value, nameof(LabelTemplate)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment<global::System.Collections.Generic.IEnumerable<TItem>> _maxTagPlaceholder;
+            public global::Microsoft.AspNetCore.Components.RenderFragment<global::System.Collections.Generic.IEnumerable<TItem>> MaxTagPlaceholder { get => _maxTagPlaceholder; set => SetProperty(ref _maxTagPlaceholder, value, nameof(MaxTagPlaceholder)); }
+            private bool _showSearchIcon = true;
+            public bool ShowSearchIcon { get => _showSearchIcon; set => SetProperty(ref _showSearchIcon, value, nameof(ShowSearchIcon)); }
+            private global::AntDesign.Placement _placement = global::AntDesign.Placement.BottomLeft;
+            public global::AntDesign.Placement Placement { get => _placement; set => SetProperty(ref _placement, value, nameof(Placement)); }
+            private global::System.Linq.Expressions.Expression<global::System.Func<TItemValue>> _valueExpression;
+            public global::System.Linq.Expressions.Expression<global::System.Func<TItemValue>> ValueExpression { get => _valueExpression; set => SetProperty(ref _valueExpression, value, nameof(ValueExpression)); }
+            private global::System.Linq.Expressions.Expression<global::System.Func<global::System.Collections.Generic.IEnumerable<TItemValue>>> _valuesExpression;
+            public global::System.Linq.Expressions.Expression<global::System.Func<global::System.Collections.Generic.IEnumerable<TItemValue>>> ValuesExpression { get => _valuesExpression; set => SetProperty(ref _valuesExpression, value, nameof(ValuesExpression)); }
+            private global::AntDesign.InputSize _size = global::AntDesign.InputSize.Default;
+            public global::AntDesign.InputSize Size { get => _size; set => SetProperty(ref _size, value, nameof(Size)); }
+            private global::System.Globalization.CultureInfo _cultureInfo;
+            public global::System.Globalization.CultureInfo CultureInfo { get => _cultureInfo; set => SetProperty(ref _cultureInfo, value, nameof(CultureInfo)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -2736,6 +4952,16 @@ namespace AntDesign.Select.Internal
             public string SearchValue { get => _searchValue; set => SetProperty(ref _searchValue, value, nameof(SearchValue)); }
             private int _searchDebounceMilliseconds;
             public int SearchDebounceMilliseconds { get => _searchDebounceMilliseconds; set => SetProperty(ref _searchDebounceMilliseconds, value, nameof(SearchDebounceMilliseconds)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -2754,6 +4980,48 @@ namespace AntDesign
             public bool CheckStrictly { get => _checkStrictly; set => SetProperty(ref _checkStrictly, value, nameof(CheckStrictly)); }
             private global::Microsoft.AspNetCore.Components.RenderFragment<global::AntDesign.TableModels.CellData> _cellRender;
             public global::Microsoft.AspNetCore.Components.RenderFragment<global::AntDesign.TableModels.CellData> CellRender { get => _cellRender; set => SetProperty(ref _cellRender, value, nameof(CellRender)); }
+            private string _title;
+            public string Title { get => _title; set => SetProperty(ref _title, value, nameof(Title)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _titleTemplate;
+            public global::Microsoft.AspNetCore.Components.RenderFragment TitleTemplate { get => _titleTemplate; set => SetProperty(ref _titleTemplate, value, nameof(TitleTemplate)); }
+            private string _width;
+            public string Width { get => _width; set => SetProperty(ref _width, value, nameof(Width)); }
+            private string _headerStyle;
+            public string HeaderStyle { get => _headerStyle; set => SetProperty(ref _headerStyle, value, nameof(HeaderStyle)); }
+            private int _rowSpan = 1;
+            public int RowSpan { get => _rowSpan; set => SetProperty(ref _rowSpan, value, nameof(RowSpan)); }
+            private global::System.Func<global::AntDesign.TableModels.RowData, int> _rowSpanFunc;
+            public global::System.Func<global::AntDesign.TableModels.RowData, int> RowSpanFunc { get => _rowSpanFunc; set => SetProperty(ref _rowSpanFunc, value, nameof(RowSpanFunc)); }
+            private int _colSpan = 1;
+            public int ColSpan { get => _colSpan; set => SetProperty(ref _colSpan, value, nameof(ColSpan)); }
+            private global::System.Func<global::AntDesign.TableModels.RowData, int> _colSpanFunc;
+            public global::System.Func<global::AntDesign.TableModels.RowData, int> ColSpanFunc { get => _colSpanFunc; set => SetProperty(ref _colSpanFunc, value, nameof(ColSpanFunc)); }
+            private int _headerColSpan = 1;
+            public int HeaderColSpan { get => _headerColSpan; set => SetProperty(ref _headerColSpan, value, nameof(HeaderColSpan)); }
+            private global::AntDesign.ColumnFixPlacement? _fixed;
+            public global::AntDesign.ColumnFixPlacement? Fixed { get => _fixed; set => SetProperty(ref _fixed, value, nameof(Fixed)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
+            public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private bool _ellipsis;
+            public bool Ellipsis { get => _ellipsis; set => SetProperty(ref _ellipsis, value, nameof(Ellipsis)); }
+            private bool? _ellipsisShowTitle;
+            public bool? EllipsisShowTitle { get => _ellipsisShowTitle; set => SetProperty(ref _ellipsisShowTitle, value, nameof(EllipsisShowTitle)); }
+            private bool _hidden;
+            public bool Hidden { get => _hidden; set => SetProperty(ref _hidden, value, nameof(Hidden)); }
+            private global::AntDesign.ColumnAlign _align;
+            public global::AntDesign.ColumnAlign Align { get => _align; set => SetProperty(ref _align, value, nameof(Align)); }
+            private int _colIndex;
+            public int ColIndex { get => _colIndex; set => SetProperty(ref _colIndex, value, nameof(ColIndex)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -2788,6 +5056,16 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.EventCallback<bool> OnBreakpoint { get => _onBreakpoint; set => SetProperty(ref _onBreakpoint, value, nameof(OnBreakpoint)); }
             private bool _defaultCollapsed;
             public bool DefaultCollapsed { get => _defaultCollapsed; set => SetProperty(ref _defaultCollapsed, value, nameof(DefaultCollapsed)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -2804,6 +5082,16 @@ namespace AntDesign
             public global::OneOf.OneOf<global::AntDesign.SkeletonElementSize, string> Size { get => _size; set => SetProperty(ref _size, value, nameof(Size)); }
             private global::AntDesign.SkeletonElementShape _shape = global::AntDesign.SkeletonElementShape.Default;
             public global::AntDesign.SkeletonElementShape Shape { get => _shape; set => SetProperty(ref _shape, value, nameof(Shape)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -2834,6 +5122,16 @@ namespace AntDesign
             public global::OneOf.OneOf<int?, string, global::System.Collections.Generic.IList<global::OneOf.OneOf<int?, string>>> ParagraphWidth { get => _paragraphWidth; set => SetProperty(ref _paragraphWidth, value, nameof(ParagraphWidth)); }
             private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -2878,6 +5176,26 @@ namespace AntDesign
             public object GetTooltipPopupContainer { get => _getTooltipPopupContainer; set => SetProperty(ref _getTooltipPopupContainer, value, nameof(GetTooltipPopupContainer)); }
             private TValue _value;
             public TValue Value { get => _value; set => SetProperty(ref _value, value, nameof(Value)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<TValue> _valueChanged;
+            public global::Microsoft.AspNetCore.Components.EventCallback<TValue> ValueChanged { get => _valueChanged; set => SetProperty(ref _valueChanged, value, nameof(ValueChanged)); }
+            private global::System.Linq.Expressions.Expression<global::System.Func<TValue>> _valueExpression;
+            public global::System.Linq.Expressions.Expression<global::System.Func<TValue>> ValueExpression { get => _valueExpression; set => SetProperty(ref _valueExpression, value, nameof(ValueExpression)); }
+            private global::System.Linq.Expressions.Expression<global::System.Func<global::System.Collections.Generic.IEnumerable<TValue>>> _valuesExpression;
+            public global::System.Linq.Expressions.Expression<global::System.Func<global::System.Collections.Generic.IEnumerable<TValue>>> ValuesExpression { get => _valuesExpression; set => SetProperty(ref _valuesExpression, value, nameof(ValuesExpression)); }
+            private global::AntDesign.InputSize _size = global::AntDesign.InputSize.Default;
+            public global::AntDesign.InputSize Size { get => _size; set => SetProperty(ref _size, value, nameof(Size)); }
+            private global::System.Globalization.CultureInfo _cultureInfo;
+            public global::System.Globalization.CultureInfo CultureInfo { get => _cultureInfo; set => SetProperty(ref _cultureInfo, value, nameof(CultureInfo)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -2888,6 +5206,16 @@ namespace AntDesign
         {
             private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -2908,6 +5236,16 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.RenderFragment Split { get => _split; set => SetProperty(ref _split, value, nameof(Split)); }
             private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -2930,6 +5268,16 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.RenderFragment Indicator { get => _indicator; set => SetProperty(ref _indicator, value, nameof(Indicator)); }
             private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -2948,6 +5296,16 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
             private global::Microsoft.AspNetCore.Components.EventCallback<string[]> _onResize;
             public global::Microsoft.AspNetCore.Components.EventCallback<string[]> OnResize { get => _onResize; set => SetProperty(ref _onResize, value, nameof(OnResize)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -2964,6 +5322,34 @@ namespace AntDesign
             public int Precision { get => _precision; set => SetProperty(ref _precision, value, nameof(Precision)); }
             private global::System.Globalization.CultureInfo _cultureInfo;
             public global::System.Globalization.CultureInfo CultureInfo { get => _cultureInfo; set => SetProperty(ref _cultureInfo, value, nameof(CultureInfo)); }
+            private string _prefix;
+            public string Prefix { get => _prefix; set => SetProperty(ref _prefix, value, nameof(Prefix)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _prefixTemplate;
+            public global::Microsoft.AspNetCore.Components.RenderFragment PrefixTemplate { get => _prefixTemplate; set => SetProperty(ref _prefixTemplate, value, nameof(PrefixTemplate)); }
+            private string _suffix;
+            public string Suffix { get => _suffix; set => SetProperty(ref _suffix, value, nameof(Suffix)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _suffixTemplate;
+            public global::Microsoft.AspNetCore.Components.RenderFragment SuffixTemplate { get => _suffixTemplate; set => SetProperty(ref _suffixTemplate, value, nameof(SuffixTemplate)); }
+            private string _title;
+            public string Title { get => _title; set => SetProperty(ref _title, value, nameof(Title)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _titleTemplate;
+            public global::Microsoft.AspNetCore.Components.RenderFragment TitleTemplate { get => _titleTemplate; set => SetProperty(ref _titleTemplate, value, nameof(TitleTemplate)); }
+            private TValue _value;
+            public TValue Value { get => _value; set => SetProperty(ref _value, value, nameof(Value)); }
+            private string _valueStyle;
+            public string ValueStyle { get => _valueStyle; set => SetProperty(ref _valueStyle, value, nameof(ValueStyle)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
+            public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -2994,6 +5380,16 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.MouseEventArgs> OnClick { get => _onClick; set => SetProperty(ref _onClick, value, nameof(OnClick)); }
             private bool _disabled;
             public bool Disabled { get => _disabled; set => SetProperty(ref _disabled, value, nameof(Disabled)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -3026,6 +5422,16 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
             private global::Microsoft.AspNetCore.Components.EventCallback<int> _onChange;
             public global::Microsoft.AspNetCore.Components.EventCallback<int> OnChange { get => _onChange; set => SetProperty(ref _onChange, value, nameof(OnChange)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -3052,6 +5458,16 @@ namespace AntDesign
             public bool IsOpen { get => _isOpen; set => SetProperty(ref _isOpen, value, nameof(IsOpen)); }
             private global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.MouseEventArgs> _onTitleClick;
             public global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.MouseEventArgs> OnTitleClick { get => _onTitleClick; set => SetProperty(ref _onTitleClick, value, nameof(OnTitleClick)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -3062,6 +5478,48 @@ namespace AntDesign
         {
             private global::Microsoft.AspNetCore.Components.RenderFragment<global::AntDesign.TableModels.CellData> _cellRender;
             public global::Microsoft.AspNetCore.Components.RenderFragment<global::AntDesign.TableModels.CellData> CellRender { get => _cellRender; set => SetProperty(ref _cellRender, value, nameof(CellRender)); }
+            private string _title;
+            public string Title { get => _title; set => SetProperty(ref _title, value, nameof(Title)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _titleTemplate;
+            public global::Microsoft.AspNetCore.Components.RenderFragment TitleTemplate { get => _titleTemplate; set => SetProperty(ref _titleTemplate, value, nameof(TitleTemplate)); }
+            private string _width;
+            public string Width { get => _width; set => SetProperty(ref _width, value, nameof(Width)); }
+            private string _headerStyle;
+            public string HeaderStyle { get => _headerStyle; set => SetProperty(ref _headerStyle, value, nameof(HeaderStyle)); }
+            private int _rowSpan = 1;
+            public int RowSpan { get => _rowSpan; set => SetProperty(ref _rowSpan, value, nameof(RowSpan)); }
+            private global::System.Func<global::AntDesign.TableModels.RowData, int> _rowSpanFunc;
+            public global::System.Func<global::AntDesign.TableModels.RowData, int> RowSpanFunc { get => _rowSpanFunc; set => SetProperty(ref _rowSpanFunc, value, nameof(RowSpanFunc)); }
+            private int _colSpan = 1;
+            public int ColSpan { get => _colSpan; set => SetProperty(ref _colSpan, value, nameof(ColSpan)); }
+            private global::System.Func<global::AntDesign.TableModels.RowData, int> _colSpanFunc;
+            public global::System.Func<global::AntDesign.TableModels.RowData, int> ColSpanFunc { get => _colSpanFunc; set => SetProperty(ref _colSpanFunc, value, nameof(ColSpanFunc)); }
+            private int _headerColSpan = 1;
+            public int HeaderColSpan { get => _headerColSpan; set => SetProperty(ref _headerColSpan, value, nameof(HeaderColSpan)); }
+            private global::AntDesign.ColumnFixPlacement? _fixed;
+            public global::AntDesign.ColumnFixPlacement? Fixed { get => _fixed; set => SetProperty(ref _fixed, value, nameof(Fixed)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
+            public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private bool _ellipsis;
+            public bool Ellipsis { get => _ellipsis; set => SetProperty(ref _ellipsis, value, nameof(Ellipsis)); }
+            private bool? _ellipsisShowTitle;
+            public bool? EllipsisShowTitle { get => _ellipsisShowTitle; set => SetProperty(ref _ellipsisShowTitle, value, nameof(EllipsisShowTitle)); }
+            private bool _hidden;
+            public bool Hidden { get => _hidden; set => SetProperty(ref _hidden, value, nameof(Hidden)); }
+            private global::AntDesign.ColumnAlign _align;
+            public global::AntDesign.ColumnAlign Align { get => _align; set => SetProperty(ref _align, value, nameof(Align)); }
+            private int _colIndex;
+            public int ColIndex { get => _colIndex; set => SetProperty(ref _colIndex, value, nameof(ColIndex)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -3084,6 +5542,38 @@ namespace AntDesign
             public string UnCheckedChildren { get => _unCheckedChildren; set => SetProperty(ref _unCheckedChildren, value, nameof(UnCheckedChildren)); }
             private global::Microsoft.AspNetCore.Components.RenderFragment _unCheckedChildrenTemplate;
             public global::Microsoft.AspNetCore.Components.RenderFragment UnCheckedChildrenTemplate { get => _unCheckedChildrenTemplate; set => SetProperty(ref _unCheckedChildrenTemplate, value, nameof(UnCheckedChildrenTemplate)); }
+            private bool _autoFocus;
+            public bool AutoFocus { get => _autoFocus; set => SetProperty(ref _autoFocus, value, nameof(AutoFocus)); }
+            private bool _checked;
+            public bool Checked { get => _checked; set => SetProperty(ref _checked, value, nameof(Checked)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<bool> _onChange;
+            public global::Microsoft.AspNetCore.Components.EventCallback<bool> OnChange { get => _onChange; set => SetProperty(ref _onChange, value, nameof(OnChange)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<bool> _checkedChanged;
+            public global::Microsoft.AspNetCore.Components.EventCallback<bool> CheckedChanged { get => _checkedChanged; set => SetProperty(ref _checkedChanged, value, nameof(CheckedChanged)); }
+            private bool _disabled;
+            public bool Disabled { get => _disabled; set => SetProperty(ref _disabled, value, nameof(Disabled)); }
+            private bool _value;
+            public bool Value { get => _value; set => SetProperty(ref _value, value, nameof(Value)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<bool> _valueChanged;
+            public global::Microsoft.AspNetCore.Components.EventCallback<bool> ValueChanged { get => _valueChanged; set => SetProperty(ref _valueChanged, value, nameof(ValueChanged)); }
+            private global::System.Linq.Expressions.Expression<global::System.Func<bool>> _valueExpression;
+            public global::System.Linq.Expressions.Expression<global::System.Func<bool>> ValueExpression { get => _valueExpression; set => SetProperty(ref _valueExpression, value, nameof(ValueExpression)); }
+            private global::System.Linq.Expressions.Expression<global::System.Func<global::System.Collections.Generic.IEnumerable<bool>>> _valuesExpression;
+            public global::System.Linq.Expressions.Expression<global::System.Func<global::System.Collections.Generic.IEnumerable<bool>>> ValuesExpression { get => _valuesExpression; set => SetProperty(ref _valuesExpression, value, nameof(ValuesExpression)); }
+            private global::AntDesign.InputSize _size = global::AntDesign.InputSize.Default;
+            public global::AntDesign.InputSize Size { get => _size; set => SetProperty(ref _size, value, nameof(Size)); }
+            private global::System.Globalization.CultureInfo _cultureInfo;
+            public global::System.Globalization.CultureInfo CultureInfo { get => _cultureInfo; set => SetProperty(ref _cultureInfo, value, nameof(CultureInfo)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -3110,6 +5600,16 @@ namespace AntDesign
             public bool Closable { get => _closable; set => SetProperty(ref _closable, value, nameof(Closable)); }
             private global::Microsoft.AspNetCore.Components.EventCallback<global::AntDesign.CloseEventArgs<global::Microsoft.AspNetCore.Components.Web.MouseEventArgs>> _onClosing;
             public global::Microsoft.AspNetCore.Components.EventCallback<global::AntDesign.CloseEventArgs<global::Microsoft.AspNetCore.Components.Web.MouseEventArgs>> OnClosing { get => _onClosing; set => SetProperty(ref _onClosing, value, nameof(OnClosing)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -3120,6 +5620,16 @@ namespace AntDesign
         {
             private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -3250,6 +5760,16 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.EventCallback<global::System.Collections.Generic.IEnumerable<TItem>> SelectedRowsChanged { get => _selectedRowsChanged; set => SetProperty(ref _selectedRowsChanged, value, nameof(SelectedRowsChanged)); }
             private global::Microsoft.AspNetCore.Components.EventCallback<bool> _onSelectAll;
             public global::Microsoft.AspNetCore.Components.EventCallback<bool> OnSelectAll { get => _onSelectAll; set => SetProperty(ref _onSelectAll, value, nameof(OnSelectAll)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -3312,6 +5832,16 @@ namespace AntDesign
             public bool StandaloneInCard { get => _standaloneInCard; set => SetProperty(ref _standaloneInCard, value, nameof(StandaloneInCard)); }
             private bool _enableSwipe;
             public bool EnableSwipe { get => _enableSwipe; set => SetProperty(ref _enableSwipe, value, nameof(EnableSwipe)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -3350,6 +5880,16 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.EventCallback OnClick { get => _onClick; set => SetProperty(ref _onClick, value, nameof(OnClick)); }
             private bool _visible = true;
             public bool Visible { get => _visible; set => SetProperty(ref _visible, value, nameof(Visible)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -3362,6 +5902,16 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
             private global::System.Func<bool> _if;
             public global::System.Func<bool> If { get => _if; set => SetProperty(ref _if, value, nameof(If)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -3382,6 +5932,92 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.EventCallback<global::AntDesign.OnResizeEventArgs> OnResize { get => _onResize; set => SetProperty(ref _onResize, value, nameof(OnResize)); }
             private string _value;
             public string Value { get => _value; set => SetProperty(ref _value, value, nameof(Value)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _addOnBefore;
+            public global::Microsoft.AspNetCore.Components.RenderFragment AddOnBefore { get => _addOnBefore; set => SetProperty(ref _addOnBefore, value, nameof(AddOnBefore)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _addOnAfter;
+            public global::Microsoft.AspNetCore.Components.RenderFragment AddOnAfter { get => _addOnAfter; set => SetProperty(ref _addOnAfter, value, nameof(AddOnAfter)); }
+            private bool _allowClear;
+            public bool AllowClear { get => _allowClear; set => SetProperty(ref _allowClear, value, nameof(AllowClear)); }
+            private bool? _showClear;
+            public bool? ShowClear { get => _showClear; set => SetProperty(ref _showClear, value, nameof(ShowClear)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback _onClear;
+            public global::Microsoft.AspNetCore.Components.EventCallback OnClear { get => _onClear; set => SetProperty(ref _onClear, value, nameof(OnClear)); }
+            private bool _autoComplete = true;
+            public bool AutoComplete { get => _autoComplete; set => SetProperty(ref _autoComplete, value, nameof(AutoComplete)); }
+            private bool _autoFocus;
+            public bool AutoFocus { get => _autoFocus; set => SetProperty(ref _autoFocus, value, nameof(AutoFocus)); }
+            private bool _bordered = true;
+            public bool Bordered { get => _bordered; set => SetProperty(ref _bordered, value, nameof(Bordered)); }
+            private bool _bindOnInput;
+            public bool BindOnInput { get => _bindOnInput; set => SetProperty(ref _bindOnInput, value, nameof(BindOnInput)); }
+            private int _debounceMilliseconds;
+            public int DebounceMilliseconds { get => _debounceMilliseconds; set => SetProperty(ref _debounceMilliseconds, value, nameof(DebounceMilliseconds)); }
+            private string _defaultValue;
+            public string DefaultValue { get => _defaultValue; set => SetProperty(ref _defaultValue, value, nameof(DefaultValue)); }
+            private bool _disabled;
+            public bool Disabled { get => _disabled; set => SetProperty(ref _disabled, value, nameof(Disabled)); }
+            private string _inputElementSuffixClass;
+            public string InputElementSuffixClass { get => _inputElementSuffixClass; set => SetProperty(ref _inputElementSuffixClass, value, nameof(InputElementSuffixClass)); }
+            private int _maxLength;
+            public int MaxLength { get => _maxLength; set => SetProperty(ref _maxLength, value, nameof(MaxLength)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.FocusEventArgs> _onBlur;
+            public global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.FocusEventArgs> OnBlur { get => _onBlur; set => SetProperty(ref _onBlur, value, nameof(OnBlur)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<string> _onChange;
+            public global::Microsoft.AspNetCore.Components.EventCallback<string> OnChange { get => _onChange; set => SetProperty(ref _onChange, value, nameof(OnChange)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.FocusEventArgs> _onFocus;
+            public global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.FocusEventArgs> OnFocus { get => _onFocus; set => SetProperty(ref _onFocus, value, nameof(OnFocus)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.ChangeEventArgs> _onInput;
+            public global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.ChangeEventArgs> OnInput { get => _onInput; set => SetProperty(ref _onInput, value, nameof(OnInput)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.KeyboardEventArgs> _onKeyDown;
+            public global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.KeyboardEventArgs> OnKeyDown { get => _onKeyDown; set => SetProperty(ref _onKeyDown, value, nameof(OnKeyDown)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.KeyboardEventArgs> _onKeyUp;
+            public global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.KeyboardEventArgs> OnKeyUp { get => _onKeyUp; set => SetProperty(ref _onKeyUp, value, nameof(OnKeyUp)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.MouseEventArgs> _onMouseUp;
+            public global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.MouseEventArgs> OnMouseUp { get => _onMouseUp; set => SetProperty(ref _onMouseUp, value, nameof(OnMouseUp)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<global::AntDesign.PressEnterEventArgs> _onPressEnter;
+            public global::Microsoft.AspNetCore.Components.EventCallback<global::AntDesign.PressEnterEventArgs> OnPressEnter { get => _onPressEnter; set => SetProperty(ref _onPressEnter, value, nameof(OnPressEnter)); }
+            private string _placeholder;
+            public string Placeholder { get => _placeholder; set => SetProperty(ref _placeholder, value, nameof(Placeholder)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _prefix;
+            public global::Microsoft.AspNetCore.Components.RenderFragment Prefix { get => _prefix; set => SetProperty(ref _prefix, value, nameof(Prefix)); }
+            private bool _readOnly;
+            public bool ReadOnly { get => _readOnly; set => SetProperty(ref _readOnly, value, nameof(ReadOnly)); }
+            private bool _stopPropagation;
+            public bool StopPropagation { get => _stopPropagation; set => SetProperty(ref _stopPropagation, value, nameof(StopPropagation)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _suffix;
+            public global::Microsoft.AspNetCore.Components.RenderFragment Suffix { get => _suffix; set => SetProperty(ref _suffix, value, nameof(Suffix)); }
+            private global::AntDesign.InputType _type = global::AntDesign.InputType.Text;
+            public global::AntDesign.InputType Type { get => _type; set => SetProperty(ref _type, value, nameof(Type)); }
+            private string _wrapperStyle;
+            public string WrapperStyle { get => _wrapperStyle; set => SetProperty(ref _wrapperStyle, value, nameof(WrapperStyle)); }
+            private string _wrapperClass;
+            public string WrapperClass { get => _wrapperClass; set => SetProperty(ref _wrapperClass, value, nameof(WrapperClass)); }
+            private bool _showCount;
+            public bool ShowCount { get => _showCount; set => SetProperty(ref _showCount, value, nameof(ShowCount)); }
+            private string _width;
+            public string Width { get => _width; set => SetProperty(ref _width, value, nameof(Width)); }
+            private bool _defaultToEmptyString;
+            public bool DefaultToEmptyString { get => _defaultToEmptyString; set => SetProperty(ref _defaultToEmptyString, value, nameof(DefaultToEmptyString)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<string> _valueChanged;
+            public global::Microsoft.AspNetCore.Components.EventCallback<string> ValueChanged { get => _valueChanged; set => SetProperty(ref _valueChanged, value, nameof(ValueChanged)); }
+            private global::System.Linq.Expressions.Expression<global::System.Func<string>> _valueExpression;
+            public global::System.Linq.Expressions.Expression<global::System.Func<string>> ValueExpression { get => _valueExpression; set => SetProperty(ref _valueExpression, value, nameof(ValueExpression)); }
+            private global::System.Linq.Expressions.Expression<global::System.Func<global::System.Collections.Generic.IEnumerable<string>>> _valuesExpression;
+            public global::System.Linq.Expressions.Expression<global::System.Func<global::System.Collections.Generic.IEnumerable<string>>> ValuesExpression { get => _valuesExpression; set => SetProperty(ref _valuesExpression, value, nameof(ValuesExpression)); }
+            private global::AntDesign.InputSize _size = global::AntDesign.InputSize.Default;
+            public global::AntDesign.InputSize Size { get => _size; set => SetProperty(ref _size, value, nameof(Size)); }
+            private global::System.Globalization.CultureInfo _cultureInfo;
+            public global::System.Globalization.CultureInfo CultureInfo { get => _cultureInfo; set => SetProperty(ref _cultureInfo, value, nameof(CultureInfo)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -3398,6 +6034,16 @@ namespace AntDesign
             public global::OneOf.OneOf<global::AntDesign.TimelineDotColor, string> Color { get => _color; set => SetProperty(ref _color, value, nameof(Color)); }
             private string _label;
             public string Label { get => _label; set => SetProperty(ref _label, value, nameof(Label)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -3416,6 +6062,16 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.RenderFragment PendingDot { get => _pendingDot; set => SetProperty(ref _pendingDot, value, nameof(PendingDot)); }
             private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -3436,6 +6092,74 @@ namespace AntDesign
             public double MouseLeaveDelay { get => _mouseLeaveDelay; set => SetProperty(ref _mouseLeaveDelay, value, nameof(MouseLeaveDelay)); }
             private int _tabIndex = 0;
             public int TabIndex { get => _tabIndex; set => SetProperty(ref _tabIndex, value, nameof(TabIndex)); }
+            private global::AntDesign.TriggerBoundaryAdjustMode _boundaryAdjustMode = global::AntDesign.TriggerBoundaryAdjustMode.InView;
+            public global::AntDesign.TriggerBoundaryAdjustMode BoundaryAdjustMode { get => _boundaryAdjustMode; set => SetProperty(ref _boundaryAdjustMode, value, nameof(BoundaryAdjustMode)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
+            public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private bool _complexAutoCloseAndVisible = false;
+            public bool ComplexAutoCloseAndVisible { get => _complexAutoCloseAndVisible; set => SetProperty(ref _complexAutoCloseAndVisible, value, nameof(ComplexAutoCloseAndVisible)); }
+            private bool _disabled;
+            public bool Disabled { get => _disabled; set => SetProperty(ref _disabled, value, nameof(Disabled)); }
+            private bool _hiddenMode = false;
+            public bool HiddenMode { get => _hiddenMode; set => SetProperty(ref _hiddenMode, value, nameof(HiddenMode)); }
+            private bool _inlineFlexMode = false;
+            public bool InlineFlexMode { get => _inlineFlexMode; set => SetProperty(ref _inlineFlexMode, value, nameof(InlineFlexMode)); }
+            private bool _isButton = false;
+            public bool IsButton { get => _isButton; set => SetProperty(ref _isButton, value, nameof(IsButton)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.MouseEventArgs> _onClick;
+            public global::Microsoft.AspNetCore.Components.EventCallback<global::Microsoft.AspNetCore.Components.Web.MouseEventArgs> OnClick { get => _onClick; set => SetProperty(ref _onClick, value, nameof(OnClick)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback _onMaskClick;
+            public global::Microsoft.AspNetCore.Components.EventCallback OnMaskClick { get => _onMaskClick; set => SetProperty(ref _onMaskClick, value, nameof(OnMaskClick)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback _onMouseEnter;
+            public global::Microsoft.AspNetCore.Components.EventCallback OnMouseEnter { get => _onMouseEnter; set => SetProperty(ref _onMouseEnter, value, nameof(OnMouseEnter)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback _onMouseLeave;
+            public global::Microsoft.AspNetCore.Components.EventCallback OnMouseLeave { get => _onMouseLeave; set => SetProperty(ref _onMouseLeave, value, nameof(OnMouseLeave)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<bool> _onOverlayHiding;
+            public global::Microsoft.AspNetCore.Components.EventCallback<bool> OnOverlayHiding { get => _onOverlayHiding; set => SetProperty(ref _onOverlayHiding, value, nameof(OnOverlayHiding)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<bool> _onVisibleChange;
+            public global::Microsoft.AspNetCore.Components.EventCallback<bool> OnVisibleChange { get => _onVisibleChange; set => SetProperty(ref _onVisibleChange, value, nameof(OnVisibleChange)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _overlay;
+            public global::Microsoft.AspNetCore.Components.RenderFragment Overlay { get => _overlay; set => SetProperty(ref _overlay, value, nameof(Overlay)); }
+            private string _overlayClassName;
+            public string OverlayClassName { get => _overlayClassName; set => SetProperty(ref _overlayClassName, value, nameof(OverlayClassName)); }
+            private string _overlayEnterCls;
+            public string OverlayEnterCls { get => _overlayEnterCls; set => SetProperty(ref _overlayEnterCls, value, nameof(OverlayEnterCls)); }
+            private global::AntDesign.OverlayAnimationOptions _overlayAnimation;
+            public global::AntDesign.OverlayAnimationOptions OverlayAnimation { get => _overlayAnimation; set => SetProperty(ref _overlayAnimation, value, nameof(OverlayAnimation)); }
+            private string _overlayHiddenCls;
+            public string OverlayHiddenCls { get => _overlayHiddenCls; set => SetProperty(ref _overlayHiddenCls, value, nameof(OverlayHiddenCls)); }
+            private string _overlayLeaveCls;
+            public string OverlayLeaveCls { get => _overlayLeaveCls; set => SetProperty(ref _overlayLeaveCls, value, nameof(OverlayLeaveCls)); }
+            private string _overlayStyle;
+            public string OverlayStyle { get => _overlayStyle; set => SetProperty(ref _overlayStyle, value, nameof(OverlayStyle)); }
+            private global::AntDesign.Placement _placement = global::AntDesign.Placement.BottomLeft;
+            public global::AntDesign.Placement Placement { get => _placement; set => SetProperty(ref _placement, value, nameof(Placement)); }
+            private string _placementCls;
+            public string PlacementCls { get => _placementCls; set => SetProperty(ref _placementCls, value, nameof(PlacementCls)); }
+            private string _popupContainerSelector = "body";
+            public string PopupContainerSelector { get => _popupContainerSelector; set => SetProperty(ref _popupContainerSelector, value, nameof(PopupContainerSelector)); }
+            private global::AntDesign.Trigger[] _trigger;
+            public global::AntDesign.Trigger[] Trigger { get => _trigger; set => SetProperty(ref _trigger, value, nameof(Trigger)); }
+            private string _triggerCls;
+            public string TriggerCls { get => _triggerCls; set => SetProperty(ref _triggerCls, value, nameof(TriggerCls)); }
+            private global::Microsoft.AspNetCore.Components.ElementReference _triggerReference;
+            public global::Microsoft.AspNetCore.Components.ElementReference TriggerReference { get => _triggerReference; set => SetProperty(ref _triggerReference, value, nameof(TriggerReference)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment<global::AntDesign.ForwardRef> _unbound;
+            public global::Microsoft.AspNetCore.Components.RenderFragment<global::AntDesign.ForwardRef> Unbound { get => _unbound; set => SetProperty(ref _unbound, value, nameof(Unbound)); }
+            private bool _visible = false;
+            public bool Visible { get => _visible; set => SetProperty(ref _visible, value, nameof(Visible)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<bool> _visibleChanged;
+            public global::Microsoft.AspNetCore.Components.EventCallback<bool> VisibleChanged { get => _visibleChanged; set => SetProperty(ref _visibleChanged, value, nameof(VisibleChanged)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -3480,6 +6204,16 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
             private global::System.Func<global::AntDesign.TransferDirection, string> _listStyle;
             public global::System.Func<global::AntDesign.TransferDirection, string> ListStyle { get => _listStyle; set => SetProperty(ref _listStyle, value, nameof(ListStyle)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -3534,6 +6268,16 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.RenderFragment TitleTemplate { get => _titleTemplate; set => SetProperty(ref _titleTemplate, value, nameof(TitleTemplate)); }
             private TItem _dataItem;
             public TItem DataItem { get => _dataItem; set => SetProperty(ref _dataItem, value, nameof(DataItem)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -3624,6 +6368,112 @@ namespace AntDesign
             public TItemValue Value { get => _value; set => SetProperty(ref _value, value, nameof(Value)); }
             private global::System.Collections.Generic.IEnumerable<TItemValue> _values;
             public global::System.Collections.Generic.IEnumerable<TItemValue> Values { get => _values; set => SetProperty(ref _values, value, nameof(Values)); }
+            private global::AntDesign.TriggerBoundaryAdjustMode _boundaryAdjustMode = global::AntDesign.TriggerBoundaryAdjustMode.InView;
+            public global::AntDesign.TriggerBoundaryAdjustMode BoundaryAdjustMode { get => _boundaryAdjustMode; set => SetProperty(ref _boundaryAdjustMode, value, nameof(BoundaryAdjustMode)); }
+            private bool _allowClear;
+            public bool AllowClear { get => _allowClear; set => SetProperty(ref _allowClear, value, nameof(AllowClear)); }
+            private bool _autoClearSearchValue = true;
+            public bool AutoClearSearchValue { get => _autoClearSearchValue; set => SetProperty(ref _autoClearSearchValue, value, nameof(AutoClearSearchValue)); }
+            private bool _disabled;
+            public bool Disabled { get => _disabled; set => SetProperty(ref _disabled, value, nameof(Disabled)); }
+            private global::AntDesign.SelectMode _mode = global::AntDesign.SelectMode.Default;
+            public global::AntDesign.SelectMode Mode { get => _mode; set => SetProperty(ref _mode, value, nameof(Mode)); }
+            private bool _enableSearch;
+            public bool EnableSearch { get => _enableSearch; set => SetProperty(ref _enableSearch, value, nameof(EnableSearch)); }
+            private int _searchDebounceMilliseconds = 250;
+            public int SearchDebounceMilliseconds { get => _searchDebounceMilliseconds; set => SetProperty(ref _searchDebounceMilliseconds, value, nameof(SearchDebounceMilliseconds)); }
+            private bool _loading;
+            public bool Loading { get => _loading; set => SetProperty(ref _loading, value, nameof(Loading)); }
+            private bool _open;
+            public bool Open { get => _open; set => SetProperty(ref _open, value, nameof(Open)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<bool> _openChanged;
+            public global::Microsoft.AspNetCore.Components.EventCallback<bool> OpenChanged { get => _openChanged; set => SetProperty(ref _openChanged, value, nameof(OpenChanged)); }
+            private string _placeholder;
+            public string Placeholder { get => _placeholder; set => SetProperty(ref _placeholder, value, nameof(Placeholder)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback _onFocus;
+            public global::Microsoft.AspNetCore.Components.EventCallback OnFocus { get => _onFocus; set => SetProperty(ref _onFocus, value, nameof(OnFocus)); }
+            private bool _autoFocus;
+            public bool AutoFocus { get => _autoFocus; set => SetProperty(ref _autoFocus, value, nameof(AutoFocus)); }
+            private global::AntDesign.SortDirection _sortByGroup = global::AntDesign.SortDirection.None;
+            public global::AntDesign.SortDirection SortByGroup { get => _sortByGroup; set => SetProperty(ref _sortByGroup, value, nameof(SortByGroup)); }
+            private global::AntDesign.SortDirection _sortByLabel = global::AntDesign.SortDirection.None;
+            public global::AntDesign.SortDirection SortByLabel { get => _sortByLabel; set => SetProperty(ref _sortByLabel, value, nameof(SortByLabel)); }
+            private bool _hideSelected;
+            public bool HideSelected { get => _hideSelected; set => SetProperty(ref _hideSelected, value, nameof(HideSelected)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<TItemValue> _valueChanged;
+            public global::Microsoft.AspNetCore.Components.EventCallback<TItemValue> ValueChanged { get => _valueChanged; set => SetProperty(ref _valueChanged, value, nameof(ValueChanged)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<global::System.Collections.Generic.IEnumerable<TItemValue>> _valuesChanged;
+            public global::Microsoft.AspNetCore.Components.EventCallback<global::System.Collections.Generic.IEnumerable<TItemValue>> ValuesChanged { get => _valuesChanged; set => SetProperty(ref _valuesChanged, value, nameof(ValuesChanged)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _suffixIcon;
+            public global::Microsoft.AspNetCore.Components.RenderFragment SuffixIcon { get => _suffixIcon; set => SetProperty(ref _suffixIcon, value, nameof(SuffixIcon)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment _prefixIcon;
+            public global::Microsoft.AspNetCore.Components.RenderFragment PrefixIcon { get => _prefixIcon; set => SetProperty(ref _prefixIcon, value, nameof(PrefixIcon)); }
+            private string _accessKey;
+            public string AccessKey { get => _accessKey; set => SetProperty(ref _accessKey, value, nameof(AccessKey)); }
+            private global::System.Collections.Generic.IEnumerable<TItemValue> _defaultValues;
+            public global::System.Collections.Generic.IEnumerable<TItemValue> DefaultValues { get => _defaultValues; set => SetProperty(ref _defaultValues, value, nameof(DefaultValues)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback _onClearSelected;
+            public global::Microsoft.AspNetCore.Components.EventCallback OnClearSelected { get => _onClearSelected; set => SetProperty(ref _onClearSelected, value, nameof(OnClearSelected)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment<global::AntDesign.ForwardRef> _unbound;
+            public global::Microsoft.AspNetCore.Components.RenderFragment<global::AntDesign.ForwardRef> Unbound { get => _unbound; set => SetProperty(ref _unbound, value, nameof(Unbound)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<TItem> _onSelectedItemChanged;
+            public global::Microsoft.AspNetCore.Components.EventCallback<TItem> OnSelectedItemChanged { get => _onSelectedItemChanged; set => SetProperty(ref _onSelectedItemChanged, value, nameof(OnSelectedItemChanged)); }
+            private global::Microsoft.AspNetCore.Components.EventCallback<global::System.Collections.Generic.IEnumerable<TItem>> _onSelectedItemsChanged;
+            public global::Microsoft.AspNetCore.Components.EventCallback<global::System.Collections.Generic.IEnumerable<TItem>> OnSelectedItemsChanged { get => _onSelectedItemsChanged; set => SetProperty(ref _onSelectedItemsChanged, value, nameof(OnSelectedItemsChanged)); }
+            private global::System.Func<string, TItemValue> _customTagLabelToValue;
+            public global::System.Func<string, TItemValue> CustomTagLabelToValue { get => _customTagLabelToValue; set => SetProperty(ref _customTagLabelToValue, value, nameof(CustomTagLabelToValue)); }
+            private int _maxTagTextLength;
+            public int MaxTagTextLength { get => _maxTagTextLength; set => SetProperty(ref _maxTagTextLength, value, nameof(MaxTagTextLength)); }
+            private bool _labelInValue;
+            public bool LabelInValue { get => _labelInValue; set => SetProperty(ref _labelInValue, value, nameof(LabelInValue)); }
+            private global::OneOf.OneOf<int, global::AntDesign.Select.ResponsiveTag> _maxTagCount;
+            public global::OneOf.OneOf<int, global::AntDesign.Select.ResponsiveTag> MaxTagCount { get => _maxTagCount; set => SetProperty(ref _maxTagCount, value, nameof(MaxTagCount)); }
+            private TItemValue _valueOnClear;
+            public TItemValue ValueOnClear { get => _valueOnClear; set => SetProperty(ref _valueOnClear, value, nameof(ValueOnClear)); }
+            private global::System.Func<TItem, string> _itemLabel;
+            public global::System.Func<TItem, string> ItemLabel { get => _itemLabel; set => SetProperty(ref _itemLabel, value, nameof(ItemLabel)); }
+            private global::System.Func<TItem, TItemValue> _itemValue;
+            public global::System.Func<TItem, TItemValue> ItemValue { get => _itemValue; set => SetProperty(ref _itemValue, value, nameof(ItemValue)); }
+            private string _labelName;
+            public string LabelName { get => _labelName; set => SetProperty(ref _labelName, value, nameof(LabelName)); }
+            private string _valueName;
+            public string ValueName { get => _valueName; set => SetProperty(ref _valueName, value, nameof(ValueName)); }
+            private global::System.Action _onMouseEnter;
+            public global::System.Action OnMouseEnter { get => _onMouseEnter; set => SetProperty(ref _onMouseEnter, value, nameof(OnMouseEnter)); }
+            private global::System.Action _onMouseLeave;
+            public global::System.Action OnMouseLeave { get => _onMouseLeave; set => SetProperty(ref _onMouseLeave, value, nameof(OnMouseLeave)); }
+            private string _popupContainerSelector = "body";
+            public string PopupContainerSelector { get => _popupContainerSelector; set => SetProperty(ref _popupContainerSelector, value, nameof(PopupContainerSelector)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment<global::Microsoft.AspNetCore.Components.RenderFragment> _dropdownRender;
+            public global::Microsoft.AspNetCore.Components.RenderFragment<global::Microsoft.AspNetCore.Components.RenderFragment> DropdownRender { get => _dropdownRender; set => SetProperty(ref _dropdownRender, value, nameof(DropdownRender)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment<TItem> _labelTemplate;
+            public global::Microsoft.AspNetCore.Components.RenderFragment<TItem> LabelTemplate { get => _labelTemplate; set => SetProperty(ref _labelTemplate, value, nameof(LabelTemplate)); }
+            private global::Microsoft.AspNetCore.Components.RenderFragment<global::System.Collections.Generic.IEnumerable<TItem>> _maxTagPlaceholder;
+            public global::Microsoft.AspNetCore.Components.RenderFragment<global::System.Collections.Generic.IEnumerable<TItem>> MaxTagPlaceholder { get => _maxTagPlaceholder; set => SetProperty(ref _maxTagPlaceholder, value, nameof(MaxTagPlaceholder)); }
+            private bool _showSearchIcon = true;
+            public bool ShowSearchIcon { get => _showSearchIcon; set => SetProperty(ref _showSearchIcon, value, nameof(ShowSearchIcon)); }
+            private bool _showArrowIcon = true;
+            public bool ShowArrowIcon { get => _showArrowIcon; set => SetProperty(ref _showArrowIcon, value, nameof(ShowArrowIcon)); }
+            private global::AntDesign.Placement _placement = global::AntDesign.Placement.BottomLeft;
+            public global::AntDesign.Placement Placement { get => _placement; set => SetProperty(ref _placement, value, nameof(Placement)); }
+            private global::System.Linq.Expressions.Expression<global::System.Func<TItemValue>> _valueExpression;
+            public global::System.Linq.Expressions.Expression<global::System.Func<TItemValue>> ValueExpression { get => _valueExpression; set => SetProperty(ref _valueExpression, value, nameof(ValueExpression)); }
+            private global::System.Linq.Expressions.Expression<global::System.Func<global::System.Collections.Generic.IEnumerable<TItemValue>>> _valuesExpression;
+            public global::System.Linq.Expressions.Expression<global::System.Func<global::System.Collections.Generic.IEnumerable<TItemValue>>> ValuesExpression { get => _valuesExpression; set => SetProperty(ref _valuesExpression, value, nameof(ValuesExpression)); }
+            private global::AntDesign.InputSize _size = global::AntDesign.InputSize.Default;
+            public global::AntDesign.InputSize Size { get => _size; set => SetProperty(ref _size, value, nameof(Size)); }
+            private global::System.Globalization.CultureInfo _cultureInfo;
+            public global::System.Globalization.CultureInfo CultureInfo { get => _cultureInfo; set => SetProperty(ref _cultureInfo, value, nameof(CultureInfo)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -3780,6 +6630,16 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.EventCallback<(string[] ExpandedKeys, global::AntDesign.TreeNode<TItem> Node, bool Expanded)> OnExpand { get => _onExpand; set => SetProperty(ref _onExpand, value, nameof(OnExpand)); }
             private bool _autoExpandParent;
             public bool AutoExpandParent { get => _autoExpandParent; set => SetProperty(ref _autoExpandParent, value, nameof(AutoExpandParent)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -3856,6 +6716,16 @@ namespace AntDesign
             public bool Defer { get => _defer; set => SetProperty(ref _defer, value, nameof(Defer)); }
             private global::AntDesign.UploadTrigger _trigger = global::AntDesign.UploadTrigger.Click;
             public global::AntDesign.UploadTrigger Trigger { get => _trigger; set => SetProperty(ref _trigger, value, nameof(Trigger)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 
@@ -3906,6 +6776,16 @@ namespace AntDesign
             public bool Grayscale { get => _grayscale; set => SetProperty(ref _grayscale, value, nameof(Grayscale)); }
             private global::Microsoft.AspNetCore.Components.RenderFragment _childContent;
             public global::Microsoft.AspNetCore.Components.RenderFragment ChildContent { get => _childContent; set => SetProperty(ref _childContent, value, nameof(ChildContent)); }
+            private global::System.Collections.Generic.IReadOnlyDictionary<string, object> _additionalAttributes;
+            public global::System.Collections.Generic.IReadOnlyDictionary<string, object> AdditionalAttributes { get => _additionalAttributes; set => SetProperty(ref _additionalAttributes, value, nameof(AdditionalAttributes)); }
+            private string _class;
+            public string Class { get => _class; set => SetProperty(ref _class, value, nameof(Class)); }
+            private string _style;
+            public string Style { get => _style; set => SetProperty(ref _style, value, nameof(Style)); }
+            private string _id;
+            public string Id { get => _id; set => SetProperty(ref _id, value, nameof(Id)); }
+            private global::AntDesign.ForwardRef _refBack;
+            public global::AntDesign.ForwardRef RefBack { get => _refBack; set => SetProperty(ref _refBack, value, nameof(RefBack)); }
         }
 }
 #endif

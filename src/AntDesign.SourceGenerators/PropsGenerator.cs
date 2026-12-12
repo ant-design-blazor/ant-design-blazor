@@ -41,14 +41,7 @@ public sealed class PropsGenerator : ISourceGenerator
                 continue;
             }
 
-            var properties = component.GetMembers()
-                .OfType<IPropertySymbol>()
-                .Where(property => property.DeclaredAccessibility == Accessibility.Public &&
-                                   !property.IsStatic &&
-                                   property.SetMethod is not null &&
-                                   property.GetAttributes().Any(attribute =>
-                                       attribute.AttributeClass?.ToDisplayString() == "Microsoft.AspNetCore.Components.ParameterAttribute"))
-                .ToArray();
+            var properties = GetParameterProperties(component);
 
             var propsName = component.Name + "Props";
             var propsMetadataName = component.ContainingNamespace.IsGlobalNamespace
@@ -66,6 +59,33 @@ public sealed class PropsGenerator : ISourceGenerator
             var generatePropsClass = context.Compilation.GetTypeByMetadataName(propsMetadataName) is null;
             context.AddSource($"{component.ContainingNamespace.ToDisplayString().Replace('.', '_')}_{component.Name}_{component.Arity}.Props.g.cs", Source(model, component, propsName, properties, generatePropsClass, !HasPropertyInBaseTypes(component, "Id"), !HasPropertyInBaseTypes(component, "CascadingPropsCollection")));
         }
+    }
+
+    private static IPropertySymbol[] GetParameterProperties(INamedTypeSymbol component)
+    {
+        var properties = new List<IPropertySymbol>();
+        var propertyNames = new HashSet<string>();
+
+        // Walk from the concrete component toward its bases so a derived parameter
+        // with the same name takes precedence over a hidden base property.
+        for (var type = component; type is not null; type = type.BaseType)
+        {
+            foreach (var property in type.GetMembers().OfType<IPropertySymbol>())
+            {
+                var isMostDerivedDeclaration = propertyNames.Add(property.Name);
+                if (isMostDerivedDeclaration &&
+                    property.DeclaredAccessibility == Accessibility.Public &&
+                    !property.IsStatic &&
+                    property.SetMethod is not null &&
+                    property.GetAttributes().Any(attribute =>
+                        attribute.AttributeClass?.ToDisplayString() == "Microsoft.AspNetCore.Components.ParameterAttribute"))
+                {
+                    properties.Add(property);
+                }
+            }
+        }
+
+        return properties.ToArray();
     }
 
     private static bool InheritsAntComponentBase(INamedTypeSymbol component)
@@ -118,7 +138,10 @@ public sealed class PropsGenerator : ISourceGenerator
                     .OfType<PropertyDeclarationSyntax>()
                     .Select(declaration => declaration.Initializer?.Value)
                     .FirstOrDefault(value => value is not null);
-                var defaultValue = GetDefaultValueExpression(model, initializer);
+                var initializerModel = initializer is null
+                    ? model
+                    : model.Compilation.GetSemanticModel(initializer.SyntaxTree);
+                var defaultValue = GetDefaultValueExpression(initializerModel, initializer);
                 source.Append("        private ").Append(type).Append(' ').Append(field);
                 if (defaultValue is not null)
                 {
