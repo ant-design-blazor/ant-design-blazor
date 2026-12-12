@@ -31,8 +31,8 @@ namespace AntDesign.Tests
 
             //Needed for Tests using Overlay
             Services.AddScoped<DomEventService>(sp => new TestDomEventService(Context.JSInterop.JSRuntime, MockedDomEventListener));
-            JSInterop.SetupVoid(JSInteropConstants.OverlayComponentHelper.DeleteOverlayFromContainer, _ => true);
-            JSInterop.SetupVoid(JSInteropConstants.OverlayComponentHelper.BindImmediateOpen, _ => true);
+            JSInterop.SetupVoid(JSInteropConstants.OverlayComponentHelper.DeleteOverlayFromContainer, _ => true).SetVoidResult();
+            JSInterop.SetupVoid(JSInteropConstants.OverlayComponentHelper.BindImmediateOpen, _ => true).SetVoidResult();
             JSInterop.Setup<Overlay.ImmediateOverlayState>(JSInteropConstants.OverlayComponentHelper.GetImmediateOverlayState, _ => true)
                 .SetResult(new Overlay.ImmediateOverlayState());
             // Overlay width is prepared in JavaScript before an animated popup
@@ -42,7 +42,7 @@ namespace AntDesign.Tests
                 .SetResult(string.Empty);
             JSInterop.Setup<string>(JSInteropConstants.OverlayComponentHelper.GetInheritedAntDesignTokenStyle, _ => true)
                 .SetResult(string.Empty);
-            JSInterop.SetupVoid(JSInteropConstants.OverlayComponentHelper.RevealOverlayForShow, _ => true);
+            JSInterop.SetupVoid(JSInteropConstants.OverlayComponentHelper.RevealOverlayForShow, _ => true).SetVoidResult();
             JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.UpdateOverlayPosition, _ => true)
                 .SetResult(new OverlayPosition { Placement = Placement.BottomLeft, ZIndex = 5000 });
             JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);

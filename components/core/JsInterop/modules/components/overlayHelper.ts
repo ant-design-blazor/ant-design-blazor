@@ -387,6 +387,11 @@ export class overlayHelper {
     if (!overlay.isConnected) return;
 
     overlay.getBoundingClientRect();
+    // A width-measured popup may reopen before Blazor replaces the closed style.
+    if (overlay.style.opacity === '0' && overlay.style.pointerEvents === 'none') {
+      overlay.style.removeProperty('opacity');
+      overlay.style.removeProperty('pointer-events');
+    }
     overlay.style.visibility = '';
     enterClass.split(/\s+/).filter(Boolean).forEach(className => overlay.classList.add(className));
   }

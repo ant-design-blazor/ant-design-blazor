@@ -806,13 +806,10 @@ namespace AntDesign.Internal
         {
             if (!_isOverlayShow && !_isWaitForOverlayFirstRender)
             {
-                // Keep an already attached popup measurable while it is closed.
-                // The hidden CSS class uses display:none, which makes the next
-                // open calculate its position with a zero width/height and can
-                // leave the popup outside the viewport. It is absolutely
-                // positioned, so visibility:hidden keeps it out of view and
-                // layout while preserving its real dimensions for Overlay.
-                return _hasAddOverlayToBody ? "display: inline-flex; visibility: hidden;" : "";
+                // Keep the box measurable for the next open. Descendants with
+                // transition:all can retain visibility for another frame (or
+                // longer), so also hide the entire composited popup.
+                return _hasAddOverlayToBody ? "display: inline-flex; visibility: hidden; opacity: 0; pointer-events: none;" : "";
             }
 
             if (_isOverlayShow && _hasAddOverlayToBody)
