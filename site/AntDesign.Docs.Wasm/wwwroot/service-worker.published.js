@@ -28,6 +28,10 @@ async function onInstall(event) {
     const assetsRequests = self.assetsManifest.assets
         .filter(asset => offlineAssetsInclude.some(pattern => pattern.test(asset.url)))
         .filter(asset => !offlineAssetsExclude.some(pattern => pattern.test(asset.url)))
+        // Prerendered route documents are large and are not needed until a
+        // user visits them. Keep only the root shell in the install cache;
+        // route navigation can fetch its document on demand.
+        .filter(asset => !/(^|\/)index\.html$/i.test(asset.url) || /^(?:[a-z]{2,3}(?:-[A-Za-z0-9]+)?)?\/?index\.html$/i.test(asset.url))
         .filter(asset => !deferredAssetUrl.test(new URL(asset.url, self.location).pathname))
         .map(asset => {
             // Avoid setting integrity for HTML files or external URLs because they may be altered or redirected
