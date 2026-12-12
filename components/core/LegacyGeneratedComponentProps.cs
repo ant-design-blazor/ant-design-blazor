@@ -3142,6 +3142,8 @@ namespace AntDesign
             public global::Microsoft.AspNetCore.Components.RenderFragment<global::AntDesign.TableModels.GroupResult<TItem>> GroupFooterTemplate { get => _groupFooterTemplate; set => SetProperty(ref _groupFooterTemplate, value, nameof(GroupFooterTemplate)); }
             private global::Microsoft.AspNetCore.Components.RenderFragment<global::AntDesign.TableModels.RowData<TItem>> _rowTemplate;
             public global::Microsoft.AspNetCore.Components.RenderFragment<global::AntDesign.TableModels.RowData<TItem>> RowTemplate { get => _rowTemplate; set => SetProperty(ref _rowTemplate, value, nameof(RowTemplate)); }
+            private bool _quick = true;
+            public bool Quick { get => _quick; set => SetProperty(ref _quick, value, nameof(Quick)); }
             private global::Microsoft.AspNetCore.Components.RenderFragment<TItem> _columnDefinitions;
             public global::Microsoft.AspNetCore.Components.RenderFragment<TItem> ColumnDefinitions { get => _columnDefinitions; set => SetProperty(ref _columnDefinitions, value, nameof(ColumnDefinitions)); }
             private global::Microsoft.AspNetCore.Components.RenderFragment<TItem> _headerTemplate;
