@@ -41,26 +41,51 @@ public sealed class PropsGenerator : ISourceGenerator
                 continue;
             }
 
-            var properties = component.GetMembers()
-                .OfType<IPropertySymbol>()
-                .Where(property => property.DeclaredAccessibility == Accessibility.Public &&
-                                   !property.IsStatic &&
-                                   property.SetMethod is not null &&
-                                   property.GetAttributes().Any(attribute =>
-                                       attribute.AttributeClass?.ToDisplayString() == "Microsoft.AspNetCore.Components.ParameterAttribute"))
-                .ToArray();
+            var properties = GetParameterProperties(component);
 
             var propsName = component.Name + "Props";
             var propsMetadataName = component.ContainingNamespace.IsGlobalNamespace
                 ? propsName
                 : component.ContainingNamespace.ToDisplayString() + "." + propsName;
-            if (properties.Length == 0 || context.Compilation.GetTypeByMetadataName(propsMetadataName) is not null)
+            if (component.Arity > 0)
+            {
+                propsMetadataName += "`" + component.Arity;
+            }
+            if (properties.Length == 0)
             {
                 continue;
             }
 
-            context.AddSource($"{component.ContainingNamespace.ToDisplayString().Replace('.', '_')}_{component.Name}_{component.Arity}.Props.g.cs", Source(component, propsName, properties, !HasPropertyInBaseTypes(component, "Id"), !HasPropertyInBaseTypes(component, "CascadingPropsCollection")));
+            var generatePropsClass = context.Compilation.GetTypeByMetadataName(propsMetadataName) is null;
+            context.AddSource($"{component.ContainingNamespace.ToDisplayString().Replace('.', '_')}_{component.Name}_{component.Arity}.Props.g.cs", Source(model, component, propsName, properties, generatePropsClass, !HasPropertyInBaseTypes(component, "Id"), !HasPropertyInBaseTypes(component, "CascadingPropsCollection")));
         }
+    }
+
+    private static IPropertySymbol[] GetParameterProperties(INamedTypeSymbol component)
+    {
+        var properties = new List<IPropertySymbol>();
+        var propertyNames = new HashSet<string>();
+
+        // Walk from the concrete component toward its bases so a derived parameter
+        // with the same name takes precedence over a hidden base property.
+        for (var type = component; type is not null; type = type.BaseType)
+        {
+            foreach (var property in type.GetMembers().OfType<IPropertySymbol>())
+            {
+                var isMostDerivedDeclaration = propertyNames.Add(property.Name);
+                if (isMostDerivedDeclaration &&
+                    property.DeclaredAccessibility == Accessibility.Public &&
+                    !property.IsStatic &&
+                    property.SetMethod is not null &&
+                    property.GetAttributes().Any(attribute =>
+                        attribute.AttributeClass?.ToDisplayString() == "Microsoft.AspNetCore.Components.ParameterAttribute"))
+                {
+                    properties.Add(property);
+                }
+            }
+        }
+
+        return properties.ToArray();
     }
 
     private static bool InheritsAntComponentBase(INamedTypeSymbol component)
@@ -89,7 +114,7 @@ public sealed class PropsGenerator : ISourceGenerator
         return false;
     }
 
-    private static string Source(INamedTypeSymbol component, string propsName, IEnumerable<IPropertySymbol> properties, bool generateId, bool generatePropsCollection)
+    private static string Source(SemanticModel model, INamedTypeSymbol component, string propsName, IEnumerable<IPropertySymbol> properties, bool generatePropsClass, bool generateId, bool generatePropsCollection)
     {
         var cascadingPropsName = "Cascading" + component.Name + "Props";
         var source = new StringBuilder();
@@ -97,22 +122,39 @@ public sealed class PropsGenerator : ISourceGenerator
         source.AppendLine("#nullable enable");
         source.Append("namespace ").Append(component.ContainingNamespace.ToDisplayString()).AppendLine();
         source.AppendLine("{");
-        source.Append("    public sealed class ").Append(propsName);
-        AppendTypeParameters(source, component);
-        source.AppendLine(" : global::AntDesign.ComponentProps");
-        AppendConstraints(source, component);
-        source.AppendLine("    {");
-        foreach (var property in properties)
+        if (generatePropsClass)
         {
-            var type = property.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
-            var field = "_" + char.ToLowerInvariant(property.Name[0]) + property.Name.Substring(1);
-            source.Append("        private ").Append(type).Append(' ').Append(field).AppendLine(";");
-            source.Append("        public ").Append(type).Append(' ').Append(property.Name)
-                .Append(" { get => ").Append(field).Append("; set => SetProperty(ref ").Append(field)
-                .Append(", value, nameof(").Append(property.Name).AppendLine(")); }");
+            source.Append("    public sealed class ").Append(propsName);
+            AppendTypeParameters(source, component);
+            source.AppendLine(" : global::AntDesign.ComponentProps");
+            AppendConstraints(source, component);
+            source.AppendLine("    {");
+            foreach (var property in properties)
+            {
+                var type = GetPropsPropertyType(property);
+                var field = "_" + char.ToLowerInvariant(property.Name[0]) + property.Name.Substring(1);
+                var initializer = property.DeclaringSyntaxReferences
+                    .Select(reference => reference.GetSyntax())
+                    .OfType<PropertyDeclarationSyntax>()
+                    .Select(declaration => declaration.Initializer?.Value)
+                    .FirstOrDefault(value => value is not null);
+                var initializerModel = initializer is null
+                    ? model
+                    : model.Compilation.GetSemanticModel(initializer.SyntaxTree);
+                var defaultValue = GetDefaultValueExpression(initializerModel, initializer);
+                source.Append("        private ").Append(type).Append(' ').Append(field);
+                if (defaultValue is not null)
+                {
+                    source.Append(" = ").Append(defaultValue);
+                }
+                source.AppendLine(";");
+                source.Append("        public ").Append(type).Append(' ').Append(property.Name)
+                    .Append(" { get => ").Append(field).Append("; set => SetProperty(ref ").Append(field)
+                    .Append(", value, nameof(").Append(property.Name).AppendLine(")); }");
+            }
+            source.AppendLine("    }");
+            source.AppendLine();
         }
-        source.AppendLine("    }");
-        source.AppendLine();
         source.Append("    public partial class ").Append(component.Name);
         AppendTypeParameters(source, component);
         source.Append(" : global::AntDesign.IComponentPropsReceiver");
@@ -157,7 +199,7 @@ public sealed class PropsGenerator : ISourceGenerator
             source.Append("                if (props.IsSet(nameof(").Append(propsName);
             AppendTypeParameters(source, component);
             source.Append('.').Append(property.Name).AppendLine(")))");
-            source.Append("                    ").Append(property.Name).Append(" = props.").Append(property.Name).AppendLine(";");
+            AppendPropertyAssignment(source, property);
         }
         source.AppendLine("            }");
         source.AppendLine("            }");
@@ -165,6 +207,33 @@ public sealed class PropsGenerator : ISourceGenerator
         source.AppendLine("    }");
         source.AppendLine("}");
         return source.ToString();
+    }
+
+    private static string GetDefaultValueExpression(SemanticModel model, ExpressionSyntax initializer)
+    {
+        if (initializer is null || !model.GetConstantValue(initializer).HasValue)
+        {
+            return null;
+        }
+
+        if (model.GetSymbolInfo(initializer).Symbol is IFieldSymbol field && field.HasConstantValue)
+        {
+            return field.DeclaredAccessibility is Accessibility.Public or Accessibility.Internal or Accessibility.ProtectedOrInternal
+                ? $"{field.ContainingType.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)}.{field.Name}"
+                : null;
+        }
+
+        return initializer is LiteralExpressionSyntax
+            ? initializer.WithoutTrivia().ToFullString()
+            : null;
+    }
+
+    private static string GetPropsPropertyType(IPropertySymbol property)
+        => property.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+
+    private static void AppendPropertyAssignment(StringBuilder source, IPropertySymbol property)
+    {
+        source.Append("                    ").Append(property.Name).Append(" = props.").Append(property.Name).AppendLine(";");
     }
 
     private static void AppendTypeParameters(StringBuilder source, INamedTypeSymbol component)
