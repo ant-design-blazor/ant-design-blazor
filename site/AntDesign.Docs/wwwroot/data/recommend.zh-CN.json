@@ -2,14 +2,14 @@
   {
     "title": "Ant Design X Blazor 隆重发布，引领 AI 全栈开发体验新秩序",
     "description": "基于 Ant Design RICH 设计范式，深度整合微软全栈 AI 生态，为全球企业及开发者打造卓越 AI 界面解决方案，引领智能新体验。",
-    "img": "/docs/assets/news/x-cn.png",
+    "img": "_content/AntDesign.Docs/docs/assets/news/x-cn.png",
     "href": "https://x.antblazor.com/",
     "popularize": false
   },
   {
     "title": "如何给 Ant Design Blazor 贡献代码？",
     "description": "社区中很多朋友想给 Ant Design Blazor 贡献代码，但是受阻于不知如何操作，故录制一个视频作为参考。这个B站账号还会不定期更新组件库的各种玩法，欢迎关注！",
-    "img": "/docs/assets/news/how-to-contribute-ant-design-blazor.jpg",
+    "img": "_content/AntDesign.Docs/docs/assets/news/how-to-contribute-ant-design-blazor.jpg",
     "href": "https://www.bilibili.com/video/BV1cP41137PJ/",
     "popularize": false
   },

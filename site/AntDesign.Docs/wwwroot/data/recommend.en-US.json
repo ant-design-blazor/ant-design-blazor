@@ -2,14 +2,14 @@
   {
     "title": "Ant Design X Blazor - New Full-Stack AI Development Experience",
     "description": "Based on the Ant Design RICH design paradigm and deeply integrated with Microsoft's full-stack AI ecosystem, we create excellent AI interface solutions for global enterprises and developers, leading the way in intelligent experiences.",
-    "img": "/docs/assets/news/x-en.png",
+    "img": "_content/AntDesign.Docs/docs/assets/news/x-en.png",
     "href": "https://x.antblazor.com/",
     "popularize": false
   },
   {
     "title": "Power query by Ant Design Blazor and Efcore",
     "description": "Ant Design table can seamlessly interact with Efcore for queries of pagination, sorting and filtering.",
-    "img": "/docs/assets/news/blazoref.png",
+    "img": "_content/AntDesign.Docs/docs/assets/news/blazoref.png",
     "href": "https://dev.to/yongquan/ant-design-blazor-table-4963",
     "popularize": false
   },
