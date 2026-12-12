@@ -104,7 +104,7 @@ async function onFetch(event) {
     const requestPath = new URL(event.request.url).pathname;
     if (event.request.method === 'GET'
         && (isDeferredAssetRequest(event.request) || frameworkBrotliAssetUrl.test(requestPath))
-        && response.ok) {
+        && response.status === 200) {
         const cache = await caches.open(cacheName);
         await cache.put(event.request, response.clone());
     }
