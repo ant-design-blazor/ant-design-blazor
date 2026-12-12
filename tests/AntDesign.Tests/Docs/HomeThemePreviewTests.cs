@@ -266,12 +266,13 @@ public sealed class HomeThemePreviewTests : DocumentationTestBase
     }
 
     [Fact]
-    public void Every_theme_uses_its_generated_global_and_component_configuration()
+    public async Task Every_theme_uses_its_generated_global_and_component_configuration()
     {
         var cut = Context.RenderComponent<HomeThemePreview>();
         foreach (var definition in GeneratedPreviewThemes.All)
         {
-            cut.Find($"[role='tab'][data-theme-key='{definition.Key}']").Click();
+            await cut.Find($"[role='tab'][data-theme-key='{definition.Key}']").ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
+            cut.WaitForState(() => cut.FindComponent<ConfigProvider>().Instance.ThemeConfig.Key == definition.Key);
             var provider = cut.FindComponent<ConfigProvider>().Instance;
             Assert.False(provider.ThemeConfig.Inherit);
             Assert.Equal(definition.Key, provider.ThemeConfig.Key);

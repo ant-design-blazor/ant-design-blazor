@@ -324,8 +324,8 @@
             var cut = Render(@<Select TItemValue="string" TItem="string" DataSource='@(new[] { "One" })' />);
             await cut.InvokeAsync(() => cut.FindComponent<AntDesign.Internal.OverlayTrigger>().Instance.Show());
             var popupStyle = cut.Find(".ant-select-dropdown").GetAttribute("style");
-            Assert.Contains($"min-width:{width}px", popupStyle);
-            Assert.Contains($"width:{width}px", popupStyle);
+            Assert.Contains("min-width:0px", popupStyle);
+            Assert.Contains($";width:{width}px;", popupStyle);
         }
         finally
         {
@@ -371,7 +371,7 @@
         else
         {
             await cut.InvokeAsync(() => cut.FindComponent<AntDesign.Internal.OverlayTrigger>().Instance.Show());
-            Assert.Equal(".ant-select-selection-item-remove, .ant-select-clear", cut.FindComponent<AntDesign.Internal.OverlayTrigger>().Instance.ClickIgnoreSelector);
+            Assert.Equal(".ant-select-selection-item-remove, .ant-select-clear, .ant-tag-close-icon", cut.FindComponent<AntDesign.Internal.OverlayTrigger>().Instance.ClickIgnoreSelector);
             await enabled.QuerySelector(".ant-select-selection-item-remove").ClickAsync(new MouseEventArgs { Button = 0 });
             cut.WaitForAssertion(() => Assert.Equal(new[] { "locked" }, cut.Instance.GetOrderedSelectedItems().Select(item => item.Value)));
             Assert.Equal("true", cut.Find("input").GetAttribute("aria-expanded"));
@@ -421,7 +421,8 @@
         Assert.Equal(new[] { "v19", "v20", "v21" }, list.Children.Select(item => item.TextContent).ToArray());
         Assert.Equal("Row 20", list.Children[1].GetAttribute("aria-label"));
         Assert.Equal("true", list.Children[1].GetAttribute("aria-selected"));
-        Assert.All(list.Children, item => Assert.Null(item.GetAttribute("aria-disabled")));
+        // DisabledName supplies an explicit boolean, including false, on every row.
+        Assert.All(list.Children, item => Assert.Equal("false", item.GetAttribute("aria-disabled")));
         Assert.Equal(list.Children[1].Id, cut.Find("input").GetAttribute("aria-activedescendant"));
         Assert.Null(cut.Find(".ant-select-dropdown-list-holder-inner").GetAttribute("role"));
 

@@ -942,7 +942,9 @@ namespace AntDesign
                 await OnSelectedItemsChanged.InvokeAsync(default);
                 return;
             }
-            if (!SelectOptionItems.Any())
+            // Removing the last user-created tag also removes the final option.
+            // Still publish the empty selection to both bindings in that case.
+            if (!SelectOptionItems.Any() && values.Any())
             {
                 return;
             }

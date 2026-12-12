@@ -3,6 +3,7 @@
 
 using System.Collections.Generic;
 using AntDesign.JsInterop;
+using AntDesign.Select.Internal;
 using Bunit;
 using Xunit;
 
@@ -10,6 +11,30 @@ namespace AntDesign.Tests.Select
 {
     public class SelectSemanticDomTests : AntDesignTestBase
     {
+        [Theory]
+        [InlineData(228, 2, null)]
+        [InlineData(192, 1, 178)]
+        [InlineData(182, 1, 178)]
+        [InlineData(181, 0, 58)]
+        [InlineData(60, 0, null)]
+        public void Responsive_tags_share_content_width_with_the_input_and_overflow_indicator(
+            int contentWidth, int visible, int? suffixStart)
+        {
+            var items = new SelectOptionItem<string, string>[] { new() { Width = 120 }, new() { Width = 104 } };
+            var result = SelectContent<string, string>.MeasureTags(items, contentWidth, 4, 58);
+            Assert.Equal(visible, result.Count);
+            Assert.Equal((decimal?)suffixStart, result.SuffixStart);
+        }
+
+        [Fact]
+        public void Wide_aggregate_reserves_enough_space_even_when_several_tags_must_be_hidden()
+        {
+            var tag = new SelectOptionItem<string, string> { Width = 30 };
+            var result = SelectContent<string, string>.MeasureTags(new[] { tag, tag, tag, tag }, 105, 4, 70);
+            Assert.Equal(1, result.Count);
+            Assert.Equal(100m, result.SuffixStart);
+        }
+
         [Fact]
         public void Semantic_maps_apply_to_select_root_and_input()
         {

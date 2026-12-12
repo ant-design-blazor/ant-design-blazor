@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | 版本与组件范围 | 72 个公开组件页与 72 个样式目录的成员不同。Grid 涉及 Row、Col，TimePicker 复用 DatePicker，Icon 来自独立包，BackTop 归入 FloatButton | 以公开组件页为入口，保留源目录、子组件、配置对象和依赖的对应关系 |
 | 全局主题 | 12 个 C# 算法场景共 6432 个值。浏览器对 14 个首页预设逐个检查 7505 个全局值，V4 预设修复前有 21 处差异，修复后为 0 | 保留自动回归，下一步比组件局部覆盖、嵌套和浮层。该检查只验证固定预设的全局变量 |
-| 文档 | 中英文 144 个路由的首屏结构待查组件从 34 降至 0。英文 63 个页面的 66 个预览均通过单节点固定高亮抽测。初次定位命中 371/457 个节点 | 优先切换空值、多选和浮层状态核对 86 个未命中项。逐个验证 ClassNames、Styles 与高亮作用范围 |
+| 文档 | 中英文 144 个路由的首屏结构待查组件从 34 降至 0。英文 63 个页面的 66 个预览均通过单节点固定高亮抽测。初次定位命中 371/457 个节点 | Select 的占位符经状态切换已命中。优先切换空值、多选和浮层状态核对其余 85 项。逐个验证 ClassNames、Styles 与高亮作用范围 |
 | 公开 API | 2121 行非弃用 Property，667 行待定位，其中 71 行为事件候选。另有 71 行找到参数但带有语义差异标记 | 按所有者确认映射，保留方法、嵌套配置、弃用项和类型提取独有项。匹配名称不能证明行为一致 |
 | 统计偏差实例 | Notification 显示 39 行待定位，实际 NotificationConfig 已有 Duration、Description 等成员。Select 仅剩的未匹配行是 OptGroup.key | 先查参数、配置类、服务、泛型基类、模板和事件绑定，再决定是否新增组件 API |
 
@@ -21,7 +21,7 @@
 | 顺序 | 主题与页面 | API 与组件 | 通过条件 |
 | --- | --- | --- | --- |
 | 1 | 用 Select 和 Icon 校准浏览器、字体、视口、滚动位置和示例加载。对照首页 Components / Dashboard 与复制配置结果 | 用 Select 验证受控值、多选、清空、搜索、键盘、翻转、关闭与回调参数。用 Icon 验证主题筛选、搜索、复制与双色 | 每个差异有同条件 React / Blazor 记录。先确定来自文档、主题或组件哪一层 |
-| 2 | 已统一预览注册、补齐中英文入口。用 Select、Cascader、TreeSelect 验证可选状态和弹层归属，再复测日期、时间和其他条件节点 | 同一批 19 个组件的 classNames 和 styles 待定位。先查 slot、字典、回调和样式合并顺序，再集中验证 7 个组件的 getPopupContainer | 每个公开 slot 的 class 和 style 实际到达目标节点。弹层打开时切换主题仍继承正确，关闭无残留 |
+| 2 | 已统一预览注册、补齐中英文入口。Select 单选 10 个和多选 13 个节点已实测。继续验证 Cascader、TreeSelect 可选状态和弹层归属，再复测日期、时间和其他条件节点 | 同一批 19 个组件的 classNames 和 styles 待定位。先查 slot、字典、回调和样式合并顺序，再集中验证 7 个组件的 getPopupContainer | 每个公开 slot 的 class 和 style 实际到达目标节点。弹层打开时切换主题仍继承正确，关闭无残留 |
 | 3 | 校验 light、dark、light-compact、dark-compact 下的表单和弹层，覆盖局部主题与全局主题切换 | 并行处理 Form、DatePicker / TimePicker、Input、AutoComplete 和 Notification、Message、Modal、Drawer。Overlay 相关共用 Dropdown、Tooltip、Popover、Popconfirm 回归 | 先验证受控变更、校验、事件顺序、焦点及挂载容器，再验证禁用、空数据、滚动、RTL 和减少动态效果 |
 | 4 | 依赖前述共用组件的复杂示例与首页整体验收 | 按复核后真实缺口从多到少处理 Typography、Image、Mentions、Upload、Table、Tree / TreeSelect，其余按清单逐项结清 | 每项有验证过的 Blazor 用法、行为断言、双语说明和必要的迁移示例。无证据的项继续待查 |
 | 5 | 在干净构建上重新生成样式和文档，跑全量 DOM、计算样式、视觉、性能和可访问性检查。复查主题偏好、刷新恢复和增强导航 | 检查所有公开属性、方法和回调。单独验证 54 行 Name / Shape、183 行弃用项以及只出现在源码中的公开接口 | 逐项记录 React 证据、实现、测试、余差。所有未解释或未验证项清零再提交第一阶段合并请求 |
@@ -48,10 +48,10 @@ node "$tools/verify-semantic-previews.mjs" http://127.0.0.1:5945 http://127.0.0.
 node "$tools/verify-semantic-previews.mjs" http://127.0.0.1:5945 http://127.0.0.1:9540 zh-CN descriptions select checkbox cascader dropdown menu
 node "$tools/verify-icon-gallery.mjs" http://127.0.0.1:5945 http://127.0.0.1:9540 en-US
 node "$tools/verify-icon-gallery.mjs" http://127.0.0.1:5945 http://127.0.0.1:9540 zh-CN
-dotnet test tests/AntDesign.Tests -f net11.0 -c Release --filter 'FullyQualifiedName~AntDesign.Tests.Icon.|FullyQualifiedName~.Theming.|FullyQualifiedName~ComponentTokenDocumentationTests|FullyQualifiedName~HomeThemePreview|FullyQualifiedName~IconSearch|FullyQualifiedName~SelectSemantic|FullyQualifiedName~SemanticDomPreviewTests|FullyQualifiedName~DescriptionsSemanticTests|FullyQualifiedName~CollapseDemoParityTests|FullyQualifiedName~TreeSelectSemanticCatalogTests|FullyQualifiedName~.Docs.HeaderResponsiveTests|FullyQualifiedName~.Docs.MenuDocumentationTests'
+dotnet test tests/AntDesign.Tests -f net11.0 -c Release --filter 'FullyQualifiedName~AntDesign.Tests.Icon.|FullyQualifiedName~.Theming.|FullyQualifiedName~ComponentTokenDocumentationTests|FullyQualifiedName~HomeThemePreview|FullyQualifiedName~IconSearch|FullyQualifiedName~AntDesign.Tests.Select.|FullyQualifiedName~SemanticDomPreviewTests|FullyQualifiedName~DescriptionsSemanticTests|FullyQualifiedName~CollapseDemoParityTests|FullyQualifiedName~TreeSelectSemanticCatalogTests|FullyQualifiedName~.Docs.HeaderResponsiveTests|FullyQualifiedName~.Docs.MenuDocumentationTests'
 node --test --test-concurrency=2 tools/AntDesign.StyleGen/test/*.test.mjs
 ```
 
 清单命令在内存中重读上游类型、公开表格和当前 C# 源码，扫描结果只作为复核入口。JSON 保留每一行的表名、候选参数和标记。主题检查通过 React 预览 hook 和 getDesignToken 取值，比较实际打开的 Blazor 首页主题根节点，遇到差异以非零状态退出并保留浏览器。不要用局部组件的覆盖值替代全局值。
 
-语义检查使用 React 依赖中的 Puppeteer，等待 WebAssembly 接管页面。每个预览抽测一个可见节点，记录固定、样式变化和取消状态，另列出未命中节点。命令失败时检查输出中的 errors。可在语言参数后指定组件名重试。浮层和条件节点需结合示例状态复测。
+语义检查使用 React 依赖中的 Puppeteer，等待 WebAssembly 接管页面。每个预览抽测一个可见节点，记录固定、样式变化和取消状态，另列出未命中节点。命令失败时检查输出中的 errors。可在语言参数后指定组件名重试。Select 还会在选中非默认值后逐项检查两种模式的节点、样式变化、取消后的选中值和高亮范围，结果见 checkedSlots。浮层和条件节点需结合示例状态复测。

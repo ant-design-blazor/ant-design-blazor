@@ -42,6 +42,7 @@ namespace AntDesign.Tests
                 .SetResult(string.Empty);
             JSInterop.Setup<string>(JSInteropConstants.OverlayComponentHelper.GetInheritedAntDesignTokenStyle, _ => true)
                 .SetResult(string.Empty);
+            JSInterop.SetupVoid(JSInteropConstants.OverlayComponentHelper.SetPlacementClass, _ => true).SetVoidResult();
             JSInterop.SetupVoid(JSInteropConstants.OverlayComponentHelper.RevealOverlayForShow, _ => true).SetVoidResult();
             JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.UpdateOverlayPosition, _ => true)
                 .SetResult(new OverlayPosition { Placement = Placement.BottomLeft, ZIndex = 5000 });
@@ -49,7 +50,7 @@ namespace AntDesign.Tests
             JSInterop.SetupVoid(JSInteropConstants.AddPreventEnterOnOverlayVisible, _ => true);
             JSInterop.SetupVoid(JSInteropConstants.SetDomAttribute, _ => true);
             JSInterop.SetupVoid("AntDesign.interop.tableHelper.bindTableScroll", _ => true);
-            JSInterop.SetupVoid("AntDesign.interop.domManipulationHelper.blur", _ => true);
+            JSInterop.SetupVoid(JSInteropConstants.Blur, _ => true).SetVoidResult();
             JSInterop.SetupVoid("AntDesign.interop.domManipulationHelper.smoothScrollTo", _ => true);
 
             // Provide a default getWindow stub so layout components calling into domInfoHelper.getWindow do not fail in tests

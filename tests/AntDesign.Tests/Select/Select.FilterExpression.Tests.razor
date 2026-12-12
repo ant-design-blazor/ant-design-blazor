@@ -21,6 +21,26 @@
             .SetResult(new AntDesign.JsInterop.DomRect());
     }
 
+    [Fact]
+    public void Default_filter_matches_values_even_when_another_label_contains_the_query()
+    {
+        JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true)
+            .SetResult(new OverlayPosition { Placement = Placement.BottomLeft });
+        var searched = false;
+        var cut = Render<AntDesign.Select<string, string>>(@<AntDesign.Select ShowSearch="true"
+            TItemValue="string" TItem="string" SearchDebounceMilliseconds="0" OnSearch="value => searched = true">
+            <SelectOptions>
+                <SelectOption TItemValue="string" TItem="string" Value='@("alice")' Label="Bob" />
+                <SelectOption TItemValue="string" TItem="string" Value='@("bob")' Label="Alice" />
+            </SelectOptions>
+        </AntDesign.Select>);
+        cut.Find("input.ant-select-input").Input("ali");
+        cut.WaitForState(() => searched);
+        var result = Assert.Single(cut.Instance.SelectOptionItems.Where(item => !item.IsHidden));
+        Assert.Equal("alice", result.Value);
+        Assert.Equal("Bob", result.Label);
+    }
+
     [Theory]
     [InlineData("nán", 1, new string[] { "Hernán" })]
     [InlineData("a", 2, new string[] { "Jack", "Mariño" })]
@@ -28,7 +48,7 @@
     [InlineData("m", 2, new string[] { "Emily", "Mariño" })]
     [InlineData("oHn", 1, new string[] { "John" })]
     [InlineData("ó", 0, new string[0])]
-    public void Will_found_using_default_filter_expression(string text, int count, string[] namesFound)
+    public void Filters_object_options_by_label_when_requested(string text, int count, string[] namesFound)
     {
         JSInterop.SetupVoid("AntDesign.interop.eventHelper.addPreventKeys", _ => true);
         JSInterop.SetupVoid("AntDesign.interop.domManipulationHelper.focus", _ => true);
@@ -48,7 +68,7 @@
 
         var cut = Render<AntDesign.Select<Person, Person>>(
             @<AntDesign.Select
-                EnableSearch=true
+                ShowSearch='@(new SelectShowSearchOptions { OptionFilterProp = "label" })'
                 SearchDebounceMilliseconds=0
                 OnSearch="(search) => { searchComplete = true; }"
                 TItemValue="Person"
@@ -67,7 +87,7 @@
         );
 
         cut.Find("input.ant-select-input").Input(text);
-        cut.Find(".ant-select-item-option").Click();
+        // Selecting a result clears the search. Inspect the filtered options before selection.
         cut.WaitForState(() => searchComplete);
 
         var foundItems = cut.Instance.SelectOptionItems.Where(x=> !x.IsHidden).ToList();
@@ -125,7 +145,7 @@
         );
 
         cut.Find("input.ant-select-input").Input(text);
-        cut.Find(".ant-select-item-option").Click();
+        // Selecting a result clears the search. Inspect the filtered options before selection.
         cut.WaitForState(() => searchComplete);
 
         var foundItems = cut.Instance.SelectOptionItems.Where(x => !x.IsHidden).ToList();

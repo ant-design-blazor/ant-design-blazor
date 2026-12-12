@@ -119,6 +119,29 @@ public sealed class SemanticDomPreviewTests : DocumentationTestBase
     }
 
     [Fact]
+    public async Task Local_popup_previews_can_show_a_conditional_slot_without_highlighting_other_examples()
+    {
+        var cut = Context.RenderComponent<SemanticDomPreview>(parameters => parameters
+            .Add(x => x.Component, "select")
+            .Add(x => x.LocalPopup, true)
+            .Add(x => x.ActiveContent, slot => builder => builder.AddContent(0, slot ?? "selected")));
+        var content = cut.Find(".adb-semantic-preview-content");
+        var slot = cut.Find("[data-semantic-node='placeholder']");
+        var pin = slot.QuerySelector("button[aria-pressed]")!;
+        Assert.Equal("selected", content.TextContent.Trim());
+        await slot.TriggerEventAsync("onmouseenter", new MouseEventArgs());
+        Assert.Equal("placeholder", content.TextContent.Trim());
+        pin.Click();
+        await slot.TriggerEventAsync("onmouseleave", new MouseEventArgs());
+        Assert.Equal("placeholder", content.TextContent.Trim());
+        pin.Click();
+        Assert.Equal("selected", content.TextContent.Trim());
+        var css = cut.Find("style").TextContent;
+        Assert.DoesNotContain("body:has(", css);
+        Assert.Contains("[data-active-semantic=\"select-popup.list\"] > .ant-row > .ant-col-16 .ant-select-dropdown-list", css);
+    }
+
+    [Fact]
     public void Keeps_message_highlight_inside_its_semantic_preview()
     {
         var cut = Context.RenderComponent<SemanticDomPreview>(parameters => parameters

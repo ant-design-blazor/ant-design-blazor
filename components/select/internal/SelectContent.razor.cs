@@ -89,7 +89,6 @@ namespace AntDesign.Select.Internal
         [Inject] private IDomEventListener DomEventListener { get; set; }
 
         private const char Ellipse = (char)0x2026;
-        private const int ItemMargin = 4; //taken from each tag item
         private string _inputWidth;
         private bool _isInitialized;
         private string _prefix;
@@ -100,11 +99,9 @@ namespace AntDesign.Select.Internal
         private ElementReference _ref;
         private ElementReference _overflow;
         private ElementReference _aggregateTag;
-        private ElementReference _prefixRef;
         private ElementReference _suffixRef;
         private DomRect _overflowElement;
         private DomRect _aggregateTagElement;
-        private DomRect _prefixElement = new();
         private DomRect _suffixElement = new();
         private int _currentItemCount;
         private Guid _internalId = Guid.NewGuid();
@@ -165,15 +162,9 @@ namespace AntDesign.Select.Internal
 
                     _aggregateTagElement = await Js.InvokeAsync<DomRect>(JSInteropConstants.GetBoundingClientRect, _aggregateTag, _aggregateTag.Id, true);
 
-                    if (_prefixRef.Id != default)
-                    {
-                        _prefixElement = await Js.InvokeAsync<DomRect>(JSInteropConstants.GetBoundingClientRect, _prefixRef);
-                        _prefixElement.Width += ItemMargin;
-                    }
                     if (_suffixRef.Id != default)
                     {
                         _suffixElement = await Js.InvokeAsync<DomRect>(JSInteropConstants.GetBoundingClientRect, _suffixRef);
-                        _suffixElement.Width += 7;
                     }
                     await DomEventListener.AddResizeObserver(_overflow, OnOveralyResize);
                     await CalculateResponsiveTags();
@@ -209,11 +200,6 @@ namespace AntDesign.Select.Internal
             else
                 _overflowElement = entry;
 
-            //distance between items is margin-inline-left=4px
-            decimal accumulatedWidth = _prefixElement.Width + _suffixElement.Width + (4 + (_inputString?.Length ?? 0) * 8);
-            int i = 0;
-            bool overflowing = false;
-            bool renderAgain = false;
             var selectedItems = ParentSelect.GetOrderedSelectedItems();
             foreach (var item in selectedItems)
             {
@@ -222,41 +208,18 @@ namespace AntDesign.Select.Internal
                     var itemElement = await Js.InvokeAsync<DomRect>(JSInteropConstants.GetBoundingClientRect, item.SelectedTagRef);
                     item.Width = itemElement.Width;
                 }
+            }
 
-                if (!overflowing)
-                {
-                    if (accumulatedWidth + item.Width > _overflowElement.Width)
-                    {
-                        //current item will overflow; check if with aggregateTag will overflow
-                        if (accumulatedWidth + _aggregateTagElement.Width > _overflowElement.Width)
-                        {
-                            renderAgain |= SetResponsiveDisplayCount(selectedItems, Math.Max(0, i - 1));
-                        }
-                        else //aggregateTag will not overflow, so start aggregating from current item
-                        {
-                            renderAgain |= SetResponsiveDisplayCount(selectedItems, i);
-                        }
-                        overflowing = true;
-                    }
-                    else
-                    {
-                        accumulatedWidth += item.Width;
-                    }
-                    i++;
-                }
-            }
-            if (!overflowing && _calculatedMaxCount != i)
+            // The prefix and arrow are siblings of the measured content, so only
+            // the input shares this width with the tags and overflow indicator.
+            var inputWidth = Math.Max(4m, _suffixElement.Width) + (_inputString?.Length ?? 0) * 8;
+            var (count, start) = MeasureTags(selectedItems, _overflowElement.Width, inputWidth, _aggregateTagElement.Width);
+            if (_calculatedMaxCount != count || _suffixFixedStart != start)
             {
-                _calculatedMaxCount = i;
-                _suffixFixedStart = null;
-                renderAgain = true;
-            }
-            else if (!overflowing)
-            {
-                _suffixFixedStart = null;
-            }
-            if (renderAgain)
+                _calculatedMaxCount = count;
+                _suffixFixedStart = start;
                 StateHasChanged();
+            }
 
             //force focus on cursor
             if ((ParentSelect.IsDropdownShown() && !ParentSelect.Open) || forceInputFocus)
@@ -272,27 +235,25 @@ namespace AntDesign.Select.Internal
             }
         }
 
-        private bool SetResponsiveDisplayCount(IList<SelectOptionItem<TItemValue, TItem>> items, int count)
+        internal static (int Count, decimal? SuffixStart) MeasureTags(
+            IReadOnlyList<SelectOptionItem<TItemValue, TItem>> items, decimal width, decimal inputWidth, decimal restWidth)
         {
-            var changed = _calculatedMaxCount != count;
-            _calculatedMaxCount = count;
-
-            // rc-overflow pins the input suffix immediately after the visible
-            // tags and the aggregate tag so it does not drift when hidden tags
-            // are removed from the flex layout.
-            var fixedStart = _prefixElement.Width + _aggregateTagElement.Width;
-            for (var index = 0; index < count && index < items.Count; index++)
+            decimal used = 0;
+            var count = 0;
+            while (count < items.Count && used + items[count].Width + inputWidth <= width)
             {
-                fixedStart += items[index].Width;
+                used += items[count++].Width;
             }
 
-            if (_suffixFixedStart != fixedStart)
-            {
-                _suffixFixedStart = fixedStart;
-                changed = true;
-            }
+            if (count == items.Count)
+                return (count, null);
 
-            return changed;
+            // A wide overflow indicator may need the space of more than one tag.
+            while (count > 0 && used + restWidth + inputWidth > width)
+            {
+                used -= items[--count].Width;
+            }
+            return (count, used + restWidth + inputWidth <= width ? used + restWidth : null);
         }
 
         private async Task OnInputChange(ChangeEventArgs e)

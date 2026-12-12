@@ -243,7 +243,8 @@
 
         prefix.Should().NotBeNull();
         prefix.HasAttribute("aria-hidden").Should().BeFalse();
-        prefix.GetAttribute("style").Should().Be("margin-inline-end: 4px;");
+        // v6 places the prefix outside the tag container and uses theme spacing.
+        prefix.HasAttribute("style").Should().BeFalse();
         content.Should().NotBeNull();
         content.QuerySelector(".ant-select-prefix").Should().BeNull();
         var children = root.Children.ToList();
@@ -300,14 +301,14 @@
                               Values="@values"
                               ValuesChanged="@valuesChanged"
                               OnSelectedItemsChanged="@selectedItemsChanged" />);
-        var input = cut.Find("input.ant-select-selection-search-input");
+        var input = cut.Find("input.ant-select-input");
 
         await cut.InvokeAsync(() => input.Input("Tag1"));
         await cut.InvokeAsync(() => cut.WaitForState(() => cut.Instance.ActiveOption?.Value == "Tag1"));
         input.KeyUp("ENTER");
         cut.WaitForAssertion(() => cut.Instance.SelectedOptionItems.Should().HaveCount(1));
 
-        await cut.InvokeAsync(() => cut.Find(".ant-select-selection-item-remove").MouseDown());
+        await cut.InvokeAsync(() => cut.Find(".ant-select-selection-item-remove").Click());
 
         cut.WaitForAssertion(() => changedValues.Should().BeEmpty());
         changedItems.Should().BeEmpty();
@@ -349,7 +350,7 @@
                                DataSource="@dataSource" ValueName="Id" LabelName="Name"
                                CustomTagLabelToValue="ConvertTagValue"
                                EnableSearch SearchDebounceMilliseconds="0" />);
-        var input = cut.Find("input.ant-select-selection-search-input");
+        var input = cut.Find("input.ant-select-input");
 
         await cut.InvokeAsync(() => input.Input("42"));
         await cut.InvokeAsync(() => cut.WaitForState(() => cut.Instance.ActiveOption?.Value == 42));

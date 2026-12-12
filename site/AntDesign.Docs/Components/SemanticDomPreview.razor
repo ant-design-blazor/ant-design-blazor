@@ -6,7 +6,14 @@
 <div class="@PreviewStyles["root"]" data-semantic-component="@Component" data-active-semantic="@ActiveKey">
     <Row>
         <Col Span="16" Xs="24" Md="16" Class="@PreviewStyles["content"]">
-            @ChildContent
+            @if (ActiveContent != null)
+            {
+                @ActiveContent(ActiveKey?[(Component.Length + 1)..])
+            }
+            else
+            {
+                @ChildContent
+            }
         </Col>
         <Col Span="8" Xs="24" Md="8">
             <ul class="@PreviewStyles["list"]">
@@ -74,6 +81,13 @@
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>Lets a preview expose conditional slots while they are highlighted.</summary>
+    [Parameter]
+    public RenderFragment<string?>? ActiveContent { get; set; }
+
+    [Parameter]
+    public bool LocalPopup { get; set; }
+
     [Parameter]
     public IReadOnlyList<SemanticDomNode>? NodesOverride { get; set; }
 
@@ -88,6 +102,8 @@
 
     protected override void OnParametersSet()
     {
+        if (PinnedKey != null && !Nodes.Any(node => NodeKey(node) == PinnedKey)) PinnedKey = null;
+        if (HoveredKey != null && !Nodes.Any(node => NodeKey(node) == HoveredKey)) HoveredKey = null;
         PreviewStyles = CreatePreviewStyles();
         GlobalHighlightStyles = CreateGlobalHighlightStyles();
     }
@@ -212,7 +228,7 @@
             }));
         foreach (var node in Nodes)
         {
-            if (!IsPortaledNode(node)) continue;
+            if (LocalPopup || !IsPortaledNode(node)) continue;
             var activePreview = $"body:has(.{PreviewStyles["root"]}[data-active-semantic=\"{NodeKey(node)}\"])";
             foreach (var selector in GetHighlightSelectors(node))
             {

@@ -121,7 +121,7 @@
     {
       @if (ParentSelect.PrefixIcon != null)
       {
-        <div @ref="@_prefixRef" class="@ParentSelect.GetSemanticClass("prefix", $"{Prefix}-prefix")" style="@ParentSelect.GetSemanticStyle("prefix")">
+        <div class="@ParentSelect.GetSemanticClass("prefix", $"{Prefix}-prefix")" style="@ParentSelect.GetSemanticStyle("prefix")">
           @ParentSelect.PrefixIcon
         </div>
       }

@@ -1,28 +1,37 @@
 @using AntDesign.Docs.Components
 @using AntDesign.Docs.Services
 
-<SemanticDomPreview Component="select" Language="@EffectiveLanguage" NodesOverride="@VisibleNodes">
-    <Flex RefBack="@_popupContainerRef" Direction="FlexDirection.Vertical" Gap="FlexGap.Middle" Align="FlexAlign.Center"
-          Style="position:absolute; margin-bottom:80px;">
-        <Segmented TValue="string" Options="@_modes" AriaLabel="segmented control" AriaOrientation="horizontal" Role="radiogroup" TabIndex="0" @bind-Value="_mode" />
-        @if (IsMultiple)
-        {
-            <Select TItemValue="string" TItem="string" Mode="SelectMode.Multiple" Open="@_semanticPopupOpen" OpenChanged="@OnSemanticOpenChanged"
-                    Placement="AntDesign.Placement.BottomLeft" DefaultValues="_selected" AllowClear
-                    MaxTagCount="AntDesign.Select.ResponsiveTag.Responsive" Placeholder="Please select"
-                    Style="width:300px" DataSource="_options" GetPopupContainer="@GetPopupContainerElement" ClassNames="_semanticClasses" Styles="_semanticStyles">
-                <PrefixIcon>prefix</PrefixIcon>
-            </Select>
-        }
-        else
-        {
-            <Select TItemValue="string" TItem="string" Open="@_semanticPopupOpen" OpenChanged="@OnSemanticOpenChanged"
-                    Placement="AntDesign.Placement.BottomLeft" DefaultValue='@("aojunhao123")' AllowClear Placeholder="Please select"
-                    Style="width:300px" DataSource="_options" GetPopupContainer="@GetPopupContainerElement" ClassNames="_semanticClasses" Styles="_semanticStyles">
-                <PrefixIcon>prefix</PrefixIcon>
-            </Select>
-        }
-    </Flex>
+<SemanticDomPreview Component="select" Language="@EffectiveLanguage" NodesOverride="@VisibleNodes" LocalPopup>
+    <ActiveContent Context="active">
+        @{ var showPlaceholder = active == "placeholder"; }
+        @* Select may notify while applying values. Install the current callback first so
+           previewing the empty state never writes it back to the user's selection. *@
+        <Flex RefBack="@_popupContainerRef" Direction="FlexDirection.Vertical" Gap="FlexGap.Middle" Align="FlexAlign.Center"
+              Style="position:absolute; margin-bottom:80px;">
+            <Segmented TValue="string" Options="@_modes" AriaLabel="segmented control" AriaOrientation="horizontal" Role="radiogroup" TabIndex="0" Value="@_mode" ValueChanged="@SwitchMode" />
+            @if (IsMultiple)
+            {
+                <Select TItemValue="string" TItem="string" Mode="SelectMode.Multiple" Open="@_semanticPopupOpen" OpenChanged="@OnSemanticOpenChanged"
+                        Placement="AntDesign.Placement.BottomLeft" AllowClear
+                        ValuesChanged="@((IEnumerable<string> values) => { if (!showPlaceholder) _values = values?.ToArray() ?? []; })"
+                        Values="@(showPlaceholder ? Array.Empty<string>() : _values)"
+                        MaxTagCount="AntDesign.Select.ResponsiveTag.Responsive" Placeholder="Please select"
+                        Style="width:300px" DataSource="_options" GetPopupContainer="@GetPopupContainerElement" ClassNames="_semanticClasses" Styles="_semanticStyles">
+                    <PrefixIcon>prefix</PrefixIcon>
+                </Select>
+            }
+            else
+            {
+                <Select TItemValue="string" TItem="string" Open="@_semanticPopupOpen" OpenChanged="@OnSemanticOpenChanged"
+                        Placement="AntDesign.Placement.BottomLeft" AllowClear Placeholder="Please select"
+                        ValueChanged="@((string value) => { if (!showPlaceholder) _value = value; })"
+                        Value="@(showPlaceholder ? null : _value)"
+                        Style="width:300px" DataSource="_options" GetPopupContainer="@GetPopupContainerElement" ClassNames="_semanticClasses" Styles="_semanticStyles">
+                    <PrefixIcon>prefix</PrefixIcon>
+                </Select>
+            }
+        </Flex>
+    </ActiveContent>
 </SemanticDomPreview>
 
 @code {
@@ -55,13 +64,23 @@
         new("multiple", "Multiple")
     ];
     private static readonly string[] _options = ["aojunhao123", "thinkasany", "meet-student"];
-    private static readonly string[] _selected = ["aojunhao123"];
+    private string? _value = _options[0];
+    private string[] _values = [_options[0]];
+
+    private void SwitchMode(string mode)
+    {
+        _mode = mode;
+        _value = _options[0];
+        _values = [_options[0]];
+    }
+
     private ElementReference GetPopupContainerElement(ElementReference _) => _popupContainerRef.Current;
     private static readonly IReadOnlyDictionary<string, string> _semanticClasses = new Dictionary<string, string>
     {
         ["root"] = "semantic-mark-root",
         ["prefix"] = "semantic-mark-prefix",
         ["content"] = "semantic-mark-content",
+        ["placeholder"] = "semantic-mark-placeholder",
         ["item"] = "semantic-mark-item",
         ["itemContent"] = "semantic-mark-itemContent",
         ["itemRemove"] = "semantic-mark-itemRemove",
@@ -75,6 +94,6 @@
     private static readonly IReadOnlyDictionary<string, string> _semanticStyles = new Dictionary<string, string>
     {
         ["clear"] = "opacity: 1",
-        ["suffix"] = "margin-inline-end: 24px",
+        ["suffix"] = "margin-inline-end: 24px; opacity: 1",
     };
 }
