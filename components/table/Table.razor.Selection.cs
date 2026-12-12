@@ -158,6 +158,19 @@ namespace AntDesign
             SelectionChanged();
         }
 
+        void ITable.SetSelection(ISelectionColumn selectItem, RowData rowData)
+        {
+            _preventRowDataTriggerSelectedRowsChanged = true;
+
+            ClearSelectedRows();
+            rowData.SetSelected(true, selectItem.Type == SelectionType.Radio || selectItem.CheckStrictly);
+
+            _preventRowDataTriggerSelectedRowsChanged = false;
+
+            _selection?.StateHasChanged();
+            SelectionChanged();
+        }
+
         void ITable.UnSelectSelection(ISelectionColumn selectItem)
         {
             _preventRowDataTriggerSelectedRowsChanged = true;
@@ -275,6 +288,10 @@ namespace AntDesign
                 _outerSelectedRows = _selectedRows;
                 SelectedRowsChanged.InvokeAsync(_selectedRows);
             }
+
+            // Selection can change without a parent binding. Keep table-owned content,
+            // including summary and footer templates, in sync with the selected rows.
+            StateHasChanged();
         }
     }
 }

@@ -47,12 +47,23 @@ else if (IsHeader)
 }
 
 @code {
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+
+        if (IsHeader)
+        {
+            Context?.BeginHeaderRow();
+        }
+        else if (IsBody)
+        {
+            Context?.BeginBodyRow();
+        }
+    }
 
 
 
-
-
-
-
+    [CascadingParameter]
+    public ColumnContext Context { get; set; }
 
 }
