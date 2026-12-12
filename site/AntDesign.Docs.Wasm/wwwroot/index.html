@@ -233,6 +233,32 @@
             });
         }
 
+        async function loadBootResourceWithRetry(defaultUri, integrity) {
+            let lastError;
+            for (let attempt = 0; attempt < 3; attempt++) {
+                try {
+                    const response = await fetch(defaultUri + '.br', { cache: 'no-cache' });
+                    if (response.ok) {
+                        return { bytes: await response.arrayBuffer(), compressed: true };
+                    }
+                    lastError = new Error(`Failed to load ${defaultUri}.br (${response.status}).`);
+                } catch (error) {
+                    lastError = error;
+                }
+
+                if (attempt < 2) {
+                    await new Promise(resolve => setTimeout(resolve, 300 * (attempt + 1)));
+                }
+            }
+
+            const fallback = await fetch(defaultUri, { cache: 'no-cache', integrity: integrity });
+            if (fallback.ok) {
+                return { bytes: await fallback.arrayBuffer(), compressed: false };
+            }
+
+            throw lastError || new Error(`Failed to load ${defaultUri}.br.`);
+        }
+
         (async function () {
                     await loadDocsScript('decode.js');
                     window.BrotliDecodeBytes = bytes => new Uint8Array(BrotliDecode(new Int8Array(bytes)));
@@ -277,16 +303,13 @@
                 }
 
                 return (async function () {
-                    const compressedResponse = await fetch(defaultUri + '.br', { cache: 'no-cache' });
-                    if (!compressedResponse.ok) {
-                        return fetch(defaultUri, { cache: 'no-cache', integrity: integrity });
-                    }
-
-                    const compressedBuffer = await compressedResponse.arrayBuffer();
-                    const decompressedBytes = BrotliDecode(new Int8Array(compressedBuffer));
+                    const resource = await loadBootResourceWithRetry(defaultUri, integrity);
                     const contentType = type === 'dotnetwasm' ? 'application/wasm' : 'application/octet-stream';
+                    const content = resource.compressed
+                        ? BrotliDecode(new Int8Array(resource.bytes))
+                        : resource.bytes;
 
-                    return new Response(decompressedBytes, {
+                    return new Response(content, {
                         headers: { 'content-type': contentType }
                     });
                 })();
