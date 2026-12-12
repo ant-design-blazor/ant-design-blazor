@@ -9,7 +9,7 @@ import { compareArtifactSets, compareCss } from './style-diff.mjs';
 import { generateReactCssBaseline } from './react-css-baseline.mjs';
 import { generateIconCategoriesSource, syncAntDesignIconCategories } from './icon-categories.mjs';
 import { csharpTokenType, extractComponentTokenDefinitions, mergeDocumentedComponentTokens } from './component-tokens.mjs';
-import { syncGlobalTokenDocs } from './global-token-docs.mjs';
+import { globalTokenDefaults, syncGlobalTokenDocs } from './global-token-docs.mjs';
 import { collectComponentGlobalTokens, renderComponentGlobalTokenCatalog } from './component-global-tokens.mjs';
 import { renderSeedTokenDefaults } from './seed-token-defaults.mjs';
 import { generateReactThemeReference } from './react-theme-reference.mjs';
@@ -25,7 +25,7 @@ const usage = `Usage:
   node src/cli.mjs generate-theme-reference --antd-path <path> --output <react-theme-tokens.json>
   node src/cli.mjs sync-color-spec --antd-path <path> --output <ColorSpecCatalog.g.cs> [--check]
   node src/cli.mjs generate-preview-theme-catalog --ir <themes.json> --output <GeneratedPreviewThemes.cs>
-  node src/cli.mjs sync-v6 --antd-path <path> [--blazor-path <path>] [--output <path>]
+  node src/cli.mjs sync-v6 --antd-path <path> [--blazor-path <path>] [--revision <revision>] [--output <path>]
   node src/cli.mjs export-llms --docs-url <running-docs-site-url> --output <static-site-root>
   node src/cli.mjs generate-llms-tokens --ir <style-ir.json> --antd-path <path> --output <llms-tokens.json>
   node src/cli.mjs sync-semantic-dom --antd-path <path> [--blazor-path <path>] [--output <semantic-dom-catalog.json>] [--semantic-docs-path <react-_site>] [--semantic-md-output <path>]
@@ -634,7 +634,15 @@ async function syncV6(args) {
   const generatedComponents = resolve(args['component-output'] ?? join(blazorPath, 'components', 'theming', 'GeneratedComponentTokens.cs'));
   const generatedShortcuts = resolve(args['shortcuts-output'] ?? join(blazorPath, 'components', 'theming', 'ThemeTokenProperties.cs'));
   const generatedThemes = resolve(args['themes-output'] ?? join(blazorPath, 'components', 'theming', 'GeneratedPreviewThemes.cs'));
-  const revision = args.revision ?? 'master';
+  const revision = git(antdPath, ['rev-parse', 'HEAD']);
+  if (args.revision && revision !== git(antdPath, ['rev-parse', '--verify', `${args.revision}^{commit}`])) {
+    throw new Error(`React checkout is at ${revision}. Check out ${args.revision} before syncing.`);
+  }
+  const metadataPath = join(antdPath, 'components/version/token-meta.json');
+  const metadata = await readJson(metadataPath, 'React token metadata (run npm run token:meta)');
+  const reference = await generateReactThemeReference(antdPath);
+  const defaults = globalTokenDefaults(metadata, reference);
+  const defaultValuesPath = join(blazorPath, 'docs/antd-v6/react-global-token-defaults.json');
   const irOutput = join(output, 'ir');
   const baselineOutput = join(output, 'react-baseline');
   const iconCategoriesOutput = join(output, 'icon-categories.tsv');
@@ -647,14 +655,17 @@ async function syncV6(args) {
   await generateCsharpTokens({ ir: join(irOutput, 'style-ir.json'), output: generatedComponents, 'antd-path': antdPath });
   await generateCsharpThemeTokens({ 'antd-path': antdPath, output: generatedTheme, 'shortcuts-output': generatedShortcuts });
   const themeReference = join(blazorPath, 'tests/AntDesign.Tests/Theming/Fixtures/react-theme-tokens.json');
-  await generateReactThemeReference(antdPath, themeReference);
+  await mkdir(dirname(themeReference), { recursive: true });
+  await writeFile(themeReference, `${JSON.stringify(reference, null, 2)}\n`, 'utf8');
+  await mkdir(dirname(defaultValuesPath), { recursive: true });
+  await writeFile(defaultValuesPath, `${JSON.stringify(defaults, null, 2)}\n`, 'utf8');
   const globalTokenCount = await syncGlobalTokenDocs({
-    metadataPath: join(antdPath, 'components/version/token-meta.json'),
-    defaultValuesPath: join(blazorPath, 'docs/antd-v6/react-global-token-defaults.json'),
+    metadataPath,
+    defaultValuesPath,
     englishPaths: [join(blazorPath, 'docs/customize-theme.en-US.md'), join(blazorPath, 'site/AntDesign.Docs/wwwroot/docs/customize-theme.en-US.md')],
     chinesePaths: [join(blazorPath, 'docs/customize-theme.zh-CN.md'), join(blazorPath, 'site/AntDesign.Docs/wwwroot/docs/customize-theme.zh-CN.md')],
   });
-  await writeLlmsTokenInputs({ ir: join(irOutput, 'style-ir.json'), antdPath, output: join(blazorPath, 'docs/antd-v6/llms-tokens.json') });
+  await writeLlmsTokenInputs({ ir: join(irOutput, 'style-ir.json'), antdPath, defaults, output: join(blazorPath, 'docs/antd-v6/llms-tokens.json') });
   await generatePreviewThemeCatalog({ ir: join(irOutput, 'themes.json'), 'antd-path': antdPath, output: generatedThemes });
   const structure = await verifyGeneratedStructure({
     antdPath,
@@ -688,6 +699,7 @@ async function syncV6(args) {
       components: relative(blazorPath, generatedComponents),
       theme: relative(blazorPath, generatedTheme),
       themeReference: relative(blazorPath, themeReference),
+      globalTokenDefaults: relative(blazorPath, defaultValuesPath),
       shortcuts: relative(blazorPath, generatedShortcuts),
       themes: relative(blazorPath, generatedThemes),
       globalTokenDocs: [relative(blazorPath, join(blazorPath, 'docs/customize-theme.en-US.md')), relative(blazorPath, join(blazorPath, 'docs/customize-theme.zh-CN.md'))],
@@ -702,7 +714,7 @@ async function syncV6(args) {
   console.log(JSON.stringify({ output, revision: manifest.upstream.revision, generatedComponents, generatedTheme, baselineOutput, iconCategories, iconCategoriesSourceOutput, globalTokenCount }, null, 2));
 }
 
-async function writeLlmsTokenInputs({ ir: irPath, antdPath, output: outputPath }) {
+async function writeLlmsTokenInputs({ ir: irPath, antdPath, defaults, output: outputPath }) {
   const ir = await readJson(irPath, 'style IR');
   const metadata = await readJson(join(antdPath, 'components/version/token-meta.json'), 'React Design Token metadata');
   const tokenData = await readJson(join(antdPath, 'components/version/token.json'), 'React component token usage');
@@ -723,8 +735,8 @@ async function writeLlmsTokenInputs({ ir: irPath, antdPath, output: outputPath }
   const data = {
     schemaVersion: 1, componentTokens, globalTokens,
     globalUsage: collectComponentGlobalTokens(tokenData, metadata),
-    // ThemeConfig resolves algorithm-derived defaults; keep this generated baseline while refreshing its metadata.
-    defaultValues: existing.defaultValues ?? {},
+    // Preserve extra Blazor values while refreshing the public React tokens.
+    defaultValues: { ...existing.defaultValues, ...(defaults ?? globalTokenDefaults(metadata, await generateReactThemeReference(antdPath))) },
   };
   await mkdir(dirname(existingPath), { recursive: true });
   await writeFile(existingPath, `${JSON.stringify(data, null, 2)}\n`, 'utf8');

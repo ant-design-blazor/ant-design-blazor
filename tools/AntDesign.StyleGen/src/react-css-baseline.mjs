@@ -5,11 +5,7 @@ import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import Module from 'node:module';
 import { createArtifact, createBaseline, sha256, writeBaseline } from './baseline.mjs';
-
-const THEME_ORDER = [
-  'light', 'dark', 'mui', 'shadcn', 'bootstrap', 'cartoon', 'illustration',
-  'glass', 'geek', 'lark', 'blossom', 'v4', 'serene',
-];
+import { extractPreviewThemeMetadata } from './preview-theme-metadata.mjs';
 
 const COMPONENT_ALIASES = {
   'back-top': 'FloatButton',
@@ -131,7 +127,9 @@ async function discoverThemes(root) {
     Progress: extractObject(indexSource, 'darkPreviewProgressToken', { DEFAULT_COLOR: '#1677FF' }),
   };
   const themes = [];
-  for (const key of THEME_ORDER) {
+  const catalog = extractPreviewThemeMetadata(indexSource);
+  if (!catalog.length) throw new Error('React preview theme catalog is empty');
+  for (const { key } of catalog) {
     if (key === 'light' || key === 'dark') {
       themes.push({ key, algorithm: key === 'dark' ? 'darkAlgorithm' : 'defaultAlgorithm', token: {}, components: mergeObjects(shared, key === 'dark' ? dark : {}) });
       continue;
@@ -156,17 +154,24 @@ function discoverDocsThemeModes() {
 }
 
 function loadReactRuntime(root) {
+  const require = createRequire(join(root, 'package.json'));
+  // Use the checkout's TSX loader for .ts/.tsx files and extensionless imports.
+  const unregister = require('tsx/cjs/api').register();
   const originalResolve = Module._resolveFilename;
   const componentsEntry = join(root, 'components', 'index.ts');
   Module._resolveFilename = function resolveFilename(request, ...args) {
     if (request === 'antd') return componentsEntry;
     return originalResolve.call(this, request, ...args);
   };
-  const require = createRequire(join(root, 'package.json'));
-  const React = require('react');
-  const antd = require(componentsEntry);
-  const extractor = require('@ant-design/static-style-extract');
-  return { React, antd, extractStyle: extractor.extractStyle };
+  try {
+    const React = require('react');
+    const antd = require(componentsEntry);
+    const extractor = require('@ant-design/static-style-extract');
+    return { React, antd, extractStyle: extractor.extractStyle };
+  } finally {
+    Module._resolveFilename = originalResolve;
+    unregister();
+  }
 }
 
 function renderCss(runtime, theme, includes) {

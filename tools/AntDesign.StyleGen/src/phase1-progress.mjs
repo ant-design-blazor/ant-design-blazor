@@ -2,12 +2,12 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { extractPreviewThemeMetadata } from './preview-theme-metadata.mjs';
 import { getSemanticCatalogCoverage } from './semantic-catalog-coverage.mjs';
 
 const repoRoot = process.argv[2] ?? process.cwd();
 const output = process.argv[3] ?? path.join(repoRoot, 'docs/antd-v6/phase1-progress.json');
 const readJson = relative => JSON.parse(fs.readFileSync(path.join(repoRoot, relative), 'utf8'));
-const countFiles = (relative, pattern) => fs.readdirSync(path.join(repoRoot, relative)).filter(name => pattern.test(name)).length;
 
 const inventory = readJson('docs/antd-v6/semantic-dom-inventory.json');
 const styleIr = readJson('.vibedev/generated/antd-v6/ir/style-ir.json');
@@ -21,7 +21,10 @@ const structureMigrated = semanticEntries.filter(entry => entry.migrationStatus 
 const semanticCoverage = getSemanticCatalogCoverage(inventory, semanticCatalog, semanticMdCatalog);
 const metric = (total, migrated) => ({ total, migrated, pending: Math.max(total - migrated, 0) });
 
-const reactComponentsRoot = path.resolve(repoRoot, inventory.source?.path ?? '../ant-design/components');
+const reactComponentsRoot = process.argv[4] ? path.resolve(process.argv[4], 'components')
+  : path.resolve(repoRoot, inventory.source?.path ?? '../ant-design/components');
+const previewThemes = extractPreviewThemeMetadata(fs.readFileSync(
+  path.resolve(reactComponentsRoot, '../.dumi/pages/index/components/ThemePreview/previewThemes/index.ts'), 'utf8'));
 const componentsPage = fs.readFileSync(path.join(repoRoot, 'site/AntDesign.Docs/Pages/Components.razor'), 'utf8');
 const componentTokenRenderer = fs.readFileSync(path.join(repoRoot, 'site/AntDesign.Docs/Components/ComponentTokenDocumentation.razor'), 'utf8');
 const generatedComponentTokens = fs.readFileSync(path.join(repoRoot, 'components/theming/GeneratedComponentTokens.cs'), 'utf8');
@@ -108,7 +111,8 @@ const report = {
   },
   css: {
     components: metric(inventory.scope.cssComponents, Array.isArray(styleIr.styles) ? styleIr.styles.length : 0),
-    themes: metric(13, countFiles('components/wwwroot/css/antd-v6', /^.+\.css$/)),
+    themes: metric(previewThemes.length, previewThemes.filter(({ key }) =>
+      fs.existsSync(path.join(repoRoot, 'components/wwwroot/css/antd-v6', `${key}.css`))).length),
     algorithms: metric(3, implementedAlgorithms.length),
   },
   semanticDom: {
@@ -122,7 +126,7 @@ const report = {
   },
   documentation: {
     semanticPreview: metric(1, fs.existsSync(path.join(repoRoot, 'site/AntDesign.Docs/Components/SemanticDomPreview.razor')) ? 1 : 0),
-    themePreview: metric(1, fs.existsSync(path.join(repoRoot, 'site/AntDesign.Docs/Pages/ThemeMigrationPreview.razor')) ? 1 : 0),
+    themePreview: metric(1, fs.existsSync(path.join(repoRoot, 'site/AntDesign.Docs/Components/HomeThemePreview.razor')) ? 1 : 0),
     componentTokenPages: metric(componentTokenDocs.length, tokenDocsComplete),
     componentTokenRows: metric(expectedDocumentedTokens.length, expectedDocumentedTokens.length - tokenMetadataParity.missingDocumentedRows.length),
     componentGlobalTokenPages: metric(globalUsageComponents.length, globalSectionIsWired ? globalUsageComponents.filter(component =>

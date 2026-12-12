@@ -38,6 +38,15 @@ function renderTokenValue(token, value) {
   return `<code>${escapeHtml(text)}</code>`;
 }
 
+export function globalTokenDefaults(metadata, reference) {
+  const names = Object.keys(metadata?.global ?? {});
+  if (!names.length) throw new Error('React token metadata must contain a global token map');
+  const values = reference.scenarios.find(scenario => scenario.id === 'default')?.expected;
+  const missing = names.filter(name => values?.[name] == null);
+  if (missing.length) throw new Error(`Missing React default values for: ${missing.join(', ')}`);
+  return Object.fromEntries(names.map(name => [name, String(values[name]).replace(/\s+/g, ' ').trim()]));
+}
+
 export function renderGlobalTokenReference(metadata, language, defaultValues = {}) {
   if (!metadata || typeof metadata !== 'object' || !metadata.global || typeof metadata.global !== 'object') {
     throw new Error('React token metadata must contain a global token map');

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { renderGlobalTokenReference } from '../src/global-token-docs.mjs';
+import { globalTokenDefaults, renderGlobalTokenReference } from '../src/global-token-docs.mjs';
 
 const metadata = {
   global: {
@@ -43,4 +43,19 @@ test('global token reference renders upstream defaults and visual color/motion p
 
 test('global token reference rejects incomplete React metadata', () => {
   assert.throws(() => renderGlobalTokenReference({}, 'en-US'), /global token map/);
+});
+
+test('global defaults come from the React default scenario and only include documented tokens', () => {
+  const result = globalTokenDefaults(metadata, { scenarios: [
+    { id: 'dark', expected: { colorPrimary: '#000' } },
+    { id: 'default', expected: { colorPrimary: '#123456', controlHeight: 0, colorText: 'rgba(0,\n  0, 0, 0.88)', privateValue: 1 } },
+  ] });
+  assert.deepEqual(result, { colorPrimary: '#123456', controlHeight: '0', colorText: 'rgba(0, 0, 0, 0.88)' });
+  assert.match(renderGlobalTokenReference(metadata, 'zh-CN', result), /background-color:#123456/);
+});
+
+test('missing defaults fail the sync instead of reusing an outdated value', () => {
+  assert.throws(() => globalTokenDefaults(metadata, { scenarios: [
+    { id: 'default', expected: { colorPrimary: '#123456' } },
+  ] }), /controlHeight, colorText/);
 });
