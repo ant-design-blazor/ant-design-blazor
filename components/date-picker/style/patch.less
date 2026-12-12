@@ -21,3 +21,9 @@ div.@{picker-prefix-cls}-date-panel-show-week {
     }
   }
 }
+
+// Keep disabled dates non-interactive while showing the disabled cursor.
+.@{picker-prefix-cls}-cell-disabled {
+  cursor: not-allowed;
+  pointer-events: auto;
+}
