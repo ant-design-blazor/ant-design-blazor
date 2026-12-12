@@ -233,7 +233,77 @@
             });
         }
 
-        async function loadBootResourceWithRetry(defaultUri, integrity) {
+        async function fetchByteRange(url, start, end) {
+            let lastError;
+            for (let attempt = 0; attempt < 3; attempt++) {
+                const controller = new AbortController();
+                const timeout = setTimeout(() => controller.abort(), 45000);
+                try {
+                    const response = await fetch(url, {
+                        cache: 'no-cache',
+                        headers: { Range: `bytes=${start}-${end}` },
+                        signal: controller.signal
+                    });
+                    if (response.status !== 206) {
+                        throw new Error(`Range request failed with status ${response.status}.`);
+                    }
+                    const bytes = new Uint8Array(await response.arrayBuffer());
+                    if (bytes.length !== end - start + 1) {
+                        throw new Error('Range request returned an incomplete response.');
+                    }
+                    return { bytes, contentRange: response.headers.get('content-range') };
+                } catch (error) {
+                    lastError = error;
+                    if (attempt < 2) {
+                        await new Promise(resolve => setTimeout(resolve, 300 * (attempt + 1)));
+                    }
+                } finally {
+                    clearTimeout(timeout);
+                }
+            }
+
+            throw lastError || new Error('Unable to download a WASM byte range.');
+        }
+
+        async function loadWasmWithRanges(url) {
+            const chunkSize = 4 * 1024 * 1024;
+            const firstEnd = chunkSize - 1;
+            const firstChunk = await fetchByteRange(url, 0, firstEnd);
+            const totalSize = Number(firstChunk.contentRange?.split('/').pop());
+            if (!Number.isSafeInteger(totalSize) || totalSize <= firstChunk.bytes.length) {
+                throw new Error('The WASM response did not include a valid content range.');
+            }
+
+            const chunkCount = Math.ceil(totalSize / chunkSize);
+            const chunks = [firstChunk.bytes];
+            for (let start = chunkSize; start < totalSize; start += chunkSize) {
+                const end = Math.min(start + chunkSize - 1, totalSize - 1);
+                chunks.push(fetchByteRange(url, start, end).then(result => result.bytes));
+            }
+
+            const completedChunks = await Promise.all(chunks);
+            const combined = new Uint8Array(totalSize);
+            let offset = 0;
+            for (const chunk of completedChunks) {
+                combined.set(chunk, offset);
+                offset += chunk.length;
+            }
+            if (offset !== totalSize || chunkCount !== completedChunks.length) {
+                throw new Error('The WASM range responses did not cover the full file.');
+            }
+
+            return combined.buffer;
+        }
+
+        async function loadBootResourceWithRetry(defaultUri, integrity, type) {
+            if (type === 'dotnetwasm') {
+                try {
+                    return { bytes: await loadWasmWithRanges(defaultUri + '.br'), compressed: true };
+                } catch (error) {
+                    console.warn('Chunked WASM download failed; retrying as a full response.', error);
+                }
+            }
+
             let lastError;
             for (let attempt = 0; attempt < 3; attempt++) {
                 try {
@@ -303,7 +373,7 @@
                 }
 
                 return (async function () {
-                    const resource = await loadBootResourceWithRetry(defaultUri, integrity);
+                    const resource = await loadBootResourceWithRetry(defaultUri, integrity, type);
                     const contentType = type === 'dotnetwasm' ? 'application/wasm' : 'application/octet-stream';
                     const content = resource.compressed
                         ? BrotliDecode(new Int8Array(resource.bytes))
