@@ -42,7 +42,7 @@
 
 @if (RenderExtraFooter != null && !IsRange)
 {
-    <div class="@(PrefixCls)-footer">
+    <div class="@PanelClass("footer", $"{PrefixCls}-footer")" style="@PanelStyle("footer")">
         <div class="@(PrefixCls)-footer-extra">
             @RenderExtraFooter
         </div>

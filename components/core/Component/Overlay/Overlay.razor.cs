@@ -596,12 +596,12 @@ namespace AntDesign.Internal
                         _overlayMeasuredWidthStyle = $"box-sizing:border-box;width:{immediateState.Width}px;min-width:{minWidth}px{maxWidth}";
                     }
                     _hasAddOverlayToBody = true;
-                    _overlayStyle = (UseCssZIndex ? _position.PositionCssWithoutZIndex : _position.PositionCss)
-                                    + GetOverlayTransformOrigin();
                     if (_position.Placement != Trigger.GetPlacementType().Placement)
                     {
                         Trigger.ChangePlacementForShow(PlacementType.Create(_position.Placement));
                     }
+                    _overlayStyle = (UseCssZIndex ? _position.PositionCssWithoutZIndex : _position.PositionCss)
+                                    + GetOverlayTransformOrigin();
                     _recurenceGuard = 0;
                     return;
                 }
@@ -675,11 +675,11 @@ namespace AntDesign.Internal
                 else if (_position is not null)
                 {
                     _hasAddOverlayToBody = true;
-                    _overlayStyle = (UseCssZIndex ? _position.PositionCssWithoutZIndex : _position.PositionCss) + GetOverlayTransformOrigin();
                     if (_position.Placement != Trigger.GetPlacementType().Placement)
                     {
                         Trigger.ChangePlacementForShow(PlacementType.Create(_position.Placement));
                     }
+                    _overlayStyle = (UseCssZIndex ? _position.PositionCssWithoutZIndex : _position.PositionCss) + GetOverlayTransformOrigin();
                 }
             }
             else

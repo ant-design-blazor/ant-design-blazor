@@ -46,7 +46,7 @@ The following APIs are shared by DatePicker, YearPicker, MonthPicker, RangePicke
 | disabled | determine whether the DatePicker is disabled | boolean | false |  |
 | disabledDate | specify the date that cannot be selected | (currentDate: moment) => boolean | - |  |
 | dropdownClassName | to customize the className of the popup calendar | string | - |  |
-| getPopupContainer | to set the container of the floating layer, while the default is to create a `div` element in `body` | function(trigger) | - |  |
+| GetPopupContainer | Choose the container for the panel from the trigger element. | `Func<ElementReference, ElementReference>` | - |  |
 | locale | Localization configuration. Note: do not change the order of days in the ShortWeekDays array. The wrong order will result in the incorrect day headers. | object | [default](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/locales/en-US.json) |  |
 | mode（TODO） | picker panel mode（[Cannot select year or month anymore?](/docs/react/faq#When-set-mode-to-DatePicker/RangePicker,-cannot-select-year-or-month-anymore?) | `time` \| `date` \| `month` \| `year` \| `decade` | - |  |
 | open | open state of picker | boolean | - |  |
@@ -54,7 +54,7 @@ The following APIs are shared by DatePicker, YearPicker, MonthPicker, RangePicke
 | picker | Set picker type | `date` \| `week` \| `month` \| `quarter` (4.1.0) \| `year` | `date` |  |
 | placeholder | placeholder of date input | string\|RangePicker\[] | - |  |
 | Placement | The position where the selection box pops up | `bottomLeft` `bottomRight` `topLeft` `topRight` | bottomLeft |  |
-| popupStyle | to customize the style of the popup calendar | CSSProperties | {} |  |
+| ClassNames / Styles | Set a class or inline style per semantic slot, including `popup.root`, `popup.container`, `popup.header`, `popup.body`, `popup.content`, `popup.item` and `popup.footer`. | `IReadOnlyDictionary<string, string>` | - |  |
 | size | determine the size of the input box, the height of `large` and `small`, are 40px and 24px respectively, while default size is 32px | `large` \| `middle` \| `small` | - |  |
 | bordered | whether has border style | Boolean | true |  |
 | Prefix | Custom content displayed before the picker input | RenderFragment | - |  |

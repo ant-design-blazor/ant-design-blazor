@@ -12,6 +12,29 @@
     }
 
     [Fact]
+    public void Popup_alias_and_individual_slots_reach_the_rendered_calendar()
+    {
+        JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
+        JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true)
+            .SetResult(new OverlayPosition());
+        var slots = new[] { "root", "container", "header", "body", "content", "item", "footer" };
+        var classes = slots.ToDictionary(slot => $"popup.{slot}", slot => $"marker-{slot}");
+        var styles = slots.ToDictionary(slot => $"popup.{slot}", slot => $"--marker-{slot}:1");
+        classes["popup"] = "legacy-popup";
+        styles["popup"] = "--legacy:1";
+        var cut = Render<AntDesign.DatePicker<DateTime?>>(@<DatePicker TValue="DateTime?" Open ClassNames="classes" Styles="styles" />);
+
+        var popup = cut.WaitForElement(".ant-picker-dropdown.legacy-popup");
+        Assert.Contains("--legacy:1", popup.GetAttribute("style"));
+        foreach (var slot in slots)
+        {
+            var element = cut.Find(".marker-" + slot);
+            Assert.Contains("--marker-" + slot + ":1", element.GetAttribute("style"));
+        }
+        Assert.Equal(42, cut.FindAll(".ant-picker-cell.marker-item").Count);
+    }
+
+    [Fact]
     public void Date_picker_uses_the_v6_panel_semantic_structure()
     {
         JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);

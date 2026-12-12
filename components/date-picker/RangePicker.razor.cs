@@ -99,7 +99,9 @@ namespace AntDesign
             await base.Blur(index);
         }
 
-        private bool ShowFooter => !IsShowTime && (RenderExtraFooter != null || ShowRanges);
+        private bool ShowFooter => !HasTimeInput && (NeedConfirm || RenderExtraFooter != null || ShowRanges);
+
+        private bool CanConfirmRange => GetIndexValue(0) is DateTime start && GetIndexValue(1) is DateTime end && start <= end;
 
         private bool ShowRanges => Ranges is { Count: > 0 };
 

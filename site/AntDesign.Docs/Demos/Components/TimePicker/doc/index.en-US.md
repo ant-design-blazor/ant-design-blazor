@@ -21,3 +21,10 @@ There are four types of values supported:
 - DateTimeOffset
 - DateOnly
 - TimeOnly
+
+Use `RangePicker` with `Picker="DatePickerType.Time"` for a time interval. The following options apply to both modes.
+
+| Property | Description | Type | Default | Version |
+| --- | --- | --- | --- | --- |
+| GetPopupContainer | Choose the container for the panel from the trigger element. | `Func<ElementReference, ElementReference>` | - |  |
+| ClassNames / Styles | Set a class or inline style per semantic slot, including `popup.root`, `popup.container`, `popup.content`, `popup.item` and `popup.footer`. | `IReadOnlyDictionary<string, string>` | - |  |

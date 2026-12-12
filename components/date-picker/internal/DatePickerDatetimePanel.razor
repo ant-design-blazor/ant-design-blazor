@@ -9,7 +9,7 @@
     DateTime startDate = DayOfWeekHelper.GetWeekStartDate(monthFirstDayDate, Locale.FirstDayOfWeek, out int skipDays);
 }
 
-<div class='@($"{PrefixCls}-datetime-panel")' @ref="Ref">
+<div class="@(IsShowTime ? $"{PrefixCls}-datetime-panel" : $"{PrefixCls}-panel")" tabindex="0" @ref="Ref">
     @if (IsShowTime)
     {
         <DatePickerTemplate TValue="TValue"
@@ -40,7 +40,7 @@
                 </tr>
             </RenderTableHeader>
             <RenderColValue Context="currentColDate">
-                @currentColDate.Day
+                @Calendar.GetDayOfMonth(currentColDate)
             </RenderColValue>
         </DatePickerTemplate>
     }
@@ -74,7 +74,7 @@
     <div class="@(PrefixCls)-time-panel">
         @if (Picker == DatePickerType.Date)
         {
-            <div class="@(PrefixCls)-header">
+            <div class="@PanelClass("header", $"{PrefixCls}-header")" style="@PanelStyle("header")">
                 <div class="@(PrefixCls)-header-view">
                     @localValue <br />
                 </div>
@@ -91,17 +91,17 @@
 
                     @for (int hour = 0; hour < (use12Hours ? 12 : 24); hour += Math.Max(1, HourStep))
                     {
-                        var viewTime = startTime;
+                        var viewTime = startTime.AddHours(hour);
 
                         bool disabled = disabledTime._disabledHours.Contains(hour + hoursOffset);
                         string isSelectedCls = selected(viewTime.Hour + hoursOffset, Value?.Hour);
                         string disabledCls = disabled ? $"{PrefixCls}-time-panel-cell-disabled" : "";
-                        var hourValue=use12Hours && hour==0? 12 :  hour;
+                        var hourValue = use12Hours && hour == 0 ? 12 : hour;
 
                         <li @ref="@_hours[hourValue]" class="@SemanticClass("popup.item", $"{PrefixCls}-time-panel-cell @isSelectedCls @disabledCls")" style="@SemanticStyle("popup.item")"
                             @onmouseenter="e => { if (!disabled) OnPreviewHour(viewTime.AddHours(hoursOffset)); }" @onmouseleave="ResetPreviewValue">
                                 <div class="@(PrefixCls)-time-panel-cell-inner" @onclick="e => { if (!disabled) OnSelectHour(viewTime.AddHours(hoursOffset)); }">
-                                @hourValue
+                                @hourValue.ToString("D2", System.Globalization.CultureInfo.InvariantCulture)
                             </div>
                         </li>
                          
@@ -110,8 +110,6 @@
                             OnSelectHour(viewTime.AddHours(hoursOffset));
                             selectFirstHour = false;
                         }
-
-                        startTime = startTime.AddHours(1);
                     }
                 </ul>
             }
@@ -120,7 +118,7 @@
                 <ul @ref="@_minutesParent" class="@(PrefixCls)-time-panel-column" style="position: relative;">
                     @for (int minute = 0; minute < 60; minute += Math.Max(1, MinuteStep))
                     {
-                        var viewTime = startTime;
+                        var viewTime = startTime.AddMinutes(minute);
                         bool disabled = disabledTime._disabledMinutes.Contains(minute);
                         string isSelectedCls = selected(viewTime.Minute, Value?.Minute);
                         string disabledCls = disabled ? $"{PrefixCls}-time-panel-cell-disabled" : "";
@@ -128,11 +126,9 @@
                         <li @ref="@_minutes[viewTime.Minute]" class="@SemanticClass("popup.item", $"{PrefixCls}-time-panel-cell @isSelectedCls @disabledCls")" style="@SemanticStyle("popup.item")"
                             @onmouseenter="e => { if (!disabled) OnPreviewMinute(viewTime); }" @onmouseleave="ResetPreviewValue">
                             <div class="@(PrefixCls)-time-panel-cell-inner" @onclick="e => { if (!disabled) OnSelectMinute(viewTime); }">
-                                @minute
+                                @minute.ToString("D2", System.Globalization.CultureInfo.InvariantCulture)
                             </div>
                         </li>
-
-                        startTime = startTime.AddMinutes(1);
                     }
                 </ul>
             }
@@ -141,7 +137,7 @@
                 <ul @ref="_secondsParent" class="@(PrefixCls)-time-panel-column" style="position: relative;">
                     @for (int second = 0; second < 60; second += Math.Max(1, SecondStep))
                     {
-                        var viewTime = startTime;
+                        var viewTime = startTime.AddSeconds(second);
                         bool disabled = disabledTime._disabledSeconds.Contains(second);
                         string isSelectedCls = selected(viewTime.Second, Value?.Second);
                         string disabledCls = disabled ? $"{PrefixCls}-time-panel-cell-disabled" : "";
@@ -149,11 +145,9 @@
                         <li @ref="@_seconds[viewTime.Second]" class="@SemanticClass("popup.item", $"{PrefixCls}-time-panel-cell @isSelectedCls @disabledCls")" style="@SemanticStyle("popup.item")"
                             @onmouseenter="e => { if (!disabled) OnPreviewSecond(viewTime); }" @onmouseleave="ResetPreviewValue">
                             <div class="@(PrefixCls)-time-panel-cell-inner" @onclick="e => { if (!disabled) OnSelectSecond(viewTime); }">
-                                @second
+                                @second.ToString("D2", System.Globalization.CultureInfo.InvariantCulture)
                             </div>
                         </li>
-
-                        startTime = startTime.AddSeconds(1);
                     }
                 </ul>
             }
@@ -187,7 +181,7 @@
 </div>
 @if (ShowFooter)
 {
-  <div class="@(PrefixCls)-footer">
+  <div class="@PanelClass("footer", $"{PrefixCls}-footer")" style="@PanelStyle("footer")">
 
     @if (RenderExtraFooter != null)
     {
@@ -198,14 +192,14 @@
 
     @if (ShowRanges)
     {
-      <ul class="@(PrefixCls)-ranges">
+      <div class="@(PrefixCls)-ranges">
         @if (Ranges != null)
         {
           @foreach (var range in Ranges)
           {
-            <li class="ant-picker-preset" @onmouseout="()=>HandleRangeItemOut(range.Value)" @onmouseover="()=>HandleRangeItemOver(range.Value)">
+            <span class="ant-picker-preset" @onmouseout="()=>HandleRangeItemOut(range.Value)" @onmouseover="()=>HandleRangeItemOver(range.Value)">
               <span class="ant-tag ant-tag-blue" @onclick="()=>HandleRangeItemClicked(range.Value)">@range.Key</span>
-            </li>
+            </span>
           }
         }
 
@@ -213,19 +207,12 @@
         {
           @if (ShowNow)
           {
-            <li class="@(PrefixCls)-now">
-              <a class="@(PrefixCls)-now-btn" @onclick="OnNowClick">
-                @Locale.Lang.Now
-              </a>
-            </li>
+            <button type="button" class="@(PrefixCls)-now" @onclick="OnNowClick">@Locale.Lang.Now</button>
           }
-          <li class="@(PrefixCls)-ok">
-            <Button Type="@ButtonType.Primary" Disabled="_isOkDisabled" Size="@ButtonSize.Small" OnClick="OnOkClick">
-              @Locale.Lang.Ok
-            </Button>
-          </li>
+          <Button Class="@($"{PrefixCls}-ok")" Type="@ButtonType.Primary" Disabled="@(Value is null)"
+                  Size="@ButtonSize.Small" OnClick="OnOkClick">@Locale.Lang.Ok</Button>
         }
-      </ul>
+      </div>
     }
 
     @if (!IsShowTime && ShowToday && Picker != DatePickerType.Time)

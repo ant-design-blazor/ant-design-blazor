@@ -11,6 +11,8 @@
                     BoundaryAdjustMode="@BoundaryAdjustMode"
                     Disabled="IsDisabled(0)"
                     PopupContainerSelector="@PopupContainerSelector"
+                    GetPopupContainer="@GetPopupContainer"
+                    OverlayStyle="@SemanticPopupStyle("popup.root")"
                     PopupWidthMode="content"
                     OnVisibleChange="OverlayVisibleChange"
                     OverlayAnimation="@(new OverlayAnimationOptions { Animation = "slide", Direction = "up" })"
@@ -24,19 +26,25 @@
                 <div class="@(PrefixCls)-panel-layout">
                     <div>
                         <DatePickerPanelChooser TValue="TValue" DatePicker="@this" OnSelect="async (date, index) => await OnSelect(date, index)" />
-                    </div>
                         @if (NeedConfirm && !HasTimeInput)
                         {
                             <div class="@SemanticClass("popup.footer", $"{PrefixCls}-footer")" style="@SemanticStyle("popup.footer")">
-                                <ul class="@(PrefixCls)-ranges">
-                                    <li class="@(PrefixCls)-ok">
-                                        <Button Type="@ButtonType.Primary" Size="@ButtonSize.Small" OnClick="OnOkClick">
-                                            @Locale.Lang.Ok
-                                        </Button>
-                                    </li>
-                                </ul>
+                                @if (RenderExtraFooter != null)
+                                {
+                                    <div class="@(PrefixCls)-footer-extra">@RenderExtraFooter</div>
+                                }
+                                <div class="@(PrefixCls)-ranges">
+                                    @if (ShowToday && Picker == DatePickerType.Date)
+                                    {
+                                        <button type="button" class="@(PrefixCls)-now" disabled="@IsDisabledDate(DateTime.Now)"
+                                                @onclick="OnNowClick">@Locale.Lang.Today</button>
+                                    }
+                                    <Button Class="@($"{PrefixCls}-ok")" Type="@ButtonType.Primary" Size="@ButtonSize.Small"
+                                            Disabled="@(GetIndexValue(0) == null)" OnClick="OnOkClick">@Locale.Lang.Ok</Button>
+                                </div>
                             </div>
                         }
+                    </div>
                 </div>
             </div>
         </Overlay>

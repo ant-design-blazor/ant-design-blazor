@@ -18,6 +18,16 @@ namespace AntDesign
 
         internal Calendar CalendarComponent => IsCalendar ? DatePicker as Calendar : null;
 
+        // Calendar shares the grid but exposes its slots directly, without the popup prefix.
+        internal string PanelClass(string slot, string baseClass) =>
+            CalendarComponent?.SemanticClass(slot, baseClass)
+            ?? (DatePicker as DatePickerBase<TValue>)?.SemanticClass("popup." + slot, baseClass)
+            ?? baseClass;
+
+        internal string PanelStyle(string slot) =>
+            CalendarComponent?.SemanticStyle(slot)
+            ?? (DatePicker as DatePickerBase<TValue>)?.SemanticStyle("popup." + slot);
+
         [Parameter]
         public string PrefixCls { get; set; }
 

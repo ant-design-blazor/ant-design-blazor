@@ -138,9 +138,9 @@
             ["width"] = "100%"
         };
 
-        if (Component.ToLowerInvariant() is "select" or "tree-select" or "auto-complete" or "cascader")
+        if (Component.ToLowerInvariant() is "select" or "tree-select" or "auto-complete" or "cascader" or "date-picker" or "time-picker")
         {
-            // React's SelectSemanticTemplate aligns its control at the top of
+            // React aligns selectors and pickers at the top of
             // the semantic preview column, whose list gives the row a 600px
             // height. Match that preview geometry for popup placement.
             content["alignItems"] = "flex-start";

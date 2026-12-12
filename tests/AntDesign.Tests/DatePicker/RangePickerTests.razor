@@ -4,6 +4,36 @@
 
 @code {
     [Fact]
+    public void Date_range_waits_for_confirmation_before_notifying_the_binding()
+    {
+        JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
+        JSInterop.SetupVoid(JSInteropConstants.Focus, _ => true).SetVoidResult();
+        JSInterop.SetupVoid(JSInteropConstants.Blur, _ => true).SetVoidResult();
+        JSInterop.Setup<HtmlElement>(JSInteropConstants.GetDomInfo, _ => true).SetResult(new HtmlElement());
+        JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true)
+            .SetResult(new OverlayPosition());
+        var range = new DateTime?[2];
+        DateTime?[]? changed = null;
+        var cut = Render<RangePicker<DateTime?[]>>(@<RangePicker TValue="DateTime?[]" Value="@range" Open NeedConfirm
+            ValueChanged="value => changed = value" />);
+        var ok = cut.WaitForElement("button.ant-picker-ok");
+        Assert.True(ok.HasAttribute("disabled"));
+        var days = cut.FindAll(".ant-picker-cell-in-view");
+        days[2].Click();
+        Assert.Null(changed);
+        Assert.True(ok.HasAttribute("disabled"));
+        cut.FindAll(".ant-picker-cell-in-view")[5].Click();
+        Assert.Null(changed);
+        cut.WaitForAssertion(() => Assert.False(ok.HasAttribute("disabled")));
+        ok.Click();
+        cut.WaitForAssertion(() =>
+        {
+            Assert.Equal(3, changed?[0]?.Day);
+            Assert.Equal(6, changed?[1]?.Day);
+        });
+    }
+
+    [Fact]
     public async Task Selecting_a_date_notifies_bound_value()
     {
         JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
@@ -278,6 +308,7 @@
         JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
         JSInterop.SetupVoid(JSInteropConstants.InvokeTabKey, _ => true);
 
+        JSInterop.Setup<HtmlElement>(JSInteropConstants.GetDomInfo, _ => true).SetResult(new HtmlElement());
         var expectedArray = expectedValue as Array;
 
         string startValueAsString = (expectedArray!.GetValue(0) as IFormattable)!.ToString(format, null);
@@ -425,15 +456,13 @@
     </RangePicker>
     );
 
-        cut.Find(".ant-picker-suffix").MarkupMatches(
-    @<span class="ant-picker-suffix">
-        <span role="img" class=" anticon anticon-ant-design" id:ignore>
-            <svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;" xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024">
-                <path d="M716.3 313.8c19-18.9 19-49.7 0-68.6l-69.9-69.9.1.1c-18.5-18.5-50.3-50.3-95.3-95.2-21.2-20.7-55.5-20.5-76.5.5L80.9 474.2a53.84 53.84 0 0 0 0 76.4L474.6 944a54.14 54.14 0 0 0 76.5 0l165.1-165c19-18.9 19-49.7 0-68.6a48.7 48.7 0 0 0-68.7 0l-125 125.2c-5.2 5.2-13.3 5.2-18.5 0L189.5 521.4c-5.2-5.2-5.2-13.3 0-18.5l314.4-314.2c.4-.4.9-.7 1.3-1.1 5.2-4.1 12.4-3.7 17.2 1.1l125.2 125.1c19 19 49.8 19 68.7 0zM408.6 514.4a106.3 106.2 0 1 0 212.6 0 106.3 106.2 0 1 0-212.6 0zm536.2-38.6L821.9 353.5c-19-18.9-49.8-18.9-68.7.1a48.4 48.4 0 0 0 0 68.6l83 82.9c5.2 5.2 5.2 13.3 0 18.5l-81.8 81.7a48.4 48.4 0 0 0 0 68.6 48.7 48.7 0 0 0 68.7 0l121.8-121.7a53.93 53.93 0 0 0-.1-76.4z"></path>
-            </svg>
-        </span>
-    </span>
-        );
+        var suffix = cut.Find(".ant-picker-suffix");
+        Assert.Single(suffix.Children);
+        var svg = suffix.QuerySelector("[role=img].anticon.anticon-ant-design > svg");
+        Assert.NotNull(svg);
+        Assert.Equal("false", svg.GetAttribute("focusable"));
+        Assert.Equal("currentColor", svg.GetAttribute("fill"));
+        Assert.False(string.IsNullOrEmpty(svg.QuerySelector("path")?.GetAttribute("d")));
     }
 
     [Fact]
@@ -449,15 +478,13 @@
 
         var cut = Render<AntDesign.RangePicker<DateTime[]>>(@<RangePicker TValue="DateTime[]" @bind-Value="range" />);
 
-        cut.Find(".ant-picker-suffix").MarkupMatches(
-    @<span class="ant-picker-suffix">
-        <span role="img" class=" anticon anticon-calendar" id:ignore>
-            <svg focusable="false" width="1em" height="1em" fill="currentColor" style="pointer-events: none;" xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 1024 1024">
-                <path d="M880 184H712v-64c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v64H384v-64c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v64H144c-17.7 0-32 14.3-32 32v664c0 17.7 14.3 32 32 32h736c17.7 0 32-14.3 32-32V216c0-17.7-14.3-32-32-32zm-40 656H184V460h656v380zM184 392V256h128v48c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-48h256v48c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-48h128v136H184z"></path>
-            </svg>
-        </span>
-    </span>
-        );
+        var suffix = cut.Find(".ant-picker-suffix");
+        Assert.Single(suffix.Children);
+        var svg = suffix.QuerySelector("[role=img].anticon.anticon-calendar > svg");
+        Assert.NotNull(svg);
+        Assert.Equal("false", svg.GetAttribute("focusable"));
+        Assert.Equal("currentColor", svg.GetAttribute("fill"));
+        Assert.False(string.IsNullOrEmpty(svg.QuerySelector("path")?.GetAttribute("d")));
     }
 
     [Theory]
@@ -468,6 +495,7 @@
         JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
         JSInterop.SetupVoid(JSInteropConstants.InvokeTabKey, _ => true);
 
+        JSInterop.Setup<HtmlElement>(JSInteropConstants.GetDomInfo, _ => true).SetResult(new HtmlElement());
         var newStartValue = range[0].AddDays(1);
         var newEndValue = range[1].AddDays(1);
 

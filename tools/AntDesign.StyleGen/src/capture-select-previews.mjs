@@ -11,7 +11,9 @@ if (!source || !origin || !output) throw new Error('Set ANTD_PATH and pass docs 
 const require = createRequire(resolve(source, 'package.json'));
 const esbuild = createRequire(require.resolve('tsx'))('esbuild');
 const { PNG } = require('pngjs');
-const keys = ['auto-complete', 'cascader', 'tree-select', 'select'];
+const keys = ['auto-complete', 'cascader', 'tree-select', 'select', 'date-picker', 'time-picker'];
+const requested = process.argv.slice(4);
+for (const key of requested) if (!keys.includes(key)) throw new Error('Unknown component ' + key);
 const bundle = await esbuild.build({
   absWorkingDir: resolve(source), write: false, bundle: true, jsx: 'automatic',
   define: { 'process.env.NODE_ENV': '"production"' },
@@ -19,15 +21,17 @@ const bundle = await esbuild.build({
     resolveDir: resolve(source), loader: 'tsx',
     contents: `import { createRoot } from 'react-dom/client';
       ${keys.map((key, i) => `import Demo${i} from './components/${key}/demo/_semantic.tsx';`).join('\n')}
-      const Demo = [Demo0, Demo1, Demo2, Demo3][window.demoIndex];
+      const Demo = [${keys.map((_, i) => 'Demo' + i).join(',')}][window.demoIndex];
       createRoot(document.querySelector('main')).render(<Demo/>);`
   },
   plugins: [{
     name: 'docs-host',
     setup(build) {
       build.onResolve({ filter: /^antd$/ }, () => ({ path: resolve(source, 'components/index.ts') }));
-      build.onResolve({ filter: /^(?:\.\/SemanticPreview|\.\.\/\.\.\/hooks\/useLocale)$/ }, args => {
-        if (args.importer.endsWith('SelectSemanticTemplate.tsx')) return { path: args.path, namespace: 'host' };
+      build.onResolve({ filter: /\/(?:SemanticPreview|useLocale)$/ }, args => {
+        if (args.importer.endsWith('SelectSemanticTemplate.tsx') || args.importer.endsWith('date-picker/demo/_semantic.tsx')) {
+          return { path: args.path, namespace: 'host' };
+        }
       });
       // Only replace dumi's outer documentation and locale providers. Both
       // templates, their options and the underlying controls come from source.
@@ -45,6 +49,9 @@ const browser = await require('puppeteer').launch({ channel: 'chrome', pipe: tru
 const summary = {};
 try {
   for (const [index, key] of keys.entries()) {
+    const picker = key.endsWith('-picker');
+    if (requested.length && !requested.includes(key)) continue;
+    const control = picker ? 'ant-picker' : 'ant-select';
     const images = [];
     const stats = {};
     let originFraction;
@@ -59,24 +66,37 @@ try {
         // position the outer host, never change the control or its popup.
         await page.evaluate((id, [x, y]) => {
           window.demoIndex = id;
-          document.querySelector('main').style.margin = (120 + y) + 'px ' + (120 + x) + 'px';
+          Object.assign(document.querySelector('main').style, {
+            position: 'relative', left: x + 'px', top: y + 'px'
+          });
         }, index, originFraction);
         await page.addScriptTag({ content: bundle.outputFiles[0].text });
       } else {
-        await page.goto(new URL('/en-US/components/' + key.replaceAll('-', '') + '?theme=light#semantic-dom', origin).href,
-          { waitUntil: 'domcontentloaded' });
+        const url = new URL('/en-US/components/' + key.replaceAll('-', '') + '?theme=light#semantic-dom', origin);
+        const navigate = () => page.goto(url.href, { waitUntil: 'domcontentloaded' });
+        const response = await navigate().catch(async error => {
+          // Chromium can suspend network I/O while the host sleeps between samples.
+          if (!error.message.includes('net::ERR_NETWORK_IO_SUSPENDED')) throw error;
+          console.warn('Network suspended, retrying navigation to ' + url.href);
+          await new Promise(resolve => setTimeout(resolve, 1000));
+          return navigate();
+        });
+        if (!response?.ok()) throw new Error('HTTP ' + response?.status() + ' for ' + url.href);
         await page.addStyleTag(font);
         await page.waitForFunction(() => document.querySelector('[data-semantic-node] button[aria-pressed]')
           ?.getAttributeNames().some(name => name.startsWith('_bl_')));
       }
-      await page.waitForFunction(selector => document.querySelector(selector + ' .ant-select-dropdown')
-        ?.checkVisibility({ opacityProperty: true, visibilityProperty: true }), {}, scope);
+      await page.waitForFunction(selector => document.querySelector(selector)
+        ?.checkVisibility({ opacityProperty: true, visibilityProperty: true }), {}, scope + ' .' + control + '-dropdown');
       await page.evaluate(async () => { await document.fonts.ready; });
       await new Promise(resolve => setTimeout(resolve, 900));
-      const { rect, nodes, dom } = await page.evaluate(selector => {
+      const { rect, nodes, dom } = await page.evaluate((selector, control) => {
         const host = document.querySelector(selector);
-        const input = host.querySelector('.ant-select').getBoundingClientRect();
-        const slots = ['ant-select', 'ant-select-content', 'ant-select-input', 'ant-select-clear',
+        const input = host.querySelector('.' + control).getBoundingClientRect();
+        const slots = control === 'ant-picker'
+          ? ['ant-picker', 'ant-picker-input', 'ant-picker-dropdown', 'ant-picker-panel-container', 'ant-picker-header',
+            'ant-picker-body', 'ant-picker-content', 'ant-picker-cell', 'ant-picker-time-panel-cell', 'ant-picker-footer']
+          : ['ant-select', 'ant-select-content', 'ant-select-input', 'ant-select-clear',
           'ant-select-dropdown', 'ant-select-item', 'ant-cascader-menu', 'ant-select-tree-title'];
         const nodes = {};
         for (const slot of slots) {
@@ -90,16 +110,19 @@ try {
             opacity: css.opacity, background: css.backgroundColor, color: css.color };
         }
         return { rect: {x: input.x + scrollX, y: input.y + scrollY}, nodes, dom: host.innerHTML };
-      }, scope);
-      if (!nodes['ant-select-dropdown']?.rect[2]) throw new Error(key + ' has no measurable popup');
+      }, scope, control);
+      if (!nodes[control + '-dropdown']?.rect[2]) throw new Error(key + ' has no measurable popup');
       const fraction = [rect.x, rect.y].map(value => value - Math.round(value));
       if (side === 'blazor') originFraction = fraction;
+      else if (fraction.some((value, i) => value !== originFraction[i])) {
+        throw new Error(key + ' control origins do not align: ' + fraction + ' vs ' + originFraction);
+      }
       nodes.originFraction = fraction;
       const file = resolve(output, key + '-' + side);
       writeFileSync(file + '.html', dom);
       stats[side] = nodes;
       const png = await page.screenshot({ path: file + '.png', captureBeyondViewport: false,
-        clip: { x: Math.round(rect.x) - 8, y: Math.round(rect.y) - 8, width: 324, height: 236 } });
+        clip: { x: Math.round(rect.x) - 8, y: Math.round(rect.y) - 8, width: 324, height: picker ? 420 : 236 } });
       images.push(PNG.sync.read(Buffer.from(png)));
       await page.close();
     }
@@ -110,7 +133,7 @@ try {
       if ([0, 1, 2].some(c => Math.abs(a.data[i + c] - b.data[i + c]) > 16)) different++;
     }
     summary[key] = { ...stats, different, pixels: a.width * a.height };
-    console.log(key, stats.react['ant-select-dropdown'].rect, stats.blazor['ant-select-dropdown'].rect, different);
+    console.log(key, stats.react[control + '-dropdown'].rect, stats.blazor[control + '-dropdown'].rect, different);
   }
   writeFileSync(resolve(output, 'comparison.json'), JSON.stringify(summary, null, 2));
 } finally {

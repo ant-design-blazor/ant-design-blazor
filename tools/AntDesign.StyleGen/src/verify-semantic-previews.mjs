@@ -51,7 +51,7 @@ async function inspectPreview() {
   return results;
 }
 
-async function inspectSelect(component) {
+async function inspectControl(component) {
   const root = document.querySelector(`[data-semantic-component="${component}"]`);
   const auto = component === 'auto-complete';
   const tree = component === 'tree-select';
@@ -65,10 +65,50 @@ async function inspectSelect(component) {
     throw new Error(message);
   };
   const checked = [];
+  const checkSlots = async (items, mode, restored) => {
+    for (const item of items) {
+      const name = item.dataset.semanticNode;
+      const pin = item.querySelector('button[aria-pressed]');
+      const target = () => [...content.querySelectorAll(item.dataset.selector)].find(el =>
+        el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && el.getBoundingClientRect().width > 0);
+      const painted = el => el && getComputedStyle(el).outlineWidth === '2px';
+      pin.click();
+      await waitFor(() => pin.getAttribute('aria-pressed') === 'true' && painted(target()), mode + ' highlight ' + name);
+      if (!target().classList.contains('semantic-mark-' + name.replaceAll('.', '-'))) {
+        throw new Error('Missing ClassNames mapping on ' + name);
+      }
+      if (target().style.getPropertyValue('--semantic-mark-' + name.replaceAll('.', '-')).trim() !== '1') {
+        throw new Error('Missing Styles mapping on ' + name);
+      }
+      if (name.startsWith('popup.') && [...document.querySelectorAll(item.dataset.selector)]
+        .some(el => !root.contains(el) && painted(el))) throw new Error('Highlight outside preview ' + name);
+      if (name === 'placeholder' && !content.querySelector('.ant-select-content').innerText.includes('Please select')) throw new Error('Missing placeholder');
+      pin.click();
+      await waitFor(() => pin.getAttribute('aria-pressed') === 'false' && restored() && !painted(target()),
+        mode + ' failed to restore after ' + name);
+      checked.push(mode + '.' + name);
+    }
+  };
+
   const tabs = content.querySelectorAll('.ant-segmented-item');
   if (tabs.length !== (auto ? 0 : 2)) throw new Error('Unexpected mode switch');
   for (const mode of auto ? ['single'] : ['single', 'multiple']) {
     if (mode === 'multiple') tabs[1].click();
+    if (component === 'date-picker' || component === 'time-picker') {
+      const time = component === 'time-picker';
+      const range = mode === 'multiple';
+      const dropdown = () => content.querySelector('.ant-picker-dropdown');
+      const open = () => dropdown()?.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+      await waitFor(() => open() && content.querySelectorAll('.ant-picker-input input').length === (range ? 2 : 1),
+        'Missing local ' + mode + ' picker');
+      await waitFor(() => dropdown().querySelector('.ant-picker-footer .ant-picker-ok'), 'Missing confirmation');
+      const panels = dropdown().querySelectorAll(time ? '.ant-picker-time-panel' : '.ant-picker-date-panel');
+      if (panels.length !== (range && !time ? 2 : 1)) throw new Error('Unexpected panel count ' + panels.length);
+      const items = [...root.querySelectorAll('li[data-semantic-node]')];
+      if (items.length !== (time ? 9 : 11)) throw new Error('Unexpected picker slots ' + items.length);
+      await checkSlots(items, mode, open);
+      continue;
+    }
     await waitFor(() => content.querySelector('.ant-select-' + mode), 'Select mode ' + mode);
     const items = [...root.querySelectorAll('li[data-semantic-node]')];
     const single = mode === 'single';
@@ -113,28 +153,7 @@ async function inspectSelect(component) {
       await waitFor(() => content.querySelectorAll('.ant-select-content-item:not([aria-hidden]) .ant-select-selection-item-remove').length === 1,
         'Expected a visible removable tag');
     }
-    for (const item of items) {
-      const name = item.dataset.semanticNode;
-      const pin = item.querySelector('button[aria-pressed]');
-      const target = () => [...content.querySelectorAll(item.dataset.selector)].find(el =>
-        el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && el.getBoundingClientRect().width > 0);
-      const painted = el => el && getComputedStyle(el).outlineWidth === '2px';
-      pin.click();
-      await waitFor(() => pin.getAttribute('aria-pressed') === 'true' && painted(target()), mode + ' highlight ' + name);
-      if (!target().classList.contains('semantic-mark-' + name.replaceAll('.', '-'))) {
-        throw new Error('Missing ClassNames mapping on ' + name);
-      }
-      if (target().style.getPropertyValue('--semantic-mark-' + name.replaceAll('.', '-')).trim() !== '1') {
-        throw new Error('Missing Styles mapping on ' + name);
-      }
-      if (name.startsWith('popup.') && [...document.querySelectorAll(item.dataset.selector)]
-        .some(el => !root.contains(el) && painted(el))) throw new Error('Highlight outside preview ' + name);
-      if (name === 'placeholder' && !value().includes('Please select')) throw new Error('Missing placeholder');
-      pin.click();
-      await waitFor(() => pin.getAttribute('aria-pressed') === 'false' && selected() === previous && read().includes(expected) && !painted(target()),
-        mode + ' failed to restore after ' + name);
-      checked.push(mode + '.' + name);
-    }
+    await checkSlots(items, mode, () => selected() === previous && read().includes(expected));
     if (auto) {
       const input = content.querySelector('input.ant-select-input');
       input.focus();
@@ -174,8 +193,8 @@ try {
         ?.getAttributeNames().some(attr => attr.startsWith('_bl_')), { timeout: 60000 });
       await new Promise(resolve => setTimeout(resolve, 650));
       data = await page.evaluate(inspectPreview);
-      if (['select', 'cascader', 'tree-select', 'auto-complete'].includes(name)) {
-        checkedSlots = await page.evaluate(inspectSelect, name);
+      if (['select', 'cascader', 'tree-select', 'auto-complete', 'date-picker', 'time-picker'].includes(name)) {
+        checkedSlots = await page.evaluate(inspectControl, name);
       }
       if (!data.some(item => item.key === name)) errors.push('Wrong component');
     } catch (error) {

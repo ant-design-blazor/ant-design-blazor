@@ -10,6 +10,8 @@
                     HiddenMode="true"
                     Disabled="IsDisabled()"
                     PopupContainerSelector="@PopupContainerSelector"
+                    GetPopupContainer="@GetPopupContainer"
+                    OverlayStyle="@SemanticPopupStyle("popup.root")"
                     PopupWidthMode="content"
                     BoundaryAdjustMode="@BoundaryAdjustMode"
                     Placement="Placement"
@@ -26,10 +28,10 @@
                 <div class="@SemanticPopupClass("popup.container", $"{PrefixCls}-panel-container {(Picker == DatePickerType.Time ? $"{PrefixCls}-time-panel-container" : $"{PrefixCls}-date-panel-container")}")" style="@SemanticPopupStyle("popup.container")" tabindex="-1" @onclick="@PickerClicked">
                     <div class="@(PrefixCls)-panel-layout">
                         <div class="@(PrefixCls)-panels">
-                                    <div style="@(Picker == DatePickerType.Date && IsShowTime && GetOnFocusPickerIndex() == (RTL ? 0 : 1) ? "display: none;": "")">
+                            <div style="@(Picker == DatePickerType.Date && IsShowTime && GetOnFocusPickerIndex() == (RTL ? 0 : 1) ? "display: none;": "")">
                                 <DatePickerPanelChooser TValue="TValue" DatePicker="@this" PickerIndex="@(RTL ? 1 : 0)" OnSelect="async (date, index) => await OnSelect(date, index)" />
                             </div>
-                                    <div>
+                            <div>
                                 <DatePickerPanelChooser TValue="TValue" DatePicker="@this" PickerIndex="@(RTL ? 0 : 1)" OnSelect="async (date, index) => await OnSelect(date, index)" />
                             </div>
                         </div>
@@ -43,16 +45,21 @@
                                     </div>
                                 }
 
-                                @if (ShowRanges)
+                                @if (ShowRanges || NeedConfirm)
                                 {
-                                    <ul class="@(PrefixCls)-ranges">
-                                        @foreach (var range in Ranges)
+                                    <div class="@(PrefixCls)-ranges">
+                                        @foreach (var range in Ranges ?? [])
                                         {
-                                            <li class="ant-picker-preset" @onmouseout="()=>OnRangeItemOut(range.Value)" @onmouseover="()=>OnRangeItemOver(range.Value)">
+                                            <span class="ant-picker-preset" @onmouseout="()=>OnRangeItemOut(range.Value)" @onmouseover="()=>OnRangeItemOver(range.Value)">
                                                 <span class="ant-tag ant-tag-blue" @onclick="()=>OnRangeItemClicked(range.Value)">@range.Key</span>
-                                            </li>
+                                            </span>
                                         }
-                                    </ul>
+                                        @if (NeedConfirm)
+                                        {
+                                            <Button Class="@($"{PrefixCls}-ok")" Type="@ButtonType.Primary" Size="@ButtonSize.Small"
+                                                    OnClick="OnOkClick" Disabled="@(!CanConfirmRange)">@Locale.Lang.Ok</Button>
+                                        }
+                                    </div>
                                 }
                             </div>
                         }

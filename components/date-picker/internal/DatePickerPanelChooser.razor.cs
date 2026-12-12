@@ -54,7 +54,8 @@ namespace AntDesign.Internal
 
         private bool IsShowTimePanel()
         {
-            return DatePicker.Picker == DatePickerType.Time;
+            return DatePicker.Picker == DatePickerType.Time &&
+                (!DatePicker.IsRange || PickerIndex == DatePicker.GetOnFocusPickerIndex());
         }
     }
 }

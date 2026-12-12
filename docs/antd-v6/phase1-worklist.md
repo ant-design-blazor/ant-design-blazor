@@ -2,9 +2,9 @@
 
 React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs 读取两端源码并访问本地中英文文档生成。
 
-类型扫描得到 3067 个候选，其中 1474 个尚未匹配。该扫描还包含内部接口。下表独立统计英文文档从 API 标题到 Semantic DOM、Design Token 或 FAQ 前的 Property、Name 和 Shape 表格，包括通过 embed 引用的共享表格，保留子表同名行，覆盖 Icon 等外部包。
+类型扫描得到 3067 个候选，其中 1472 个尚未匹配。该扫描还包含内部接口。下表独立统计英文文档从 API 标题到 Semantic DOM、Design Token 或 FAQ 前的 Property、Name 和 Shape 表格，包括通过 embed 引用的共享表格，保留子表同名行，覆盖 Icon 等外部包。
 
-共 2121 行有效 Property，其中 660 行未找到同名参数或登记的别名（含 66 行 onXxx 事件候选），71 行已找到参数但带有类型或语义差异标记。另有 54 行 Name 或 Shape 和 183 行弃用项需分别复核。匹配只代表候选，目录内不同子组件可能同名，仍需验证归属、默认值、事件和实际行为。
+共 2121 行有效 Property，其中 658 行未找到同名参数或登记的别名（含 66 行 onXxx 事件候选），71 行已找到参数但带有类型或语义差异标记。另有 54 行 Name 或 Shape 和 183 行弃用项需分别复核。匹配只代表候选，目录内不同子组件可能同名，仍需验证归属、默认值、事件和实际行为。
 
 ## 共用能力的复核顺序
 
@@ -18,8 +18,8 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 - `key` 涉及 7 个组件
 - `clearIcon` 涉及 6 个组件
 - `title` 涉及 6 个组件
-- `getPopupContainer` 涉及 6 个组件
 - `icon` 涉及 6 个组件
+- `disabled` 涉及 5 个组件
 
 ## 各组件
 
@@ -30,7 +30,7 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 | Form | 91 | 60 | 0 | 15 | 0 | — |
 | Notification | 41 | 39 | 0 | 0 | 2 | — |
 | Typography | 79 | 38 | 0 | 0 | 0 | — |
-| DatePicker | 111 | 33 | 0 | 2 | 8 | — |
+| DatePicker | 111 | 32 | 0 | 2 | 8 | — |
 | Image | 53 | 31 | 0 | 0 | 12 | — |
 | Mentions | 37 | 27 | 0 | 2 | 0 | — |
 | Upload | 53 | 22 | 3 | 0 | 0 | — |
@@ -51,9 +51,9 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 | Popconfirm | 30 | 12 | 0 | 0 | 4 | — |
 | Tabs | 36 | 12 | 0 | 0 | 6 | — |
 | Slider | 29 | 11 | 0 | 2 | 4 | — |
-| TimePicker | 40 | 11 | 0 | 2 | 4 | — |
 | Popover | 21 | 10 | 0 | 0 | 4 | — |
 | Steps | 22 | 10 | 0 | 0 | 4 | — |
+| TimePicker | 40 | 10 | 0 | 2 | 4 | — |
 | Breadcrumb | 16 | 9 | 0 | 0 | 0 | — |
 | Drawer | 29 | 9 | 0 | 0 | 10 | — |
 | Collapse | 29 | 7 | 0 | 0 | 2 | — |
@@ -118,7 +118,7 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 - **Collapse**　activeKey、destroyOnHidden、expandIconPlacement、items、forceRender、label
 - **ColorPicker**　classNames、defaultFormat、mode、panelRender、styles、onChangeComplete、toCssString、toHex、toHexString、toHsb、toHsbString、toRgb、toRgbString
 - **ConfigProvider**　componentDisabled、componentSize、csp、getPopupContainer、getTargetContainer、iconPrefixCls、locale、popupMatchSelectWidth、popupOverflow、prefixCls、renderEmpty、virtual、warning、disabled、showEffect、triggerType
-- **DatePicker**　cellRender、defaultOpen、order、preserveInvalidOnBlur、getPopupContainer、minDate、maxDate、mode、nextIcon、panelRender、prevIcon、suffix、superNextIcon、superPrevIcon、clearIcon、nowButton、okButton、label、tabIndex、pickerValue、showNow、showTime.defaultOpenValue、tagRender、allowEmpty、separator、onCalendarChange
+- **DatePicker**　cellRender、defaultOpen、order、preserveInvalidOnBlur、minDate、maxDate、mode、nextIcon、panelRender、prevIcon、suffix、superNextIcon、superPrevIcon、clearIcon、nowButton、okButton、label、tabIndex、pickerValue、showNow、showTime.defaultOpenValue、tagRender、allowEmpty、separator、onCalendarChange
 - **Descriptions**　items、label
 - **Drawer**　afterOpenChange、destroyOnHidden、forceRender、focusable、getContainer、push、rootStyle、size、drawerRender
 - **Form**　classNames、colon、disabled、component、fields、form、feedbackIcons、initialValues、labelWrap、preserve、scrollToFirstError、styles、validateMessages、validateTrigger、variant、onFieldsChange、onValuesChange、clearOnDestroy、dependencies、getValueFromEvent、getValueProps、hidden、htmlFor、initialValue、messageVariables、normalize、shouldUpdate、trigger、validateDebounce、validateFirst、valuePropName、add、move、remove、errors、onFormChange、warnings、touched、validating、value、defaultField、enum、len、max、message、min、pattern、transform、type、warningOnly、whitespace
@@ -152,7 +152,7 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 - **Switch**　classNames、defaultChecked、defaultValue、styles
 - **Table**　columns、components、expandable、pagination、rowSelection、scroll、nativeElement、scrollTo、sorter、placement、columnWidth、showExpandColumn、renderCell、selectedRowKeys、defaultSelectedRowKeys、onSelect、x、y、text
 - **Tabs**　addIcon、items、more、removeIcon、destroyOnHidden、closeIcon、label、icon、popupRender、DropdownProps
-- **TimePicker**　cellRender、changeOnScroll、getPopupContainer、hideDisabledOptions、showNow、suffix、onCalendarChange、clearIcon、label、tabIndex、order
+- **TimePicker**　cellRender、changeOnScroll、hideDisabledOptions、showNow、suffix、onCalendarChange、clearIcon、label、tabIndex、order
 - **Timeline**　content、icon、loading、title
 - **Tooltip**　align、defaultOpen、fresh、zIndex
 - **Tour**　arrow、closeIcon、gap、placement、scrollIntoViewOptions、getPopupContainer、target、nextButtonProps、prevButtonProps

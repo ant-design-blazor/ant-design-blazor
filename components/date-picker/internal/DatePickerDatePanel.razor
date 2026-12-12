@@ -60,14 +60,14 @@
             }
         </RenderFirstCol>
         <RenderColValue Context="currentColDate">
-            @currentColDate.Day
+            @Calendar.GetDayOfMonth(currentColDate)
         </RenderColValue>
     </DatePickerTemplate>
 </div>
 
 @if ((RenderExtraFooter != null && !IsRange) || (ShowToday && !IsRange && Picker != DatePickerType.Time))
 {
-    <div class="@(PrefixCls)-footer">
+    <div class="@PanelClass("footer", $"{PrefixCls}-footer")" style="@PanelStyle("footer")">
         @if (RenderExtraFooter != null && !IsRange)
         {
             <div class="@(PrefixCls)-footer-extra">
@@ -77,15 +77,10 @@
 
         @if (ShowToday && !IsRange && Picker != DatePickerType.Time)
         {
-            <ul class="@(PrefixCls)-ranges">
-                <li class="@(PrefixCls)-now">
-                    <a class="@(PrefixCls)-now-btn"
-                       aria-disabled="false"
-                       @onclick="e => { OnSelectDate(DateTime.Now); Close(); }">
-                        @Locale.Lang.Today
-                    </a>
-                </li>
-            </ul>
+            <div class="@(PrefixCls)-ranges">
+                <button type="button" class="@(PrefixCls)-now" disabled="@(DisabledDate?.Invoke(DateTime.Now) == true)"
+                        @onclick="e => { OnSelectDate(DateTime.Now); Close(); }">@Locale.Lang.Today</button>
+            </div>
         }
     </div>
 }

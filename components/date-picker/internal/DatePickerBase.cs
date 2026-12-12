@@ -82,6 +82,10 @@ namespace AntDesign
         [Parameter]
         public string PopupContainerSelector { get; set; }
 
+        /// <summary>Resolve the popup container from the trigger element.</summary>
+        [Parameter]
+        public Func<ElementReference, ElementReference> GetPopupContainer { get; set; }
+
         /// <summary>
         /// Overlay adjustment strategy (when for example browser resize is happening)
         /// </summary>
@@ -1028,7 +1032,7 @@ namespace AntDesign
                 }
                 else if (IsRange)
                 {
-                    if (!HasTimeInput)
+                    if (!HasTimeInput && !NeedConfirm)
                     {
                         if (IsValidRange(date, index))
                         {
@@ -1051,6 +1055,8 @@ namespace AntDesign
                 if (IsRange && !HasTimeInput)
                 {
                     await SwitchFocus(index);
+                    if (NeedConfirm)
+                        RefreshComponentState();
                 }
                 else if (!Multiple)
                 {
@@ -1443,10 +1449,7 @@ namespace AntDesign
                 if (_htmlInputSize == 0)
                 {
                     _htmlInputSize = InternalFormat.Length + (int)(InternalFormat.Count(ch => ch > 127) * 1.34) + 2;
-                    if (_htmlInputSize < 12)
-                    {
-                        _htmlInputSize = 12;
-                    }
+                    _htmlInputSize = Math.Max(_htmlInputSize, Picker == DatePickerType.Time ? 10 : 12);
                 }
                 return _htmlInputSize;
             }
@@ -1603,7 +1606,7 @@ namespace AntDesign
         {
             var index = GetOnFocusPickerIndex();
 
-            if (!visible && ChangeOnClose && !HasTimeInput)
+            if (!visible && ChangeOnClose && !HasTimeInput && !NeedConfirm)
             {
                 if (_pickerStatus[index].SelectedValue is not null)
                 {
@@ -1616,12 +1619,13 @@ namespace AntDesign
 
                 _duringManualInput = false;
             }
-            else if (!visible && HasTimeInput)
+            else if (!visible && (HasTimeInput || NeedConfirm))
             {
-                // Time selection is provisional until the user clicks OK.
-                // Discard it when the panel closes so the input falls back to
-                // the last committed value.
+                // Closing without confirmation must not leave a pending value
+                // in either input when the panel is opened again.
                 _pickerStatus[index].SelectedValue = null;
+                if (IsRange)
+                    _pickerStatus[1 - index].SelectedValue = null;
             }
             else
             {

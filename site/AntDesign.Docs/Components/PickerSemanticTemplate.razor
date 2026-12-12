@@ -1,0 +1,63 @@
+@namespace AntDesign.Docs.Components
+@using AntDesign.Docs.Services
+@using AntDesign.Icons
+
+<SemanticDomPreview Component="@Component" Language="@Language" NodesOverride="@_nodes" LocalPopup>
+    <Flex RefBack="@_container" Direction="FlexDirection.Vertical" Gap="FlexGap.Middle" Align="FlexAlign.Center"
+          Style="position:relative;align-self:flex-start">
+        <Segmented TValue="string" Options="@Modes" AriaLabel="segmented control" AriaOrientation="horizontal"
+                   Role="radiogroup" TabIndex="0" @bind-Value="_mode" />
+        @if (_mode == "multiple")
+        {
+            <RangePicker TValue="DateTime?[]" Picker="@(Time ? DatePickerType.Time : DatePickerType.Date)"
+                         Open NeedConfirm Locale="@_locale" GetPopupContainer="@GetContainer" BoundaryAdjustMode="TriggerBoundaryAdjustMode.None"
+                         ClassNames="@Markers" Styles="@SlotStyles">
+                <Prefix><SmileOutlined /></Prefix>
+            </RangePicker>
+        }
+        else if (Time)
+        {
+            <TimePicker TValue="DateTime?" Open NeedConfirm Locale="@_locale" GetPopupContainer="@GetContainer" BoundaryAdjustMode="TriggerBoundaryAdjustMode.None"
+                        ClassNames="@Markers" Styles="@SlotStyles">
+                <Prefix><SmileOutlined /></Prefix>
+            </TimePicker>
+        }
+        else
+        {
+            <DatePicker TValue="DateTime?" Open NeedConfirm Locale="@_locale" GetPopupContainer="@GetContainer" BoundaryAdjustMode="TriggerBoundaryAdjustMode.None"
+                        ClassNames="@Markers" Styles="@SlotStyles">
+                <Prefix><SmileOutlined /></Prefix>
+            </DatePicker>
+        }
+    </Flex>
+</SemanticDomPreview>
+
+@code {
+    [Parameter] public bool Time { get; set; }
+    [Parameter] public string? Language { get; set; }
+    [CascadingParameter(Name = "DocumentationLanguage")] private string? DocumentationLanguage { get; set; }
+    private string Component => Time ? "time-picker" : "date-picker";
+
+    private static readonly SegmentedOption<string>[] Modes = [new("single", "Single"), new("multiple", "Multiple")];
+    // React lists popup.root once. The old popup alias remains available to callers.
+    private static readonly string[] Slots = ["root", "prefix", "input", "suffix", "popup.root", "popup.container",
+        "popup.header", "popup.body", "popup.content", "popup.item", "popup.footer"];
+    private static readonly IReadOnlyDictionary<string, string> Markers = Slots.ToDictionary(
+        name => name, name => "semantic-mark-" + name.Replace('.', '-'));
+    private static readonly IReadOnlyDictionary<string, string> SlotStyles = Markers.ToDictionary(
+        slot => slot.Key, slot => $"--{slot.Value}:1" + (slot.Key == "popup.root" ? ";z-index:1" : ""));
+    private readonly ForwardRef _container = new();
+    private string _mode = "single";
+    private DatePickerLocale _locale = null!;
+    private IReadOnlyList<SemanticDomNode> _nodes = [];
+
+    protected override void OnParametersSet()
+    {
+        var locale = Language ?? DocumentationLanguage ?? "zh-CN";
+        _locale = LocaleProvider.GetLocale(locale).DatePicker;
+        var nodes = SemanticDomCatalog.Get(Component, locale).ToDictionary(node => node.Name);
+        _nodes = Slots.Where(nodes.ContainsKey).Select(name => nodes[name]).ToArray();
+    }
+
+    private ElementReference GetContainer(ElementReference _) => _container.Current;
+}

@@ -44,7 +44,7 @@ namespace AntDesign
         public string Today { get; set; } = "Today";
         public string Now { get; set; } = "Now";
         public string BackToToday { get; set; } = "Back to today";
-        public string Ok { get; set; } = "Ok";
+        public string Ok { get; set; } = "OK";
         public string Clear { get; set; } = "Clear";
         public string Month { get; set; } = "Month";
         public string Year { get; set; } = "Year";

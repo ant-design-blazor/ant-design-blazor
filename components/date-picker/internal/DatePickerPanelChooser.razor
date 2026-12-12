@@ -16,6 +16,7 @@
         OnHover = EventCallback.Factory.Create<DateTime>(DatePicker, date => DatePicker.ChangePickerValue(date, PickerIndex)),
     };
 
+    var separateConfirmFooter = DatePicker.NeedConfirm && !DatePicker.IsShowTime && DatePicker.Picker != DatePickerType.Time;
     Dictionary<string, object> attributes =
         new Dictionary<string, object>()
                 {
@@ -33,14 +34,14 @@
             { "DisabledDate", (Func<DateTime,bool>)(d => DatePicker.IsDisabledDate(d)) },
             { "DateRender", DatePicker.DateRender },
             { "MonthCellRender", DatePicker.MonthCellRender },
-            { "RenderExtraFooter", DatePicker.RenderExtraFooter },
+            { "RenderExtraFooter", separateConfirmFooter ? null : DatePicker.RenderExtraFooter },
             { "IsRange", DatePicker.IsRange },
             { "OnSelect", OnSelect },
             { "PickerIndex", PickerIndex },
                 };
 
     Dictionary<string, object> dateAttributes = new Dictionary<string, object>(attributes);
-    dateAttributes.Add("ShowToday", DatePicker.ShowToday);	
+    dateAttributes.Add("ShowToday", DatePicker.ShowToday && !separateConfirmFooter);
     dateAttributes.Add("ShowWeek", DatePicker.ShowWeek);
 
     Dictionary<string, object> dateTimeAttributes = new Dictionary<string, object>(dateAttributes);

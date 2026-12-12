@@ -79,7 +79,7 @@ namespace AntDesign.Internal
 
         private bool ShowFooter => RenderExtraFooter != null || ShowRanges || ShowToday;
         private bool ShowNow => !IsRange && (Ranges is null || Ranges.Count == 0) || Picker == DatePickerType.Time;
-        private bool ShowRanges => IsShowTime || Ranges != null;
+        private bool ShowRanges => IsShowTime || Picker == DatePickerType.Time || Ranges != null;
 
         private Dictionary<int, ElementReference> _hours = new();
         private Dictionary<int, ElementReference> _minutes = new();
@@ -92,8 +92,6 @@ namespace AntDesign.Internal
         private int? _selectedSecond;
         private int? _selectedMinute;
         private int? _selectedHour;
-
-        private bool _isOkDisabled;
 
         private void HandleRangeItemOver(DateTime?[] rangeitem)
         {
@@ -163,7 +161,6 @@ namespace AntDesign.Internal
         {
             base.OnInitialized();
             DatePicker.OverlayVisibleChanged += DatePicker_OverlayVisibleChanged;
-            _isOkDisabled = Value is null;
         }
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -172,7 +169,6 @@ namespace AntDesign.Internal
 
             if (!firstRender)
             {
-                _isOkDisabled = Value is null;
                 await ScrollToSelectedTimeIfChangedAsync();
             }
         }

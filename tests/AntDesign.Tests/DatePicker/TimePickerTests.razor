@@ -16,6 +16,33 @@
     }
 
     [Fact]
+    public async Task Stepped_time_columns_select_the_displayed_values()
+    {
+        JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
+        JSInterop.SetupVoid(JSInteropConstants.Focus, _ => true).SetVoidResult();
+        JSInterop.SetupVoid(JSInteropConstants.SmoothScrollTo, _ => true).SetVoidResult();
+        JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true)
+            .SetResult(new OverlayPosition());
+        var cut = Render<AntDesign.TimePicker<DateTime?>>(@<TimePicker TValue="DateTime?" Open
+            HourStep="3" MinuteStep="15" SecondStep="10" />);
+        var expected = new[] { "03", "15", "10" };
+        for (var index = 0; index < expected.Length; index++)
+        {
+            await cut.InvokeAsync(async () =>
+            {
+                var column = cut.FindAll(".ant-picker-time-panel-column")[index];
+                var cells = column.QuerySelectorAll(".ant-picker-time-panel-cell-inner");
+                Assert.Equal("00", cells[0].TextContent.Trim());
+                Assert.Equal(expected[index], cells[1].TextContent.Trim());
+                await cells[1].ClickAsync(new MouseEventArgs());
+            });
+        }
+        Assert.False(cut.Find("button.ant-picker-ok").HasAttribute("disabled"));
+        cut.Find("button.ant-picker-ok").Click();
+        cut.WaitForAssertion(() => Assert.Equal(new TimeSpan(3, 15, 10), cut.Instance.Value?.TimeOfDay));
+    }
+
+    [Fact]
     public void Time_range_uses_the_v6_picker_semantic_structure()
     {
         JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
@@ -35,7 +62,9 @@
         var container = popup.QuerySelector(".ant-picker-range-wrapper.ant-picker-time-range-wrapper > .ant-picker-panel-container");
         container.Should().NotBeNull();
         container!.QuerySelector(".ant-picker-panel-layout").Should().NotBeNull();
-        container.QuerySelectorAll(".ant-picker-time-panel-column").Should().NotBeEmpty();
+        container.QuerySelectorAll(".ant-picker-time-panel").Should().HaveCount(1);
+        container.QuerySelectorAll(".ant-picker-time-panel-column").Should().HaveCount(3);
+        container.QuerySelectorAll(".ant-picker-footer .ant-picker-ok").Should().HaveCount(1);
     }
 
 #if NET6_0_OR_GREATER
