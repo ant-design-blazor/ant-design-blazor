@@ -4,9 +4,7 @@
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
-using AntDesign.JsInterop;
 using Microsoft.AspNetCore.Components;
 
 namespace AntDesign
@@ -49,18 +47,7 @@ namespace AntDesign
         /// </summary>
         /// <default value="false"/>
         [Parameter]
-        public bool Disabled
-        {
-            get => _disabled;
-            set
-            {
-                if (_disabled == value)
-                    return;
-
-                _disabled = value;
-                _items.ForEach(item => item.MarkStateHasChanged());
-            }
-        }
+        public bool Disabled { get; set; }
 
         /// <summary>
         /// The callback function that is triggered when the state changes
@@ -72,39 +59,13 @@ namespace AntDesign
         /// Options for the segments. Takes priority over <see cref="Labels"/>
         /// </summary>
         [Parameter]
-        public IEnumerable<SegmentedOption<TValue>> Options
-        {
-            get => _options;
-            set
-            {
-                if (_options != null && _options.SequenceEqual(value))
-                {
-                    return;
-                }
-                _options = value;
-                _optionValues = _options?.Select(x => x.Value).ToList() ?? new();
-                _optionsChanged = true;
-            }
-        }
+        public IEnumerable<SegmentedOption<TValue>> Options { get; set; }
 
         /// <summary>
         /// Labels for the segments
         /// </summary>
         [Parameter]
-        public IEnumerable<TValue> Labels
-        {
-            get => _labels;
-            set
-            {
-                if (_labels != null && _labels.SequenceEqual(value))
-                {
-                    return;
-                }
-                _labels = value;
-                _optionValues = _labels?.ToList() ?? new();
-                _optionsChanged = true;
-            }
-        }
+        public IEnumerable<TValue> Labels { get; set; }
 
         /// <summary>
         /// Size of the UI element
@@ -121,15 +82,10 @@ namespace AntDesign
             get => _value;
             set
             {
-                if (_value is null && value is null)
+                if (!_valueSet && value is null)
                     return;
 
-                _valueSet = true;
-                if (_value?.Equals(value) == true)
-                    return;
-
-                _value = value;
-                ChangeValue(_value);
+                SetValue(value);
             }
         }
 
@@ -153,45 +109,34 @@ namespace AntDesign
 
         /// <summary>Accessible name for the segmented control.</summary>
         [Parameter]
-        public string AriaLabel { get; set; }
+        public string AriaLabel { get; set; } = "segmented control";
 
         /// <summary>Accessible orientation for the segmented control.</summary>
         [Parameter]
-        public string AriaOrientation { get; set; }
+        public string AriaOrientation { get; set; } = "horizontal";
 
         /// <summary>ARIA role for the segmented control root.</summary>
         [Parameter]
-        public string Role { get; set; }
+        public string Role { get; set; } = "radiogroup";
 
         /// <summary>Tab order for the segmented control root.</summary>
         [Parameter]
         public int? TabIndex { get; set; }
 
-        private IList<SegmentedItem<TValue>> _items = new List<SegmentedItem<TValue>>();
-        private HtmlElement[] _itemRefs;
-
         protected string PrefixCls => "ant-segmented";
 
-        private bool _sliding;
-        private string _slidingCls;
-        private string _slidingStyle;
-
-        private int _activeIndex;
-
         internal string InputName { get; private set; }
-
-        private List<TValue> _optionValues = new List<TValue>();
-        private IEnumerable<SegmentedOption<TValue>> _options;
-        private IEnumerable<TValue> _labels;
-        private bool _optionsChanged;
-
-        private bool _firstRendered;
+        internal bool IsSliding => _from.HasValue;
 
         private TValue _value;
         private bool _valueSet;
-        private bool _disabled;
         private TValue _defaultValue;
         private bool _defaultValueSet;
+        private SegmentedItem<TValue> _selectedItem;
+        private ElementReference? _from;
+        private ElementReference _thumb;
+        private int _motionId;
+        private int _startedMotionId;
 
         protected override void OnInitialized()
         {
@@ -207,128 +152,81 @@ namespace AntDesign
                 .If($"{PrefixCls}-rtl", () => RTL)
                 ;
 
-            if (_defaultValueSet)
-            {
-                _value = DefaultValue;
-                ChangeValue(_value);
-            }
+            if (!_valueSet && _defaultValueSet)
+                SetValue(DefaultValue);
         }
 
-        internal void AddItem(SegmentedItem<TValue> item)
+        private void SetValue(TValue value)
         {
-            _items ??= new List<SegmentedItem<TValue>>();
+            if (_valueSet && EqualityComparer<TValue>.Default.Equals(_value, value))
+                return;
 
-            _items.Add(item);
+            // Commit before notifying the parent. A bound value echoed by the
+            // next render must not start a second motion or raise another event.
+            _valueSet = true;
+            _value = value;
+            _from = _selectedItem?.Ref;
+            _selectedItem = null;
+            _motionId++;
+        }
 
-            if (Labels == null && Options == null)
+        internal bool RegisterItem(SegmentedItem<TValue> item)
+        {
+            if (!_valueSet)
+                SetValue(item.Value);
+
+            if (!EqualityComparer<TValue>.Default.Equals(item.Value, _value))
             {
-                _optionValues.Add(item.Value);
-                _optionsChanged = true;
+                RemoveItem(item);
+                return false;
             }
 
-            if (!_valueSet && _optionValues?.Any() == true)
-            {
-                _value = _optionValues[0];
-                _valueSet = true;
-            }
-
-            if (_valueSet)
-            {
-                ChangeValue(_value);
-            }
+            _selectedItem = item;
+            return true;
         }
 
         internal void RemoveItem(SegmentedItem<TValue> item)
         {
-            _items?.Remove(item);
+            if (_selectedItem == item)
+                _selectedItem = null;
+        }
+
+        internal async Task Select(SegmentedItem<TValue> item)
+        {
+            if (Disabled || item.Disabled || _selectedItem == item)
+                return;
+
+            var value = item.Value;
+            SetValue(value);
+            StateHasChanged();
+
+            if (OnChange.HasDelegate)
+                await OnChange.InvokeAsync(value);
+            if (ValueChanged.HasDelegate)
+                await ValueChanged.InvokeAsync(value);
         }
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {
-            if (firstRender)
-            {
-                _firstRendered = true;
-            }
-
-            if (_firstRendered && _optionsChanged)
-            {
-                _optionsChanged = false;
-                ChangeValue(_value, true);
-                await GetItemElememt();
-            }
-
             await base.OnAfterRenderAsync(firstRender);
-        }
-
-        private void ChangeValue(TValue value, bool noAnimation = false)
-        {
-            var item = _items.FirstOrDefault(x => x.Value.Equals(value));
-            if (item != null)
-            {
-                Select(item, noAnimation);
-            }
-        }
-
-        internal async Task Select(SegmentedItem<TValue> item, bool noAnimation = false)
-        {
-            _items[_activeIndex].SetSelected(false);
-            _value = item.Value;
-
-            if (OnChange.HasDelegate)
-            {
-                await OnChange.InvokeAsync(_value);
-            }
-
-            if (ValueChanged.HasDelegate)
-            {
-                await ValueChanged.InvokeAsync(_value);
-            }
-
-            if (!noAnimation)
-            {
-                await ThumbAnimation(item);
-            }
-
-            _activeIndex = _items.IndexOf(item);
-            _items.ForEach(x => x.SetSelected(false));
-            item.SetSelected(true);
-        }
-
-        private async Task GetItemElememt()
-        {
-            var refs = _items.Select(x => x.Ref).ToArray();
-            _itemRefs = await JsInvokeAsync<HtmlElement[]>(JSInteropConstants.DomInfoHelper.GetElementsDomInfoArray, refs);
-        }
-
-        private async Task ThumbAnimation(SegmentedItem<TValue> item)
-        {
-            if (_itemRefs == null || _itemRefs.Length < _items.Count || _items.Count == 0)
-            {
+            if (!_from.HasValue || _startedMotionId == _motionId)
                 return;
-            }
 
-            var activeIndex = Math.Clamp(_activeIndex, 0, _items.Count - 1);
-            var targetIndex = _items.IndexOf(item);
-            if (targetIndex < 0)
+            var motionId = _startedMotionId = _motionId;
+            try
             {
-                return;
+                if (_selectedItem != null)
+                    await JsInvokeAsync(JSInteropConstants.SegmentedHelper.MoveThumb, _thumb, _from.Value, _selectedItem.Ref);
             }
-
-            _sliding = true;
-            _slidingCls = "ant-segmented-thumb ant-segmented-thumb-motion ant-segmented-thumb-motion-appear ant-segmented-thumb-motion-appear-start";
-            _slidingStyle = FormattableString.Invariant($"transform: translateX({_itemRefs[activeIndex].OffsetLeft}px); width: {_itemRefs[activeIndex].ClientWidth}px;");
-
-            StateHasChanged();
-            await Task.Delay(100);
-
-            _slidingCls = "ant-segmented-thumb ant-segmented-thumb-motion ant-segmented-thumb-motion-appear ant-segmented-thumb-motion-appear-active ";
-            _slidingStyle = FormattableString.Invariant($"transform: translateX({_itemRefs[targetIndex].OffsetLeft}px); width: {_itemRefs[targetIndex].ClientWidth}px;");
-
-            StateHasChanged();
-            await Task.Delay(300);
-
-            _slidingCls = "";
-            _sliding = false;
+            finally
+            {
+                // A more recent click can retarget the same thumb mid-transition.
+                if (motionId == _motionId && !IsDisposed)
+                {
+                    _from = null;
+                    StateHasChanged();
+                }
+            }
         }
     }
 }

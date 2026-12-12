@@ -3,8 +3,8 @@
 @typeparam TValue
 
 <label class="@ClassMapper.Class" style="@Style" id="@(HasGeneratedId ? null : Id)" @ref="Ref">
-  <input class="ant-segmented-item-input" type="radio" name="@Parent.InputName" checked="@_selected">
-  <div class="ant-segmented-item-label" title="@Label" @onclick="OnClick">
+  <input class="ant-segmented-item-input" type="radio" name="@Parent.InputName" checked="@_selected" disabled="@(Disabled || Parent.Disabled)" @onchange="OnChange" />
+  <div class="ant-segmented-item-label" title="@Label">
     @if (ChildContent != null)
     {
       @ChildContent

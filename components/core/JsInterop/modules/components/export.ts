@@ -15,6 +15,7 @@ export { qrCodeHelper } from './qrCodeHelper';
 export { borderBeamHelper } from './borderBeamHelper';
 export { menuOverflowHelper } from './menuOverflowHelper';
 export { listyHelper } from './listyHelper';
+export { segmentedHelper } from './segmentedHelper';
 export { selectHelper } from './selectHelper';
 export { collapseHelper } from './collapseHelper';
 export { floatButtonHelper } from './floatButtonHelper';

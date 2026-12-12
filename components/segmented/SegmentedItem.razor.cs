@@ -52,31 +52,19 @@ namespace AntDesign
             base.OnInitialized();
 
             ClassMapper.Add(PrefixCls)
-                .If($"{PrefixCls}-selected", () => _selected)
+                .If($"{PrefixCls}-selected", () => _selected && !Parent.IsSliding)
                 .If($"{PrefixCls}-selected-text", () => _selected)
                 .If($"{PrefixCls}-disabled", () => Disabled || Parent?.Disabled == true)
                 ;
-
-            Parent?.AddItem(this);
         }
 
-        protected internal void SetSelected(bool selected)
+        protected override void OnParametersSet()
         {
-            _selected = selected;
-
-            StateHasChanged();
+            base.OnParametersSet();
+            _selected = Parent.RegisterItem(this);
         }
 
-        protected internal void MarkStateHasChanged() => StateHasChanged();
-
-        private Task OnClick()
-        {
-            if (Disabled || Parent.Disabled)
-            {
-                return Task.CompletedTask;
-            }
-            return Parent.Select(this);
-        }
+        private Task OnChange() => Parent.Select(this);
 
         protected override void Dispose(bool disposing)
         {

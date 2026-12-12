@@ -20,6 +20,7 @@ export {
   borderBeamHelper,
   menuOverflowHelper,
   listyHelper,
+  segmentedHelper,
   selectHelper,
   collapseHelper,
   floatButtonHelper,

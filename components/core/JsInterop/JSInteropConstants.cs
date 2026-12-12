@@ -368,6 +368,11 @@ namespace AntDesign
             public static string Attach => $"{FUNC_PREFIX}attach";
         }
 
+        public static class SegmentedHelper
+        {
+            public static string MoveThumb => FUNC_PREFIX + "segmentedHelper.moveThumb";
+        }
+
         public static class SelectHelper
         {
             public static string ScrollToIndex => FUNC_PREFIX + "selectHelper.scrollToIndex";

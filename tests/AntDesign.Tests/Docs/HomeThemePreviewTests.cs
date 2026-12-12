@@ -43,10 +43,19 @@ public sealed class HomeThemePreviewTests : DocumentationTestBase
         Assert.Contains("overflow-x:auto", cut.Find("#home-theme-preview-style").TextContent);
         Assert.Contains("flex-shrink:0", cut.Find("#home-theme-preview-style").TextContent);
 
-        cut.FindAll(".home-theme-tabs .ant-segmented-item-label")[1].Click();
+        cut.FindAll(".home-theme-tabs input[type=radio]")[1].Change(true);
         Assert.Empty(cut.FindAll(".home-theme-components"));
         Assert.NotEmpty(cut.FindAll(".home-theme-dashboard"));
         Assert.Contains("ant-segmented-item-selected", cut.FindAll(".home-theme-tabs .ant-segmented-item")[1].GetAttribute("class"));
+
+        // The outer view switch must not render when dashboard-local tabs change.
+        var viewSwitch = cut.FindComponents<AntDesign.Segmented<string>>()
+            .Single(control => control.Instance.Value == "dashboard");
+        var renders = viewSwitch.RenderCount;
+        cut.FindAll(".home-theme-dashboard .ant-segmented input")[1].Change(true);
+        cut.FindAll(".home-theme-dashboard .ant-segmented input")[2].Change(true);
+        Assert.Equal("Expenses", cut.Find(".home-theme-dashboard .ant-segmented-item-selected").TextContent.Trim());
+        Assert.Equal(renders, viewSwitch.RenderCount);
 
         var lightTabsClass = cut.Find(".home-theme-tabs").GetAttribute("class");
         var lightTabItemClass = cut.Find(".home-theme-tabs .ant-segmented-item").GetAttribute("class");

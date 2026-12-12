@@ -110,7 +110,7 @@
                                     </Flex>
                                     <Flex Align="FlexAlign.Center" Gap="FlexGap.Middle">
                                         <RadioGroup TValue="string" Options="@(new[] { "A", "B", "C" })" @bind-Value="_promptPreviewRadioButton" ButtonStyle="RadioButtonStyle.Solid" />
-                                        <Segmented TValue="string" Labels="@(new[] { "Daily", "Weekly", "Monthly" })" @bind-Value="_promptPreviewSegment" />
+                                        <Segmented TValue="string" Labels="@(new[] { "Daily", "Weekly", "Monthly" })" DefaultValue="@("Daily")" />
                                     </Flex>
                                 </div>
                                 </ChildContent>
@@ -259,7 +259,7 @@
                         <PopconfirmPanel Title="@(_confirmMessage ?? "Are you OK?")" Placement="Placement.TopRight" Style="width:100%;margin:0" OnCancel="CancelConfirm" OnConfirm="AcceptConfirm" />
                     </div>
                 </div>
-                <Card Variant="CardVariant.Borderless" Class="@GetClass("home-theme-segments", "segments")" BodyStyle="padding:8px"><Segmented TValue="string" Block Labels="@(new[] { "1D", "7D", "1M", "1Y", "All" })" @bind-Value="_activePeriod" /><Segmented TValue="string" Block Style="margin-block-start:8px" @bind-Value="_activeChannel"><SegmentedItem Value="@("Chats")" Label="Chats" Icon="@IconType.Outline.Message" /><SegmentedItem Value="@("Emails")" Label="Emails" Icon="@IconType.Outline.Mail" /></Segmented></Card>
+                <Card Variant="CardVariant.Borderless" Class="@GetClass("home-theme-segments", "segments")" BodyStyle="padding:8px"><Segmented TValue="string" Block Labels="@(new[] { "1D", "7D", "1M", "1Y", "All" })" DefaultValue="@("1D")" /><Segmented TValue="string" Block Style="margin-block-start:8px" DefaultValue="@("Chats")"><SegmentedItem Value="@("Chats")" Label="Chats" Icon="@IconType.Outline.Message" /><SegmentedItem Value="@("Emails")" Label="Emails" Icon="@IconType.Outline.Mail" /></Segmented></Card>
             </div>
             <div class="@GetClass("home-theme-preview-column", "previewColumn")">
                 <div class="@GetClass("home-theme-verify", "verify")">
@@ -344,7 +344,7 @@
                     <Content>
                         <div class="@_styles["dashboardShell"]">
                         <Flex Class="@_styles["dashboardToolbar"]" Justify="FlexJustify.SpaceBetween" Align="FlexAlign.Center" Wrap="FlexWrap.Wrap" Gap="FlexGap.Middle">
-                            <Segmented TValue="string" Class="@_styles["dashboardTabs"]" Labels="@(new[] { "Overview", "Sales", "Expenses" })" @bind-Value="_dashboardSection" />
+                            <Segmented TValue="string" Class="@_styles["dashboardTabs"]" Labels="@(new[] { "Overview", "Sales", "Expenses" })" DefaultValue="@("Overview")" />
                             <Space><Button Shape="ButtonShape.Circle" Icon="@IconType.Outline.Reload" /><Select TItemValue="string" TItem="string" Value="@("monthly")" Style="width: 144px"><SelectOptions><SelectOption TItemValue="string" TItem="string" Value="@("monthly")" Label="Monthly" /></SelectOptions></Select><Button Type="ButtonType.Primary" Icon="@IconType.Outline.Download">Download</Button></Space>
                         </Flex>
                         <Row Gutter="(16,16)" Class="@_styles["dashboardKpis"]">
@@ -417,9 +417,6 @@
     private bool _themeModeInitialized;
     private string _selectedFruit = "Apple";
     private bool _notifications = true;
-    private string _activePeriod = "1D";
-    private string _activeChannel = "Chats";
-    private string _dashboardSection = "Overview";
     private string _previewEmail = string.Empty;
     private IEnumerable<string> _selectedFoods = new[] { "apple", "banana" };
     private IEnumerable<string> _promptPreviewSummaryValues = new[] { "apple", "banana", "orange" };
@@ -428,7 +425,6 @@
     private string[] _promptPreviewCheckboxValues = { "Apple" };
     private string _promptPreviewFruit = "Apple";
     private string _promptPreviewRadioButton = "A";
-    private string _promptPreviewSegment = "Daily";
     private string[] _checkedFruits = { "Apple" };
     private string _previewColor = "#1677ff";
     private DateTime? _previewDate;

@@ -2,13 +2,13 @@
 @inherits AntDomComponentBase
 @typeparam TValue
 
-<div class="@ClassMapper.Class" style="@Style" @ref="@Ref" id="@(HasGeneratedId ? null : Id)" aria-label="@AriaLabel" aria-orientation="@AriaOrientation" role="@Role" tabindex="@TabIndex">
+<div @attributes="AdditionalAttributes" class="@ClassMapper.Class" style="@GetComponentStyle("Segmented", Style)" @ref="@Ref" id="@(HasGeneratedId ? null : Id)" aria-label="@AriaLabel" aria-orientation="@AriaOrientation" role="@Role" tabindex="@(TabIndex ?? (Disabled ? (int?)null : 0))">
   <div class="ant-segmented-group">
-      @if (_sliding)
-      {
-          <div class="@_slidingCls" style="@_slidingStyle"></div>
-      }
-    <CascadingValue Value="this" IsFixed>
+    @if (IsSliding)
+    {
+      <div @ref="_thumb" class="ant-segmented-thumb" style="visibility:hidden"></div>
+    }
+    <CascadingValue Value="this">
       @if (ChildContent != null)
       {
         @ChildContent
@@ -20,7 +20,7 @@
           <SegmentedItem TValue="TValue" Label="@option.Label" Value="@option.Value"  @key="option.Value" Disabled="@(option.Disabled || Disabled)"></SegmentedItem>
         }
       }
-      else if (Labels?.Any() == true)
+      else if (Labels != null)
       {
         @foreach (var label in Labels)
         {

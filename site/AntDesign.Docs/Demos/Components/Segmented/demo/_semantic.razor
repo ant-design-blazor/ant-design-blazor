@@ -1,0 +1,18 @@
+@using AntDesign.Docs.Components
+@using AntDesign.Docs.Services
+@inject AntDesign.Extensions.Localization.ILocalizationService LocalizationService
+
+<SemanticDomPreview Component="segmented" Language="@EffectiveLanguage" NodesOverride="@Nodes">
+    <WithIcon />
+</SemanticDomPreview>
+
+@code {
+    [Parameter] public string Language { get; set; }
+
+    private string EffectiveLanguage => string.IsNullOrWhiteSpace(Language) ? LocalizationService.CurrentCulture.Name : Language;
+
+    private static readonly string[] NodeOrder = { "root", "item", "label", "icon" };
+
+    private SemanticDomNode[] Nodes => SemanticDomCatalog.Get("segmented", EffectiveLanguage)
+        .OrderBy(node => Array.IndexOf(NodeOrder, node.Name)).ToArray();
+}

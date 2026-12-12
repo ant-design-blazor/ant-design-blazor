@@ -1,60 +1,85 @@
 ﻿@inherits AntDesignTestBase
+
 @code {
-
-    public SegmentedTests()
-    {
-        JSInterop.Setup<Dictionary<string, HtmlElement>>("AntDesign.interop.domInfoHelper.getElementsInfo", _ => true);
-    }
-
     [Fact]
     public void Renders_basic_segmented()
     {
-        var cut = Context.Render(@<Segmented Labels=@(new[]{"Daily", "Weekly"}) />);
-        cut.MarkupMatches(
-    @<div class=" ant-segmented" id:ignore >
-      <div class="ant-segmented-group">
-            <label class=" ant-segmented-item ant-segmented-item-selected" id:ignore>
-                <input class="ant-segmented-item-input" type="radio" checked="">
-                    <div class="ant-segmented-item-label" title="Daily" >
-                        Daily
-                    </div>
-                </label>
-                <label class=" ant-segmented-item" id:ignore>
-                <input class="ant-segmented-item-input" type="radio">
-          <div class="ant-segmented-item-label" title="Weekly" >
-            Weekly
-          </div>
-        </label>
-      </div>
-        </div>
-    );
+        var cut = Context.Render(@<Segmented Labels=@(new[] { "Daily", "Weekly" }) />);
+        var inputs = cut.FindAll("[role=radiogroup] .ant-segmented-group input[type=radio]");
+        Assert.Equal(2, inputs.Count);
+        Assert.NotEmpty(inputs[0].GetAttribute("name"));
+        Assert.Equal(inputs[0].GetAttribute("name"), inputs[1].GetAttribute("name"));
+        Assert.True(inputs[0].HasAttribute("checked"));
+        Assert.False(inputs[1].HasAttribute("checked"));
+        Assert.Equal("Daily", cut.Find(".ant-segmented-item-selected .ant-segmented-item-label").GetAttribute("title"));
+        Assert.Empty(cut.FindAll(".ant-segmented-thumb"));
     }
 
     [Fact]
     public void Renders_segmented_with_options()
     {
-        var _value = true;
+        var value = true;
         var cut = Context.Render(
-        @<Segmented @bind-Value="_value">
-            <SegmentedItem Value="false" Label="False" />
-            <SegmentedItem Value="true" Label="True" />
-        </Segmented>);
-        cut.MarkupMatches(
-            @<div class=" ant-segmented" id:ignore>
-                <div class="ant-segmented-group">
-                    <label class=" ant-segmented-item" id:ignore>
-                        <input class="ant-segmented-item-input" type="radio">
-                        <div class="ant-segmented-item-label" title="False">
-                            False
-                        </div>
-                    </label>
-                    <label class=" ant-segmented-item ant-segmented-item-selected" id:ignore>
-                        <input class="ant-segmented-item-input" type="radio" checked="">
-                        <div class="ant-segmented-item-label" title="True">
-                            True
-                        </div>
-                    </label>
-                </div>
-            </div>);
+            @<Segmented @bind-Value="value">
+                <SegmentedItem Value="false" Label="False" Disabled />
+                <SegmentedItem Value="true" Label="True" />
+            </Segmented>);
+        Assert.True(cut.Find(".ant-segmented-item-disabled input").HasAttribute("disabled"));
+        Assert.Equal("True", cut.Find(".ant-segmented-item-selected").TextContent.Trim());
+        cut.Find("input").Change(true);
+        Assert.True(value);
+    }
+
+    [Fact]
+    public void Rapid_changes_start_at_previous_selection_and_only_commit_the_latest_motion()
+    {
+        var motion = JSInterop.SetupVoid(JSInteropConstants.SegmentedHelper.MoveThumb, _ => true);
+        var changes = new List<string>();
+        var values = new List<string>();
+        var cut = Context.RenderComponent<AntDesign.Segmented<string>>(p => p
+            .Add(x => x.Labels, new[] { "Overview", "Sales", "Expenses" })
+            .Add(x => x.DefaultValue, "Overview")
+            .Add(x => x.OnChange, (string value) => changes.Add(value))
+            .Add(x => x.ValueChanged, (string value) => values.Add(value)));
+
+        Assert.Empty(changes);
+        Assert.Empty(values);
+        cut.FindAll("input")[1].Change(true);
+        Assert.Equal("Sales", cut.Find(".ant-segmented-item-selected-text").TextContent.Trim());
+        Assert.True(cut.FindAll("input")[1].HasAttribute("checked"));
+        cut.FindAll("input")[2].Change(true);
+        Assert.Equal("Expenses", cut.Instance.Value);
+        Assert.Single(cut.FindAll(".ant-segmented-thumb"));
+        Assert.Empty(cut.FindAll(".ant-segmented-item-selected"));
+        Assert.True(cut.FindAll("input")[2].HasAttribute("checked"));
+        Assert.Equal(new[] { "Sales", "Expenses" }, changes);
+        Assert.Equal(changes, values);
+        var calls = motion.Invocations.ToArray();
+        Assert.Equal(2, calls.Length);
+        Assert.Equal(calls[0].Arguments[2], calls[1].Arguments[1]);
+        Assert.NotEqual(calls[0].Arguments[1], calls[1].Arguments[1]);
+
+        motion.SetVoidResult();
+        cut.WaitForAssertion(() => Assert.Empty(cut.FindAll(".ant-segmented-thumb")));
+        Assert.Equal("Expenses", cut.Find(".ant-segmented-item-selected").TextContent.Trim());
+    }
+
+    [Fact]
+    public void Parent_updates_and_repeated_selection_do_not_raise_change_events()
+    {
+        var motion = JSInterop.SetupVoid(JSInteropConstants.SegmentedHelper.MoveThumb, _ => true);
+        motion.SetVoidResult();
+        var changes = new List<int>();
+        var cut = Context.RenderComponent<AntDesign.Segmented<int>>(p => p
+            .Add(x => x.Labels, new[] { 1, 2, 3 })
+            .Add(x => x.DefaultValue, 1)
+            .Add(x => x.Value, 2)
+            .Add(x => x.ValueChanged, (int value) => changes.Add(value)));
+        Assert.Equal("2", cut.Find(".ant-segmented-item-selected").TextContent.Trim());
+        cut.SetParametersAndRender(p => p.Add(x => x.Value, 3));
+        cut.FindAll("input")[2].Change(true);
+        Assert.Equal("3", cut.Find(".ant-segmented-item-selected").TextContent.Trim());
+        Assert.Single(motion.Invocations);
+        Assert.Empty(changes);
     }
 }
