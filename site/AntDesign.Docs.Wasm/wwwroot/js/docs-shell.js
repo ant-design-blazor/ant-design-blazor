@@ -2,17 +2,11 @@
     let newWorker;
 
     // Show the server-prerendered page while the WASM runtime and AOT assets
-    // download. Keep non-landing content inert until Blazor hydrates it.
+    // download. Keep the content inert until Blazor hydrates it.
     document.querySelector('[b-prerendering-loader]')?.remove();
     const prerenderedContent = document.querySelector('[b-prerendering-container]');
     if (prerenderedContent) {
         prerenderedContent.removeAttribute('style');
-    }
-
-    // The static landing page never starts WASM, so its prerendered content
-    // must also be interactive without hydration.
-    if (/^\/(?:en-US|zh-CN)?\/?$/i.test(window.location.pathname)) {
-        prerenderedContent?.removeAttribute('inert');
     }
 
     function showUpdateBar() {

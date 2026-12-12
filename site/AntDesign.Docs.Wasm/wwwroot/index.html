@@ -222,7 +222,6 @@
     </script>
     <script src="js/docs-shell.js"></script>
     <script>
-        window.docsStaticLandingPage = /^\/(?:en-US|zh-CN)?\/?$/i.test(window.location.pathname);
         window.docsWasmStartTask = null;
 
         function loadDocsScript(src, attributes) {
@@ -308,38 +307,7 @@
             return window.docsWasmStartTask;
         };
 
-        if (!window.docsStaticLandingPage) {
-            window.startDocsWasm();
-        }
-
-        document.addEventListener('click', event => {
-            if (!window.docsStaticLandingPage) return;
-            const target = event.target instanceof Element ? event.target.closest('button') : null;
-            if (!target || target.closest('a[href]')) return;
-
-            const buttonText = target.textContent.trim();
-            if (buttonText === '简体中文' || buttonText === 'English') {
-                event.preventDefault();
-                const language = buttonText === 'English' ? 'en-US' : 'zh-CN';
-                const relativePath = window.location.pathname.replace(/^\/(?:en-US|zh-CN)(?=\/|$)/i, '').replace(/^\/+/, '');
-                window.location.assign(`/${language}${relativePath ? `/${relativePath}` : ''}`);
-            }
-            else if (buttonText === 'RTL' || buttonText === 'LTR') {
-                event.preventDefault();
-                document.documentElement.dir = buttonText.toLowerCase();
-                document.body.dir = buttonText.toLowerCase();
-            }
-        }, true);
-
-        document.addEventListener('change', event => {
-            if (!window.docsStaticLandingPage) return;
-            const target = event.target;
-            if (!(target instanceof HTMLInputElement) || target.type !== 'color') return;
-
-            window.ensureDocsLessTheme()
-                .then(() => window.less.modifyVars({ '@primary-color': target.value }))
-                .catch(error => console.error('Failed to apply the theme color.', error));
-        }, true);
+        window.startDocsWasm();
     </script>
     <script>
         window.loadAntDesignCharts = function () {
@@ -423,13 +391,6 @@
     <link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/@docsearch/css@3" />
     <script src="https://fastly.jsdelivr.net/npm/@docsearch/js@3"></script>
     <script src="_content/AntDesign.Docs/js/docsearch.js"></script>
-    <script>
-        if (window.docsStaticLandingPage) {
-            const language = /^\/zh-CN(?:\/|$)/i.test(window.location.pathname) ? 'zh-CN' : 'en-US';
-            window.DocSearchInit(language);
-        }
-    </script>
-
     <script>
         var instances = {};
         window.monacoLoadTask = null;
