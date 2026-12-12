@@ -757,17 +757,31 @@ async function exportLlms(args) {
 async function generatePreviewThemeCatalog(args) {
   if (!args.ir || !args.output || (!args.runtime && !args['antd-path'])) throw new Error('generate-preview-theme-catalog requires --antd-path, --ir and --output');
   const entries = await readJson(resolve(args.ir), 'theme catalog');
-  const { themes: previews } = args.runtime ?? loadReactPreview(resolve(args['antd-path']));
+  const { themes: previews, algorithms: implementations, antd } = args.runtime ?? loadReactPreview(resolve(args['antd-path']));
   if (entries.length !== previews.length) throw new Error('Regenerate themes.json from the current React checkout');
   const themes = entries.map((entry, index) => {
     const preview = previews[index];
     if (preview.key !== entry.key) throw new Error('React theme order changed at ' + entry.key);
     const algorithms = [preview.algorithm].flat();
+    const algorithm = algorithms.includes('darkAlgorithm') ? 'dark' : 'default';
+    const tokens = { ...preview.token };
+    // The compatible preset derives colors differently from the v6 algorithm.
+    // Emit only its differences for this fixed preview, keeping the C# base
+    // algorithm and all other presets independent of the compatibility package.
+    if (algorithms.includes('compatibleAlgorithm')) {
+      const resolve = names => antd.theme.getDesignToken({
+        algorithm: names.map(name => implementations[name]), token: preview.token,
+      });
+      const base = resolve([algorithm + 'Algorithm']);
+      const compatible = resolve(algorithms);
+      for (const [name, value] of Object.entries(compatible)) {
+        if (base[name] !== value) tokens[name] = value;
+      }
+    }
     return {
-      ...preview, appearance: entry.appearance, tokens: preview.token,
-      algorithm: algorithms.includes('darkAlgorithm') ? 'dark' : 'default',
+      ...preview, appearance: entry.appearance, tokens, algorithm,
       source: ['light', 'dark'].includes(entry.key) ? entry.source : entry.source.replace(/index\.ts$/, entry.key + 'Theme.ts'),
-      unresolved: algorithms.includes('compatibleAlgorithm') ? ['algorithm:@ant-design/compatible/defaultAlgorithm'] : [],
+      unresolved: [],
     };
   });
   const quote = (value) => JSON.stringify(String(value));

@@ -35,7 +35,12 @@ namespace AntDesign.Tests.Theming
             Assert.Equal("#1890ff", v4.Tokens["colorPrimary"]);
             Assert.Equal("true", v4.Tokens["wireframe"]);
             Assert.Equal("3", v4.Components["Menu"]["activeBarWidth"]);
-            Assert.Contains("algorithm:@ant-design/compatible/defaultAlgorithm", v4.Unresolved);
+            Assert.Empty(v4.Unresolved);
+            var compatible = PreviewThemeConfigFactory.Create(v4).GetResolvedTokenValues();
+            Assert.Equal("#1890ff", compatible["colorLink"]);
+            Assert.Equal("rgba(0, 0, 0, 0.85)", compatible["colorText"]);
+            Assert.Equal("rgba(0, 0, 0, 0.45)", compatible["colorTextLabel"]);
+            Assert.Equal("rgba(0, 0, 0, 0.03)", compatible["controlItemBgHover"]);
 
             var config = PreviewThemeConfigFactory.Create("mui");
             Assert.Equal("mui", config.Key);

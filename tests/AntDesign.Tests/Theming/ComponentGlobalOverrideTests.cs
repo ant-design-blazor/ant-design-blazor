@@ -39,7 +39,9 @@ public sealed class ComponentGlobalOverrideTests : AntDesignTestBase
             .AddChildContent("Real modal content"));
         Assert.NotNull(cut.Find(".ant-modal-pure-panel[role=dialog]"));
         Assert.Equal("Real modal content", cut.Find(".ant-modal-body").TextContent.Trim());
-        Assert.Empty(cut.FindAll(".ant-modal-wrap, .ant-modal-mask, [aria-hidden=true]"));
+        // Focus guards have a tab stop. The decorative close SVG is also aria-hidden.
+        Assert.Empty(cut.FindAll(".ant-modal-wrap, .ant-modal-mask, [aria-hidden=true][tabindex='0']"));
+        Assert.NotNull(cut.Find(".ant-modal-close svg[aria-hidden=true]"));
         cut.Find(".ant-modal-close").Click();
         Assert.True(closed);
         Assert.DoesNotContain(JSInterop.Invocations, invocation => invocation.Identifier == JSInteropConstants.AddElementTo);
