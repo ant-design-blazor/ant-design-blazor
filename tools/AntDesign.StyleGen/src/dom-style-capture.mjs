@@ -32,18 +32,20 @@ export function captureDomStyles({ side, scopeSelector, rootSelector, semanticNo
     return styles;
   };
   const serializeLiveDom = element => {
+    const fields = element.querySelectorAll?.('input, textarea, select') ?? [];
+    if (!fields.length && !['INPUT', 'TEXTAREA', 'SELECT'].includes(element.tagName)) return element.outerHTML;
     const clone = element.cloneNode(true);
-    const originals = [element, ...element.querySelectorAll('input, textarea, select')];
+    const originals = [element, ...fields];
     const copies = [clone, ...clone.querySelectorAll('input, textarea, select')];
     originals.forEach((original, index) => {
       const copy = copies[index];
-      if (original instanceof HTMLInputElement) {
+      if (original.tagName === 'INPUT') {
         copy.setAttribute('value', original.value);
         if (original.checked) copy.setAttribute('checked', '');
         else copy.removeAttribute('checked');
-      } else if (original instanceof HTMLTextAreaElement) {
+      } else if (original.tagName === 'TEXTAREA') {
         copy.textContent = original.value;
-      } else if (original instanceof HTMLSelectElement) {
+      } else if (original.tagName === 'SELECT') {
         [...copy.options].forEach((option, optionIndex) => {
           if (original.options[optionIndex]?.selected) option.setAttribute('selected', '');
           else option.removeAttribute('selected');

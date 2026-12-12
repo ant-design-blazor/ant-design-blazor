@@ -104,7 +104,7 @@ try {
   check('popover', true);
   check('semantic-cover-and-renderer', await page.$eval('.semantic-dom-preview .ant-qrcode', node => Boolean(node.querySelector('.ant-qrcode-cover') && node.querySelector('canvas'))));
   const rows = await page.$$eval('.global-token-table tbody tr', nodes => nodes.map(node => [...node.cells].map(cell => cell.textContent.trim())));
-  check('global-token-rows', rows.length === 12 && rows.every(row => row[4] && row[4] !== '—'));
+  check('global-token-rows', rows.length === 12 && rows.every(row => row.length === 4 && row[3] && row[3] !== '—'));
   report.globalTokens = rows;
   await page.$eval('#components-qrcode-demo-customSize', node => node.scrollIntoView({ block: 'center' }));
   await page.screenshot({ path: join(output, 'qrcode-browser-check.png') });

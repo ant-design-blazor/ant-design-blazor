@@ -19,22 +19,22 @@
     }
 
     [Fact]
-    public void Header_selects_change_calendar_year_and_month()
+    public async Task Header_selects_change_calendar_year_and_month()
     {
         var value = new DateTime(2024, 3, 15);
         var cut = Render<AntDesign.Calendar>(@<Calendar Value="@value" />);
 
         var yearSelect = cut.Find(".ant-picker-calendar-year-select");
         yearSelect.TextContent.Trim().Should().Contain("2024");
-        cut.InvokeAsync(() => cut.FindComponent<Select<int, string>>().Instance.OnSelectedItemChanged.InvokeAsync("2026")).GetAwaiter().GetResult();
+        await cut.InvokeAsync(() => cut.FindComponent<Select<int, string>>().Instance.OnSelectedItemChanged.InvokeAsync("2026"));
         cut.WaitForAssertion(() => cut.Instance.Value.Year.Should().Be(2026));
 
-        cut.InvokeAsync(() => cut.FindComponents<Select<int, string>>()[1].Instance.OnSelectedItemChanged.InvokeAsync("8")).GetAwaiter().GetResult();
+        await cut.InvokeAsync(() => cut.FindComponents<Select<int, string>>()[1].Instance.OnSelectedItemChanged.InvokeAsync("8"));
         cut.WaitForAssertion(() => cut.Instance.Value.Month.Should().Be(8));
     }
 
     [Fact]
-    public void Semantic_classes_and_styles_are_applied_to_calendar_slots()
+    public async Task Semantic_classes_and_styles_are_applied_to_calendar_slots()
     {
         var value = new DateTime(2025, 1, 15);
         var classes = new Dictionary<string, string>
@@ -61,7 +61,7 @@
         cut.Find(".ant-picker-calendar-date-content.semantic-item-content").GetAttribute("style")
             .Should().Contain("color: rgb(22, 119, 255)");
 
-        cut.InvokeAsync(() => cut.Instance.ChangeMode(CalendarMode.Year)).GetAwaiter().GetResult();
+        await cut.InvokeAsync(() => cut.Instance.ChangeMode(CalendarMode.Year));
         _changedMode.Should().Be(CalendarMode.Year);
     }
 }

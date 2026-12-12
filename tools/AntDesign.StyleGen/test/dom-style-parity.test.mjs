@@ -222,7 +222,7 @@ test('Tooltip pilot keeps portal capture scoped to its visible matching overlay'
   assert.match(demo, /<Unbound>\s*<span\s+@ref="@context\.Current">Tooltip will show on mouse enter\.<\/span>\s*<\/Unbound>/);
 });
 
-test('Tooltip portal copies the active trigger font when opened outside its scoped docs container', () => {
+test('Tooltip arrow uses the measured popup geometry without changing its font after layout', () => {
   const previousWindow = globalThis.window;
   const previousDocument = globalThis.document;
   const arrow = { style: {} };
@@ -246,7 +246,7 @@ test('Tooltip portal copies the active trigger font when opened outside its scop
 
   try {
     setTooltipTriggerState(trigger, 'ant-tooltip-open', 'tip-id', true, false);
-    assert.equal(popup.style.fontFamily, 'AlibabaSans, sans-serif');
+    assert.equal(popup.style.fontFamily, undefined);
     assert.equal(arrow.style.left, '46px');
     assert.equal(variables.get('--arrow-x'), '46px');
     assert.equal(variables.get('--arrow-y'), '40px');

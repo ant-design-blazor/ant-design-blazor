@@ -149,6 +149,8 @@ test('virtual scrollbar matches rc-virtual-list visible class and three-second h
   let popupVisible = false;
   const dropdown = {
     isConnected: true,
+    classList: { contains: () => false },
+    querySelector: selector => selector === '.ant-select-dropdown-list-scrollbar' ? scrollbar : null,
     parentElement: {},
     getClientRects: () => popupVisible ? [{}] : [],
   };
@@ -159,7 +161,8 @@ test('virtual scrollbar matches rc-virtual-list visible class and three-second h
     isConnected: true,
     getClientRects: () => popupVisible ? [{}] : [],
     closest: () => dropdown,
-    parentElement: { querySelector: () => scrollbar },
+    querySelectorAll: () => [],
+    parentElement: dropdown,
     addEventListener: () => {},
     removeEventListener: () => {},
   };

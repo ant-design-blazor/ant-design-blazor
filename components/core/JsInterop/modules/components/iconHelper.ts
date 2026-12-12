@@ -1,7 +1,7 @@
 export class iconHelper {
   private static resources = new Map<string, Promise<void>>();
 
-  static createIconFromfontCN(scriptUrl: string | string[]): void {
+  static async createIconFromfontCN(scriptUrl: string | string[]): Promise<void> {
     // React reverses the caller's array before appending scripts. Copy it first
     // so Blazor callers keep their configured resource order unchanged.
     const urls = (Array.isArray(scriptUrl) ? scriptUrl.slice() : [scriptUrl])
@@ -10,9 +10,8 @@ export class iconHelper {
 
     // Each iconfont instance loads its own resource sequence. Different demos
     // may load in parallel, as React does; each script inserts its SVG sprite.
-    let request = Promise.resolve();
     for (const url of urls) {
-      request = request.then(() => this.loadResource(url));
+      await this.loadResource(url);
     }
   }
 

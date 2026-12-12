@@ -129,17 +129,20 @@ test('scaled axes retain fractional offsets like rc-trigger', () => {
   assert.equal(result.top, 150);
 });
 
-test('popup motion end recalculates using the stable placement policy', () => {
+test('finishing a popup animation removes motion classes without flipping its measured placement', () => {
   const { overlay } = fixture();
-  const calls = [];
-  overlay.calculatePosition = (...args) => calls.push(args);
+  const classes = new Set(['ant-slide-up', 'ant-slide-up-enter', 'ant-slide-up-enter-active', 'ant-dropdown-placement-bottomRight']);
+  classes.remove = name => classes.delete(name);
+  overlay.overlay.classList = classes;
+  overlay.calculatePosition = () => assert.fail('motion end must preserve the precomputed position');
   overlay.onMotionEnd({ target: {} });
-  assert.equal(calls.length, 0);
+  assert.equal(classes.size, 4);
+  overlay.overlay.getAnimations = () => [{ playState: 'running' }];
   overlay.onMotionEnd({ target: overlay.overlay });
-  assert.deepEqual(calls, [[true, false, undefined]]);
-  overlay.overlay.offsetParent = null;
+  assert.equal(classes.size, 4);
+  overlay.overlay.getAnimations = () => [];
   overlay.onMotionEnd({ target: overlay.overlay });
-  assert.equal(calls.length, 1);
+  assert.deepEqual([...classes], ['ant-dropdown-placement-bottomRight']);
 });
 
 test('position recalculation keeps the initial pixel-snap decision through scale motion', () => {
