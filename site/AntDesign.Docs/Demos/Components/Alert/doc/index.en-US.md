@@ -43,7 +43,7 @@ Alert component for feedback.
 
 Blazor keeps `Closable` as a boolean for source compatibility. React v6 also accepts a `closable` object with `closeIcon`, `disabled`, `onClose`, and `afterClose`; Blazor exposes the close icon and disabled state as `CloseIcon` and `CloseDisabled`, while the callbacks remain `OnClose` and `AfterClose`. `CloseText` and `Message` are retained as legacy conveniences; prefer `CloseIcon` and `Title` for new code.
 
-## Semantic DOM
+### Semantic styling
 
 | Slot | Selector |
 | --- | --- |

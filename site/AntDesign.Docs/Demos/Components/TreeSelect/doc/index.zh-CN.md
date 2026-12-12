@@ -160,7 +160,7 @@ cover: https://gw.alipayobjects.com/zos/alicdn/Ax4DA0njr/TreeSelect.svg
 | `treeDataSimpleMode` | — | 没有扁平数据模式开关；请传入层级 `DataSource` 并提供 `ChildrenExpression`。 |
 | `notFoundContent` | — | TreeSelect 当前没有按实例设置空内容的参数。 |
 
-## Semantic DOM
+### 语义节点样式
 
 `ClassNames` 和 `Styles` 使用语义路径作为字典键；`Styles` 的值为 CSS 声明字符串。弹层节点使用点分隔路径。
 

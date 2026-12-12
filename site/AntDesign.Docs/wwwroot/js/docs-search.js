@@ -59,3 +59,16 @@ export function disconnectPopoverArrow() {
     window.removeEventListener('resize', updatePopoverArrow);
     window.removeEventListener('scroll', updatePopoverArrow, true);
 }
+
+// A new gallery can mount during enhanced navigation before this timer fires.
+const iconScrollTimers = new WeakMap();
+export function scrollToIconGallery(heading) {
+    if (!heading) return;
+    clearTimeout(iconScrollTimers.get(heading));
+    iconScrollTimers.set(heading, setTimeout(() => {
+        iconScrollTimers.delete(heading);
+        if (!heading.isConnected) return;
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        heading.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth' });
+    }, 300));
+}

@@ -51,7 +51,7 @@ A masonry layout component for displaying content with different heights.
 type Gap = undefined | number | Partial<Record<'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl', number>>;
 ```
 
-## Semantic DOM
+### Semantic styling
 
 <code src="./demo/_semantic.razor" simplify="true"></code>
 

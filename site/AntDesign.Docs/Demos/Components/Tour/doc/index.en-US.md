@@ -56,7 +56,7 @@ Basic, non-modal, placement, custom mask, custom indicator, highlighted area, cu
 | Closable | Whether to show the close button | `bool?` |
 | NextText / PreviousText / FinishText | Action button labels | `string` |
 
-## Semantic DOM
+### Semantic styling
 
 <code src="./demo/_semantic.razor" simplify="true"></code>
 

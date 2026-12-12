@@ -113,7 +113,7 @@ cover: https://gw.alipayobjects.com/zos/alicdn/3XZcjGpvK/Menu.svg
 
 菜单项分割线，只用在弹出菜单内。
 
-## Semantic DOM
+### 语义节点样式
 
 可通过 `ClassNames` 和 `Styles` 自定义以下路径：
 

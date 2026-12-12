@@ -1,5 +1,9 @@
-<Masonry T="int" Columns="3" Gutter="12" Items="_items" ItemRender="RenderItem"
-         ClassNames="_classNames" Styles="_styles" />
+@using AntDesign.Docs.Components
+
+<SemanticDomPreview Component="masonry">
+    <Masonry T="int" Columns="3" Gutter="12" Items="_items" ItemRender="RenderItem"
+             ClassNames="_classNames" Styles="_styles" />
+</SemanticDomPreview>
 
 @code {
     private readonly IEnumerable<MasonryItem<int>> _items = Enumerable.Range(1, 6)

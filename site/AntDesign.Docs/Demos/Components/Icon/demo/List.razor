@@ -1,5 +1,7 @@
 ﻿
-<h2 id="list-of-icons">@(LocalizationService.CurrentCulture.Name == "zh-CN" ? "图标列表" : "List of icons")</h2>
+@implements IAsyncDisposable
+
+<h2 id="list-of-icons" @ref="heading" style="scroll-margin-top:80px">@(LocalizationService.CurrentCulture.Name == "zh-CN" ? "图标列表" : "List of icons")</h2>
 <style>@((MarkupString)galleryStyles.CssText)</style>
 <Affix OffsetTop="80" OnChange="OnToolbarAffixChanged">
     <div class="@galleryStyles["toolbar"]" style="@ToolbarStyle">
@@ -23,9 +25,10 @@
                        Variant="InputVariant.Filled"
                        AllowClear
                        Value="@searchValue"
+                       OnInput="@(e => OnSearching(e.Value?.ToString()))"
+                       OnClear="@(() => OnSearching(string.Empty))"
                        AutoFocus
-                       Placeholder="@GetSearchPlaceholder()"
-                       OnInput="@(args => OnSearching(args.Value?.ToString()))" />
+                       Placeholder="@GetSearchPlaceholder()" />
             </SpaceCompactItem>
             <SpaceCompactItem Position="SpaceCompactItemPosition.Last">
                 <Button Type="ButtonType.Text"
@@ -86,13 +89,15 @@ else
     private IconGalleryTheme currentTheme = IconGalleryTheme.All;
     private bool toolbarAffixed;
     private string searchValue = string.Empty;
-    private int TotalIconCount => iconCatalog
+    private ElementReference heading;
+    private Task<IJSObjectReference>? searchModule;
+    private static readonly int TotalIconCount = AntDesign.Icons.IconCatalog.Items
         .Select(icon => System.Text.RegularExpressions.Regex.Replace(icon.ComponentType.Name, "(Outlined|Filled|TwoTone)$", string.Empty))
         .Distinct(StringComparer.Ordinal)
         .Count();
     private string? copiedIconName;
-    private IReadOnlyList<IconDisplayCategory> displayIcons = Array.Empty<IconDisplayCategory>();
-    private readonly IReadOnlyList<AntDesign.Icons.IconCatalogItem> iconCatalog = AntDesign.Icons.IconCatalog.Items;
+    private static readonly IReadOnlyList<IconDisplayCategory> AllCategories = BuildCategories();
+    private IReadOnlyList<IconDisplayCategory> displayIcons = AllCategories;
     private string ToolbarStyle => toolbarAffixed
         ? "box-shadow:rgba(50, 50, 93, 0.25) 0 6px 12px -2px, rgba(0, 0, 0, 0.3) 0 3px 7px -3px;padding:8px;margin:-8px;border-radius:var(--ant-border-radius, 6px);background-color:var(--ant-color-bg-container, #fff)"
         : null;
@@ -293,25 +298,39 @@ else
         _ => "Outlined"
     };
 
-    protected override async Task OnInitializedAsync()
+    protected override void OnInitialized()
     {
-        await base.OnInitializedAsync();
-        LocalizationService.LanguageChanged += async (_, _) => await InvokeAsync(StateHasChanged);
-        UpdateDisplayIcons();
+        LocalizationService.LanguageChanged += OnLanguageChanged;
     }
 
-    private Task OnSearching(string word)
+    private void OnLanguageChanged(object? sender, System.Globalization.CultureInfo culture) => _ = InvokeAsync(StateHasChanged);
+
+    private async Task OnSearching(string word)
     {
-        searchValue = NormalizeSearch(word);
+        searchValue = word ?? string.Empty;
         UpdateDisplayIcons();
-        return InvokeAsync(StateHasChanged);
+
+        searchModule ??= JsRuntime.InvokeAsync<IJSObjectReference>("import", "./_content/AntDesign.Docs/js/docs-search.js").AsTask();
+        var module = await searchModule;
+        await module.InvokeVoidAsync("scrollToIconGallery", heading);
     }
 
-    private Task OnThemeChanged(IconGalleryTheme newTheme)
+    private void OnThemeChanged(IconGalleryTheme newTheme)
     {
         currentTheme = newTheme;
         UpdateDisplayIcons();
-        return InvokeAsync(StateHasChanged);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        LocalizationService.LanguageChanged -= OnLanguageChanged;
+        if (searchModule == null) return;
+        try
+        {
+            var module = await searchModule;
+            await module.DisposeAsync();
+        }
+        catch (JSDisconnectedException) { }
     }
 
     private async Task OnCopyClick(AntDesign.Icons.IconCatalogItem icon)
@@ -334,33 +353,41 @@ else
         }
     }
 
-    private void UpdateDisplayIcons()
+    private static IReadOnlyList<IconDisplayCategory> BuildCategories()
     {
-        var themes = currentTheme switch
-        {
-            IconGalleryTheme.Outlined => new[] { "outlined" },
-            IconGalleryTheme.Filled => new[] { "filled" },
-            IconGalleryTheme.TwoTone => new[] { "twotone" },
-            _ => new[] { "outlined", "filled", "twotone" }
-        };
-        var categories = iconCatalog
-            .Where(icon => themes.Contains(icon.Theme, StringComparer.Ordinal))
+        var categories = AntDesign.Icons.IconCatalog.Items
             .Where(icon => icon.Name is not "copyright-circle" and not "dollar-circle")
-            .Where(icon => string.IsNullOrEmpty(searchValue)
-                || icon.Name.Contains(searchValue, StringComparison.OrdinalIgnoreCase)
-                || icon.ComponentType.Name.Contains(searchValue, StringComparison.OrdinalIgnoreCase)
-                || IconSearchMetadata.Matches(icon.ComponentType.Name, searchValue))
             .GroupBy(icon => IconSearchCategories.GetCategory(icon.ComponentType.Name), StringComparer.Ordinal)
-            .OrderBy(group => Array.IndexOf(IconSearchCategories.Categories.ToArray(), group.Key))
             .ToDictionary(group => group.Key, group => (IReadOnlyList<AntDesign.Icons.IconCatalogItem>)group
                 .OrderBy(icon => IconSearchCategories.GetOrder(icon.ComponentType.Name))
                 .ThenBy(icon => IconSearchCategories.GetThemeOrder(icon.ComponentType.Name))
                 .ThenBy(icon => icon.Name, StringComparer.Ordinal)
                 .ToArray(), StringComparer.Ordinal);
 
-        displayIcons = IconSearchCategories.Categories
+        return IconSearchCategories.Categories
             .Where(categories.ContainsKey)
             .Select(category => new IconDisplayCategory(category, categories[category]))
+            .ToArray();
+    }
+
+    private void UpdateDisplayIcons()
+    {
+        var query = NormalizeSearch(searchValue);
+        var theme = currentTheme switch
+        {
+            IconGalleryTheme.Outlined => "outlined",
+            IconGalleryTheme.Filled => "filled",
+            IconGalleryTheme.TwoTone => "twotone",
+            _ => null
+        };
+        displayIcons = theme is null && query.Length == 0 ? AllCategories : AllCategories
+            .Select(category => new IconDisplayCategory(category.Category, category.Icons
+                .Where(icon => theme is null || icon.Theme == theme)
+                .Where(icon => query.Length == 0 || icon.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
+                    || icon.Name.Replace("-", "").Contains(query, StringComparison.OrdinalIgnoreCase)
+                    || IconSearchMetadata.Matches(icon.ComponentType.Name, query))
+                .ToArray()))
+            .Where(category => category.Icons.Count > 0)
             .ToArray();
     }
 
@@ -373,7 +400,7 @@ else
         }
         foreach (var suffix in new[] { "Outlined", "Filled", "TwoTone" })
         {
-            if (query.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
+            if (query.EndsWith(suffix, StringComparison.Ordinal))
             {
                 query = query[..^suffix.Length];
                 break;

@@ -44,6 +44,6 @@ cover: https://gw.alipayobjects.com/zos/antfincdn/6%26GF9WHwvY/Badge.svg
 | ClassNames | 设置 `root`、`content` 和 `indicator` 语义类名；`ClassNamesFunc` 接收当前 BadgeRibbon 实例 | `IReadOnlyDictionary<string, string>` / 回调 | - | 6.7.0 |
 | Styles | 设置 `root`、`content` 和 `indicator` 语义样式；`StylesFunc` 接收当前 BadgeRibbon 实例 | `IReadOnlyDictionary<string, string>` / 回调 | - | 6.7.0 |
 
-## Semantic DOM
+### 语义节点样式
 
 Badge 提供 `root` 和 `indicator` 插槽；Badge.Ribbon 提供 `root`、`content` 和 `indicator` 插槽。可通过语义样式示例直接定制组件节点。

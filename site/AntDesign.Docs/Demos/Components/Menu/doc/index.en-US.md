@@ -110,7 +110,7 @@ More layouts with navigation: [Layout](/components/layout).
 
 Divider line in between menu items, only used in vertical popup Menu or Dropdown Menu.
 
-## Semantic DOM
+### Semantic styling
 
 Use `ClassNames` and `Styles` with these paths:
 

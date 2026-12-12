@@ -1,3 +1,5 @@
+@using AntDesign.Docs.Components
+
 @{
     var classes = new Dictionary<string, string>
     {
@@ -7,20 +9,22 @@
     };
 }
 
-<div>
-    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
-    <Divider ClassNames="classes" />
-    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
-    <Divider ClassNames="classes">Solid</Divider>
-    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
-    <Divider ClassNames="classes" TitlePlacement="start" Variant="dotted">Dotted</Divider>
-    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
-    <Divider ClassNames="classes" TitlePlacement="end" Variant="dashed">Dashed</Divider>
-    <div>These <Divider Type="DividerType.Vertical" ClassNames="classes" /> are <Divider Type="DividerType.Vertical" ClassNames="classes" /> vertical <Divider Type="DividerType.Vertical" ClassNames="classes" /> dividers</div>
-</div>
+<SemanticDomPreview Component="divider">
+    <div>
+        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+        <Divider ClassNames="classes" />
+        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+        <Divider ClassNames="classes">Solid</Divider>
+        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+        <Divider ClassNames="classes" TitlePlacement="start" Variant="dotted">Dotted</Divider>
+        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+        <Divider ClassNames="classes" TitlePlacement="end" Variant="dashed">Dashed</Divider>
+        <div>These <Divider Type="DividerType.Vertical" ClassNames="classes" /> are <Divider Type="DividerType.Vertical" ClassNames="classes" /> vertical <Divider Type="DividerType.Vertical" ClassNames="classes" /> dividers</div>
+    </div>
 
-<style>
-    .divider-semantic-root { color: #1677ff; }
-    .divider-semantic-content { background: #e6f4ff; }
-    .divider-semantic-rail { opacity: .85; }
-</style>
+    <style>
+        .divider-semantic-root { color: #1677ff; }
+        .divider-semantic-content { background: #e6f4ff; }
+        .divider-semantic-rail { opacity: .85; }
+    </style>
+</SemanticDomPreview>

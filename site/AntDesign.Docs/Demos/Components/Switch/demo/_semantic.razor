@@ -1,0 +1,9 @@
+@using AntDesign.Docs.Components
+
+<SemanticDomPreview Component="switch">
+    <Switch CheckedChildren="ON" UnCheckedChildren="OFF" @bind-Checked="_checked" />
+</SemanticDomPreview>
+
+@code {
+    private bool _checked = true;
+}

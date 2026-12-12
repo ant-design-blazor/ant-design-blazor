@@ -751,7 +751,7 @@ namespace AntDesign
         protected override void SetClassMap()
         {
             var status = GetValidationStatus();
-            ClassMapper
+            ClassMapper.Clear()
                 .Add("ant-tree-select")
                 .Add($"{ClassPrefix}")
                 .If($"{ClassPrefix}-{EffectiveVariant.ToString().ToLowerInvariant()}", () => true)

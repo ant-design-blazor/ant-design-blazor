@@ -1,0 +1,16 @@
+@using AntDesign.Docs.Components
+
+<SemanticDomPreview Component="drawer">
+    <div style="height:320px;width:100%;position:relative;overflow:hidden">
+        <Button OnClick="() => _open = true">Open drawer</Button>
+        <Drawer Style="position:absolute" @bind-Visible="_open" Title="@("Title")" Placement="DrawerPlacement.Right">
+            <Extra><Button OnClick="() => _open = false">Cancel</Button></Extra>
+            <ChildContent>Some contents...</ChildContent>
+            <Footer>Footer</Footer>
+        </Drawer>
+    </div>
+</SemanticDomPreview>
+
+@code {
+    private bool _open;
+}

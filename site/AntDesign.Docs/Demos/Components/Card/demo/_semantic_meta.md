@@ -1,7 +1,13 @@
 ---
 title:
-  en-US: Card.Meta Semantic DOM
-  zh-CN: Card.Meta Semantic DOM
+  zh-CN: 语义 DOM
+  en-US: Semantic DOM
 ---
 
-Render the Card.Meta root, avatar, content section, title, and description slots.
+## zh-CN
+
+在 Card.Meta 预览中查看并高亮各语义节点。
+
+## en-US
+
+Inspect and highlight the semantic nodes of Card.Meta.

@@ -28,3 +28,17 @@ test('Preview checks compare concrete CSS values, including units and absent var
   css['--ant-control-height'] = '32';
   assert.deepEqual(compareTokens(expected, css, unitless).map(d => d.name), ['controlHeight']);
 });
+
+test('Semantic DOM needs a unique heading, real controls and separate regular examples', () => {
+  const reference = '## Examples\n\n## Semantic DOM\n';
+  const heading = '<h2 id="semantic-dom"></h2>';
+  const demo = '<section id="components-test-demo-_semantic"></section>';
+  const preview = '<div data-semantic-component="test"><div class="ant-col adb-semantic-preview-content"></div>' +
+    '<ul><li data-semantic-node="root" data-selector=".ant-test"><button aria-pressed="false"></button></li></ul></div>';
+  assert.deepEqual(inspectPage(heading + demo, reference), ['semantic-preview', 'examples']);
+  const page = heading + demo + preview + '<section id="components-test-demo-basic"></section>';
+  assert.deepEqual(inspectPage(page, reference), []);
+  assert.deepEqual(inspectPage(page + heading, reference), ['duplicate-semantic-dom']);
+  assert.deepEqual(inspectPage(page.replace('data-selector', 'title'), reference), ['semantic-preview']);
+  assert.deepEqual(inspectPage(page.replace('aria-pressed', 'title'), reference), ['semantic-preview']);
+});

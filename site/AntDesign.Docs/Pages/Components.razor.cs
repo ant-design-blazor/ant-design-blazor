@@ -196,7 +196,7 @@ namespace AntDesign.Docs.Pages
             var version = ++_demoLoadVersion;
             var showDemos = _demoComponent?.DemoList?
                 .Where(x => (_showDebugDemos || !x.Debug) && !x.Docs.HasValue &&
-                    !string.Equals(x.Name, "_semantic", StringComparison.OrdinalIgnoreCase))
+                    !string.Equals(x.Name, "_semantic", StringComparison.OrdinalIgnoreCase) && !IsSecondaryPreview(x))
                 .OrderBy(x => x.Order)
                 .ToList() ?? [];
 

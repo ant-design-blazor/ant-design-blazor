@@ -45,7 +45,7 @@ One or more elements can be selected from either column, one click on the proper
 | OnSearch | A callback function which is executed when search field are changed | TransferSearchArgs                                | - |  |
 | OnSelectChange | A callback function which is executed when selected items are changed. | TransferSelectChangeArgs |  |  |
 
-## Semantic DOM
+### Semantic styling
 
 `ClassNames` and `Styles` support the shared slots `root`, `section`, `header`, `title`, `body`, `list`, `item`, `itemIcon`, `itemContent`, `footer`, and `actions`. The `source` and `target` keys customize the left and right section respectively; use dotted keys such as `source.item` or `target.header` to customize a slot on only one side.
 

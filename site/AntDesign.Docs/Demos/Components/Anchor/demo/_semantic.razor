@@ -1,11 +1,15 @@
-<Anchor Affix="false" ClassNames="_classNames" Styles="_styles">
-    <AnchorLink Href="#anchor-semantic-api" Title="API">
-        <AnchorLink Href="#anchor-semantic-anchor-props" Title="Anchor Props" />
-        <AnchorLink Href="#anchor-semantic-link-props" Title="Link Props" />
-    </AnchorLink>
-    <AnchorLink Href="#components-anchor-demo-basic" Title="Basic demo" />
-    <AnchorLink Href="#components-anchor-demo-static" Title="Static demo" />
-</Anchor>
+@using AntDesign.Docs.Components
+
+<SemanticDomPreview Component="anchor">
+    <Anchor Affix="false" ClassNames="_classNames" Styles="_styles">
+        <AnchorLink Href="#anchor-semantic-api" Title="API">
+            <AnchorLink Href="#anchor-semantic-anchor-props" Title="Anchor Props" />
+            <AnchorLink Href="#anchor-semantic-link-props" Title="Link Props" />
+        </AnchorLink>
+        <AnchorLink Href="#components-anchor-demo-basic" Title="Basic demo" />
+        <AnchorLink Href="#components-anchor-demo-static" Title="Static demo" />
+    </Anchor>
+</SemanticDomPreview>
 
 @code {
     private static readonly IReadOnlyDictionary<string, string> _classNames = new Dictionary<string, string>

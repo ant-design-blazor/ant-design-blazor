@@ -53,7 +53,7 @@ Calendar uses the current .NET culture for localized headers and date formatting
 | Styles | Inline styles for semantic slots | `IReadOnlyDictionary<string, string>` | - | 6.7.0 |
 | StylesFunc | Computes semantic styles from the current Calendar instance | `Func<Calendar, IReadOnlyDictionary<string, string>>` | - | 6.7.0 |
 
-## Semantic DOM
+### Semantic styling
 
 Calendar exposes semantic slots for the root, header, body, table content, each date item, and the custom item content. Use `ClassNames` and `Styles` dictionaries to customize these slots; `ClassNamesFunc` and `StylesFunc` provide parameter-aware customization.
 

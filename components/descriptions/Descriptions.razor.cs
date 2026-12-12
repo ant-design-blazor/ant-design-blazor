@@ -64,6 +64,30 @@ namespace AntDesign
         [Parameter]
         public RenderFragment TitleTemplate { get; set; }
 
+        /// <summary>Content displayed opposite the title in the header.</summary>
+        [Parameter]
+        public RenderFragment Extra { get; set; }
+
+        /// <summary>CSS classes for root, header, title, extra, label and content.</summary>
+        [Parameter]
+        public IReadOnlyDictionary<string, string> ClassNames { get; set; }
+
+        /// <summary>Inline styles for the same semantic nodes as ClassNames.</summary>
+        [Parameter]
+        public IReadOnlyDictionary<string, string> Styles { get; set; }
+
+        private string SlotClass(string key, string defaultClass) =>
+            ClassNames != null && ClassNames.TryGetValue(key, out var value) && !string.IsNullOrWhiteSpace(value)
+                ? $"{defaultClass} {value}" : defaultClass;
+
+        private string SlotStyle(string key, string itemStyle = null)
+        {
+            if (Styles == null || !Styles.TryGetValue(key, out var style) || string.IsNullOrWhiteSpace(style))
+                return itemStyle;
+
+            return string.IsNullOrWhiteSpace(itemStyle) ? style : $"{style.TrimEnd(';')};{itemStyle}";
+        }
+
         /// <summary>
         /// Change default props <c>Colon</c> value of <see cref="DescriptionsItem"/>.
         /// </summary>
@@ -111,7 +135,7 @@ namespace AntDesign
         {
             ClassMapper
                 .Add("ant-descriptions")
-                .If("ant-descriptions", () => RTL)
+                .If("ant-descriptions-rtl", () => RTL)
                 .If("ant-descriptions-bordered", () => Bordered)
                 .If("ant-descriptions-middle", () => Size == DescriptionsSize.Middle)
                 .If("ant-descriptions-small", () => Size == DescriptionsSize.Small);

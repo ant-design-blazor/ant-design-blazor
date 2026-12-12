@@ -1,0 +1,16 @@
+@using AntDesign.Docs.Components
+
+<SemanticDomPreview Component="steps">
+    <Flex Vertical Gap="FlexGap.Large" Style="width:100%">
+        <Steps Current="1">
+            <Step Title="Finished" Description="This is a description." />
+            <Step Title="In Progress" Subtitle="00:00" Description="This is a description." />
+            <Step Title="Waiting" Description="This is a description." />
+        </Steps>
+        <Steps Current="1" Type="StepsType.Panel" Size="StepsSize.Small">
+            <Step Title="Finished" />
+            <Step Title="In Progress" Subtitle="00:00" />
+            <Step Title="Waiting" />
+        </Steps>
+    </Flex>
+</SemanticDomPreview>

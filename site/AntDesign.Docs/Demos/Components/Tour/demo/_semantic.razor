@@ -1,6 +1,10 @@
-<Button Type="ButtonType.Primary" OnClick="() => _open = true">Start tour</Button>
-<span class="demo-tour-target" @ref="_target">Target element</span>
-<Tour Open="_open" Steps="_steps" ClassNames="_classNames" Styles="_styles" />
+@using AntDesign.Docs.Components
+
+<SemanticDomPreview Component="tour">
+    <Button Type="ButtonType.Primary" OnClick="() => _open = true">Start tour</Button>
+    <span class="demo-tour-target" @ref="_target">Target element</span>
+    <Tour Open="_open" Steps="_steps" ClassNames="_classNames" Styles="_styles" />
+</SemanticDomPreview>
 
 @code {
     private bool _open;

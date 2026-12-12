@@ -56,7 +56,7 @@ cover: https://gw.alipayobjects.com/zos/alicdn/RT_USzA48/DatePicker.svg
 | Closable | 是否显示关闭按钮 | `bool?` |
 | NextText / PreviousText / FinishText | 步骤操作按钮文字 | `string` |
 
-## Semantic DOM
+### 语义节点样式
 
 <code src="./demo/_semantic.razor" simplify="true"></code>
 

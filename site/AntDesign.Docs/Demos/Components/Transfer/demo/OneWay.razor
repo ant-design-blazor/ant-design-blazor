@@ -8,7 +8,7 @@
     </TransferSidePanel>
     <div class="ant-transfer-actions">
         <Button Type="ButtonType.Primary" Size="ButtonSize.Small" Disabled="@(_disabled || _sourceSelectedKeys.Count == 0)" OnClick="MoveRight">
-            <IconContent><RightOutlined /></IconContent>
+            <IconContent><Icon Type="@IconType.Outline.Right" /></IconContent>
         </Button>
     </div>
     <TransferSidePanel TItem="TransferOneWayItem" DataSource="_targetItems" Direction="TransferDirection.Right"

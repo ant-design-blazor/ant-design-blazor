@@ -1,0 +1,12 @@
+@using AntDesign.Docs.Components
+
+<SemanticDomPreview Component="modal">
+    <Button Type="ButtonType.Primary" OnClick="() => _open = true">Open modal</Button>
+    <Modal Title="Title" @bind-Visible="_open">
+        <p>Some contents...</p>
+    </Modal>
+</SemanticDomPreview>
+
+@code {
+    private bool _open;
+}

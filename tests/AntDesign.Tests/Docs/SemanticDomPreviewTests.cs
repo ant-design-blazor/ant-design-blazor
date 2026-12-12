@@ -1,6 +1,9 @@
 using System.Linq;
 using System.Threading.Tasks;
 using AntDesign.Docs.Components;
+using AntDesign.Docs.Services;
+using AntDesign.Core.JsInterop.Modules.Components;
+using AntDesign.JsInterop;
 using Bunit;
 using Microsoft.AspNetCore.Components.Web;
 using Xunit;
@@ -9,51 +12,64 @@ namespace AntDesign.Tests.Docs;
 
 public sealed class SemanticDomPreviewTests : DocumentationTestBase
 {
+    [Theory]
+    [InlineData("en-US")]
+    [InlineData("zh-CN")]
+    public void Every_semantic_page_registers_a_real_preview_in_both_languages(string language)
+    {
+        var pages = AntDesign.Docs.GeneratedDemoIndex.GetComponents(language);
+        var registry = AntDesign.Docs.GeneratedDemoIndex.SemanticDemos;
+        // QRCode also has a legacy qrcode alias. Card.Meta shares the Card page.
+        var keys = SemanticDomCatalog.Components.Select(key => key == "qrcode" ? "qr-code" : key).Distinct();
+        foreach (var key in keys.Where(key => key != "card-meta" && SemanticDomCatalog.Get(key).Count > 0))
+        {
+            var page = pages.Single(page => string.Equals(page.Title, key.Replace("-", ""), System.StringComparison.OrdinalIgnoreCase));
+            Assert.True(registry.TryGetValue(key, out var type), key);
+            var demo = Assert.Single(page.DemoList, demo => demo.Name == "_semantic");
+            Assert.Equal(type, AntDesign.Docs.GeneratedDemoIndex.GetDemoType(demo.SourcePath));
+            Assert.True(typeof(Microsoft.AspNetCore.Components.IComponent).IsAssignableFrom(type));
+            Assert.DoesNotContain("id=\"semantic-dom\"", page.ApiDoc);
+        }
+        var list = pages.Single(page => page.Title == "List");
+        Assert.Contains(list.DemoList, demo => demo.Name == "vertical");
+        Assert.Contains(list.DemoList, demo => demo.Name == "drag-sorting");
+    }
+
     [Fact]
-    public async Task Highlights_real_dom_for_hover_focus_and_keyboard_activation()
+    public async Task Highlights_real_dom_for_hover_focus_and_pinning()
     {
         var cut = Context.RenderComponent<SemanticDomPreview>(parameters => parameters
             .Add(x => x.Component, "button")
+            .Add(x => x.Language, "en-US")
             .AddChildContent<AntDesign.Button>(button => button.AddChildContent("Save")));
 
         var root = cut.Find(".adb-semantic-preview-root");
         var items = cut.FindAll(".adb-semantic-preview-item");
         Assert.Equal(3, items.Count);
-        Assert.Equal(new[] { "content", "icon", "root" }, items.Select(item => item.QuerySelector("strong")!.TextContent).OrderBy(name => name));
-        Assert.Equal(".ant-btn", items.Single(item => item.QuerySelector("strong")!.TextContent == "root").QuerySelector("code")!.TextContent);
-        Assert.Equal(".ant-btn-icon", items.Single(item => item.QuerySelector("strong")!.TextContent == "icon").QuerySelector("code")!.TextContent);
-        Assert.Equal(".ant-btn > span:not(.ant-btn-icon)", items.Single(item => item.QuerySelector("strong")!.TextContent == "content").QuerySelector("code")!.TextContent);
-        Assert.NotNull(cut.Find(".ant-btn"));
-        Assert.Contains("@media (max-width: 767.99px)", cut.Find("style").TextContent);
-        Assert.All(items, item =>
-        {
-            Assert.Equal("button", item.GetAttribute("role"));
-            Assert.Equal("0", item.GetAttribute("tabindex"));
-            Assert.Equal("false", item.GetAttribute("aria-pressed"));
-        });
+        AngleSharp.Dom.IElement Item(string name) => cut.Find($"[data-semantic-node='{name}']");
+        AngleSharp.Dom.IElement Pin(string name) => Item(name).QuerySelector("button[aria-pressed]")!;
+        Assert.Equal(".ant-btn", Item("root").GetAttribute("data-selector"));
+        Assert.Equal(".ant-btn-icon", Item("icon").GetAttribute("data-selector"));
+        Assert.Equal(".ant-btn > span:not(.ant-btn-icon)", Item("content").GetAttribute("data-selector"));
+        Assert.NotNull(cut.Find(".adb-semantic-preview-content .ant-btn"));
+        Assert.Contains(".ant-col-16 .ant-btn", cut.Find("style").TextContent);
+        Assert.Equal("Pin highlight icon", Pin("icon").GetAttribute("aria-label"));
+        Assert.Equal("false", Pin("icon").GetAttribute("aria-pressed"));
 
-        AngleSharp.Dom.IElement Item(string name) => cut.FindAll(".adb-semantic-preview-item").Single(item => item.QuerySelector("strong")!.TextContent == name);
         await Item("root").TriggerEventAsync("onmouseenter", new MouseEventArgs());
         Assert.Equal("button-root", root.GetAttribute("data-active-semantic"));
         Assert.Contains("adb-semantic-preview-active", Item("root").ClassName);
-        Assert.Equal("true", Item("root").GetAttribute("aria-pressed"));
 
-        await Item("icon")
-            .TriggerEventAsync("onfocus", new FocusEventArgs());
+        await Item("icon").TriggerEventAsync("onfocusin", new FocusEventArgs());
         Assert.Equal("button-icon", root.GetAttribute("data-active-semantic"));
-        Assert.Equal("true", Item("icon").GetAttribute("aria-pressed"));
-
-        await Item("icon")
-            .TriggerEventAsync("onkeydown", new KeyboardEventArgs { Key = "Enter" });
+        Pin("icon").Click();
+        await Item("icon").TriggerEventAsync("onfocusout", new FocusEventArgs());
+        await Item("content").TriggerEventAsync("onmouseenter", new MouseEventArgs());
         Assert.Equal("button-icon", root.GetAttribute("data-active-semantic"));
-
-        await Item("content")
-            .TriggerEventAsync("onkeydown", new KeyboardEventArgs { Key = " " });
+        Assert.Equal("true", Pin("icon").GetAttribute("aria-pressed"));
+        Pin("icon").Click();
         Assert.Equal("button-content", root.GetAttribute("data-active-semantic"));
-
-        await Item("root")
-            .TriggerEventAsync("onkeydown", new KeyboardEventArgs { Key = "Escape" });
-        Assert.Equal("button-content", root.GetAttribute("data-active-semantic"));
+        Assert.Equal("false", Pin("icon").GetAttribute("aria-pressed"));
     }
 
     [Fact]
@@ -67,16 +83,15 @@ public sealed class SemanticDomPreviewTests : DocumentationTestBase
         Assert.Equal(7, items.Count);
         Assert.All(items, item =>
         {
-            Assert.Equal("button", item.GetAttribute("role"));
-            Assert.Equal("0", item.GetAttribute("tabindex"));
-            Assert.NotNull(item.QuerySelector("code"));
+            Assert.NotNull(item.QuerySelector("button[aria-label][aria-pressed=false]"));
+            Assert.NotNull(item.GetAttribute("data-selector"));
             Assert.Contains("v6.0.0", item.TextContent);
         });
         Assert.Equal(new[]
         {
             ".ant-alert", ".ant-alert-icon", ".ant-alert-section", ".ant-alert-title",
             ".ant-alert-description", ".ant-alert-actions", ".ant-alert-close-icon"
-        }.OrderBy(selector => selector), items.Select(item => item.QuerySelector("code")!.TextContent).OrderBy(selector => selector));
+        }.OrderBy(selector => selector), items.Select(item => item.GetAttribute("data-selector")).OrderBy(selector => selector));
         Assert.NotNull(cut.Find(".ant-alert"));
         Assert.NotNull(cut.Find(".ant-alert-section"));
     }
@@ -113,8 +128,8 @@ public sealed class SemanticDomPreviewTests : DocumentationTestBase
         var css = cut.Find("style").TextContent;
 
         Assert.DoesNotContain("body:has(", css);
-        Assert.Contains("[data-active-semantic=\"message-root\"] .ant-message", css);
-        Assert.Contains("[data-active-semantic=\"message-list\"] .ant-message-list", css);
+        Assert.Contains("[data-active-semantic=\"message-root\"] > .ant-row > .ant-col-16 .ant-message", css);
+        Assert.Contains("[data-active-semantic=\"message-list\"] > .ant-row > .ant-col-16 .ant-message-list", css);
     }
 
     [Fact]
@@ -134,6 +149,9 @@ public sealed class SemanticDomPreviewTests : DocumentationTestBase
     [Fact]
     public void Exposes_cascader_slots_and_highlights_its_portaled_popup()
     {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true)
+            .SetResult(new OverlayPosition { Placement = Placement.BottomLeft, ZIndex = 5000 });
         var cut = Context.RenderComponent<SemanticDomPreview>(parameters => parameters
             .Add(x => x.Component, "cascader")
             .AddChildContent<CascaderSemanticPreview>());
@@ -142,14 +160,14 @@ public sealed class SemanticDomPreviewTests : DocumentationTestBase
         Assert.Equal(new[]
         {
             "clear", "content", "input", "item", "itemContent", "itemRemove", "placeholder", "popup.list", "popup.listItem", "popup.root", "prefix", "root", "suffix"
-        }, items.Select(item => item.QuerySelector("strong")!.TextContent).ToArray());
+        }, items.Select(item => item.GetAttribute("data-semantic-node")).ToArray());
         Assert.Equal(new[]
         {
             ".ant-select-clear", ".ant-select-content", ".ant-select-input",
             ".ant-select-selection-item", ".ant-select-selection-item-content", ".ant-select-selection-item-remove",
             ".ant-select-placeholder", ".ant-cascader-menu", ".ant-cascader-menu-item", ".ant-select-dropdown", ".ant-select-prefix",
             ".ant-select", ".ant-select-suffix"
-        }, items.Select(item => item.QuerySelector("code")!.TextContent).ToArray());
+        }, items.Select(item => item.GetAttribute("data-selector")).ToArray());
         Assert.NotNull(cut.Find(".ant-select.ant-cascader"));
         Assert.Equal("prefix", cut.Find(".ant-select-prefix").TextContent.Trim());
         Assert.Equal("DIV", cut.Find(".ant-select > .ant-select-prefix").TagName);

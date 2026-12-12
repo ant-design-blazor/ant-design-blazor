@@ -1,0 +1,13 @@
+@using AntDesign.Docs.Components
+
+<SemanticDomPreview Component="tree-select">
+    <TreeSelect TItem="string" TItemValue="string" DefaultValue="@("leaf")" AllowClear TreeDefaultExpandAll Style="width:240px">
+        <PrefixIcon>Tree</PrefixIcon>
+        <ChildContent>
+            <TreeNode TItem="string" Key="group" Title="Group">
+                <TreeNode TItem="string" Key="leaf" Title="Leaf" />
+                <TreeNode TItem="string" Key="leaf-2" Title="Another leaf" />
+            </TreeNode>
+        </ChildContent>
+    </TreeSelect>
+</SemanticDomPreview>

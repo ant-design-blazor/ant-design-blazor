@@ -53,7 +53,7 @@ Calendar 使用当前 .NET Culture 生成本地化表头和日期格式。可通
 | Styles | 语义槽内联样式字典 | `IReadOnlyDictionary<string, string>` | 无 | 6.7.0 |
 | StylesFunc | 根据当前 Calendar 实例计算语义样式 | `Func<Calendar, IReadOnlyDictionary<string, string>>` | 无 | 6.7.0 |
 
-## Semantic DOM
+### 语义节点样式
 
 Calendar 提供根节点、头部、主体、表格、日期单元格和单元格自定义内容等语义槽。可通过 `ClassNames`、`Styles` 字典定制，也可使用 `ClassNamesFunc`、`StylesFunc` 根据组件参数动态生成。
 

@@ -86,7 +86,7 @@ Use `<FloatButtonBackTop />` for the BackTop behavior exposed as `FloatButton.Ba
 | Icon | Icon type name | string | `vertical-align-top` |  |
 | Tooltip | Tooltip text | string | - |  |
 
-## Semantic DOM
+### Semantic styling
 
 ### FloatButton
 

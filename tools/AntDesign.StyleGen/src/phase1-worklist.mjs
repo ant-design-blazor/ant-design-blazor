@@ -43,7 +43,17 @@ export function inspectPage(html, doc) {
   for (const [title, id] of [['API','api'],['Semantic DOM','semantic-dom'],['Design Token','design-token']]) {
     if (new RegExp('^## ' + title + '(?:\\s|$)', 'm').test(doc) && !html.includes('id="' + id + '"')) issues.push(id);
   }
-  if (/^## Examples\s*$/m.test(doc) && !/id="components-[^"]+-demo-/.test(html)) issues.push('examples');
+  if (/^## Semantic DOM(?:\s|$)/m.test(doc) && !issues.includes('semantic-dom')) {
+    if (html.split('id="semantic-dom"').length !== 2) issues.push('duplicate-semantic-dom');
+    const previews = html.split(/<div\b[^>]*\bdata-semantic-component="[^"]+"[^>]*>/).slice(1);
+    if (!previews.length || previews.some(block =>
+      !/<div\b[^>]*\badb-semantic-preview-content\b/.test(block) ||
+      !/<li\b[^>]*\bdata-semantic-node="[^"]+"[^>]*\bdata-selector="[^"]+"/.test(block) ||
+      !/<button\b[^>]*\baria-pressed="(?:true|false)"/.test(block))) {
+      issues.push('semantic-preview');
+    }
+  }
+  if (/^## Examples\s*$/m.test(doc) && !/id="components-[^"]+?-demo-(?!_semantic)[^"]+"/.test(html)) issues.push('examples');
   return issues;
 }
 
@@ -139,7 +149,7 @@ export function report({baseline,components,raw}) {
     '按未匹配属性涉及的不同组件数降序，前十项如下。','',
     ...top.slice(0,10).map(([k,v]) => '- `' + k + '` 涉及 ' + v.size + ' 个组件'), '',
     '## 各组件', '',
-    '两种语言有 ' + totals.flagged + ' 个组件待查页面结构。标记仅检查 React 要求的 API、Semantic DOM、Design Token 标准锚点和示例入口。— 表示本次未发现这些问题。', '',
+    '两种语言有 ' + totals.flagged + ' 个组件待查页面结构。检查 React 要求的 API、Semantic DOM、Design Token 标准锚点和普通示例入口。Semantic DOM 还检查重复标题、预览容器、节点选择器和固定按钮。交互和视觉效果需另行复测。— 表示本次未发现这些问题。', '',
     '| 组件 | Property | 待定位 | 已标差异 | Name / Shape | 弃用 | 首屏待查 |',
     '| --- | ---: | ---: | ---: | ---: | ---: | --- |',
     ...table.sort((a,b) => b.count - a.count || a.name.localeCompare(b.name)).map(t => t.line),'',

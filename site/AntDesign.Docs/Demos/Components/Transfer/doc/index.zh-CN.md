@@ -48,7 +48,7 @@ cover: https://gw.alipayobjects.com/zos/alicdn/QAXskNI4G/Transfer.svg
 | OnSearch | 搜索框内容时改变时的回调函数 | TransferSearchArgs | - |  |
 | OnSelectChange | 选中项发生改变时的回调函数 | TransferSelectChangeArgs |  |  |
 
-## Semantic DOM
+### 语义节点样式
 
 `ClassNames` 和 `Styles` 支持 `root`、`section`、`header`、`title`、`body`、`list`、`item`、`itemIcon`、`itemContent`、`footer`、`actions` 等通用语义节点。`source` 和 `target` 分别表示左侧和右侧区域；使用 `source.item`、`target.header` 等点分隔键可以只定制一侧的对应节点。
 

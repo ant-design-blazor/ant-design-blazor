@@ -1,7 +1,13 @@
 ---
 title:
+  zh-CN: 语义 DOM
   en-US: Semantic DOM
-  zh-CN: 语义化 DOM
 ---
 
-The Semantic DOM preview maps the tab root, navigation, tabs, indicator, and panels to the live Tabs component.
+## zh-CN
+
+在 Tabs 预览中查看并高亮各语义节点。
+
+## en-US
+
+Inspect and highlight the semantic nodes of Tabs.

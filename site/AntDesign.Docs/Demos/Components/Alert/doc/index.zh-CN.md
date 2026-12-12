@@ -44,7 +44,7 @@ cover: https://gw.alipayobjects.com/zos/alicdn/8emPa3fjl/Alert.svg
 
 为保持源代码兼容，Blazor 的 `Closable` 仍是布尔值。React v6 还支持包含 `closeIcon`、`disabled`、`onClose` 和 `afterClose` 的 `closable` 对象；Blazor 分别用 `CloseIcon`、`CloseDisabled`、`OnClose` 和 `AfterClose` 提供对应能力。`CloseText` 与 `Message` 作为旧用法保留，新代码优先使用 `CloseIcon` 和 `Title`。
 
-## Semantic DOM
+### 语义节点样式
 
 | 插槽 | 选择器 |
 | --- | --- |

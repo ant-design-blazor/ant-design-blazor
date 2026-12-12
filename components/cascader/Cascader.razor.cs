@@ -749,7 +749,7 @@ namespace AntDesign
             string prefixCls = "ant-cascader";
             string selectCls = "ant-select";
 
-            ClassMapper
+            ClassMapper.Clear()
                 .Add("ant-select ant-cascader ant-select-show-arrow")
                 .Add($"{selectCls}-{Variant.ToString().ToLowerInvariant()}")
                 .GetIf(() => "ant-select-multiple", () => Multiple)
@@ -767,13 +767,13 @@ namespace AntDesign
                 .GetIf(() => $"{selectCls}-status-{GetValidationStatus().ToString().ToLowerInvariant()}", () => GetValidationStatus() != FormValidateStatus.Default)
                 .If($"{prefixCls}-picker-rtl", () => RTL);
 
-            _inputClassMapper
+            _inputClassMapper.Clear()
                 .Add("ant-input")
                 .GetIf(() => $"ant-input-{_sizeMap[Size]}", () => _sizeMap.ContainsKey(Size))
                 .Add($"{prefixCls}-input")
                 .If($"{prefixCls}-input-rtl", () => RTL);
 
-            _menuClassMapper
+            _menuClassMapper.Clear()
                 .Add($"{prefixCls}-menu")
                 .If($"{prefixCls}-menu-rtl", () => RTL);
         }

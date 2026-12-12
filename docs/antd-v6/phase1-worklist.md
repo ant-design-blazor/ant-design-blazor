@@ -2,16 +2,16 @@
 
 React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs 读取两端源码并访问本地中英文文档生成。
 
-类型扫描得到 3067 个候选，其中 1485 个尚未匹配。该扫描还包含内部接口。下表独立统计英文文档从 API 标题到 Semantic DOM、Design Token 或 FAQ 前的 Property、Name 和 Shape 表格，包括通过 embed 引用的共享表格，保留子表同名行，覆盖 Icon 等外部包。
+类型扫描得到 3067 个候选，其中 1482 个尚未匹配。该扫描还包含内部接口。下表独立统计英文文档从 API 标题到 Semantic DOM、Design Token 或 FAQ 前的 Property、Name 和 Shape 表格，包括通过 embed 引用的共享表格，保留子表同名行，覆盖 Icon 等外部包。
 
-共 2121 行有效 Property，其中 670 行未找到同名参数或登记的别名（含 71 行 onXxx 事件候选），71 行已找到参数但带有类型或语义差异标记。另有 54 行 Name 或 Shape 和 183 行弃用项需分别复核。匹配只代表候选，目录内不同子组件可能同名，仍需验证归属、默认值、事件和实际行为。
+共 2121 行有效 Property，其中 667 行未找到同名参数或登记的别名（含 71 行 onXxx 事件候选），71 行已找到参数但带有类型或语义差异标记。另有 54 行 Name 或 Shape 和 183 行弃用项需分别复核。匹配只代表候选，目录内不同子组件可能同名，仍需验证归属、默认值、事件和实际行为。
 
 ## 共用能力的复核顺序
 
 按未匹配属性涉及的不同组件数降序，前十项如下。
 
-- `classNames` 涉及 20 个组件
-- `styles` 涉及 20 个组件
+- `classNames` 涉及 19 个组件
+- `styles` 涉及 19 个组件
 - `label` 涉及 12 个组件
 - `getPopupContainer` 涉及 7 个组件
 - `tabIndex` 涉及 7 个组件
@@ -23,80 +23,80 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 
 ## 各组件
 
-两种语言有 34 个组件待查页面结构。标记仅检查 React 要求的 API、Semantic DOM、Design Token 标准锚点和示例入口。— 表示本次未发现这些问题。
+两种语言有 0 个组件待查页面结构。检查 React 要求的 API、Semantic DOM、Design Token 标准锚点和普通示例入口。Semantic DOM 还检查重复标题、预览容器、节点选择器和固定按钮。交互和视觉效果需另行复测。— 表示本次未发现这些问题。
 
 | 组件 | Property | 待定位 | 已标差异 | Name / Shape | 弃用 | 首屏待查 |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| Form | 91 | 60 | 0 | 15 | 0 | en/semantic-dom、zh/semantic-dom |
-| Notification | 41 | 39 | 0 | 0 | 2 | en/semantic-dom、zh/semantic-dom |
+| Form | 91 | 60 | 0 | 15 | 0 | — |
+| Notification | 41 | 39 | 0 | 0 | 2 | — |
 | Typography | 79 | 38 | 0 | 0 | 0 | — |
-| DatePicker | 111 | 33 | 0 | 2 | 8 | en/semantic-dom、zh/semantic-dom |
-| Image | 53 | 31 | 0 | 0 | 12 | en/semantic-dom、zh/semantic-dom |
-| Mentions | 37 | 27 | 0 | 2 | 0 | en/semantic-dom、zh/semantic-dom |
+| DatePicker | 111 | 33 | 0 | 2 | 8 | — |
+| Image | 53 | 31 | 0 | 0 | 12 | — |
+| Mentions | 37 | 27 | 0 | 2 | 0 | — |
 | Upload | 53 | 22 | 3 | 0 | 0 | — |
 | Table | 112 | 21 | 17 | 0 | 3 | — |
-| AutoComplete | 37 | 20 | 0 | 2 | 10 | en/api |
-| Message | 21 | 19 | 0 | 0 | 0 | en/semantic-dom、zh/semantic-dom |
+| AutoComplete | 37 | 20 | 0 | 2 | 10 | — |
+| Message | 21 | 19 | 0 | 0 | 0 | — |
 | ConfigProvider | 21 | 18 | 0 | 0 | 2 | — |
-| Tree | 54 | 18 | 0 | 1 | 1 | en/semantic-dom、zh/semantic-dom |
+| Tree | 54 | 18 | 0 | 1 | 1 | — |
 | TreeSelect | 69 | 18 | 12 | 2 | 14 | — |
-| Modal | 60 | 15 | 0 | 0 | 5 | en/semantic-dom、zh/semantic-dom |
-| InputNumber | 34 | 14 | 0 | 3 | 3 | en/semantic-dom、zh/semantic-dom |
-| List | 32 | 14 | 0 | 0 | 0 | en/semantic-dom、en/examples、zh/semantic-dom、zh/examples |
+| Modal | 60 | 15 | 0 | 0 | 5 | — |
+| InputNumber | 34 | 14 | 0 | 3 | 3 | — |
+| List | 32 | 14 | 0 | 0 | 0 | — |
 | Listy | 14 | 14 | 0 | 5 | 0 | — |
-| ColorPicker | 33 | 13 | 7 | 0 | 1 | en/semantic-dom、zh/semantic-dom |
+| ColorPicker | 33 | 13 | 7 | 0 | 1 | — |
 | Tour | 33 | 13 | 0 | 0 | 0 | — |
 | Cascader | 51 | 12 | 0 | 2 | 14 | — |
 | Menu | 45 | 12 | 0 | 0 | 0 | — |
-| Popconfirm | 30 | 12 | 0 | 0 | 4 | en/semantic-dom、zh/semantic-dom |
+| Popconfirm | 30 | 12 | 0 | 0 | 4 | — |
 | Tabs | 36 | 12 | 0 | 0 | 6 | — |
 | Slider | 29 | 11 | 0 | 2 | 4 | — |
-| TimePicker | 40 | 11 | 0 | 2 | 4 | en/semantic-dom、zh/semantic-dom |
-| Popover | 21 | 10 | 0 | 0 | 4 | en/semantic-dom、zh/semantic-dom |
-| Steps | 22 | 10 | 0 | 0 | 4 | en/semantic-dom、zh/semantic-dom |
-| Breadcrumb | 16 | 9 | 0 | 0 | 0 | en/semantic-dom、zh/semantic-dom |
-| Drawer | 29 | 9 | 0 | 0 | 10 | en/semantic-dom、zh/semantic-dom |
-| Collapse | 29 | 7 | 0 | 0 | 2 | en/semantic-dom、zh/semantic-dom |
-| Input | 56 | 7 | 0 | 2 | 3 | en/semantic-dom、zh/semantic-dom |
+| TimePicker | 40 | 11 | 0 | 2 | 4 | — |
+| Popover | 21 | 10 | 0 | 0 | 4 | — |
+| Steps | 22 | 10 | 0 | 0 | 4 | — |
+| Breadcrumb | 16 | 9 | 0 | 0 | 0 | — |
+| Drawer | 29 | 9 | 0 | 0 | 10 | — |
+| Collapse | 29 | 7 | 0 | 0 | 2 | — |
+| Input | 56 | 7 | 0 | 2 | 3 | — |
 | Segmented | 19 | 7 | 0 | 0 | 0 | — |
-| Statistic | 28 | 7 | 0 | 0 | 1 | en/semantic-dom、zh/semantic-dom |
+| Statistic | 28 | 7 | 0 | 0 | 1 | — |
 | Watermark | 19 | 7 | 0 | 0 | 0 | — |
 | Checkbox | 20 | 6 | 0 | 3 | 0 | — |
-| Progress | 23 | 6 | 0 | 0 | 2 | en/semantic-dom、zh/semantic-dom |
+| Progress | 23 | 6 | 0 | 0 | 2 | — |
 | Transfer | 29 | 6 | 0 | 0 | 3 | — |
 | Alert | 22 | 5 | 0 | 0 | 6 | — |
-| Descriptions | 12 | 5 | 0 | 0 | 4 | en/api、en/semantic-dom、zh/api、zh/semantic-dom |
 | Masonry | 13 | 5 | 0 | 0 | 0 | — |
-| Skeleton | 21 | 5 | 0 | 0 | 0 | en/semantic-dom、zh/semantic-dom |
-| Splitter | 20 | 5 | 0 | 0 | 2 | en/api、zh/api |
-| Radio | 29 | 4 | 0 | 2 | 0 | en/semantic-dom、zh/semantic-dom |
-| Switch | 13 | 4 | 0 | 2 | 0 | en/semantic-dom、zh/semantic-dom |
+| Skeleton | 21 | 5 | 0 | 0 | 0 | — |
+| Splitter | 20 | 5 | 0 | 0 | 2 | — |
+| Radio | 29 | 4 | 0 | 2 | 0 | — |
+| Switch | 13 | 4 | 0 | 2 | 0 | — |
 | Timeline | 14 | 4 | 0 | 0 | 6 | — |
-| Tooltip | 21 | 4 | 0 | 0 | 4 | en/semantic-dom、zh/semantic-dom |
+| Tooltip | 21 | 4 | 0 | 0 | 4 | — |
 | Layout | 15 | 3 | 0 | 0 | 0 | — |
-| Pagination | 24 | 3 | 0 | 0 | 0 | en/semantic-dom、zh/semantic-dom |
+| Pagination | 24 | 3 | 0 | 0 | 0 | — |
 | Avatar | 13 | 2 | 2 | 0 | 4 | — |
 | BorderBeam | 12 | 2 | 0 | 0 | 0 | — |
 | Calendar | 16 | 2 | 2 | 0 | 1 | — |
+| Descriptions | 12 | 2 | 0 | 0 | 4 | — |
 | Rate | 15 | 2 | 0 | 2 | 0 | — |
-| Spin | 9 | 2 | 0 | 0 | 2 | en/semantic-dom、zh/semantic-dom |
+| Spin | 9 | 2 | 0 | 0 | 2 | — |
 | Affix | 4 | 1 | 0 | 0 | 0 | — |
 | Button | 20 | 1 | 2 | 0 | 1 | — |
 | Carousel | 15 | 1 | 1 | 3 | 1 | — |
-| QRCode | 15 | 1 | 0 | 0 | 0 | en/semantic-dom、zh/semantic-dom |
+| QRCode | 15 | 1 | 0 | 0 | 0 | — |
 | Select | 70 | 1 | 4 | 2 | 15 | — |
 | Anchor | 25 | 0 | 0 | 0 | 0 | — |
 | App | 3 | 0 | 0 | 0 | 0 | — |
 | Badge | 17 | 0 | 4 | 0 | 0 | — |
 | Card | 21 | 0 | 5 | 0 | 3 | — |
 | Divider | 10 | 0 | 0 | 0 | 2 | — |
-| Dropdown | 13 | 0 | 2 | 0 | 4 | en/semantic-dom、zh/semantic-dom |
-| Empty | 4 | 0 | 0 | 0 | 1 | en/api、en/semantic-dom、zh/api、zh/semantic-dom |
+| Dropdown | 13 | 0 | 2 | 0 | 4 | — |
+| Empty | 4 | 0 | 0 | 0 | 1 | — |
 | Flex | 8 | 0 | 0 | 0 | 0 | — |
 | FloatButton | 25 | 0 | 0 | 0 | 1 | — |
 | Grid | 17 | 0 | 0 | 0 | 0 | — |
 | Icon | 16 | 0 | 0 | 0 | 0 | — |
-| Result | 7 | 0 | 0 | 0 | 0 | en/semantic-dom、zh/semantic-dom |
+| Result | 7 | 0 | 0 | 0 | 0 | — |
 | Space | 13 | 0 | 0 | 0 | 3 | — |
 | Tag | 22 | 0 | 10 | 0 | 1 | — |
 
@@ -119,7 +119,7 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 - **ColorPicker**　classNames、defaultFormat、mode、panelRender、styles、onChangeComplete、toCssString、toHex、toHexString、toHsb、toHsbString、toRgb、toRgbString
 - **ConfigProvider**　componentDisabled、componentSize、csp、getPopupContainer、getTargetContainer、iconPrefixCls、locale、popupMatchSelectWidth、popupOverflow、prefixCls、renderEmpty、virtual、warning、disabled、showEffect、triggerType
 - **DatePicker**　cellRender、defaultOpen、order、preserveInvalidOnBlur、getPopupContainer、minDate、maxDate、mode、nextIcon、panelRender、prevIcon、suffix、superNextIcon、superPrevIcon、clearIcon、nowButton、okButton、label、tabIndex、pickerValue、showNow、showTime.defaultOpenValue、tagRender、allowEmpty、separator、onCalendarChange
-- **Descriptions**　classNames、extra、items、styles、label
+- **Descriptions**　items、label
 - **Drawer**　afterOpenChange、destroyOnHidden、forceRender、focusable、getContainer、push、rootStyle、size、drawerRender
 - **Form**　classNames、colon、disabled、component、fields、form、feedbackIcons、initialValues、labelWrap、preserve、scrollToFirstError、styles、validateMessages、validateTrigger、variant、onFieldsChange、onValuesChange、clearOnDestroy、dependencies、getValueFromEvent、getValueProps、hidden、htmlFor、initialValue、messageVariables、normalize、shouldUpdate、trigger、validateDebounce、validateFirst、valuePropName、add、move、remove、errors、onFormChange、warnings、touched、validating、value、defaultField、enum、len、max、message、min、pattern、transform、type、warningOnly、whitespace
 - **Image**　progress、percent、render、closeIcon、cover、focusTrap、getContainer、mask、maxScale、minScale、movable、open、rootClassName、scaleStep、wheel、onOpenChange、onTransform、countRender、onChange

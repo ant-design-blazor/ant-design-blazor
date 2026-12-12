@@ -1,11 +1,15 @@
-<AntList DataSource="@_data" ItemLayout="ListItemLayout.Vertical" Size="ListSize.Large">
-    <ChildContent Context="item">
-        <ListItem Actions="@_actions" Extra="@_extra" ClassNames="@_classNames" Styles="@_styles">
-            <ListItemMeta AvatarTemplate="@_avatar" Title="@item.Title" Description="@item.Description" />
-            @item.Content
-        </ListItem>
-    </ChildContent>
-</AntList>
+@using AntDesign.Docs.Components
+
+<SemanticDomPreview Component="list">
+    <AntList DataSource="@_data" ItemLayout="ListItemLayout.Vertical" Size="ListSize.Large">
+        <ChildContent Context="item">
+            <ListItem Actions="@_actions" Extra="@_extra" ClassNames="@_classNames" Styles="@_styles">
+                <ListItemMeta AvatarTemplate="@_avatar" Title="@item.Title" Description="@item.Description" />
+                @item.Content
+            </ListItem>
+        </ChildContent>
+    </AntList>
+</SemanticDomPreview>
 
 @code {
     private readonly List<SemanticItem> _data = new()

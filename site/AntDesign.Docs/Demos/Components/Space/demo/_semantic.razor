@@ -1,8 +1,12 @@
-<Space Separator="@Separator">
-    <SpaceItem><Button Type="ButtonType.Primary">Primary</Button></SpaceItem>
-    <SpaceItem><Button>Default</Button></SpaceItem>
-    <SpaceItem><Button Type="ButtonType.Dashed">Dashed</Button></SpaceItem>
-</Space>
+@using AntDesign.Docs.Components
+
+<SemanticDomPreview Component="space">
+    <Space Separator="@Separator">
+        <SpaceItem><Button Type="ButtonType.Primary">Primary</Button></SpaceItem>
+        <SpaceItem><Button>Default</Button></SpaceItem>
+        <SpaceItem><Button Type="ButtonType.Dashed">Dashed</Button></SpaceItem>
+    </Space>
+</SemanticDomPreview>
 
 @code {
     private RenderFragment Separator => @<Divider Type="DividerType.Vertical" />;

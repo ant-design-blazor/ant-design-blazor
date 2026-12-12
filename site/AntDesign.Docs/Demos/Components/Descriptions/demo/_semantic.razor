@@ -1,0 +1,20 @@
+@using AntDesign.Docs.Components
+
+<SemanticDomPreview Component="descriptions">
+    <div style="width:100%">
+        <Switch @bind-Checked="_bordered" aria-label="Bordered" />
+        <Divider />
+        <Descriptions Title="User Info" Bordered="_bordered" Column="2">
+            <Extra><Button Type="ButtonType.Primary">Edit</Button></Extra>
+            <ChildContent>
+                <DescriptionsItem Title="UserName">Zhou Maomao</DescriptionsItem>
+                <DescriptionsItem Title="Telephone">18100000000</DescriptionsItem>
+                <DescriptionsItem Title="Live" Span="2">Hangzhou, Zhejiang</DescriptionsItem>
+            </ChildContent>
+        </Descriptions>
+    </div>
+</SemanticDomPreview>
+
+@code {
+    private bool _bordered;
+}

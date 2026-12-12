@@ -69,16 +69,17 @@ function fallbackNode(component, semanticPath) {
 }
 
 const semanticPathSelectors = {
+  'anchor/root': '.ant-anchor-wrapper',
   'auto-complete/root': '.ant-select.ant-select-auto-complete',
   'auto-complete/content': '.ant-select-content',
-  'auto-complete/input': '.ant-select-selection-search-input',
-  'auto-complete/placeholder': '.ant-select-selection-placeholder',
+  'auto-complete/input': '.ant-select-input',
+  'auto-complete/placeholder': '.ant-select-placeholder',
   'auto-complete/prefix': '.ant-select-prefix',
   'auto-complete/suffix': '.ant-select-suffix',
   'auto-complete/clear': '.ant-select-clear',
   'auto-complete/popup': '.ant-select-dropdown',
   'badge/content': '.ant-badge-count',
-  'badge/indicator': '.ant-badge-dot, .ant-badge-status-dot',
+  'badge/indicator': '.ant-badge-count, .ant-badge-dot, .ant-badge-status-dot, .ant-scroll-number-custom-component',
   'button/root': '.ant-btn',
   'button/content': '.ant-btn > span:not(.ant-btn-icon)',
   'button/icon': '.ant-btn-icon',
@@ -95,8 +96,8 @@ const semanticPathSelectors = {
   'card-meta/description': '.ant-card-meta-description',
   'cascader/input': '.ant-select-input',
   'cascader/placeholder': '.ant-select-placeholder',
-  'checkbox/icon': '.ant-checkbox-inner',
-  'checkbox/label': '.ant-checkbox-wrapper',
+  'checkbox/icon': '.ant-checkbox',
+  'checkbox/label': '.ant-checkbox-label',
   'date-picker/root': '.ant-picker',
   'date-picker/popup.root': '.ant-picker-dropdown',
   'date-picker/input': '.ant-picker-input',
@@ -146,7 +147,9 @@ const semanticPathSelectors = {
   'input/button.root': '.ant-input-search .ant-btn',
   'input/button.content': '.ant-input-search .ant-btn > span:not(.ant-btn-icon)',
   'input/button.icon': '.ant-input-search .ant-btn-icon',
-  'mentions/popup': '.ant-select-dropdown',
+  'form/label': '.ant-form-item-label',
+  'mentions/root': '.ant-mentions',
+  'mentions/popup': '.ant-mentions-popup',
   'list/actions': '.ant-list-item-action',
   'list/extra': '.ant-list-item-extra',
   'menu/root': '.ant-menu',
@@ -184,7 +187,7 @@ const semanticPathSelectors = {
   'qr-code/root': '.ant-qrcode',
   'qr-code/cover': '.ant-qrcode-cover',
   'radio/icon': '.ant-radio',
-  'radio/label': '.ant-radio-wrapper',
+  'radio/label': '.ant-radio-label, .ant-radio-button-label',
   'skeleton/content': '.ant-skeleton',
   'space/separator': '.ant-space-item',
   'spin/tip': '.ant-spin-description',
@@ -269,6 +272,7 @@ const semanticPathSelectors = {
   'popover/arrow': '.ant-popover-arrow',
   'popover/container': '.ant-popover-container',
   'popover/root': '.ant-popover',
+  'steps/root': '.ant-steps',
   'steps/content': '.ant-steps-item-content',
   'steps/header': '.ant-steps-item-header',
   'steps/icon': '.ant-steps-item-icon',
@@ -375,6 +379,13 @@ for (const component of inventory.componentCatalog || []) {
 }
 
 const components = [...inventoryComponents.keys()].sort((a, b) => a.localeCompare(b));
+// Blazor documents these two previews even though React does not export
+// their semantic.md. Keep their local slots on repeated generation.
+const localPreviewSlots = {
+  app: ['root'],
+  carousel: ['root', 'list', 'track', 'slide', 'prevArrow', 'nextArrow', 'dots'],
+};
+
 const catalog = {
   schemaVersion: 1,
   source: semanticMdCatalog
@@ -390,10 +401,11 @@ const catalog = {
     // renders a subset of public SemanticType paths. Keep the API inventory as
     // a completeness source and merge both sets so documented slots never hide
     // public classNames/styles slots that are not currently shown in the demo.
-    const semanticPaths = [...new Set([
+    const upstreamPaths = [...new Set([
       ...(documentedPaths.get(component) || []),
       ...(inventoryComponents.get(component) || []),
     ])].sort((a, b) => a.localeCompare(b));
+    const semanticPaths = upstreamPaths.length ? upstreamPaths : localPreviewSlots[component] ?? [];
     return {
       name: component,
       nodes: semanticPaths.map((name) => {

@@ -17,13 +17,43 @@ The differences with Select are:
 - AutoComplete is an input box with text hints, and users can type freely. The keyword is aiding **input**.
 - Select is selecting among given choices. The keyword is **select**.
 
-## Semantic DOM
+## API
+
+### AutoComplete
+
+| Parameter | Description | Type | Default |
+| --- | --- | --- | --- |
+| Value | Current input text. Supports two-way binding. | `string` | - |
+| Options | Suggestion data. Text labels default to ToString(). | `IEnumerable<TOption>` | - |
+| OptionDataItems | Supply separate values and labels. | `IEnumerable<AutoCompleteDataItem<TOption>>` | - |
+| OptionTemplate | Customize each suggestion. | `RenderFragment<AutoCompleteDataItem<TOption>>` | - |
+| Placeholder | Hint when the field is empty. | `string` | - |
+| Disabled | Disable input. | `bool` | false |
+| AllowClear | Show the clear button. | `bool` | false |
+| ClearIconTemplate | Custom clear icon. | `RenderFragment` | - |
+| Open | Control suggestion panel visibility. | `bool?` | null |
+| DefaultActiveFirstOption | Highlight the first option initially. | `bool` | true |
+| Backfill | Fill the input while navigating with the keyboard. | `bool` | false |
+| DebounceMilliseconds | Input debounce delay in milliseconds. | `int` | 250 |
+| AllowFilter | Filter the available options by input. | `bool` | false |
+| FilterExpression | Test an option against the input text. | `Func<AutoCompleteDataItem<TOption>, string, bool>` | - |
+| PopupContainerSelector | CSS selector for the popup host. | `string` | body |
+| Variant | Input appearance. | `string` | outlined |
+| Status | Validation state. | `FormValidateStatus` | Default |
+| ClassNames | CSS classes by semantic node. | `IReadOnlyDictionary<string, string>` | - |
+| Styles | Inline styles by semantic node. | `IReadOnlyDictionary<string, string>` | - |
+| OnOpenChange | Called when the suggestion panel opens or closes. | `EventCallback<bool>` | - |
+| OnInput | Called when the input text changes. | `EventCallback<ChangeEventArgs>` | - |
+| OnSelectionChange | Called when an option is selected. | `EventCallback<AutoCompleteOption>` | - |
+| OnActiveChange | Called when the highlighted option changes. | `EventCallback<AutoCompleteOption>` | - |
+
+### Semantic styling
 
 `ClassNames` and `Styles` support the `root`, `input`, `popup`/`popup.root`,
 `popup.list`, and `popup.listItem` slots. The popup list and each option can be
 customized independently.
 
-## API name alignment
+### API name alignment
 
 `OnOpenChange` is the React-compatible callback name for popup visibility
 changes. The previous `OnPanelVisibleChange` parameter remains available.

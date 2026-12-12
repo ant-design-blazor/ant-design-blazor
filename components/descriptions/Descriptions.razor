@@ -5,20 +5,27 @@
     @ChildContent
 </CascadingValue>
 
-<div @attributes="AdditionalAttributes" @ref="@Ref" class="@ClassMapper.Class" style="@Style" id="@Id">
-    @if (Title != null || TitleTemplate != null)
+<div @attributes="AdditionalAttributes" @ref="@Ref" class="@SlotClass("root", ClassMapper.Class)" style="@SlotStyle("root", Style)" id="@Id">
+    @if (Title != null || TitleTemplate != null || Extra != null)
     {
-        <div class="ant-descriptions-header">
-            <div class="ant-descriptions-title">
-                @if (TitleTemplate != null)
-                {
-                    @TitleTemplate
-                }
-                else
-                {
-                    @Title
-                }
-            </div>
+        <div class="@SlotClass("header", "ant-descriptions-header")" style="@SlotStyle("header")">
+            @if (Title != null || TitleTemplate != null)
+            {
+                <div class="@SlotClass("title", "ant-descriptions-title")" style="@SlotStyle("title")">
+                    @if (TitleTemplate != null)
+                    {
+                        @TitleTemplate
+                    }
+                    else
+                    {
+                        @Title
+                    }
+                </div>
+            }
+            @if (Extra != null)
+            {
+                <div class="@SlotClass("extra", "ant-descriptions-extra")" style="@SlotStyle("extra")">@Extra</div>
+            }
         </div>
     }
     <div class="ant-descriptions-view">
@@ -36,7 +43,7 @@
                                     <!-- Horizontal & NOT Bordered -->
                                     <td class="ant-descriptions-item" colspan="@item.realSpan" @ref="@item.item.Ref">
                                         <div class="ant-descriptions-item-container">
-                                            <span class="ant-descriptions-item-label @(Colon ? "ant-descriptions-item-colon" : null)" style="@item.item.LabelStyle">
+                                            <span class="@SlotClass("label", "ant-descriptions-item-label") @(Colon ? "ant-descriptions-item-colon" : null)" style="@SlotStyle("label", item.item.LabelStyle)">
                                                 @if (item.item.TitleTemplate != null)
                                                 {
                                                     @item.item.TitleTemplate
@@ -46,7 +53,7 @@
                                                     @item.item.Title
                                                 }
                                             </span>
-                                            <span class="ant-descriptions-item-content" style="@item.item.ContentStyle">
+                                            <span class="@SlotClass("content", "ant-descriptions-item-content")" style="@SlotStyle("content", item.item.ContentStyle)">
                                                 @item.item.ChildContent
                                             </span>
                                         </div>
@@ -55,7 +62,7 @@
                                 else
                                 {
                                     <!-- Horizontal & Bordered -->
-                                    <td class="ant-descriptions-item-label" style="@item.item.LabelStyle">
+                                    <td class="@SlotClass("label", "ant-descriptions-item-label")" style="@SlotStyle("label", item.item.LabelStyle)">
                                         @if (item.item.TitleTemplate != null)
                                         {
                                             @item.item.TitleTemplate
@@ -65,7 +72,7 @@
                                             @item.item.Title
                                         }
                                     </td>
-                                    <td class="ant-descriptions-item-content" colspan="@(item.realSpan * 2 - 1)" style="@item.item.ContentStyle">
+                                    <td class="@SlotClass("content", "ant-descriptions-item-content")" colspan="@(item.realSpan * 2 - 1)" style="@SlotStyle("content", item.item.ContentStyle)">
                                         @item.item.ChildContent
                                     </td>
                                 }
@@ -85,7 +92,7 @@
                                 {
                                     <td class="ant-descriptions-item" colspan="@item.realSpan">
                                         <div class="ant-descriptions-item-container">
-                                            <span class="ant-descriptions-item-label @(Colon ? "ant-descriptions-item-colon" : null)" style="@item.item.LabelStyle">
+                                            <span class="@SlotClass("label", "ant-descriptions-item-label") @(Colon ? "ant-descriptions-item-colon" : null)" style="@SlotStyle("label", item.item.LabelStyle)">
                                                 @if (item.item.TitleTemplate != null)
                                                 {
                                                     @item.item.TitleTemplate
@@ -104,7 +111,7 @@
                                 {
                                     <td class="ant-descriptions-item" colspan="@item.realSpan">
                                         <div class="ant-descriptions-item-container">
-                                            <span class="ant-descriptions-item-content" style="@item.item.ContentStyle">
+                                            <span class="@SlotClass("content", "ant-descriptions-item-content")" style="@SlotStyle("content", item.item.ContentStyle)">
                                                 @item.item.ChildContent
                                             </span>
                                         </div>
@@ -121,7 +128,7 @@
                             <tr class="ant-descriptions-row">
                                 @foreach (var item in row)
                                 {
-                                    <td class="ant-descriptions-item-label" colspan="@item.realSpan" style="@item.item.LabelStyle">
+                                    <td class="@SlotClass("label", "ant-descriptions-item-label")" colspan="@item.realSpan" style="@SlotStyle("label", item.item.LabelStyle)">
                                         @if (item.item.TitleTemplate != null)
                                         {
                                             @item.item.TitleTemplate
@@ -136,7 +143,7 @@
                             <tr class="ant-descriptions-row">
                                 @foreach (var item in row)
                                 {
-                                    <td class="ant-descriptions-item-content" colspan="@item.realSpan" style="@item.item.ContentStyle">
+                                    <td class="@SlotClass("content", "ant-descriptions-item-content")" colspan="@item.realSpan" style="@SlotStyle("content", item.item.ContentStyle)">
                                         @item.item.ChildContent
                                     </td>
                                 }

@@ -160,7 +160,7 @@ The tables above describe the native Blazor API. The following notes map React T
 | `treeDataSimpleMode` | — | There is no flat-data mode switch; provide hierarchical `DataSource` items and `ChildrenExpression`. |
 | `notFoundContent` | — | There is no per-instance empty-content parameter on TreeSelect. |
 
-## Semantic DOM
+### Semantic styling
 
 `ClassNames` and `Styles` accept dictionaries keyed by semantic path. `Styles` values are CSS declaration strings; popup paths use dot notation.
 

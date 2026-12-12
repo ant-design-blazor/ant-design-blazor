@@ -64,6 +64,6 @@ coverDark: https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*37T2R6O9oi0AAA
 
 `SpaceAddon` 是 Blazor 版对应 React `Space.Addon` 的紧凑布局单元（React 从 5.29.0 开始提供）。支持 `ChildContent`、`Variant`、`Status`、`Size`、`Disabled`，并会透传未匹配的 HTML 属性。
 
-## Semantic DOM
+### 语义节点样式
 
 语义预览展示 `root`、`item` 和 `separator` 槽位；`ClassNames` 和 `Styles` 使用这些键。

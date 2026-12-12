@@ -82,7 +82,7 @@
         },
         {
           "name": "root",
-          "selector": ".ant-anchor-css-var",
+          "selector": ".ant-anchor-wrapper",
           "description": "根元素，包含布局定位、内边距、边距、背景色等基础样式",
           "version": "6.0.0"
         }
@@ -116,13 +116,13 @@
         },
         {
           "name": "input",
-          "selector": ".ant-select-selection-search-input",
+          "selector": ".ant-select-input",
           "description": "输入框元素，包含搜索输入框的样式、光标控制、字体继承等搜索相关样式，去除了边框样式",
           "version": "6.0.0"
         },
         {
           "name": "placeholder",
-          "selector": ".ant-select-selection-placeholder",
+          "selector": ".ant-select-placeholder",
           "description": "占位符元素，包含占位符文本的字体样式和颜色",
           "version": "6.0.0"
         },
@@ -177,7 +177,7 @@
         },
         {
           "name": "indicator",
-          "selector": ".ant-badge-dot, .ant-badge-status-dot",
+          "selector": ".ant-badge-count, .ant-badge-dot, .ant-badge-status-dot, .ant-scroll-number-custom-component",
           "description": "指示器元素，设置绝对定位、内边距、背景色、圆角和缎带样式",
           "version": "6.0.0"
         },
@@ -497,13 +497,13 @@
       "nodes": [
         {
           "name": "icon",
-          "selector": ".ant-checkbox-inner",
+          "selector": ".ant-checkbox",
           "description": "选中框元素，包含尺寸、方向、背景色、边框、圆角、过渡动画，以及选中状态的勾选标记样式",
           "version": "6.0.0"
         },
         {
           "name": "label",
-          "selector": ".ant-checkbox-wrapper",
+          "selector": ".ant-checkbox-label",
           "description": "文本元素，包含文本的内边距和与复选框的间距样式",
           "version": "6.0.0"
         },
@@ -979,7 +979,7 @@
         },
         {
           "name": "label",
-          "selector": ".ant-form-item-required",
+          "selector": ".ant-form-item-label",
           "description": "标签元素，包含 flex 布局、溢出隐藏、文本不换行、文本对齐、垂直对齐，以及标签的颜色、字体大小、高度、必填标记等标签显示样式",
           "version": "6.0.0"
         },
@@ -1269,13 +1269,13 @@
       "nodes": [
         {
           "name": "popup",
-          "selector": ".ant-select-dropdown",
+          "selector": ".ant-mentions-popup",
           "description": "弹出框元素，设置绝对定位、层级、背景色、圆角、阴影和下拉选项样式",
           "version": "6.0.0"
         },
         {
           "name": "root",
-          "selector": ".ant-mentions-affix-wrapper",
+          "selector": ".ant-mentions",
           "description": "根元素，设置行内flex布局、相对定位、内边距和边框样式",
           "version": "6.0.0"
         },
@@ -1702,12 +1702,12 @@
         {
           "name": "icon",
           "selector": ".ant-radio",
-          "description": "单选框图标元素，包含圆角边框、选中圆点、过渡动画及交互状态样式",
+          "description": "选中框元素，包含圆角样式、过渡动画、边框样式、悬停状态、焦点状态等交互样式",
           "version": "6.0.0"
         },
         {
           "name": "label",
-          "selector": ".ant-radio-wrapper",
+          "selector": ".ant-radio-label, .ant-radio-button-label",
           "description": "文本元素，包含内边距、文字颜色、禁用状态、对齐方式等文本样式",
           "version": "6.0.0"
         },
@@ -2197,8 +2197,8 @@
         },
         {
           "name": "root",
-          "selector": ".ant-timeline",
-          "description": "时间轴根元素",
+          "selector": ".ant-steps",
+          "description": "根元素",
           "version": "6.0.0"
         },
         {

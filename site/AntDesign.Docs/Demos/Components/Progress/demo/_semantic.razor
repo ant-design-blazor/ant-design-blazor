@@ -1,0 +1,18 @@
+@using AntDesign.Docs.Components
+
+<SemanticDomPreview Component="progress">
+    <Flex Vertical Gap="FlexGap.Middle" Style="width:100%" Align="FlexAlign.Center">
+        <Segmented TValue="ProgressType" Options="_types" @bind-Value="_type" />
+        <Progress Type="@_type" Percent="60" />
+    </Flex>
+</SemanticDomPreview>
+
+@code {
+    private static readonly SegmentedOption<ProgressType>[] _types =
+    [
+        new(ProgressType.Line, "Line"),
+        new(ProgressType.Circle, "Circle"),
+        new(ProgressType.Dashboard, "Dashboard")
+    ];
+    private ProgressType _type = ProgressType.Line;
+}

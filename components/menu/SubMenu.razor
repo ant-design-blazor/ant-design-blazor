@@ -41,9 +41,8 @@ else if (RootMenu.InlineCollapsed || RootMenu.InternalMode == MenuMode.Horizonta
                             OnVisibleChange="OnOverlayVisibleChange"
                             OnOverlayHiding="OnOverlayHiding"
                             Trigger="new Trigger[] { RootMenu?.TriggerSubMenuAction ?? AntDesign.Trigger.Hover }"
-                            OverlayClassName="@RootMenu.GetSemanticClass("popup.root", PopupClassName)"
-                            OverlayStyle="@($"{RootMenu.GetSemanticStyle("popup.root", "max-width:calc(100vw - 16px);")}{(IsOverflowIndicator ? "margin-left:16px;" : string.Empty)}")"
-                            PlacementCls="@($"{prefixCls}-popup {RootMenu.PrefixCls} {RootMenu.PrefixCls}-{EffectiveTheme.ToString().ToLowerInvariant()} {prefixCls}-placement-{_placement.Name}")">
+                            OverlayClassName="@RootMenu.GetSemanticClass("popup.root", $"{prefixCls}-popup {RootMenu.PrefixCls} {RootMenu.PrefixCls}-{EffectiveTheme.ToString().ToLowerInvariant()} {PopupClassName}")"
+                            OverlayStyle="@($"{RootMenu.GetSemanticStyle("popup.root", "max-width:calc(100vw - 16px);")}{(IsOverflowIndicator ? "margin-left:16px;" : string.Empty)}")">
                 <ChildContent>
                     <div class="@(prefixCls)-title" role="menuitem" tabindex="@(!(Disabled || OverflowHidden) ? "-1" : null)" aria-label="@(TitleTemplate != null && !IsOverflowIndicator ? Title : null)" aria-haspopup="true" aria-expanded="@(_overlayVisible ? "true" : "false")" aria-controls="@RootMenu.GetSubMenuPopupId(Key)" aria-disabled="@(Disabled || OverflowHidden ? "true" : null)" data-menu-id="@RootMenu.GetMenuDataId(IsOverflowIndicator ? RootMenu.OverflowKey : Key)">
                         @SubMenuTitleContent

@@ -64,6 +64,6 @@ Use `SpaceCompact` to connect supported controls. Wrap each child in `SpaceCompa
 
 `SpaceAddon` is the Blazor counterpart to the React `Space.Addon` cell (available in React since 5.29.0). It accepts `ChildContent`, `Variant`, `Status`, `Size`, and `Disabled`, and also forwards unmatched HTML attributes.
 
-## Semantic DOM
+### Semantic styling
 
 The semantic preview demonstrates the `root`, `item`, and `separator` slots. `ClassNames` and `Styles` use these keys.

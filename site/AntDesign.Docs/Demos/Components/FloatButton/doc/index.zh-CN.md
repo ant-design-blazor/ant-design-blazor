@@ -87,7 +87,7 @@ cols: 2
 | Icon | 图标类型名称 | string | `vertical-align-top` |  |
 | Tooltip | 提示文本 | string | - |  |
 
-## Semantic DOM
+### 语义节点样式
 
 ### FloatButton
 

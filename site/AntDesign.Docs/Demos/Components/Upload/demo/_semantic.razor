@@ -1,9 +1,13 @@
-<Upload Action="https://660d2bd96ddfa2943b33731c.mockapi.io/api/upload"
-        Name="file"
-        DefaultFileList="_files"
-        ClassNames="_semanticClasses">
-    <Button Icon="upload">Upload</Button>
-</Upload>
+@using AntDesign.Docs.Components
+
+<SemanticDomPreview Component="upload">
+    <Upload Action="https://660d2bd96ddfa2943b33731c.mockapi.io/api/upload"
+            Name="file"
+            DefaultFileList="_files"
+            ClassNames="_semanticClasses">
+        <Button Icon="upload">Upload</Button>
+    </Upload>
+</SemanticDomPreview>
 
 @code {
     private static readonly IReadOnlyDictionary<string, string> _semanticClasses = new Dictionary<string, string>

@@ -47,7 +47,7 @@ CascaderNode
 | HasChildren      |  HasChildren    |  bool          |  -        |
 | Children         |  Children                 |  AntCheckbox[] |  -        |
 
-## Semantic DOM
+### Semantic styling
 
 Use `ClassNames` and `Styles` with the semantic keys `root`, `prefix`, `suffix`,
 `input`, `content`, `placeholder`, `clear`, `popup.root`, `popup.list`, and

@@ -3,17 +3,20 @@
 @namespace AntDesign.Docs.Components
 
 <style>@((MarkupString)(PreviewStyles.CssText + GlobalHighlightStyles))</style>
-<div class="@PreviewStyles["root"]" data-active-semantic="@ActiveKey">
+<div class="@PreviewStyles["root"]" data-semantic-component="@Component" data-active-semantic="@ActiveKey">
     <Row>
-        <Col Span="16" Class="@PreviewStyles["content"]" Style="align-items: flex-start;">
+        <Col Span="16" Xs="24" Md="16" Class="@PreviewStyles["content"]">
             @ChildContent
         </Col>
-        <Col Span="8">
+        <Col Span="8" Xs="24" Md="8">
             <ul class="@PreviewStyles["list"]">
                 @foreach (var node in Nodes)
                 {
                     var key = NodeKey(node);
-                    <li class="@PreviewStyles["item"] @(ActiveKey == key ? PreviewStyles["active"] : null)"
+                    <li data-semantic-node="@node.Name" data-selector="@node.Selector"
+                        class="@PreviewStyles["item"] @(ActiveKey == key ? PreviewStyles["active"] : null)"
+                        @onfocusin="() => SetHovered(key)"
+                        @onfocusout="() => ClearHovered(key)"
                         @onmouseenter="() => SetHovered(key)"
                         @onmouseleave="() => ClearHovered(key)">
                         <Flex Vertical Gap="FlexGap.Small">
@@ -30,6 +33,8 @@
                                             Type="ButtonType.Default"
                                             Variant="@(PinnedKey == key ? ButtonVariant.Solid : ButtonVariant.Text)"
                                             ButtonColor="@(PinnedKey == key ? AntDesign.ButtonColor.Primary : AntDesign.ButtonColor.Default)"
+                                            AriaLabel="@($"{(IsChinese ? "固定高亮" : "Pin highlight")} {node.Name}")"
+                                            AriaPressed="@(PinnedKey == key)"
                                             Icon="@IconType.Outline.Pushpin"
                                             Style="width:24px;height:24px;padding:0"
                                             OnClick="() => TogglePin(key)" />
@@ -37,6 +42,7 @@
                                         <Unbound>
                                             <Button RefBack="@context"
                                                     Size="ButtonSize.Small" Type="ButtonType.Text"
+                                                    AriaLabel="@($"{(IsChinese ? "查看示例" : "Show example")} {node.Name}")"
                                                     Icon="@IconType.Outline.InfoCircle"
                                                     Style="width:24px;height:24px;padding:0" />
                                         </Unbound>
@@ -57,7 +63,13 @@
     public string Component { get; set; } = string.Empty;
 
     [Parameter]
-    public string Language { get; set; } = "zh-CN";
+    public string? Language { get; set; }
+
+    [CascadingParameter(Name = "DocumentationLanguage")]
+    private string? DocumentationLanguage { get; set; }
+
+    private string EffectiveLanguage => Language ?? DocumentationLanguage ?? "zh-CN";
+    private bool IsChinese => EffectiveLanguage.StartsWith("zh", StringComparison.OrdinalIgnoreCase);
 
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
@@ -69,7 +81,7 @@
     private string? HoveredKey { get; set; }
     private string? ActiveKey => PinnedKey ?? HoveredKey;
 
-    private IReadOnlyList<SemanticDomNode> Nodes => NodesOverride ?? SemanticDomCatalog.Get(Component, Language);
+    private IReadOnlyList<SemanticDomNode> Nodes => NodesOverride ?? SemanticDomCatalog.Get(Component, EffectiveLanguage);
 
     private CssStyleSheet PreviewStyles { get; set; } = null!;
     private string GlobalHighlightStyles { get; set; } = string.Empty;
@@ -116,14 +128,13 @@
             // the semantic preview column, whose list gives the row a 600px
             // height. Match that preview geometry for popup placement.
             content["alignItems"] = "flex-start";
-            root["display"] = "flex";
-            root["height"] = 600;
-            root["& .ant-row"] = new System.Collections.Generic.Dictionary<string, object>
+            root["minHeight"] = 600;
+            root["& > .ant-row"] = new System.Collections.Generic.Dictionary<string, object>
             {
                 ["flexGrow"] = 0,
                 ["minHeight"] = 0
             };
-            root["& .ant-col-16"] = new System.Collections.Generic.Dictionary<string, object>
+            root["& > .ant-row > .ant-col-16"] = new System.Collections.Generic.Dictionary<string, object>
             {
                 ["minWidth"] = "auto"
             };
@@ -143,7 +154,7 @@
         {
             foreach (var selector in GetHighlightSelectors(node))
             {
-                var activeNode = $"&[data-active-semantic=\"{NodeKey(node)}\"] {selector}";
+                var activeNode = $"&[data-active-semantic=\"{NodeKey(node)}\"] > .ant-row > .ant-col-16 {selector}";
                 root[activeNode] = CreateHighlightRule(node);
             }
 
@@ -175,30 +186,6 @@
                 ["transition"] = "background-color var(--ant-motion-duration-fast, 0.1s) ease",
                 ["& + &"] = new System.Collections.Generic.Dictionary<string, object> { ["borderTop"] = "1px solid var(--ant-color-border-secondary, #f0f0f0)" },
                 ["&:hover"] = new System.Collections.Generic.Dictionary<string, object> { ["backgroundColor"] = "var(--ant-control-item-bg-hover, #f5f5f5)" }
-            },
-            ["itemHeader"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["display"] = "flex",
-                ["alignItems"] = "center",
-                ["justifyContent"] = "space-between",
-                ["gap"] = "var(--ant-margin-xs, 8px)"
-            },
-            ["itemName"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["fontSize"] = 16,
-                ["fontWeight"] = 500,
-                ["lineHeight"] = "var(--ant-line-height, 1.5714)"
-            },
-            ["selector"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["maxWidth"] = "100%",
-                ["overflowWrap"] = "anywhere",
-                ["padding"] = "2px 4px",
-                ["borderRadius"] = "var(--ant-border-radius-sm, 4px)",
-                ["backgroundColor"] = "var(--ant-color-fill-tertiary, #f5f5f5)",
-                ["fontFamily"] = "var(--ant-font-family-code, monospace)",
-                ["fontSize"] = 12,
-                ["lineHeight"] = "var(--ant-line-height, 1.5714)"
             },
             ["active"] = new System.Collections.Generic.Dictionary<string, object>
             {

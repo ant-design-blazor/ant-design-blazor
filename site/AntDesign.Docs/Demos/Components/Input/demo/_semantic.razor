@@ -1,0 +1,15 @@
+@using AntDesign.Docs.Components
+
+<SemanticDomPreview Component="input">
+    <Flex Vertical Gap="FlexGap.Middle" Style="width:280px">
+        <AntDesign.Input @bind-Value="_value" AllowClear ShowCount MaxLength="30">
+            <Prefix><Icon Type="@IconType.Outline.User" /></Prefix>
+            <Suffix>RMB</Suffix>
+        </AntDesign.Input>
+        <TextArea @bind-Value="_value" ShowCount MaxLength="30" />
+    </Flex>
+</SemanticDomPreview>
+
+@code {
+    private string _value = "Ant Design";
+}

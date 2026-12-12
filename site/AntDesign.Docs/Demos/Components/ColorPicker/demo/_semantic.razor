@@ -1,0 +1,12 @@
+@using AntDesign.Docs.Components
+
+<SemanticDomPreview Component="color-picker">
+    <div @ref="_host" style="position:relative;min-height:370px">
+        <ColorPicker Value="#1677ff" Open GetPopupContainer="@(_ => _host)" />
+        <ColorPicker AllowClear />
+    </div>
+</SemanticDomPreview>
+
+@code {
+    private ElementReference _host;
+}
