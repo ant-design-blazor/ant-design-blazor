@@ -7,8 +7,8 @@ title:
 
 ## zh-CN
 
-通过 `GroupBy` 将数据分组。
+使用 `Items` 和 `ItemRender` 渲染列表，通过 `Height` 限制高度。
 
 ## en-US
 
-Group items with `GroupBy`.
+Render a list with `Items` and `ItemRender`. Set `Height` to limit its height.

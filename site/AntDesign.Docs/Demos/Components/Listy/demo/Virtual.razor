@@ -1,9 +1,7 @@
-<Listy TItem="string" DataSource="@_items" Height="320">
-    <ItemTemplate Context="item">
-        <span>@item</span>
-    </ItemTemplate>
+<Listy TItem="int" Items="@_items" Height="400" RowKey="item => item" Virtual ItemHeight="47">
+    <ItemRender Context="item">Item @item</ItemRender>
 </Listy>
 
 @code {
-    private readonly List<string> _items = Enumerable.Range(0, 10000).Select(i => $"User {i}").ToList();
+    private readonly int[] _items = Enumerable.Range(0, 10000).ToArray();
 }

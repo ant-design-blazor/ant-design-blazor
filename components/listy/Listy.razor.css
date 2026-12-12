@@ -1,37 +1,8 @@
-.ant-listy {
-    position: relative;
-    overflow-y: auto;
-    overflow-x: var(--ant-listy-overflow-x, hidden);
-    color: var(--ant-color-text, rgba(0, 0, 0, 0.88));
-    background: var(--ant-color-bg-container, #fff);
+.ant-listy[style*="--ant-listy-scroll-width"] ::deep .ant-listy-item,
+.ant-listy[style*="--ant-listy-scroll-width"] ::deep .ant-listy-group-header {
+    min-width: var(--ant-listy-scroll-width);
 }
 
-.ant-listy[style*="--ant-listy-scroll-width"] {
-    overflow-x: auto;
-}
-
-::deep .ant-listy-item {
-    box-sizing: border-box;
-    padding: var(--ant-listy-item-padding-block, 12px) var(--ant-listy-item-padding-inline, 16px);
-    width: var(--ant-listy-scroll-width, 100%);
-    border-bottom: 1px solid var(--ant-color-split, rgba(5, 5, 5, 0.06));
-}
-
-::deep .ant-listy-item-hoverable:hover {
-    background: var(--ant-control-item-bg-hover, rgba(0, 0, 0, 0.04));
-}
-
-::deep .ant-listy-group-header {
-    box-sizing: border-box;
-    padding: var(--ant-listy-item-padding-block, 12px) var(--ant-listy-item-padding-inline, 16px);
-    color: var(--ant-color-text-description, rgba(0, 0, 0, 0.45));
-    background: var(--ant-color-fill-alter, rgba(0, 0, 0, 0.02));
-    font-weight: 600;
-    width: var(--ant-listy-scroll-width, 100%);
-}
-
-::deep .ant-listy-group-header-sticky {
-    position: sticky;
-    z-index: 1;
-    top: 0;
+.ant-listy-no-hover ::deep .ant-listy-item:hover {
+    background-color: transparent;
 }

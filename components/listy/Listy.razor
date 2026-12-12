@@ -2,27 +2,73 @@
 @typeparam TItem
 @inherits AntDomComponentBase
 
-<div class="ant-listy @Class" style="@Style">
-    @if (DataSource != null)
+<div @attributes="AdditionalAttributes" @ref="Ref" id="@Id" class="@RootClass" style="@RootStyle"
+     dir="@(RTL ? "rtl" : null)" @onscroll="HandleScrollAsync">
+    @if (Items == null && DataSource == null)
     {
-        @foreach (var group in GetGroups())
+        @ChildContent
+    }
+    else if (UseVirtual)
+    {
+        @VirtualRows()
+    }
+    else if (_groups != null)
+    {
+        @foreach (var group in _groups)
         {
-            <div class="ant-listy-group-section" data-key="group:@group.Key">
-                @if (GroupHeaderTemplate != null)
+            <div @key="group.Key" class="ant-listy-group-section" data-key="group:@group.Key">
+                @Header(group)
+                @foreach (var row in group.Rows)
                 {
-                    <div class="ant-listy-group-header">@GroupHeaderTemplate(group.Key)</div>
-                }
-                @foreach (var item in group.Items)
-                {
-                    <div class="ant-listy-item" data-key="item:@item.Index">
-                        @if (ItemTemplate != null) { @ItemTemplate(item.Value) } else { @item.Value }
-                    </div>
+                    @Item(row)
                 }
             </div>
         }
     }
     else
     {
-        @ChildContent
+        @foreach (var row in _rows)
+        {
+            @Item(row)
+        }
     }
 </div>
+
+@code {
+    private RenderFragment Header(ListyGroup group) =>
+        @<div class="@JoinClasses("ant-listy-group-header", Sticky ? "ant-listy-group-header-sticky" : null, SemanticClass("groupHeader"))"
+              style="@SemanticStyle("groupHeader")" data-listy-group-key="@group.Key">@if (Group?.Title != null)
+            {
+                @Group.Title(group.Key, group.Rows.Select(row => row.Item).ToArray())
+            }
+            else if (GroupHeaderTemplate != null)
+            {
+                @GroupHeaderTemplate(group.Key?.ToString())
+            }
+            else
+            {
+                @group.Key
+            }</div>;
+
+    private RenderFragment Item(ListyRow row) =>
+        @<div @key="row.Key" class="@JoinClasses("ant-listy-item", SemanticClass("item"))"
+              style="@SemanticStyle("item")" data-key="item:@row.Key" data-listy-key="@row.Key">@if ((ItemRender ?? ItemTemplate) is { } template)
+            {
+                @template(row.Item)
+            }
+            else
+            {
+                @row.Item
+            }</div>;
+
+    private RenderFragment VirtualRows()
+    {
+#if NET5_0_OR_GREATER
+        return @<Microsoft.AspNetCore.Components.Web.Virtualization.Virtualize TItem="ListyRow" Items="@_rows" ItemSize="@(Math.Max(1, ItemHeight))">
+            <ItemContent Context="row">@(row.Header == null ? Item(row) : Header(row.Header))</ItemContent>
+        </Microsoft.AspNetCore.Components.Web.Virtualization.Virtualize>;
+#else
+        return @<text>@foreach (var row in _rows) { @(row.Header == null ? Item(row) : Header(row.Header)) }</text>;
+#endif
+    }
+}

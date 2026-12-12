@@ -1,12 +1,12 @@
-<Listy TItem="Person" DataSource="@_people" Height="320" GroupBy="@(person => person.Team)">
-    <GroupHeaderTemplate Context="team"><strong>@team</strong></GroupHeaderTemplate>
-    <ItemTemplate Context="person">
+<Listy TItem="Person" Items="@_people" Height="320" Sticky Group="@_group">
+    <ItemRender Context="person">
         <div><strong>@person.Name</strong><span style="float:right">@person.Time</span><div>@person.Message</div></div>
-    </ItemTemplate>
+    </ItemRender>
 </Listy>
 
 @code {
     private sealed record Person(string Team, string Name, string Time, string Message);
+    private readonly ListyGroupOptions<Person> _group = new() { KeySelector = person => person.Team };
     private readonly List<Person> _people = new()
     {
         new("Design", "Olivia", "08:00", "Commented on your merge request"),

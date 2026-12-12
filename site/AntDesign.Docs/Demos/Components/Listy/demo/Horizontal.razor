@@ -1,10 +1,10 @@
-<Listy TItem="string" DataSource="@_items" Height="240">
-    <ItemTemplate Context="item">
+<Listy TItem="string" Items="@_items" Height="240" Virtual ScrollWidth="1200" ItemHeight="47">
+    <ItemRender Context="item">
         <div style="display:flex;justify-content:space-between;gap:24px">
             <span>@item</span>
             <span>Content wider than the viewport</span>
         </div>
-    </ItemTemplate>
+    </ItemRender>
 </Listy>
 
 @code {
