@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Linq;
 using System.Net.Http;
+using System.Reflection;
+using Microsoft.AspNetCore.Components;
 using AntDesign.Docs.Services;
 using AntDesign.Docs.Shared;
 using AntDesign.Extensions.Localization;
@@ -25,23 +27,28 @@ public sealed class HeaderResponsiveTests : DocumentationTestBase
         Services.AddScoped<DemoService>();
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Components_link_targets_a_registered_overview_route(bool mobile)
+    {
+        var cut = RenderComponent<HeaderMenu>(parameters => parameters.Add(x => x.IsMobile, mobile));
+        var href = cut.Find("a[href='/en-US/Components']").GetAttribute("href");
+        var routes = typeof(AntDesign.Docs.Pages.Static.Components.Overview).GetCustomAttributes<RouteAttribute>();
+        Assert.Contains(routes, route => string.Equals(route.Template.Replace("{locale}", "en-US"), href, System.StringComparison.OrdinalIgnoreCase));
+    }
+
     [Fact]
-    public void Desktop_exposes_a_real_additional_submenu_for_the_crowded_breakpoint()
+    public void Desktop_uses_one_measured_overflow_menu_for_navigation_and_utilities()
     {
         var cut = RenderComponent<HeaderMenu>();
         Assert.False(cut.FindComponent<AntDesign.Menu>().Instance.DisabledOverflow);
         Assert.NotEmpty(cut.FindAll("[data-menu-overflow-item]"));
         Assert.Single(cut.FindAll("[data-menu-overflow-rest]"));
-        Assert.NotNull(cut.Find(".header-more-options.ant-menu-submenu"));
+        Assert.Empty(cut.FindAll(".header-more-options.ant-menu-submenu"));
         Assert.NotNull(cut.Find(".header-desktop-utilities"));
-        var submenu = cut.FindComponents<SubMenu>().Single(item => item.Instance.Key == "additional");
-        // Horizontal submenu content is lazy until its overlay opens. Render
-        // the exact fragment in a Menu context instead of asserting hidden DOM.
-        var content = RenderComponent<AntDesign.Menu>(parameters => parameters.AddChildContent(submenu.Instance.ChildContent));
-        Assert.Equal(3, content.FindComponents<MenuItem>().Count);
-        Assert.Contains("Github", content.Markup);
-        Assert.Contains("简体中文", content.Markup);
-        Assert.Contains("RTL", content.Markup);
+        var items = cut.FindAll(".header-additional-item[data-menu-overflow-item]");
+        Assert.Equal(new[] { "Github", "简体中文", "RTL" }, items.Select(item => item.TextContent.Trim()));
     }
 
     [Fact]

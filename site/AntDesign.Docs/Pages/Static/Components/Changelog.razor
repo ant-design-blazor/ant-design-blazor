@@ -1,0 +1,20 @@
+@page "/{Locale}/components/changelog"
+@using AntDesign.Docs.Demos.Pages
+
+<PageTitle>@Heading - Ant Design Blazor</PageTitle>
+<section class="main-container">
+    <article class="markdown">
+        <h1>@Heading</h1>
+        <DynamicComponent Type="@(Chinese ? typeof(DocsCHANGELOGzhCNComponent) : typeof(DocsCHANGELOGenUSComponent))" />
+    </article>
+</section>
+
+@code {
+    [Parameter] public string Locale { get; set; }
+    [CascadingParameter] public MainLayout MainLayout { get; set; }
+
+    private bool Chinese => Locale == "zh-CN";
+    private string Heading => Chinese ? "更新日志" : "Changelog";
+
+    protected override Task OnParametersSetAsync() => MainLayout?.ChangePrevNextNav("changelog") ?? Task.CompletedTask;
+}

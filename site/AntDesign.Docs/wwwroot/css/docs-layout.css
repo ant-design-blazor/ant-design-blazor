@@ -3979,6 +3979,7 @@ html.en-us .design-card.main-card {
    rule only enables vertical scrolling while hovering and caps it to 100vh,
    which conflicts with the fixed 64px documentation header. */
 .main-wrapper > .ant-row > .main-menu .main-menu-inner {
+  border-inline-end: 1px solid var(--ant-color-split, rgba(5, 5, 5, .06));
   height: calc(100vh - 64px);
   max-height: calc(100vh - 64px);
   overflow-x: hidden;

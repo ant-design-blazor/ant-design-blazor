@@ -3,7 +3,14 @@
 @using AntDesign.Docs
 @inject NavigationManager Navigation
 
-<Components Locale="@Locale" Name="@ComponentName" GeneratedComponent="@DemoComponent" />
+@if (DemoComponent is { Category: "Components", Title: "Overview" })
+{
+    <AntDesign.Docs.Pages.Static.Components.Overview Locale="@Locale" />
+}
+else
+{
+    <Components Locale="@Locale" Name="@ComponentName" GeneratedComponent="@DemoComponent" />
+}
 
 @code {
     [Parameter] public DemoComponent DemoComponent { get; set; }

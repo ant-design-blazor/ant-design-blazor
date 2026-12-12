@@ -1,6 +1,6 @@
 ﻿@using AntDesign.Docs.Services
 
-<Menu Class="@MenuClass" Theme="MenuTheme.Light" Mode="MenuMode.Inline" OnMenuItemClicked="OnItemClicked">
+<Menu Class="@MenuClass" Theme="MenuTheme.Light" Mode="MenuMode.Inline" OnMenuItemClicked="OnItemClicked" SelectedKeys="@_selectedKeys">
     @menuItemTemplate((MenuItems, LocalizationService, 1))
 </Menu>
 
@@ -22,7 +22,7 @@
             {
                 if (menu.Type == "menuItem")
                 {
-                        <MenuItem RouterLink="@DemoService.GetLocalizedUrl(context.LocalizationService.CurrentCulture.Name, menu.Url)" RouterMatch="@NavLinkMatch.All">
+                        <MenuItem Key="@menu.Url" @key="menu.Url" RouterLink="@DemoService.GetLocalizedUrl(context.LocalizationService.CurrentCulture.Name, menu.Url)" RouterMatch="@NavLinkMatch.All">
                             <span class="docs-nav-menu-item-content">
                                 <span class="docs-nav-menu-item-title">
                                     @menu.Title
@@ -33,7 +33,7 @@
                                 </span>
                                 @if (!string.IsNullOrWhiteSpace(menu.Version))
                                 {
-                                    <Tag Color="TagColor.Green" Class="docs-nav-menu-version">@($"v{menu.Version}")</Tag>
+                                    <Tag Color="TagColor.Green" Class="docs-nav-menu-version" title="@($"v{menu.Version}")">@(menu.Url == "Components/changelog" ? $"v{menu.Version}" : menu.Version)</Tag>
                                 }
                                 @if (menu.IsUpdated)
                                 {
@@ -78,11 +78,16 @@
             ["&.ant-menu-inline .ant-menu-submenu-title h4, &.ant-menu-inline > .ant-menu-item, &.ant-menu-inline .ant-menu-item a"] = new System.Collections.Generic.Dictionary<string, object> { ["overflow"] = "hidden", ["fontSize"] = 14, ["textOverflow"] = "ellipsis" },
             ["& .docs-nav-menu-item-content"] = new System.Collections.Generic.Dictionary<string, object> { ["display"] = "flex", ["alignItems"] = "center", ["justifyContent"] = "space-between", ["gap"] = 8, ["width"] = "100%", ["minWidth"] = 0 },
             ["& .docs-nav-menu-item-title"] = new System.Collections.Generic.Dictionary<string, object> { ["minWidth"] = 0, ["overflow"] = "hidden", ["textOverflow"] = "ellipsis", ["whiteSpace"] = "nowrap" },
+            ["& .docs-nav-menu-item-content .ant-tag.docs-nav-menu-version"] = new System.Collections.Generic.Dictionary<string, object>
+            {
+                ["display"] = "block", ["maxWidth"] = "calc(100% - 78px)", ["overflow"] = "hidden", ["textOverflow"] = "ellipsis",
+                ["fontSize"] = 11, ["paddingInline"] = 4
+            },
             ["& .docs-nav-menu-item-content .ant-tag"] = new System.Collections.Generic.Dictionary<string, object> { ["flexShrink"] = 0, ["marginInlineEnd"] = 0, ["paddingInline"] = 6, ["fontSize"] = 12, ["lineHeight"] = "18px", ["height"] = 18 },
             ["&.ant-menu-inline > .ant-menu-item-group > .ant-menu-item-group-title"] = new System.Collections.Generic.Dictionary<string, object>
             {
                 ["marginTop"] = 16, ["marginBottom"] = 16, ["fontSize"] = 13,
-                ["&::after"] = new System.Collections.Generic.Dictionary<string, object> { ["position"] = "relative", ["top"] = 12, ["display"] = "block", ["width"] = "calc(100% - 20px)", ["height"] = 1, ["background"] = "rgba(0, 0, 0, 0.06)", ["content"] = "''", ["transition"] = "all 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86)" }
+                ["&::after"] = new System.Collections.Generic.Dictionary<string, object> { ["position"] = "relative", ["top"] = 12, ["display"] = "block", ["width"] = "calc(100% - 20px)", ["height"] = 1, ["background"] = "var(--ant-color-split)", ["content"] = "''", ["transition"] = "all 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86)" }
             },
             ["&.ant-menu-inline > .ant-menu-item, &.ant-menu-inline > .ant-menu-submenu > .ant-menu-submenu-title, &.ant-menu-inline > .ant-menu-item-group > .ant-menu-item-group-title, &.ant-menu-inline > .ant-menu-item-group > .ant-menu-item-group-list > .ant-menu-item, &.ant-menu-inline.ant-menu-inline > .ant-menu-item-group > .ant-menu-item-group-list > .ant-menu-item"] = new System.Collections.Generic.Dictionary<string, object> { ["paddingLeft"] = "40px !important" },
             [".ant-row-rtl &.ant-menu-inline > .ant-menu-item, .ant-row-rtl &.ant-menu-inline > .ant-menu-submenu > .ant-menu-submenu-title, .ant-row-rtl &.ant-menu-inline > .ant-menu-item-group > .ant-menu-item-group-title, .ant-row-rtl &.ant-menu-inline > .ant-menu-item-group > .ant-menu-item-group-list > .ant-menu-item, .ant-row-rtl &.ant-menu-inline.ant-menu-inline > .ant-menu-item-group > .ant-menu-item-group-list > .ant-menu-item"] = new System.Collections.Generic.Dictionary<string, object> { ["paddingRight"] = "40px !important", ["paddingLeft"] = "16px !important" },
@@ -93,8 +98,8 @@
             ["&.ant-menu-inline .ant-menu-item-group:first-child .ant-menu-item-group-title"] = new System.Collections.Generic.Dictionary<string, object> { ["marginTop"] = 0 },
             ["& a[disabled]"] = new System.Collections.Generic.Dictionary<string, object> { ["color"] = "#ccc" },
             ["& .chinese"] = new System.Collections.Generic.Dictionary<string, object> { ["marginLeft"] = 6, ["fontWeight"] = "normal", ["fontSize"] = 12, ["opacity"] = 0.67 },
-            ["&.menu-site .ant-menu-item > a"] = new System.Collections.Generic.Dictionary<string, object> { ["color"] = "rgba(0, 0, 0, 0.85)" },
-            ["&.menu-site .ant-menu-item-selected > a, &.menu-site .ant-menu-item > a:hover"] = new System.Collections.Generic.Dictionary<string, object> { ["color"] = "var(--ant-primary-color)" },
+            ["&.menu-site .ant-menu-item > a"] = new System.Collections.Generic.Dictionary<string, object> { ["color"] = "var(--ant-color-text)" },
+            ["&.menu-site .ant-menu-item-selected > a, &.menu-site .ant-menu-item > a:hover"] = new System.Collections.Generic.Dictionary<string, object> { ["color"] = "var(--ant-color-primary)" },
             ["@media only screen and (max-width: 767.99px)"] = new System.Collections.Generic.Dictionary<string, object>
             {
                 ["&"] = new System.Collections.Generic.Dictionary<string, object> { ["float"] = "none", ["width"] = "auto", ["paddingBottom"] = 30, ["borderRight"] = 0 }

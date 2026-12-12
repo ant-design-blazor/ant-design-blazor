@@ -4,6 +4,7 @@
 
 using System;
 using System.Linq;
+using System.Reflection;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Threading.Tasks;
@@ -36,7 +37,41 @@ namespace AntDesign.Docs.Services
             return Task.FromResult(component);
         }
 
-        public Task<DemoMenuItem[]> GetMenuAsync() => Task.FromResult((CurrentLanguage == "zh-CN" ? Menuzh_CN.Data : Menuen_US.Data).ToArray());
+        private static readonly string ReleaseVersion = typeof(DemoService).Assembly
+            .GetCustomAttributes<AssemblyMetadataAttribute>()
+            .FirstOrDefault(attribute => attribute.Key == "LatestReleaseVersion")?.Value?.TrimStart('v', 'V');
+
+        private static readonly Lazy<DemoMenuItem[]> EnglishMenu = new(() => BuildMenu(Menuen_US.Data.ToArray(), false));
+        private static readonly Lazy<DemoMenuItem[]> ChineseMenu = new(() => BuildMenu(Menuzh_CN.Data.ToArray(), true));
+
+        public Task<DemoMenuItem[]> GetMenuAsync() => Task.FromResult((CurrentLanguage == "zh-CN" ? ChineseMenu : EnglishMenu).Value);
+
+        private static DemoMenuItem[] BuildMenu(DemoMenuItem[] menu, bool chinese)
+        {
+            // dim-sum groups every component by type. The two section pages
+            // belong above the component categories, including on mobile.
+            var section = menu.Single(item => Section(item.Url).Equals("Components", StringComparison.OrdinalIgnoreCase));
+            var groups = section.Children;
+            var overview = groups.Single(group => group.Url.Equals("Components/overview", StringComparison.OrdinalIgnoreCase));
+            var docs = menu.Single(item => Section(item.Url).Equals("docs", StringComparison.OrdinalIgnoreCase));
+            docs.Children = docs.Children.Where(item => !item.Url.Equals("docs/CHANGELOG", StringComparison.OrdinalIgnoreCase)).ToArray();
+            section.Children = new[]
+            {
+                new DemoMenuItem { Type = "menuItem", Title = chinese ? "组件总览" : "Components Overview", Url = overview.Url },
+                new DemoMenuItem { Type = "menuItem", Title = chinese ? "更新日志" : "Changelog", Url = "Components/changelog",
+                    Version = ReleaseVersion == "0.0.0" ? null : ReleaseVersion }
+            }.Concat(groups.Where(group => group != overview)).ToArray();
+            return menu;
+        }
+
+        private static string Section(string url)
+        {
+            var path = url.TrimStart('/');
+            if (path.StartsWith("en-US/", StringComparison.OrdinalIgnoreCase) || path.StartsWith("zh-CN/", StringComparison.OrdinalIgnoreCase))
+                path = path[6..];
+            var end = path.IndexOfAny(['/', '?', '#']);
+            return end < 0 ? path : path[..end];
+        }
 
         public static string GetLocalizedUrl(string language, string url)
         {
@@ -50,18 +85,11 @@ namespace AntDesign.Docs.Services
         {
             var menuItems = await GetMenuAsync();
             var currentSubmenuUrl = GetCurrentSubMenuUrl();
-            var currentPrefix = $"/{CurrentLanguage}/{currentSubmenuUrl}";
-            return menuItems.FirstOrDefault(x => x.Url.StartsWith(currentPrefix, StringComparison.OrdinalIgnoreCase)
-                || (x.Children ?? Array.Empty<DemoMenuItem>()).Any(child => child.Url.StartsWith(currentPrefix, StringComparison.OrdinalIgnoreCase)))?.Children
+            return menuItems.FirstOrDefault(item => Section(item.Url).Equals(currentSubmenuUrl, StringComparison.OrdinalIgnoreCase))?.Children
                 ?? Array.Empty<DemoMenuItem>();
         }
 
-        public string GetCurrentSubMenuUrl()
-        {
-            var currentUrl = _navigationManager.ToBaseRelativePath(_navigationManager.Uri);
-            var originalUrl = currentUrl.IndexOf('/') > 0 ? currentUrl.Substring(currentUrl.IndexOf('/') + 1) : currentUrl;
-            return string.IsNullOrEmpty(originalUrl) ? "/" : originalUrl.Split('/')[0];
-        }
+        public string GetCurrentSubMenuUrl() => Section(_navigationManager.ToBaseRelativePath(_navigationManager.Uri));
 
         public DemoItem GetDemo(string componentId)
         {
@@ -75,38 +103,15 @@ namespace AntDesign.Docs.Services
             return null;
         }
 
-        public Task<DemoMenuItem[]> GetPrevNextMenu(string type, string currentTitle)
+        public async Task<DemoMenuItem[]> GetPrevNextMenu(string type, string currentTitle)
         {
-            DemoMenuItem[] items;
-
-            if (type.ToLowerInvariant() == "docs")
-            {
-                items = GetMenuAsync().Result.FirstOrDefault(x => x.Title == (CurrentLanguage == "zh-CN" ? "文档" : "Docs"))?.Children
-                    ?.OrderBy(x => x.Order).ToArray() ?? Array.Empty<DemoMenuItem>();
-                currentTitle = $"/docs/{currentTitle}";
-            }
-            else
-            {
-                items = GetMenuAsync().Result
-                    .Where(x => x.Title != (CurrentLanguage == "zh-CN" ? "文档" : "Docs"))
-                    .SelectMany(x => x.Children ?? Array.Empty<DemoMenuItem>())
-                    .SelectMany(x => x.Children ?? new[] { x })
-                    .OrderBy(x => x.Order).ToArray();
-
-                currentTitle = $"/components/{currentTitle}";
-            }
-
-            for (var i = 0; i < items.Length; i++)
-            {
-                if (items[i].Url.EndsWith(currentTitle, StringComparison.InvariantCultureIgnoreCase))
-                {
-                    var prev = i == 0 ? null : items[i - 1];
-                    var next = i == items.Length - 1 ? null : items[i + 1];
-                    return Task.FromResult(new[] { prev, next });
-                }
-            }
-
-            return Task.FromResult(new DemoMenuItem[] { null, null });
+            var menu = await GetMenuAsync();
+            var section = menu.FirstOrDefault(item => Section(item.Url).Equals(type, StringComparison.OrdinalIgnoreCase));
+            var items = (section?.Children ?? Array.Empty<DemoMenuItem>())
+                .SelectMany(item => item.Type == "menuItem" ? new[] { item } : item.Children)
+                .ToArray();
+            var index = Array.FindIndex(items, item => item.Url.Equals($"{type}/{currentTitle}", StringComparison.OrdinalIgnoreCase));
+            return new[] { index > 0 ? items[index - 1] : null, index >= 0 && index + 1 < items.Length ? items[index + 1] : null };
         }
 
         public async Task<Recommend[]> GetRecommend()

@@ -1,11 +1,12 @@
 ﻿@using AntDesign.Docs.Services
 
-@page "/{locale}/components/overview"
+@page "/{locale}/components"
 
 @inject IStringLocalizer L
 @inject ILocalizationService LocalizationService
 @inject DemoService demoService
 
+<PageTitle>@L["app.components.overview"] - Ant Design Blazor</PageTitle>
 <section class="main-container main-container-component">
     <article>
 
@@ -29,11 +30,6 @@
 
         @foreach (var menuGroup in menuItems)
         {
-            if (menuGroup.Order == -1)
-            {
-                continue;
-            }
-
             <div class="components-overview">
                 <AntDesign.Title Level="2">
                     <Space Align="SpaceAlign.Center">
@@ -48,7 +44,7 @@
                     @foreach (var item in menuGroup.Children)
                     {
                         <AntDesign.Col Xl="6" Lg="8" Sm="12" Xs="24" Style="padding:12px">
-                            <a href=@($"/{CurrentLanguage}/{item.Url}")>
+                            <a href="@DemoService.GetLocalizedUrl(CurrentLanguage, item.Url)">
                                 <Card Bordered Class="components-overview-card" Size="CardSize.Small" Hoverable>
                                     <TitleTemplate>
                                         <div class="components-overview-title">
@@ -77,54 +73,26 @@
 
     DemoMenuItem[] menuItems = { };
 
-    protected override bool ShouldRender() => menuItems.Any();
+    [Parameter] public string Locale { get; set; }
+    [CascadingParameter] public MainLayout MainLayout { get; set; }
 
-    [Parameter]
-    public string Locale{ get; set; }
+    private DemoMenuItem[] _groups = Array.Empty<DemoMenuItem>();
 
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnParametersSetAsync()
     {
-        var menu = await demoService.GetMenuAsync();
-        menuItems = menu.FirstOrDefault(x => x.Url.ToLowerInvariant() == "components")?.Children ?? Array.Empty<DemoMenuItem>();
-
-        LocalizationService.LanguageChanged += async (sender, args) =>
-        {
-            var menu = await demoService.GetMenuAsync();
-            menuItems = menu.FirstOrDefault(x => x.Url.ToLowerInvariant() == "components")?.Children ?? Array.Empty<DemoMenuItem>();
-
-            await InvokeAsync(StateHasChanged);
-        };
+        _groups = (await demoService.GetCurrentMenuItems()).Where(item => item.Type == "itemGroup").ToArray();
+        menuItems = _groups;
+        if (MainLayout != null) await MainLayout.ChangePrevNextNav("overview");
     }
 
-    private async Task OnSearchEnter(string value)
+    private void OnSearchEnter(string value)
     {
-        var menu = await demoService.GetMenuAsync();
-        menuItems = menu.FirstOrDefault(x => x.Url.ToLowerInvariant() == "components")?.Children ?? Array.Empty<DemoMenuItem>();
-
-        if (string.IsNullOrWhiteSpace(value))
+        menuItems = string.IsNullOrWhiteSpace(value) ? _groups : _groups.Select(group => new DemoMenuItem
         {
-            return;
-        }
-
-        IList<DemoMenuItem> result = new List<DemoMenuItem>();
-
-        foreach (var item in menuItems.Where(mi => mi.Children != null))
-        {
-            var lst = item.Children.Where(x => x.Title.Contains(value, StringComparison.OrdinalIgnoreCase)).ToArray();
-
-            if (lst.Any())
-            {
-                result.Add(new DemoMenuItem()
-                    {
-                        Title = item.Title,
-                        SubTitle = item.SubTitle,
-                        Order = item.Order,
-                        Type = item.Type,
-                        Children = lst,
-                    });
-            }
-        }
-
-        menuItems = result.ToArray();
+            Title = group.Title,
+            Children = group.Children.Where(item =>
+                item.Title.Contains(value, StringComparison.OrdinalIgnoreCase) ||
+                item.SubTitle?.Contains(value, StringComparison.OrdinalIgnoreCase) == true).ToArray()
+        }).Where(group => group.Children.Length > 0).ToArray();
     }
 }

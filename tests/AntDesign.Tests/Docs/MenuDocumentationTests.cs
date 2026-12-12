@@ -14,6 +14,35 @@ namespace AntDesign.Tests.Docs;
 
 public sealed class MenuDocumentationTests : DocumentationTestBase
 {
+    [Theory]
+    [InlineData("en-US", "Components Overview", "Changelog", "General")]
+    [InlineData("zh-CN", "组件总览", "更新日志", "通用")]
+    public async Task Section_pages_precede_categories_and_keep_navigation_in_the_same_language(
+        string language, string overview, string changelog, string general)
+    {
+        var locale = new Mock<ILocalizationService>();
+        locale.SetupGet(x => x.CurrentCulture).Returns(CultureInfo.GetCultureInfo(language));
+        var navigation = Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>();
+        var service = new DemoService(locale.Object, new HttpClient(), navigation);
+        foreach (var path in new[] { "Components", "Components/?theme=dark", "components/overview", "components/changelog", "components/select#api" })
+        {
+            navigation.NavigateTo($"/{language}/{path}");
+            var items = await service.GetCurrentMenuItems();
+            Assert.Equal(new[] { overview, changelog, general }, items.Take(3).Select(item => item.Title));
+            Assert.Equal(new[] { "menuItem", "menuItem", "itemGroup" }, items.Take(3).Select(item => item.Type));
+            Assert.Equal("Components/overview", items[0].Url);
+            Assert.Equal("Components/changelog", items[1].Url);
+            Assert.Single(items.Where(item => item.Title == changelog));
+        }
+        var adjacent = await service.GetPrevNextMenu("components", "changelog");
+        Assert.Equal(overview, adjacent[0].Title);
+        Assert.Equal("Button", adjacent[1].Title);
+        navigation.NavigateTo($"/{language}/docs/introduce");
+        var docs = await service.GetCurrentMenuItems();
+        Assert.NotEmpty(docs);
+        Assert.Equal(docs.Length, docs.Select(item => item.Url).Distinct().Count());
+    }
+
     [Fact]
     public async Task Component_menu_includes_the_version_from_demo_front_matter()
     {

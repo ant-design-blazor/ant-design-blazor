@@ -10,6 +10,23 @@
     <CompilerVisibleProperty Include="LatestReleaseVersion" />
   </ItemGroup>
 
+  <!-- dim-sum discovers localized Markdown under a docs directory. Stage only
+       the root changelogs there, never scan copies of the docs in wwwroot. -->
+  <Target Name="PrepareChangelog" BeforeTargets="CoreCompile" DependsOnTargets="ResolveLatestReleaseVersion">
+    <ItemGroup>
+      <_Changelog Include="../../CHANGELOG.en-US.md;../../CHANGELOG.zh-CN.md" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_Changelog)" DestinationFolder="$(IntermediateOutputPath)docs" SkipUnchangedFiles="true">
+      <Output TaskParameter="CopiedFiles" ItemName="AdditionalFiles" />
+    </Copy>
+  </Target>
+
+  <Target Name="AddDocsReleaseVersion" BeforeTargets="GetAssemblyAttributes" DependsOnTargets="ResolveLatestReleaseVersion">
+    <ItemGroup>
+      <AssemblyMetadata Include="LatestReleaseVersion" Value="$(LatestReleaseVersion)" />
+    </ItemGroup>
+  </Target>
+
   <Target Name="ResolveLatestReleaseVersion" BeforeTargets="GenerateMSBuildEditorConfigFileCore" Condition="'$(LatestReleaseVersion)' == ''">
     <Exec Command="git -C &quot;$(MSBuildProjectDirectory)\..\..&quot; describe --tags --abbrev=0" ConsoleToMSBuild="true" IgnoreExitCode="true">
       <Output TaskParameter="ConsoleOutput" PropertyName="LatestReleaseVersion" />
@@ -102,7 +119,6 @@
     <AdditionalFiles Include="..\..\docs\antd-v6\semantic-md-catalog.json" />
     <AdditionalFiles Include="..\..\docs\antd-v6\llms-tokens.json" />
     <AdditionalFiles Include="..\..\docs\*.en-US.md;..\..\docs\*.zh-CN.md" />
-    <AdditionalFiles Include="wwwroot\docs\*.md" />
     <AdditionalFiles Include="Demos\**\*.razor;Demos\**\*.md" />
   </ItemGroup>
 
