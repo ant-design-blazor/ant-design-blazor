@@ -22,6 +22,7 @@ cover: https://gw.alipayobjects.com/zos/alicdn/ORmcdeaoO/Form.svg
 | Layout | 表单布局 | [FormLayout](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/form/types/FormLayout.cs) | FormLayout.Horizontal |
 | LabelAlign | 表单标签的逻辑对齐方式（6.7.0）。`Left`、`Right` 作为 `Start`、`End` 的兼容别名保留。 | `AntLabelAlignType.Start` \| `End` \| `Left` \| `Right` | End |
 | ScrollToFirstError | 提交失败后滚动到第一个校验错误字段（5.2.0）。 | `bool` | `false` |
+| TooltipConfig | 表单标签的默认提示设置，FormItem 可继承并覆盖。 | `FormTooltipConfig` | - |
 | LabelCol | label 标签布局，同 \<Col\> 组件，设置 span offset 值 | [ColLayoutParam](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/form/ColLayoutParam.cs) | - |
 | LabelColSpan | 等同于LabelCol.Span | int | - |
 | LabelColOffset | 等同于LabelCol.Offset | int | - |
@@ -63,10 +64,14 @@ var isValid = await form.ValidateAsync(cts.Token);
 | SubmitAsync(CancellationToken) | 异步校验表单，并根据结果触发 `OnFinish` 或 `OnFinishFailed`。 | Task |
 
 ### FormItem
+`TooltipConfig` 支持通过 `Title` 或 `TitleTemplate` 设置内容、通过 `Icon` 设置标签触发图标，并可设置 `Placement`（默认 `Top`）、`Arrow`（默认 `true`）、`ArrowPointAtCenter`（默认 `false`）、`Color` 和 `Disabled`（默认 `false`）。优先级为 FormItem 配置、Form 配置、`ConfigProvider.Form.Tooltip`。
+
 | 名称 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
 | Label | **label** 标签的文本 | string | input组件的Display或者DisplayName特性 |
 | LabelTemplate | **label**模板 | RenderFragment  | - |
+| TooltipConfig | **label** 提示内容、图标、方向、箭头和颜色设置；FormItem 优先，其次继承 Form 或 ConfigProvider。 | `FormTooltipConfig` | 继承 |
+| ToolTip | **label** 旧版纯文本提示内容。 | string | - |
 | LabelCol | **label** 标签布局，同 \<Col\> 组件，设置 span offset 值 | [ColLayoutParam](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/form/ColLayoutParam.cs) | - |
 | LabelAlign | **label** 标签文本的逻辑对齐方式（6.7.0）。`Left`、`Right` 作为 `Start`、`End` 的兼容别名保留。 | `AntLabelAlignType.Start` \| `End` \| `Left` \| `Right` | 继承 Form，否则 End |
 | LabelColSpan | 同LabelCol.Span | int | - |

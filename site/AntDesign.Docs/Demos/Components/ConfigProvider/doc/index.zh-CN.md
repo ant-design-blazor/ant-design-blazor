@@ -22,6 +22,8 @@ ConfigProvider 用于为组件树提供统一的方向、主题和表单配置�
 | ThemeConfig | Design Token 与组件主题配置 | ThemeConfig | -- |
 | Form | 全局表单配置 | FormConfig | -- |
 
+`FormConfig.Tooltip` 为 Form 和 FormItem 标签提供默认提示配置，FormItem 的单项设置优先级更高。
+
 ## 主题变量（Design Token）
 
 ConfigProvider 本身不定义组件专属样式 token，而是为全局 Seed、Map、Alias token、预设算法（`default`、`dark`、`compact`）和各组件 token 覆盖提供作用域。v6 token 体系与示例参见[定制主题](/docs/customize-theme)。

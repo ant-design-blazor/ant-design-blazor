@@ -29,6 +29,8 @@ const scopedAliases = new Map([
   ['alert:isClosable', 'Closable'],
   ['button:href', 'Url'],
   ['form:isRequired', 'Required'],
+  ['form:tooltip', 'TooltipConfig'],
+  ['form-item:tooltip', 'TooltipConfig'],
   ['progress:railColor', 'TrailColor'],
   ['drawer:open', 'Visible'],
   ['modal:open', 'Visible'],
@@ -194,6 +196,7 @@ const scopedShapeNotes = new Map([
   ['colorpicker:onFormatChange', 'React onFormatChange maps to Blazor FormatChanged; format is a non-null string in Blazor.'],
   ['colorpicker:showText', 'React showText accepts a boolean or a callback returning ReactNode; Blazor splits these into ShowText and ShowTextFormatter, and the formatter returns string only.'],
   ['colorpicker:rootClassName', 'React rootClassName maps to Blazor Class.'],
+  ['form:tooltip', 'React accepts TooltipProps and ReactNode for Form and Form.Item. Blazor maps these to FormTooltipConfig for title templates, icon, placement, arrow, color, and disabled state, while retaining the legacy string ToolTip parameter.'],
   ['card:classNames', 'React accepts a semantic slot object or a props callback; Blazor currently accepts the semantic slot dictionary only.'],
   ['card:styles', 'React accepts a semantic slot object or a props callback; Blazor currently accepts the semantic style dictionary only.'],
   ['card:tabList', 'React accepts CardTabListType items with the rc-tabs tab fields; Blazor CardTabListItem currently exposes Key, Label/Tab, and Disabled.'],
@@ -215,6 +218,10 @@ export function findParameter(componentName, component, reactName) {
   if (normalize(componentName) === 'colorpicker' && normalize(reactName) === 'showtext') {
     const parameter = component?.parameters.find(item => item.name === 'ShowText');
     if (parameter) return { parameter, status: 'shape-difference', reason: 'boolean-and-formatter-split' };
+  }
+  if (normalize(componentName) === 'form' && normalize(reactName) === 'tooltip') {
+    const parameter = component?.parameters.find(item => item.name === 'TooltipConfig');
+    if (parameter) return { parameter, status: 'shape-difference', reason: 'form-tooltip-config-adapter' };
   }
   if (normalize(componentName) === 'card' && ['tablist', 'tabbarextracontent', 'tabprops'].includes(normalize(reactName))) {
     const parameterName = scopedAliases.get(`${componentName}:${reactName}`);

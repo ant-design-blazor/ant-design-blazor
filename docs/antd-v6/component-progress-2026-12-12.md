@@ -168,6 +168,8 @@
 - 按 React 6.7.3 Form / Form.Item 公共 API 同步 `labelAlign`：新增 `AntLabelAlignType.Start`、`End`，保留 `Left`、`Right`；`Left` 继续输出既有兼容类，同时使用 start 逻辑对齐，`Right` 与 `End` 使用默认结束方向。React 已发布 CSS 含 `.ant-form-item-label-start`，无需另加样式。
 - Form 与 FormItem 参数标记 `PublicApi("6.7.0")`；中英文 API 文档补充值、默认行为和旧值映射。StyleGen 抽取确认 Form 的两项 `labelAlign` 均映射成功且版本为 6.7.0。FormItem 定向测试 15/15 通过，覆盖 Start、End 和兼容别名的实际标签节点类名。
 - 补齐 React Form 的 `scrollToFirstError` 常用布尔模式：增加默认关闭的 `ScrollToFirstError` 参数，提交失败后按表单字段顺序滚动到首个错误的 FormItem，采用自动滚动和 `nearest` 对齐；常规提交、`Submit()` 和 `SubmitAsync()` 均经过失败处理链路；补充中英文 API 文档。React 的 `ScrollFocusOptions` 对象配置仍未映射，需在 API 差异中保留记录。FormItem 定向回归测试 15/15 通过（覆盖现有语义节点及标签对齐）；API 抽取能匹配到新增参数，但类型映射不会识别 React 联合类型造成的形状差异。
+- Form tooltip 增加 Form 默认配置、FormItem 覆盖和 ConfigProvider 默认配置，可传标题模板、图标、位置、箭头、颜色、禁用状态；保留旧 `ToolTip` 字符串参数。StyleGen 将 React `tooltip` 映射到 `TooltipConfig` 并标记 shape-difference（React Props/ReactNode 与 Blazor 配置对象不同）；继承/覆盖测试 16/16 通过。
+- FormItem 校验消息同步 React `show-help` 与 `show-help-item` 动画：出现时淡入、上移 5px 并展开高度，消失时淡出、上移并收高后卸载；快速反转时取消旧动画，尊重 reduced-motion。真实校验消息回归 1/1、FormItem 定向测试 16/16、TS bundle 构建通过。消息动画使用 Web Animations API 驱动 React 同款时长变量；仍需浏览器实测布局、视觉与动态校验反转。
 - Form 仍有字段、实例方法、验证配置等候选未逐条核验；映射扫描会混入内部 rc-field-form 属性，未据此把候选计数当成真实缺失数。
 
 ## 中英文页面清单
@@ -202,7 +204,7 @@
 | Empty | 7 | 有 | 4/4 | 1/1 | 0 | 8 | 已补 API 表 |
 | Flex | 6 | 有 | — | — | 0 | 3 | 逐例核对交互和样式 |
 | FloatButton | 16 | 有 | 11/11 | 2/2 | 0 | 21 | 单体 3/3，分组 8/8。已测点击、悬停与拖拽，待核 RTL、多方向动画及 BackTop 进度环 |
-| Form | 58 | 有 | 6/6 | 1/1 | 10 | 31 | 六个语义节点的 class/style 与亮暗高亮已测；labelAlign 逻辑方向和旧别名已测；字段/规则/实例 API 仍待逐项核对 |
+| Form | 58 | 有 | 6/6 | 1/1 | 10 | 31 | 六个语义节点的 class/style 与亮暗高亮已测；labelAlign、scrollToFirstError 布尔模式、tooltip 继承/覆盖及 FormItem 消息动画已测；滚动对象选项、浏览器动画/主题矩阵、字段/规则/实例 API 仍待逐项核对 |
 | Grid | 13 | 有 | — | — | 0 | 0 | 逐例核对交互和样式 |
 | Icon | 5 | 有 | — | — | 0 | 0 | 842 项 DOM 已逐一核对，待核暗色对比度及清空性能 |
 | Image | 15 | 有 | 13/13 | 1/1 | 6 | 20 | 已验证本地与全屏相册、切图、缩放、关闭重开。待核事件参数、键盘焦点和 RTL |

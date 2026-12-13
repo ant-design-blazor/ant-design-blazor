@@ -240,6 +240,25 @@ test('maps Upload picker, paste and drop behavior while preserving showUploadLis
   assert.match(props[3].shapeNote, /per-file configuration object/i);
 });
 
+test('maps Form tooltip to the typed tooltip config instead of the legacy text parameter', () => {
+  const result = mapReactApiToBlazor({ props: [{
+    component: 'form',
+    declaration: 'FormProps',
+    properties: [{ name: 'tooltip', type: 'TooltipProps | undefined', kind: 'value' }],
+  }] }, { components: [{
+    component: 'form',
+    parameters: [
+      { name: 'ToolTip', type: 'string' },
+      { name: 'TooltipConfig', type: 'FormTooltipConfig' },
+    ],
+  }] });
+
+  const tooltip = result.components[0].props[0];
+  assert.equal(tooltip.blazorParameter, 'TooltipConfig');
+  assert.equal(tooltip.status, 'shape-difference');
+  assert.equal(tooltip.reason, 'form-tooltip-config-adapter');
+});
+
 test('maps React Avatar gap and the grouped max config to Blazor parameters', () => {
   const result = mapReactApiToBlazor({ props: [{
     component: 'avatar',

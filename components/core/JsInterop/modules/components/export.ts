@@ -20,3 +20,4 @@ export { selectHelper } from './selectHelper';
 export { collapseHelper } from './collapseHelper';
 export { floatButtonHelper } from './floatButtonHelper';
 export { typographyHelper } from './typographyHelper';
+export { formHelper } from './formHelper';

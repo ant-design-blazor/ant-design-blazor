@@ -35,8 +35,32 @@ namespace AntDesign.Tests.Form.Validation
         }
 
         [Fact]
+        public void FormTooltip_is_inherited_and_item_tooltip_overrides_it()
+        {
+            var formTooltip = new FormTooltipConfig { Title = "Form help", Placement = Placement.Bottom };
+            var itemTooltip = new FormTooltipConfig { Title = "Item help", Placement = Placement.Right };
+            RenderFragment<object> fragment = _ => builder =>
+            {
+                builder.OpenComponent<FormItem>(0);
+                builder.AddAttribute(1, nameof(FormItem.Label), "Name");
+                builder.AddAttribute(2, nameof(FormItem.TooltipConfig), itemTooltip);
+                builder.CloseComponent();
+            };
+
+            var cut = RenderComponent<Form<object>>(parameters => parameters
+                .Add(x => x.ChildContent, fragment)
+                .Add(x => x.Model, new { })
+                .Add(x => x.TooltipConfig, formTooltip));
+
+            var tooltip = cut.FindComponent<Tooltip>().Instance;
+            tooltip.Title.Should().Be("Item help");
+            tooltip.Placement.Should().Be(Placement.Right);
+        }
+
+        [Fact]
         public void FormSemanticSlots_ShouldApplyClassesAndStylesToTheirNodes()
         {
+            JSInterop.SetupVoid(JSInteropConstants.FormComponentHelper.AnimateHelp, _ => true).SetVoidResult();
             JSInterop.Setup<Window>("AntDesign.interop.domInfoHelper.getWindow", _ => true).SetResult(new Window
             {
                 InnerHeight = 1000m,
@@ -213,6 +237,7 @@ namespace AntDesign.Tests.Form.Validation
         [InlineData("Help text", 1)]
         public void ItShouldRenderExplainOnlyWhenHelpIsSet(string help, int expectedCount)
         {
+            JSInterop.SetupVoid(JSInteropConstants.FormComponentHelper.AnimateHelp, _ => true).SetVoidResult();
             JSInterop.Setup<Window>("AntDesign.interop.domInfoHelper.getWindow", _ => true).SetResult(new Window
             {
                 InnerHeight = 1000m,

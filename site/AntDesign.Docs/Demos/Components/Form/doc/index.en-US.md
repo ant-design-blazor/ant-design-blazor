@@ -21,6 +21,7 @@ High performance Form component with data scope management. Including data colle
 | Layout | Form Layout | [FormLayout](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/form/types/FormLayout.cs) | FormLayout.Horizontal |
 | LabelAlign | Logical alignment for form labels (6.7.0). `Left` and `Right` remain supported as aliases for `Start` and `End`. | `AntLabelAlignType.Start` \| `End` \| `Left` \| `Right` | End |
 | ScrollToFirstError | Scroll to the first invalid field after submission (5.2.0). | `bool` | `false` |
+| TooltipConfig | Default label tooltip settings inherited by FormItem; an item-level setting overrides it. | `FormTooltipConfig` | - |
 | LabelCol | label label layout, same as \<Col\> component, set span offset value | [ColLayoutParam](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/form/ColLayoutParam.cs) |-|
 | LabelColSpan | Same as LabelCol.Span | int |-|
 | LabelColOffset | Same as LabelCol.Offset | int |-|
@@ -61,10 +62,14 @@ var isValid = await form.ValidateAsync(cts.Token);
 | SubmitAsync(CancellationToken) | Validate asynchronously, then invoke `OnFinish` or `OnFinishFailed`. | Task |
 
 ### FormItem
+`TooltipConfig` uses `Title` or `TitleTemplate` for content, `Icon` for the label trigger, `Placement` (default `Top`), `Arrow` (default `true`), `ArrowPointAtCenter` (default `false`), `Color`, and `Disabled` (default `false`). Item configuration overrides Form configuration, which overrides `ConfigProvider.Form.Tooltip`.
+
 | Name | Description | Type | Default Value |
 | --- | --- | --- | --- |
 | Label | **label** Label text | string | Display or DisplayName characteristics of the input component |
 | LabelTemplate | **label** Template | RenderFragment |-|
+| TooltipConfig | **label** Tooltip content, icon, placement, arrow and color settings. Overrides Form and ConfigProvider defaults. | `FormTooltipConfig` | Inherit |
+| ToolTip | **label** Legacy text-only tooltip content. | string | - |
 | LabelCol | **label** label layout, same as \<Col\> component, set span offset value | [ColLayoutParam](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/form/ColLayoutParam.cs) |-|
 | LabelAlign | **label** Label text alignment (6.7.0). `Left` and `Right` remain supported as aliases for `Start` and `End`. | `AntLabelAlignType.Start` \| `End` \| `Left` \| `Right` | Inherit from Form, otherwise End |
 | LabelColSpan | Same as LabelCol.Span | int |-|

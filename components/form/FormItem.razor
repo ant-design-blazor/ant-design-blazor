@@ -19,11 +19,23 @@
                         {
                             <span class="ant-form-item-optional">@Form.Locale.Optional</span>
                         }
-                        @if (ToolTip != null)
+                        @if (HasTooltip)
                         {
-                            <Tooltip Placement="Placement.TopLeft" Title="@ToolTip" ArrowPointAtCenter="true">
+                            <Tooltip Placement="@(EffectiveTooltip?.Placement ?? Placement.Top)"
+                                     Title="@(EffectiveTooltip?.Title ?? ToolTip)"
+                                     TitleTemplate="@EffectiveTooltip?.TitleTemplate"
+                                     Arrow="@(EffectiveTooltip?.Arrow ?? true)"
+                                     ArrowPointAtCenter="@(EffectiveTooltip?.ArrowPointAtCenter ?? false)"
+                                     Color="@EffectiveTooltip?.Color">
                                 <Unbound>
-                                     <Icon RefBack="context" Type="@IconType.Outline.QuestionCircle" Class="ant-form-item-tooltip" />
+                                    @if (EffectiveTooltip?.Icon != null)
+                                    {
+                                        @EffectiveTooltip.Icon
+                                    }
+                                    else
+                                    {
+                                        <Icon RefBack="context" Type="@IconType.Outline.QuestionCircle" Class="ant-form-item-tooltip" />
+                                    }
                                 </Unbound>
                             </Tooltip>
                         }
@@ -41,15 +53,15 @@
                 </div>
             </div>
 
-            @if (!NoStyle && (ValidationMessages.Length > 0 || Extra != null))
+            @if (!NoStyle && (_helpIsMounted || Extra != null))
             {
                 <div class="ant-form-item-additional" style="min-height: 24px;">
-                    @if (ValidationMessages.Length > 0)
+                    @if (_helpIsMounted)
                     {
-                        <div class="@SemanticClass("helpItem", SemanticClass("help", "ant-form-css-var ant-form-item-explain ant-form-item-explain-connected"))" style="@SemanticStyle("helpItem", SemanticStyle("help"))" id="@HelpElementId">
-                            @foreach (var message in ValidationMessages)
+                        <div @ref="_helpElement" class="@SemanticClass("helpItem", SemanticClass("help", "ant-form-css-var ant-form-item-explain ant-form-item-explain-connected ant-form-show-help"))" style="@SemanticStyle("helpItem", SemanticStyle("help"))" id="@HelpElementId">
+                            @foreach (var message in _displayedValidationMessages)
                             {
-                                <div class=@($"{_prefixCls}-explain-{ValidateStatus.ToString().ToLowerInvariant()}")>
+                                <div class=@($"ant-form-show-help-item {_prefixCls}-explain-{ValidateStatus.ToString().ToLowerInvariant()}")>
                                     @message
                                 </div>
                             }
@@ -63,7 +75,7 @@
             }
         </AntDesign.Col>
     </Row>
-    @if (!NoStyle && ValidationMessages.Length > 0)
+    @if (!NoStyle && _helpIsMounted)
     {
         <div class="ant-form-item-margin-offset" style="margin-bottom: -24px;"></div>
     }

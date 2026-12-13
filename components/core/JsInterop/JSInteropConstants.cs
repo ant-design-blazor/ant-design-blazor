@@ -264,6 +264,12 @@ namespace AntDesign
             public static string UpdateExpandableEllipsisLabel => $"{FUNC_PREFIX}updateExpandableEllipsisLabel";
         }
 
+        public static class FormComponentHelper
+        {
+            private const string FUNC_PREFIX = JSInteropConstants.FUNC_PREFIX + "formHelper.";
+            public static string AnimateHelp => $"{FUNC_PREFIX}animateHelp";
+        }
+
         public static class ImageComponentHelper
         {
             private const string FUNC_PREFIX = JSInteropConstants.FUNC_PREFIX + "imageHelper.";

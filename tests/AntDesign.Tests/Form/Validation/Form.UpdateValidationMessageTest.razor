@@ -11,9 +11,10 @@
     ValidationMessageStore? validationMessageStore;
    
     [Fact]
-    public void Form_UpdateValidateMessage()
+    public async Task Form_UpdateValidateMessage()
     {
         //Arrange
+        JSInterop.SetupVoid(JSInteropConstants.FormComponentHelper.AnimateHelp, _ => true).SetVoidResult();
         JSInterop.Setup<AntDesign.JsInterop.Window>(JSInteropConstants.GetWindow)
     .SetResult(new AntDesign.JsInterop.Window());
         var cut = Render(
@@ -29,8 +30,13 @@
 
         form.SetValidationMessages(nameof(_model.ValidateField), ["Error message"]);
         cut.Find(".ant-form-item-explain-error").Text().Trim().Should().Be("Error message");
+        cut.Find(".ant-form-show-help").Should().NotBeNull();
+        cut.Find(".ant-form-show-help-item").Text().Trim().Should().Be("Error message");
 
         form.SetValidationMessages(nameof(_model.ValidateField), ["New Error message"]);
         cut.Find(".ant-form-item-explain-error").Text().Trim().Should().Be("New Error message");
+
+        form.SetValidationMessages(nameof(_model.ValidateField), []);
+        cut.WaitForAssertion(() => cut.FindAll(".ant-form-item-explain").Should().BeEmpty());
     }
 }

@@ -97,6 +97,11 @@ namespace AntDesign
         [PublicApi("6.7.0")]
         public AntLabelAlignType? LabelAlign { get; set; }
 
+        /// <summary>Default tooltip settings for labels in this form.</summary>
+        [Parameter]
+        [PublicApi("6.3.0")]
+        public FormTooltipConfig TooltipConfig { get; set; }
+
         /// <summary>
         /// Whether to scroll to the first invalid field after form submission.
         /// </summary>
@@ -298,6 +303,7 @@ namespace AntDesign
         EditContext IForm.EditContext => _editContext;
 
         AntLabelAlignType? IForm.LabelAlign => LabelAlign;
+        FormTooltipConfig IForm.TooltipConfig => TooltipConfig;
         FormSize IForm.Size => Size.GetValueOrDefault();
         string IForm.Name => Name;
         object IForm.Model => Model;

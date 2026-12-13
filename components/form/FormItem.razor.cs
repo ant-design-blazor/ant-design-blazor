@@ -9,6 +9,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
+using System.Threading.Tasks;
 using AntDesign.Core.Helpers.MemberPath;
 using AntDesign.Core.Documentation;
 using AntDesign.Core.Reflection;
@@ -236,6 +237,11 @@ namespace AntDesign
         [Parameter]
         public string ToolTip { get; set; }
 
+        /// <summary>Tooltip content and behavior for the form item label.</summary>
+        [Parameter]
+        [PublicApi("4.7.0")]
+        public FormTooltipConfig TooltipConfig { get; set; }
+
         private static readonly Dictionary<FormValidateStatus, (IconThemeType theme, string type)> _iconMap = new()
     {
         { FormValidateStatus.Success, (IconThemeType.Fill, Outline.CheckCircle) },
@@ -252,6 +258,18 @@ namespace AntDesign
 
         private string[] _validationMessages = [];
 
+        private string[] _displayedValidationMessages = [];
+
+        private bool _helpIsMounted;
+
+        private bool _helpAnimationPending;
+
+        private bool _helpAnimationEntering;
+
+        private bool _helpShouldUnmount;
+
+        private long _helpAnimationVersion;
+
         private bool _isValid = true;
 
         private string _labelCls = string.Empty;
@@ -264,6 +282,12 @@ namespace AntDesign
 
         private AntLabelAlignType? FormLabelAlign => LabelAlign ?? Form?.LabelAlign;
 
+        private FormTooltipConfig EffectiveTooltip => TooltipConfig ?? Form?.TooltipConfig ?? ConfigProvider?.Form?.Tooltip;
+
+        private bool HasTooltip => EffectiveTooltip != null
+            ? !EffectiveTooltip.Disabled && (EffectiveTooltip.TitleTemplate != null || EffectiveTooltip.Title != null || EffectiveTooltip.Icon != null)
+            : !string.IsNullOrEmpty(ToolTip);
+
         private string DisplayName => Label ?? _propertyReflector?.DisplayName;
 
         private string LabelFor => _control is not null && !string.IsNullOrWhiteSpace(_controlId)
@@ -273,6 +297,8 @@ namespace AntDesign
         private string _controlId;
 
         private ElementReference _formItemElement;
+
+        private ElementReference _helpElement;
 
         private string HelpElementId => string.IsNullOrWhiteSpace(_controlId) ? null : $"{_controlId}_help";
 
@@ -359,6 +385,73 @@ namespace AntDesign
             SetInternalIsRequired();
 
             SetEventHandlers();
+        }
+
+        protected override void OnParametersSet()
+        {
+            base.OnParametersSet();
+            SyncDisplayedValidationMessages(ValidationMessages);
+        }
+
+        protected override async Task OnAfterRenderAsync(bool firstRender)
+        {
+            await base.OnAfterRenderAsync(firstRender);
+
+            if (!_helpAnimationPending)
+            {
+                return;
+            }
+
+            var entering = _helpAnimationEntering;
+            var version = _helpAnimationVersion;
+            _helpAnimationPending = false;
+
+            try
+            {
+                await Js.InvokeVoidAsync(JSInteropConstants.FormComponentHelper.AnimateHelp, _helpElement, entering);
+            }
+            catch (JSDisconnectedException)
+            {
+                // The component can be disposed while an interactive circuit is disconnecting.
+            }
+            catch (InvalidOperationException)
+            {
+                // Static prerendering has no browser JS runtime; keep the rendered state usable.
+            }
+
+            if (!entering && version == _helpAnimationVersion && _helpShouldUnmount)
+            {
+                _helpIsMounted = false;
+                _helpShouldUnmount = false;
+                _displayedValidationMessages = [];
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+
+        private void SyncDisplayedValidationMessages(string[] messages)
+        {
+            if (messages.Length > 0)
+            {
+                var shouldAnimate = !_helpIsMounted || _helpAnimationPending && !_helpAnimationEntering;
+                _displayedValidationMessages = messages;
+                _helpIsMounted = true;
+                _helpShouldUnmount = false;
+                if (shouldAnimate)
+                {
+                    _helpAnimationEntering = true;
+                    _helpAnimationPending = true;
+                    _helpAnimationVersion++;
+                }
+                return;
+            }
+
+            if (_helpIsMounted && _displayedValidationMessages.Length > 0)
+            {
+                _helpShouldUnmount = true;
+                _helpAnimationEntering = false;
+                _helpAnimationPending = true;
+                _helpAnimationVersion++;
+            }
         }
 
         private void SetClass()
@@ -526,6 +619,7 @@ namespace AntDesign
                 return;
             }
             _validationMessages = [.. CurrentEditContext.GetValidationMessages(_fieldIdentifier).Distinct()];
+            SyncDisplayedValidationMessages(ValidationMessages);
             _isValid = _validationMessages.Length == 0;
 
 #if NET11_0_OR_GREATER
@@ -707,6 +801,7 @@ namespace AntDesign
         void IFormItem.SetValidationMessage(string[] errorMessages)
         {
             _validationMessages = errorMessages;
+            SyncDisplayedValidationMessages(ValidationMessages);
             _isValid = errorMessages.Length == 0;
             _validateStatus = _isValid ? FormValidateStatus.Default : FormValidateStatus.Error;
 

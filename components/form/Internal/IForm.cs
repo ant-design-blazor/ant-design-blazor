@@ -18,6 +18,8 @@ namespace AntDesign
 
         internal AntLabelAlignType? LabelAlign { get; }
 
+        internal FormTooltipConfig TooltipConfig { get; }
+
         internal FormValidateMode ValidateMode { get; }
 
         internal FormSize Size { get; }
