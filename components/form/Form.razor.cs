@@ -14,6 +14,7 @@ using System.Threading.Tasks;
 using System.Runtime.CompilerServices;
 using AntDesign.Form.Locale;
 using AntDesign.Forms;
+using AntDesign.Core.Documentation;
 using AntDesign.Internal;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
@@ -93,6 +94,7 @@ namespace AntDesign
         /// Align the label to the left or right
         /// </summary>
         [Parameter]
+        [PublicApi("6.7.0")]
         public AntLabelAlignType? LabelAlign { get; set; }
 
         /// <summary>

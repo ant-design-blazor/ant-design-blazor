@@ -10,6 +10,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
 using AntDesign.Core.Helpers.MemberPath;
+using AntDesign.Core.Documentation;
 using AntDesign.Core.Reflection;
 using AntDesign.Forms;
 using AntDesign.Internal;
@@ -89,6 +90,7 @@ namespace AntDesign
         /// Align the label to the left or right
         /// </summary>
         [Parameter]
+        [PublicApi("6.7.0")]
         public AntLabelAlignType? LabelAlign { get; set; }
 
         /// <summary>
@@ -374,6 +376,7 @@ namespace AntDesign
             _labelClassMapper
                 .Add($"{_prefixCls}-label")
                 .Add(SemanticSlots.Class(FormClassNames, "label"))
+                .If($"{_prefixCls}-label-start", () => FormLabelAlign is AntLabelAlignType.Start or AntLabelAlignType.Left)
                 .If($"{_prefixCls}-label-left", () => FormLabelAlign == AntLabelAlignType.Left)
                 ;
         }

@@ -94,6 +94,38 @@ namespace AntDesign.Tests.Form.Validation
         }
 
         [Theory]
+        [InlineData(AntLabelAlignType.Start, true, false)]
+        [InlineData(AntLabelAlignType.End, false, false)]
+        [InlineData(AntLabelAlignType.Left, true, true)]
+        [InlineData(AntLabelAlignType.Right, false, false)]
+        public void LabelAlign_uses_logical_start_end_classes_and_keeps_legacy_aliases(
+            AntLabelAlignType alignment, bool hasStartClass, bool hasLegacyLeftClass)
+        {
+            JSInterop.Setup<Window>("AntDesign.interop.domInfoHelper.getWindow", _ => true).SetResult(new Window
+            {
+                InnerHeight = 1000m,
+                InnerWidth = 1000m
+            });
+
+            RenderFragment<object> childContent = _ => builder =>
+            {
+                builder.OpenComponent<FormItem>(0);
+                builder.AddAttribute(1, nameof(FormItem.Label), "Username");
+                builder.AddAttribute(2, nameof(FormItem.LabelAlign), alignment);
+                builder.AddAttribute(3, nameof(FormItem.ChildContent), (RenderFragment)(b => b.AddContent(0, "Field")));
+                builder.CloseComponent();
+            };
+
+            var cut = RenderComponent<Form<object>>(parameters => parameters
+                .Add(form => form.Model, new object())
+                .Add(form => form.ChildContent, childContent));
+            var label = cut.Find(".ant-form-item-label");
+
+            Assert.Equal(hasStartClass, label.ClassList.Contains("ant-form-item-label-start"));
+            Assert.Equal(hasLegacyLeftClass, label.ClassList.Contains("ant-form-item-label-left"));
+        }
+
+        [Theory]
         [MemberData(nameof(RequiredMarkTestData))]
         public void ItShouldRenderProperRequiredMark(bool isRequired, FormRequiredMark requiredMark, string expectedMarkup)
         {

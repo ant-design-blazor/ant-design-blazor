@@ -163,6 +163,12 @@
 - 中英文 API 文档补充日期边界及初始展开说明。DatePicker 定向测试 48/48 通过，覆盖最小/最大边界选择和 DatePicker、RangePicker 初次展开。StyleGen API 抽取映射确认 `minDate` / `maxDate` 对应 5.14.0、`defaultOpen` 映射到 `DefaultOpen`。
 - 尚未完成 min/max 与日期区间、周历、年份面板、时间面板及受控面板导航的 React 对照；这项实现只覆盖选择格状态，不宣称导航箭头已按边界禁用。DatePicker 的其他候选属性和 RangePicker 回调仍待逐项实现与行为验证。
 
+## 2026-12-13 Form 标签逻辑对齐
+
+- 按 React 6.7.3 Form / Form.Item 公共 API 同步 `labelAlign`：新增 `AntLabelAlignType.Start`、`End`，保留 `Left`、`Right`；`Left` 继续输出既有兼容类，同时使用 start 逻辑对齐，`Right` 与 `End` 使用默认结束方向。React 已发布 CSS 含 `.ant-form-item-label-start`，无需另加样式。
+- Form 与 FormItem 参数标记 `PublicApi("6.7.0")`；中英文 API 文档补充值、默认行为和旧值映射。StyleGen 抽取确认 Form 的两项 `labelAlign` 均映射成功且版本为 6.7.0。FormItem 定向测试 15/15 通过，覆盖 Start、End 和兼容别名的实际标签节点类名。
+- Form 仍有字段、实例方法、验证配置等候选未逐条核验；映射扫描会混入内部 rc-field-form 属性，未据此把候选计数当成真实缺失数。
+
 ## 中英文页面清单
 
 两种语言各 72 个组件，示例数按唯一示例 id 计数，含语义示例。API 列仅表示首屏锚点，Token 列按表格实际行数统计。上述四列的中英文结果一致。节点命中和固定高亮为英文浏览器记录（六个选择器、四个输入及浮层组件、Image、FloatButton、Carousel、Tag、Tour、Transfer、Menu、Tabs、Slider、Drawer、Modal、Spin、InputNumber、Skeleton、Splitter 和 Typography 包含双语条件状态复测），分母分别是预览中列出的节点数和抽测的预览数。多个预览重复使用同一节点时分别统计。未命中列出节点名，需切换状态或打开浮层进一步验证。表中 — 表示上游未要求独立预览。所有组件仍需完整 API、主题与视觉验收。
@@ -195,7 +201,7 @@
 | Empty | 7 | 有 | 4/4 | 1/1 | 0 | 8 | 已补 API 表 |
 | Flex | 6 | 有 | — | — | 0 | 3 | 逐例核对交互和样式 |
 | FloatButton | 16 | 有 | 11/11 | 2/2 | 0 | 21 | 单体 3/3，分组 8/8。已测点击、悬停与拖拽，待核 RTL、多方向动画及 BackTop 进度环 |
-| Form | 58 | 有 | 6/6 | 1/1 | 10 | 31 | 六个语义节点的 class/style 与亮暗高亮已测；字段/规则/实例 API 仍待逐项核对 |
+| Form | 58 | 有 | 6/6 | 1/1 | 10 | 31 | 六个语义节点的 class/style 与亮暗高亮已测；labelAlign 逻辑方向和旧别名已测；字段/规则/实例 API 仍待逐项核对 |
 | Grid | 13 | 有 | — | — | 0 | 0 | 逐例核对交互和样式 |
 | Icon | 5 | 有 | — | — | 0 | 0 | 842 项 DOM 已逐一核对，待核暗色对比度及清空性能 |
 | Image | 15 | 有 | 13/13 | 1/1 | 6 | 20 | 已验证本地与全屏相册、切图、缩放、关闭重开。待核事件参数、键盘焦点和 RTL |

@@ -19,6 +19,7 @@ High performance Form component with data scope management. Including data colle
 | --- | --- | --- | --- |
 | Autocomplete| Whether input elements can by default have their values automatically completed by the browser. | string | on \| off | off  |
 | Layout | Form Layout | [FormLayout](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/form/types/FormLayout.cs) | FormLayout.Horizontal |
+| LabelAlign | Logical alignment for form labels (6.7.0). `Left` and `Right` remain supported as aliases for `Start` and `End`. | `AntLabelAlignType.Start` \| `End` \| `Left` \| `Right` | End |
 | LabelCol | label label layout, same as \<Col\> component, set span offset value | [ColLayoutParam](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/form/ColLayoutParam.cs) |-|
 | LabelColSpan | Same as LabelCol.Span | int |-|
 | LabelColOffset | Same as LabelCol.Offset | int |-|
@@ -64,7 +65,7 @@ var isValid = await form.ValidateAsync(cts.Token);
 | Label | **label** Label text | string | Display or DisplayName characteristics of the input component |
 | LabelTemplate | **label** Template | RenderFragment |-|
 | LabelCol | **label** label layout, same as \<Col\> component, set span offset value | [ColLayoutParam](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/form/ColLayoutParam.cs) |-|
-| LabelAlign | **label** Label text alignment | left \| right | left |
+| LabelAlign | **label** Label text alignment (6.7.0). `Left` and `Right` remain supported as aliases for `Start` and `End`. | `AntLabelAlignType.Start` \| `End` \| `Left` \| `Right` | Inherit from Form, otherwise End |
 | LabelColSpan | Same as LabelCol.Span | int |-|
 | LabelColOffset | Same as LabelCol.Offset | int |-|
 | WrapperCol | When you need to set the layout style for the input control, use this attribute, the usage is the same as labelCol | [ColLayoutParam](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/form/ColLayoutParam.cs) |-|

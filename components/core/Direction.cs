@@ -6,6 +6,8 @@ namespace AntDesign
 {
     public enum AntLabelAlignType
     {
+        Start,
+        End,
         Left,
         Right
     }
