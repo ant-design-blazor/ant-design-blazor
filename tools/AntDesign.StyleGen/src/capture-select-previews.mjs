@@ -21,6 +21,14 @@ const { build } = await require('tailwindcss').compile(`
 const docsBase = build([]);
 const keys = ['auto-complete', 'cascader', 'tree-select', 'select', 'date-picker', 'time-picker'];
 const additional = {
+  'float-button': { control: 'ant-float-btn', target: 'ant-float-btn-content', width: 56, height: 72,
+    slots: ['ant-float-btn', 'ant-float-btn-icon', 'ant-float-btn-content'] },
+  'float-button-group': { component: 'float-button', demo: '_semantic_group', hostWidth: 40,
+    control: 'ant-float-btn-group-list', target: 'ant-float-btn-group-trigger', width: 56, height: 232,
+    slots: ['ant-float-btn-group', 'ant-float-btn-group-list', 'ant-float-btn', 'ant-float-btn-icon',
+      'ant-float-btn-content', 'ant-float-btn-group-trigger'] },
+  carousel: { demo: 'arrows', control: 'ant-carousel', target: 'slick-list', fitContainer: true,
+    slots: ['ant-carousel', 'slick-list', 'slick-track', 'slick-slide', 'slick-prev', 'slick-next', 'slick-dots'] },
   image: { control: 'ant-image-preview', target: 'ant-image-preview-body', fitContainer: true,
     slots: ['ant-image-preview', 'ant-image-preview-mask', 'ant-image-preview-body', 'ant-image-preview-img',
       'ant-image-preview-footer', 'ant-image-preview-progress', 'ant-image-preview-close',
@@ -42,7 +50,7 @@ const bundle = await esbuild.build({
   stdin: {
     resolveDir: resolve(source), loader: 'tsx',
     contents: `import { createRoot } from 'react-dom/client';
-      ${keys.map((key, i) => `import Demo${i} from './components/${key}/demo/_semantic${key === 'input' ? '_input' : ''}.tsx';`).join('\n')}
+      ${keys.map((key, i) => `import Demo${i} from './components/${additional[key]?.component ?? key}/demo/${additional[key]?.demo ?? (key === 'input' ? '_semantic_input' : '_semantic')}.tsx';`).join('\n')}
       const Demo = [${keys.map((_, i) => 'Demo' + i).join(',')}][window.demoIndex];
       createRoot(document.querySelector('main')).render(<Demo/>);`
   },
@@ -52,7 +60,7 @@ const bundle = await esbuild.build({
       build.onResolve({ filter: /^antd$/ }, () => ({ path: resolve(source, 'components/index.ts') }));
       build.onResolve({ filter: /\/(?:SemanticPreview|useLocale)$/ }, args => {
         if (args.importer.endsWith('SelectSemanticTemplate.tsx') || args.importer.endsWith('date-picker/demo/_semantic.tsx')
-          || /\/(input|mentions|color-picker|image)\/demo\/_semantic(_input)?\.tsx$/.test(args.importer)) {
+          || /\/(input|mentions|color-picker|image|float-button)\/demo\/_semantic(_input|_group)?\.tsx$/.test(args.importer)) {
           return { path: args.path, namespace: 'host' };
         }
       });
@@ -82,7 +90,7 @@ try {
     let originFraction, frame;
     for (const side of ['blazor', 'react']) {
       const page = await browser.newPage();
-      const scope = side === 'react' ? 'main' : '.adb-semantic-preview-content';
+      const scope = side === 'react' ? 'main' : '.adb-semantic-preview-content:has(.' + control + ')';
       const font = { content: scope + ' * { font-family: Arial, sans-serif !important; }' };
       if (side === 'react') {
         await page.setContent('<!doctype html><body style="background:white"><main style="margin:120px"></main></body>');
@@ -98,7 +106,7 @@ try {
         }, index, originFraction, frame?.width ?? config?.hostWidth);
         await page.addScriptTag({ content: bundle.outputFiles[0].text });
       } else {
-        const url = new URL('/en-US/components/' + key.replaceAll('-', '') + '?theme=light#semantic-dom', origin);
+        const url = new URL('/en-US/components/' + (config?.component ?? key).replaceAll('-', '') + '?theme=light#semantic-dom', origin);
         const navigate = () => page.goto(url.href, { waitUntil: 'domcontentloaded' });
         const response = await navigate().catch(async error => {
           // Chromium can suspend network I/O while the host sleeps between samples.
@@ -120,6 +128,14 @@ try {
       }
       await page.evaluate(async () => { await document.fonts.ready; });
       await new Promise(resolve => setTimeout(resolve, 900));
+      if (key === 'float-button-group' && side === 'react') {
+        // The open menu is positioned above the trigger. Move only the outer host.
+        await page.$eval('main', (host, [x, y]) => {
+          const box = host.querySelector('.ant-float-btn-group-list').getBoundingClientRect();
+          host.style.left = parseFloat(host.style.left) + x - (box.x - Math.round(box.x)) + 'px';
+          host.style.top = parseFloat(host.style.top) + y - (box.y - Math.round(box.y)) + 200 + 'px';
+        }, originFraction);
+      }
       if (config?.fitContainer) {
         // Match the gallery holder on both sides. The thumbnail and progress
         // examples above it have different heights and are outside this crop.
@@ -129,7 +145,7 @@ try {
             const { width, height } = el.getBoundingClientRect();
             return { width, height };
           });
-        } else {
+        } else if (key === 'image') {
           await holder.evaluate((el, size, [x, y]) => {
             const parent = el.offsetParent;
             parent.style.flex = 'none';

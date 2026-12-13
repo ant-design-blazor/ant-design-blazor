@@ -128,83 +128,55 @@ html[data-theme='dark'] .ant-empty-img-simple-path {
   scrollbar-color: #eaeaea transparent;
 }
 
+/* The generated button styles supply colors and states. Keep the float
+   layout when the button size rules are loaded later in the stylesheet. */
 .ant-float-btn.ant-btn {
-  display: flex;
-  box-sizing: border-box;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  font-size: var(--ant-font-size);
+  line-height: 1.5;
   gap: calc(var(--ant-padding-xxs) / 2);
   width: var(--ant-float-btn-size, var(--ant-control-height-lg));
-  min-height: var(--ant-float-btn-size, var(--ant-control-height-lg));
   height: auto;
-  margin: 0;
   padding: var(--ant-padding-xxs) 0;
-  color: var(--ant-color-text);
-  font-family: var(--ant-font-family);
-  font-size: var(--ant-font-size);
-  line-height: var(--ant-line-height);
-  text-align: center;
   white-space: normal;
-  word-break: break-word;
-  background: var(--ant-color-bg-container);
-  border: var(--ant-line-width) var(--ant-line-type) var(--ant-color-border);
-  border-radius: var(--ant-border-radius);
 }
 
 .ant-float-btn.ant-btn.ant-float-btn-circle {
   border-radius: 50%;
 }
 
-.ant-float-btn.ant-btn.ant-float-btn-square {
-  border-radius: var(--ant-border-radius-lg);
+.ant-float-btn-group .ant-float-btn.ant-btn {
+  line-height: var(--ant-line-height);
 }
 
-.ant-float-btn-group.ant-float-btn-group-menu-mode:not(.ant-float-btn-group-individual) > .ant-float-btn-group-list {
-  box-shadow: none;
-}
-
-.ant-float-btn-group-list {
-  display: flex;
-  flex-direction: column;
-  row-gap: 0;
-}
-
-.ant-float-btn-group-individual > .ant-float-btn-group-list {
-  row-gap: var(--ant-padding, 16px);
-}
-
-.ant-float-btn-group.ant-float-btn-group-square > .ant-float-btn-group-list {
-  row-gap: var(--ant-padding, 16px);
-  box-shadow: none;
+.ant-float-btn-group .ant-float-btn.ant-float-btn-individual {
+  position: relative;
+  inset: auto;
 }
 
 .ant-float-btn-group-square > .ant-float-btn-group-list > .ant-float-btn {
-  margin: 0;
-  border-radius: var(--ant-border-radius-lg, 8px);
-  box-shadow: var(--ant-box-shadow-secondary);
+  box-shadow: none;
 }
 
-.ant-float-btn-group-square > .ant-float-btn-group-list.ant-float-btn-group-compact {
-  gap: 0;
+.ant-float-btn-group-square > .ant-float-btn-group-list.ant-space-compact-vertical > .ant-float-btn:not(:last-child) {
+  margin-block-end: calc(var(--ant-line-width) * -1);
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
 }
 
-.ant-float-btn-group-compact > .ant-float-btn:not(:last-child) {
-  margin-bottom: calc(var(--ant-line-width) * -1);
+.ant-float-btn-group-square > .ant-float-btn-group-list.ant-space-compact-vertical > .ant-float-btn:not(:first-child) {
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
 }
 
-.ant-float-btn-group-compact > .ant-float-btn:not(:first-child):not(:last-child) {
-  border-radius: 0;
+.ant-float-btn-group-square > .ant-float-btn-group-list:not(.ant-space-compact-vertical) > .ant-float-btn:not(:last-child) {
+  margin-inline-end: calc(var(--ant-line-width) * -1);
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
 }
 
-.ant-float-btn-group-compact > .ant-float-btn:first-child:not(:last-child) {
-  border-bottom-right-radius: 0;
-  border-bottom-left-radius: 0;
-}
-
-.ant-float-btn-group-compact > .ant-float-btn:last-child:not(:first-child) {
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
+.ant-float-btn-group-square > .ant-float-btn-group-list:not(.ant-space-compact-vertical) > .ant-float-btn:not(:first-child) {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
 }
 
 /* Keep menu lists mounted and transition between the hidden offset and the
@@ -225,51 +197,6 @@ html[data-theme='dark'] .ant-empty-img-simple-path {
   pointer-events: auto;
   transform: translate(0, 0);
   transition-delay: 0s;
-}
-
-.ant-float-btn.ant-btn:not(:disabled):not([aria-disabled="true"]):hover {
-  color: var(--ant-color-text);
-  background: var(--ant-color-bg-text-hover);
-}
-
-.ant-float-btn.ant-btn.ant-float-btn-primary {
-  color: var(--ant-color-text-light-solid);
-  background: var(--ant-color-primary);
-  border-color: var(--ant-color-primary);
-}
-
-.ant-float-btn.ant-btn.ant-float-btn-primary:hover {
-  color: var(--ant-color-text-light-solid);
-  background: var(--ant-color-primary-hover);
-  border-color: var(--ant-color-primary-hover);
-}
-
-.ant-float-btn.ant-btn.ant-float-btn-progress {
-  border-width: var(--ant-line-width-bold);
-  border-color: transparent;
-  background-image: linear-gradient(var(--ant-color-bg-container), var(--ant-color-bg-container)),
-    conic-gradient(var(--ant-color-primary) var(--ant-float-btn-progress, 0turn), var(--ant-color-border-secondary) 0);
-  background-origin: border-box;
-  background-clip: padding-box, border-box;
-}
-
-.ant-float-btn.ant-btn.ant-float-btn-progress:hover {
-  background-image: linear-gradient(var(--ant-color-bg-text-hover), var(--ant-color-bg-text-hover)),
-    conic-gradient(var(--ant-color-primary) var(--ant-float-btn-progress, 0turn), var(--ant-color-border-secondary) 0);
-}
-
-.ant-float-btn.ant-btn.ant-float-btn-progress:active {
-  background-image: linear-gradient(var(--ant-color-bg-text-active), var(--ant-color-bg-text-active)),
-    conic-gradient(var(--ant-color-primary) var(--ant-float-btn-progress, 0turn), var(--ant-color-border-secondary) 0);
-}
-
-.ant-float-btn.ant-btn.ant-float-btn-disabled,
-.ant-float-btn.ant-btn:disabled,
-.ant-float-btn.ant-btn[aria-disabled="true"] {
-  color: var(--ant-color-text-disabled);
-  background: var(--ant-color-bg-container-disabled);
-  border-color: var(--ant-color-border);
-  cursor: not-allowed;
 }
 
 .ant-tour:not(.ant-tour-pure) {

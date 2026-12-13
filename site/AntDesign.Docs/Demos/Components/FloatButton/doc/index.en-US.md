@@ -35,46 +35,57 @@ cols: 2
 
 ## API
 
-Common props ref：[Common props](/docs/react/common-props)
+### FloatButton
 
-> This component is available since `antd@5.0.0`.
+| Property | Description | Type | Default |
+| --- | --- | --- | --- |
+| Icon | Icon name. An empty button defaults to the file icon. | `string` | - |
+| IconTemplate | Custom icon that takes precedence over Icon. | `RenderFragment` | - |
+| Content | Short text, best used with a square button. | `string` | - |
+| ChildContent | Custom content that takes precedence over Content. | `RenderFragment` | - |
+| ~~Description~~ | Deprecated. Use Content. | `string` | - |
+| Tooltip | Tooltip text. | `string` | - |
+| TooltipPlacement | Tooltip position. | `Placement` | Top |
+| Type | Button type. | `FloatButtonType` | Default |
+| Shape | Button shape. | `FloatButtonShape` | Circle |
+| RootClassName | Additional class on the root element. | `string` | - |
+| ClassNames | Classes for root, icon and content. | `IDictionary<string, string>` | - |
+| Styles | Inline styles for the same slots. | `IDictionary<string, string>` | - |
+| OnClick | Called when the button is clicked. | `EventCallback<MouseEventArgs>` | - |
+| Href | Render as a link to this URL. | `string` | - |
+| Target | Link target. | `string` | - |
+| HtmlType | Native button type. | `string` | button |
+| Badge | Badge options include Count, Dot, Color and OverflowCount. | `FloatButtonBadge` | - |
+| Disabled | Disable clicks and link navigation. | `bool` | false |
+| AriaLabel | Accessible name for the button. | `string` | - |
 
-### common API
+### FloatButtonGroup
 
-| Property | Description | Type | Default | Version | [Global Config](/components/config-provider#component-config) |
-| --- | --- | --- | --- | --- | --- |
-| icon | Set the icon component of button | ReactNode | - |  | FloatButton: ×, BackTop: 5.27.0 |
-| classNames | Customize class for each semantic structure inside the component. Supports object or function. | Record<[SemanticDOM](#semantic-dom), string> \| (info: { props })=> Record<[SemanticDOM](#semantic-dom), string> | - |  | 6.0.0 |
-| content | Text and other | ReactNode | - |  | × |
-| ~~description~~ | Please use `content` instead | ReactNode | - |  | × |
-| tooltip | The text shown in the tooltip | ReactNode \| [TooltipProps](/components/tooltip#api) | - | TooltipProps: 5.25.0 | × |
-| type | Setting button type | `default` \| `primary` | `default` |  | × |
-| shape | Setting button shape | `circle` \| `square` | `circle` |  | × |
-| styles | Customize inline style for each semantic structure inside the component. Supports object or function. | Record<[SemanticDOM](#semantic-dom), CSSProperties> \| (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties> | - |  | 6.0.0 |
-| onClick | Set the handler to handle `click` event | (event) => void | - |  | × |
-| href | The target of hyperlink | string | - |  | × |
-| target | Specifies where to display the linked URL | string | - |  | × |
-| htmlType | Set the original html `type` of `button`, see: [MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/button#type) | `submit` \| `reset` \| `button` | `button` | 5.21.0 | × |
-| badge | Attach Badge to FloatButton. `status` and other props related are not supported. | [BadgeProps](/components/badge#api) | - | 5.4.0 | × |
-| disabled | Whether the button is disabled | boolean | - | 6.4.0 | × |
+Omit `Open` to let the group manage visibility. In click mode, clicking outside closes the menu. Selecting an item keeps it open.
 
-### FloatButton.Group
+| Property | Description | Type | Default |
+| --- | --- | --- | --- |
+| ChildContent | Buttons in the group. | `RenderFragment` | - |
+| Trigger | Click or Hover opens a menu. None keeps the list visible. | `FloatButtonGroupTrigger` | None |
+| Open | Controlled visibility. Supports `@bind-Open`. | `bool` | false |
+| OpenChanged | Visibility request for two-way binding. | `EventCallback<bool>` | - |
+| OnOpenChange | Called when opening or closing is requested. | `EventCallback<bool>` | - |
+| Placement | Menu position relative to the trigger. | `FloatButtonGroupPlacement` | Top |
+| Type | Trigger button type. | `FloatButtonType` | Default |
+| Shape | Circle separates buttons. Square joins them into a compact group. | `FloatButtonShape` | Circle |
+| Icon | Icon when collapsed. | `string` | file-text |
+| CloseIcon | Icon when expanded. | `string` | close |
+| TriggerContent | Content of the trigger button. | `RenderFragment` | - |
+| Disabled | Disable the trigger and hover toggling. | `bool` | false |
+| OnClick | Called on a trigger click. | `EventCallback<MouseEventArgs>` | - |
+| AriaLabel | Accessible name for the button. | `string` | - |
+| RootClassName | Additional class on the root element. | `string` | - |
+| ClassNames | Classes for group slots. | `IDictionary<string, string>` | - |
+| Styles | Group styles apply before the individual button styles. | `IDictionary<string, string>` | - |
 
-| Property | Description | Type | Default | Version | [Global Config](/components/config-provider#component-config) |
-| --- | --- | --- | --- | --- | --- |
-| open | Whether the menu is visible or not, use it with trigger | boolean | - |  | × |
-| closeIcon | Customize close button icon | React.ReactNode | `<CloseOutlined />` |  | 5.16.0 |
-| placement | Customize menu animation placement | `top` \| `left` \| `right` \| `bottom` | `top` | 5.21.0 | × |
-| shape | Setting button shape of children | `circle` \| `square` | `circle` |  | × |
-| classNames | Customize each group Semantic DOM slot | `IDictionary<string, string>` | - | 6.0.0 | × |
-| styles | Customize inline styles for each group Semantic DOM slot | `IDictionary<string, string>` | - | 6.0.0 | × |
-| trigger | Which action can trigger menu open/close | `click` \| `hover` | - |  | × |
-| onOpenChange | Callback executed when active menu is changed, use it with trigger | (open: boolean) => void | - |  | × |
-| onClick | Set the handler to handle `click` event (only work in `Menu mode`) | (event) => void | - | 5.3.0 | × |
+### FloatButtonBackTop
 
-### FloatButton.BackTop
-
-Use `<FloatButtonBackTop />` for the BackTop behavior exposed as `FloatButton.BackTop` in React v6. The standalone `<BackTop>` component is deprecated; its documentation and demos live here under FloatButton.
+Use `<FloatButtonBackTop />` for the BackTop behavior exposed as `FloatButton.BackTop` in React v6. The standalone `<BackTop>` component is deprecated.
 
 | Property | Description | Type | Default | Version |
 | --- | --- | --- | --- | --- |
@@ -85,6 +96,9 @@ Use `<FloatButtonBackTop />` for the BackTop behavior exposed as `FloatButton.Ba
 | OnClick | Callback invoked when the button is clicked | EventCallback&lt;MouseEventArgs&gt; | - |  |
 | Icon | Icon type name | string | `vertical-align-top` |  |
 | Tooltip | Tooltip text | string | - |  |
+| Type | Button type. | `FloatButtonType` | Default |  |
+| Shape | Button shape. | `FloatButtonShape` | Circle |  |
+| Disabled | Disable the back-to-top button. | `bool` | false |  |
 
 ### Semantic styling
 

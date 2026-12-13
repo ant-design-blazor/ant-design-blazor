@@ -32,6 +32,7 @@ A carousel component. Scales with its container.
 | Speed | Slide transition duration, in milliseconds. | int | 500 |  | × |
 | Easing | CSS timing function used by the slide transition. | string | linear | 6.7.0 | × |
 | Effect | Transition effect: `ScrollX` or `Fade`. | `CarouselEffect` | `ScrollX` |  | × |
+| Fade | Fade between individual slides. Equivalent to `Effect="CarouselEffect.Fade"`. | bool | false |  | × |
 | AfterChange | Called after a transition completes, with the active slide index. | `EventCallback<int>` | - | 6.7.0 | × |
 | BeforeChange | Called before a slide changes, with the current and next indexes. | `Action<int, int>` | - | 6.7.0 | × |
 | WaitForAnimate | Whether to wait for the current animation before accepting another change. | bool | false | 6.7.0 | × |
@@ -50,8 +51,14 @@ A carousel component. Scales with its container.
 
 | Property | Description | Type | Default | Version | [Global Config](/components/config-provider#component-config) |
 | --- | --- | --- | --- | --- | --- |
+| ClassNames | Classes for `root`, `list`, `track`, `slide`, `prevArrow`, `nextArrow`, `dots` | `IReadOnlyDictionary<string, string>` | - |  | × |
+| Styles | Inline styles for `root`, `list`, `track`, `slide`, `prevArrow`, `nextArrow`, `dots` | `IReadOnlyDictionary<string, string>` | - |  | × |
 | ChildContent | Slides rendered by the Carousel. | `RenderFragment` | - |  | × |
 | DotDuration | Legacy convenience alias for `Autoplay.DotDuration`. | bool | false | - | × |
 | DotsClass | Legacy additional class name for the dots; prefer `Dots.ClassName`. | string | - |  | × |
 | RootClassName | Additional class name applied to the root. | string | - | 6.7.0 | × |
 | Autoplay (`TimeSpan`) | Compatibility overload for the autoplay interval. | `TimeSpan` | - | - | × |
+
+### Methods
+
+Use `Next()` and `Previous()` on the carousel reference to move between slides. `GoTo(index)` selects a zero-based slide. Use `GoTo(index, dontAnimate: true)` to skip the transition for that change.

@@ -25,6 +25,28 @@ type DragState = {
 export class floatButtonHelper {
   private static bindings = new WeakMap<HTMLElement, DragState>();
 
+  private static outsideClicks = new Map<string, () => void>();
+
+  static watchOutsideClick(key: string, group: HTMLElement, receiver: { invokeMethodAsync(name: string): Promise<void> }) {
+    this.unwatchOutsideClick(key);
+    if (!group) return;
+    const onClick = (event: MouseEvent) => {
+      if (!group.isConnected) {
+        this.unwatchOutsideClick(key);
+      } else if (!event.composedPath().includes(group)) {
+        void receiver.invokeMethodAsync('OnOutsideClick');
+      }
+    };
+    const doc = group.ownerDocument;
+    doc.addEventListener('click', onClick, true);
+    this.outsideClicks.set(key, () => doc.removeEventListener('click', onClick, true));
+  }
+
+  static unwatchOutsideClick(key: string) {
+    this.outsideClicks.get(key)?.();
+    this.outsideClicks.delete(key);
+  }
+
   static bindDraggable(container: HTMLElement) {
     if (!container || this.bindings.has(container)) return;
 

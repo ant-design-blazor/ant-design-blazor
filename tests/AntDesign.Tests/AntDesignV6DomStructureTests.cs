@@ -947,7 +947,7 @@ public sealed class AntDesignV6DomStructureTests : AntDesignTestBase
         cut.Instance.GoTo(1);
 
         Assert.Equal(new[] { (0, 1) }, changes);
-        Assert.Contains("transition: -webkit-transform 20ms cubic-bezier(0.4, 0, 0.2, 1)", cut.Find(".slick-track").GetAttribute("style"));
+        Assert.Contains("transition: transform 20ms cubic-bezier(0.4, 0, 0.2, 1)", cut.Find(".slick-track").GetAttribute("style"));
         Assert.Equal(1, await afterChange.Task.WaitAsync(TimeSpan.FromSeconds(2)));
     }
 

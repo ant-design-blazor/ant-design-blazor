@@ -243,6 +243,8 @@ namespace AntDesign
         public static class FloatButtonHelper
         {
             private const string FUNC_PREFIX = JSInteropConstants.FUNC_PREFIX + "floatButtonHelper.";
+            public static string WatchOutsideClick => $"{FUNC_PREFIX}watchOutsideClick";
+            public static string UnwatchOutsideClick => $"{FUNC_PREFIX}unwatchOutsideClick";
             public static string BindDraggable => $"{FUNC_PREFIX}bindDraggable";
             public static string UnbindDraggable => $"{FUNC_PREFIX}unbindDraggable";
         }

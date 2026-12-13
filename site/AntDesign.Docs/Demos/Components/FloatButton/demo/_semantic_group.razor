@@ -1,29 +1,24 @@
 @using AntDesign.Docs.Components
+@using AntDesign.Docs.Services
 
-<SemanticDomPreview Component="float-button">
-    <div style="position:relative;display:grid;width:100%;min-height:220px;place-items:center;overflow:hidden">
-        <FloatButtonGroup Trigger="FloatButtonGroupTrigger.Click" Icon="appstore" ClassNames="_classNames" Styles="_styles" Style="position:relative;inset-inline-end:auto;bottom:auto">
-            <FloatButton Icon="search" />
-            <FloatButton Icon="edit" />
+<SemanticDomPreview Component="float-button" NodesOverride="@Nodes">
+    <div style="padding-top:180px">
+        <FloatButtonGroup Type="FloatButtonType.Primary" Shape="FloatButtonShape.Square" Trigger="FloatButtonGroupTrigger.Hover"
+                          Open Class="ant-float-btn-pure" ClassNames="Markers.Classes" Styles="Markers.Styles">
+            <ChildContent>
+                <FloatButton Icon="alert" Content="warn" />
+                <FloatButton Icon="bug" Content="bug" />
+                <FloatButton Icon="bulb" Content="idea" />
+            </ChildContent>
+            <TriggerContent>back</TriggerContent>
         </FloatButtonGroup>
     </div>
 </SemanticDomPreview>
 
 @code {
-    private static readonly Dictionary<string, string> _classNames = new()
-    {
-        ["root"] = "demo-float-button-group-root",
-        ["list"] = "demo-float-button-group-list",
-        ["item"] = "demo-float-button-group-item",
-        ["itemIcon"] = "demo-float-button-group-item-icon",
-        ["trigger"] = "demo-float-button-group-trigger",
-        ["triggerIcon"] = "demo-float-button-group-trigger-icon"
-    };
-
-    private static readonly Dictionary<string, string> _styles = new()
-    {
-        ["root"] = "outline: 1px dashed var(--ant-color-primary)",
-        ["list"] = "outline: 1px dotted var(--ant-color-success)",
-        ["trigger"] = "outline: 1px solid var(--ant-color-warning)"
-    };
+    [CascadingParameter(Name = "DocumentationLanguage")] private string? Language { get; set; }
+    private static readonly SemanticMarkers Markers = new("float-button");
+    private IReadOnlyList<SemanticDomNode> Nodes => Markers.Nodes(Language, "root", "list", "item", "itemIcon",
+        "itemContent", "trigger", "triggerIcon", "triggerContent")
+        .Select(node => node.Name == "root" ? node with { Selector = ".ant-float-btn-group" } : node).ToArray();
 }

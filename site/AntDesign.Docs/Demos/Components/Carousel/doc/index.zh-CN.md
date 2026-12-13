@@ -34,6 +34,7 @@ cover: https://gw.alipayobjects.com/zos/antfincdn/%24C9tmj978R/Carousel.svg
 | Speed | 面板切换动画时长，单位为毫秒。 | int | 500 |  | × |
 | Easing | 面板切换使用的 CSS 时间函数。 | string | linear | 6.7.0 | × |
 | Effect | 切换效果：`ScrollX` 或 `Fade`。 | `CarouselEffect` | `ScrollX` |  | × |
+| Fade | 启用渐显效果，等同于设置 `Effect="CarouselEffect.Fade"`。渐显时每次切换一张。 | bool | false |  | × |
 | AfterChange | 切换动画完成后触发，参数为当前面板索引。 | `EventCallback<int>` | - | 6.7.0 | × |
 | BeforeChange | 面板切换前触发，参数为当前和目标面板索引。 | `Action<int, int>` | - | 6.7.0 | × |
 | WaitForAnimate | 是否等待当前动画结束后再接受下一次切换。 | bool | false | 6.7.0 | × |
@@ -52,8 +53,14 @@ cover: https://gw.alipayobjects.com/zos/antfincdn/%24C9tmj978R/Carousel.svg
 
 | 参数 | 说明 | 类型 | 默认值 | 版本 | [全局配置](/components/config-provider#component-config) |
 | --- | --- | --- | --- | --- | --- |
+| ClassNames | 语义节点类名 `root`, `list`, `track`, `slide`, `prevArrow`, `nextArrow`, `dots` | `IReadOnlyDictionary<string, string>` | - |  | × |
+| Styles | 语义节点样式 `root`, `list`, `track`, `slide`, `prevArrow`, `nextArrow`, `dots` | `IReadOnlyDictionary<string, string>` | - |  | × |
 | ChildContent | Carousel 中显示的面板内容。 | `RenderFragment` | - |  | × |
 | DotDuration | `Autoplay.DotDuration` 的旧式便捷参数。 | bool | false | - | × |
 | DotsClass | 指示点的旧式额外类名，建议改用 `Dots.ClassName`。 | string | - |  | × |
 | RootClassName | 根节点的额外类名。 | string | - | 6.7.0 | × |
 | Autoplay (`TimeSpan`) | 兼容旧版的自动切换时间间隔写法。 | `TimeSpan` | - | - | × |
+
+### 方法
+
+通过 `@ref` 调用 `Next()`、`Previous()` 前后翻页。使用 `GoTo(index)` 跳转到指定面板，索引从 0 开始。`GoTo(index, dontAnimate: true)` 会跳过本次过渡动画。

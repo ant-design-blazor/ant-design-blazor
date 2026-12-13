@@ -37,7 +37,7 @@
     </div>
     @if (_isMobile)
     {
-        <div class="home-rich-mobile"><Carousel Dots EnableSwipe>
+        <div class="home-rich-mobile"><Carousel>
             @foreach (var index in Enumerable.Range(0, Names.Length)) { <CarouselSlick>@RenderCard(index)</CarouselSlick> }
         </Carousel></div>
     }

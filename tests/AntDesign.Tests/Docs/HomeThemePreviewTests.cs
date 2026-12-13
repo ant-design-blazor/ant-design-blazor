@@ -99,6 +99,7 @@ public sealed class HomeThemePreviewTests : DocumentationTestBase
         Assert.Contains("heading h1.ant-typography{", generatedCss);
         Assert.Contains(".ant-typography:not(h1)", generatedCss);
         Assert.Contains("theme-tools{display:flex;align-items:center;gap:12px;}", generatedCss);
+        Assert.Contains("theme-tools{max-width:100%;flex-wrap:wrap;justify-content:center;}", generatedCss);
         Assert.Contains("min-width:28px", generatedCss);
         Assert.Contains("min-inline-size:28px", generatedCss);
         Assert.Contains("padding:0", generatedCss);

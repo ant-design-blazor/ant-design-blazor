@@ -1,7 +1,7 @@
 ﻿@namespace AntDesign
 @inherits AntDomComponentBase
 
-<div @attributes="AdditionalAttributes" data-index="@Parent.IndexOfSlick(this)" class="@Class" tabindex="-1" aria-hidden="@((!Active).ToString())" style="@Style">
+<div @attributes="AdditionalAttributes" data-index="@Parent.IndexOfSlick(this)" class="@SlideClass" tabindex="-1" aria-hidden="@(Active ? "false" : "true")" style="@SlideStyle">
   <div>
     <div tabindex="-1" style="width: 100%; display: inline-block;">
       @ChildContent

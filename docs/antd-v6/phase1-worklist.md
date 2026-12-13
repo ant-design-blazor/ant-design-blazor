@@ -2,9 +2,9 @@
 
 React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs 读取两端源码并访问本地中英文文档生成。
 
-类型扫描得到 3067 个候选，其中 1458 个尚未匹配。该扫描还包含内部接口。下表独立统计英文文档从 API 标题到 Semantic DOM、Design Token 或 FAQ 前的 Property、Name 和 Shape 表格，包括通过 embed 引用的共享表格，保留子表同名行，覆盖 Icon 等外部包。
+类型扫描得到 3067 个候选，其中 1456 个尚未匹配。该扫描还包含内部接口。下表独立统计英文文档从 API 标题到 Semantic DOM、Design Token 或 FAQ 前的 Property、Name 和 Shape 表格，包括通过 embed 引用的共享表格，保留子表同名行，覆盖 Icon 等外部包。
 
-共 2121 行有效 Property，其中 610 行未找到同名参数或登记的别名（含 56 行 onXxx 事件候选），86 行已找到参数但带有类型或语义差异标记。另有 54 行 Name 或 Shape 和 183 行弃用项需分别复核。匹配只代表候选，目录内不同子组件可能同名，仍需验证归属、默认值、事件和实际行为。
+共 2121 行有效 Property，其中 609 行未找到同名参数或登记的别名（含 56 行 onXxx 事件候选），86 行已找到参数但带有类型或语义差异标记。另有 54 行 Name 或 Shape 和 183 行弃用项需分别复核。匹配只代表候选，目录内不同子组件可能同名，仍需验证归属、默认值、事件和实际行为。
 
 ## 共用能力的复核顺序
 
@@ -81,13 +81,13 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 | Spin | 9 | 2 | 0 | 0 | 2 | — |
 | Affix | 4 | 1 | 0 | 0 | 0 | — |
 | Button | 20 | 1 | 2 | 0 | 1 | — |
-| Carousel | 15 | 1 | 1 | 3 | 1 | — |
 | QRCode | 15 | 1 | 0 | 0 | 0 | — |
 | Select | 70 | 1 | 4 | 2 | 15 | — |
 | Anchor | 25 | 0 | 0 | 0 | 0 | — |
 | App | 3 | 0 | 0 | 0 | 0 | — |
 | Badge | 17 | 0 | 4 | 0 | 0 | — |
 | Card | 21 | 0 | 5 | 0 | 3 | — |
+| Carousel | 15 | 0 | 1 | 3 | 1 | — |
 | Divider | 10 | 0 | 0 | 0 | 2 | — |
 | Dropdown | 13 | 0 | 2 | 0 | 4 | — |
 | Empty | 4 | 0 | 0 | 0 | 1 | — |
@@ -112,7 +112,6 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 - **Breadcrumb**　classNames、dropdownIcon、itemRender、styles、dropdownProps、path、menu、title、type
 - **Button**　autoInsertSpace
 - **Calendar**　cellRender、fullCellRender
-- **Carousel**　fade
 - **Cascader**　displayRender、expandIcon、fieldNames、optionRender、label、filter、limit、matchInputWidth、render、sort、onSearch、searchIcon
 - **Checkbox**　defaultChecked、onBlur、onFocus、defaultValue、name、title
 - **Collapse**　activeKey、destroyOnHidden、expandIconPlacement、items、forceRender、label

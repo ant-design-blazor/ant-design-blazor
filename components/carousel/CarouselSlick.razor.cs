@@ -10,17 +10,18 @@ namespace AntDesign
     {
         private const string PreFixCls = "slick";
         internal bool Active => Parent.IsSlideActive(this);
-        internal new string Class => ClassMapper.Class;
-        internal new string Style
+        private string SlideClass => SemanticSlots.Class(Parent.ClassNames, "slide", ClassMapper.Class);
+        private string SlideStyle => SemanticSlots.Style(Parent.Styles, "slide", $"{LayoutStyle}{Style}".TrimEnd(';'));
+        private string LayoutStyle
         {
             get
             {
-                if (Parent.Effect == CarouselEffect.Fade)
+                if (Parent.IsFade)
                 {
                     var offset = Parent.IsHorizontal
                         ? $"width: {Parent.SlickWidth}px; left: {-Parent.SlickWidth * Parent.IndexOfSlick(this)}px;"
                         : $"height: {Parent.SlickHeight}px; top: {-Parent.SlickHeight * Parent.IndexOfSlick(this)}px;";
-                    return $"outline: none; {offset} position: relative; opacity: {(Active ? 1 : 0)}; z-index: {(Active ? 999 : 998)}; transition: opacity {Parent.Speed}ms {Parent.Easing}, visibility {Parent.Speed}ms {Parent.Easing};";
+                    return $"outline: none; {offset} position: relative; opacity: {(Active ? 1 : 0)}; z-index: {(Active ? 999 : 998)}; transition: opacity {Parent.TransitionSpeed}ms {Parent.Easing}, visibility {Parent.TransitionSpeed}ms {Parent.Easing};";
                 }
                 else
                 {
@@ -63,7 +64,7 @@ namespace AntDesign
             ClassMapper.Clear()
                 .Add($"{PreFixCls}-slide")
                 .If($"{PreFixCls}-active", () => Active)
-                .If($"{PreFixCls}-current", () => Active);
+                .If($"{PreFixCls}-current", () => Parent.ActiveSlick == this);
         }
     }
 }

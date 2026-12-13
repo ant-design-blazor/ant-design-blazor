@@ -51,8 +51,8 @@ async function inspectPreview() {
   return results;
 }
 
-async function inspectControl(component) {
-  const root = document.querySelector(`[data-semantic-component="${component}"]`);
+async function inspectControl(component, instance = 0) {
+  const root = document.querySelectorAll(`[data-semantic-component="${component}"]`)[instance];
   const auto = component === 'auto-complete';
   const tree = component === 'tree-select';
   const cascader = component === 'cascader';
@@ -89,6 +89,57 @@ async function inspectControl(component) {
       checked.push(mode + '.' + name);
     }
   };
+
+  if (component === 'float-button') {
+    const items = root.querySelectorAll('li[data-semantic-node]');
+    const group = instance === 1;
+    const mode = group ? 'group' : 'button';
+    const open = () => !group || content.querySelector('.ant-float-btn-group-list')
+      ?.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+    if (items.length !== (group ? 8 : 3)) throw new Error('FloatButton ' + mode + ' slots');
+    for (const item of items) {
+      const expected = item.dataset.semanticNode.startsWith('item') ? 3 : 1;
+      const targets = content.querySelectorAll(item.dataset.selector);
+      if (targets.length !== expected || [...targets].some(el =>
+          !el.classList.contains('semantic-mark-' + item.dataset.semanticNode) ||
+          el.style.getPropertyValue('--semantic-mark-' + item.dataset.semanticNode) !== '1')) {
+        throw new Error('Wrong FloatButton ' + mode + ' target for ' + item.dataset.semanticNode);
+      }
+    }
+    await checkSlots(items, mode, open);
+    if (group) {
+      const buttons = content.querySelectorAll('.ant-float-btn-group-list button');
+      if (Math.abs(buttons[1].getBoundingClientRect().top - buttons[0].getBoundingClientRect().bottom + 1) > 0.5 ||
+          getComputedStyle(buttons[1]).borderRadius !== '0px') throw new Error('Square buttons are not compact');
+    }
+    return checked;
+  }
+
+  if (component === 'carousel') {
+    const items = root.querySelectorAll('li[data-semantic-node]');
+    const track = content.querySelector('.slick-track');
+    const list = content.querySelector('.slick-list');
+    const current = () => content.querySelector('.slick-current[aria-hidden=false]');
+    const aligned = () => current() && Math.abs(current().getBoundingClientRect().left - list.getBoundingClientRect().left) < 1;
+    if (items.length !== 7 || !content.querySelector('.slick-prev').disabled || list.offsetWidth < 100 ||
+        current()?.offsetWidth !== list.offsetWidth) {
+      throw new Error('Carousel initial geometry or controls ' + JSON.stringify({
+        slots: items.length, disabled: content.querySelector('.slick-prev').disabled,
+        slide: current()?.offsetWidth, list: list.offsetWidth,
+      }));
+    }
+    await checkSlots(items, component, aligned);
+    const firstTransform = track.style.transform;
+    for (const [selector, expected] of [['.slick-next', '2'], ['.slick-dots li:last-child button', '4'], ['.slick-prev', '3']]) {
+      content.querySelector(selector).click();
+      await waitFor(() => current()?.innerText.trim() === expected && aligned() && !track.getAnimations().length &&
+        content.querySelector('.slick-dots [aria-current=true]')?.innerText.trim() === expected, 'Carousel slide ' + expected);
+      if (track.style.transform === firstTransform || content.querySelector('.slick-next').disabled !== (expected === '4')) {
+        throw new Error('Carousel navigation state ' + expected);
+      }
+    }
+    return checked;
+  }
 
   if (component === 'image') {
     const popup = () => content.querySelector('.ant-image-preview');
@@ -248,7 +299,7 @@ async function checkGallery(page) {
 }
 
 // Only run in a disposable English context so user preferences are untouched.
-async function checkGalleryThemes(page) {
+async function checkPreviewThemes(page, component) {
   for (const [label, file] of [['Dark', 'dark'], ['Compact', 'dark-compact'], ['Light', 'light-compact'], ['Compact', 'light']]) {
     await page.mouse.move(85, 440);
     await new Promise(resolve => setTimeout(resolve, 350));
@@ -260,14 +311,109 @@ async function checkGalleryThemes(page) {
       if (!option) throw new Error('Missing theme switch ' + label);
       option.click();
     }, label);
-    await page.waitForFunction(file => {
+    await page.waitForFunction((file, component) => {
+      if (!document.querySelector('#docs-theme-v6')?.href.endsWith('/' + file + '.css')) return false;
+      if (component === 'carousel') {
+        const root = document.querySelector('[data-semantic-component="carousel"]');
+        const list = root.querySelector('.slick-list');
+        const current = list.querySelector('.slick-current');
+        return current.innerText.trim() === '3' && current.offsetWidth === list.offsetWidth &&
+          Math.abs(current.getBoundingClientRect().left - list.getBoundingClientRect().left) < 1 &&
+          !list.querySelector('.slick-track').getAnimations().length &&
+          getComputedStyle(list).lineHeight === (file.endsWith('compact') ? '20px' : '22px');
+      }
       const preview = document.querySelector('[data-semantic-component="image"] .ant-image-preview-progress');
       if (!preview || preview.innerText.trim() !== '2 / 2') return false;
       const css = getComputedStyle(preview);
-      return document.querySelector('#docs-theme-v6')?.href.endsWith('/' + file + '.css')
-        && css.getPropertyValue('--ant-color-bg-container').trim() === (file.startsWith('dark') ? '#141414' : '#ffffff')
+      return css.getPropertyValue('--ant-color-bg-container').trim() === (file.startsWith('dark') ? '#141414' : '#ffffff')
         && css.lineHeight === (file.endsWith('compact') ? '18px' : '21px');
-    }, { timeout: 10000 }, file);
+    }, { timeout: 10000 }, file, component);
+  }
+}
+
+async function checkMobileHome(page, lang) {
+  await page.setViewport({ width: 390, height: 844 });
+  await page.goto(new URL('/' + lang + '/', page.url()).href, { waitUntil: 'domcontentloaded' });
+  const root = '.home-rich-mobile .ant-carousel';
+  await page.waitForSelector(root + ' .slick-current', { visible: true, timeout: 30000 });
+  await page.$eval(root, el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const fits = await page.evaluate(() => {
+    const swatches = [...document.querySelectorAll('.home-theme-swatch')];
+    return document.documentElement.scrollWidth === innerWidth && swatches.length === 14 && swatches.every(el => {
+      const box = el.getBoundingClientRect();
+      return box.width > 0 && box.left >= 0 && box.right <= innerWidth;
+    });
+  });
+  if (!fits) throw new Error('Mobile theme preview overflows or has missing swatches');
+  const dots = await page.$$(root + ' .slick-dots button');
+  if (dots.length !== 5) throw new Error('Mobile carousel must have five slides');
+  for (const [index, component] of [[0, 'DatePicker'], [2, 'FloatButton'], [4, 'Masonry'], [0, 'DatePicker']]) {
+    await dots[index].click();
+    await page.waitForFunction((selector, expected) => {
+      const carousel = document.querySelector(selector);
+      const current = carousel.querySelector('.slick-current');
+      const list = carousel.querySelector('.slick-list');
+      return current.querySelector('.home-rich-card')?.dataset.component === expected &&
+        current.offsetWidth === list.offsetWidth && Math.abs(current.getBoundingClientRect().left - list.getBoundingClientRect().left) < 1;
+    }, { timeout: 8000 }, root, component);
+  }
+}
+
+async function checkFloatButtonDemos(page) {
+  const load = async name => {
+    const id = '#components-floatbutton-demo-' + name;
+    await page.$eval(id, el => el.scrollIntoView({ block: 'center' }));
+    const iframe = await page.waitForSelector(id + ' iframe', { visible: true, timeout: 15000 });
+    const frame = await iframe.contentFrame();
+    await frame.waitForFunction(() => document.querySelector('.ant-float-btn')?.getAttributeNames()
+      .some(attr => attr.startsWith('_bl_')), { timeout: 30000 });
+    // Deferred demos can replace skeletons above this iframe during startup.
+    await iframe.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    return frame;
+  };
+  const menu = await load('group-menu');
+  const trigger = mode => '.ant-float-btn-group-' + mode + ' .ant-float-btn-group-trigger';
+  const check = (mode, open) => menu.waitForFunction((selector, state) => {
+    const button = document.querySelector(selector);
+    const list = button.previousElementSibling;
+    return button.getAttribute('aria-expanded') === String(state) && list.inert !== state &&
+      getComputedStyle(list).visibility === (state ? 'visible' : 'hidden') && +getComputedStyle(list).opacity === +state;
+  }, { timeout: 6000 }, trigger(mode), open).catch(() => { throw new Error('FloatButton ' + mode + ' open=' + open); });
+  const point = async selector => {
+    const button = await menu.$(selector);
+    const rect = await button.boundingBox();
+    if (!rect || !rect.width || !rect.height) throw new Error('Empty ' + selector);
+    return [rect.x + rect.width / 2, rect.y + rect.height / 2];
+  };
+  await page.mouse.click(...await point(trigger('click')));
+  await check('click', true);
+  await page.mouse.click(...await point('.ant-float-btn-group-click .ant-float-btn-group-list button'));
+  await check('click', true);
+  const [tx, ty] = await point(trigger('click'));
+  await page.mouse.click(tx - 10, ty - 215);
+  await check('click', false);
+  await page.mouse.click(...await point(trigger('click')));
+  await check('click', true);
+  await page.mouse.click(...await point(trigger('click')));
+  await check('click', false);
+  await page.mouse.move(...await point(trigger('hover')));
+  await check('hover', true);
+  await page.mouse.move(1, 1);
+  await check('hover', false);
+
+  const drag = await load('draggable');
+  await drag.waitForFunction(() => document.querySelector('.ant-float-btn').style.touchAction === 'none');
+  const button = await drag.$('.ant-float-btn');
+  const box = await button.boundingBox();
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 50, y - 70, { steps: 8 });
+  await page.mouse.up();
+  const moved = await button.boundingBox();
+  if (Math.abs(box.x - moved.x - 50) > 1 || Math.abs(box.y - moved.y - 70) > 1) {
+    throw new Error('FloatButton drag failed ' + JSON.stringify({ box, moved }));
   }
 }
 
@@ -338,11 +484,18 @@ try {
           { timeout: 8000 }, theme);
       }
       data = await page.evaluate(inspectPreview);
-      if (['select', 'cascader', 'tree-select', 'auto-complete', 'date-picker', 'time-picker', 'input', 'mentions', 'color-picker', 'popover', 'image'].includes(name)) {
+      if (['select', 'cascader', 'tree-select', 'auto-complete', 'date-picker', 'time-picker', 'input', 'mentions', 'color-picker', 'popover', 'image', 'float-button', 'carousel'].includes(name)) {
         checkedSlots = await page.evaluate(inspectControl, name);
+        if (name === 'float-button') {
+          checkedSlots.push(...await page.evaluate(inspectControl, name, 1));
+          await checkFloatButtonDemos(page);
+        }
+        if (['image', 'carousel'].includes(name) && isolated && lang === 'en-US' && theme === 'light') {
+          await checkPreviewThemes(page, name);
+        }
+        if (name === 'carousel' && isolated) await checkMobileHome(page, lang);
         if (name === 'mentions') await checkMentionKeys(page);
         if (name === 'image') {
-          if (isolated && lang === 'en-US' && theme === 'light') await checkGalleryThemes(page);
           await checkGallery(page);
         }
       }

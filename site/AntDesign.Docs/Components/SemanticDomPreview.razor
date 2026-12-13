@@ -263,13 +263,13 @@
     {
         var color = "var(--ant-color-warning, #faad14)";
 
-        // QRCode deliberately clips its status cover to the rounded root. An
-        // outward outline is clipped too, so highlight this slot on the inside.
-        if (Component.ToLowerInvariant() is "qrcode" or "qr-code" && node.Name == "cover")
+        // These slots are clipped by a parent. Slides also set outline:none inline.
+        var clippedSlide = Component.Equals("carousel", StringComparison.OrdinalIgnoreCase) && node.Name is "slide" or "track";
+        if (clippedSlide || (Component.ToLowerInvariant() is "qrcode" or "qr-code" && node.Name == "cover"))
         {
             return new System.Collections.Generic.Dictionary<string, object>
             {
-                ["outline"] = $"2px solid {color}",
+                ["outline"] = clippedSlide ? $"2px solid {color} !important" : $"2px solid {color}",
                 ["outlineOffset"] = "-2px",
                 ["boxShadow"] = $"inset 0 0 0 2px {color}"
             };
@@ -306,6 +306,9 @@
             ["outlineOffset"] = "2px",
             ["boxShadow"] = $"0 0 0 4px color-mix(in srgb, {color} 20%, transparent)"
         };
+        // Reveal a boundary arrow only while its slot is highlighted. It stays disabled.
+        if (Component.Equals("carousel", StringComparison.OrdinalIgnoreCase) && node.Name is "prevArrow" or "nextArrow")
+            rule["opacity"] = 1;
         if (Component.Equals("image", StringComparison.OrdinalIgnoreCase))
         {
             if (node.Name == "cover") rule["opacity"] = 1;

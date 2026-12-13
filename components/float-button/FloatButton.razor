@@ -20,12 +20,12 @@ else
 
         builder.OpenElement(sequence++, element);
         builder.AddAttribute(sequence++, "class", GetElementClass(ClassMapper.Class, "root"));
-        builder.AddAttribute(sequence++, "style", GetElementStyle(Style, "root"));
+        builder.AddAttribute(sequence++, "style", GetComponentStyle("FloatButton", Merge(GetSemanticStyle("root"), Style, ";")));
         builder.AddAttribute(sequence++, "id", Id);
 
         if (!string.IsNullOrWhiteSpace(Href))
         {
-            builder.AddAttribute(sequence++, "href", Href);
+            builder.AddAttribute(sequence++, "href", Disabled ? null : Href);
             builder.AddAttribute(sequence++, "target", Target);
             builder.AddAttribute(sequence++, "aria-disabled", Disabled.ToString().ToLowerInvariant());
         }
@@ -36,6 +36,8 @@ else
         }
 
         builder.AddAttribute(sequence++, "aria-label", AriaLabel);
+        if (IsTrigger)
+            builder.AddAttribute(sequence++, "aria-expanded", Group.IsOpen ? "true" : "false");
         builder.AddAttribute(sequence++, "onclick", EventCallback.Factory.Create<Microsoft.AspNetCore.Components.Web.MouseEventArgs>(this, OnClickHandler));
         builder.AddElementReferenceCapture(sequence++, reference =>
         {
@@ -46,20 +48,23 @@ else
             }
         });
 
-        builder.OpenElement(sequence++, "span");
-        builder.AddAttribute(sequence++, "class", GetElementClass($"ant-btn-icon {PrefixCls}-icon", "icon"));
-        builder.AddAttribute(sequence++, "style", GetSemanticStyle("icon"));
-        if (IconTemplate != null)
+        if (IconTemplate != null || !string.IsNullOrEmpty(Icon) || !HasContent)
         {
-            builder.AddContent(sequence++, IconTemplate);
+            builder.OpenElement(sequence++, "span");
+            builder.AddAttribute(sequence++, "class", GetElementClass($"ant-btn-icon {PrefixCls}-icon", "icon"));
+            builder.AddAttribute(sequence++, "style", GetSemanticStyle("icon"));
+            if (IconTemplate != null)
+            {
+                builder.AddContent(sequence++, IconTemplate);
+            }
+            else
+            {
+                builder.OpenComponent<Icon>(sequence++);
+                builder.AddAttribute(sequence++, "Type", Icon ?? "file-text");
+                builder.CloseComponent();
+            }
+            builder.CloseElement();
         }
-        else
-        {
-            builder.OpenComponent<Icon>(sequence++);
-            builder.AddAttribute(sequence++, "Type", Icon ?? "file-text");
-            builder.CloseComponent();
-        }
-        builder.CloseElement();
 
         if (HasContent)
         {

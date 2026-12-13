@@ -903,19 +903,19 @@
         },
         {
           "name": "item",
-          "selector": ".ant-float-btn",
+          "selector": ".ant-float-btn-group-list .ant-float-btn",
           "description": "列表项元素，设置单个悬浮按钮的样式、尺寸、形状、类型、状态、图标内容等按钮基础样式",
           "version": "6.0.0"
         },
         {
           "name": "itemContent",
-          "selector": ".ant-float-btn-content",
+          "selector": ".ant-float-btn-group-list .ant-float-btn-content",
           "description": "列表项内容元素，设置悬浮按钮内文字内容、徽标、描述等内容区域样式",
           "version": "6.0.0"
         },
         {
           "name": "itemIcon",
-          "selector": ".ant-float-btn-icon",
+          "selector": ".ant-float-btn-group-list .ant-float-btn-icon",
           "description": "列表项图标元素，设置悬浮按钮内图标的尺寸、颜色、对齐等图标显示样式",
           "version": "6.0.0"
         },

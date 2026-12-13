@@ -1,12 +1,25 @@
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.JSInterop;
 
 namespace AntDesign;
 
-public partial class FloatButtonGroup : AntDomComponentBase
+public partial class FloatButtonGroup : AntDomComponentBase, IAsyncDisposable
 {
+    internal sealed record ButtonContext(FloatButtonGroup Group, bool IsTrigger);
+
+    private bool _controlled;
+    private bool _watching;
+    private string _watchKey;
+    private DotNetObjectReference<FloatButtonGroup> _receiver;
+
+    /// <summary>Additional class on the floating button group.</summary>
+    [Parameter]
+    public string RootClassName { get; set; }
+
     /// <summary>Semantic class names for the group, items, list, and trigger.</summary>
     [Parameter]
     public IDictionary<string, string> ClassNames { get; set; }
@@ -108,6 +121,53 @@ public partial class FloatButtonGroup : AntDomComponentBase
 
     internal bool IsOpen => IsMenuMode && Open;
 
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        _controlled = parameters.TryGetValue<bool>(nameof(Open), out _);
+        return base.SetParametersAsync(parameters);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        var watch = Trigger == FloatButtonGroupTrigger.Click && IsOpen && !Disabled;
+        if (watch == _watching)
+            return;
+
+        _watching = watch;
+        if (watch)
+        {
+            _watchKey ??= Guid.NewGuid().ToString("N");
+            _receiver ??= DotNetObjectReference.Create(this);
+            await JsInvokeAsync(JSInteropConstants.FloatButtonHelper.WatchOutsideClick, _watchKey, Ref, _receiver);
+        }
+        else
+        {
+            await JsInvokeAsync(JSInteropConstants.FloatButtonHelper.UnwatchOutsideClick, _watchKey);
+        }
+    }
+
+    [JSInvokable]
+    public Task OnOutsideClick() => _watching && !IsDisposed ? InvokeAsync(() => SetOpen(false)) : Task.CompletedTask;
+
+    public async ValueTask DisposeAsync()
+    {
+        Dispose();
+        try
+        {
+            if (_watching)
+                await JsInvokeAsync(JSInteropConstants.FloatButtonHelper.UnwatchOutsideClick, _watchKey);
+        }
+        catch (JSDisconnectedException)
+        {
+            // The document and its listener have already gone away.
+        }
+        finally
+        {
+            _receiver?.Dispose();
+        }
+    }
+
     protected override void OnInitialized()
     {
         base.OnInitialized();
@@ -121,14 +181,21 @@ public partial class FloatButtonGroup : AntDomComponentBase
             .Add(prefix)
             .If("ant-float-btn-group-individual", () => Shape == FloatButtonShape.Circle)
             .If($"{prefix}-square", () => Shape == FloatButtonShape.Square)
-            .If($"{prefix}-{Trigger.ToString().ToLowerInvariant()}", () => IsMenuMode)
+            .Get(() => RootClassName)
+            .Get(() => IsMenuMode ? $"{prefix}-{Trigger.ToString().ToLowerInvariant()}" : null)
             .If($"{prefix}-menu-mode", () => IsMenuMode)
-            .If($"{prefix}-{Placement.ToString().ToLowerInvariant()}", () => IsMenuMode)
+            .Get(() => IsMenuMode ? $"{prefix}-{Placement.ToString().ToLowerInvariant()}" : null)
             .If($"{prefix}-open", () => IsOpen)
             .If("ant-float-btn-group-rtl", () => RTL);
     }
 
     internal bool IsIndividual => Shape == FloatButtonShape.Circle;
+
+    private bool Vertical => Placement is FloatButtonGroupPlacement.Top or FloatButtonGroupPlacement.Bottom;
+
+    private string ListClass => IsIndividual
+        ? (Vertical ? "ant-flex ant-flex-vertical" : "ant-flex")
+        : (Vertical ? "ant-space-compact ant-space-compact-vertical" : "ant-space-compact");
 
     private async Task OnTriggerClick(MouseEventArgs args)
     {
@@ -156,10 +223,11 @@ public partial class FloatButtonGroup : AntDomComponentBase
 
     private async Task SetOpen(bool value)
     {
-        if (Open == value)
+        if (Disabled || Open == value)
             return;
 
-        Open = value;
+        if (!_controlled)
+            Open = value;
         await OpenChanged.InvokeAsync(value);
         await OnOpenChange.InvokeAsync(value);
         await InvokeAsync(StateHasChanged);

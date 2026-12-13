@@ -36,44 +36,55 @@ cols: 2
 
 ## API
 
-通用属性参考：[通用属性](/docs/react/common-props)
+### FloatButton
 
-> 自 `antd@5.0.0` 版本开始提供该组件。
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| Icon | 图标名。未指定内容和图标时显示文档图标。 | `string` | - |
+| IconTemplate | 自定义图标，优先于 Icon。 | `RenderFragment` | - |
+| Content | 按钮文字，建议配合方形使用。 | `string` | - |
+| ChildContent | 自定义内容，优先于 Content。 | `RenderFragment` | - |
+| ~~Description~~ | 已弃用，请使用 Content。 | `string` | - |
+| Tooltip | 提示文字。 | `string` | - |
+| TooltipPlacement | 提示位置。 | `Placement` | Top |
+| Type | 按钮类型。 | `FloatButtonType` | Default |
+| Shape | 按钮形状。 | `FloatButtonShape` | Circle |
+| RootClassName | 根节点附加类名。 | `string` | - |
+| ClassNames | 为 root、icon、content 设置类名。 | `IDictionary<string, string>` | - |
+| Styles | 为相同节点设置内联样式。 | `IDictionary<string, string>` | - |
+| OnClick | 点击回调。 | `EventCallback<MouseEventArgs>` | - |
+| Href | 设置后渲染为链接。 | `string` | - |
+| Target | 链接打开位置。 | `string` | - |
+| HtmlType | 原生 button 的 type 属性。 | `string` | button |
+| Badge | 徽标配置，可设置 Count、Dot、Color 和 OverflowCount。 | `FloatButtonBadge` | - |
+| Disabled | 禁用按钮及链接跳转。 | `bool` | false |
+| AriaLabel | 图标按钮的无障碍名称。 | `string` | - |
 
-### 共同的 API
+### FloatButtonGroup
 
-| 参数 | 说明 | 类型 | 默认值 | 版本 | [全局配置](/components/config-provider-cn#component-config) |
-| --- | --- | --- | --- | --- | --- |
-| icon | 自定义图标 | ReactNode | - |  | FloatButton: ×，BackTop: 5.27.0 |
-| classNames | 用于自定义组件内部各语义化结构的 class，支持对象或函数 | Record<[SemanticDOM](#semantic-dom), string> \| (info: { props })=> Record<[SemanticDOM](#semantic-dom), string> | - |  | 6.0.0 |
-| content | 文字及其它内容 | ReactNode | - |  | × |
-| ~~description~~ | 请使用 `content` 代替 | ReactNode | - |  | × |
-| tooltip | 气泡卡片的内容 | ReactNode \| [TooltipProps](/components/tooltip-cn#api) | - | TooltipProps: 5.25.0 | × |
-| type | 设置按钮类型 | `default` \| `primary` | `default` |  | × |
-| shape | 设置按钮形状 | `circle` \| `square` | `circle` |  | × |
-| styles | 用于自定义组件内部各语义化结构的行内 style，支持对象或函数 | Record<[SemanticDOM](#semantic-dom), CSSProperties> \| (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties> | - |  | 6.0.0 |
-| onClick | 点击按钮时的回调 | (event) => void | - |  | × |
-| href | 点击跳转的地址，指定此属性 button 的行为和 a 链接一致 | string | - |  | × |
-| target | 相当于 a 标签的 target 属性，href 存在时生效 | string | - |  | × |
-| htmlType | 设置 `button` 原生的 `type` 值，可选值请参考 [HTML 标准](https://developer.mozilla.org/zh-CN/docs/Web/HTML/Element/button#type) | `submit` \| `reset` \| `button` | `button` | 5.21.0 | × |
-| badge | 带徽标数字的悬浮按钮（不支持 `status` 以及相关属性） | [BadgeProps](/components/badge-cn#api) | - | 5.4.0 | × |
-| disabled | 按钮是否禁用 | boolean | - | 6.4.0 | × |
+省略 `Open` 时由组件管理状态。点击模式下，点击组外会收起菜单，点击组内选项会保持展开。
 
-### FloatButton.Group
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| ChildContent | 组内的悬浮按钮。 | `RenderFragment` | - |
+| Trigger | 点击或悬停展开。None 表示始终显示列表。 | `FloatButtonGroupTrigger` | None |
+| Open | 受控展开状态。可使用 `@bind-Open`。 | `bool` | false |
+| OpenChanged | 双向绑定的状态变更回调。 | `EventCallback<bool>` | - |
+| OnOpenChange | 请求展开或收起时触发。 | `EventCallback<bool>` | - |
+| Placement | 列表相对触发按钮的位置。 | `FloatButtonGroupPlacement` | Top |
+| Type | 触发按钮类型。 | `FloatButtonType` | Default |
+| Shape | 圆形按钮分离显示，方形按钮紧凑排列。 | `FloatButtonShape` | Circle |
+| Icon | 收起时的触发图标。 | `string` | file-text |
+| CloseIcon | 展开时的触发图标。 | `string` | close |
+| TriggerContent | 触发按钮的内容。 | `RenderFragment` | - |
+| Disabled | 禁用触发按钮及悬停切换。 | `bool` | false |
+| OnClick | 点击触发按钮时调用。 | `EventCallback<MouseEventArgs>` | - |
+| AriaLabel | 图标按钮的无障碍名称。 | `string` | - |
+| RootClassName | 根节点附加类名。 | `string` | - |
+| ClassNames | 自定义组内语义节点的类名。 | `IDictionary<string, string>` | - |
+| Styles | 组内节点样式。子按钮的同名样式优先。 | `IDictionary<string, string>` | - |
 
-| 参数 | 说明 | 类型 | 默认值 | 版本 | [全局配置](/components/config-provider-cn#component-config) |
-| --- | --- | --- | --- | --- | --- |
-| shape | 设置包含的 FloatButton 按钮形状 | `circle` \| `square` | `circle` |  | × |
-| classNames | 自定义按钮组 Semantic DOM 节点 class | `IDictionary<string, string>` | - | 6.0.0 | × |
-| styles | 自定义按钮组 Semantic DOM 节点内联样式 | `IDictionary<string, string>` | - | 6.0.0 | × |
-| trigger | 触发方式（有触发方式为菜单模式） | `click` \| `hover` | - |  | × |
-| open | 受控展开，需配合 trigger 一起使用 | boolean | - |  | × |
-| closeIcon | 自定义关闭按钮 | React.ReactNode | `<CloseOutlined />` |  | 5.16.0 |
-| placement | 自定义菜单弹出位置 | `top` \| `left` \| `right` \| `bottom` | `top` | 5.21.0 | × |
-| onOpenChange | 展开收起时的回调，需配合 trigger 一起使用 | (open: boolean) => void | - |  | × |
-| onClick | 点击按钮时的回调（仅在菜单模式中有效） | (event) => void | - | 5.3.0 | × |
-
-### FloatButton.BackTop
+### FloatButtonBackTop
 
 使用 `<FloatButtonBackTop />` 实现 React v6 `FloatButton.BackTop` 的行为。独立的 `<BackTop>` 已弃用，其文档和示例统一收录在 FloatButton 页面。
 
@@ -86,6 +97,9 @@ cols: 2
 | OnClick | 点击按钮时调用的回调 | EventCallback&lt;MouseEventArgs&gt; | - |  |
 | Icon | 图标类型名称 | string | `vertical-align-top` |  |
 | Tooltip | 提示文本 | string | - |  |
+| Type | 按钮类型。 | `FloatButtonType` | Default |  |
+| Shape | 按钮形状。 | `FloatButtonShape` | Circle |  |
+| Disabled | 禁用回到顶部按钮。 | `bool` | false |  |
 
 ### 语义节点样式
 

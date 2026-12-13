@@ -28,7 +28,14 @@ public partial class FloatButton : AntDomComponentBase
     private const string Prefix = "ant-float-btn";
 
     [CascadingParameter]
-    internal FloatButtonGroup Group { get; set; }
+    internal FloatButtonGroup.ButtonContext Context { get; set; }
+
+    private FloatButtonGroup Group => Context?.Group;
+    private bool IsTrigger => Context?.IsTrigger == true;
+
+    /// <summary>Additional class on the floating button.</summary>
+    [Parameter]
+    public string RootClassName { get; set; }
 
     /// <summary>
     /// Set the icon component of button
@@ -141,49 +148,29 @@ public partial class FloatButton : AntDomComponentBase
     [Parameter]
     public IDictionary<string, string> Styles { get; set; }
 
-    internal bool IsIndividual => Group == null;
+    internal bool IsIndividual => IsTrigger || Group == null || Group.IsIndividual;
 
     internal string PrefixCls => Prefix;
 
-    internal string GetSemanticClass(string name)
+    private string GroupSlot(string name) => name switch
     {
-        if (ClassNames != null && ClassNames.TryGetValue(name, out var ownClass))
-            return ownClass;
+        "root" => IsTrigger ? "trigger" : "item",
+        "icon" => IsTrigger ? "triggerIcon" : "itemIcon",
+        "content" => IsTrigger ? "triggerContent" : "itemContent",
+        _ => name
+    };
 
-        var isTrigger = Class?.Contains("ant-float-btn-group-trigger", StringComparison.Ordinal) == true;
-        var groupName = name switch
-        {
-            "root" => isTrigger ? "trigger" : "item",
-            "icon" => isTrigger ? "triggerIcon" : "itemIcon",
-            "content" => isTrigger ? "triggerContent" : "itemContent",
-            _ => name
-        };
-        return Group?.GetSemanticClass(groupName) ?? string.Empty;
+    private static string Merge(string initial, string value, string separator)
+        => string.IsNullOrWhiteSpace(initial) ? value : string.IsNullOrWhiteSpace(value) ? initial : initial + separator + value;
+
+    internal string GetElementClass(string baseClass, string name)
+    {
+        var inherited = Group?.GetSemanticClass(GroupSlot(name));
+        return Merge(Merge(baseClass, inherited, " "), ClassNames != null && ClassNames.TryGetValue(name, out var value) ? value : null, " ");
     }
 
     internal string GetSemanticStyle(string name)
-    {
-        if (Styles != null && Styles.TryGetValue(name, out var ownStyle))
-            return ownStyle;
-
-        var isTrigger = Class?.Contains("ant-float-btn-group-trigger", StringComparison.Ordinal) == true;
-        var groupName = name switch
-        {
-            "root" => isTrigger ? "trigger" : "item",
-            "icon" => isTrigger ? "triggerIcon" : "itemIcon",
-            "content" => isTrigger ? "triggerContent" : "itemContent",
-            _ => name
-        };
-        return Group?.GetSemanticStyle(groupName) ?? string.Empty;
-    }
-
-    internal string GetElementClass(string baseClass, string name) => $"{baseClass} {GetSemanticClass(name)}".Trim();
-
-    internal string GetElementStyle(string baseStyle, string name)
-    {
-        var semanticStyle = GetSemanticStyle(name);
-        return string.IsNullOrWhiteSpace(semanticStyle) ? baseStyle : $"{baseStyle};{semanticStyle}";
-    }
+        => Merge(Group?.GetSemanticStyle(GroupSlot(name)), Styles != null && Styles.TryGetValue(name, out var value) ? value : null, ";");
 
     internal bool HasContent => ChildContent != null || !string.IsNullOrWhiteSpace(Content ?? Description);
 
@@ -195,16 +182,15 @@ public partial class FloatButton : AntDomComponentBase
 
     private void SetClass()
     {
-        var shape = Group?.Shape ?? Shape;
-        var individual = IsIndividual;
-
         ClassMapper
             .Add("ant-btn")
             .Add("ant-btn-lg")
             .Add(Prefix)
-            .Add($"{Prefix}-{Type.ToString().ToLowerInvariant()}")
-            .Add($"{Prefix}-{shape.ToString().ToLowerInvariant()}")
-            .If($"{Prefix}-individual", () => individual)
+            .Get(() => RootClassName)
+            .Get(() => Type == FloatButtonType.Primary ? "ant-btn-primary ant-btn-color-primary ant-btn-variant-solid" : "ant-btn-default ant-btn-color-default ant-btn-variant-outlined")
+            .Get(() => $"{Prefix}-{Type.ToString().ToLowerInvariant()}")
+            .Get(() => $"{Prefix}-{(Group?.Shape ?? Shape).ToString().ToLowerInvariant()}")
+            .If($"{Prefix}-individual", () => IsIndividual)
             .If($"{Prefix}-icon-only", () => !HasContent)
             .If($"{Prefix}-disabled", () => Disabled)
             .If($"{Prefix}-rtl", () => RTL);
