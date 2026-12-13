@@ -2,11 +2,13 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
+using System;
 using System.Globalization;
 using System.Threading.Tasks;
 using AntDesign.Docs.Services;
 using AntDesign.Extensions.Localization;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 
 namespace AntDesign.Docs.Shared
@@ -20,6 +22,8 @@ namespace AntDesign.Docs.Shared
         [Inject] private ILocalizationService LocalizationService { get; set; }
 
         [Inject] private NavigationManager NavigationManager { get; set; }
+
+        [Inject] private ILogger<HeaderMenu> Logger { get; set; }
 
         [Inject] public IJSRuntime JsInterop { get; set; }
 
@@ -53,7 +57,7 @@ namespace AntDesign.Docs.Shared
             if (firstRender)
             {
                 _firstRender = true;
-                await JsInterop.InvokeVoidAsync("window.DocSearchInit", CurrentLanguage);
+                await InitializeDocSearchAsync(CurrentLanguage);
             }
         }
 
@@ -63,9 +67,35 @@ namespace AntDesign.Docs.Shared
             {
                 return;
             }
-            _menuItems = await DemoService.GetMenuAsync();
-            await JsInterop.InvokeVoidAsync("window.DocSearchInit", culture.Name);
-            await InvokeAsync(StateHasChanged);
+            try
+            {
+                await InvokeAsync(async () =>
+                {
+                    _menuItems = await DemoService.GetMenuAsync();
+                    await InitializeDocSearchAsync(culture.Name);
+                    StateHasChanged();
+                });
+            }
+            catch (Exception ex)
+            {
+                // This callback is async void because LocalizationService exposes an EventHandler.
+                // Never let a third-party search failure escape onto the thread pool and terminate
+                // the Blazor WebAssembly runtime.
+                Logger.LogWarning(ex, "Failed to update the documentation header after a language change.");
+            }
+        }
+
+        private async Task InitializeDocSearchAsync(string language)
+        {
+            try
+            {
+                await JsInterop.InvokeVoidAsync("window.DocSearchInit", language);
+            }
+            catch (JSException ex)
+            {
+                // Search is an optional third-party feature and must not prevent the docs from rendering.
+                Logger.LogWarning(ex, "DocSearch initialization failed for language {Language}.", language);
+            }
         }
 
         public void Dispose()

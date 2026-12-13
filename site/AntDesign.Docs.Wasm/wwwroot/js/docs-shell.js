@@ -2,11 +2,15 @@
     let newWorker;
 
     // Show the server-prerendered page while the WASM runtime and AOT assets
-    // download. Keep the content inert until Blazor hydrates it.
+    // download; native links remain usable while Blazor hydrates.
     document.querySelector('[b-prerendering-loader]')?.remove();
     const prerenderedContent = document.querySelector('[b-prerendering-container]');
     if (prerenderedContent) {
         prerenderedContent.removeAttribute('style');
+        // Keep server-rendered links usable while the WebAssembly runtime starts.
+        // Blazor wires component event handlers during hydration, but native links
+        // can still navigate before then.
+        prerenderedContent.removeAttribute('inert');
     }
 
     function showUpdateBar() {

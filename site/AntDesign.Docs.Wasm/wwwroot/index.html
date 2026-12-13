@@ -233,6 +233,35 @@
             });
         }
 
+        let wasmDecodeWorker;
+        let nextWasmDecodeId = 0;
+        const pendingWasmDecodes = new Map();
+        function decodeWasmOffMainThread(buffer) {
+            if (!wasmDecodeWorker) {
+                wasmDecodeWorker = new Worker('brotli-worker.js');
+                wasmDecodeWorker.onmessage = event => {
+                    const pending = pendingWasmDecodes.get(event.data.id);
+                    if (!pending) return;
+                    pendingWasmDecodes.delete(event.data.id);
+                    if (event.data.error) pending.reject(new Error(event.data.error));
+                    else pending.resolve(event.data.buffer);
+                };
+                wasmDecodeWorker.onerror = event => {
+                    const error = new Error(event.message || 'The WASM Brotli worker failed.');
+                    pendingWasmDecodes.forEach(pending => pending.reject(error));
+                    pendingWasmDecodes.clear();
+                    wasmDecodeWorker.terminate();
+                    wasmDecodeWorker = null;
+                };
+            }
+
+            return new Promise((resolve, reject) => {
+                const id = ++nextWasmDecodeId;
+                pendingWasmDecodes.set(id, { resolve, reject });
+                wasmDecodeWorker.postMessage({ id, buffer }, [buffer]);
+            });
+        }
+
         async function fetchByteRange(url, start, end) {
             let lastError;
             for (let attempt = 0; attempt < 3; attempt++) {
@@ -374,9 +403,20 @@
                 return (async function () {
                     const resource = await loadBootResourceWithRetry(defaultUri, integrity, type);
                     const contentType = type === 'dotnetwasm' ? 'application/wasm' : 'application/octet-stream';
-                    const content = resource.compressed
-                        ? BrotliDecode(new Int8Array(resource.bytes))
-                        : resource.bytes;
+                    let content = resource.bytes;
+                    if (resource.compressed) {
+                        if (type === 'dotnetwasm') {
+                            const fallbackBytes = new Int8Array(resource.bytes).slice();
+                            try {
+                                content = await decodeWasmOffMainThread(resource.bytes);
+                            } catch (error) {
+                                console.warn('WASM worker decode failed; decoding on the main thread.', error);
+                                content = BrotliDecode(fallbackBytes);
+                            }
+                        } else {
+                            content = BrotliDecode(new Int8Array(resource.bytes));
+                        }
+                    }
 
                     return new Response(content, {
                         headers: { 'content-type': contentType }
