@@ -98,6 +98,13 @@ namespace AntDesign
         public AntLabelAlignType? LabelAlign { get; set; }
 
         /// <summary>
+        /// Whether to scroll to the first invalid field after form submission.
+        /// </summary>
+        [Parameter]
+        [PublicApi("5.2.0")]
+        public bool ScrollToFirstError { get; set; }
+
+        /// <summary>
         /// Gets/sets the <c>Span</c> property on <see cref="LabelCol"/>.
         /// </summary>
         [Parameter]
@@ -421,6 +428,18 @@ namespace AntDesign
         private async Task OnInvalidSubmit(EditContext editContext)
         {
             await OnFinishFailed.InvokeAsync(editContext);
+
+            if (!ScrollToFirstError)
+            {
+                return;
+            }
+
+            var firstInvalidItem = _formItems.FirstOrDefault(item =>
+                editContext.GetValidationMessages(item.GetFieldIdentifier()).Any());
+            if (firstInvalidItem != null)
+            {
+                await firstInvalidItem.ScrollIntoViewAsync();
+            }
         }
 
         private void RulesModeOnFieldChanged(object sender, FieldChangedEventArgs args)
@@ -571,7 +590,7 @@ namespace AntDesign
             }
             else
             {
-                OnFinishFailed.InvokeAsync(_editContext);
+                _ = OnInvalidSubmit(_editContext);
             }
         }
 

@@ -21,6 +21,7 @@ cover: https://gw.alipayobjects.com/zos/alicdn/ORmcdeaoO/Form.svg
 | Autocomplete | 默认情况下，浏览器是否可以自动完成输入元素的值 | string | on \| off | off |
 | Layout | 表单布局 | [FormLayout](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/form/types/FormLayout.cs) | FormLayout.Horizontal |
 | LabelAlign | 表单标签的逻辑对齐方式（6.7.0）。`Left`、`Right` 作为 `Start`、`End` 的兼容别名保留。 | `AntLabelAlignType.Start` \| `End` \| `Left` \| `Right` | End |
+| ScrollToFirstError | 提交失败后滚动到第一个校验错误字段（5.2.0）。 | `bool` | `false` |
 | LabelCol | label 标签布局，同 \<Col\> 组件，设置 span offset 值 | [ColLayoutParam](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/form/ColLayoutParam.cs) | - |
 | LabelColSpan | 等同于LabelCol.Span | int | - |
 | LabelColOffset | 等同于LabelCol.Offset | int | - |

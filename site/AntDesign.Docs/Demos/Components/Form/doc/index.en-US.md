@@ -20,6 +20,7 @@ High performance Form component with data scope management. Including data colle
 | Autocomplete| Whether input elements can by default have their values automatically completed by the browser. | string | on \| off | off  |
 | Layout | Form Layout | [FormLayout](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/form/types/FormLayout.cs) | FormLayout.Horizontal |
 | LabelAlign | Logical alignment for form labels (6.7.0). `Left` and `Right` remain supported as aliases for `Start` and `End`. | `AntLabelAlignType.Start` \| `End` \| `Left` \| `Right` | End |
+| ScrollToFirstError | Scroll to the first invalid field after submission (5.2.0). | `bool` | `false` |
 | LabelCol | label label layout, same as \<Col\> component, set span offset value | [ColLayoutParam](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/form/ColLayoutParam.cs) |-|
 | LabelColSpan | Same as LabelCol.Span | int |-|
 | LabelColOffset | Same as LabelCol.Offset | int |-|

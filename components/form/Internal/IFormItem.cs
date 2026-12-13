@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
+using System.Threading.Tasks;
 
 namespace AntDesign.Internal
 {
@@ -32,5 +33,7 @@ namespace AntDesign.Internal
         internal FieldIdentifier GetFieldIdentifier();
 
         internal void SetValidationMessage(string[] errorMessages);
+
+        Task ScrollIntoViewAsync();
     }
 }

@@ -310,6 +310,10 @@ export class manipulationHelper {
     }
   }
 
+  static scrollIntoView(element: HTMLElement, block: ScrollLogicalPosition = "nearest") {
+    element?.scrollIntoView({ behavior: "auto", block, inline: "nearest" });
+  }
+
   static smoothScrollTo(
     selector: Element | string,
     parentElement: HTMLElement,

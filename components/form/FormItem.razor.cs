@@ -17,6 +17,7 @@ using AntDesign.Internal;
 using AntDesign.Internal.Form.Validate;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.JSInterop;
 using OneOf;
 using static AntDesign.IconType;
 
@@ -270,6 +271,8 @@ namespace AntDesign
             : null;
 
         private string _controlId;
+
+        private ElementReference _formItemElement;
 
         private string HelpElementId => string.IsNullOrWhiteSpace(_controlId) ? null : $"{_controlId}_help";
 
@@ -711,6 +714,11 @@ namespace AntDesign
 
             _vaildateStatusChanged?.Invoke();
             InvokeAsync(StateHasChanged);
+        }
+
+        async System.Threading.Tasks.Task IFormItem.ScrollIntoViewAsync()
+        {
+            await Js.InvokeVoidAsync(JSInteropConstants.ScrollIntoView, _formItemElement, "nearest");
         }
 
         /// <summary>

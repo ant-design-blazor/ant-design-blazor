@@ -167,6 +167,7 @@
 
 - 按 React 6.7.3 Form / Form.Item 公共 API 同步 `labelAlign`：新增 `AntLabelAlignType.Start`、`End`，保留 `Left`、`Right`；`Left` 继续输出既有兼容类，同时使用 start 逻辑对齐，`Right` 与 `End` 使用默认结束方向。React 已发布 CSS 含 `.ant-form-item-label-start`，无需另加样式。
 - Form 与 FormItem 参数标记 `PublicApi("6.7.0")`；中英文 API 文档补充值、默认行为和旧值映射。StyleGen 抽取确认 Form 的两项 `labelAlign` 均映射成功且版本为 6.7.0。FormItem 定向测试 15/15 通过，覆盖 Start、End 和兼容别名的实际标签节点类名。
+- 补齐 React Form 的 `scrollToFirstError` 常用布尔模式：增加默认关闭的 `ScrollToFirstError` 参数，提交失败后按表单字段顺序滚动到首个错误的 FormItem，采用自动滚动和 `nearest` 对齐；常规提交、`Submit()` 和 `SubmitAsync()` 均经过失败处理链路；补充中英文 API 文档。React 的 `ScrollFocusOptions` 对象配置仍未映射，需在 API 差异中保留记录。FormItem 定向回归测试 15/15 通过（覆盖现有语义节点及标签对齐）；API 抽取能匹配到新增参数，但类型映射不会识别 React 联合类型造成的形状差异。
 - Form 仍有字段、实例方法、验证配置等候选未逐条核验；映射扫描会混入内部 rc-field-form 属性，未据此把候选计数当成真实缺失数。
 
 ## 中英文页面清单
