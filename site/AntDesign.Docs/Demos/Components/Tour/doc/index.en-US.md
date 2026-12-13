@@ -22,6 +22,10 @@ Basic, non-modal, placement, custom mask, custom indicator, highlighted area, cu
 
 | Property | Description | Type | Default |
 | --- | --- | --- | --- |
+| Inline | Keep the panel and mask inside the nearest positioned ancestor and allow page scrolling. | bool | false |
+| Arrow | Show the arrow when there is a target. | bool | true |
+| Placement | Default placement when a step has no placement override. | Placement | Bottom |
+| CloseIcon | Custom close button icon. | RenderFragment | - |
 | Steps | Steps in the tour | `IReadOnlyList<TourStep>` | `[]` |
 | Open | Whether the tour is visible | `bool` | `false` |
 | Current | Current step, zero-based | `int` | `0` |
@@ -53,6 +57,9 @@ Basic, non-modal, placement, custom mask, custom indicator, highlighted area, cu
 | Placement | Popup placement | `Placement` |
 | Mask | Mask setting for this step | `bool?` |
 | MaskColor / MaskStyle | Mask color and style for this step | `string` |
+| Arrow | Override arrow visibility for this step. | bool? |
+| CloseIcon | Override the close icon for this step. | RenderFragment |
+| OnClose | Called when this step closes. | EventCallback |
 | Closable | Whether to show the close button | `bool?` |
 | NextText / PreviousText / FinishText | Action button labels | `string` |
 

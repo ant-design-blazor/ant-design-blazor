@@ -22,6 +22,10 @@ cover: https://gw.alipayobjects.com/zos/alicdn/RT_USzA48/DatePicker.svg
 
 | 参数 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
+| Inline | 在最近的定位容器内显示面板和遮罩，保留页面滚动 | bool | false |
+| Arrow | 有目标时显示箭头 | bool | true |
+| Placement | 未指定步骤位置时的默认方向 | Placement | Bottom |
+| CloseIcon | 关闭按钮的图标 | RenderFragment | - |
 | Steps | 引导步骤 | `IReadOnlyList<TourStep>` | `[]` |
 | Open | 是否显示引导 | `bool` | `false` |
 | Current | 当前步骤，从 0 开始 | `int` | `0` |
@@ -53,6 +57,9 @@ cover: https://gw.alipayobjects.com/zos/alicdn/RT_USzA48/DatePicker.svg
 | Placement | 气泡位置 | `Placement` |
 | Mask | 覆盖当前步骤的遮罩设置 | `bool?` |
 | MaskColor / MaskStyle | 当前步骤的遮罩颜色和样式 | `string` |
+| Arrow | 覆盖当前步骤的箭头显示设置 | bool? |
+| CloseIcon | 覆盖当前步骤的关闭图标 | RenderFragment |
+| OnClose | 当前步骤关闭时的回调 | EventCallback |
 | Closable | 是否显示关闭按钮 | `bool?` |
 | NextText / PreviousText / FinishText | 步骤操作按钮文字 | `string` |
 

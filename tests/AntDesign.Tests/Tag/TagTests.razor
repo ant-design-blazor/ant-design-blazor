@@ -303,5 +303,21 @@
 		var icon = cut.Find("span.anticon");
 		icon.ClassList.Should().Contain("anticon-twitter");
 	}
-}
+
+	[Fact]
+	public void Checkable_group_uses_option_values_and_custom_content()
+	{
+		var options = new[]
+		{
+			new CheckableTagOption { Value = "Books" },
+			new CheckableTagOption { Value = "Music", Label = "Ignored", LabelTemplate = @<strong>Music</strong> }
+		};
+		var cut = Context.Render<CheckableTagGroup>(@<CheckableTagGroup Options="options" DefaultValue="@("Books")" />);
+		cut.Find("[aria-checked=true]").TextContent.Trim().Should().Be("Books");
+		cut.Find("[aria-checked=true]").ClassList.Should().NotContain("ant-tag-filled");
+		cut.Find(".ant-tag-checkable-group-item strong").Click();
+		cut.Find("[aria-checked=true]").TextContent.Trim().Should().Be("Music");
+		cut.Find("[aria-checked=true]").Click();
+		cut.FindAll("[aria-checked=true]").Should().BeEmpty();
+	}
 }

@@ -99,6 +99,32 @@ export function imageTableResolver(imageSource, groupSource, optionsSource) {
   };
 }
 
+// Render props belong to a template context and TourStep overrides belong
+// to the step. Do not borrow a same-named parameter from the top-level control.
+export function nestedTableResolver(tourStep, transferContext) {
+  const fields = (source, owner) => {
+    const start = source.match(new RegExp('^( *)public sealed class ' + owner + '\\s*\\{', 'm'));
+    if (!start) return new Set();
+    const body = source.slice(start.index + start[0].length).split(new RegExp('^' + start[1] + '}', 'm'))[0];
+    return new Set([...body.matchAll(/^ +public (?:async )?[\w<>,?. ]+ (\w+)\s*(?:\{|=>|\()/gm)]
+      .map(match => match[1]));
+  };
+  const step = fields(tourStep, 'TourStep');
+  const panel = fields(transferContext, 'TransferSidePanelContext<TItem>');
+  return (name, { heading, key }) => {
+    const prop = key[0].toUpperCase() + key.slice(1);
+    if (name === 'tour' && heading === 'TourStep') {
+      return { target: step.has(prop) ? 'TourStep.' + prop : null,
+        shape: ['target', 'arrow', 'placement', 'mask'].includes(key) };
+    }
+    if (name === 'transfer' && heading === 'Render Props') {
+      const member = key === 'onItemSelect' ? 'SelectItemAsync' : prop;
+      return { target: panel.has(member) ? 'TransferSidePanelContext.' + member : null, shape: false };
+    }
+    return null;
+  };
+}
+
 async function collect(root, upstream, url) {
   const {upstream: baseline} = JSON.parse(readFileSync(join(root, '.vibedev/generated/antd-v6/ir/manifest.json')));
   const sha = execFileSync('git', ['-C', upstream, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
@@ -106,6 +132,9 @@ async function collect(root, upstream, url) {
   const blazor = extractBlazorApi(root);
   const imageFile = file => readFileSync(join(root, 'components/image', file + '.cs'), 'utf8');
   const resolveImage = imageTableResolver(imageFile('Image.razor'), imageFile('ImagePreviewGroup.razor'), imageFile('ImagePreviewOptions'));
+  const resolveNested = nestedTableResolver(
+    readFileSync(join(root, 'components/tour/TourStep.cs'), 'utf8'),
+    readFileSync(join(root, 'components/transfer/TransferSidePanelContext.cs'), 'utf8'));
   const raw = mapReactApiToBlazor(extractReactApi(upstream), blazor);
   const target = join(root, 'site/AntDesign.Docs/Demos/Components');
   const docs = readdirSync(target);
@@ -119,12 +148,14 @@ async function collect(root, upstream, url) {
     const page = docs.find(d => normalize(d) === normalize(name));
     const rows = readTables(markdown).map(row => {
       if (row.column !== 'Property' || row.deprecated) return row;
-      const scoped = name === 'image' && resolveImage(row);
+      const scoped = name === 'image' ? resolveImage(row) : resolveNested(name, row);
       if (scoped) return { ...row, ...scoped };
       const prop = mapped?.props.find(p => p.reactProp === row.key);
       const fallback = findParameter(name, group, row.key);
       return { ...row, target: prop?.blazorParameter ?? fallback.parameter?.name ?? null,
-        shape: !!prop?.shapeNote || fallback.status === 'shape-difference' };
+        shape: !!prop?.shapeNote || fallback.status === 'shape-difference'
+          || (name === 'tour' && ['arrow', 'placement', 'mask'].includes(row.key))
+          || (name === 'transfer' && ['pagination', 'actions', 'filterOption', 'footer'].includes(row.key)) };
     });
     if (!rows.length) throw new Error('No API table parsed for ' + name);
     components.push({ name, page, rows, issues: {}, markdown });

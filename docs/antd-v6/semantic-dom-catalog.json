@@ -2729,7 +2729,7 @@
         },
         {
           "name": "itemIcon",
-          "selector": ".ant-transfer-list-checkbox",
+          "selector": ".ant-transfer-list-content-item > .ant-transfer-list-checkbox",
           "description": "列表项图标元素，设置复选框等图标的样式和交互状态",
           "version": "6.0.0"
         },
@@ -2783,7 +2783,7 @@
         },
         {
           "name": "source.itemIcon",
-          "selector": ".ant-transfer > .ant-transfer-section:first-of-type .ant-transfer-list-checkbox",
+          "selector": ".ant-transfer > .ant-transfer-section:first-of-type .ant-transfer-list-content-item > .ant-transfer-list-checkbox",
           "description": "源列表项图标元素，仅作用于左侧图标样式",
           "version": "6.0.0"
         },
@@ -2837,7 +2837,7 @@
         },
         {
           "name": "target.itemIcon",
-          "selector": ".ant-transfer > .ant-transfer-section:last-of-type .ant-transfer-list-checkbox",
+          "selector": ".ant-transfer > .ant-transfer-section:last-of-type .ant-transfer-list-content-item > .ant-transfer-list-checkbox",
           "description": "目标列表项图标元素，仅作用于右侧图标样式",
           "version": "6.0.0"
         },

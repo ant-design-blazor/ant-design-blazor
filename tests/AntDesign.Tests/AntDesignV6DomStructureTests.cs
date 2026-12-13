@@ -245,6 +245,8 @@ public sealed class AntDesignV6DomStructureTests : AntDesignTestBase
     [Fact]
     public void Transfer_uses_v6_section_and_actions_structure()
     {
+        JSInterop.SetupVoid(AntDesign.JSInteropConstants.StyleHelper.AddClsToFirstChild, _ => true).SetVoidResult();
+        JSInterop.SetupVoid(AntDesign.JSInteropConstants.StyleHelper.RemoveClsFromFirstChild, _ => true).SetVoidResult();
         var cut = Context.RenderComponent<AntDesign.Transfer>(parameters =>
             parameters.Add(x => x.DataSource, new[]
             {
@@ -306,7 +308,7 @@ public sealed class AntDesignV6DomStructureTests : AntDesignTestBase
         Assert.NotNull(cut.Find(".ant-tag"));
         Assert.NotNull(cut.Find(".ant-tag-icon"));
         Assert.NotNull(cut.Find(".ant-tag-content"));
-        Assert.NotNull(cut.Find(".ant-tag-close"));
+        Assert.NotNull(cut.Find(".ant-tag-close-icon[role=button]"));
     }
 
     [Fact]

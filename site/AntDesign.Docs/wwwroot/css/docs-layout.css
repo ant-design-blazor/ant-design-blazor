@@ -3481,6 +3481,10 @@ ul.anticons-list li.copied::after {
 [data-theme='dark'] {
   /* Change autocomplete styles in WebKit */
 }
+[data-theme='dark'] [data-semantic-component='transfer'] {
+  --transfer-preview-source: var(--ant-color-warning-bg);
+  --transfer-preview-target: var(--ant-color-info-bg);
+}
 [data-theme='dark'] input:-webkit-autofill,
 [data-theme='dark'] input:-webkit-autofill:hover,
 [data-theme='dark'] input:-webkit-autofill:focus,

@@ -7,7 +7,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Components.Web;
 using AntDesign.Internal;
 using OneOf;
 
@@ -115,7 +114,7 @@ namespace AntDesign
         /// The elements that are part of this array will be present jn the left column, except for the elements whose keys are included in <see cref="TargetKeys"/>.
         /// </summary>
         [Parameter]
-        public IEnumerable<TransferItem> DataSource { get; set; }
+        public IEnumerable<TransferItem> DataSource { get; set; } = Array.Empty<TransferItem>();
 
         /// <summary>
         /// Titles for the columns left to right. Must be an array with 2 elements.
@@ -128,6 +127,24 @@ namespace AntDesign
         /// </summary>
         [Parameter]
         public string[] Operations { get; set; } = new string[2];
+
+        /// <summary>Custom action for each direction. Invoke the context's MoveAsync to transfer selected items.</summary>
+        [Parameter] public RenderFragment<TransferActionContext> Actions { get; set; }
+
+        /// <summary>Icon for the selection menu in each header.</summary>
+        [Parameter] public RenderFragment SelectionsIcon { get; set; }
+
+        /// <summary>Move to the target list with one action and remove items individually.</summary>
+        [Parameter] public bool OneWay { get; set; }
+
+        /// <summary>Paginate the built-in lists. Custom list templates manage their own paging.</summary>
+        [Parameter] public bool Pagination { get; set; }
+
+        /// <summary>Number of rows per page when pagination is enabled.</summary>
+        [Parameter] public int PageSize { get; set; } = 10;
+
+        private int _sourcePage = 1;
+        private int _targetPage = 1;
 
         /// <summary>
         /// Whether the component is disabled or not
@@ -174,6 +191,9 @@ namespace AntDesign
         /// </summary>
         [Parameter]
         public IEnumerable<string> TargetKeys { get; set; }
+
+        /// <summary>Updated target keys after a move or one-way removal.</summary>
+        [Parameter] public EventCallback<IEnumerable<string>> TargetKeysChanged { get; set; }
 
         /// <summary>
         /// Currently selected items
@@ -270,7 +290,6 @@ namespace AntDesign
         private string _leftFilterValue = string.Empty;
         private string _rightFilterValue = string.Empty;
 
-        private bool _initialized = false;
         private bool _selectedKeysControlled;
 
         protected override void OnInitialized()
@@ -281,83 +300,59 @@ namespace AntDesign
                 .If($"{PrefixName}-rtl", () => RTL);
         }
 
-        public override async Task SetParametersAsync(ParameterView parameters)
+        public override Task SetParametersAsync(ParameterView parameters)
         {
-            var hasTargetKeys = parameters.TryGetValue(nameof(TargetKeys), out IEnumerable<string> newTargetKeys);
-            var needRefreshTargetKeys = hasTargetKeys && !_targetKeys.SequenceEqual(newTargetKeys ?? Enumerable.Empty<string>());
-            var needRefreshDataSource = false;
-            var hasSelectedKeys = parameters.TryGetValue(nameof(SelectedKeys), out IEnumerable<string> newSelectedKeys);
-            var nextSelectedKeys = newSelectedKeys?.ToList() ?? new List<string>();
-            var needRefreshSelectedKeys = hasSelectedKeys && (!_initialized || !_selectedKeys.SequenceEqual(nextSelectedKeys));
+            if (parameters.TryGetValue(nameof(TargetKeys), out IEnumerable<string> targetKeys))
+                _targetKeys = targetKeys?.Distinct(StringComparer.Ordinal).ToList() ?? new List<string>();
 
-            if (parameters.TryGetValue(nameof(DataSource), out IEnumerable<TransferItem> dataSource))
-            {
-                needRefreshDataSource |= DataSource == null || dataSource == null || !DataSource.SequenceEqual(dataSource);
-            }
+            _selectedKeysControlled = parameters.TryGetValue(nameof(SelectedKeys), out IEnumerable<string> selectedKeys);
+            if (_selectedKeysControlled)
+                _selectedKeys = selectedKeys?.Distinct(StringComparer.Ordinal).ToList() ?? new List<string>();
 
-            await base.SetParametersAsync(parameters);
+            return base.SetParametersAsync(parameters);
+        }
 
-            _selectedKeysControlled = hasSelectedKeys;
-
-            if (needRefreshDataSource)
-            {
-                RefreshDataSource();
-
-                if (_initialized)
-                {
-                    MathTitleCount();
-                }
-
-                _initialized = true;
-            }
-
-            if (needRefreshTargetKeys)
-            {
-                _targetKeys = newTargetKeys?.ToList() ?? new List<string>();
-            }
-
-            if (needRefreshDataSource || needRefreshTargetKeys)
-            {
-                RefreshDataSource();
-            }
-
-            if (needRefreshSelectedKeys)
-            {
-                _selectedKeys = nextSelectedKeys;
-            }
-
-            if (needRefreshDataSource || needRefreshSelectedKeys || needRefreshTargetKeys)
-            {
-                RefreshSelectedKeys();
-            }
+        protected override void OnParametersSet()
+        {
+            base.OnParametersSet();
+            RefreshDataSource();
+            RefreshSelectedKeys();
         }
 
         private void RefreshSelectedKeys()
         {
-            var removeKeys = new List<string>();
-            foreach (var key in _selectedKeys)
-            {
-                if (DataSource.Any(x => x.Key == key && x.Disabled))
-                {
-                    removeKeys.Add(key);
-                }
-            }
-
-            removeKeys.ForEach(k => _selectedKeys.Remove(k));
-
-            _sourceSelectedKeys = _selectedKeys.Where(key => !_targetKeys.Contains(key)).ToList();
-            _targetSelectedKeys = _selectedKeys.Where(key => _targetKeys.Contains(key)).ToList();
-
-            MathTitleCount();
+            var targets = _targetKeys.ToHashSet(StringComparer.Ordinal);
+            var enabled = DataSource.Where(item => !item.Disabled).Select(item => item.Key).ToHashSet(StringComparer.Ordinal);
+            _selectedKeys.RemoveAll(key => !enabled.Contains(key) || (OneWay && targets.Contains(key)));
+            _sourceSelectedKeys = _selectedKeys.Where(key => !targets.Contains(key)).ToList();
+            _targetSelectedKeys = _selectedKeys.Where(targets.Contains).ToList();
+            UpdateCounts();
         }
 
         private void RefreshDataSource()
         {
-            _leftDataSource = DataSource.Where(a => !_targetKeys.Contains(a.Key));
-            _rightDataSource = DataSource.Where(a => _targetKeys.Contains(a.Key));
+            bool Matches(TransferItem item, string value) => string.IsNullOrEmpty(value) ||
+                (FilterOption?.Invoke(value, item) ?? item.Title.Contains(value, StringComparison.InvariantCultureIgnoreCase));
+
+            var targets = _targetKeys.ToHashSet(StringComparer.Ordinal);
+            var items = new Dictionary<string, TransferItem>(StringComparer.Ordinal);
+            var source = new List<TransferItem>();
+            foreach (var item in DataSource)
+            {
+                if (targets.Contains(item.Key)) items[item.Key] = item;
+                else if (Matches(item, _leftFilterValue)) source.Add(item);
+            }
+
+            _leftDataSource = source;
+            _rightDataSource = _targetKeys.Where(items.ContainsKey).Select(key => items[key])
+                .Where(item => Matches(item, _rightFilterValue)).ToList();
+
+            int LastPage(int count) => EffectivePageSize > 0 ? Math.Max(1, (count + EffectivePageSize - 1) / EffectivePageSize) : 1;
+            _sourcePage = Math.Min(_sourcePage, LastPage(_leftDataSource.Count()));
+            _targetPage = Math.Min(_targetPage, LastPage(_rightDataSource.Count()));
         }
 
-        private void MathTitleCount()
+        private void UpdateCounts()
         {
             _rightButtonDisabled = _sourceSelectedKeys?.Count == 0;
             _leftButtonDisabled = _targetSelectedKeys?.Count == 0;
@@ -368,21 +363,28 @@ namespace AntDesign
             var leftSuffix = leftDataSourceCount == 1 ? Locale.ItemUnit : Locale.ItemsUnit;
             var rightSuffix = rightDataSourceCount == 1 ? Locale.ItemUnit : Locale.ItemsUnit;
 
-            var leftCount = _sourceSelectedKeys?.Count == 0 ? $"{leftDataSourceCount}" : $"{_sourceSelectedKeys.Count}/{leftDataSourceCount}";
-            var rightCount = _targetSelectedKeys?.Count == 0 ? $"{rightDataSourceCount}" : $"{_targetSelectedKeys.Count}/{rightDataSourceCount}";
+            var leftChecked = CountSelected(_leftDataSource, _sourceSelectedKeys);
+            var rightChecked = CountSelected(_rightDataSource, _targetSelectedKeys);
+            var leftCount = leftChecked == 0 ? $"{leftDataSourceCount}" : $"{leftChecked}/{leftDataSourceCount}";
+            var rightCount = rightChecked == 0 ? $"{rightDataSourceCount}" : $"{rightChecked}/{rightDataSourceCount}";
 
             _leftCountText = $"{leftCount} {leftSuffix}";
             _rightCountText = $"{rightCount} {rightSuffix}";
 
-            CheckAllState();
+            _leftCheckAllState = leftChecked > 0 && leftChecked == _leftDataSource.Count(item => !item.Disabled);
+            _leftCheckAllIndeterminate = !_leftCheckAllState && leftChecked > 0;
+            _rightCheckAllState = rightChecked > 0 && rightChecked == _rightDataSource.Count(item => !item.Disabled);
+            _rightCheckAllIndeterminate = !_rightCheckAllState && rightChecked > 0;
         }
 
         private async Task SelectItem(bool isCheck, TransferDirection direction, string key)
         {
             var sourceSelectedKeys = _sourceSelectedKeys.ToList();
             var targetSelectedKeys = _targetSelectedKeys.ToList();
+            var items = direction == TransferDirection.Left ? _leftDataSource : _rightDataSource;
+            if (Disabled || (OneWay && direction == TransferDirection.Right) || !items.Any(item => !item.Disabled && item.Key == key)) return;
             var holder = direction == TransferDirection.Left ? sourceSelectedKeys : targetSelectedKeys;
-            var index = Array.IndexOf(holder.ToArray(), key);
+            var index = holder.IndexOf(key);
 
             if (index > -1)
             {
@@ -394,18 +396,26 @@ namespace AntDesign
             await UpdateSelection(sourceSelectedKeys, targetSelectedKeys);
         }
 
-        private async Task SelectAll(bool isCheck, TransferDirection direction)
+        private Task SelectAll(TransferSideSelectAll selection)
         {
-            var list = _leftDataSource;
-            if (direction == TransferDirection.Right)
+            var source = selection.Direction == TransferDirection.Left;
+            if (Disabled || (!source && OneWay)) return Task.CompletedTask;
+
+            var keys = selection.Keys?.ToHashSet(StringComparer.Ordinal);
+            var items = source ? _leftDataSource : _rightDataSource;
+            var selected = (source ? _sourceSelectedKeys : _targetSelectedKeys).ToHashSet(StringComparer.Ordinal);
+            foreach (var item in items)
             {
-                list = _rightDataSource;
+                if (item.Disabled || (keys != null && !keys.Contains(item.Key))) continue;
+                if (selection.Invert ? !selected.Contains(item.Key) : selection.Selected)
+                    selected.Add(item.Key);
+                else
+                    selected.Remove(item.Key);
             }
 
-            var holder = isCheck ? list.Where(a => !a.Disabled).Select(a => a.Key).ToList() : new List<string>(list.Count());
-            var sourceSelectedKeys = direction == TransferDirection.Left ? holder : _sourceSelectedKeys.ToList();
-            var targetSelectedKeys = direction == TransferDirection.Right ? holder : _targetSelectedKeys.ToList();
-            await UpdateSelection(sourceSelectedKeys, targetSelectedKeys);
+            return source
+                ? UpdateSelection(selected.ToList(), _targetSelectedKeys)
+                : UpdateSelection(_sourceSelectedKeys, selected.ToList());
         }
 
         private async Task UpdateSelection(List<string> sourceSelectedKeys, List<string> targetSelectedKeys)
@@ -417,7 +427,7 @@ namespace AntDesign
                 _sourceSelectedKeys = sourceSelectedKeys;
                 _targetSelectedKeys = targetSelectedKeys;
                 _selectedKeys = selectedKeys.ToList();
-                MathTitleCount();
+                UpdateCounts();
             }
 
             if (SelectedKeysChanged.HasDelegate)
@@ -431,66 +441,44 @@ namespace AntDesign
             }
         }
 
-        private async Task MoveItem(MouseEventArgs e, TransferDirection direction)
+        private Task MoveItem(TransferDirection direction)
         {
-            var moveKeys = (direction == TransferDirection.Right ? _sourceSelectedKeys : _targetSelectedKeys).ToList();
-
-            if (direction == TransferDirection.Left)
-            {
-                _targetKeys.RemoveAll(key => moveKeys.Contains(key));
-            }
-            else
-            {
-                _targetKeys.AddRange(moveKeys);
-            }
-
-            RefreshDataSource();
-
-            var sourceSelectedKeys = direction == TransferDirection.Right ? new List<string>() : _sourceSelectedKeys.ToList();
-            var targetSelectedKeys = direction == TransferDirection.Left ? new List<string>() : _targetSelectedKeys.ToList();
-            await UpdateSelection(sourceSelectedKeys, targetSelectedKeys);
-
-            if (!string.IsNullOrEmpty(_leftFilterValue))
-            {
-                await HandleSearch(new ChangeEventArgs() { Value = _leftFilterValue }, TransferDirection.Left, false);
-            }
-
-            if (!string.IsNullOrEmpty(_rightFilterValue))
-            {
-                await HandleSearch(new ChangeEventArgs() { Value = _rightFilterValue }, TransferDirection.Right, false);
-            }
-
-            MathTitleCount();
-
-            if (OnChange.HasDelegate)
-            {
-                await OnChange.InvokeAsync(new TransferChangeArgs(_targetKeys.ToArray(), direction, moveKeys.ToArray()));
-            }
+            if (OneWay && direction == TransferDirection.Left) return Task.CompletedTask;
+            return MoveKeys(direction, direction == TransferDirection.Right ? _sourceSelectedKeys : _targetSelectedKeys);
         }
 
-        private void CheckAllState()
+        private Task RemoveItems(string[] keys) => MoveKeys(TransferDirection.Left, keys);
+
+        private async Task MoveKeys(TransferDirection direction, IEnumerable<string> keys)
         {
-            if (_leftDataSource.Any(a => !a.Disabled))
-            {
-                _leftCheckAllState = _sourceSelectedKeys.Count == _leftDataSource.Count(a => !a.Disabled);
-            }
+            if (Disabled) return;
+            var targets = _targetKeys.ToHashSet(StringComparer.Ordinal);
+            var enabled = DataSource.Where(item => !item.Disabled).Select(item => item.Key).ToHashSet(StringComparer.Ordinal);
+            var moveKeys = keys.Where(key => enabled.Contains(key) && targets.Contains(key) == (direction == TransferDirection.Left))
+                .Distinct(StringComparer.Ordinal).ToArray();
+            if (moveKeys.Length == 0) return;
+
+            if (direction == TransferDirection.Left)
+                _targetKeys.RemoveAll(moveKeys.ToHashSet(StringComparer.Ordinal).Contains);
             else
-            {
-                _leftCheckAllState = false;
-            }
+                _targetKeys.InsertRange(0, moveKeys);
 
-            _leftCheckAllIndeterminate = !_leftCheckAllState && _sourceSelectedKeys.Count > 0;
+            RefreshDataSource();
+            await UpdateSelection(_sourceSelectedKeys.Except(moveKeys).ToList(), _targetSelectedKeys.Except(moveKeys).ToList());
+            UpdateCounts();
 
-            if (_rightDataSource.Any(a => !a.Disabled))
-            {
-                _rightCheckAllState = _targetSelectedKeys.Count == _rightDataSource.Count(a => !a.Disabled);
-            }
-            else
-            {
-                _rightCheckAllState = false;
-            }
+            // A custom action can run outside this component's event pipeline.
+            if (Actions != null) StateHasChanged();
+            var result = _targetKeys.ToArray();
+            await TargetKeysChanged.InvokeAsync(result);
+            await OnChange.InvokeAsync(new TransferChangeArgs(result, direction, moveKeys));
+        }
 
-            _rightCheckAllIndeterminate = !_rightCheckAllState && _targetSelectedKeys.Count > 0;
+        private static int CountSelected(IEnumerable<TransferItem> items, List<string> keys)
+        {
+            if (keys.Count == 0) return 0;
+            var selected = keys.ToHashSet(StringComparer.Ordinal);
+            return items.Count(item => !item.Disabled && selected.Contains(item.Key));
         }
 
         private async Task HandleScroll(TransferDirection direction, EventArgs e)
@@ -501,44 +489,23 @@ namespace AntDesign
             }
         }
 
-        private async Task HandleSearch(ChangeEventArgs e, TransferDirection direction, bool mathTileCount = true)
+        private async Task HandleSearch(ChangeEventArgs e, TransferDirection direction)
         {
-            var filterValue = e.Value?.ToString() ?? string.Empty;
-            bool Matches(TransferItem item) => FilterOption?.Invoke(filterValue, item)
-                ?? item.Title.Contains(filterValue, StringComparison.InvariantCultureIgnoreCase);
-
+            var value = e.Value?.ToString() ?? string.Empty;
             if (direction == TransferDirection.Left)
             {
-                _leftFilterValue = filterValue;
-                _leftDataSource = DataSource.Where(a => !_targetKeys.Contains(a.Key) && Matches(a)).ToList();
+                _leftFilterValue = value;
+                _sourcePage = 1;
             }
             else
             {
-                _rightFilterValue = filterValue;
-                _rightDataSource = DataSource.Where(a => _targetKeys.Contains(a.Key) && Matches(a)).ToList();
+                _rightFilterValue = value;
+                _targetPage = 1;
             }
 
-            if (mathTileCount)
-                MathTitleCount();
-
-            if (OnSearch.HasDelegate)
-            {
-                await OnSearch.InvokeAsync(new TransferSearchArgs(direction, filterValue));
-            }
-        }
-
-        private async Task ClearFilterValueAsync(TransferDirection direction)
-        {
-            if (direction == TransferDirection.Left)
-            {
-                _leftFilterValue = string.Empty;
-                await HandleSearch(new ChangeEventArgs() { Value = string.Empty }, direction);
-            }
-            else
-            {
-                _rightFilterValue = string.Empty;
-                await HandleSearch(new ChangeEventArgs() { Value = string.Empty }, direction);
-            }
+            RefreshDataSource();
+            UpdateCounts();
+            await OnSearch.InvokeAsync(new TransferSearchArgs(direction, value));
         }
     }
 }

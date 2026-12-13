@@ -199,6 +199,21 @@ html[data-theme='dark'] .ant-empty-img-simple-path {
   transition-delay: 0s;
 }
 
+.ant-transfer-selection-trigger {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ant-transfer-selection-trigger:disabled {
+  cursor: not-allowed;
+}
+
 .ant-tour:not(.ant-tour-pure) {
   position: fixed;
   width: 520px;

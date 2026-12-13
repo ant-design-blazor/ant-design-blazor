@@ -2,9 +2,9 @@
 
 React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs 读取两端源码并访问本地中英文文档生成。
 
-类型扫描得到 3067 个候选，其中 1456 个尚未匹配。该扫描还包含内部接口。下表独立统计英文文档从 API 标题到 Semantic DOM、Design Token 或 FAQ 前的 Property、Name 和 Shape 表格，包括通过 embed 引用的共享表格，保留子表同名行，覆盖 Icon 等外部包。
+类型扫描得到 3067 个候选，其中 1447 个尚未匹配。该扫描还包含内部接口。下表独立统计英文文档从 API 标题到 Semantic DOM、Design Token 或 FAQ 前的 Property、Name 和 Shape 表格，包括通过 embed 引用的共享表格，保留子表同名行，覆盖 Icon 等外部包。
 
-共 2121 行有效 Property，其中 609 行未找到同名参数或登记的别名（含 56 行 onXxx 事件候选），86 行已找到参数但带有类型或语义差异标记。另有 54 行 Name 或 Shape 和 183 行弃用项需分别复核。匹配只代表候选，目录内不同子组件可能同名，仍需验证归属、默认值、事件和实际行为。
+共 2121 行有效 Property，其中 596 行未找到同名参数或登记的别名（含 55 行 onXxx 事件候选），97 行已找到参数但带有类型或语义差异标记。另有 54 行 Name 或 Shape 和 183 行弃用项需分别复核。匹配只代表候选，目录内不同子组件可能同名，仍需验证归属、默认值、事件和实际行为。
 
 ## 共用能力的复核顺序
 
@@ -43,7 +43,6 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 | List | 32 | 14 | 0 | 0 | 0 | — |
 | Listy | 14 | 14 | 0 | 5 | 0 | — |
 | AutoComplete | 37 | 13 | 0 | 2 | 10 | — |
-| Tour | 33 | 13 | 0 | 0 | 0 | — |
 | Cascader | 51 | 12 | 0 | 2 | 14 | — |
 | Menu | 45 | 12 | 0 | 0 | 0 | — |
 | Popconfirm | 30 | 12 | 0 | 0 | 4 | — |
@@ -62,7 +61,7 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 | Checkbox | 20 | 6 | 0 | 3 | 0 | — |
 | Popover | 21 | 6 | 0 | 0 | 4 | — |
 | Progress | 23 | 6 | 0 | 0 | 2 | — |
-| Transfer | 29 | 6 | 0 | 0 | 3 | — |
+| Tour | 33 | 6 | 7 | 0 | 0 | — |
 | Alert | 22 | 5 | 0 | 0 | 6 | — |
 | Masonry | 13 | 5 | 0 | 0 | 0 | — |
 | Skeleton | 21 | 5 | 0 | 0 | 0 | — |
@@ -99,6 +98,7 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 | Result | 7 | 0 | 0 | 0 | 0 | — |
 | Space | 13 | 0 | 0 | 0 | 3 | — |
 | Tag | 22 | 0 | 10 | 0 | 1 | — |
+| Transfer | 29 | 0 | 4 | 0 | 3 | — |
 
 ## 待定位属性
 
@@ -153,8 +153,7 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 - **TimePicker**　cellRender、changeOnScroll、hideDisabledOptions、showNow、suffix、onCalendarChange、clearIcon、label、tabIndex、order
 - **Timeline**　content、icon、loading、title
 - **Tooltip**　align、defaultOpen、fresh、zIndex
-- **Tour**　arrow、closeIcon、gap、placement、scrollIntoViewOptions、getPopupContainer、target、nextButtonProps、prevButtonProps
-- **Transfer**　actions、selectionsIcon、oneWay、pagination、filteredItems、onItemSelectAll
+- **Tour**　gap、scrollIntoViewOptions、getPopupContainer、nextButtonProps、prevButtonProps
 - **Tree**　allowDrop、classNames、fieldNames、filterTreeNode、height、loadData、loadedKeys、motion、styles、switcherLoadingIcon、titleRender、treeData、virtual、onDoubleClick、onDragOver、onLoad、onRightClick、expandAction
 - **TreeSelect**　defaultValue、fieldNames、listHeight、notFoundContent、treeDataSimpleMode、treeExpandAction、treeLoadedKeys、treeNodeLabelProp、virtual、label、filterTreeNode、treeNodeFilterProp、checkable、disableCheckbox、isLeaf、key、selectable、title
 - **Typography**　classNames、styles、onClick、placement、format、icon、tabIndex、text、tooltips、onCopy、autoSize、editing、enterIcon、maxLength、tooltip、triggerType、onCancel、onEnd、onStart、defaultExpanded、expandable、expanded、rows、suffix、symbol、onEllipsis、onExpand、duration

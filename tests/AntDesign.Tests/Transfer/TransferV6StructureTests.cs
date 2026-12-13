@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Xunit;
@@ -192,5 +193,107 @@ public sealed class TransferV6StructureTests : AntDesignTestBase
             .Add(component => component.Status, status));
 
         Assert.Contains($"ant-transfer-status-{status}", transfer.Find(".ant-transfer").ClassList);
+    }
+
+    [Fact]
+    public void One_way_keeps_target_order_and_removes_only_enabled_rows()
+    {
+        TransferChangeArgs changed = null;
+        IEnumerable<string> bound = null;
+        var cut = RenderComponent<AntDesign.Transfer>(parameters => parameters
+            .Add(c => c.DataSource, new[]
+            {
+                new TransferItem { Key = "a", Title = "A" },
+                new TransferItem { Key = "b", Title = "B", Disabled = true },
+                new TransferItem { Key = "c", Title = "C" }
+            })
+            .Add(c => c.TargetKeys, new[] { "c", "b" })
+            .Add(c => c.TargetKeysChanged, value => { bound = value; })
+            .Add(c => c.OnChange, value => { changed = value; })
+            .Add(c => c.SelectionsIcon, builder => builder.AddMarkupContent(0, "<i class='custom-picker'></i>"))
+            .Add(c => c.OneWay, true));
+
+        Assert.Equal(2, cut.FindAll(".custom-picker").Count);
+        Assert.Single(cut.FindAll(".ant-transfer-actions button"));
+        Assert.Empty(cut.FindAll(".ant-transfer-section:last-child input[type=checkbox]"));
+        var removes = cut.FindAll(".ant-transfer-list-content-item-remove");
+        Assert.Equal(2, removes.Count);
+        Assert.True(removes[1].HasAttribute("disabled"));
+        cut.Find(".ant-transfer-list-content-item-disabled .ant-transfer-list-content-item-text").Click();
+        Assert.Null(changed);
+        Assert.True(cut.Find(".ant-transfer-actions button").HasAttribute("disabled"));
+        cut.Find(".ant-transfer-list-content-item-remove").Click();
+        Assert.Equal(TransferDirection.Left, changed.Direction);
+        Assert.Equal(new[] { "c" }, changed.MoveKeys);
+        Assert.Equal(new[] { "b" }, bound);
+        cut.Find(".ant-transfer-list-content-item").Click();
+        cut.Find(".ant-transfer-actions button").Click();
+        Assert.Equal(TransferDirection.Right, changed.Direction);
+        Assert.Equal(new[] { "a", "b" }, bound);
+        Assert.Equal(bound, changed.TargetKeys);
+    }
+
+    [Fact]
+    public async Task Pagination_limits_items_and_custom_actions_use_the_same_move_command()
+    {
+        TransferActionContext forward = null;
+        var cut = RenderComponent<AntDesign.Transfer>(parameters => parameters
+            .Add(c => c.DataSource, Enumerable.Range(1, 4).Select(i => new TransferItem { Key = i.ToString(), Title = $"Item {i}" }).ToArray())
+            .Add(c => c.Pagination, true)
+            .Add(c => c.PageSize, 2)
+            .Add(c => c.Actions, action => builder =>
+            {
+                if (action.Direction == TransferDirection.Right) forward = action;
+                builder.AddContent(0, action.Direction.ToString());
+            }));
+
+        Assert.True(forward.Disabled);
+        Assert.Equal(2, cut.FindAll(".ant-transfer-list-content-item").Count);
+        Assert.Single(cut.FindAll(".ant-transfer-list-pagination"));
+        cut.Find(".ant-transfer-list-content-item-text").Click();
+        Assert.False(forward.Disabled);
+        await cut.InvokeAsync(forward.MoveAsync);
+        Assert.Equal("Item 1", cut.Find(".ant-transfer-section:last-child .ant-transfer-list-content-item-text").TextContent.Trim());
+        Assert.True(forward.Disabled);
+    }
+
+    [Fact]
+    public async Task Existing_side_panel_constructor_supports_bulk_selection_via_item_callback()
+    {
+        var changes = new List<(string Key, bool Selected)>();
+        var context = new AntDesign.Internal.TransferSidePanelContext<string>(
+            new[] { "a", "b" }, TransferDirection.Left, new[] { "a", "b" }, item => item,
+            (key, selected) =>
+            {
+                changes.Add((key, selected));
+                return Task.CompletedTask;
+            });
+
+        await context.OnItemSelectAll(new[] { "a", "b" }, false);
+        Assert.Equal(new[] { ("a", false), ("b", false) }, changes);
+    }
+
+    [Fact]
+    public async Task Custom_panel_batch_selection_skips_disabled_items_and_preserves_other_selection()
+    {
+        AntDesign.Internal.TransferSidePanelContext<TransferItem> source = null;
+        IEnumerable<string> selected = null;
+        var cut = RenderComponent<AntDesign.Transfer>(parameters => parameters
+            .Add(c => c.DataSource, new[]
+            {
+                new TransferItem { Key = "a" },
+                new TransferItem { Key = "b", Disabled = true },
+                new TransferItem { Key = "c" }
+            })
+            .Add(c => c.SelectedKeys, new[] { "c" })
+            .Add(c => c.SelectedKeysChanged, value => { selected = value; })
+            .Add(c => c.ChildContent, panel => builder =>
+            {
+                if (panel.Direction == TransferDirection.Left) source = panel;
+            }));
+        Assert.Equal(3, source.FilteredItems.Count);
+        await cut.InvokeAsync(() => source.OnItemSelectAll(new[] { "a", "b", "missing" }, true));
+        Assert.Equal(new[] { "a", "c" }, selected.OrderBy(key => key));
+        Assert.Equal(new[] { "c" }, source.SelectedKeys);
     }
 }

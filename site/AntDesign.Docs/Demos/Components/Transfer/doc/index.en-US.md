@@ -24,18 +24,25 @@ One or more elements can be selected from either column, one click on the proper
 | DataSource | Used for setting the source data. The elements that are part of this array will be present the left column. Except the elements whose keys are included in `targetKeys` prop. | List\<TransferItem> | null |  |
 | Disabled | Whether disabled transfer | bool | false |  |
 | Status | Set the validation status (`error` or `warning`) of the transfer lists. | string | - |  |
-| Footer | A function used for rendering the footer. | OneOf<string, RenderFragment> | null |  |
+| Footer | Footer text for both lists. | string | - |  |
+| FooterTemplate | Custom footer content. Takes precedence over Footer. | RenderFragment | - |  |
 | Style | Custom the css for the whole componet. | string |  |  |
 | ClassNames | Customize classes for semantic elements. Use shared keys such as `header`, or direction-specific dotted keys such as `source.header` and `target.header`. | IReadOnlyDictionary<string, string> | null |  |
 | Styles | Customize inline CSS for semantic elements. Shared and direction-specific styles are merged, with direction-specific declarations taking precedence. | IReadOnlyDictionary<string, string> | null |  |
-| operations | A set of operations that are sorted from top to bottom. | string\[] | \['right', 'left'] |  |
+| Operations | Labels for the default buttons, right then left. | string[] | - |  |
+| Actions | Custom button for each direction. Read Direction and Disabled from the context and call MoveAsync() to move the selection. | RenderFragment&lt;TransferActionContext&gt; | - |  |
+| SelectionsIcon | Custom icon for the bulk action menu in each header. | RenderFragment | - |  |
+| OneWay | Move right and remove individual enabled rows from the target list. | bool | false |  |
+| Pagination | Page the built-in lists. Custom templates handle their own paging. | bool | false |  |
+| PageSize | Items per page. | int | 10 |  |
 | Render | The function to generate the item shown on a column. Based on an record (element of the DataSource array), this function should return a OneOf<string, RenderFragment> which is generated from that record. | Func<TransferItem, OneOf<string, RenderFragment>> |  |  |
 | SelectedKeys | A set of keys of selected items. Supports `@bind-SelectedKeys` for two-way binding; passing it without updating it from a change callback keeps selection externally controlled. | string\[] | \[] |  |
 | SelectedKeysChanged | Callback invoked when selected keys change; also used by `@bind-SelectedKeys`. | EventCallback\<IEnumerable\<string\>> |  |  |
 | ShowSearch | If included, a search box is shown on each column. | bool | false |  |
 | FilterOption | Custom predicate used to filter items from the search input. | Func<string, TransferItem, bool> | Search title |  |
 | ShowSelectAll | Show select all checkbox on the header | bool | true |  |
-| TargetKeys | A set of keys of elements that are listed on the right column. | string\[] | \[] |  |
+| TargetKeys | Ordered keys in the target list. Supports @bind-TargetKeys. | IEnumerable&lt;string&gt; | `[]` |  |
+| TargetKeysChanged | Updated target keys after moving or removing rows. | EventCallback&lt;IEnumerable&lt;string&gt;&gt; | - |  |
 | Titles | A set of titles that are sorted from left to right. | string\[] | - |  |
 | SelectAllLabels | Customized labels beside the source and target select-all checkboxes. Each entry accepts static text or a render template with selected and total counts. | `OneOf<string, RenderFragment<TransferSelectAllLabelInfo>>[]` | `null` |  |
 | Locale | The i18n text including filter, empty text, item unit, etc. | TransferLocale |  |  |
@@ -64,6 +71,8 @@ One or more elements can be selected from either column, one click on the proper
 | Disabled        | Whether Transfer is disabled             | `bool`                        |
 | KeySelector     | Gets an item's key                        | `Func<TransferItem, string>`  |
 | SelectItemAsync | Changes an item's selected state         | `Task SelectItemAsync(string key, bool selected)` |
+| FilteredItems | Filtered rows for this panel, also available as DataSource. | IReadOnlyList&lt;TransferItem&gt; |
+| OnItemSelectAll | Select or deselect the given enabled keys in one operation and preserve other selections. | Task OnItemSelectAll(IEnumerable&lt;string&gt; keys, bool selected) |
 | DefaultContent  | The default item-list template            | `RenderFragment`              |
 
 ## Warning

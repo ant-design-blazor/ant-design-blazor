@@ -53,7 +53,7 @@ React v6 还提供 `Disabled` 和 `Customize close` 示例；Blazor 中也补齐
 
 | 参数 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
-| Options | 选项值或包含 `Value`、`Label` 及可选项 `Class` / `Style` 的对象。 | IReadOnlyList<CheckableTagOption> | - |
+| Options | 选项列表。显示内容依次取自 LabelTemplate、Label、Value。可设置每项的 Class 和 Style。 | IReadOnlyList&lt;CheckableTagOption&gt; | - |
 | Multiple | 启用多选模式。 | bool | false |
 | DefaultValue | 非受控单选或多选模式的初始选中值。 | OneOf<string, IReadOnlyList<string>> | - |
 | Value | 单选模式下的选中值。 | string | - |

@@ -22,11 +22,11 @@ async function inspectPreview() {
     const key = root.dataset.semanticComponent;
     const nodes = [...root.querySelectorAll('li[data-semantic-node]')];
     const content = root.querySelector('.adb-semantic-preview-content');
-    if (['modal', 'drawer', 'tour'].includes(key)) {
+    if (['modal', 'drawer'].includes(key)) {
       content.querySelector('button').click();
       await wait(600);
     }
-    const scope = ['modal', 'drawer', 'tour'].includes(key) ? document : content;
+    const scope = ['modal', 'drawer'].includes(key) ? document : content;
     const lookup = node => [...scope.querySelectorAll(node.dataset.selector)].find(visible);
     const matched = nodes.filter(lookup);
     const item = matched.find(node => node.dataset.semanticNode === 'root') ?? matched[0];
@@ -90,6 +90,81 @@ async function inspectControl(component, instance = 0) {
     }
   };
 
+  if (['tag', 'tour', 'transfer'].includes(component)) {
+    const items = root.querySelectorAll('li[data-semantic-node]');
+    const mode = instance ? 'group' : component;
+    const expected = { tag: 4, group: 2, tour: 12, transfer: 29 };
+    if (items.length !== expected[mode]) throw new Error(mode + ' slot count');
+    for (const item of items) {
+      const name = item.dataset.semanticNode;
+      const targets = [...content.querySelectorAll(item.dataset.selector)];
+      const suffix = name.replaceAll('.', '-');
+      if (!targets.length || targets.some(el => !el.classList.contains('semantic-mark-' + suffix) ||
+          el.style.getPropertyValue('--semantic-mark-' + suffix).trim() !== '1')) {
+        throw new Error(mode + ' wrong semantic targets for ' + name);
+      }
+      if (mode === 'group' && targets.length !== (name === 'item' ? 4 : 1)) throw new Error('Tag group scope ' + name);
+    }
+    await checkSlots(items, mode, () => true);
+    const get = selector => content.querySelector(selector);
+    if (mode === 'tag') {
+      get('.ant-tag-close-icon').click();
+      await waitFor(() => !get('.ant-tag')?.checkVisibility(), 'Tag did not close');
+    } else if (mode === 'group') {
+      const selected = () => get('[aria-checked=true]')?.textContent.trim();
+      if (selected() !== 'Books') throw new Error('Missing defaultValue');
+      get('.ant-tag-checkable-group-item').click();
+      await waitFor(() => selected() === 'Movies', 'Select a different tag');
+      get('[aria-checked=true]').dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+      await waitFor(() => !selected(), 'Uncheck with space');
+    } else if (mode === 'tour') {
+      const next = () => get('.ant-tour-next-btn').click();
+      const show = () => get('span > button.ant-btn').click();
+      const first = () => get('.ant-tour-cover') && get('.ant-tour-indicator:first-child.ant-tour-indicator-active');
+      const second = () => get('.ant-tour-title')?.textContent === 'Save' && get('.ant-tour-prev-btn');
+      const closed = () => !get('.ant-tour') && !get('.ant-tour-mask');
+      const box = get('.ant-tour-mask').getBoundingClientRect();
+      if (box.height !== 600 || box.width > content.clientWidth || getComputedStyle(document.body).overflow === 'hidden')
+        throw new Error('Tour must be confined to the demo');
+      if (!first() || !get('.ant-tour-placement-bottom > .ant-tour-arrow')) throw new Error('Tour target or arrow missing');
+      next();
+      await waitFor(second, 'Next step');
+      get('.ant-tour-prev-btn').click();
+      await waitFor(first, 'Previous step');
+      next();
+      await waitFor(second, 'Next after Previous');
+      next();
+      await waitFor(closed, 'Finish');
+      show();
+      await waitFor(first, 'Reopen after finishing');
+      get('.ant-tour-close').click();
+      await waitFor(closed, 'Close');
+      show();
+      await waitFor(first, 'Reopen after close');
+    } else {
+      const source = '.ant-transfer-section:first-child ';
+      const target = '.ant-transfer-section:last-child ';
+      const row = '.ant-transfer-list-content-item-text';
+      const query = get(source + 'input.ant-input');
+      const filter = value => {
+        query.value = value;
+        query.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+      filter('content 12');
+      await waitFor(() => content.querySelectorAll(source + row).length === 1, 'Search source');
+      get(source + row).click();
+      await waitFor(() => get('.ant-transfer-actions button:enabled'), 'Enable transfer');
+      get('.ant-transfer-actions button').click();
+      await waitFor(() => !get(source + row) && get(target + row)?.textContent.trim() === 'content 12', 'Move to target');
+      get(target + row).click();
+      await waitFor(() => get('.ant-transfer-actions button:last-child:enabled'), 'Enable return');
+      get('.ant-transfer-actions button:last-child').click();
+      await waitFor(() => get(source + row)?.textContent.trim() === 'content 12', 'Move to source');
+      filter('');
+      await waitFor(() => content.querySelectorAll(source + row).length === 18, 'Clear search');
+    }
+    return checked;
+  }
   if (component === 'float-button') {
     const items = root.querySelectorAll('li[data-semantic-node]');
     const group = instance === 1;
@@ -313,6 +388,14 @@ async function checkPreviewThemes(page, component) {
     }, label);
     await page.waitForFunction((file, component) => {
       if (!document.querySelector('#docs-theme-v6')?.href.endsWith('/' + file + '.css')) return false;
+      if (component === 'tour') {
+        const root = document.querySelector('[data-semantic-component="tour"]');
+        const section = root.querySelector('.ant-tour-section');
+        if (!section || !root.querySelector('.ant-tour-cover')) return false;
+        const css = getComputedStyle(section);
+        return css.backgroundColor === (file.startsWith('dark') ? 'rgb(31, 31, 31)' : 'rgb(255, 255, 255)')
+          && css.lineHeight === (file.endsWith('compact') ? '20px' : '22px');
+      }
       if (component === 'carousel') {
         const root = document.querySelector('[data-semantic-component="carousel"]');
         const list = root.querySelector('.slick-list');
@@ -357,6 +440,54 @@ async function checkMobileHome(page, lang) {
         current.offsetWidth === list.offsetWidth && Math.abs(current.getBoundingClientRect().left - list.getBoundingClientRect().left) < 1;
     }, { timeout: 8000 }, root, component);
   }
+}
+
+async function checkTransferDemos(page) {
+  const load = async demo => {
+    const id = '#components-transfer-demo-' + demo;
+    await page.$eval(id, el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.waitForSelector(id + ' .ant-transfer-list-content-item-text', { visible: true });
+    return id + ' .ant-transfer ';
+  };
+  const source = '.ant-transfer-section:first-child ';
+  const target = '.ant-transfer-section:last-child ';
+  const row = '.ant-transfer-list-content-item-text';
+  const click = selector => page.$eval(selector, el => el.click());
+  const waitCount = (selector, count) => page.waitForFunction((sel, n) => document.querySelectorAll(sel).length === n,
+    { timeout: 6000 }, selector, count);
+  const oneWay = await load('oneway');
+  const remove = oneWay + target + '.ant-transfer-list-content-item-remove';
+  await waitCount(oneWay + '.ant-transfer-actions button', 1);
+  await waitCount(remove, 6);
+  await click(remove);
+  await waitCount(remove, 5);
+  await click(oneWay + source + '.ant-transfer-list-content-item-disabled ' + row);
+  await waitCount(oneWay + '.ant-transfer-actions button:enabled', 0);
+  await click(oneWay + source + '.ant-transfer-list-content-item:not(.ant-transfer-list-content-item-disabled) ' + row);
+  await waitCount(oneWay + '.ant-transfer-actions button:enabled', 1);
+  await click(oneWay + '.ant-transfer-actions button');
+  await waitCount(remove, 6);
+
+  const actions = await load('actions');
+  const move = actions + '.ant-transfer-actions button:first-child';
+  await click(actions + source + row);
+  await waitCount(move + ':enabled', 1);
+  await click(move);
+  await waitCount(move + '.ant-btn-loading', 1);
+  await waitCount(actions + target + row, 10);
+  await waitCount(move + '.ant-btn-loading', 0);
+
+  const large = await load('large-data');
+  await waitCount(large + source + row, 10);
+  await click(large + source + '.ant-pagination-next button');
+  await page.waitForFunction(selector => document.querySelector(selector)?.textContent.trim() === 'content22',
+    { timeout: 6000 }, large + source + row);
+  await click(large + source + '.ant-transfer-selection-trigger');
+  const menu = '.ant-dropdown:not(.ant-dropdown-hidden) .ant-dropdown-menu-item';
+  await page.waitForSelector(menu, { visible: true, timeout: 6000 });
+  await click(menu);
+  await waitCount(large + source + '.ant-transfer-list-content-item-checked', 10);
+  await waitCount(large + target + '.ant-transfer-list-content-item-checked', 0);
 }
 
 async function checkFloatButtonDemos(page) {
@@ -484,13 +615,14 @@ try {
           { timeout: 8000 }, theme);
       }
       data = await page.evaluate(inspectPreview);
-      if (['select', 'cascader', 'tree-select', 'auto-complete', 'date-picker', 'time-picker', 'input', 'mentions', 'color-picker', 'popover', 'image', 'float-button', 'carousel'].includes(name)) {
+      if (['select', 'cascader', 'tree-select', 'auto-complete', 'date-picker', 'time-picker', 'input', 'mentions', 'color-picker', 'popover', 'image', 'float-button', 'carousel', 'tag', 'tour', 'transfer'].includes(name)) {
         checkedSlots = await page.evaluate(inspectControl, name);
-        if (name === 'float-button') {
+        if (name === 'float-button' || name === 'tag') {
           checkedSlots.push(...await page.evaluate(inspectControl, name, 1));
-          await checkFloatButtonDemos(page);
+          if (name === 'float-button') await checkFloatButtonDemos(page);
         }
-        if (['image', 'carousel'].includes(name) && isolated && lang === 'en-US' && theme === 'light') {
+        if (name === 'transfer') await checkTransferDemos(page);
+        if (['image', 'carousel', 'tour'].includes(name) && isolated && lang === 'en-US' && theme === 'light') {
           await checkPreviewThemes(page, name);
         }
         if (name === 'carousel' && isolated) await checkMobileHome(page, lang);

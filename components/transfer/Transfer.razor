@@ -6,6 +6,7 @@
 
 <div class="@SemanticClass("root", RootClass)" @ref="Ref" style="@SemanticStyle("root", Style)" id="@Id">
     <TransferSidePanel TItem="TransferItem" DataSource="_leftDataSource" Direction="TransferDirection.Left"
+                       PageSize="@EffectivePageSize" @bind-CurrentPage="_sourcePage"
                        Title="@(Titles[0] == "" ? null : Titles[0])" SelectedKeys="_sourceSelectedKeys"
                        SelectAllLabel="GetSelectAllLabel(0)"
                        TargetKeys="_targetKeys" ChildContent="ChildContent"
@@ -18,41 +19,23 @@
                        IsItemDisabled="item => item.Disabled" KeySelector="item => item.Key"
                        OnItemSelect="HandlePanelItemSelect" OnSelectAll="HandlePanelSelectAll"
                        OnScroll="args => HandleScroll(TransferDirection.Left, args)"
-                       PanelClass="@SemanticClass("section", HasFooter ? $"ant-transfer-section {FooterClass}" : "ant-transfer-section", TransferDirection.Left)"
+                       SelectionsIcon="SelectionsIcon" Locale="Locale"
+                       PanelClass="@SemanticClass("section", PanelClass, TransferDirection.Left)"
                        PanelStyle="@SemanticStyle("section", ListStyle(TransferDirection.Left), TransferDirection.Left)"
                        ClassResolver="ResolvePanelClass" StyleResolver="ResolvePanelStyle"
                        Footer="@Footer" FooterTemplate="@FooterTemplate" />
 
     <div class="@SemanticClass("actions", "ant-transfer-actions")" style="@SemanticStyle("actions")">
-        @if (String.IsNullOrEmpty(Operations[0]))
+        @ActionButton(TransferDirection.Right, _rightButtonDisabled, Operations?.ElementAtOrDefault(0))
+        @if (!OneWay)
         {
-            <Button Disabled="@(_rightButtonDisabled||Disabled)" Size="@ButtonSize.Small" Type="@ButtonType.Primary" OnClick="@(e=>MoveItem(e,TransferDirection.Right))">
-                <IconContent><RightOutlined /></IconContent>
-            </Button>
-        }
-        else
-        {
-            <Button Disabled="@(_rightButtonDisabled||Disabled)" Size="@ButtonSize.Small" Type="@ButtonType.Primary" OnClick="@(e=>MoveItem(e,TransferDirection.Right))">
-                <IconContent><RightOutlined /></IconContent>
-                <ChildContent>@Operations[0]</ChildContent>
-            </Button>
-        }
-        @if (String.IsNullOrEmpty(Operations[1]))
-        {
-            <Button Disabled="@(_leftButtonDisabled||Disabled)" Size="@ButtonSize.Small" Type="@ButtonType.Primary" OnClick="@(e=>MoveItem(e,TransferDirection.Left))">
-                <IconContent><LeftOutlined /></IconContent>
-            </Button>
-        }
-        else
-        {
-            <Button Disabled="@(_leftButtonDisabled||Disabled)" Size="@ButtonSize.Small" Type="@ButtonType.Primary" OnClick="@(e=>MoveItem(e,TransferDirection.Left))">
-                <IconContent><LeftOutlined /></IconContent>
-                <ChildContent>@Operations[1]</ChildContent>
-            </Button>
+            @ActionButton(TransferDirection.Left, _leftButtonDisabled, Operations?.ElementAtOrDefault(1))
         }
     </div>
 
     <TransferSidePanel TItem="TransferItem" DataSource="_rightDataSource" Direction="TransferDirection.Right"
+                       PageSize="@EffectivePageSize" @bind-CurrentPage="_targetPage"
+                       Selectable="@(!OneWay)" ShowRemove="OneWay" OnRemove="RemoveItems"
                        Title="@(Titles[1] == "" ? null : Titles[1])" SelectedKeys="_targetSelectedKeys"
                        SelectAllLabel="GetSelectAllLabel(1)"
                        TargetKeys="_targetKeys" ChildContent="ChildContent"
@@ -65,7 +48,8 @@
                        IsItemDisabled="item => item.Disabled" KeySelector="item => item.Key"
                        OnItemSelect="HandlePanelItemSelect" OnSelectAll="HandlePanelSelectAll"
                        OnScroll="args => HandleScroll(TransferDirection.Right, args)"
-                       PanelClass="@SemanticClass("section", HasFooter ? $"ant-transfer-section {FooterClass}" : "ant-transfer-section", TransferDirection.Right)"
+                       SelectionsIcon="SelectionsIcon" Locale="Locale"
+                       PanelClass="@SemanticClass("section", PanelClass, TransferDirection.Right)"
                        PanelStyle="@SemanticStyle("section", ListStyle(TransferDirection.Right), TransferDirection.Right)"
                        ClassResolver="ResolvePanelClass" StyleResolver="ResolvePanelStyle"
                        Footer="@Footer" FooterTemplate="@FooterTemplate" />
@@ -75,8 +59,29 @@
     private OneOf<string, RenderFragment<TransferSelectAllLabelInfo>> GetSelectAllLabel(int index) =>
         SelectAllLabels != null && SelectAllLabels.Length > index ? SelectAllLabels[index] : default;
 
+    private int EffectivePageSize => Pagination && ChildContent == null ? Math.Max(PageSize, 1) : 0;
+    private string PanelClass => "ant-transfer-section" + (HasFooter ? $" {FooterClass}" : "")
+        + (EffectivePageSize > 0 ? " ant-transfer-section-with-pagination" : "");
+
+    private RenderFragment ActionButton(TransferDirection direction, bool disabled, string label) => @<text>
+        @if (Actions != null)
+        {
+            @Actions(new TransferActionContext(direction, disabled || Disabled, () => MoveItem(direction)))
+        }
+        else
+        {
+            <Button Disabled="@(disabled || Disabled)" Size="@ButtonSize.Small" Type="@ButtonType.Primary"
+                    Icon="@((direction == TransferDirection.Right) != RTL ? "right" : "left")"
+                    ChildContent="@ActionLabel(label)" OnClick="() => MoveItem(direction)" />
+        }
+    </text>;
+
+    private static RenderFragment ActionLabel(string label) =>
+        string.IsNullOrEmpty(label) ? null : builder => builder.AddContent(0, label);
+
     private bool HasFooter => FooterTemplate != null || !string.IsNullOrEmpty(Footer);
-    private string RootClass => ChildContent == null ? ClassMapper.Class : $"{ClassMapper.Class} ant-transfer-customize-list";
+    private string RootClass => ClassMapper.Class + (ChildContent == null ? "" : " ant-transfer-customize-list")
+        + (Disabled ? " ant-transfer-disabled" : "");
 
     private string ResolvePanelClass(string slot, string baseClass, TransferDirection direction) =>
         SemanticClass(slot, baseClass, direction);
@@ -107,7 +112,7 @@
         SelectItem(selection.Selected, selection.Direction, selection.Key);
 
     private Task HandlePanelSelectAll(TransferSideSelectAll selection) =>
-        SelectAll(selection.Selected, selection.Direction);
+        SelectAll(selection);
 
     private Task HandlePanelSearch(string value, TransferDirection direction) =>
         HandleSearch(new ChangeEventArgs { Value = value }, direction);

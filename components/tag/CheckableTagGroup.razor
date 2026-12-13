@@ -14,7 +14,14 @@
                  Class="@GetItemClass(option)"
                  Style="@GetItemStyle(option)"
                  @key="option.Value">
-                @option.Label
+                @if (option.LabelTemplate != null)
+                {
+                    @option.LabelTemplate
+                }
+                else
+                {
+                    @(option.Label ?? option.Value)
+                }
             </Tag>
         }
     }

@@ -120,4 +120,48 @@ public sealed class FloatButtonMasonryTourSemanticTests : AntDesignTestBase
         Assert.Contains("opacity:.4", cut.Find(".ant-tour-mask").GetAttribute("style"));
         Assert.Contains("justify-content:flex-start", cut.Find(".ant-tour-actions").GetAttribute("style"));
     }
+
+    [Fact]
+    public void Inline_tour_obeys_step_overrides_and_resets_after_finish()
+    {
+        var steps = new[]
+        {
+            new TourStep { Title = b => b.AddContent(0, "One") },
+            new TourStep
+            {
+                Title = b => b.AddContent(0, "Two"),
+                Placement = Placement.TopLeft,
+                CloseIcon = b => b.AddContent(0, "Step close")
+            }
+        };
+        var changes = new List<int>();
+        var finished = 0;
+        var closed = 0;
+        var cut = RenderComponent<Tour>(parameters => parameters
+            .Add(c => c.Open, true)
+            .Add(c => c.Inline, true)
+            .Add(c => c.Placement, Placement.Right)
+            .Add(c => c.Steps, steps)
+            .Add(c => c.CloseIcon, b => b.AddContent(0, "Global close"))
+            .Add(c => c.OnChange, (int value) => changes.Add(value))
+            .Add(c => c.OnFinish, () => { finished++; })
+            .Add(c => c.OnClose, () => { closed++; }));
+
+        Assert.Empty(JSInterop.Invocations);
+        Assert.Equal("Global close", cut.Find(".ant-tour-placement-right .ant-tour-close").TextContent.Trim());
+        cut.Find(".ant-tour-next-btn").Click();
+        Assert.Equal("Step close", cut.Find(".ant-tour-placement-topLeft .ant-tour-close").TextContent.Trim());
+        cut.Find(".ant-tour-prev-btn").Click();
+        cut.Find(".ant-tour-next-btn").Click();
+        cut.Find(".ant-tour-next-btn").Click();
+        Assert.Equal(new[] { 1, 0, 1 }, changes);
+        Assert.Equal(1, finished);
+        Assert.Equal(1, closed);
+        Assert.Empty(cut.FindAll(".ant-tour-mask"));
+        cut.SetParametersAndRender(parameters => parameters.Add(c => c.Open, true));
+        Assert.Equal("One", cut.Find(".ant-tour-title").TextContent);
+        cut.Find(".ant-tour-close").Click();
+        Assert.Equal(2, closed);
+        Assert.Equal(1, finished);
+    }
 }

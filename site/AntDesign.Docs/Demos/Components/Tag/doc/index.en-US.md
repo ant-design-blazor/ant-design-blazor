@@ -52,7 +52,7 @@ React v6 also provides `Disabled` and `Customize close` examples. The matching B
 
 | Parameter | Description | Type | Default |
 | --- | --- | --- | --- |
-| Options | Values or option objects containing `Value`, `Label`, and optional item `Class` / `Style`. | IReadOnlyList<CheckableTagOption> | - |
+| Options | Option content uses LabelTemplate, then Label, then Value. Set Class and Style per option. | IReadOnlyList&lt;CheckableTagOption&gt; | - |
 | Multiple | Enables multiple selection. | bool | false |
 | DefaultValue | Initial selection for uncontrolled single or multiple selection. | OneOf<string, IReadOnlyList<string>> | - |
 | Value | Selected value in single-selection mode. | string | - |

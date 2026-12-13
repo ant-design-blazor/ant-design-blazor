@@ -1,30 +1,25 @@
 @namespace AntDesign
 @inherits AntDomComponentBase
 
-<CascadingValue Value="this" IsFixed="@true">
-    @if (!string.IsNullOrEmpty(Href))
-    {
-        <a class="@SemanticClass("root", Disabled ? $"{ClassMapper.Class} ant-btn-disabled" : ClassMapper.Class)" style="@SemanticStyle("root", GetComponentStyle("Button", Style))" id="@Id"
+<CascadingValue Value="this" IsFixed="@true" ChildContent="@(string.IsNullOrEmpty(Href) ? NativeButton : LinkButton)" />
+
+@code {
+    private RenderFragment LinkButton => @<a class="@SemanticClass("root", Disabled ? $"{ClassMapper.Class} ant-btn-disabled" : ClassMapper.Class)" style="@SemanticStyle("root", GetComponentStyle("Button", Style))" id="@Id"
            href="@(Disabled ? null : Href)" target="@Target" title="@Title" tabindex="@(Disabled ? -1 : 0)" aria-disabled="@Disabled.ToString().ToLowerInvariant()"
            @ref="@Ref" @onclick="HandleOnClick" @onclick:stopPropagation="@OnClickStopPropagation"
            @onmouseup="OnMouseUp" ant-click-animating-without-extra-node="@(this._animating ? "true" : null)"
            aria-label="@AriaLabel" aria-pressed="@(AriaPressed?.ToString().ToLowerInvariant())">
             @ButtonContent
-        </a>
-    }
-    else
-    {
-        <button class="@SemanticClass("root", ClassMapper.Class)" style="@SemanticStyle("root", GetComponentStyle("Button", Style))" id="@Id" type="@HtmlType" title="@Title" @ref="@Ref"
+        </a>;
+
+    private RenderFragment NativeButton => @<button class="@SemanticClass("root", ClassMapper.Class)" style="@SemanticStyle("root", GetComponentStyle("Button", Style))" id="@Id" type="@HtmlType" title="@Title" @ref="@Ref"
                 @onclick="HandleOnClick" disabled="@Disabled"
                 @onclick:stopPropagation="@OnClickStopPropagation"
                 @onmouseup="OnMouseUp"
                 ant-click-animating-without-extra-node="@(this._animating ? "true" : null)" aria-label="@AriaLabel" aria-pressed="@(AriaPressed?.ToString().ToLowerInvariant())">
             @ButtonContent
-        </button>
-    }
-</CascadingValue>
+        </button>;
 
-@code {
     private RenderFragment ButtonContent => @<text>
         @if (Loading)
         {

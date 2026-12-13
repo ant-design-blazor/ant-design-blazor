@@ -8,12 +8,49 @@
     <div class="@(ResolvedClass("header", "ant-transfer-list-header"))" style="@(ResolvedStyle("header"))">
         @if (ShowSelectAll)
         {
-            <Checkbox WrapperClass="@(ResolvedClass("itemIcon", "ant-transfer-list-checkbox"))" Style="@(ResolvedStyle("itemIcon"))" HideEmptyLabel="true"
-                      Checked="AllSelected" Indeterminate="Indeterminate" Disabled="Disabled"
-                      CheckedChange="SelectAllAsync" ChildContent="SelectAllLabelContent" />
+            @if (!ShowRemove && PageSize == 0)
+            {
+                <Checkbox WrapperClass="ant-transfer-list-checkbox" HideEmptyLabel="true"
+                          Checked="AllSelected" Indeterminate="Indeterminate" Disabled="Disabled || !DataItems.Any(item => !IsItemDisabled(item))"
+                          CheckedChange="SelectAllAsync" ChildContent="SelectAllLabelContent" />
+            }
             @if (ShowDropdown)
             {
-                <DownOutlined Class="ant-dropdown-trigger" />
+                <Dropdown Disabled="@Disabled" Trigger="@(new[] { Trigger.Click })">
+                    <ChildContent>
+                        <button type="button" class="ant-transfer-selection-trigger" disabled="@Disabled" aria-label="@(ShowRemove ? Locale.Remove : Locale.SelectAll)">
+                            @if (SelectionsIcon != null)
+                            {
+                                @SelectionsIcon
+                            }
+                            else
+                            {
+                                <DownOutlined />
+                            }
+                        </button>
+                    </ChildContent>
+                    <Overlay>
+                        <Menu>
+                            @if (ShowRemove)
+                            {
+                                @if (PageSize > 0)
+                                {
+                                    <MenuItem OnClick="() => RemoveAsync(VisibleDataSource)">@Locale.RemoveCurrent</MenuItem>
+                                }
+                                <MenuItem OnClick="() => RemoveAsync(DataItems)">@Locale.RemoveAll</MenuItem>
+                            }
+                            else
+                            {
+                                @if (PageSize > 0)
+                                {
+                                    <MenuItem OnClick="() => SelectItemsAsync(VisibleDataSource.Select(KeySelector), true)">@Locale.SelectCurrent</MenuItem>
+                                }
+                                <MenuItem OnClick="() => SelectAllAsync(true)">@Locale.SelectAll</MenuItem>
+                                <MenuItem OnClick="InvertAsync">@Locale.SelectInvert</MenuItem>
+                            }
+                        </Menu>
+                    </Overlay>
+                </Dropdown>
             }
         }
         <span class="ant-transfer-list-header-selected">@(CountText ?? SelectedCountText)</span>
@@ -28,10 +65,10 @@
             <div class="ant-transfer-list-body-search-wrapper">
                 <CascadingValue TValue="AntDesign.Internal.IFormItem" Value="null" IsFixed>
                     <AntDesign.Input Class="ant-transfer-list-search" Value="@SearchValue" ValueChanged="SearchAsync"
-                                     Placeholder="@SearchPlaceholder" AllowClear TValue="string">
+                                     Placeholder="@SearchPlaceholder" BindOnInput Disabled="Disabled" AllowClear TValue="string">
                         <Prefix>
                             @if (ShowSearchIcon)
-                        {
+                            {
                                 <SearchOutlined />
                             }
                         </Prefix>
@@ -86,6 +123,10 @@
     [Parameter] public bool Disabled { get; set; }
     [Parameter] public bool Selectable { get; set; } = true;
     [Parameter] public bool ShowSelectAll { get; set; } = true;
+    [Parameter] public bool ShowRemove { get; set; }
+    [Parameter] public EventCallback<string[]> OnRemove { get; set; }
+    [Parameter] public RenderFragment SelectionsIcon { get; set; }
+    [Parameter] public TransferLocale Locale { get; set; } = LocaleProvider.CurrentLocale.Transfer;
     [Parameter] public bool ShowDropdown { get; set; }
     [Parameter] public bool? AllSelectedOverride { get; set; }
     [Parameter] public bool? IndeterminateOverride { get; set; }
@@ -111,8 +152,9 @@
     [Parameter] public int CurrentPage { get; set; } = 1;
     [Parameter] public EventCallback<int> CurrentPageChanged { get; set; }
 
-    private IReadOnlyList<TItem> DataItems => DataSource?.ToArray() ?? Array.Empty<TItem>();
-    private TransferSidePanelContext<TItem> Context => new(DataItems, Direction, SelectedKeys, KeySelector, SelectItemAsync, TargetKeys, Disabled, DefaultContent);
+    private IReadOnlyList<TItem> DataItems => DataSource as IReadOnlyList<TItem> ?? DataSource?.ToArray() ?? Array.Empty<TItem>();
+    private TransferSidePanelContext<TItem> Context => new(DataItems, Direction, SelectedKeys, KeySelector,
+        SelectItemAsync, TargetKeys, Disabled, DefaultContent) { SelectItems = SelectItemsAsync };
     private IEnumerable<TItem> VisibleDataSource => PageSize > 0 ? DataItems.Skip((CurrentPage - 1) * PageSize).Take(PageSize) : DataItems;
     private bool AllSelected => AllSelectedOverride ?? (DataItems.Any(x => !IsItemDisabled(x)) && DataItems.Where(x => !IsItemDisabled(x)).All(x => SelectedKeys.Contains(KeySelector(x))));
     private bool Indeterminate => IndeterminateOverride ?? (!AllSelected && DataItems.Any(x => SelectedKeys.Contains(KeySelector(x))));
@@ -124,19 +166,20 @@
     private string ResolvedClass(string slot, string baseClass) => ClassResolver?.Invoke(slot, baseClass, Direction) ?? baseClass;
     private string ResolvedStyle(string slot) => StyleResolver?.Invoke(slot, null, Direction);
     private string ItemTitle(TItem item) => ItemTitleSelector?.Invoke(item);
-    private RenderFragment DefaultContent => @<ul class="@(ResolvedClass("list", "ant-transfer-list-content"))" style="@(ResolvedStyle("list"))">
+    private RenderFragment DefaultContent => @<ul class="@(ResolvedClass("list", ShowRemove ? "ant-transfer-list-content ant-transfer-list-content-show-remove" : "ant-transfer-list-content"))" style="@(ResolvedStyle("list"))">
         @foreach (var item in VisibleDataSource)
         {
             var key = KeySelector(item);
             var itemDisabled = Disabled || IsItemDisabled(item);
-            <li @key="key" title="@ItemTitle(item)" class="@(ResolvedClass("item", $"ant-transfer-list-content-item {(itemDisabled ? "ant-transfer-list-content-item-disabled" : SelectedKeys.Contains(key) ? "ant-transfer-list-content-item-checked" : "")}"))" style="@(ResolvedStyle("item"))">
+            <li @key="key" title="@ItemTitle(item)" class="@(ResolvedClass("item", $"ant-transfer-list-content-item {(itemDisabled ? "ant-transfer-list-content-item-disabled" : SelectedKeys.Contains(key) ? "ant-transfer-list-content-item-checked" : "")}"))" style="@(ResolvedStyle("item"))"
+                @onclick="() => Selectable && !itemDisabled ? SelectItemAsync(key, !SelectedKeys.Contains(key)) : Task.CompletedTask">
                 @if (Selectable)
                 {
                     <Checkbox WrapperClass="@(ResolvedClass("itemIcon", "ant-transfer-list-checkbox"))" Style="@(ResolvedStyle("itemIcon"))" HideEmptyLabel="true"
                               Checked="SelectedKeys.Contains(key)" Disabled="@itemDisabled"
                               CheckedChange="@(checkedState => SelectItemAsync(key, checkedState))" />
                 }
-                <span class="@(ResolvedClass("itemContent", "ant-transfer-list-content-item-text"))" style="@(ResolvedStyle("itemContent"))" @onclick="@(Selectable && !itemDisabled ? () => SelectItemAsync(key, !SelectedKeys.Contains(key)) : null)">
+                <span class="@(ResolvedClass("itemContent", "ant-transfer-list-content-item-text"))" style="@(ResolvedStyle("itemContent"))">
                     @if (ItemTemplate != null)
                     {
                         @ItemTemplate(item)
@@ -146,6 +189,11 @@
                         @item?.ToString()
                     }
                 </span>
+                @if (ShowRemove)
+                {
+                    <button type="button" class="ant-transfer-list-content-item-remove" disabled="@itemDisabled"
+                            aria-label="@Locale.Remove" @onclick="() => RemoveAsync(new[] { item })"><DeleteOutlined /></button>
+                }
             </li>
         }
     </ul>;
@@ -155,6 +203,12 @@
 
     private Task SelectItemAsync(string key, bool selected) => OnItemSelect.InvokeAsync(new TransferSideSelection(Direction, key, selected));
     private Task SelectAllAsync(bool selected) => OnSelectAll.InvokeAsync(new TransferSideSelectAll(Direction, selected));
+    private Task SelectItemsAsync(IEnumerable<string> keys, bool selected) =>
+        OnSelectAll.InvokeAsync(new TransferSideSelectAll(Direction, selected) { Keys = keys });
+    private Task InvertAsync() => OnSelectAll.InvokeAsync(new TransferSideSelectAll(Direction, false)
+        { Keys = VisibleDataSource.Select(KeySelector), Invert = true });
+    private Task RemoveAsync(IEnumerable<TItem> items) => Disabled ? Task.CompletedTask :
+        OnRemove.InvokeAsync(items.Where(item => !IsItemDisabled(item)).Select(KeySelector).ToArray());
     private Task SearchAsync(string value) => SearchValueChanged.InvokeAsync(value);
     private Task HandlePageChangeAsync(PaginationEventArgs args) => CurrentPageChanged.InvokeAsync(args.Page);
 }

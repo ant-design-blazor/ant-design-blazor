@@ -633,6 +633,7 @@ namespace AntDesign
         internal virtual void OnCompositionEnd(JsonElement e)
         {
             _compositionInputting = false;
+            ChangeValue();
         }
 
         protected RenderFragment ClearIcon => builder =>
@@ -799,6 +800,12 @@ namespace AntDesign
                 {
                     CurrentValueAsString = _inputString;
                 }
+            }
+
+            // Paste, input methods and mobile keyboards may not emit a keyup.
+            if (!_compositionInputting)
+            {
+                ChangeValue();
             }
 
             if (OnInput.HasDelegate)

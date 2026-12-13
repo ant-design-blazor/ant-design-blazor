@@ -1,5 +1,22 @@
 @using AntDesign.Docs.Components
 
 <SemanticDomPreview Component="transfer">
-    <SemanticStyle />
+    <Transfer DataSource="_items" @bind-TargetKeys="_targetKeys" Titles="_titles" ShowSearch
+              ClassNames="Markers.Classes" Styles="_styles">
+        <FooterTemplate><div style="padding:8px">Custom Footer</div></FooterTemplate>
+    </Transfer>
 </SemanticDomPreview>
+
+@code {
+    private static readonly SemanticMarkers Markers = new("transfer");
+    private readonly string[] _titles = ["Source", "Target"];
+    private IEnumerable<string> _targetKeys = ["3", "9"];
+    private readonly TransferItem[] _items = Enumerable.Range(0, 20)
+        .Select(i => new TransferItem { Key = i.ToString(), Title = $"content {i + 1}" }).ToArray();
+    private readonly Dictionary<string, string> _styles = new(Markers.Styles)
+    {
+        ["section"] = Markers.Styles["section"] + ";height:250px;width:200px",
+        ["source.section"] = Markers.Styles["source.section"] + ";background:var(--transfer-preview-source, #fff7e6)",
+        ["target.section"] = Markers.Styles["target.section"] + ";background:var(--transfer-preview-target, #e6f7ff)"
+    };
+}

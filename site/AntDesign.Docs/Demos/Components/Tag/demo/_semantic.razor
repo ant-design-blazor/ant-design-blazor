@@ -1,7 +1,10 @@
 @using AntDesign.Docs.Components
 
-<SemanticDomPreview Component="tag">
-    <div style="display:flex;justify-content:center;padding:16px">
-        <Tag Icon="@IconType.Outline.AntDesign" Closable>Ant Design</Tag>
-    </div>
+<SemanticDomPreview Component="tag" NodesOverride="@Markers.Nodes(Language, "root", "icon", "content", "close")">
+    <Tag Icon="@IconType.Outline.AntDesign" Closable ClassNames="Markers.Classes" Styles="Markers.Styles">Ant Design</Tag>
 </SemanticDomPreview>
+
+@code {
+    [CascadingParameter(Name = "DocumentationLanguage")] private string? Language { get; set; }
+    private static readonly SemanticMarkers Markers = new("tag");
+}

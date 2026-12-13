@@ -1,18 +1,21 @@
 @using AntDesign.Docs.Components
+@using AntDesign.Docs.Services
 
-<SemanticDomPreview Component="tag">
-    <div style="min-height:220px;display:grid;place-items:center">
-        <CheckableTagGroup Options="_options" Value="@_value" ValueChanged="value => _value = value" />
-    </div>
+<SemanticDomPreview Component="tag" NodesOverride="@Nodes">
+    <CheckableTagGroup Options="_options" DefaultValue="@("Books")" ClassNames="Markers.Classes" Styles="Markers.Styles" />
 </SemanticDomPreview>
 
 @code {
-    private string _value = "Books";
+    [CascadingParameter(Name = "DocumentationLanguage")] private string? Language { get; set; }
+    private static readonly SemanticMarkers Markers = new("tag");
+    private IReadOnlyList<SemanticDomNode> Nodes => Markers.Nodes(Language, "root", "item")
+        .Select(node => node.Name == "root" ? node with { Selector = ".ant-tag-checkable-group" } : node).ToArray();
+
     private readonly IReadOnlyList<CheckableTagOption> _options = new[]
     {
-        new CheckableTagOption { Value = "Movies", Label = "Movies" },
-        new CheckableTagOption { Value = "Books", Label = "Books" },
-        new CheckableTagOption { Value = "Music", Label = "Music" },
-        new CheckableTagOption { Value = "Sports", Label = "Sports" },
+        new CheckableTagOption { Value = "Movies" },
+        new CheckableTagOption { Value = "Books" },
+        new CheckableTagOption { Value = "Music" },
+        new CheckableTagOption { Value = "Sports" },
     };
 }

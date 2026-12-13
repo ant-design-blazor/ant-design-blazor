@@ -111,6 +111,21 @@ namespace AntDesign
         /// </summary>
         [Parameter] public int ZIndex { get; set; } = 1070;
 
+        /// <summary>Render inside the nearest positioned ancestor without locking document scrolling.</summary>
+        [Parameter] public bool Inline { get; set; }
+
+        /// <summary>Show the arrow pointing to the target.</summary>
+        [Parameter] public bool Arrow { get; set; } = true;
+
+        /// <summary>Panel placement when a step does not specify one.</summary>
+        [Parameter] public Placement Placement { get; set; } = Placement.Bottom;
+
+        /// <summary>Custom content for the close button.</summary>
+        [Parameter] public RenderFragment CloseIcon { get; set; }
+
+        private ElementReference _container;
+        private bool _renderedInline;
+        private object _renderedTarget;
         private DomRect _targetRect;
         private decimal _panelWidth = 520;
         private decimal _panelHeight = 180;
@@ -133,12 +148,13 @@ namespace AntDesign
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {
             await base.OnAfterRenderAsync(firstRender);
-            if (Open && !_bodyScrollLocked)
+            var lockScroll = Open && CurrentStep != null && !Inline;
+            if (lockScroll && !_bodyScrollLocked)
             {
                 await JsInvokeAsync(JSInteropConstants.DisableBodyScroll);
                 _bodyScrollLocked = true;
             }
-            else if (!Open && _bodyScrollLocked)
+            else if (!lockScroll && _bodyScrollLocked)
             {
                 await JsInvokeAsync(JSInteropConstants.EnableBodyScroll, false);
                 _bodyScrollLocked = false;
@@ -150,9 +166,12 @@ namespace AntDesign
             {
                 _needsPanelMeasure = false;
                 var panelRect = await JsInvokeAsync<DomRect>(JSInteropConstants.GetBoundingClientRect, Ref);
-                var viewport = await JsInvokeAsync<AntDesign.JsInterop.Window>(JSInteropConstants.GetWindow);
-                _viewportWidth = viewport?.InnerWidth ?? 0;
-                _viewportHeight = viewport?.InnerHeight ?? 0;
+                if (!Inline)
+                {
+                    var viewport = await JsInvokeAsync<AntDesign.JsInterop.Window>(JSInteropConstants.GetWindow);
+                    _viewportWidth = viewport?.InnerWidth ?? 0;
+                    _viewportHeight = viewport?.InnerHeight ?? 0;
+                }
                 if (panelRect != null && panelRect.Width > 0 && panelRect.Height > 0)
                 {
                     _panelWidth = panelRect.Width;
@@ -162,16 +181,28 @@ namespace AntDesign
                 return;
             }
 
-            if (_renderedCurrent == Current) return;
-
-            if (!HasTarget)
-            {
-                _renderedCurrent = Current;
-                return;
-            }
+            var target = GetTargetArgument();
+            if (_renderedCurrent == Current && _renderedInline == Inline && Equals(_renderedTarget, target)) return;
 
             _renderedCurrent = Current;
-            _targetRect = await JsInvokeAsync<DomRect>(JSInteropConstants.GetBoundingClientRect, GetTargetArgument());
+            _renderedInline = Inline;
+            _renderedTarget = target;
+            if (!HasTarget) return;
+
+            var rect = await JsInvokeAsync<DomRect>(JSInteropConstants.GetBoundingClientRect, target);
+            if (Inline && rect != null)
+            {
+                var container = await JsInvokeAsync<DomRect>(JSInteropConstants.GetBoundingClientRect, _container);
+                if (container != null)
+                {
+                    rect.X -= container.X;
+                    rect.Y -= container.Y;
+                    _viewportWidth = container.Width;
+                    _viewportHeight = container.Height;
+                }
+            }
+
+            _targetRect = rect;
             _needsPanelMeasure = true;
             await InvokeAsync(StateHasChanged);
         }
@@ -208,15 +239,16 @@ namespace AntDesign
         }
 
         protected string RootClass => $"ant-tour {(EffectiveType == TourType.Primary ? "ant-tour-primary " : string.Empty)}{Class} {GetSemanticClass("root")}".Trim();
+        private Placement EffectivePlacement => CurrentStep?.PlacementOverride ?? Placement;
         protected string PlacementClass => CurrentStep == null
             ? string.Empty
-            : $"ant-tour-placement-{GetCssPlacement(CurrentStep.Placement)}";
+            : $"ant-tour-placement-{GetCssPlacement(EffectivePlacement)}";
 
         private static string GetCssPlacement(Placement placement) => placement switch
         {
-            Placement.TopCenter => "Top",
-            Placement.BottomCenter => "Bottom",
-            _ => placement.ToString()
+            Placement.TopCenter => "top",
+            Placement.BottomCenter => "bottom",
+            _ => char.ToLowerInvariant(placement.ToString()[0]) + placement.ToString().Substring(1)
         };
 
         protected string RootStyle
@@ -224,13 +256,15 @@ namespace AntDesign
             get
             {
                 var semanticStyle = GetSemanticStyle("root");
-                if (CurrentStep == null) return GetComponentStyle("Tour", $"z-index:var(--ant-tour-z-index-popup, {ZIndex});{Style};{semanticStyle}");
+                var layer = Inline ? "position:absolute;pointer-events:auto;width:min(520px, calc(100% - 16px));max-width:fit-content;z-index:1"
+                    : ZIndex == 1070 ? "z-index:var(--ant-tour-z-index-popup, 1070)" : $"z-index:{ZIndex}";
+                if (CurrentStep == null) return GetComponentStyle("Tour", $"{layer};{Style};{semanticStyle}");
                 if (!HasTarget || _targetRect == null)
                 {
-                    return GetComponentStyle("Tour", $"z-index:var(--ant-tour-z-index-popup, {ZIndex});left:50%;top:50%;transform:translate(-50%, -50%);{Style};{semanticStyle}");
+                    return GetComponentStyle("Tour", $"{layer};left:50%;top:50%;transform:translate(-50%, -50%);{Style};{semanticStyle}");
                 }
-                var (left, top) = GetPopupPosition(_targetRect, CurrentStep.Placement);
-                return GetComponentStyle("Tour", $"z-index:var(--ant-tour-z-index-popup, {ZIndex});left:{left}px;top:{top}px;{Style};{semanticStyle}");
+                var (left, top) = GetPopupPosition(_targetRect, EffectivePlacement);
+                return GetComponentStyle("Tour", $"{layer};left:{left}px;top:{top}px;{Style};{semanticStyle}");
             }
         }
 
@@ -263,7 +297,9 @@ namespace AntDesign
         protected string RemainingWidth => $"calc(100% - {TargetRight}px)";
         protected string RemainingHeight => $"calc(100% - {TargetBottom}px)";
 
-        protected string MaskOverlayStyle => $"{EffectiveMaskStyle};z-index:calc(var(--ant-tour-z-index-popup, {ZIndex}) - 10);pointer-events:none;";
+        protected string MaskOverlayStyle => Inline
+            ? $"position:absolute;z-index:0;pointer-events:none;{EffectiveMaskStyle}"
+            : $"z-index:{(ZIndex == 1070 ? "calc(var(--ant-tour-z-index-popup, 1070) - 10)" : (ZIndex - 10).ToString())};pointer-events:none;{EffectiveMaskStyle}";
 
         protected string ArrowStyle
         {
@@ -271,8 +307,8 @@ namespace AntDesign
             {
                 if (_targetRect == null) return "left:50%;top:-4px;";
 
-                var (left, top) = GetPopupPosition(_targetRect, CurrentStep.Placement);
-                if (CurrentStep.Placement is Placement.Left or Placement.LeftTop or Placement.LeftBottom or
+                var (left, top) = GetPopupPosition(_targetRect, EffectivePlacement);
+                if (EffectivePlacement is Placement.Left or Placement.LeftTop or Placement.LeftBottom or
                     Placement.Right or Placement.RightTop or Placement.RightBottom)
                 {
                     return $"top:{_targetRect.Y + _targetRect.Height / 2 - top}px;";
@@ -330,6 +366,7 @@ namespace AntDesign
 
         protected async Task CloseAsync()
         {
+            var step = CurrentStep;
             Open = false;
             // A completed/closed tour starts from its first step the next time it opens.
             Current = 0;
@@ -338,6 +375,7 @@ namespace AntDesign
             _needsPanelMeasure = false;
             await CurrentChanged.InvokeAsync(0);
             await OpenChanged.InvokeAsync(false);
+            if (step != null) await step.OnClose.InvokeAsync();
             await OnClose.InvokeAsync(null);
         }
 

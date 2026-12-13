@@ -29,7 +29,22 @@ namespace AntDesign
         /// <summary>
         /// Placement of the panel relative to the target.
         /// </summary>
-        public Placement Placement { get; set; } = Placement.Bottom;
+        public Placement Placement
+        {
+            get => PlacementOverride ?? AntDesign.Placement.Bottom;
+            set => PlacementOverride = value;
+        }
+
+        internal Placement? PlacementOverride { get; private set; }
+
+        /// <summary>Overrides the tour arrow visibility for this step.</summary>
+        public bool? Arrow { get; set; }
+
+        /// <summary>Overrides the tour close button icon for this step.</summary>
+        public RenderFragment CloseIcon { get; set; }
+
+        /// <summary>Called when the user dismisses this step.</summary>
+        public EventCallback OnClose { get; set; }
         /// <summary>
         /// Overrides <see cref="Tour.Mask"/> for this step.
         /// </summary>

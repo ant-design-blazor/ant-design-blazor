@@ -21,6 +21,17 @@ const { build } = await require('tailwindcss').compile(`
 const docsBase = build([]);
 const keys = ['auto-complete', 'cascader', 'tree-select', 'select', 'date-picker', 'time-picker'];
 const additional = {
+  tag: { control: 'ant-tag', target: 'ant-tag-close-icon', width: 150, height: 42,
+    slots: ['ant-tag', 'ant-tag-icon', 'ant-tag-content', 'ant-tag-close-icon'] },
+  'tag-group': { component: 'tag', demo: '_semantic_group', control: 'ant-tag-checkable-group',
+    target: 'ant-tag-checkable-group-item', width: 292, height: 48,
+    slots: ['ant-tag-checkable-group', 'ant-tag-checkable-group-item', 'ant-tag-checkable-checked'] },
+  transfer: { control: 'ant-transfer', target: 'ant-transfer-section', hostWidth: 440, width: 472, height: 266,
+    slots: ['ant-transfer', 'ant-transfer-section', 'ant-transfer-list-header', 'ant-transfer-list-header-selected', 'ant-transfer-list-body',
+      'ant-transfer-list-content-item', 'ant-transfer-list-footer', 'ant-transfer-actions'] },
+  tour: { control: 'ant-tour', target: 'ant-tour-section', fitContainer: true,
+    slots: ['ant-tour', 'ant-tour-section', 'ant-tour-cover', 'ant-tour-header', 'ant-tour-title',
+      'ant-tour-description', 'ant-tour-footer', 'ant-tour-indicators', 'ant-tour-actions'] },
   'float-button': { control: 'ant-float-btn', target: 'ant-float-btn-content', width: 56, height: 72,
     slots: ['ant-float-btn', 'ant-float-btn-icon', 'ant-float-btn-content'] },
   'float-button-group': { component: 'float-button', demo: '_semantic_group', hostWidth: 40,
@@ -60,7 +71,7 @@ const bundle = await esbuild.build({
       build.onResolve({ filter: /^antd$/ }, () => ({ path: resolve(source, 'components/index.ts') }));
       build.onResolve({ filter: /\/(?:SemanticPreview|useLocale)$/ }, args => {
         if (args.importer.endsWith('SelectSemanticTemplate.tsx') || args.importer.endsWith('date-picker/demo/_semantic.tsx')
-          || /\/(input|mentions|color-picker|image|float-button)\/demo\/_semantic(_input|_group)?\.tsx$/.test(args.importer)) {
+          || /\/(input|mentions|color-picker|image|float-button|tag|tour|transfer)\/demo\/_semantic(_input|_group)?\.tsx$/.test(args.importer)) {
           return { path: args.path, namespace: 'host' };
         }
       });
@@ -128,6 +139,13 @@ try {
       }
       await page.evaluate(async () => { await document.fonts.ready; });
       await new Promise(resolve => setTimeout(resolve, 900));
+      if (['tag', 'tag-group', 'transfer', 'tour'].includes(key) && side === 'react') {
+        await page.$eval('main', (host, selector, [x, y]) => {
+          const box = host.querySelector('.' + selector).getBoundingClientRect();
+          host.style.left = parseFloat(host.style.left) + x - (box.x - Math.round(box.x)) + 'px';
+          host.style.top = parseFloat(host.style.top) + y - (box.y - Math.round(box.y)) + 'px';
+        }, control, originFraction);
+      }
       if (key === 'float-button-group' && side === 'react') {
         // The open menu is positioned above the trigger. Move only the outer host.
         await page.$eval('main', (host, [x, y]) => {

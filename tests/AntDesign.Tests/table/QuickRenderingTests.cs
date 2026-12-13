@@ -13,6 +13,12 @@ namespace AntDesign.Tests.Table
 {
     public class QuickRenderingTests : AntDesignTestBase
     {
+        public QuickRenderingTests()
+        {
+            JSInterop.SetupVoid(JSInteropConstants.TableComponentHelper.BindTableRowHover, _ => true).SetVoidResult();
+            JSInterop.SetupVoid(JSInteropConstants.TableComponentHelper.UnbindTableRowHover, _ => true).SetVoidResult();
+        }
+
         public sealed class Person
         {
             public string Name { get; set; } = string.Empty;

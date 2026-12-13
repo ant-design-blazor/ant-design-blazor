@@ -3,6 +3,20 @@
 
 @if (Open && CurrentStep != null)
 {
+    @if (Inline)
+    {
+        <div @ref="_container" style="position:absolute;inset:0;pointer-events:none;z-index:@ZIndex">@Overlay</div>
+    }
+    else
+    {
+        @Overlay
+    }
+}
+
+@code {
+    private RenderFragment DefaultActions => @<TourActions Current="@Current" Total="@Steps.Count" Type="@EffectiveType" Step="@CurrentStep" Previous="PreviousAsync" Next="NextAsync" />;
+
+    private RenderFragment Overlay => @<text>
     @if (EffectiveMask)
     {
         <div class="ant-tour-mask @GetSemanticClassAttribute("mask")" style="@($"{MaskOverlayStyle};{GetSemanticStyleAttribute("mask")}")">
@@ -36,65 +50,75 @@
         <div class="@TargetPlaceholderClass" style="@TargetPlaceholderStyle"></div>
     }
     <div class="@RootClass @PlacementClass" style="@RootStyle" id="@Id" tabindex="-1" @ref="Ref" @onkeydown="OnKeyDown">
-        @if (_targetRect != null)
+        @if (_targetRect != null && (CurrentStep.Arrow ?? Arrow))
         {
             <div class="ant-tour-arrow" style="@ArrowStyle" aria-hidden="true"></div>
         }
-        <div class="ant-tour-panel">
-            <div class="ant-tour-section @GetSemanticClassAttribute("section")" style="@GetSemanticStyleAttribute("section")">
-                @if (EffectiveClosable)
-                {
-                    <button type="button" class="ant-tour-close @GetSemanticClassAttribute("close")" style="@GetSemanticStyleAttribute("close")" aria-label="Close" @onclick="CloseAsync">×</button>
-                }
-                @if (CurrentStep.Cover != null)
-                {
-                    <div class="ant-tour-cover @GetSemanticClassAttribute("cover")" style="@GetSemanticStyleAttribute("cover")">@CurrentStep.Cover</div>
-                }
-                @if (CurrentStep.Title != null)
-                {
-                    <div class="ant-tour-header @GetSemanticClassAttribute("header")" style="@GetSemanticStyleAttribute("header")"><div class="ant-tour-title @GetSemanticClassAttribute("title")" style="@GetSemanticStyleAttribute("title")">@CurrentStep.Title</div></div>
-                }
-                @if (CurrentStep.Description != null)
-                {
-                    <div class="ant-tour-description @GetSemanticClassAttribute("description")" style="@GetSemanticStyleAttribute("description")">@CurrentStep.Description</div>
-                }
-                <div class="ant-tour-footer @GetSemanticClassAttribute("footer")" style="@GetSemanticStyleAttribute("footer")">
-                    @if (Steps.Count > 1)
+        <div class="ant-tour-container" role="tooltip">
+            <div class="ant-tour-panel">
+                <div class="ant-tour-section @GetSemanticClassAttribute("section")" style="@GetSemanticStyleAttribute("section")">
+                    @if (EffectiveClosable)
                     {
-                        <div class="ant-tour-indicators @GetSemanticClassAttribute("indicators")" style="@GetSemanticStyleAttribute("indicators")">
-                            @if (IndicatorsRender != null)
+                        <button type="button" class="ant-tour-close @GetSemanticClassAttribute("close")" style="@GetSemanticStyleAttribute("close")" aria-label="Close" @onclick="CloseAsync">
+                            @if ((CurrentStep.CloseIcon ?? CloseIcon) is { } icon)
                             {
-                                @IndicatorsRender((Current, Steps.Count))
+                                @icon
                             }
                             else
                             {
-                                @for (var i = 0; i < Steps.Count; i++)
+                                <Icon Type="close" />
+                            }
+                        </button>
+                    }
+                    @if (CurrentStep.Cover != null)
+                    {
+                        <div class="ant-tour-cover @GetSemanticClassAttribute("cover")" style="@GetSemanticStyleAttribute("cover")">@CurrentStep.Cover</div>
+                    }
+                    @if (CurrentStep.Title != null)
+                    {
+                        <div class="ant-tour-header @GetSemanticClassAttribute("header")" style="@GetSemanticStyleAttribute("header")"><div class="ant-tour-title @GetSemanticClassAttribute("title")" style="@GetSemanticStyleAttribute("title")">@CurrentStep.Title</div></div>
+                    }
+                    @if (CurrentStep.Description != null)
+                    {
+                        <div class="ant-tour-description @GetSemanticClassAttribute("description")" style="@GetSemanticStyleAttribute("description")">@CurrentStep.Description</div>
+                    }
+                    <div class="ant-tour-footer @GetSemanticClassAttribute("footer")" style="@GetSemanticStyleAttribute("footer")">
+                        @if (Steps.Count > 1)
+                        {
+                            <div class="ant-tour-indicators @GetSemanticClassAttribute("indicators")" style="@GetSemanticStyleAttribute("indicators")">
+                                @if (IndicatorsRender != null)
                                 {
-                                    <span class="ant-tour-indicator @(i == Current ? "ant-tour-indicator-active" : string.Empty) @GetSemanticClassAttribute("indicator")" style="@GetSemanticStyleAttribute("indicator")"></span>
+                                    @IndicatorsRender((Current, Steps.Count))
                                 }
+                                else
+                                {
+                                    @for (var i = 0; i < Steps.Count; i++)
+                                    {<span class="ant-tour-indicator @(i == Current ? "ant-tour-indicator-active" : string.Empty) @GetSemanticClassAttribute("indicator")" style="@GetSemanticStyleAttribute("indicator")"></span>}
+                                }
+                            </div>
+                        }
+                        <div class="ant-tour-actions @GetSemanticClassAttribute("actions")" style="@GetSemanticStyleAttribute("actions")">
+                            @if (ActionsRender != null)
+                            {
+                                @ActionsRender(new TourActionsRenderContext
+                                {
+                                    Current = Current,
+                                    Total = Steps.Count,
+                                    Close = CloseAsync,
+                                    Next = NextAsync,
+                                    Previous = PreviousAsync,
+                                    Origin = DefaultActions
+                                })
+                            }
+                            else
+                            {
+                                @DefaultActions
                             }
                         </div>
-                    }
-                    <div class="ant-tour-actions @GetSemanticClassAttribute("actions")" style="@GetSemanticStyleAttribute("actions")">
-                        @if (ActionsRender != null)
-                        {
-                            @ActionsRender(new TourActionsRenderContext
-                            {
-                                Current = Current,
-                                Total = Steps.Count,
-                                Close = CloseAsync,
-                                Next = NextAsync,
-                                Previous = PreviousAsync,
-                                Origin = @<TourActions Current="@Current" Total="@Steps.Count" Type="@EffectiveType" Step="@CurrentStep" Previous="PreviousAsync" Next="NextAsync" />
-                            })
-                        }
-                        else
-                        {
-                            <TourActions Current="@Current" Total="@Steps.Count" Type="@EffectiveType" Step="@CurrentStep" Previous="PreviousAsync" Next="NextAsync" />
-                        }
                     </div>
                 </div>
             </div>
         </div>
     </div>
+    </text>;
 }

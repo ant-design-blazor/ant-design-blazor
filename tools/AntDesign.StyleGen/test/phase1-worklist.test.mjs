@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readTables, inspectPage, imageTableResolver } from '../src/phase1-worklist.mjs';
+import { readTables, inspectPage, imageTableResolver, nestedTableResolver } from '../src/phase1-worklist.mjs';
 import { compareTokens } from '../src/verify-preview-tokens.mjs';
 
 test('Public API audit preserves nested fields, methods and deprecations but ignores code and FAQ', () => {
@@ -60,4 +60,29 @@ public class Unrelated { public double MaxScale { get; set; } }`;
   assert.equal(group('onOpenChange').shape, true);
   assert.equal(resolve({ heading: 'PreviewType', key: 'onOpenChange' }).shape, false);
   assert.equal(imageTableResolver(image, '', options)({ heading: 'PreviewGroupType', key: 'minScale' }).target, null);
+});
+
+test('Tour and Transfer template parameters must exist on the nested owner', () => {
+  const resolve = nestedTableResolver(`public sealed class TourStep
+{
+    public object Target { get; set; }
+    public bool? Arrow { get; set; }
+}
+public sealed class Tour
+{
+    public bool Keyboard { get; set; }
+}`, `public sealed class TransferSidePanelContext<TItem>
+{
+    public IReadOnlyList<TItem> FilteredItems => DataSource;
+    public Task SelectItemAsync(string key, bool selected) => Task.CompletedTask;
+    public async Task OnItemSelectAll(IEnumerable<string> keys, bool selected) { }
+}`);
+  const step = key => resolve('tour', { heading: 'TourStep', key });
+  const panel = key => resolve('transfer', { heading: 'Render Props', key });
+  assert.deepEqual(step('target'), { target: 'TourStep.Target', shape: true });
+  assert.equal(step('keyboard').target, null);
+  assert.equal(panel('filteredItems').target, 'TransferSidePanelContext.FilteredItems');
+  assert.equal(panel('onItemSelect').target, 'TransferSidePanelContext.SelectItemAsync');
+  assert.equal(panel('onItemSelectAll').target, 'TransferSidePanelContext.OnItemSelectAll');
+  assert.equal(resolve('transfer', { heading: 'Transfer', key: 'disabled' }), null);
 });

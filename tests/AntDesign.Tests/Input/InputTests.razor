@@ -259,6 +259,24 @@
     }
 
     [Fact]
+    public async Task BindOnInput_updates_on_paste_and_waits_for_composition_end()
+    {
+        var changes = new List<string>();
+        var cut = Render<AntDesign.Input<string>>(@<AntDesign.Input TValue="string" BindOnInput DebounceMilliseconds="0" ValueChanged="changes.Add" />);
+        cut.Find("input").Input("pasted");
+        changes.Should().Equal("pasted");
+        cut.Find("input").KeyUp(string.Empty);
+        changes.Should().Equal("pasted");
+
+        cut.Instance.OnCompositionStart(default);
+        cut.Find("input").Input("zhong");
+        cut.Find("input").Input("中");
+        changes.Should().Equal("pasted");
+        await cut.InvokeAsync(() => cut.Instance.OnCompositionEnd(default));
+        changes.Should().Equal("pasted", "中");
+    }
+
+    [Fact]
     public async Task Input_with_bindOnInput()
     {
         //Arrange

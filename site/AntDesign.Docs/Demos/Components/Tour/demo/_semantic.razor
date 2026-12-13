@@ -1,13 +1,15 @@
 @using AntDesign.Docs.Components
 
-<SemanticDomPreview Component="tour">
-    <Button Type="ButtonType.Primary" OnClick="() => _open = true">Start tour</Button>
-    <span class="demo-tour-target" @ref="_target">Target element</span>
-    <Tour Open="_open" Steps="_steps" ClassNames="_classNames" Styles="_styles" />
+<SemanticDomPreview Component="tour" LocalPopup>
+    <div style="position:relative;isolation:isolate;width:100%;height:600px;display:grid;place-items:center;overflow:hidden">
+        <span @ref="_target"><Button OnClick="() => _open = true">Show</Button></span>
+        <Tour @bind-Open="_open" Inline ZIndex="1" Steps="_steps" ClassNames="Markers.Classes" Styles="Markers.Styles" />
+    </div>
 </SemanticDomPreview>
 
 @code {
-    private bool _open;
+    private static readonly SemanticMarkers Markers = new("tour");
+    private bool _open = true;
     private ElementReference _target;
 
     private IReadOnlyList<TourStep> _steps => new[]
@@ -15,23 +17,16 @@
         new TourStep
         {
             Target = _target,
-            Title = @<span>Semantic DOM slots</span>,
-            Description = @<span>Each slot accepts a class name and inline style.</span>
-        }
+            Title = @<text>Hello World!</text>,
+            Description = @<text>Hello World?!</text>,
+            Cover = @<img alt="tour.png" style="width:360px;max-width:100%" src="https://user-images.githubusercontent.com/5378891/197385811-55df8480-7ff4-44bd-9d43-a7dade598d70.png" />
+        },
+        new TourStep { Target = _target, Title = @<text>Save</text>, Description = @<text>Save your changes.</text> }
     };
 
-    private static readonly Dictionary<string, string> _classNames = new()
+    protected override void OnAfterRender(bool firstRender)
     {
-        ["root"] = "demo-tour-root",
-        ["section"] = "demo-tour-section",
-        ["title"] = "demo-tour-title",
-        ["description"] = "demo-tour-description",
-        ["actions"] = "demo-tour-actions"
-    };
-
-    private static readonly Dictionary<string, string> _styles = new()
-    {
-        ["section"] = "outline: 1px dashed var(--ant-color-primary)",
-        ["title"] = "color: var(--ant-color-primary)"
-    };
+        // Element references become available after the first interactive render.
+        if (firstRender) StateHasChanged();
+    }
 }
