@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace AntDesign
 {
-    public class Title : TypographyBase
+    public partial class Title : TypographyBase
     {
         protected override string HtmlType => "h" + Level;
 

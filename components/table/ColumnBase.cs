@@ -13,7 +13,7 @@ using Microsoft.AspNetCore.Components.Rendering;
 
 namespace AntDesign
 {
-    public class ColumnBase : AntDomComponentBase, IColumn
+    public partial class ColumnBase : AntDomComponentBase, IColumn
     {
         private readonly Dictionary<string, object> _registeredParameters = new(StringComparer.Ordinal);
 

@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace AntDesign
 {
-    public class PropertyColumn<TItem, TProp> : Column<TProp>
+    public partial class PropertyColumn<TItem, TProp> : Column<TProp>
     {
         /// <summary>
         /// Defines the value to be displayed in this column's cells.

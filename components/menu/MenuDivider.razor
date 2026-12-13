@@ -1,16 +1,14 @@
-﻿@namespace AntDesign
+@namespace AntDesign
 @inherits AntDomComponentBase
 
 <li @attributes="AdditionalAttributes" Class="@ClassMapper.Class"></li>
 
 @code {
-    [CascadingParameter]
-    public Menu RootMenu { get; set; }
 
     private void setClass()
-    {        
+    {
         ClassMapper.Clear()
-            .Add($"{RootMenu.PrefixCls}-item-divider");            
+            .Add($"{RootMenu.PrefixCls}-item-divider");
     }
 
     protected override void OnInitialized()
@@ -19,4 +17,4 @@
         base.OnInitialized();
     }
 
-} 
+}

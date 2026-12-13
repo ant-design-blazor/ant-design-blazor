@@ -6,7 +6,7 @@ using System.Linq;
 
 namespace AntDesign
 {
-    public class EnumCheckboxGroup<TEnum> : CheckboxGroup<TEnum>
+    public partial class EnumCheckboxGroup<TEnum> : CheckboxGroup<TEnum>
     {
         public EnumCheckboxGroup()
         {

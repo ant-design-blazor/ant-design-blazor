@@ -17,3 +17,7 @@ Use `ComponentPropsProvider` when a component renders child components internall
 - Props are merged in the order: outer provider, inner provider, then the id-specific entry. A later props object changes only the properties explicitly assigned to it.
 
 One provider can contain multiple props types, while every `XxxProps` object remains strongly typed.
+
+## Custom components
+
+Custom components must use the code-behind style: declare the `partial` component class in a `.razor.cs` file and place its `[Parameter]` properties in that C# file. The generator creates matching `XxxProps` properties for public parameters declared by the component and its base classes. Parameters declared inside a `.razor` file's `@code` block are not discovered.
