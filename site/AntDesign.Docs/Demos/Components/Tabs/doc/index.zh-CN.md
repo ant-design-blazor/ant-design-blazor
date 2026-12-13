@@ -48,6 +48,11 @@ Ant Design 依次提供了三级选项卡，分别用于不同的场景。
 | TabPosition | 页签位置，可选值有 | TabPosition | `TabPosition.Top` |
 | Type | 页签的基本样式，可选 类型 | TabType | `TabType.Line` |
 | Indicator | 自定义 ink-bar 的尺寸和对齐方式。对应 React `indicator`。 | TabsIndicator | - |
+| More | 配置溢出菜单的 `Icon`、`Trigger`、`Placement`、`Open`、`OnOpenChange` 和 `PopupRender`。 | TabsMore | - |
+| AddIcon | 可编辑卡片的新增图标。 | RenderFragment | - |
+| RemoveIcon | 可编辑卡片的默认关闭图标。 | RenderFragment | - |
+| DestroyOnHidden | 销毁隐藏面板的内容，强制渲染时除外。 | bool | false |
+| GetPopupContainer | 返回溢出菜单挂载容器。 | Func&lt;ElementReference, ElementReference&gt; | - |
 | MorePopupRender | 自定义溢出页签弹出内容。 | RenderFragment&lt;TabsMoreContext&gt; | - |
 | ClassNames / Styles | 自定义页签根节点、header、item、indicator、body、content、remove 按钮和溢出弹窗的 class 与内联样式。 | IReadOnlyDictionary&lt;string, string&gt; | - |
 | OnChange / ActiveKeyChanged | 当前页签变化时触发；`ActiveKeyChanged` 可与 `@bind-ActiveKey` 绑定。对应 React `onChange(activeKey)`。 | EventCallback&lt;string&gt; | - |
@@ -67,6 +72,9 @@ Ant Design 依次提供了三级选项卡，分别用于不同的场景。
 | ----------- | ------------------------- | ----------------- | ------ |
 | ForceRender | 被隐藏时是否渲染 DOM 结构 | boolean           | false  |
 | Disabled | 禁用此页签。对应 React `disabled`。 | bool | false |
+| Icon | 标题前的图标。 | RenderFragment | - |
+| CloseIcon | 覆盖当前页签的关闭图标。 | RenderFragment | - |
+| DestroyOnHidden | 覆盖当前面板的隐藏销毁策略。 | bool? | null |
 | Closable | 在 `Tabs.Type` 为 `TabType.EditableCard` 时，页签是否可以关闭 | boolean | true |
 | OnClosing | 页签关闭前触发的回调，可将 `CloseEventArgs.Cancel` 设置为 `true` 以阻止关闭 | `EventCallback<CloseEventArgs<MouseEventArgs>>` | 无 |
 | Key         | 对应 ActiveKey            | string            | 无     |
@@ -75,4 +83,4 @@ Ant Design 依次提供了三级选项卡，分别用于不同的场景。
 | ChildContent | 页签面板内容。对应 React `children`。 | RenderFragment | - |
 | TabContextMenu | 自定义页签右键菜单模板。Blazor 扩展。 | RenderFragment&lt;TabPane&gt; | - |
 
-React 的 `items` 数组通过组合 `<Tabs>` 与 `<TabPane>` 子组件实现。React `destroyOnHidden` / 已弃用的 `destroyInactiveTabPane`、`getPopupContainer`、`moreIcon`、`popupClassName` 和 `locale` 暂无直接 Blazor 参数；非激活面板遵循 Blazor Tabs 当前的渲染行为。React `renderTabBar` 替换回调暂不支持；可使用 `TabBarExtraContent`、`MorePopupRender`、`ClassNames` 和 `Styles` 进行已有范围内的自定义。React editable-card 的 `addIcon` 可通过标签栏自定义内容近似实现，但没有专用的 `AddIcon` 参数。
+React 的 `items` 使用 `Tabs` 和 `TabPane` 组合实现。使用 `Tab` 或 `TabTemplate` 设置标题，使用 `ClassNames["popup.root"]` 设置浮层类名。可通过 `TabBarExtraContent` 添加操作。目前不支持用 `renderTabBar` 替换整个标签栏。

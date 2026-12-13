@@ -90,6 +90,86 @@ async function inspectControl(component, instance = 0) {
     }
   };
 
+  if (['menu', 'tabs', 'slider'].includes(component)) {
+    const get = selector => content.querySelector(selector);
+    const items = () => [...root.querySelectorAll('li[data-semantic-node]')];
+    const verify = async (mode, count) => {
+      await waitFor(() => items().length === count, mode + ' slot count');
+      for (const item of items()) {
+        const suffix = item.dataset.semanticNode.replaceAll('.', '-');
+        const targets = [...content.querySelectorAll(item.dataset.selector)];
+        if (!targets.length || targets.some(el => !el.classList.contains('semantic-mark-' + suffix)
+          || el.style.getPropertyValue('--semantic-mark-' + suffix).trim() !== '1')) {
+          throw new Error(mode + ' wrong semantic targets for ' + suffix);
+        }
+        if (component === 'menu' && ['item', 'itemIcon', 'itemContent', 'itemTitle', 'list'].includes(suffix)
+          && targets.some(t => t.closest('.ant-menu-sub'))) throw new Error('Root rule includes submenu ' + suffix);
+      }
+      await checkSlots(items(), mode, () => true);
+    };
+    if (component === 'menu') {
+      for (const [index, mode] of ['horizontal', 'vertical', 'inline'].entries()) {
+        if (index) get('.ant-segmented').querySelectorAll('input')[index].click();
+        const popup = '.ant-menu-submenu-popup';
+        await waitFor(() => get('.ant-menu-root.ant-menu-' + mode) && get('.ant-menu-sub .ant-menu-item')?.offsetWidth
+          && (mode === 'inline' ? !get(popup) : get(popup)?.offsetWidth), mode + ' submenu');
+        await verify(mode, [10, 12, 11][index]);
+        get('.ant-menu-sub .ant-menu-item').click();
+        await waitFor(() => get('.ant-menu-sub .ant-menu-item-selected')?.textContent.includes('Option 1'), mode + ' selection');
+        get('.ant-menu-root > .ant-menu-item').click();
+        await waitFor(() => get('.ant-menu-root > .ant-menu-item-selected'), mode + ' root selection');
+      }
+    } else if (component === 'tabs') {
+      const popup = '.ant-tabs-dropdown';
+      const option = n => get(popup + ' [role=option][id$="-popup-' + n + '"]');
+      await waitFor(() => option(29)?.offsetWidth, 'Overflow menu opening');
+      if (option(28)?.getAttribute('aria-disabled') !== 'true') throw new Error('Missing disabled tab');
+      const panel = get('.ant-tabs-body-holder > .ant-tabs-body > .ant-tabs-content-active[role=tabpanel]');
+      if (!panel || !panel.parentElement.classList.contains('semantic-mark-body')) throw new Error('Tabs body/content hierarchy');
+      if (!get('[id="' + option(29).getAttribute('aria-controls') + '"][role=tabpanel]')) throw new Error('Overflow aria-controls');
+      const tab = get('.ant-tabs-tab-active');
+      const matches = () => Math.abs(get('.ant-tabs-ink-bar').getBoundingClientRect().width - tab.getBoundingClientRect().width) <= 1;
+      await waitFor(matches, 'Indicator missing card borders');
+      // Change a tab's intrinsic width without a window resize, as happens on font or token changes.
+      const width = tab.offsetWidth;
+      tab.style.minWidth = (width + 40) + 'px';
+      await waitFor(() => tab.offsetWidth >= width + 40 && matches(), 'Indicator did not grow with tab');
+      tab.style.removeProperty('min-width');
+      await waitFor(() => tab.offsetWidth < width + 40 && matches(), 'Indicator did not shrink with tab');
+      const tabs = get('.ant-tabs');
+      const hidden = () => get(popup).querySelectorAll('[role=option]').length;
+      const before = hidden();
+      const previousWidth = tabs.style.width;
+      tabs.style.width = '55%';
+      await waitFor(() => hidden() > before, 'Overflow menu did not grow on resize');
+      tabs.style.width = previousWidth;
+      await waitFor(() => hidden() === before, 'Overflow menu did not reset on resize');
+      await verify(component, 8);
+      option(28).click();
+      if (get('.ant-tabs-content-active').textContent.trim() !== 'Content of tab 1') throw new Error('Disabled tab activated');
+      option(29).click();
+      await waitFor(() => get('.ant-tabs-content-active').textContent.trim() === 'Content of tab 29', 'Overflow selection');
+      await waitFor(() => option(1)?.offsetWidth, 'Overflow list did not follow the active tab');
+      option(1).click();
+      await waitFor(() => get('.ant-tabs-content-active').textContent.trim() === 'Content of tab 1', 'Return to tab 1');
+      const remove = '.ant-tabs-dropdown-menu-item-remove';
+      await waitFor(() => option(29)?.querySelector(remove), 'Overflow close action');
+      if (option(28)?.querySelector(remove)) throw new Error('Disabled tab has a close action');
+      option(29).querySelector(remove).click();
+      await waitFor(() => !option(29) && get('.ant-tabs-nav-list').querySelectorAll('.ant-tabs-tab').length === 29,
+        'Overflow close did not remove the pane');
+      if (!get('.ant-tabs-content-active').textContent.includes('Content of tab 1')) throw new Error('Close selected the pane');
+    } else {
+      await verify(component, 5);
+      const rail = get('.ant-slider-rail').getBoundingClientRect();
+      for (const [cls, left, width] of [['tracks', 0.2, 0.3], ['track-1', 0.2, 0.1], ['track-2', 0.3, 0.2]]) {
+        const bar = get('.ant-slider-' + cls).getBoundingClientRect();
+        if (!bar.height || Math.abs(bar.left - rail.left - rail.width * left) > 1 || Math.abs(bar.width - rail.width * width) > 1)
+          throw new Error('Incorrect slider range for ' + cls);
+      }
+    }
+    return checked;
+  }
   if (['tag', 'tour', 'transfer'].includes(component)) {
     const items = root.querySelectorAll('li[data-semantic-node]');
     const mode = instance ? 'group' : component;
@@ -580,6 +660,55 @@ async function checkMentionKeys(page) {
   await waitFor('clear', selector => document.querySelector(selector).value === '', input);
 }
 
+async function checkTabCard(page) {
+  const demo = '#components-tabs-demo-card-top';
+  await page.$eval(demo, el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const second = demo + ' .ant-tabs-tab:nth-child(2) [role=tab]';
+  await page.waitForSelector(second, { visible: true, timeout: 10000 });
+  await page.click(second);
+  await page.waitForFunction(selector => {
+    const root = document.querySelector(selector);
+    const panels = [...root.querySelectorAll('[role=tabpanel]')].filter(el => el.offsetWidth);
+    if (panels.length !== 1 || !panels[0].textContent.includes('Content of Tab Pane 2')) return false;
+    const style = name => getComputedStyle(root.querySelector(name));
+    const body = style('.ant-tabs-body');
+    return style('.ant-tabs-nav').marginBottom === '0px' && body.paddingTop === body.getPropertyValue('--ant-padding').trim()
+      && body.backgroundColor === style('.ant-tabs-tab-active').backgroundColor
+      && body.backgroundColor !== style('.card-container').backgroundColor;
+  }, { timeout: 5000 }, demo);
+}
+
+async function checkSlider(page) {
+  const root = '[data-semantic-component=slider] ';
+  const handle = root + '.ant-slider-handle-2';
+  const waitForValue = value => page.waitForFunction((selector, expected) =>
+    document.querySelector(selector)?.getAttribute('aria-valuenow') === String(expected),
+    { timeout: 4000 }, handle, value).catch(async () => {
+    const actual = await page.$$eval(root + '[role=slider]', els => els.map(el => el.getAttribute('aria-valuenow')));
+    throw new Error('Expected second handle at ' + value + ', actual values ' + actual.join(', '));
+  });
+  await page.$eval(handle, async el => {
+    el.scrollIntoView({ block: 'center', behavior: 'instant' });
+    el.focus({ preventScroll: true });
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+  const scroll = await page.evaluate(() => scrollY);
+  for (const [key, value] of [['ArrowRight', 31], ['PageUp', 33], ['ArrowLeft', 32], ['PageDown', 30]]) {
+    await page.keyboard.press(key);
+    await waitForValue(value);
+  }
+  if (Math.abs(await page.evaluate(() => scrollY) - scroll) > 1) throw new Error('Slider keys scrolled the document');
+  const { x, y, width } = await (await page.$(root + '.ant-slider-rail')).boundingBox();
+  await page.mouse.move(x + width * 0.3, y + 2);
+  await page.mouse.down();
+  await page.mouse.move(x + width * 0.4, y + 2, { steps: 6 });
+  await page.mouse.up();
+  await waitForValue(40);
+  const rail = await (await page.$(root + '.ant-slider-rail')).boundingBox();
+  await page.mouse.click(rail.x + rail.width * 0.32, rail.y + rail.height / 2);
+  await waitForValue(32);
+}
+
 const puppeteer = require('puppeteer');
 const isolated = endpoint === '--headless';
 const browser = isolated
@@ -614,14 +743,21 @@ try {
           && document.querySelector('#docs-theme-v6')?.href.endsWith('/' + value + '.css'),
           { timeout: 8000 }, theme);
       }
+      if (name === 'tabs') {
+        // The overflow menu mounts after the initial tab measurements.
+        await page.waitForSelector('[data-semantic-component="tabs"] .ant-tabs-dropdown [role=option]',
+          { visible: true, timeout: 10000 });
+      }
       data = await page.evaluate(inspectPreview);
-      if (['select', 'cascader', 'tree-select', 'auto-complete', 'date-picker', 'time-picker', 'input', 'mentions', 'color-picker', 'popover', 'image', 'float-button', 'carousel', 'tag', 'tour', 'transfer'].includes(name)) {
+      if (['select', 'cascader', 'tree-select', 'auto-complete', 'date-picker', 'time-picker', 'input', 'mentions', 'color-picker', 'popover', 'image', 'float-button', 'carousel', 'tag', 'tour', 'transfer', 'menu', 'tabs', 'slider'].includes(name)) {
         checkedSlots = await page.evaluate(inspectControl, name);
         if (name === 'float-button' || name === 'tag') {
           checkedSlots.push(...await page.evaluate(inspectControl, name, 1));
           if (name === 'float-button') await checkFloatButtonDemos(page);
         }
         if (name === 'transfer') await checkTransferDemos(page);
+        if (name === 'tabs') await checkTabCard(page);
+        if (name === 'slider') await checkSlider(page);
         if (['image', 'carousel', 'tour'].includes(name) && isolated && lang === 'en-US' && theme === 'light') {
           await checkPreviewThemes(page, name);
         }

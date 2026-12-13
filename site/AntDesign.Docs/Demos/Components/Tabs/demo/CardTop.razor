@@ -19,32 +19,31 @@
 </div>
 
 <style>
-    [data-theme='compact'] .card-container .ant-tabs-card .ant-tabs-content,
-    .card-container .ant-tabs-card .ant-tabs-content {
-        height: 120px;
-        margin-top: -16px;
+    .card-container {
+        background: var(--ant-color-bg-layout);
+        padding: var(--ant-padding-lg);
     }
 
-        [data-theme='compact'] .card-container .ant-tabs-card .ant-tabs-content .ant-tabs-tabpane,
-        .card-container .ant-tabs-card .ant-tabs-content .ant-tabs-tabpane {
-            background: #fff;
-            padding: 16px;
-        }
-
-    [data-theme='compact'] .card-container .ant-tabs-card .ant-tabs-bar,
-    .card-container .ant-tabs-card .ant-tabs-bar {
-        border-color: #fff;
+    .card-container .ant-tabs-card > .ant-tabs-body-holder > .ant-tabs-body {
+        padding: var(--ant-padding);
+        background: var(--ant-color-bg-container);
     }
 
-        [data-theme='compact'] .card-container .ant-tabs-card .ant-tabs-bar .ant-tabs-tab,
-        .card-container .ant-tabs-card .ant-tabs-bar .ant-tabs-tab {
-            border-color: transparent;
-            background: transparent;
-        }
+    .card-container .ant-tabs-card > .ant-tabs-nav {
+        margin: 0;
+    }
 
-        [data-theme='compact'] .card-container .ant-tabs-card .ant-tabs-bar .ant-tabs-tab-active,
-        .card-container .ant-tabs-card .ant-tabs-bar .ant-tabs-tab-active {
-            border-color: #fff;
-            background: #fff;
-        }
+    .card-container .ant-tabs-card > .ant-tabs-nav::before {
+        display: none;
+    }
+
+    .card-container .ant-tabs-card > .ant-tabs-nav .ant-tabs-nav-list > .ant-tabs-tab {
+        background: transparent;
+        border-color: transparent;
+    }
+
+    .card-container .ant-tabs-card > .ant-tabs-nav .ant-tabs-nav-list > .ant-tabs-tab-active {
+        border-color: var(--ant-color-border-bg);
+        background: var(--ant-color-bg-container);
+    }
 </style>

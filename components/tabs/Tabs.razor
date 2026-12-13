@@ -41,19 +41,22 @@
                         {
                             <button type="button" class="ant-tabs-nav-add" style="@_firstAddButtonStyle" aria-label="Add tab"
                                 @onclick="OnAddTab">
-                                <Icon Type="plus" />
+                                @if (AddIcon != null) { @AddIcon } else { <Icon Type="plus" /> }
                             </button>
                         }
                         <div class="@SemanticClass("indicator", _inkClassMapper.Class)" style="@SemanticStyle("indicator", _inkStyle)"></div>
                     </div>
                 </div>
-                <Dropdown @ref="_moreDropdown" OnVisibleChange="OnVisibleChange"
-                          OverlayClassName="@SemanticClass("popup.root", "ant-tabs-dropdown")"
+                <Dropdown @ref="_moreDropdown" OnOpenChange="OnVisibleChange" Open="@MoreOpen"
+                          Trigger="@(new[] { More?.Trigger ?? Trigger.Hover })" Placement="@(More?.Placement ?? Placement.BottomLeft)"
+                          GetPopupContainer="@GetPopupContainer"
+                          PopupWidthMode="content-only"
+                          OverlayClassName="@SemanticClass("popup.root", "ant-tabs-dropdown ant-tabs-css-var")"
                           OverlayStyle="@SemanticStyle("popup.root")">
                     <Overlay>
-                        @if (MorePopupRender != null)
+                        @if (PopupRenderer != null)
                         {
-                            @MorePopupRender(CreateMoreContext())
+                            @PopupRenderer(CreateMoreContext())
                         }
                         else
                         {
@@ -62,17 +65,22 @@
                             id="@($"rc-tabs-{Id}-more-popup")" role="listbox" aria-label="expanded dropdown">
                             @foreach (var pane in _invisibleTabs)
                             {
-                                <li class="ant-tabs-dropdown-menu-item @(pane.Disabled?$"ant-tabs-dropdown-menu-item-disabled":string.Empty)"
+                                <li @key="pane" tabindex="-1" data-menu-id="@($"rc-tabs-{Id}-more-popup-{pane.Key}")" class="ant-tabs-dropdown-menu-item @(pane.Disabled?$"ant-tabs-dropdown-menu-item-disabled":string.Empty)"
                                     id="@($"rc-tabs-{Id}-more-popup-{pane.Key}")" role="option" aria-disabled="@(pane.Disabled ? "true" : "false")"
-                                    aria-selected="@(pane.IsActive ? "true" : "false")" aria-controls="@pane.TabId"
-                                    @onclick="(e)=>HandleTabClick(pane)">
-                                    @if (pane.TabTemplate != null)
+                                    aria-selected="@(pane.IsActive ? "true" : "false")" aria-controls="@pane.PanelId"
+                                    @onclick="() => SelectOverflowTab(pane)">
+                                    <span>
+                                        @if (pane.Icon != null) { <span class="ant-tabs-tab-icon">@pane.Icon</span> }
+                                        @if (pane.TabTemplate != null) { @pane.TabTemplate }
+                                        else { @pane.Tab }
+                                    </span>
+                                    @if (Type == TabType.EditableCard && pane.Closable && !pane.Disabled)
                                     {
-                                        @pane.TabTemplate
-                                    }
-                                    else
-                                    {
-                                        @pane.Tab
+                                        <button type="button" aria-label="remove" tabindex="0" class="ant-tabs-dropdown-menu-item-remove"
+                                                @onclick="pane.OnCloseClick" @onclick:stopPropagation>
+                                            @if ((pane.CloseIcon ?? RemoveIcon) is { } icon) { @icon }
+                                            else { <Icon Type="close" /> }
+                                        </button>
                                     }
                                 </li>
                             }
@@ -82,9 +90,9 @@
                     <Unbound>
                         <div @ref="context.Current" class="@_operationClass" @onclick:preventDefault>
                             <button tabindex="0" class="ant-tabs-nav-more" id="@($"rc-tabs-{Id}-more")" aria-expanded="@(_moreDropdownVisible ? "true" : "false")"
-                                aria-haspopup="listbox" aria-controls="@($"rc-tabs-{Id}-more-popup")"
+                                aria-label="More tabs" aria-haspopup="listbox" aria-controls="@($"rc-tabs-{Id}-more-popup")"
                                 style="@_operationStyle" type="button">
-                                <Icon Type="ellipsis" />
+                                @if (More?.Icon != null) { @More.Icon } else { <Icon Type="ellipsis" /> }
                             </button>
                         </div>
                     </Unbound>
@@ -93,7 +101,7 @@
                 {
                     <button type="button" class="ant-tabs-nav-add" style="@_secondAddButtonStyle" aria-label="Add tab"
                         @onclick="OnAddTab">
-                        <Icon Type="plus" />
+                        @if (AddIcon != null) { @AddIcon } else { <Icon Type="plus" /> }
                     </button>
                 }
                 @if (TabBarExtraContent != null || TabBarExtraContentRight != null || (Card?.Extra != null && Card?.Title ==
@@ -115,8 +123,8 @@
 
     internal void RenderTabPanels(RenderTreeBuilder __builder)
     {
-        <div class="@SemanticClass("body", "ant-tabs-content-holder")" style="@SemanticStyle("body")" @ref="@_contentHolderRef">
-            <div class="@_contentClassMapper.Class">
+        <div class="ant-tabs-body-holder ant-tabs-content-holder" @ref="@_contentHolderRef">
+            <div class="@SemanticClass("body", _contentClassMapper.Class)" style="@SemanticStyle("body")">
                 @foreach (var tab in _tabs)
                 {
 					__builder.AddContent(tab.TabIndex, tab.RenderPane);

@@ -8,6 +8,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 using AntDesign.Core.Documentation;
+using AntDesign.Core.JsInterop.ObservableApi;
 using AntDesign.JsInterop;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
@@ -32,7 +33,7 @@ namespace AntDesign
     <seealso cref="TabPane" />
     */
     [Documentation(DocumentationCategory.Components, DocumentationType.DataDisplay, "https://gw.alipayobjects.com/zos/antfincdn/lkI2hNEDr2V/Tabs.svg", Columns = 1, Title = "Tabs", SubTitle = "标签页")]
-    public partial class Tabs : AntDomComponentBase
+    public partial class Tabs : AntDomComponentBase, IAsyncDisposable
     {
         [Inject]
         private IDomEventListener DomEventListener { get; set; }
@@ -151,6 +152,16 @@ namespace AntDesign
         /// <summary>Custom renderer for the overflow tabs popup.</summary>
         [Parameter]
         public RenderFragment<TabsMoreContext> MorePopupRender { get; set; }
+
+        [Parameter] public TabsMore More { get; set; }
+        [Parameter] public RenderFragment AddIcon { get; set; }
+        [Parameter] public RenderFragment RemoveIcon { get; set; }
+        [Parameter] public bool DestroyOnHidden { get; set; }
+        [Parameter] public Func<ElementReference, ElementReference> GetPopupContainer { get; set; }
+
+        private RenderFragment<TabsMoreContext> PopupRenderer => More?.PopupRender ?? MorePopupRender;
+        private bool MoreOpen => More?.Open == true && !IsOverflowed;
+
 
         /// <summary>Semantic class names keyed by root, header, item, indicator, body, content, remove, and popup.root.</summary>
         [Parameter]
@@ -300,6 +311,7 @@ namespace AntDesign
 
         private bool _shouldRender;
         private bool _afterFirstRender;
+        private bool _observingNav;
 
         private readonly ClassMapper _inkClassMapper = new ClassMapper();
         private readonly ClassMapper _contentClassMapper = new ClassMapper();
@@ -341,6 +353,8 @@ namespace AntDesign
 
             ClassMapper
                 .Add(PrefixCls)
+                .Add($"{PrefixCls}-css-var")
+                .If($"{PrefixCls}-editable", () => Type == TabType.EditableCard)
                 .Get(() => $"{PrefixCls}-{EffectiveTabPosition.ToString().ToLowerInvariant()}")
                 .If($"{PrefixCls}-line", () => Type == TabType.Line)
                 .If($"{PrefixCls}-editable-card", () => Type == TabType.EditableCard)
@@ -357,9 +371,9 @@ namespace AntDesign
                 .If($"{PrefixCls}-ink-bar-animated", () => InkBarAnimated);
 
             _contentClassMapper
-                .Add($"{PrefixCls}-content")
-                .Get(() => $"{PrefixCls}-content-{EffectiveTabPosition.ToString().ToLowerInvariant()}")
-                .If($"{PrefixCls}-content-animated", () => Animated);
+                .Add($"{PrefixCls}-body")
+                .Get(() => $"{PrefixCls}-body-{EffectiveTabPosition.ToString().ToLowerInvariant()}")
+                .If($"{PrefixCls}-body-animated", () => Animated);
 
             _tabsNavWarpPingClassMapper
                 .Add("ant-tabs-nav-wrap")
@@ -537,7 +551,7 @@ namespace AntDesign
             OnChange = async key =>
             {
                 var tab = _invisibleTabs.FirstOrDefault(x => x.Key == key && !x.Disabled);
-                if (tab != null) await HandleTabClick(tab);
+                if (tab != null) await SelectOverflowTab(tab);
             },
             OnClose = async () =>
             {
@@ -689,6 +703,14 @@ namespace AntDesign
                 _afterFirstRender = true;
             }
 
+            // The list can change independently of its viewport when a font or theme loads.
+            if (!_observingNav && _navListRef.Id != null && _navWarpRef.Id != null)
+            {
+                _observingNav = true;
+                await DomEventListener.AddResizeObserver(_navListRef, OnNavResize);
+                await DomEventListener.AddResizeObserver(_navWarpRef, OnNavResize);
+            }
+
             if (_afterFirstRender && _needUpdateScrollListPosition)
             {
                 await ResetSizes();
@@ -699,6 +721,15 @@ namespace AntDesign
 
             _shouldRender = false;
         }
+
+        private Task OnNavResize(List<ResizeObserverEntry> entries) => InvokeAsync(() =>
+        {
+            if (IsDisposed || _needUpdateScrollListPosition)
+                return;
+
+            UpdateTabsPosition();
+            StateHasChanged();
+        });
 
         [JSInvokable]
         public void HandleSwipe(string direction)
@@ -726,21 +757,29 @@ namespace AntDesign
         {
             try
             {
-                if (EnableSwipe)
+                if (_observingNav)
                 {
-                    await Js.InvokeVoidAsync("AntDesign.interop.touchHelper.dispose", _contentHolderRef);
-                    _dotNetHelper?.Dispose();
+                    await DomEventListener.DisposeResizeObserver(_navListRef);
+                    await DomEventListener.DisposeResizeObserver(_navWarpRef);
                 }
+
+                if (_dotNetHelper != null)
+                    await Js.InvokeVoidAsync("AntDesign.interop.touchHelper.dispose", _contentHolderRef);
             }
-            catch (Exception ex)
+            catch (JSDisconnectedException)
             {
-                Console.WriteLine($"Error disposing tabs: {ex.Message}");
+                // The host has already disconnected.
+            }
+            finally
+            {
+                _dotNetHelper?.Dispose();
+                Dispose();
             }
         }
 
         protected override void Dispose(bool disposing)
         {
-            DomEventListener.DisposeExclusive();
+            if (disposing) DomEventListener?.Dispose();
             _tabs.Clear();
             _invisibleTabs.Clear();
             base.Dispose(disposing);
@@ -865,6 +904,7 @@ namespace AntDesign
             _renderedActivePane = null;
 
             SetNavListStyle();
+            if (MoreOpen || _moreDropdownVisible) UpdateOverflowItems();
 
             StateHasChanged();
             if (OnTabScroll.HasDelegate)
@@ -925,7 +965,8 @@ namespace AntDesign
 
             if (IsHorizontal)
             {
-                var originSize = (int)_activeTabElement.ClientWidth;
+                // The ink bar spans the border box, including both edges of a card tab.
+                var originSize = (int)_activeTabElement.OffsetWidth;
                 var indicatorSize = Indicator?.Size?.Invoke(originSize) ?? originSize;
                 indicatorSize = Math.Max(0, Math.Min(originSize, indicatorSize));
                 var indicatorOffset = Indicator?.Align switch
@@ -958,7 +999,7 @@ namespace AntDesign
             }
             else
             {
-                var originSize = (int)_activeTabElement.ClientHeight;
+                var originSize = (int)_activeTabElement.OffsetHeight;
                 var indicatorSize = Indicator?.Size?.Invoke(originSize) ?? originSize;
                 indicatorSize = Math.Max(0, Math.Min(originSize, indicatorSize));
                 var indicatorOffset = Indicator?.Align switch
@@ -978,6 +1019,8 @@ namespace AntDesign
                 }
             }
 
+            if (MoreOpen || _moreDropdownVisible) UpdateOverflowItems();
+
             if (IsTabbedCard)
             {
                 Card.Refresh();
@@ -996,15 +1039,23 @@ namespace AntDesign
             _shouldRender = true;
         }
 
-        private void OnVisibleChange(bool visible)
+        private async Task OnVisibleChange(bool visible)
         {
             _moreDropdownVisible = visible;
-            if (!visible)
-            {
-                _invisibleTabs.Clear();
-                return;
-            }
+            if (visible) UpdateOverflowItems();
+            _shouldRender = true;
+            if (More != null) await More.OnOpenChange.InvokeAsync(visible);
+        }
 
+        private async Task SelectOverflowTab(TabPane pane)
+        {
+            if (pane.Disabled) return;
+            await HandleTabClick(pane);
+            if (More?.Open != true) await _moreDropdown.Close();
+        }
+
+        private void UpdateOverflowItems()
+        {
             int invisibleHeadCount;
             int visibleCount;
 
@@ -1022,7 +1073,7 @@ namespace AntDesign
             }
 
             _invisibleTabs = _tabs.ToList();
-            if (invisibleHeadCount + visibleCount <= _invisibleTabs.Count)
+            if (visibleCount > 0 && invisibleHeadCount + visibleCount <= _invisibleTabs.Count)
             {
                 _invisibleTabs.RemoveRange(invisibleHeadCount, visibleCount);
             }

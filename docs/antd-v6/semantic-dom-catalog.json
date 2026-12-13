@@ -1299,31 +1299,31 @@
       "nodes": [
         {
           "name": "item",
-          "selector": ".ant-menu-item",
+          "selector": ".ant-menu-root .ant-menu-item:not(.ant-menu-sub *)",
           "description": "条目元素，包含相对定位、块级显示、外边距、空白符处理、光标样式、过渡动画等菜单项的基础交互样式",
           "version": "6.0.0"
         },
         {
           "name": "itemContent",
-          "selector": ".ant-menu-title-content",
+          "selector": ".ant-menu-root .ant-menu-title-content:not(.ant-menu-sub *)",
           "description": "条目内容元素，包含菜单项内容的布局和排版样式",
           "version": "6.0.0"
         },
         {
           "name": "itemIcon",
-          "selector": ".ant-menu-item-icon",
+          "selector": ".ant-menu-root .ant-menu-item-icon:not(.ant-menu-sub *)",
           "description": "图标元素，包含最小宽度、字体大小、过渡动画、图标重置样式，以及与文本的间距控制",
           "version": "6.0.0"
         },
         {
           "name": "itemTitle",
-          "selector": ".ant-menu-item-group-title",
+          "selector": ".ant-menu-root .ant-menu-item-group-title:not(.ant-menu-sub *)",
           "description": "菜单标题元素(horizontal 模式不生效)，包含标题文字的样式和布局",
           "version": "6.0.0"
         },
         {
           "name": "list",
-          "selector": ".ant-menu-item-group-list",
+          "selector": ".ant-menu-root .ant-menu-item-group-list:not(.ant-menu-sub *)",
           "description": "菜单列表元素(horizontal 模式不生效)，包含菜单列表的布局和容器样式",
           "version": "6.0.0"
         },
@@ -1341,37 +1341,37 @@
         },
         {
           "name": "root",
-          "selector": ".ant-menu",
+          "selector": ".ant-menu-root",
           "description": "根元素，包含菜单容器的基础样式和布局",
           "version": "6.0.0"
         },
         {
           "name": "subMenu.item",
-          "selector": ".ant-menu-item",
+          "selector": ".ant-menu-sub .ant-menu-item",
           "description": "子菜单单项元素，包含子菜单项的样式和交互效果",
           "version": "6.0.0"
         },
         {
           "name": "subMenu.itemContent",
-          "selector": ".ant-menu-title-content",
+          "selector": ".ant-menu-sub .ant-menu-title-content",
           "description": "子菜单条目内容元素，包含子菜单内容的布局和排版",
           "version": "6.0.0"
         },
         {
           "name": "subMenu.itemIcon",
-          "selector": ".ant-menu-item-icon",
+          "selector": ".ant-menu-sub .ant-menu-item-icon",
           "description": "子菜单条目图标元素，包含子菜单图标的尺寸和样式",
           "version": "6.0.0"
         },
         {
           "name": "subMenu.itemTitle",
-          "selector": ".ant-menu-item-group-title",
+          "selector": ".ant-menu-sub .ant-menu-item-group-title",
           "description": "子菜单标题元素，包含子菜单标题的样式和交互效果",
           "version": "6.0.0"
         },
         {
           "name": "subMenu.list",
-          "selector": ".ant-menu-item-group-list",
+          "selector": ".ant-menu-sub .ant-menu-item-group-list",
           "description": "子菜单列表元素，包含子菜单列表的布局和容器样式",
           "version": "6.0.0"
         }
@@ -2339,13 +2339,13 @@
       "nodes": [
         {
           "name": "body",
-          "selector": ".ant-tabs-body-holder",
+          "selector": ".ant-tabs-body",
           "description": "内容区域元素，包含标签页面板容器的布局、动画和尺寸控制",
           "version": "6.0.0"
         },
         {
           "name": "content",
-          "selector": ".ant-tabs-content",
+          "selector": ".ant-tabs-content-active",
           "description": "内容元素，包含单个标签页面板的布局、内边距等内容展示样式",
           "version": "6.0.0"
         },

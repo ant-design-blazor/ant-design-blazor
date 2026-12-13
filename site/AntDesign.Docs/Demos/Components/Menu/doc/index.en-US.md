@@ -40,26 +40,31 @@ More layouts with navigation: [Layout](/components/layout).
 | ClassNames | Customize classes for Menu Semantic DOM paths, such as `root`, `item`, `popup.root`, and `subMenu.item` | `IReadOnlyDictionary<string, string>` | - | 6.0.0 |
 | DefaultOpenKeys | Array with the keys of default opened sub menus | string\[] |  |  |
 | DefaultSelectedKeys | Array with the keys of default selected menu items | string\[] |  |  |
-| ForceSubMenuRender | Render submenu into DOM before it becomes visible | boolean | false | (Not implemented) |
+| ForceSubMenuRender | Render submenu into DOM before it becomes visible | boolean | false |  |
 | InlineCollapsed | Specifies the collapsed status when menu is inline mode | boolean | - |  |
-| InlineIndent | Indent (in pixels) of inline menu items on each level | number | 24 | (Not implemented) |
+| InlineIndent | Indent (in pixels) of inline menu items on each level | number | 24 |  |
+| ExpandIcon | Custom expand icon for inline and vertical submenus. | RenderFragment&lt;SubMenu&gt; | - |  |
+| GetPopupContainer | Resolve the popup container from the trigger element. | Func&lt;ElementReference, ElementReference&gt; | - |  |
 | Mode | Type of menu | `MenuMode.Vertical` \| `MenuMode.Horizontal` \| `MenuMode.Inline` | `MenuMode.Vertical` |  |
-| Multiple | Allows selection of multiple items | boolean | false | (Not implemented) |
+| Multiple | Allows selection of multiple items | boolean | false |  |
 | OpenKeys | Array with the keys of currently opened sub-menus | string\[] |  |  |
-| OnDeselect | Called when a menu item is deselected (multiple mode only) | function({ item, key, keyPath, selectedKeys, domEvent }) | - | (Not implemented) |
-| OnOpenChange | Called when sub-menus are opened or closed | function(openKeys: string\[]) | noop | (Not implemented) |
-| OnSelect | Called when a menu item is selected | function({ item, key, keyPath, selectedKeys, domEvent }) | none | (Not implemented) |
+| OnClick | Click an enabled item, even when selection is disabled. | EventCallback&lt;MenuSelectionEventArgs&gt; | - |  |
+| OnDeselect | Deselect an item in multiple mode. | EventCallback&lt;MenuSelectionEventArgs&gt; | - |  |
+| OnOpenChange | Open submenu keys changed. Use @bind-OpenKeys for two-way binding. | EventCallback&lt;string[]&gt; | - |  |
+| OnSelect | Select a new item. | EventCallback&lt;MenuSelectionEventArgs&gt; | - |  |
 | DisabledOverflow | Disable automatic item overflow in horizontal mode | boolean | false | 6.0.0 |
 | OverflowedIndicator | Custom content of the horizontal overflow indicator | RenderFragment | Ellipsis icon | 6.0.0 |
 | OverflowedIndicatorPopupClassName | CSS class of the overflow submenu popup | string | - | 6.0.0 |
 | Selectable | Allows selecting menu items. When it is `false` the menu item is not selected after `OnClick`. | boolean | true |  |
 | SelectedKeys | Array with the keys of currently selected menu items | string\[] |  |  |
 | Style | Style of the root node | string |  |  |
-| SubMenuCloseDelay | Delay time to hide submenu when mouse leaves (in seconds) | number | 0.1 | (Not implemented) |
-| SubMenuOpenDelay | Delay time to show submenu when mouse enters, (in seconds) | number | 0 | (Not implemented) |
+| SubMenuCloseDelay | Delay time to hide submenu when mouse leaves (in seconds) | number | 0.1 |  |
+| SubMenuOpenDelay | Delay time to show submenu when mouse enters, (in seconds) | number | 0 |  |
 | Theme | Color theme of the menu | `light` \| `dark` | `light` |  |
 | TriggerSubMenuAction | Which action can trigger submenu open/close | `hover` \| `click` | `hover` |  |
 | Styles | Customize inline styles for Menu Semantic DOM paths | `IReadOnlyDictionary<string, string>` | - | 6.0.0 |
+
+`MenuSelectionEventArgs` contains `Item`, `Key`, `DomEvent`, `KeyPath` (item first, then its parent submenus), and `SelectedKeys` after the action. Use `@bind-SelectedKeys` to receive the complete selection.
 
 ### MenuItem
 
@@ -93,7 +98,8 @@ More layouts with navigation: [Layout](/components/layout).
 | IsOpen | Open state of the SubMenu | bool | false |  |
 | Key | Unique ID of the sub-menu | string |  |  |
 | OnTitleClick | Callback executed when the sub-menu title is clicked | EventCallback&lt;MouseEventArgs> |  |  |
-| PopupClassName | Sub-menu class name | string |  | Not implemented) |
+| PopupClassName | Sub-menu class name | string |  |  |
+| PopupOffset | Additional horizontal and vertical offsets in pixels. Does not affect inline submenus. | (int X, int Y) | (0, 0) |  |
 | Title | Title of the sub-menu | string |  |  |
 | TitleTemplate | Title of the sub-menu | RenderFragment | - |  |
 

@@ -149,7 +149,7 @@ namespace AntDesign
             RootMenu?.AddMenuItem(this);
             if (IsOverflowRoot) RootMenu?.RegisterOverflowItem(Id, OverflowContent, InvokeStateHasChanged);
 
-            if (RootMenu?.DefaultSelectedKeys.Contains(Key) == true)
+            if (RootMenu?.SelectedKey(Key) == true)
                 Select(false, true);
         }
 
@@ -191,12 +191,13 @@ namespace AntDesign
                 return;
             if (RootMenu?.IsOverflowed(Id) == true || RootMenu?.IsOverflowed(OverflowSourceId) == true)
                 await RootMenu.CloseOverflowAsync();
+            var wasSelected = IsSelected;
             // Hide overlay before handling OnClick to make sure the overlay is not on top of modal created in OnClick delegate
             if (RootMenu?.Selectable == true)
             {
-                if (IsSelected && RootMenu?.Multiple == true)
+                if (IsSelected && RootMenu.Multiple)
                 {
-                    Deselect();
+                    RootMenu.DeselectItem(this);
                 }
                 else
                 {
@@ -207,6 +208,8 @@ namespace AntDesign
             {
                 RootMenu?.HideOverlay();
             }
+
+            if (RootMenu != null) await RootMenu.NotifyItemClickAsync(this, args, wasSelected);
 
             if (OnClick.HasDelegate)
             {

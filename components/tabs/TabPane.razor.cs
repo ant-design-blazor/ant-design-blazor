@@ -61,6 +61,11 @@ namespace AntDesign
         [Parameter]
         public bool Closable { get; set; } = true;
 
+        [Parameter] public RenderFragment Icon { get; set; }
+        [Parameter] public RenderFragment CloseIcon { get; set; }
+        [Parameter] public bool? DestroyOnHidden { get; set; }
+
+
         /// <summary>
         /// Callback executed before the tab is closed. The callback can cancel the closing operation.
         /// </summary>
@@ -75,6 +80,7 @@ namespace AntDesign
 
         internal ElementReference TabRef => _tabRef;
 
+        internal string PanelId => $"rc-tabs-{Id}-panel-{Key}";
         internal string TabId => $"rc-tabs-{Id}-tab-{Key}";
 
         internal ElementReference TabBtnRef => _tabBtnRef;
@@ -121,10 +127,13 @@ namespace AntDesign
             _tabClassMapper
                 .Add(PrefixCls)
                 .If($"{PrefixCls}-active", () => _isActive)
-                .If($"{PrefixCls}-with-remove", () => Closable)
+                .If($"{PrefixCls}-with-remove", () => Closable && !Disabled && Parent.Type == TabType.EditableCard)
                 .If($"{PrefixCls}-disabled", () => Disabled);
 
             ClassMapper
+                .Add("ant-tabs-content")
+                .If("ant-tabs-content-active", () => _isActive)
+                .If("ant-tabs-content-hidden", () => !_isActive)
                 .Add(TabPanePrefixCls)
                 .If($"{TabPanePrefixCls}-active", () => _isActive)
                 .If($"{TabPanePrefixCls}-hidden", () => !_isActive)
@@ -152,8 +161,9 @@ namespace AntDesign
             Dispose();
         }
 
-        private async Task OnCloseClick(MouseEventArgs e)
+        internal async Task OnCloseClick(MouseEventArgs e)
         {
+            if (_hasClosed || !Closable || Disabled) return;
             var closeEvent = new CloseEventArgs<MouseEventArgs>(e);
 
             if (OnClosing.HasDelegate)

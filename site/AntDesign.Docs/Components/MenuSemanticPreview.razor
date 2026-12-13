@@ -1,16 +1,52 @@
-<div style="width:100%;max-width:320px;">
-    <Menu Mode="@MenuMode.Vertical"
-          DefaultSelectedKeys="@(new[] { "mail" })"
-          DefaultOpenKeys="@(new[] { "submenu" })">
-        <MenuItem Key="mail" Icon="mail">Navigation One</MenuItem>
-        <MenuItemGroup Key="group" Title="Group">
-            <MenuItem Key="group-item" Icon="setting">Grouped Item</MenuItem>
-        </MenuItemGroup>
-        <SubMenu Key="submenu" Title="Navigation Two" Icon="appstore">
-            <MenuItemGroup Key="sub-group" Title="Submenu Group">
-                <MenuItem Key="nested-one" Icon="mail">Nested Item</MenuItem>
-                <MenuItem Key="nested-two">Another Item</MenuItem>
-            </MenuItemGroup>
-        </SubMenu>
-    </Menu>
-</div>
+@using AntDesign.Docs.Services
+
+<SemanticDomPreview Component="menu" NodesOverride="Nodes" LocalPopup>
+    <Flex Vertical Gap="FlexGap.Middle" Align="FlexAlign.Center" Style="width:100%">
+        <Segmented TValue="MenuMode" Options="_modes" @bind-Value="_mode" />
+        <div @ref="_container" style="height:360px;max-width:100%;position:relative">
+            <Menu @key="_mode" Mode="_mode" OpenKeys="_open" @bind-SelectedKeys="_selected"
+                  GetPopupContainer="_ => _container" ClassNames="_markers.Classes" Styles="_markers.Styles"
+                  Style="@(_mode == MenuMode.Horizontal ? "width:480px;max-width:100%" : "width:230px;max-width:100%")">
+                <MenuItem Key="mail" Icon="mail">Navigation One</MenuItem>
+                <SubMenu Key="SubMenu" Title="Navigation Two" Icon="appstore">
+                    <MenuItemGroup Key="g1" Title="Item 1">
+                        <MenuItem Key="1" Icon="mail">Option 1</MenuItem>
+                        <MenuItem Key="2">Option 2</MenuItem>
+                    </MenuItemGroup>
+                </SubMenu>
+                @if (_mode != MenuMode.Horizontal)
+                {
+                    <MenuItemGroup Key="grp" Title="Navigation Three">
+                        <MenuItem Key="3">Option 3</MenuItem>
+                        <MenuItem Key="4">Option 4</MenuItem>
+                    </MenuItemGroup>
+                }
+            </Menu>
+        </div>
+    </Flex>
+</SemanticDomPreview>
+
+@code {
+    [CascadingParameter(Name = "DocumentationLanguage")] private string? Language { get; set; }
+    private static readonly SegmentedOption<MenuMode>[] _modes =
+    [
+        new(MenuMode.Horizontal, "horizontal"),
+        new(MenuMode.Vertical, "vertical"),
+        new(MenuMode.Inline, "inline")
+    ];
+    private MenuMode _mode = MenuMode.Horizontal;
+    private ElementReference _container;
+    private string[] _selected = ["mail"];
+    private readonly string[] _open = ["SubMenu"];
+    private readonly SemanticMarkers _markers = new("menu");
+
+    private IReadOnlyList<SemanticDomNode> Nodes => _markers.Nodes(Language,
+        "root", "item", "itemIcon", "itemContent", "itemTitle", "list", "popup",
+        "subMenu.itemTitle", "subMenu.list", "subMenu.item", "subMenu.itemIcon", "subMenu.itemContent")
+        .Where(node => node.Name switch
+        {
+            "itemTitle" or "list" => _mode != MenuMode.Horizontal,
+            "popup" => _mode != MenuMode.Inline,
+            _ => true
+        }).ToArray();
+}

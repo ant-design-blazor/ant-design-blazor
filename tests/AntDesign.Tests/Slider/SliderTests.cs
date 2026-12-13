@@ -18,6 +18,61 @@ namespace AntDesign.Tests.Slider
 {
     public class SliderTests : AntDesignTestBase
     {
+        public SliderTests()
+        {
+            JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true).SetVoidResult();
+            JSInterop.SetupVoid(JSInteropConstants.RemovePreventKeys, _ => true).SetVoidResult();
+        }
+
+        [Fact]
+        public void Range_tracks_are_siblings_with_percentages_relative_to_the_rail()
+        {
+            var cut = RenderComponent<Slider<double[]>>(p => p
+                .Add(c => c.DefaultValue, new double[] { 20, 30, 50 })
+                .Add(c => c.Styles, new Dictionary<string, string> { ["tracks"] = "background:red" }));
+            cut.Find(".ant-slider > .ant-slider-tracks").GetAttribute("style").Should().Be("left: 20%; width: 30%; background:red");
+            cut.Find(".ant-slider > .ant-slider-track-1").GetAttribute("style").Should().Be("left: 20%; width: 10%;");
+            cut.Find(".ant-slider > .ant-slider-track-2").GetAttribute("style").Should().Be("left: 30%; width: 20%;");
+            cut.Find(".ant-slider-handle-2").KeyDown("PageUp");
+            cut.Find(".ant-slider-track-1").GetAttribute("style").Should().Be("left: 20%; width: 12%;");
+        }
+
+        [Fact]
+        public void Keys_use_min_relative_steps_and_raise_completion_only_on_release()
+        {
+            var calls = new List<(string, double)>();
+            var cut = RenderComponent<Slider<double>>(p => p
+                .Add(c => c.Min, 1).Add(c => c.Max, 11).Add(c => c.Step, 2)
+                .Add(c => c.DefaultValue, 3).Add(c => c.StartPoint, 9)
+                .Add(c => c.Vertical, true).Add(c => c.Orientation, SliderOrientation.Horizontal)
+                .Add(c => c.OnChange, v => calls.Add(("change", v)))
+                .Add(c => c.OnChangeComplete, v => calls.Add(("complete", v)))
+                .Add(c => c.OnAfterChange, v => calls.Add(("legacy", v))));
+            cut.Find(".ant-slider-track").GetAttribute("style").Should().Be("left: 20%; width: 60%;");
+            cut.Find("[role=slider]").KeyDown("ArrowRight");
+            calls.Should().Equal(("change", 5d));
+            cut.Find("[role=slider]").KeyUp("ArrowRight");
+            calls.Should().Equal(("change", 5d), ("complete", 5d), ("legacy", 5d));
+            cut.SetParametersAndRender(p => p.Add(c => c.Keyboard, false));
+            cut.Find("[role=slider]").KeyDown("End");
+            cut.Find("[role=slider]").KeyUp("End");
+            calls.Should().HaveCount(3);
+        }
+
+        [Fact]
+        public void Reversed_vertical_keyboard_uses_marks_and_leaves_disabled_handles_alone()
+        {
+            var cut = RenderComponent<Slider<(double, double)>>(p => p
+                .Add(c => c.DefaultValue, (26d, 100d)).Add(c => c.Vertical, true).Add(c => c.Reverse, true)
+                .Add(c => c.Step, null).Add(c => c.Marks, new[] { new SliderMark(26, "A"), new SliderMark(37, "B") })
+                .Add(c => c.DisabledHandles, new[] { false, true }));
+            cut.Find(".ant-slider-handle-1").KeyDown("ArrowDown");
+            cut.Find(".ant-slider-handle-2").KeyDown("Home");
+            cut.Find(".ant-slider-handle-1").GetAttribute("aria-valuenow").Should().Be("37");
+            cut.Find(".ant-slider-handle-2").GetAttribute("aria-valuenow").Should().Be("100");
+            cut.Find(".ant-slider-track").GetAttribute("style").Should().Be("top: 37%; height: 63%;");
+        }
+
         [Theory]
         [InlineData(true, true)]
         [InlineData(true, false)]
@@ -42,7 +97,8 @@ namespace AntDesign.Tests.Slider
 
             attributeValues.Should().BeEquivalentTo(new[]
             {
-                ("aria-disabled", disabled.ToString()),
+                ("aria-orientation", "horizontal"),
+                ("aria-disabled", disabled.ToString().ToLowerInvariant()),
                 ("aria-valuemax", "50.2"),
                 ("aria-valuemin", "12.5"),
                 ("aria-valuenow", "15.2"),
@@ -155,14 +211,16 @@ namespace AntDesign.Tests.Slider
             {
                 LeftAttributes = new[]
                 {
-                    ("aria-disabled", disabled.ToString()),
+                    ("aria-orientation", "horizontal"),
+                    ("aria-disabled", disabled.ToString().ToLowerInvariant()),
                     ("aria-valuemax", "50.2"),
                     ("aria-valuemin", "12.5"),
                     ("aria-valuenow", "15.5"),
                 },
                 RightAttributes = new[]
                 {
-                    ("aria-disabled", disabled.ToString()),
+                    ("aria-orientation", "horizontal"),
+                    ("aria-disabled", disabled.ToString().ToLowerInvariant()),
                     ("aria-valuemax", "50.2"),
                     ("aria-valuemin", "12.5"),
                     ("aria-valuenow", "25.1"),
@@ -179,12 +237,11 @@ namespace AntDesign.Tests.Slider
                 .Add(x => x.DefaultValue, 30)
             );
 
-            systemUnderTest.MarkupMatches(@"<div class=""ant-slider ant-slider-horizontal"" style=""user-select:none;"" id:ignore>
+            systemUnderTest.MarkupMatches(@"<div class=""ant-slider ant-slider-horizontal"" id:ignore>
                 <div class=""ant-slider-rail""></div>
-                <div class=""ant-slider-track"" style=""left: 0%; width: 30%; right: auto;""></div>
+                <div class=""ant-slider-track"" style=""left: 0%; width: 30%;""></div>
                 <div class=""ant-slider-step""></div>
-                <div class=""ant-slider-handle"" tabindex=""0"" role=""slider"" aria-valuemin=""0"" aria-valuemax=""100"" aria-valuenow=""30"" aria-disabled=""False"" style=""left: 30%; right: auto; transform: translateX(-50%);""></div>
-                <div class=""ant-slider-mark""></div>
+                <div class=""ant-slider-handle"" tabindex=""0"" role=""slider"" aria-valuemin=""0"" aria-valuemax=""100"" aria-valuenow=""30"" aria-orientation=""horizontal"" aria-disabled=""false"" style=""left: 30%; transform: translateX(-50%);""></div>
             </div>");
 
             return Task.CompletedTask;
@@ -358,6 +415,44 @@ namespace AntDesign.Tests.Slider
         }
 
         [Fact]
+        public async Task Focus_skips_disabled_handles_and_blur_uses_the_focused_handle()
+        {
+            var cut = RenderComponent<Slider<double[]>>(p => p
+                .Add(x => x.DefaultValue, new[] { 30d, 60d })
+                .Add(x => x.DisabledHandles, new[] { true, false })
+                .Add(x => x.TooltipAutoAdjustOverflow, false));
+            cut.FindComponents<Tooltip>().Should().OnlyContain(x => x.Instance.AutoAdjustOverflow == false);
+            await cut.InvokeAsync(() => cut.Instance.Focus(0));
+            await cut.InvokeAsync(() => cut.Instance.Focus());
+            cut.Find(".ant-slider-handle-2").Focus();
+            await cut.InvokeAsync(() => cut.Instance.Blur());
+            var blur = JSInterop.Invocations.Single(i => i.Identifier == JSInteropConstants.Blur);
+#if NET6_0_OR_GREATER
+            JSInterop.VerifyFocusAsyncInvoke();
+            JSInterop.Invocations.Single(i => i.Identifier.EndsWith(".focus")).Arguments[0].Should().Be(blur.Arguments[0]);
+#endif
+        }
+
+        [Fact]
+        public async Task Quick_rail_release_waits_for_async_measurement()
+        {
+            Func<JsonElement, Task> release = null!;
+            MockedDomEventListener
+                .Setup(x => x.AddShared<JsonElement>("window", "pointerup", It.IsAny<Func<JsonElement, Task>>(), false))
+                .Callback<object, string, Func<JsonElement, Task>, bool>((_, _, callback, _) => release = callback);
+            var measure = JSInterop.Setup<HtmlElement>(JSInteropConstants.GetDomInfo, _ => true);
+            var committed = new List<double>();
+            var cut = RenderComponent<Slider<double>>(p => p.Add(x => x.HasTooltip, false)
+                .Add(x => x.OnChangeComplete, committed.Add));
+            var down = cut.Find(".ant-slider").PointerDownAsync(CreateTouchPointerEvent(3, 65));
+            var up = cut.InvokeAsync(() => release(CreateTouchPointerJson(3, 65)));
+            committed.Should().BeEmpty();
+            measure.SetResult(new HtmlElement { ClientWidth = 100 });
+            await Task.WhenAll(down, up);
+            committed.Should().Equal(65d);
+        }
+
+        [Fact]
         public async Task ItShouldDragWithTouchPointer()
         {
             Func<JsonElement, Task> pointerMove = null!;
@@ -429,6 +524,7 @@ namespace AntDesign.Tests.Slider
                 Button = 0,
                 Buttons = 1,
                 ClientX = position,
+                PageX = position,
             };
         }
 

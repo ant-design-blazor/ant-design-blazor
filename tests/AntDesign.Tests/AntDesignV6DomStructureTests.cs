@@ -444,7 +444,9 @@ public sealed class AntDesignV6DomStructureTests : AntDesignTestBase
     [Fact]
     public void Slider_exposes_v6_root_rail_tracks_track_and_handle_slots()
     {
-        var cut = Context.RenderComponent<AntDesign.Slider<double>>();
+        var cut = Context.RenderComponent<AntDesign.Slider<double>>(parameters =>
+            parameters.Add(c => c.DefaultValue, 30)
+                .Add(c => c.ClassNames, new Dictionary<string, string> { ["tracks"] = "range-bar" }));
 
         Assert.NotNull(cut.Find(".ant-slider"));
         Assert.NotNull(cut.Find(".ant-slider-rail"));
@@ -1207,8 +1209,8 @@ public sealed class AntDesignV6DomStructureTests : AntDesignTestBase
         Assert.NotNull(cut.Find(".ant-tabs-nav"));
         Assert.NotNull(cut.Find(".ant-tabs-tab"));
         Assert.NotNull(cut.Find(".ant-tabs-ink-bar"));
-        Assert.NotNull(cut.Find(".ant-tabs-content-holder"));
-        Assert.NotNull(cut.Find(".ant-tabs-content"));
+        Assert.NotNull(cut.Find(".ant-tabs-body-holder > .ant-tabs-body.ant-tabs-body-top > .ant-tabs-content[role=tabpanel]"));
+        Assert.NotNull(cut.Find(".ant-tabs-content-holder .ant-tabs-tabpane"));
     }
 
     [Fact]

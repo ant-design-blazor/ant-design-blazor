@@ -44,6 +44,8 @@ cover: https://gw.alipayobjects.com/zos/alicdn/3XZcjGpvK/Menu.svg
 | ForceSubMenuRender | 在子菜单展示之前就渲染进 DOM | boolean | false |  |
 | InlineCollapsed | inline 时菜单是否收起状态 | boolean | - |  |
 | InlineIndent | inline 模式的菜单缩进宽度 | number | 24 |  |
+| ExpandIcon | 自定义内嵌和垂直子菜单的展开图标。 | RenderFragment&lt;SubMenu&gt; | - |  |
+| GetPopupContainer | 根据触发元素返回弹层挂载容器。 | Func&lt;ElementReference, ElementReference&gt; | - |  |
 | Mode | 菜单类型，现在支持垂直、水平、和内嵌模式三种 | `vertical` \| `horizontal` \| `inline` | `vertical` |  |
 | Multiple | 是否允许多选 | boolean | false |  |
 | OpenKeys | 当前展开的 SubMenu 菜单项 key 数组 | string\[] |  |  |
@@ -55,15 +57,17 @@ cover: https://gw.alipayobjects.com/zos/alicdn/3XZcjGpvK/Menu.svg
 | Theme | 主题颜色 | `light` \| `dark` | `light` |  |
 | TriggerSubMenuAction | SubMenu 展开/关闭的触发行为 | `hover` \| `click` | `hover` |  |
 | Styles | 按 Semantic DOM 路径自定义菜单节点内联样式 | `IReadOnlyDictionary<string, string>` | - | 6.0.0 |
-| OnClick | 点击 MenuItem 调用此函数 | function({ item, key, keyPath, domEvent }) | - |  |
-| OnDeselect | 取消选中时调用，仅在 multiple 生效 | function({ item, key, keyPath, selectedKeys, domEvent }) | - |  |
-| OnOpenChange | SubMenu 展开/关闭的回调 | function(openKeys: string\[]) | noop |  |
-| OnSelect | 被选中时调用 | function({ item, key, keyPath, selectedKeys, domEvent }) | 无   |  |
+| OnClick | 点击可用菜单项时触发。 | EventCallback&lt;MenuSelectionEventArgs&gt; | - |  |
+| OnDeselect | 多选时取消选中。 | EventCallback&lt;MenuSelectionEventArgs&gt; | - |  |
+| OnOpenChange | 展开的子菜单键变化时触发，支持 @bind-OpenKeys。 | EventCallback&lt;string[]&gt; | - |  |
+| OnSelect | 选中新的菜单项。 | EventCallback&lt;MenuSelectionEventArgs&gt; | - |  |
 | DisabledOverflow | 禁用横向菜单按可用宽度自动收纳 | boolean | false | 6.0.0 |
 | OverflowedIndicator | 自定义横向菜单收纳入口内容 | RenderFragment | 省略号图标 | 6.0.0 |
 | OverflowedIndicatorPopupClassName | 收纳子菜单弹层的 CSS 类名 | string | - | 6.0.0 |
 
 > More options in [rc-menu](https://github.com/react-component/menu#api)
+
+`MenuSelectionEventArgs` 提供 `Item`、`Key`、`DomEvent`、从当前项向上排列的 `KeyPath` 和操作后的 `SelectedKeys`。使用 `@bind-SelectedKeys` 接收完整的选中项键数组。
 
 ### MenuItem
 
@@ -97,6 +101,7 @@ cover: https://gw.alipayobjects.com/zos/alicdn/3XZcjGpvK/Menu.svg
 | Key            | 唯一标志       | string                      |        |      |
 | OnTitleClick | 当标题被点击时触发的回调 | EventCallback&lt;MouseEventArgs> |  |  |
 | PopupClassName | 子菜单样式     | string                      |        |      |
+| PopupOffset | 弹出层水平和垂直偏移，单位为像素。内嵌模式下无效。 | (int X, int Y) | (0, 0) |  |
 | Title          | 子菜单标题     | string          |        |      |
 | TitleTemplate  | 子菜单标题模板  | RenderFragment          |        |      |
 

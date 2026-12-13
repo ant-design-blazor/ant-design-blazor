@@ -1,15 +1,18 @@
 @using AntDesign.Docs.Components
 
-<SemanticDomPreview Component="tabs" Language="@EffectiveLanguage">
+<SemanticDomPreview Component="tabs" Language="@EffectiveLanguage" LocalPopup>
+    <div @ref="_host" style="position:relative;width:100%">
     <Tabs ActiveKey="@_activeKey" ActiveKeyChanged="OnActiveKeyChanged" Type="TabType.EditableCard"
-          ClassNames="_classes" Styles="_styles" Style="height:220px;position:relative;width:100%">
+          More="_more" GetPopupContainer="_ => _host"
+          ClassNames="_markers.Classes" Styles="_markers.Styles" Style="height:220px;position:relative;width:100%">
         @foreach (var index in Enumerable.Range(0, 30))
         {
-            <TabPane @key="index" Key="@index.ToString()" Tab="@($"Tab-{index}")" Closable>
+            <TabPane @key="index" Key="@index.ToString()" Tab="@($"Tab-{index}")" Disabled="@(index == 28)" Closable>
                 Content of tab @index
             </TabPane>
         }
     </Tabs>
+    </div>
 </SemanticDomPreview>
 
 @code {
@@ -25,16 +28,9 @@
         return Task.CompletedTask;
     }
 
-    private static readonly IReadOnlyDictionary<string, string> _classes = new Dictionary<string, string>
-    {
-        ["root"] = "semantic-mark-root",
-        ["header"] = "semantic-mark-header",
-        ["item"] = "semantic-mark-item",
-        ["remove"] = "semantic-mark-remove",
-        ["indicator"] = "semantic-mark-indicator",
-        ["body"] = "semantic-mark-body",
-        ["content"] = "semantic-mark-content",
-        ["popup.root"] = "semantic-mark-popup-root"
-    };
-    private static readonly IReadOnlyDictionary<string, string> _styles = new Dictionary<string, string>();
+    private ElementReference _host;
+    private readonly TabsMore _more = new() { Open = true, Placement = AntDesign.Placement.TopLeft };
+    private readonly SemanticMarkers _markers = new("tabs");
+
+    protected override void OnInitialized() => _markers.Styles["indicator"] += ";visibility:visible";
 }

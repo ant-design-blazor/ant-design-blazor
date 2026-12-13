@@ -1,5 +1,9 @@
 @using AntDesign.Docs.Components
 
 <SemanticDomPreview Component="slider">
-    <Slider TValue="double[]" DefaultValue="@(new double[] { 20, 30, 50 })" Style="width:100%" />
+    <Slider TValue="double[]" DefaultValue="@(new double[] { 20, 30, 50 })" Style="width:100%" ClassNames="_markers.Classes" Styles="_markers.Styles" />
 </SemanticDomPreview>
+
+@code {
+    private readonly SemanticMarkers _markers = new("slider");
+}

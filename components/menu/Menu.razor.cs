@@ -88,6 +88,13 @@ namespace AntDesign
         [Parameter]
         public EventCallback<MenuItem> OnMenuItemClicked { get; set; }
 
+        /// <summary>Fires when an enabled item is clicked, including items in a non-selectable menu.</summary>
+        [Parameter] public EventCallback<MenuSelectionEventArgs> OnClick { get; set; }
+        /// <summary>Fires when a click adds a key to the selection.</summary>
+        [Parameter] public EventCallback<MenuSelectionEventArgs> OnSelect { get; set; }
+        /// <summary>Fires when a click removes a key in multiple selection mode.</summary>
+        [Parameter] public EventCallback<MenuSelectionEventArgs> OnDeselect { get; set; }
+
         /// <summary>
         /// Accordion mode. When true only one submenu can be open at a time.
         /// </summary>
@@ -189,6 +196,7 @@ namespace AntDesign
             get => _openKeys ?? Array.Empty<string>();
             set
             {
+                value ??= Array.Empty<string>();
                 if (!_openKeysCopy.SequenceEqual(value))
                 {
                     _openKeys = value;
@@ -218,7 +226,7 @@ namespace AntDesign
         public string[] SelectedKeys { get; set; }
 
         /// <summary>
-        /// Callback when the selected items change. Passed array of open keys.
+        /// Callback when the selected items change. Passes all selected keys.
         /// </summary>
         [Parameter]
         public EventCallback<string[]> SelectedKeysChanged { get; set; }
@@ -229,6 +237,16 @@ namespace AntDesign
         /// <default value="Trigger.Hover" />
         [Parameter]
         public Trigger TriggerSubMenuAction { get; set; } = Trigger.Hover;
+
+        /// <summary>Delay in seconds before opening a hovered submenu.</summary>
+        [Parameter] public double SubMenuOpenDelay { get; set; }
+        /// <summary>Delay in seconds before closing a submenu when the pointer leaves.</summary>
+        [Parameter] public double SubMenuCloseDelay { get; set; } = 0.1;
+        [Parameter] public bool ForceSubMenuRender { get; set; }
+        [Parameter] public RenderFragment<SubMenu> ExpandIcon { get; set; }
+        [Parameter] public Func<ElementReference, ElementReference> GetPopupContainer { get; set; }
+
+        internal bool ControlledOpenKeys { get; private set; }
 
         /// <summary>
         /// Show tooltip on collapsed menu
@@ -262,6 +280,7 @@ namespace AntDesign
 
         public override Task SetParametersAsync(ParameterView parameters)
         {
+            ControlledOpenKeys = parameters.TryGetValue<string[]>(nameof(OpenKeys), out var keys) && keys != null;
             // if outside doesn't bind this parameter, it would be set to null
             if (parameters.IsParameterChanged(nameof(SelectedKeys), SelectedKeys, out var newSelectedKeys) && newSelectedKeys is not null)
             {
@@ -289,7 +308,7 @@ namespace AntDesign
                 return;
             }
 
-            var selectedKeys = new List<string>();
+            var selectedKeys = Multiple ? _selectedKeys.ToList() : new List<string>();
             bool skipParentSelection = false;
             if (!Multiple)
             {
@@ -320,6 +339,33 @@ namespace AntDesign
 
             if (SelectedKeysChanged.HasDelegate)
                 SelectedKeysChanged.InvokeAsync(_selectedKeys);
+        }
+
+        internal void DeselectItem(MenuItem item)
+        {
+            _selectedKeys = _selectedKeys.Where(key => key != item.Key).ToArray();
+            foreach (var current in _menuItems.Where(x => x.Key == item.Key && x.IsSelected))
+                current.Deselect();
+            StateHasChanged();
+            _ = SelectedKeysChanged.InvokeAsync(_selectedKeys);
+        }
+
+        internal bool HasSelectionIn(SubMenu menu)
+        {
+            foreach (var item in _menuItems.Where(x => x.IsSelected))
+                for (var parent = item.ParentMenu; parent != null; parent = parent.Parent)
+                    if (parent == menu) return true;
+            return false;
+        }
+
+        internal async Task NotifyItemClickAsync(MenuItem item, Microsoft.AspNetCore.Components.Web.MouseEventArgs args, bool wasSelected)
+        {
+            var selection = wasSelected ? OnDeselect : OnSelect;
+            var changed = Selectable && wasSelected != item.IsSelected;
+            if (!OnClick.HasDelegate && !(changed && selection.HasDelegate)) return;
+            var info = new MenuSelectionEventArgs(item, _selectedKeys, args);
+            await OnClick.InvokeAsync(info);
+            if (changed) await selection.InvokeAsync(info);
         }
 
         internal void SelectSubmenu(SubMenu menu, bool isTitleClick = false)
@@ -410,7 +456,7 @@ namespace AntDesign
             if (SelectedKeys == null) _selectedKeys = DefaultSelectedKeys?.ToArray() ?? Array.Empty<string>();
             Parent?.AddMenu(this);
 
-            OpenKeys = DefaultOpenKeys?.ToArray() ?? OpenKeys;
+            if (!ControlledOpenKeys) OpenKeys = DefaultOpenKeys?.ToArray() ?? OpenKeys;
 
             SetClass();
         }
@@ -463,9 +509,16 @@ namespace AntDesign
             StateHasChanged();
         }
 
+        internal void PopupVisibilityChanged(SubMenu menu, bool visible)
+        {
+            if (menu.IsOverflowIndicator || OpenKeys.Contains(menu.Key) == visible) return;
+            HandleOpenChange(visible ? OpenKeys.Append(menu.Key).ToArray() : OpenKeys.Where(k => k != menu.Key).ToArray());
+        }
+
         private void HandleOpenChange(string[] openKeys)
         {
-            this._openKeys = openKeys;
+            if (!ControlledOpenKeys) _openKeys = openKeys;
+            else HandleOpenKeySet();
 
             if (OnOpenChange.HasDelegate)
                 OnOpenChange.InvokeAsync(openKeys);

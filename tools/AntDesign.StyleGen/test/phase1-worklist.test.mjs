@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readTables, inspectPage, imageTableResolver, nestedTableResolver } from '../src/phase1-worklist.mjs';
+import { readTables, inspectPage, imageTableResolver, nestedTableResolver, navigationAndSliderResolver } from '../src/phase1-worklist.mjs';
 import { compareTokens } from '../src/verify-preview-tokens.mjs';
 
 test('Public API audit preserves nested fields, methods and deprecations but ignores code and FAQ', () => {
@@ -85,4 +85,23 @@ public sealed class Tour
   assert.equal(panel('onItemSelect').target, 'TransferSidePanelContext.SelectItemAsync');
   assert.equal(panel('onItemSelectAll').target, 'TransferSidePanelContext.OnItemSelectAll');
   assert.equal(resolve('transfer', { heading: 'Transfer', key: 'disabled' }), null);
+});
+
+test('Menu, Tabs and Slider map aliases only on the appropriate public type', () => {
+  const resolve = navigationAndSliderResolver({
+    Menu: ['public partial class Menu : Base {\n    [Parameter] public RenderFragment ChildContent { get; set; }\n}',
+      'public partial class Menu {\n    [Parameter]\n    [PublicApi("6.0.0")]\n    public RenderFragment OverflowedIndicator { get; set; }\n}'],
+    TabPane: 'public partial class TabPane {\n    [Parameter] public RenderFragment Icon { get; set; }\n}',
+    TabsMore: 'public sealed class TabsMore {\n    public RenderFragment PopupRender { get; set; }\n}',
+    Slider: 'public partial class Slider<TValue> : Base<TValue> {\n    public bool Range { get; }\n    [Parameter]\n    public bool TooltipVisible { get; set; }\n    public int Keyboard { get; }\n}'
+  });
+  assert.equal(resolve('tabs', { heading: 'MoreProps', key: 'icon' }).target, null);
+  assert.equal(resolve('tabs', { heading: 'TabItemType', key: 'icon' }).target, 'TabPane.Icon');
+  assert.equal(resolve('tabs', { heading: 'MoreProps', key: 'popupRender' }).target, 'TabsMore.PopupRender');
+  assert.equal(resolve('menu', { heading: 'Menu', key: 'overflowedIndicator' }).target, 'Menu.OverflowedIndicator');
+  assert.equal(resolve('menu', { heading: 'Menu', key: 'items' }).target, 'Menu.ChildContent');
+  assert.equal(resolve('menu', { heading: 'SubMenuType', key: 'children' }).target, null);
+  assert.deepEqual(resolve('slider', { heading: 'API', key: 'range' }), { target: 'Slider.Range', shape: true });
+  assert.equal(resolve('slider', { heading: 'tooltip', key: 'open' }).target, 'Slider.TooltipVisible');
+  assert.equal(resolve('slider', { heading: 'API', key: 'keyboard' }).target, null);
 });

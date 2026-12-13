@@ -9,6 +9,75 @@
     }
 
     [Fact]
+    public void Multiple_selection_reports_full_keys_and_keeps_the_parent_selected()
+    {
+        var selected = new List<MenuSelectionEventArgs>();
+        MenuSelectionEventArgs removed = null;
+        string[] keys = null;
+        var cut = Render(@<Menu Mode="MenuMode.Inline" DefaultOpenKeys="@(new[] { "parent" })"
+                            Multiple Animation="false" OnSelect="selected.Add" OnDeselect="e => removed = e"
+                            SelectedKeysChanged="value => keys = value">
+            <SubMenu Key="parent" Title="Parent"><MenuItem Key="a">One</MenuItem><MenuItem Key="b">Two</MenuItem></SubMenu>
+        </Menu>);
+        cut.FindAll(".ant-menu-item")[0].Click();
+        cut.FindAll(".ant-menu-item")[1].Click();
+        Assert.Equal(new[] { "a", "b" }, keys);
+        Assert.Equal(new[] { "b", "parent" }, selected[1].KeyPath);
+        cut.FindAll(".ant-menu-item")[0].Click();
+        Assert.Equal("a", removed.Key);
+        Assert.Equal(new[] { "b" }, removed.SelectedKeys);
+        Assert.Equal(new[] { "b" }, keys);
+        Assert.Equal(new[] { "a", "b" }, selected[1].SelectedKeys);
+        Assert.Contains("Two", cut.Find(".ant-menu-submenu-selected .ant-menu-item-selected").TextContent);
+    }
+
+    [Fact]
+    public void Click_without_selection_ignores_disabled_items()
+    {
+        var count = 0;
+        var cut = Render(@<Menu Selectable="false" OnClick="e => count++">
+            <MenuItem Key="a">One</MenuItem><MenuItem Key="b" Disabled>Two</MenuItem>
+        </Menu>);
+        foreach (var item in cut.FindAll(".ant-menu-item")) item.Click();
+        Assert.Equal(1, count);
+        Assert.Empty(cut.FindAll(".ant-menu-item-selected"));
+    }
+
+    [Fact]
+    public void Controlled_open_keys_override_default_keys_and_keep_explicit_selection()
+    {
+        string[] requested = null;
+        var cut = Render(@<Menu Mode="MenuMode.Inline" Animation="false" OpenKeys="@(new[] { "sub" })"
+                                DefaultOpenKeys="@(new[] { "other" })" OpenKeysChanged="keys => requested = keys">
+            <ExpandIcon Context="owner"><span class="expand">@owner.Key</span></ExpandIcon>
+            <ChildContent>
+                <SubMenu Key="sub" Title="Sub"><MenuItem Key="a">A</MenuItem></SubMenu>
+                <SubMenu Key="other" Title="Other"><MenuItem Key="b">B</MenuItem></SubMenu>
+            </ChildContent>
+        </Menu>);
+        Assert.Equal("sub", cut.Find(".expand").TextContent);
+        Assert.Equal("true", cut.Find(".ant-menu-submenu-title").GetAttribute("aria-expanded"));
+        cut.Find(".ant-menu-submenu-title").Click();
+        Assert.Empty(requested);
+        Assert.Equal("true", cut.Find(".ant-menu-submenu-title").GetAttribute("aria-expanded"));
+        cut.FindComponent<AntDesign.Menu>().SetParametersAndRender(p => p.Add(m => m.OpenKeys, requested));
+        Assert.Equal("false", cut.Find(".ant-menu-submenu-title").GetAttribute("aria-expanded"));
+    }
+
+    [Fact]
+    public void Popup_honors_pre_render_and_both_semantic_popup_paths()
+    {
+        var classes = new Dictionary<string, string> { ["popup"] = "popup-alias", ["popup.root"] = "popup-root" };
+        var cut = Render(@<Menu ForceSubMenuRender SubMenuOpenDelay="0.2" SubMenuCloseDelay="0.4" ClassNames="classes">
+            <SubMenu Key="sub" Title="Sub"><MenuItem Key="a">Pre-rendered</MenuItem></SubMenu>
+        </Menu>);
+        var trigger = cut.FindComponent<AntDesign.Internal.SubMenuTrigger>().Instance;
+        Assert.Equal(0.2, trigger.MouseEnterDelay);
+        Assert.Equal(0.4, trigger.MouseLeaveDelay);
+        Assert.Contains("Pre-rendered", cut.Find(".ant-menu-submenu-popup.popup-root.popup-alias").TextContent);
+    }
+
+    [Fact]
     public async Task Popup_uses_the_menu_item_anchor_and_builtin_overlay_direction_calculation()
     {
         var cut = Render(@<Menu Mode="MenuMode.Horizontal" DisabledOverflow><SubMenu Key="sub" Title="Sub" Placement="Placement.BottomRight"><MenuItem>One</MenuItem></SubMenu></Menu>);

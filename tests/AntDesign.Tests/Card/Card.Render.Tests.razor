@@ -81,17 +81,17 @@
         Card title
       </div>
     </div>
-    <div class=""ant-tabs ant-tabs-top ant-tabs-line ant-tabs-large ant-tabs-head-tabs ant-tabs-no-animation"" id:ignore>
+    <div class=""ant-tabs ant-tabs-css-var ant-tabs-top ant-tabs-line ant-tabs-large ant-tabs-head-tabs ant-tabs-no-animation"" id:ignore>
       <div role=""tablist"" class=""ant-tabs-nav"">
         <div class=""ant-tabs-nav-wrap"" id:ignore >
           <div class=""ant-tabs-nav-list"" id:ignore >
-            <div     class=""ant-tabs-tab ant-tabs-tab-active ant-tabs-tab-with-remove"" id:ignore ondragover=""event.preventDefault();"" >
+            <div     class=""ant-tabs-tab ant-tabs-tab-active"" id:ignore ondragover=""event.preventDefault();"" >
               <div  role=""tab"" aria-selected=""true"" class=""ant-tabs-tab-btn"" aria-controls:ignore tabindex=""0"" >
                 Tab 1
               </div>
             </div>
-            <div     class=""ant-tabs-tab ant-tabs-tab-with-remove"" id:ignore ondragover=""event.preventDefault();"" >
-              <div  role=""tab"" aria-selected=""false"" class=""ant-tabs-tab-btn"" aria-controls:ignore tabindex=""0"" >
+            <div     class=""ant-tabs-tab"" id:ignore ondragover=""event.preventDefault();"" >
+              <div  role=""tab"" aria-selected=""false"" class=""ant-tabs-tab-btn"" aria-controls:ignore tabindex=""-1"" >
                 Tab 2
               </div>
             </div>
@@ -99,10 +99,10 @@
           </div>
         </div>
         <div class=""ant-tabs-nav-operations ant-tabs-nav-operations-hidden""  >
-          <button tabindex=""-1"" class=""ant-tabs-nav-more"" id:ignore aria-expanded=""false"" aria-haspopup=""listbox"" aria-hidden=""true"" aria-controls=""rc-tabs-0-more-popup"" style=""visibility: hidden; order: 1;"" type=""button"">
-            <span class=""anticon anticon-ellipsis"" id:ignore role=""img"" >
-              <svg focusable=""false"" width=""1em"" height=""1em"" fill=""currentColor"" style=""pointer-events: none;"" xmlns=""http://www.w3.org/2000/svg"" class=""icon"" viewBox=""0 0 1024 1024"">
-                <path d=""M176 511a56 56 0 1 0 112 0 56 56 0 1 0-112 0zm280 0a56 56 0 1 0 112 0 56 56 0 1 0-112 0zm280 0a56 56 0 1 0 112 0 56 56 0 1 0-112 0z""></path>
+          <button tabindex=""0"" class=""ant-tabs-nav-more"" id:ignore aria-expanded=""false"" aria-label=""More tabs"" aria-haspopup=""listbox"" aria-controls:ignore style=""visibility: hidden; order: 1;"" type=""button"">
+            <span class=""anticon anticon-ellipsis"" aria-label=""ellipsis"" role=""img"" >
+              <svg viewBox=""64 64 896 896"" width=""1em"" height=""1em"" data-icon=""ellipsis"" aria-hidden=""true"" focusable=""false"" fill=""currentColor"">
+                <path d=""M176 511a56 56 0 10112 0 56 56 0 10-112 0zm280 0a56 56 0 10112 0 56 56 0 10-112 0zm280 0a56 56 0 10112 0 56 56 0 10-112 0z""></path>
               </svg>
             </span>
           </button>
@@ -111,12 +111,12 @@
     </div>
   </div>
   <div class=""ant-card-body"">
-    <div class=""ant-tabs-content-holder "">
-      <div class=""ant-tabs-content ant-tabs-content-top"">
-        <div tabindex=""0"" class=""ant-tabs-tabpane ant-tabs-tabpane-active"" id:ignore role=""tabpanel"" aria-hidden=""false"" aria-labelledby:ignore>
+    <div class=""ant-tabs-body-holder ant-tabs-content-holder"">
+      <div class=""ant-tabs-body ant-tabs-body-top"">
+        <div tabindex=""0"" class=""ant-tabs-content ant-tabs-content-active ant-tabs-tabpane ant-tabs-tabpane-active"" id:ignore role=""tabpanel"" aria-hidden=""false"" aria-labelledby:ignore>
           Content of Tab Pane 1
         </div>
-        <div tabindex=""-1"" class=""ant-tabs-tabpane ant-tabs-tabpane-hidden"" id:ignore role=""tabpanel"" aria-hidden=""true"" aria-labelledby:ignore>
+        <div tabindex=""-1"" class=""ant-tabs-content ant-tabs-content-hidden ant-tabs-tabpane ant-tabs-tabpane-hidden"" id:ignore role=""tabpanel"" aria-hidden=""true"" aria-labelledby:ignore>
         </div>
       </div>
     </div>

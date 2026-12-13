@@ -26,6 +26,13 @@ const additional = {
   'tag-group': { component: 'tag', demo: '_semantic_group', control: 'ant-tag-checkable-group',
     target: 'ant-tag-checkable-group-item', width: 292, height: 48,
     slots: ['ant-tag-checkable-group', 'ant-tag-checkable-group-item', 'ant-tag-checkable-checked'] },
+  menu: { control: 'ant-menu-root', target: 'ant-menu-item', width: 496, height: 230, hostWidth: 480,
+    slots: ['ant-menu-root', 'ant-menu-item', 'ant-menu-item-icon', 'ant-menu-submenu-title', 'ant-menu-submenu-popup', 'ant-menu-sub'] },
+  tabs: { control: 'ant-tabs', target: 'ant-tabs-tab', fitContainer: true,
+    slots: ['ant-tabs', 'ant-tabs-nav', 'ant-tabs-tab', 'ant-tabs-tab-remove', 'ant-tabs-tab-active', 'ant-tabs-nav-more',
+      'ant-tabs-ink-bar', 'ant-tabs-body-holder', 'ant-tabs-body', 'ant-tabs-content-active', 'ant-tabs-dropdown', 'ant-tabs-dropdown-menu-item'] },
+  slider: { control: 'ant-slider', target: 'ant-slider-track-1', fitContainer: true,
+    slots: ['ant-slider', 'ant-slider-rail', 'ant-slider-tracks', 'ant-slider-track-1', 'ant-slider-track-2', 'ant-slider-handle'] },
   transfer: { control: 'ant-transfer', target: 'ant-transfer-section', hostWidth: 440, width: 472, height: 266,
     slots: ['ant-transfer', 'ant-transfer-section', 'ant-transfer-list-header', 'ant-transfer-list-header-selected', 'ant-transfer-list-body',
       'ant-transfer-list-content-item', 'ant-transfer-list-footer', 'ant-transfer-actions'] },
@@ -63,7 +70,7 @@ const bundle = await esbuild.build({
     contents: `import { createRoot } from 'react-dom/client';
       ${keys.map((key, i) => `import Demo${i} from './components/${additional[key]?.component ?? key}/demo/${additional[key]?.demo ?? (key === 'input' ? '_semantic_input' : '_semantic')}.tsx';`).join('\n')}
       const Demo = [${keys.map((_, i) => 'Demo' + i).join(',')}][window.demoIndex];
-      createRoot(document.querySelector('main')).render(<Demo/>);`
+      createRoot(document.querySelector('main')).render(window.menuFrame ? <div><Demo/></div> : <Demo/>);`
   },
   plugins: [{
     name: 'docs-host',
@@ -71,7 +78,7 @@ const bundle = await esbuild.build({
       build.onResolve({ filter: /^antd$/ }, () => ({ path: resolve(source, 'components/index.ts') }));
       build.onResolve({ filter: /\/(?:SemanticPreview|useLocale)$/ }, args => {
         if (args.importer.endsWith('SelectSemanticTemplate.tsx') || args.importer.endsWith('date-picker/demo/_semantic.tsx')
-          || /\/(input|mentions|color-picker|image|float-button|tag|tour|transfer)\/demo\/_semantic(_input|_group)?\.tsx$/.test(args.importer)) {
+          || /\/(input|mentions|color-picker|image|float-button|tag|tour|transfer|menu|tabs|slider)\/demo\/_semantic(_input|_group)?\.tsx$/.test(args.importer)) {
           return { path: args.path, namespace: 'host' };
         }
       });
@@ -80,11 +87,16 @@ const bundle = await esbuild.build({
       build.onLoad({ filter: /.*/, namespace: 'host' }, args => ({
         resolveDir: resolve(source),
         contents: args.path.endsWith('useLocale') ? 'export default data => [data.en];'
-          : "import { createContext } from 'react'; export const SemanticActiveContext = createContext(null); export default props => props.children;"
+          : `import { cloneElement, createContext } from 'react';
+             export const SemanticActiveContext = createContext(null);
+             // rc-slider renders its aggregate tracks node only when the semantic slot is used.
+             export default ({ componentName, children }) => componentName === 'Slider'
+               ? cloneElement(children, { classNames: { tracks: 'semantic-mark-tracks' } }) : children;`
       }));
     }
   }]
 });
+await esbuild.stop();
 mkdirSync(output, { recursive: true });
 const browser = await require('puppeteer').launch({ channel: 'chrome', pipe: true,
   defaultViewport: { width: 1440, height: 930, deviceScaleFactor: 1 } });
@@ -115,6 +127,14 @@ try {
             position: 'relative', left: x + 'px', top: y + 'px', width: width ? width + 'px' : ''
           });
         }, index, originFraction, frame?.width ?? config?.hostWidth);
+        if (key === 'tabs') {
+          // Mirror .dumi/theme/common/SemanticPreview's colWrap. Its clipping
+          // edge participates in rc-trigger's horizontal overflow decision.
+          await page.$eval('main', el => Object.assign(el.style, {
+            boxSizing: 'content-box', overflow: 'hidden', padding: '16px'
+          }));
+        }
+        if (key === 'menu') await page.evaluate(() => { window.menuFrame = true; });
         await page.addScriptTag({ content: bundle.outputFiles[0].text });
       } else {
         const url = new URL('/en-US/components/' + (config?.component ?? key).replaceAll('-', '') + '?theme=light#semantic-dom', origin);
@@ -139,7 +159,7 @@ try {
       }
       await page.evaluate(async () => { await document.fonts.ready; });
       await new Promise(resolve => setTimeout(resolve, 900));
-      if (['tag', 'tag-group', 'transfer', 'tour'].includes(key) && side === 'react') {
+      if (['tag', 'tag-group', 'transfer', 'tour', 'tabs', 'slider', 'menu'].includes(key) && side === 'react') {
         await page.$eval('main', (host, selector, [x, y]) => {
           const box = host.querySelector('.' + selector).getBoundingClientRect();
           host.style.left = parseFloat(host.style.left) + x - (box.x - Math.round(box.x)) + 'px';

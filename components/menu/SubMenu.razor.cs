@@ -21,6 +21,7 @@ namespace AntDesign
 
         [CascadingParameter] private MenuItemGroup ParentGroup { get; set; }
         internal bool IsOverflowIndicator => Key == RootMenu?.OverflowKey;
+        internal bool IsHorizontalRoot => Parent == null && RootMenu.InternalMode == MenuMode.Horizontal;
         internal bool IsOverflowRoot => Parent == null && ParentGroup == null && !IsOverflowIndicator;
         internal bool OverflowHidden => RootMenu?.IsOverflowed(Id) == true || (IsOverflowIndicator && !RootMenu.HasOverflowItems);
         internal string OverflowStyle(string style) => RootMenu.OverflowItemStyle(Id, style, IsOverflowIndicator);
@@ -50,6 +51,9 @@ namespace AntDesign
         /// </summary>
         [Parameter]
         public string PopupClassName { get; set; }
+
+        /// <summary>Additional horizontal and vertical popup offsets, in pixels.</summary>
+        [Parameter] public (int X, int Y) PopupOffset { get; set; }
 
         /// <summary>Submenu theme, inherited from the parent when unspecified.</summary>
         [Parameter] public MenuTheme? Theme { get; set; }
@@ -164,7 +168,7 @@ namespace AntDesign
                 .If($"{prefixCls}-disabled", () => Disabled || (IsOverflowIndicator && !RootMenu.HasOverflowItems))
                 .If($"{prefixCls}-selected", () => _isSelected || RootMenu.HasSelectedSubmenu(Key) || (IsOverflowIndicator && RootMenu.OverflowHasSelected))
                 .If($"{prefixCls}-rtl", () => RTL)
-                .If($"{prefixCls}-open", () => RootMenu?.InternalMode == MenuMode.Inline && IsOpen)
+                .If($"{prefixCls}-open", () => RootMenu?.InternalMode == MenuMode.Inline ? IsOpen : _overlayVisible)
                 ;
 
             SubMenuMapper
@@ -204,6 +208,11 @@ namespace AntDesign
 
         internal async Task Collapse()
         {
+            if (RootMenu.ControlledOpenKeys && RootMenu.OpenKeys.Contains(Key))
+            {
+                RootMenu.PopupVisibilityChanged(this, false);
+                return;
+            }
             if (RootMenu?.InternalMode != MenuMode.Inline && _overlayTrigger != null)
             {
                 await _overlayTrigger.Hide(true);
@@ -220,7 +229,7 @@ namespace AntDesign
             RootMenu?.AddSubmenu(this);
             if (IsOverflowRoot) RootMenu?.RegisterOverflowItem(Id, OverflowContent, InvokeStateHasChanged);
 
-            if (RootMenu.DefaultOpenKeys.Contains(Key))
+            if (!Disabled && RootMenu.OpenKeys.Contains(Key))
                 IsOpen = true;
 
             _overlayVisible = IsOpen;
@@ -230,17 +239,8 @@ namespace AntDesign
         {
             base.OnParametersSet();
 
-            if (!RootMenu.InlineCollapsed && RootMenu.OpenKeys.Contains(Key))
-            {
-                if (RootMenu.InitialMode != RootMenu.Mode)
-                {
-                    IsOpen = false;
-                }
-                else
-                {
-                    IsOpen = true;
-                }
-            }
+            if (RootMenu.ControlledOpenKeys && !IsOverflowIndicator)
+                IsOpen = !Disabled && !RootMenu.InlineCollapsed && RootMenu.OpenKeys.Contains(Key);
         }
 
         protected override void Dispose(bool disposing)
@@ -255,7 +255,7 @@ namespace AntDesign
             if (firstRender && !IsOverflowIndicator && RootMenu.InternalMode != MenuMode.Inline && _overlayTrigger != null)
             {
                 var domInfo = await _overlayTrigger.GetTriggerDomInfo();
-                _popupMinWidthStyle = $"min-width:min({domInfo.ClientWidth}px,calc(100vw - 32px))";
+                _popupMinWidthStyle = $"min-width:min(max(var(--ant-menu-dropdown-width,160px),{domInfo.ClientWidth}px),calc(100vw - 32px))";
             }
 
             await base.OnAfterRenderAsync(firstRender);
@@ -285,10 +285,8 @@ namespace AntDesign
         private void OnOverlayVisibleChange(bool visible)
         {
             _overlayVisible = visible;
-        }
-
-        private void OnOverlayHiding(bool _)
-        {
+            if (!RootMenu.ControlledOpenKeys) IsOpen = visible;
+            RootMenu.PopupVisibilityChanged(this, visible);
         }
 
         internal void Select(bool isInitializing = false)
@@ -303,6 +301,7 @@ namespace AntDesign
 
         internal void Deselect()
         {
+            if (RootMenu.Multiple && RootMenu.HasSelectionIn(this)) return;
             Parent?.Deselect();
             _isSelected = false;
         }

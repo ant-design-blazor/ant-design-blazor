@@ -12,7 +12,8 @@
     <li class="@ClassMapper.Class" role="menuitem" @key="Key" style="@($"position:relative;{Style}")" @ref="Ref">
         <div class="@(prefixCls)-title" style="@PaddingStyle" role="button" aria-label="@(TitleTemplate != null ? Title : null)" @onclick="HandleOnTitleClick" aria-haspopup="true" aria-expanded="@(IsOpen ? "true" : "false")" aria-controls="@RootMenu.GetSubMenuPopupId(Key)" aria-disabled="@(Disabled ? "true" : null)" data-menu-id="@RootMenu.GetMenuDataId(Key)">
             @SubMenuTitleContent
-            <i class="@(prefixCls)-arrow"></i>
+            @if (RootMenu.ExpandIcon != null) { @RootMenu.ExpandIcon(this) }
+            else { <i class="@(prefixCls)-arrow"></i> }
         </div>
         <ul id="@RootMenu.GetSubMenuPopupId(Key)" direction="ltr" class="@SubMenuMapper.Class" @ref="@_inlineMenu" hidden="@_motion.Hidden" inert="@(!IsOpen)" role="menu">
             <CascadingValue Value="this" IsFixed="@true">
@@ -32,17 +33,19 @@ else if (RootMenu.InlineCollapsed || RootMenu.InternalMode == MenuMode.Horizonta
             <SubMenuTrigger @ref="_overlayTrigger"
                             TriggerClass="@ClassMapper.Class"
                             Visible="IsOpen"
-                            ComplexAutoCloseAndVisible="true"
+                            ComplexAutoCloseAndVisible="@(!RootMenu.ControlledOpenKeys)"
+                            GetPopupContainer="RootMenu.GetPopupContainer"
+                            MouseEnterDelay="RootMenu.SubMenuOpenDelay"
+                            MouseLeaveDelay="RootMenu.SubMenuCloseDelay"
 						    BoundaryAdjustMode="@TriggerBoundaryAdjustMode.InView"
                             Disabled="@(Disabled || OverflowHidden)"
                             Placement="Placement.Value"
                             PopupWidthMode="content-only"
                             PopupMaxWidth="calc(100vw - 16px)"
                             OnVisibleChange="OnOverlayVisibleChange"
-                            OnOverlayHiding="OnOverlayHiding"
                             Trigger="new Trigger[] { RootMenu?.TriggerSubMenuAction ?? AntDesign.Trigger.Hover }"
-                            OverlayClassName="@RootMenu.GetSemanticClass("popup.root", $"{prefixCls}-popup {RootMenu.PrefixCls} {RootMenu.PrefixCls}-{EffectiveTheme.ToString().ToLowerInvariant()} {PopupClassName}")"
-                            OverlayStyle="@($"{RootMenu.GetSemanticStyle("popup.root", "max-width:calc(100vw - 16px);")}{(IsOverflowIndicator ? "margin-left:16px;" : string.Empty)}")">
+                            OverlayClassName="@RootMenu.GetSemanticClass("popup.root", RootMenu.GetSemanticClass("popup", $"{prefixCls}-popup {RootMenu.PrefixCls} {RootMenu.PrefixCls}-{EffectiveTheme.ToString().ToLowerInvariant()} {PopupClassName}"))"
+                            OverlayStyle="@($"{RootMenu.GetSemanticStyle("popup.root", RootMenu.GetSemanticStyle("popup", "max-width:calc(100vw - 16px);"))}{PopupMargin}")">
                 <ChildContent>
                     <div class="@(prefixCls)-title" role="menuitem" tabindex="@(!(Disabled || OverflowHidden) ? "-1" : null)" aria-label="@(TitleTemplate != null && !IsOverflowIndicator ? Title : null)" aria-haspopup="true" aria-expanded="@(_overlayVisible ? "true" : "false")" aria-controls="@RootMenu.GetSubMenuPopupId(Key)" aria-disabled="@(Disabled || OverflowHidden ? "true" : null)" data-menu-id="@RootMenu.GetMenuDataId(IsOverflowIndicator ? RootMenu.OverflowKey : Key)">
                         @SubMenuTitleContent
@@ -59,9 +62,12 @@ else if (RootMenu.InlineCollapsed || RootMenu.InternalMode == MenuMode.Horizonta
 
 @code
 {
+    private string PopupMargin => (IsHorizontalRoot ? ";margin-inline-start:var(--ant-padding,16px);" : string.Empty)
+        + (PopupOffset == default ? string.Empty : $";translate:{PopupOffset.X}px {PopupOffset.Y}px;");
+
     private RenderFragment DefaultPopup => @<ul id="@RootMenu.GetSubMenuPopupId(IsOverflowIndicator ? RootMenu.OverflowKey : Key)" direction="ltr" class="@SubMenuMapper.Class" style="@($"max-width:100%;{_popupMinWidthStyle}")" role="menu"><CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue></ul>;
 
-    private RenderFragment OverflowContent => @<SubMenu Key="@Key" Title="@Title" TitleTemplate="@TitleTemplate" Icon="@Icon" IconTemplate="@IconTemplate" Disabled="@Disabled" Class="@Class" Style="@Style" Theme="@Theme" PopupRender="@PopupRender" PopupClassName="@PopupClassName" OnTitleClick="@OnTitleClick" IsOpen="@IsOpen" Placement="AntDesign.Placement.RightTop">@ChildContent</SubMenu>;
+    private RenderFragment OverflowContent => @<SubMenu Key="@Key" Title="@Title" TitleTemplate="@TitleTemplate" Icon="@Icon" IconTemplate="@IconTemplate" Disabled="@Disabled" Class="@Class" Style="@Style" Theme="@Theme" PopupRender="@PopupRender" PopupClassName="@PopupClassName" PopupOffset="@PopupOffset" OnTitleClick="@OnTitleClick" IsOpen="@IsOpen" Placement="AntDesign.Placement.RightTop">@ChildContent</SubMenu>;
 
     private string SubMenuIconClass => RootMenu.GetSemanticClass("itemIcon", $"{RootMenu.PrefixCls}-item-icon");
 
@@ -94,14 +100,15 @@ else if (RootMenu.InlineCollapsed || RootMenu.InternalMode == MenuMode.Horizonta
         }
 
         builder.OpenElement(9, "span");
-        builder.AddAttribute(10, "class", "ant-menu-title-content");
+        builder.AddAttribute(10, "class", RootMenu.GetSemanticClass("itemContent", $"{RootMenu.PrefixCls}-title-content"));
+        builder.AddAttribute(11, "style", RootMenu.GetSemanticStyle("itemContent"));
         if (TitleTemplate != null)
         {
-            builder.AddContent(11, TitleTemplate);
+            builder.AddContent(12, TitleTemplate);
         }
         else if (Title != null)
         {
-            builder.AddContent(12, Title);
+            builder.AddContent(13, Title);
         }
         builder.CloseElement();
     };
@@ -109,6 +116,8 @@ else if (RootMenu.InlineCollapsed || RootMenu.InternalMode == MenuMode.Horizonta
     private RenderFragment GetArrow()
     {
         string prefixCls = $"{RootMenu.PrefixCls}-submenu";
+        if (RootMenu.ExpandIcon != null && (Parent != null || RootMenu.InternalMode != MenuMode.Horizontal))
+            return RootMenu.ExpandIcon(this);
         if (RootMenu.PrefixCls.Contains("dropdown"))
         {
             return @<span class="@(prefixCls)-expand-icon">

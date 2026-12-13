@@ -46,6 +46,11 @@ Keyboard navigation is available when the focus is on the tab.
 | TabPosition | Position of tabs | TabPosition | `TabPosition.Top` |
 | Type | Basic style of tabs | TabType | `TabType.Line` |
 | Indicator | Customize ink-bar size and alignment. React equivalent: `indicator`. | TabsIndicator | - |
+| More | Configure overflow using `Icon`, `Trigger`, `Placement`, `Open`, `OnOpenChange` and `PopupRender`. | TabsMore | - |
+| AddIcon | Add button icon for editable cards. | RenderFragment | - |
+| RemoveIcon | Default close icon for editable cards. | RenderFragment | - |
+| DestroyOnHidden | Dispose inactive content unless force rendered. | bool | false |
+| GetPopupContainer | Return a container for the overflow popup. | Func&lt;ElementReference, ElementReference&gt; | - |
 | MorePopupRender | Customize the overflow-tabs popup content. | RenderFragment&lt;TabsMoreContext&gt; | - |
 | ClassNames / Styles | Customize semantic classes and inline styles for tab root, header, item, indicator, body, content, remove button, and overflow popup. | IReadOnlyDictionary&lt;string, string&gt; | - |
 | OnChange / ActiveKeyChanged | Called when the active tab changes; `ActiveKeyChanged` supports `@bind-ActiveKey`. React equivalent: `onChange(activeKey)`. | EventCallback&lt;string&gt; | - |
@@ -65,6 +70,9 @@ Keyboard navigation is available when the focus is on the tab.
 | --- | --- | --- | --- |
 | ForceRender | Forced render of content in tabs, not lazy render after clicking on tabs | boolean | false |
 | Disabled | Disable selection of this tab. React equivalent: `disabled`. | bool | false |
+| Icon | Icon before the label. | RenderFragment | - |
+| CloseIcon | Overrides the close icon for this tab. | RenderFragment | - |
+| DestroyOnHidden | Override the parent setting for this pane. | bool? | null |
 | Closable | Whether the tab can be closed when `Tabs.Type` is `TabType.EditableCard` | boolean | true |
 | OnClosing | Callback executed before the tab is closed. Set `CloseEventArgs.Cancel` to `true` to prevent closing | `EventCallback<CloseEventArgs<MouseEventArgs>>` | - |
 | Key | TabPane's key | string | - |
@@ -73,4 +81,4 @@ Keyboard navigation is available when the focus is on the tab.
 | ChildContent | Content rendered in the tab pane. React equivalent: `children`. | RenderFragment | - |
 | TabContextMenu | Custom context-menu template for a tab. Blazor-specific extension. | RenderFragment&lt;TabPane&gt; | - |
 
-React's `items` array is represented by composing `<Tabs>` with `<TabPane>` child components. React `destroyOnHidden` / deprecated `destroyInactiveTabPane`, `getPopupContainer`, `moreIcon`, `popupClassName`, and `locale` do not have direct Blazor parameters; inactive panes remain mounted according to the Blazor tab rendering behavior. React's `renderTabBar` replacement callback is not supported; use `TabBarExtraContent`, `MorePopupRender`, `ClassNames`, and `Styles` for the supported customization points. React's editable-card `addIcon` can be approximated with custom tab-bar content; there is no dedicated `AddIcon` parameter.
+Compose `Tabs` and `TabPane` for React’s `items`. Set the label with `Tab` or `TabTemplate` and the dropdown class with `ClassNames["popup.root"]`. Use `TabBarExtraContent` for additional actions. Replacing the entire bar with `renderTabBar` is unsupported.

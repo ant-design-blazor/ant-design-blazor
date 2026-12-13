@@ -42,8 +42,9 @@
                  role="tab"
                  aria-selected="@(_isActive ? "true" : "false")"
                  class="ant-tabs-tab-btn"
-                 aria-controls="@($"rc-tabs-{Id}-panel-{Key}")"
-                 tabindex="0">
+                 aria-controls="@PanelId"
+                 aria-disabled="@(Disabled ? "true" : null)" tabindex="@(_isActive && !Disabled ? 0 : -1)">
+                @if (Icon != null) { <span class="ant-tabs-tab-icon">@Icon</span> }
                 @if (TabTemplate != null)
                 {
                     @TabTemplate
@@ -53,10 +54,11 @@
                     @Tab
                 }
             </div>
-            @if (Parent.Type == TabType.EditableCard && Closable)
+            @if (Parent.Type == TabType.EditableCard && Closable && !Disabled)
             {
-                <button type="button" aria-label="remove" tabindex="0" class="@Parent.SemanticClass("remove", "ant-tabs-tab-remove")" style="@Parent.SemanticStyle("remove")" @onclick="(e) => Parent.RemoveTab(this)" @onclick:stopPropagation>
-                    <Icon Type="close" />
+                <button type="button" aria-label="remove" tabindex="0" class="@Parent.SemanticClass("remove", "ant-tabs-tab-remove")" style="@Parent.SemanticStyle("remove")" @onclick="OnCloseClick" @onclick:stopPropagation>
+                    @if ((CloseIcon ?? Parent.RemoveIcon) is { } icon) { @icon }
+                    else { <AntDesign.Icon Type="close" /> }
                 </button>
             }
         </div>
@@ -77,14 +79,14 @@
             return;
 
         <div @key="Key"
-             tabindex="@(_isActive ? "0" : "-1")"
+             tabindex="@(_isActive && ChildContent != null ? "0" : "-1")"
              class="@Parent.SemanticClass("content", ClassMapper.Class)"
              style="@Parent.SemanticStyle("content", Style)"
-             id="@($"rc-tabs-{Id}-panel-{Key}")"
+             id="@PanelId"
              role="tabpanel"
              aria-hidden="@(_isActive ? "false" : "true")"
-             aria-labelledby="@($"rc-tabs-{Id}-tab-{Key}")">
-            @if (ChildContent != null && (_isActive || _hasRendered || ForceRender))
+             aria-labelledby="@TabId">
+            @if (ChildContent != null && (_isActive || ForceRender || (_hasRendered && !(DestroyOnHidden ?? Parent.DestroyOnHidden))))
             {
                 _hasRendered = true;
                 <AntDesign.Core.Internal.KeepAlive ChildContent="ChildContent" IsActive="@_isActive" @key="@Key"></AntDesign.Core.Internal.KeepAlive>

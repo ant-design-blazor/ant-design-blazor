@@ -1,4 +1,5 @@
 ﻿@inherits AntDesignTestBase
+@using AntDesign.Core.JsInterop.ObservableApi
 @code {
     public TabsTests()
     {
@@ -7,6 +8,49 @@
         JSInterop.Setup<Dictionary<string, HtmlElement>>("AntDesign.interop.domInfoHelper.getElementsInfo", _ => true);
         JSInterop.SetupVoid(JSInteropConstants.StyleHelper.AddClsToFirstChild, _ => true);
         JSInterop.SetupVoid(JSInteropConstants.StyleHelper.AddCls, _ => true);
+    }
+
+    [Fact]
+    public void Observes_nav_and_viewport_once_and_disconnects_both_on_disposal()
+    {
+        var cut = Context.Render(@<Tabs><TabPane Key="one" Tab="One">Panel</TabPane></Tabs>);
+        cut.FindComponent<AntDesign.Tabs>().Render();
+        MockedDomEventListener.Verify(listener => listener.AddResizeObserver(
+            It.IsAny<ElementReference>(), It.IsAny<Func<List<ResizeObserverEntry>, Task>>()), Times.Exactly(2));
+
+        DisposeComponents();
+        MockedDomEventListener.Verify(listener => listener.DisposeResizeObserver(
+            It.IsAny<ElementReference>()), Times.Exactly(2));
+    }
+
+    [Fact]
+    public void Editable_tabs_use_configured_icons_and_dispose_hidden_content()
+    {
+        RenderFragment glyph = @<i class="more-icon"></i>;
+        var more = new TabsMore { Icon = glyph, Placement = Placement.TopLeft, Trigger = Trigger.Click };
+        var cut = Context.Render(@<Tabs Type="TabType.EditableCard" More="more" DestroyOnHidden>
+            <AddIcon><i class="add-icon"></i></AddIcon>
+            <RemoveIcon><i class="remove-icon"></i></RemoveIcon>
+            <ChildContent>
+                <TabPane Key="1" Tab="A">First panel</TabPane>
+                <TabPane Key="2" Tab="B">
+                    <Icon><i class="tab-icon"></i></Icon>
+                    <CloseIcon><i class="close-icon"></i></CloseIcon>
+                    <ChildContent>Second panel</ChildContent>
+                </TabPane>
+                <TabPane Key="3" Tab="C" Disabled>Third panel</TabPane>
+            </ChildContent>
+        </Tabs>);
+        Assert.NotEmpty(cut.FindAll(".ant-tabs-nav-add .add-icon"));
+        Assert.Single(cut.FindAll(".ant-tabs-tab-remove .remove-icon"));
+        Assert.Single(cut.FindAll(".ant-tabs-tab-remove .close-icon"));
+        Assert.Single(cut.FindAll(".ant-tabs-tab-icon .tab-icon"));
+        Assert.Single(cut.FindAll(".ant-tabs-nav-more .more-icon"));
+        Assert.Equal(Placement.TopLeft, cut.FindComponent<Dropdown>().Instance.Placement);
+        Assert.Empty(cut.FindAll(".ant-tabs-tab-disabled .ant-tabs-tab-remove"));
+        cut.FindAll(".ant-tabs-tab")[1].Click();
+        Assert.DoesNotContain("First panel", cut.Markup);
+        Assert.Contains("Second panel", cut.Find(".ant-tabs-tabpane-active").TextContent);
     }
 
     [Fact]
@@ -85,6 +129,18 @@
 
         var tabElement = cut.Find(".ant-tabs-tab-btn");
         tabElement.InnerHtml.Trim().Should().Be("Tab 1");
+    }
+
+    [Fact]
+    public void Closing_cancellation_prevents_edit_and_removal()
+    {
+        int edits = 0;
+        var cut = Context.Render(@<Tabs Type="TabType.EditableCard" OnEdit="@((key, action) => { edits++; return Task.FromResult(true); })">
+            <TabPane Key="locked" Tab="Locked" OnClosing="args => args.Cancel = true" />
+        </Tabs>);
+        cut.Find(".ant-tabs-tab-remove").Click();
+        Assert.Equal(0, edits);
+        Assert.Contains("Locked", cut.Find(".ant-tabs-tab").TextContent);
     }
 
     [Fact]

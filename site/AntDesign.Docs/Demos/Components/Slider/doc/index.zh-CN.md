@@ -16,25 +16,37 @@ cover: https://gw.alipayobjects.com/zos/alicdn/HZ3meFc6W/Silder.svg
 
 ## API
 
-| 参数             | 说明                                         | 类型          | 默认值    |
-| ---------------- | -------------------------------------------- | ------------- | --------- |
-| defaultValue            | 	设置初始取值。当 range 为 false 时，使用 number，否则用 [number, number]        | number         |
-| disabled            | 值为 true 时，滑块为禁用状态         | boolean         |-       |
-| dots |	是否只能拖拽到刻度上     | boolean        | -         |
-| included |  marks 不为空对象时有效，值为 true 时表示值为包含关系，false 表示并列                             | boolean        | -         |
-| marks | 刻度标记，key 的类型必须为 number 且取值在闭区间 [min, max] 内，每个标签可以单独设置样式       | object         |
-| max | 最大值                          | number        | -         |
-| min | 最小值                     | number       | -         |
-| range | 双滑块模式                          | boolean        | -         |
-| reverse | 反向坐标轴                          | boolean       | -         |
-| step | 步长，取值必须大于 0，并且可被 (max - min) 整除。当 marks 不为空对象时，可以设置 step 为 null，此时 Slider 的可选值仅有 marks 标出来的部分。                            | number        | -         |
-| value | 设置当前取值。当 range 为 false 时，使用 number，否则用 [number, number]                          | number        | -         |
-| vertical | 	值为 true 时，Slider 为垂直方向                           | boolean        | -         |
-| onAfterChange | 与 pointerup 触发时机一致，把当前值作为参数传入。                         | function(e)        | -         |
-| onChange | 	当 Slider 的值发生改变时，会触发 onChange 事件，并把改变后的值作为参数传入。                           | function(e)        | -         |
-| tooltipPlacement | 设置 Tooltip 展示位置。参考 Tooltip。                           | string        | -         |
-| tooltipVisible | 值为true时，Tooltip 将会始终显示；否则始终不显示，哪怕在拖拽及移入时。                           | boolean        | -         |
-| getTooltipPopupContainer |Tooltip 渲染父节点，默认渲染到 body 上。                           | Rendfragment        | -         |
+使用方向键移动一步，Page Up 和 Page Down 移动两步，Home 和 End 跳到两端。启用编辑后可用 Delete 或 Backspace 删除滑块。
 
-
-
+| 属性 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| TValue | `double` 表示单值，`(double, double)` 表示双滑块，`double[]` 表示多滑块。类型决定范围模式。 | type | - |
+| DefaultValue | 初始值。 | TValue | - |
+| Value | 当前值，支持 `@bind-Value`。 | TValue | - |
+| Min / Max | 上下界。 | double | 0 / 100 |
+| Step | 以 Min 为起点的步长。设为 null 时仅选择刻度和边界。 | double? | 1 |
+| Marks | 刻度标签。 | SliderMark[] | - |
+| Dots | 显示每一步的刻度点。 | bool | false |
+| Included | 填充选中区间。 | bool | true |
+| StartPoint | 单滑块填充轨道的起点。 | double? | Min |
+| Orientation | Horizontal 或 Vertical，优先于 Vertical。 | SliderOrientation? | null |
+| Vertical | 垂直排列。 | bool | false |
+| Reverse | 反转方向。 | bool | false |
+| Keyboard | 启用键盘操作。 | bool | true |
+| Disabled | 禁用全部滑块。 | bool | false |
+| DisabledHandles | 按索引禁用滑块。 | bool[] | - |
+| DraggableTrack | 整体拖拽选中区间。 | bool | false |
+| Editable | 数组模式下增删滑块。 | bool | false |
+| MinCount / MaxCount | 编辑时的滑块数量限制，最大值为零表示不限制。 | int | 0 / 0 |
+| OnChange | 值改变时触发。 | EventCallback&lt;TValue&gt; | - |
+| OnChangeComplete | 松开指针或导航键时触发。 | EventCallback&lt;TValue&gt; | - |
+| OnAfterChange | 兼容旧版，在 OnChangeComplete 后触发。 | EventCallback&lt;TValue&gt; | - |
+| HasTooltip | 启用提示。 | bool | true |
+| TipFormatter | 格式化提示值。 | Func&lt;double, string&gt; | - |
+| TooltipPlacement | 水平和垂直模式的提示位置。 | Placement | Top / Right |
+| TooltipAutoAdjustOverflow | 提示接近边界时自动调整方向。 | bool | true |
+| TooltipVisible | 保持提示可见。 | bool | false |
+| GetTooltipPopupContainer | 指定提示容器。 | Func&lt;ElementReference, ElementReference&gt; | - |
+| Focus(int? index = null) | 聚焦第一个可用滑块或指定索引的滑块。 | Task | - |
+| Blur() | 移除滑块焦点。 | Task | - |
+| ClassNames / Styles | 设置 root、rail、track、tracks 和 handle 的类名或样式。 | IReadOnlyDictionary&lt;string, string&gt; | - |

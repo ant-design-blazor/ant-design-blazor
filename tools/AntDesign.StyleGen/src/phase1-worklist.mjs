@@ -125,6 +125,54 @@ export function nestedTableResolver(tourStep, transferContext) {
   };
 }
 
+// A property on a tab pane or an inline menu item does not implement a prop
+// on the parent. Resolve each nested table against the declaring type.
+export function navigationAndSliderResolver(sources) {
+  const owners = {
+    menu: { Menu: 'Menu', MenuItemType: 'MenuItem', SubMenuType: 'SubMenu',
+      MenuItemGroupType: 'MenuItemGroup', MenuDividerType: 'MenuDivider' },
+    tabs: { Tabs: 'Tabs', TabItemType: 'TabPane', MoreProps: 'TabsMore' },
+    slider: { API: 'Slider', range: 'Slider', tooltip: 'Slider' }
+  };
+  const aliases = {
+    'Menu.items': 'ChildContent', 'Menu.tooltip': 'ShowCollapsedTooltip',
+    'MenuItemType.label': 'ChildContent', 'MenuItemType.icon': 'IconTemplate',
+    'SubMenuType.children': 'ChildContent', 'MenuItemGroupType.children': 'ChildContent', 'TabItemType.children': 'ChildContent',
+    'SubMenuType.label': 'TitleTemplate', 'SubMenuType.icon': 'IconTemplate',
+    'MenuItemGroupType.label': 'TitleTemplate', 'Tabs.items': 'ChildContent',
+    'TabItemType.label': 'TabTemplate', 'API.tooltip': 'HasTooltip',
+    'tooltip.autoAdjustOverflow': 'TooltipAutoAdjustOverflow', 'tooltip.open': 'TooltipVisible',
+    'tooltip.placement': 'TooltipPlacement', 'tooltip.getPopupContainer': 'GetTooltipPopupContainer',
+    'tooltip.formatter': 'TipFormatter'
+  };
+  const shape = new Set(['Menu.items', 'Menu.tooltip', 'Menu.expandIcon', 'Menu.onClick', 'Menu.onSelect',
+    'Menu.onDeselect', 'SubMenuType.popupOffset', 'SubMenuType.onTitleClick', 'Tabs.items', 'Tabs.more',
+    'Tabs.onEdit', 'Tabs.onTabClick', 'Tabs.animated', 'Tabs.tabBarExtraContent', 'API.range', 'API.tooltip',
+    'tooltip.open', 'tooltip.formatter', 'tooltip.getPopupContainer', 'API.disabled', 'API.marks']);
+  const declared = new Map();
+  for (const [owner, parts] of Object.entries(sources)) {
+    const members = new Set();
+    for (const source of [parts].flat()) {
+      const start = source.match(new RegExp('^( *)public (?:partial |sealed )?class ' + owner +
+        '\\b(?:<\\w+>)?\\s*(?::[^{]+)?\\{', 'm'));
+      if (!start && owner !== 'MenuDivider') continue;
+      const body = start ? source.slice(start.index + start[0].length).split(new RegExp('^' + start[1] + '}', 'm'))[0] : source;
+      for (const [, parameter, key] of body.matchAll(/^ +(\[Parameter\]\s+(?:\[PublicApi\([^\]]+\)\]\s+)?)?public [\w<>,?.()[\] ]+ (\w+)\s*\{/gm)) {
+        // Slider infers read-only Range from TValue. TabsMore is an options object.
+        if (parameter || owner === 'TabsMore' || (owner === 'Slider' && key === 'Range')) members.add(key);
+      }
+    }
+    declared.set(owner, members);
+  }
+  return (name, { heading, key }) => {
+    const owner = owners[name]?.[heading];
+    if (!owner) return null;
+    const path = heading + '.' + key;
+    const member = aliases[path] ?? key[0].toUpperCase() + key.slice(1);
+    return { target: declared.get(owner)?.has(member) ? owner + '.' + member : null, shape: shape.has(path) };
+  };
+}
+
 async function collect(root, upstream, url) {
   const {upstream: baseline} = JSON.parse(readFileSync(join(root, '.vibedev/generated/antd-v6/ir/manifest.json')));
   const sha = execFileSync('git', ['-C', upstream, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
@@ -135,6 +183,11 @@ async function collect(root, upstream, url) {
   const resolveNested = nestedTableResolver(
     readFileSync(join(root, 'components/tour/TourStep.cs'), 'utf8'),
     readFileSync(join(root, 'components/transfer/TransferSidePanelContext.cs'), 'utf8'));
+  const resolveOwner = navigationAndSliderResolver(Object.fromEntries(Object.entries({
+    Menu: ['menu/Menu.razor.cs', 'menu/Menu.Overflow.cs'], MenuItem: 'menu/MenuItem.razor.cs', MenuItemGroup: 'menu/MenuItemGroup.razor.cs',
+    SubMenu: 'menu/SubMenu.razor.cs', MenuDivider: 'menu/MenuDivider.razor', Tabs: 'tabs/Tabs.razor.cs',
+    TabPane: 'tabs/TabPane.razor.cs', TabsMore: 'tabs/TabsMore.cs', Slider: 'slider/Slider.razor.cs'
+  }).map(([owner, parts]) => [owner, [parts].flat().map(path => readFileSync(join(root, 'components', path), 'utf8'))])));
   const raw = mapReactApiToBlazor(extractReactApi(upstream), blazor);
   const target = join(root, 'site/AntDesign.Docs/Demos/Components');
   const docs = readdirSync(target);
@@ -148,7 +201,7 @@ async function collect(root, upstream, url) {
     const page = docs.find(d => normalize(d) === normalize(name));
     const rows = readTables(markdown).map(row => {
       if (row.column !== 'Property' || row.deprecated) return row;
-      const scoped = name === 'image' ? resolveImage(row) : resolveNested(name, row);
+      const scoped = name === 'image' ? resolveImage(row) : resolveOwner(name, row) ?? resolveNested(name, row);
       if (scoped) return { ...row, ...scoped };
       const prop = mapped?.props.find(p => p.reactProp === row.key);
       const fallback = findParameter(name, group, row.key);

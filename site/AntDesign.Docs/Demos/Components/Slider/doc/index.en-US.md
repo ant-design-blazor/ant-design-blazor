@@ -15,24 +15,37 @@ A Slider component for displaying current value and intervals in range.
 
 ## API
 
-| Property | Description | Type | Default Value |
+Arrow keys move one step. Page Up and Page Down move two steps. Home and End jump to the bounds. In editable mode, Delete and Backspace remove a handle.
+
+| Property | Description | Type | Default |
 | --- | --- | --- | --- |
-| DefaultValue            | The default value of slider. When range is false, use number, otherwise, use [number, number]      | number         |
-| Disabled            | If true, the slider will not be interactable.         | boolean         |-       |
-| Dots |	Whether the thumb can drag over tick only.   | boolean        | -         |
-| Included | Make effect when marks not null, true means containment and false means coordinative                         | boolean        | -         |
-| Marks | Tick mark of Slider, type of key must be number, and must in closed interval [min, max], each mark can declare its own style.      | object         |
-| Max | The maximum value the slider can slide to                        | number        | -         |
-| Min |The minimum value the slider can slide to.                     | number       | -         |
-| Range |dual thumb mode                        | boolean        | -         |
-| Reverse | reverse the component                         | boolean       | -         |
-| Step | The granularity the slider can step through values. Must greater than 0, and be divided by (max - min) . When marks no null, step can be null.   | number        | -         |
-| Value | The value of slider. When range is false, use number, otherwise, use [number, number]         | number        | -         |
-| Vertical | If true, the slider will be vertical.                   | boolean        | -         |
-| OnAfterChange |Fire when pointerup is fired.                       | function(e)        | -         |
-| OnChange |Callback function that is fired when the user changes the slider's value.                          | function(e)        | -         |
-| HasTooltip |Will not render `Tooltip` if set to false | boolean | true |
-| TipFormatter |Slider will pass its value to `TipFormatter`, and display its value in `Tooltip`. | Func<double, string> | (d) => d.ToString() |
-| TooltipPlacement | 	Set `Tooltip` display position. Ref [`Tooltip`](/components/tooltip). | PlacementType | `PlacementType.Top` for horizontal slider & `PlacementType.Right` for vertical slider|
-| TooltipVisible |If true, `Tooltip` will show always, or it will not show anyway, even if dragging or hovering.                           | boolean        | false        |
-| GetTooltipPopupContainer |The DOM container of the Tooltip, the default behavior is to create a div element in body.                         | Rendfragment        | -         |
+| TValue | Use `double` for a single handle, `(double, double)` for two, or `double[]` for multiple. This determines range mode. | type | - |
+| DefaultValue | Initial value. | TValue | - |
+| Value | Current value. Supports `@bind-Value`. | TValue | - |
+| Min / Max | Lower and upper bounds. | double | 0 / 100 |
+| Step | Positive step relative to Min. Set to null to use only marks and bounds. | double? | 1 |
+| Marks | Tick labels. | SliderMark[] | - |
+| Dots | Display a dot at each step. | bool | false |
+| Included | Fill the selected interval. | bool | true |
+| StartPoint | Start of the single-handle track. | double? | Min |
+| Orientation | Horizontal or Vertical. Overrides Vertical. | SliderOrientation? | null |
+| Vertical | Vertical layout. | bool | false |
+| Reverse | Reverse the direction. | bool | false |
+| Keyboard | Enable keyboard interaction. | bool | true |
+| Disabled | Disable all handles. | bool | false |
+| DisabledHandles | Disable handles by index. | bool[] | - |
+| DraggableTrack | Move the selected range as a unit. | bool | false |
+| Editable | Add or remove handles in array mode. | bool | false |
+| MinCount / MaxCount | Editable handle limits. A maximum of zero is unlimited. | int | 0 / 0 |
+| OnChange | Fires when the value changes. | EventCallback&lt;TValue&gt; | - |
+| OnChangeComplete | Fires on pointer release and navigation key release. | EventCallback&lt;TValue&gt; | - |
+| OnAfterChange | Legacy callback after OnChangeComplete. | EventCallback&lt;TValue&gt; | - |
+| HasTooltip | Enable tooltips. | bool | true |
+| TipFormatter | Format the number in the tooltip. | Func&lt;double, string&gt; | - |
+| TooltipPlacement | Tooltip position for horizontal and vertical sliders. | Placement | Top / Right |
+| TooltipAutoAdjustOverflow | Flip tooltips at the viewport boundary. | bool | true |
+| TooltipVisible | Keep tooltips open. | bool | false |
+| GetTooltipPopupContainer | Resolve the tooltip container. | Func&lt;ElementReference, ElementReference&gt; | - |
+| Focus(int? index = null) | Focus the first enabled handle or a handle at a given index. | Task | - |
+| Blur() | Blur the focused handle. | Task | - |
+| ClassNames / Styles | Style root, rail, track, tracks, and handle. | IReadOnlyDictionary&lt;string, string&gt; | - |
