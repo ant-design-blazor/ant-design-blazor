@@ -2,24 +2,24 @@
 
 React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs 读取两端源码并访问本地中英文文档生成。
 
-类型扫描得到 3067 个候选，其中 1384 个尚未匹配。该扫描还包含内部接口。下表独立统计英文文档从 API 标题到 Semantic DOM、Design Token 或 FAQ 前的 Property、Name 和 Shape 表格，包括通过 embed 引用的共享表格，保留子表同名行，覆盖 Icon 等外部包。
+类型扫描得到 3067 个候选，其中 1361 个尚未匹配。该扫描还包含内部接口。下表独立统计英文文档从 API 标题到 Semantic DOM、Design Token 或 FAQ 前的 Property、Name 和 Shape 表格，包括通过 embed 引用的共享表格，保留子表同名行，覆盖 Icon 等外部包。
 
-共 2121 行有效 Property，其中 478 行未找到同名参数或登记的别名（含 36 行 onXxx 事件候选），238 行已找到参数但带有类型或语义差异标记。另有 54 行 Name 或 Shape 和 183 行弃用项需分别复核。匹配只代表候选，目录内不同子组件可能同名，仍需验证归属、默认值、事件和实际行为。
+共 2121 行有效 Property，其中 444 行未找到同名参数或登记的别名（含 35 行 onXxx 事件候选），238 行已找到参数但带有类型或语义差异标记。另有 54 行 Name 或 Shape 和 183 行弃用项需分别复核。匹配只代表候选，目录内不同子组件可能同名，仍需验证归属、默认值、事件和实际行为。
 
 ## 共用能力的复核顺序
 
 按未匹配属性涉及的不同组件数降序，前十项如下。
 
-- `classNames` 涉及 12 个组件
-- `styles` 涉及 12 个组件
+- `classNames` 涉及 11 个组件
+- `styles` 涉及 11 个组件
 - `label` 涉及 8 个组件
-- `key` 涉及 7 个组件
+- `key` 涉及 6 个组件
 - `defaultOpen` 涉及 5 个组件
 - `virtual` 涉及 5 个组件
 - `clearIcon` 涉及 5 个组件
 - `tabIndex` 涉及 5 个组件
 - `items` 涉及 5 个组件
-- `title` 涉及 5 个组件
+- `disabled` 涉及 4 个组件
 
 ## 各组件
 
@@ -28,7 +28,6 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 | 组件 | Property | 待定位 | 已标差异 | Name / Shape | 弃用 | 首屏待查 |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | Form | 91 | 58 | 0 | 15 | 0 | — |
-| Notification | 41 | 39 | 0 | 0 | 2 | — |
 | DatePicker | 111 | 32 | 0 | 2 | 8 | — |
 | Upload | 53 | 22 | 3 | 0 | 0 | — |
 | Table | 112 | 21 | 17 | 0 | 3 | — |
@@ -57,6 +56,7 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 | Tour | 33 | 6 | 7 | 0 | 0 | — |
 | Alert | 22 | 5 | 0 | 0 | 6 | — |
 | Masonry | 13 | 5 | 0 | 0 | 0 | — |
+| Notification | 41 | 5 | 0 | 0 | 2 | — |
 | Switch | 13 | 4 | 0 | 2 | 0 | — |
 | Timeline | 14 | 4 | 0 | 0 | 6 | — |
 | Tooltip | 21 | 4 | 0 | 0 | 4 | — |
@@ -129,7 +129,7 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 - **Mentions**　autoSize、defaultValue、filterOption、notFoundContent、popupRender、split、size、validateSearch、onResize、onPopupScroll、options、clearIcon、label、tabIndex、key
 - **Message**　content、duration、onClose、classNames、icon、pauseOnHover、key、styles、onClick、getContainer、maxCount、prefixCls、rtl、stack、top
 - **Modal**　focusable、afterClose、closable、closeIcon、footer、wrapClassName、disabled、onClose
-- **Notification**　actions、className、classNames、closable、closeIcon、description、duration、showProgress、pauseOnHover、icon、key、title、placement、role、style、styles、onClick、props、bottom、getContainer、rtl、stack、top、maxCount
+- **Notification**　getContainer、stack、maxCount
 - **Pagination**　classNames、components、styles
 - **Popconfirm**　showCancel、description、onPopupClick、align、arrow、autoAdjustOverflow、color、classNames、defaultOpen、fresh、styles、zIndex
 - **Popover**　align、autoAdjustOverflow、color、defaultOpen、fresh、zIndex

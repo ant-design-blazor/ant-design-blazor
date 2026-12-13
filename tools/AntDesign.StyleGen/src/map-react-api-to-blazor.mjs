@@ -23,6 +23,7 @@ const aliases = new Map([
 // scoped prevents a name such as `isActive` from being applied to unrelated
 // components.
 const scopedAliases = new Map([
+  ['notification:props', 'AdditionalAttributes'],
   ['collapse:isActive', 'Active'],
   ['alert:title', 'Message'],
   ['alert:isClosable', 'Closable'],

@@ -7,6 +7,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
@@ -62,6 +63,7 @@ namespace AntDesign
                 if (message != null)
                 {
                     oldConfig.Message = message.Value;
+                    oldConfig.Title = message.Value;
                 }
                 await InvokeAsync(StateHasChanged);
             }
@@ -86,6 +88,21 @@ namespace AntDesign
 
         private readonly ConcurrentDictionary<string, NotificationConfig>
             _configKeyDict = new ConcurrentDictionary<string, NotificationConfig>();
+
+        private IReadOnlyDictionary<string, string> _semanticClassNames;
+        private IReadOnlyDictionary<string, string> _semanticStyles;
+
+        private string GetSemanticClass(string slot, string baseClass)
+        {
+            var custom = _semanticClassNames != null && _semanticClassNames.TryGetValue(slot, out var value) ? value : null;
+            return string.Join(" ", new[] { baseClass, custom }.Where(value => !string.IsNullOrWhiteSpace(value)));
+        }
+
+        private string GetSemanticStyle(string slot, string baseStyle = null)
+        {
+            var custom = _semanticStyles != null && _semanticStyles.TryGetValue(slot, out var value) ? value : null;
+            return string.Join(";", new[] { baseStyle, custom }.Where(value => !string.IsNullOrWhiteSpace(value)));
+        }
 
         private string GetClassName(NotificationPlacement placement)
         {
@@ -148,6 +165,9 @@ namespace AntDesign
         private bool? _isRtl;
         private NotificationPlacement? _defaultPlacement;
         private double _defaultDuration = 4.5;
+        private bool _defaultPauseOnHover = true;
+        private bool _defaultShowProgress;
+        private bool _defaultClosable = true;
 
         private RenderFragment _defaultCloseIcon = (builder) =>
         {
@@ -187,6 +207,11 @@ namespace AntDesign
             {
                 _defaultCloseIcon = defaultConfig.CloseIcon;
             }
+            _defaultPauseOnHover = defaultConfig.PauseOnHover ?? true;
+            _defaultShowProgress = defaultConfig.ShowProgress ?? false;
+            _defaultClosable = defaultConfig.Closable ?? true;
+            _semanticClassNames = defaultConfig.ClassNames;
+            _semanticStyles = defaultConfig.Styles;
         }
 
         private NotificationConfig ExtendConfig(NotificationConfig config)
@@ -194,6 +219,14 @@ namespace AntDesign
             config.Placement ??= GetDefaultPlacement();
             config.Duration ??= _defaultDuration;
             config.CloseIcon ??= _defaultCloseIcon;
+            config.PauseOnHover ??= _defaultPauseOnHover;
+            config.ShowProgress ??= _defaultShowProgress;
+            config.Closable ??= _defaultClosable;
+            if (config.Title.HasValue)
+            {
+                config.Message = config.Title.Value;
+            }
+            config.Btn = config.Actions ?? config.Btn;
 
             return config;
         }
@@ -223,7 +256,10 @@ namespace AntDesign
                     if (_configKeyDict.TryGetValue(option.Key, out var oldConfig))
                     {
                         oldConfig.Message = option.Message;
+                        oldConfig.Title = option.Title;
                         oldConfig.Description = option.Description;
+                        oldConfig.Actions = option.Actions;
+                        oldConfig.Btn = option.Actions ?? option.Btn;
                         await InvokeAsync(StateHasChanged);
                         return;
                     }
@@ -312,12 +348,15 @@ namespace AntDesign
 
         private void OnMouseEnter(NotificationItem item)
         {
-            item.Config.Cts?.Cancel();
+            if (item.Config.PauseOnHover != false)
+            {
+                item.Config.Cts?.Cancel();
+            }
         }
 
         private async Task OnMouseLeave(NotificationItem item)
         {
-            if (item.Config.Duration > 0)
+            if (item.Config.PauseOnHover != false && item.Config.Duration > 0)
             {
                 await Remove(item.Config);
             }

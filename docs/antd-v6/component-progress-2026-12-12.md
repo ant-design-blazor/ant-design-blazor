@@ -150,6 +150,13 @@
 - 144 个双语 SSR 路由再次扫描无结构待查页面。Form 六个语义节点在英文浅色和中文暗色紧凑各通过高亮、Styles 检查和取消恢复；.NET 11 Release 文档构建 0 错误。API 未定位行数由 480 降至 478，Form 余 58 行候选需按配置、字段、规则及实例方法归属继续复核。完整构建会产生 486 条现有兼容性/弃用警告。
 - 下一批按当前缺口数核对 Notification（39）、DatePicker（32）及共享反馈/选择器能力。此批未覆盖的 Form API、其他主题矩阵、RTL 和干净构建仍待验证。
 
+## 2026-12-13 Notification API 与语义节点
+
+- 对照 React 6.7.3 `notification/interface.ts` 和语义示例，Notice 的 9 个节点及列表 `list`、`listContent` 均已接入 `ClassNames` / `Styles`；列表级配置走 `NotificationGlobalConfig`，通知项级配置走 `NotificationConfig`。
+- 补充 React 对应的 `Title` / `Actions` 新属性（保留 `Message` / `Btn` 兼容）、`Closable`、`Role`、`PauseOnHover`、`ShowProgress` 和根节点 `Props`。悬停暂停现可按项或全局关闭，重复 key 与 `UpdateAsync` 会更新别名标题；`Props` 的任意根节点属性会与组件参数合并。
+- Notification 定向测试 5/5、StyleGen API 提取/映射测试 35/35 通过。英文亮色和中文暗色紧凑的浏览器语义检查均为 11/11，覆盖每个节点的命中、高亮、释放。文档站 .NET 11 Release 构建 0 错误。
+- 修正清单扫描器对服务配置类型的归属识别后，Notification 未映射候选由 39 降至 5：全局 `getContainer`、`maxCount`、`stack`（全局表中重复项分别统计）；`Message` / `Btn` 的两项旧 API 保持弃用兼容。`showProgress` 的动态百分比/暂停计时与 React 的剩余时长语义，以及 Notification 其余配置行为仍需单独复核。下一批继续处理 DatePicker 中已确认的交互/表单缺口，并安排通知计时回归。
+
 ## 中英文页面清单
 
 两种语言各 72 个组件，示例数按唯一示例 id 计数，含语义示例。API 列仅表示首屏锚点，Token 列按表格实际行数统计。上述四列的中英文结果一致。节点命中和固定高亮为英文浏览器记录（六个选择器、四个输入及浮层组件、Image、FloatButton、Carousel、Tag、Tour、Transfer、Menu、Tabs、Slider、Drawer、Modal、Spin、InputNumber、Skeleton、Splitter 和 Typography 包含双语条件状态复测），分母分别是预览中列出的节点数和抽测的预览数。多个预览重复使用同一节点时分别统计。未命中列出节点名，需切换状态或打开浮层进一步验证。表中 — 表示上游未要求独立预览。所有组件仍需完整 API、主题与视觉验收。

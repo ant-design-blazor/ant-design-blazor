@@ -38,6 +38,19 @@ export function extractParameters(source) {
   return parameters;
 }
 
+export function extractPublicConfigProperties(source) {
+  const properties = [];
+  const propertyPattern = /\bpublic\s+(?:event\s+)?(?<type>[\w<>,?.\[\]() :]+?)\s+(?<name>[A-Za-z_]\w*)\s*\{\s*get\s*;\s*set\s*;/g;
+  for (const match of source.matchAll(propertyPattern)) {
+    properties.push({ name: match.groups.name, type: match.groups.type.trim().replace(/\s+/g, ' '), optional: true, releaseVersion: null });
+  }
+  const eventPattern = /\bpublic\s+event\s+(?<type>[\w<>,?.\[\]() :]+?)\s+(?<name>[A-Za-z_]\w*)\s*;/g;
+  for (const match of source.matchAll(eventPattern)) {
+    properties.push({ name: match.groups.name, type: match.groups.type.trim().replace(/\s+/g, ' '), optional: true, releaseVersion: null });
+  }
+  return properties;
+}
+
 export function extractBlazorApi(repoRoot) {
   const componentRoot = path.join(repoRoot, 'components');
   const files = walk(componentRoot);
@@ -66,6 +79,25 @@ export function extractBlazorApi(repoRoot) {
     if (!parameters.length) continue;
     if (!byComponent.has(directory)) byComponent.set(directory, []);
     byComponent.get(directory).push(...parameters);
+  }
+
+  // Service-driven React APIs are represented by configuration objects in
+  // Blazor rather than component parameters. Associate those public types with
+  // their owning component so the API inventory doesn't report every config
+  // field as absent merely because it isn't decorated with [Parameter].
+  const configTypesByComponent = new Map([
+    ['notification', ['NotificationConfig', 'NotificationGlobalConfig']],
+  ]);
+  for (const [component, typeNames] of configTypesByComponent) {
+    const parameters = byComponent.get(component);
+    if (!parameters) continue;
+    for (const typeName of typeNames) {
+      for (const [file, source] of sourceByFile) {
+        if (new RegExp(`\\bclass\\s+${typeName}\\b`).test(source)) {
+          parameters.push(...extractPublicConfigProperties(source));
+        }
+      }
+    }
   }
 
   // Include parameters declared on component base classes. React's public

@@ -5,6 +5,7 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Threading;
+using System.Collections.Generic;
 using Microsoft.AspNetCore.Components;
 using OneOf;
 
@@ -22,6 +23,9 @@ namespace AntDesign
         /// </summary>
         public RenderFragment Btn { get; set; } = null;
 
+        /// <summary>Preferred action content API; takes precedence over the legacy Btn property.</summary>
+        public RenderFragment Actions { get; set; } = null;
+
         /// <summary>
         /// 自定义 CSS class
         /// </summary>
@@ -37,6 +41,9 @@ namespace AntDesign
         /// </summary>
         [NotNull]
         public OneOf<string, RenderFragment> Message { get; set; }
+
+        /// <summary>Preferred title API; takes precedence over the legacy Message property.</summary>
+        public OneOf<string, RenderFragment>? Title { get; set; }
 
         /// <summary>
         /// 通知提醒内容，必选，string 或者 RenderFragment
@@ -99,7 +106,25 @@ namespace AntDesign
         /// <summary>
         /// Display a progress bar for notifications that close automatically.
         /// </summary>
-        public bool ShowProgress { get; set; }
+        public bool? ShowProgress { get; set; }
+
+        /// <summary>Whether the auto-close timer pauses while the pointer is over the notice. Defaults to true.</summary>
+        public bool? PauseOnHover { get; set; }
+
+        /// <summary>Whether to render the close button. Defaults to true.</summary>
+        public bool? Closable { get; set; }
+
+        /// <summary>ARIA role for the notice. Defaults to alert.</summary>
+        public string Role { get; set; }
+
+        /// <summary>Semantic classes keyed by React Notification semantic DOM slot.</summary>
+        public IReadOnlyDictionary<string, string> ClassNames { get; set; }
+
+        /// <summary>Semantic inline styles keyed by React Notification semantic DOM slot.</summary>
+        public IReadOnlyDictionary<string, string> Styles { get; set; }
+
+        /// <summary>Additional attributes applied to the notification root element.</summary>
+        public IReadOnlyDictionary<string, object> Props { get; set; }
 
         internal CancellationTokenSource Cts { get; set; }
     }

@@ -46,6 +46,15 @@ The properties of config are as follows:
 | OnClick     | Specify a function that will be called when the notification is clicked                         |  event Action                    | null                                |
 | Placement   | Position of Notification, can be one of `NotificationPlacement.TopLeft` `NotificationPlacement.TopRight` `NotificationPlacement.BottomLeft` `NotificationPlacement.BottomRight` | NotificationPlacement? | `NotificationPlacement.TopRight` |
 | Style       | Customized inline style                                            | string                    | null                                |
+| Title       | Preferred notification title (takes precedence over Message)       | string\|RenderFragment    | -                                   |
+| Actions     | Actions displayed beneath the notification content                 | RenderFragment            | null                                |
+| Closable    | Whether to display the close button                                | bool?                     | true                                |
+| Role        | ARIA role of the notification (`alert` or `status`)                 | string                    | alert                               |
+| Props       | Additional HTML attributes applied to the notice root              | IReadOnlyDictionary       | null                                |
+| PauseOnHover| Pause the auto-close timer while hovered                            | bool?                     | true                                |
+| ShowProgress| Display the auto-close progress bar                                 | bool?                     | false                               |
+| ClassNames  | Semantic classes keyed by slots such as `root`, `title`, `close`    | IReadOnlyDictionary       | null                                |
+| Styles      | Semantic inline styles keyed by the same slots                     | IReadOnlyDictionary       | null                                |
 
 `INotificationService` also provides a global `Config()` method that can be used for specifying the default options. Once this method is used, all the notification boxes will take into account these globally defined options when displaying.
 
@@ -59,6 +68,11 @@ The properties of config are as follows:
 | Duration  |  Time in seconds before Notification is closed. When set to 0 or null, it will never be closed automatically                        | double?                    | 4.5                               |
 | Placement | Position of Notification, can be one of  `NotificationPlacement.TopLeft` `NotificationPlacement.TopRight` `NotificationPlacement.BottomLeft` `NotificationPlacement.BottomRight` | NotificationPlacement? | NotificationPlacement.TopRight |
 | Rtl       |  whether to enable RTL mode                                          | bool                       | `false`                           |
+| PauseOnHover | Pause auto-close timers while hovered                            | bool?                      | true                              |
+| ShowProgress | Show progress bars for auto-closing notices                      | bool?                      | false                             |
+| Closable  | Whether notifications display a close button                       | bool?                      | true                              |
+| ClassNames| Semantic classes for the notification list and list content        | IReadOnlyDictionary        | null                              |
+| Styles    | Semantic inline styles for the notification list and list content   | IReadOnlyDictionary        | null                              |
 
 ## NotificationRef
 

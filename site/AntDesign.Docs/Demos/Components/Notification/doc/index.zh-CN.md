@@ -47,6 +47,15 @@ config 参数如下：
 | OnClick     | 点击通知时触发的事件                                |  event Action              | null                                |
 | Placement   | 弹出位置，可选 `NotificationPlacement.TopLeft` `NotificationPlacement.TopRight` `NotificationPlacement.BottomLeft` `NotificationPlacement.BottomRight` | NotificationPlacement? | `NotificationPlacement.TopRight` |
 | Style       | 自定义内联样式                                               | string                    | null                                |
+| Title       | 通知标题的新属性；优先于旧属性 Message                       | string\|RenderFragment    | -                                   |
+| Actions     | 显示在通知内容下方的操作                                     | RenderFragment            | null                                |
+| Closable    | 是否显示关闭按钮                                             | bool?                     | true                                |
+| Role        | 通知的 ARIA role，可选 `alert` 或 `status`                    | string                    | alert                               |
+| Props       | 应用到通知根节点的额外 HTML 属性                               | IReadOnlyDictionary       | null                                |
+| PauseOnHover| 鼠标悬停时是否暂停自动关闭计时                               | bool?                     | true                                |
+| ShowProgress| 是否显示自动关闭进度条                                       | bool?                     | false                               |
+| ClassNames  | 按 `root`、`title`、`close` 等语义节点设置 class              | IReadOnlyDictionary       | null                                |
+| Styles      | 按语义节点设置内联样式                                       | IReadOnlyDictionary       | null                                |
 
 还提供了一个全局配置方法，在调用前提前配置，全局一次生效。
 
@@ -60,6 +69,11 @@ config 参数如下：
 | Duration  | 默认自动关闭延时，单位秒。                                   | double?                    | 4.5                               |
 | Placement | 弹出位置，可选 `NotificationPlacement.TopLeft` `NotificationPlacement.TopRight` `NotificationPlacement.BottomLeft` `NotificationPlacement.BottomRight` | NotificationPlacement? | NotificationPlacement.TopRight |
 | Rtl       | 是否开启 RTL 模式                                            | bool                       | `false`                           |
+| PauseOnHover | 鼠标悬停时暂停自动关闭计时                                 | bool?                      | true                              |
+| ShowProgress | 自动关闭时显示进度条                                       | bool?                      | false                             |
+| Closable  | 是否显示关闭按钮                                             | bool?                      | true                              |
+| ClassNames| 通知列表与列表内容的语义 class                               | IReadOnlyDictionary        | null                              |
+| Styles    | 通知列表与列表内容的语义内联样式                             | IReadOnlyDictionary        | null                              |
 
 ## NotificationRef
 

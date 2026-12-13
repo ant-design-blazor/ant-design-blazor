@@ -2,6 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mapReactApiToBlazor } from '../src/map-react-api-to-blazor.mjs';
 
+test('maps Notification service config fields and root props to NotificationConfig', () => {
+  const names = ['title', 'actions', 'closable', 'pauseOnHover', 'showProgress', 'classNames', 'styles', 'props'];
+  const result = mapReactApiToBlazor({ props: [{
+    component: 'notification', declaration: 'ArgsProps', properties: names.map(name => ({ name, type: 'unknown', kind: 'value' })),
+  }] }, { components: [{
+    component: 'notification', parameters: [
+      { name: 'Title' }, { name: 'Actions' }, { name: 'Closable' }, { name: 'PauseOnHover' },
+      { name: 'ShowProgress' }, { name: 'ClassNames' }, { name: 'Styles' }, { name: 'Props' },
+    ],
+  }] });
+
+  assert.deepEqual(result.components[0].props.map(prop => prop.status), names.map(() => 'exact'));
+  assert.deepEqual(result.components[0].props.map(prop => prop.blazorParameter), names.map(name => name[0].toUpperCase() + name.slice(1)));
+});
+
 test('keeps every React prop and reports target-side mapping gaps', () => {
   const reactApi = {
     props: [{

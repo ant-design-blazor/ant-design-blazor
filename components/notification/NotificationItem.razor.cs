@@ -3,6 +3,8 @@
 // See the LICENSE file in the project root for more information.
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
@@ -33,7 +35,28 @@ namespace AntDesign
             {
                 className += $" {ClassPrefix}-notice-icon-{Config.NotificationType.ToString().ToLowerInvariant()}";
             }
-            return className;
+            return GetSemanticClass("icon", className);
+        }
+
+        protected string GetSemanticClass(string slot, string baseClass = null)
+        {
+            var custom = Config?.ClassNames != null && Config.ClassNames.TryGetValue(slot, out var value) ? value : null;
+            return string.Join(" ", new[] { baseClass, custom }.Where(value => !string.IsNullOrWhiteSpace(value)));
+        }
+
+        protected string GetSemanticStyle(string slot, string baseStyle = null)
+        {
+            var custom = Config?.Styles != null && Config.Styles.TryGetValue(slot, out var value) ? value : null;
+            return string.Join(";", new[] { baseStyle, custom }.Where(value => !string.IsNullOrWhiteSpace(value)));
+        }
+
+        private IReadOnlyDictionary<string, object> GetRootAttributes() => GetAdditionalAttributes(Config?.Props);
+
+        protected string GetRole()
+        {
+            if (!string.IsNullOrWhiteSpace(Config?.Role)) return Config.Role;
+            if (Config?.Props != null && Config.Props.TryGetValue("role", out var role) && role != null) return role.ToString();
+            return "alert";
         }
 
         private string GetClassName()

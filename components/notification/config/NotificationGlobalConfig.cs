@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using Microsoft.AspNetCore.Components;
+using System.Collections.Generic;
 
 namespace AntDesign
 {
@@ -40,5 +41,20 @@ namespace AntDesign
         /// 弹出位置
         /// </summary>
         public NotificationPlacement? Placement { get; set; } = null;
+
+        /// <summary>Whether auto-close timers pause while a notice is hovered. Defaults to true.</summary>
+        public bool? PauseOnHover { get; set; }
+
+        /// <summary>Whether notices show a progress bar while auto-closing.</summary>
+        public bool? ShowProgress { get; set; }
+
+        /// <summary>Whether notices render a close button.</summary>
+        public bool? Closable { get; set; }
+
+        /// <summary>Semantic classes for notification list nodes.</summary>
+        public IReadOnlyDictionary<string, string> ClassNames { get; set; }
+
+        /// <summary>Semantic inline styles for notification list nodes.</summary>
+        public IReadOnlyDictionary<string, string> Styles { get; set; }
     }
 }

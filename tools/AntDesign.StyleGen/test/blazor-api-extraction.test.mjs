@@ -1,6 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { extractParameters } from '../src/extract-blazor-api-to-json.mjs';
+import { extractParameters, extractPublicConfigProperties } from '../src/extract-blazor-api-to-json.mjs';
+
+test('extracts public properties and events from service configuration types', () => {
+  const properties = extractPublicConfigProperties(`
+    public class NotificationConfig {
+      public bool? PauseOnHover { get; set; }
+      public IReadOnlyDictionary<string, string> ClassNames { get; set; }
+      public event Action OnClose;
+    }
+  `);
+  assert.deepEqual(properties.map(property => property.name), ['PauseOnHover', 'ClassNames', 'OnClose']);
+});
 
 test('extracts Blazor parameters with extra attributes and custom accessors', () => {
   const parameters = extractParameters(`

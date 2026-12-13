@@ -1,6 +1,8 @@
 using AntDesign;
 using AntDesign.Docs.Components;
 using Bunit;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -39,17 +41,30 @@ public sealed class SemanticDomStructureTests : AntDesignTestBase
                 Duration = 0,
                 ShowProgress = true,
                 Btn = builder => builder.AddContent(0, "My Button"),
+                Closable = true,
+                Role = "status",
+                Props = new Dictionary<string, object> { ["data-testid"] = "notice-root" },
+                ClassNames = new Dictionary<string, string> { ["root"] = "notice-root", ["title"] = "notice-title", ["close"] = "notice-close" },
+                Styles = new Dictionary<string, string> { ["root"] = "outline: 1px solid red", ["progress"] = "accent-color: red" },
             }));
 
-        Assert.NotNull(cut.Find(".ant-notification-notice"));
+        Assert.NotNull(cut.Find(".ant-notification-notice.notice-root"));
+        Assert.Equal("status", cut.Find(".ant-notification-notice").GetAttribute("role"));
+        Assert.Equal("notice-root", cut.Find(".ant-notification-notice").GetAttribute("data-testid"));
         Assert.NotNull(cut.Find(".ant-notification-notice-wrapper"));
         Assert.NotNull(cut.Find(".ant-notification-notice-icon"));
-        Assert.Equal("Hello World!", cut.Find(".ant-notification-notice-title").TextContent.Trim());
+        Assert.Equal("Hello World!", cut.Find(".ant-notification-notice-title.notice-title").TextContent.Trim());
         Assert.Equal("Hello World?", cut.Find(".ant-notification-notice-description").TextContent.Trim());
         Assert.Equal("My Button", cut.Find(".ant-notification-notice-actions").TextContent.Trim());
-        Assert.NotNull(cut.Find("button.ant-notification-notice-close"));
+        Assert.NotNull(cut.Find("button.ant-notification-notice-close.notice-close"));
         Assert.NotNull(cut.Find(".ant-notification-close-icon"));
+        Assert.Contains("outline: 1px solid red", cut.Find(".ant-notification-notice").GetAttribute("style"));
+        Assert.Contains("accent-color: red", cut.Find("progress.ant-notification-notice-progress").GetAttribute("style"));
         Assert.NotNull(cut.Find("progress.ant-notification-notice-progress[value='100'][max='100']"));
+
+        var nonClosable = RenderComponent<NotificationItem>(parameters => parameters
+            .Add(x => x.Config, new NotificationConfig { Message = "No close", Description = "Persistent", Duration = 0, Closable = false }));
+        Assert.Empty(nonClosable.FindAll(".ant-notification-notice-close"));
     }
 
     [Fact]
@@ -70,6 +85,45 @@ public sealed class SemanticDomStructureTests : AntDesignTestBase
         Assert.Equal(2, notification.FindAll(".ant-notification-notice-close").Count);
         Assert.Single(notification.FindAll(".ant-notification-notice-actions"));
         Assert.Single(notification.FindAll(".ant-notification-notice-progress"));
+    }
+
+    [Fact]
+    public async Task Notification_global_semantics_and_v6_config_aliases_are_applied()
+    {
+        var cut = RenderComponent<AntDesign.Notification>();
+        var service = Services.GetRequiredService<INotificationService>();
+        service.Config(new NotificationGlobalConfig
+        {
+            ShowProgress = true,
+            PauseOnHover = false,
+            Closable = false,
+            ClassNames = new Dictionary<string, string> { ["list"] = "custom-list", ["listContent"] = "custom-list-content" },
+            Styles = new Dictionary<string, string> { ["list"] = "z-index: 2000", ["listContent"] = "gap: 8px" },
+        });
+
+        await cut.InvokeAsync(() =>
+        {
+            _ = service.Open(new NotificationConfig
+            {
+                Message = "Legacy title",
+                Title = "Current title",
+                Description = "Description",
+                Actions = builder => builder.AddContent(0, "Action"),
+                Duration = 0,
+            });
+        });
+
+        cut.WaitForAssertion(() =>
+        {
+            Assert.NotNull(cut.Find(".ant-notification-list.custom-list"));
+            Assert.NotNull(cut.Find(".ant-notification-list-content.custom-list-content"));
+            Assert.Contains("z-index: 2000", cut.Find(".ant-notification-list").GetAttribute("style"));
+            Assert.Contains("gap: 8px", cut.Find(".ant-notification-list-content").GetAttribute("style"));
+            Assert.Equal("Current title", cut.Find(".ant-notification-notice-title").TextContent.Trim());
+            Assert.Equal("Action", cut.Find(".ant-notification-notice-actions").TextContent.Trim());
+            Assert.NotNull(cut.Find(".ant-notification-notice-progress"));
+            Assert.Empty(cut.FindAll(".ant-notification-notice-close"));
+        });
     }
 
     [Fact]

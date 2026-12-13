@@ -8,8 +8,8 @@
     var className = GetClassName(placement);
     var style = GetStyle(placement);
     <div @key="placement">
-        <div @key="placement" class="@className" style="@style" @ref="Ref">
-            <div class="@(ClassPrefix)-list-content">
+        <div @key="placement" class="@GetSemanticClass("list", className)" style="@GetSemanticStyle("list", style)" @ref="Ref">
+            <div class="@GetSemanticClass("listContent", $"{ClassPrefix}-list-content")" style="@GetSemanticStyle("listContent")">
                 @foreach (var itemConfig in configs)
                 {
                     <NotificationItem @key="itemConfig" Config="itemConfig" OnClose="RemoveItem" OnMouseEnter="OnMouseEnter" OnMouseLeave="OnMouseLeave" />
