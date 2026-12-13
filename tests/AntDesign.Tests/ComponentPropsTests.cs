@@ -46,15 +46,14 @@ namespace AntDesign.Tests
         public void Component_props_provider_applies_an_inherited_parameter()
         {
             var cut = RenderComponent<ComponentPropsProvider>(parameters => parameters
-                .Add(p => p.Props, new ComponentPropsCollection(new ButtonProps { Class = "inherited-class" }))
+                .Add(p => p.Props, new ComponentPropsCollection(new InputProps<string> { Class = "inherited-class" }))
                 .Add(p => p.ChildContent, builder =>
                 {
-                    builder.OpenComponent<AntDesign.Button>(0);
-                    builder.AddAttribute(1, "ChildContent", (RenderFragment)(content => content.AddContent(0, "Action")));
+                    builder.OpenComponent<AntDesign.Input<string>>(0);
                     builder.CloseComponent();
                 }));
 
-            cut.Find(".ant-btn").ClassList.Should().Contain("inherited-class");
+            cut.Find("input").ClassList.Should().Contain("inherited-class");
         }
     }
 }
