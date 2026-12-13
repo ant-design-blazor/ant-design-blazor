@@ -193,6 +193,7 @@ const semanticPathSelectors = {
   'radio/label': '.ant-radio-label, .ant-radio-button-label',
   'skeleton/content': '.ant-skeleton',
   'space/separator': '.ant-space-item',
+  'spin/section': '.ant-spin-section',
   'spin/tip': '.ant-spin-description',
   'spin/mask': '.ant-spin.ant-spin-fullscreen',
   'splitter/dragger.default': '.ant-splitter-bar-dragger:not(.ant-splitter-bar-dragger-active)',

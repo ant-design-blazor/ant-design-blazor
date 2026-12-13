@@ -1,0 +1,36 @@
+@using OneOf
+@implements IDisposable
+
+<Flex Align="FlexAlign.Center" Gap="FlexGap.Medium">
+    <Switch Checked="_auto" OnChange="Toggle" CheckedChildren="Auto" UnCheckedChildren="Auto" />
+    <Spin Percent="Value" Size="SpinSize.Small" />
+    <Spin Percent="Value" />
+    <Spin Percent="Value" Size="SpinSize.Large" />
+</Flex>
+
+@code {
+    private bool _auto;
+    private double _percent = -50;
+    private System.Threading.Timer _timer;
+    private OneOf<double, string> Value => _auto ? OneOf<double, string>.FromT1("auto") : _percent;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender) _timer = new System.Threading.Timer(state => _ = InvokeAsync(Advance), null, 100, 100);
+    }
+
+    private void Advance()
+    {
+        _percent = _percent >= 150 ? -50 : _percent + 5;
+        StateHasChanged();
+    }
+
+    private void Toggle(bool value)
+    {
+        _auto = value;
+        _percent = -50;
+        _timer.Change(value ? -1 : 100, 100);
+    }
+
+    public void Dispose() => _timer?.Dispose();
+}

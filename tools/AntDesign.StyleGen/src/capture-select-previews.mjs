@@ -21,6 +21,14 @@ const { build } = await require('tailwindcss').compile(`
 const docsBase = build([]);
 const keys = ['auto-complete', 'cascader', 'tree-select', 'select', 'date-picker', 'time-picker'];
 const additional = {
+  drawer: { control: 'ant-drawer', target: 'ant-drawer-section', previewFrame: true,
+    slots: ['ant-drawer-mask', 'ant-drawer-section', 'ant-drawer-header', 'ant-drawer-title', 'ant-drawer-extra',
+      'ant-drawer-body', 'ant-drawer-footer', 'ant-drawer-resizable-dragger', 'ant-drawer-close'] },
+  modal: { control: 'ant-modal-root', target: 'ant-modal-container', previewFrame: true,
+    slots: ['ant-modal-mask', 'ant-modal-wrap', 'ant-modal-container', 'ant-modal-header', 'ant-modal-title',
+      'ant-modal-body', 'ant-modal-footer', 'ant-modal-close'] },
+  spin: { control: 'ant-spin', target: 'ant-spin-section', previewFrame: true,
+    slots: ['ant-spin', 'ant-spin-section', 'ant-spin-dot-holder', 'ant-spin-container', 'ant-spin-description', 'ant-spin-fullscreen'] },
   tag: { control: 'ant-tag', target: 'ant-tag-close-icon', width: 150, height: 42,
     slots: ['ant-tag', 'ant-tag-icon', 'ant-tag-content', 'ant-tag-close-icon'] },
   'tag-group': { component: 'tag', demo: '_semantic_group', control: 'ant-tag-checkable-group',
@@ -78,7 +86,7 @@ const bundle = await esbuild.build({
       build.onResolve({ filter: /^antd$/ }, () => ({ path: resolve(source, 'components/index.ts') }));
       build.onResolve({ filter: /\/(?:SemanticPreview|useLocale)$/ }, args => {
         if (args.importer.endsWith('SelectSemanticTemplate.tsx') || args.importer.endsWith('date-picker/demo/_semantic.tsx')
-          || /\/(input|mentions|color-picker|image|float-button|tag|tour|transfer|menu|tabs|slider)\/demo\/_semantic(_input|_group)?\.tsx$/.test(args.importer)) {
+          || /\/(input|mentions|color-picker|image|float-button|tag|tour|transfer|menu|tabs|slider|modal|drawer|spin)\/demo\/_semantic(_input|_group)?\.tsx$/.test(args.importer)) {
           return { path: args.path, namespace: 'host' };
         }
       });
@@ -127,6 +135,11 @@ try {
             position: 'relative', left: x + 'px', top: y + 'px', width: width ? width + 'px' : ''
           });
         }, index, originFraction, frame?.width ?? config?.hostWidth);
+        if (config?.previewFrame) {
+          await page.$eval('main', (el, size) => Object.assign(el.style, {
+            overflow: 'hidden', height: size.height + 'px'
+          }), frame);
+        }
         if (key === 'tabs') {
           // Mirror .dumi/theme/common/SemanticPreview's colWrap. Its clipping
           // edge participates in rc-trigger's horizontal overflow decision.
@@ -174,7 +187,32 @@ try {
           host.style.top = parseFloat(host.style.top) + y - (box.y - Math.round(box.y)) + 200 + 'px';
         }, originFraction);
       }
-      if (config?.fitContainer) {
+      if (key === 'spin') {
+        await page.$eval(scope, el => {
+          for (const animation of el.getAnimations({ subtree: true })) {
+            if (animation.effect.target.closest('.ant-spin')) {
+              animation.pause();
+              animation.currentTime = 0;
+            }
+          }
+        });
+      }
+      if (config?.previewFrame) {
+        // In-place overlays and the three Spin samples share the preview's containing block.
+        // Compare the idle appearance, without React's mount-time keyboard focus ring.
+        // The interactive sweep tests focus movement separately on real dialogs.
+        await page.evaluate(() => document.activeElement?.blur());
+        if (side === 'blazor') {
+          frame = await page.$eval(scope, el => {
+            const box = el.getBoundingClientRect();
+            const css = getComputedStyle(el);
+            return {
+              width: box.width - parseFloat(css.borderLeftWidth) - parseFloat(css.borderRightWidth),
+              height: box.height - parseFloat(css.borderTopWidth) - parseFloat(css.borderBottomWidth)
+            };
+          });
+        }
+      } else if (config?.fitContainer) {
         // Match the gallery holder on both sides. The thumbnail and progress
         // examples above it have different heights and are outside this crop.
         const holder = await page.$(scope + ' .' + control);
@@ -194,9 +232,9 @@ try {
           }, frame, originFraction);
         }
       }
-      const { rect, nodes, dom } = await page.evaluate((selector, control, extraSlots) => {
+      const { rect, nodes, dom } = await page.evaluate((selector, control, extraSlots, previewFrame) => {
         const host = document.querySelector(selector);
-        const input = host.querySelector('.' + control).getBoundingClientRect();
+        const input = (previewFrame ? host : host.querySelector('.' + control)).getBoundingClientRect();
         const slots = extraSlots ?? (control === 'ant-picker'
           ? ['ant-picker', 'ant-picker-input', 'ant-picker-dropdown', 'ant-picker-panel-container', 'ant-picker-header',
             'ant-picker-body', 'ant-picker-content', 'ant-picker-cell', 'ant-picker-time-panel-cell', 'ant-picker-footer']
@@ -214,7 +252,7 @@ try {
             opacity: css.opacity, background: css.backgroundColor, color: css.color };
         }
         return { rect: {x: input.x + scrollX, y: input.y + scrollY}, nodes, dom: host.innerHTML };
-      }, scope, control, config?.slots);
+      }, scope, control, config?.slots, config?.previewFrame);
       if (!nodes[target]?.rect[2]) throw new Error(key + ' has no measurable target');
       const fraction = [rect.x, rect.y].map(value => value - Math.round(value));
       if (side === 'blazor') originFraction = fraction;

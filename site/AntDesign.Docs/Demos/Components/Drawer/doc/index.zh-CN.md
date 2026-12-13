@@ -21,6 +21,18 @@ cover: https://gw.alipayobjects.com/zos/alicdn/7z8NJQhFb/Drawer.svg
 
 | 参数          | 说明                                                    | 类型           | 默认值  |
 | ------------- | ------------------------------------------------------- | -------------- | ------- |
+| Open | 通过 `@bind-Open` 双向绑定显示状态，兼容 `Visible`。 | `bool?` | false |
+| AfterOpenChange | 打开或关闭动画结束后，返回当前显示状态。 | `EventCallback<bool>` | - |
+| DestroyOnHidden | 关闭动画结束后销毁内容。 | `bool` | false |
+| Inline | 在已定位的父元素内渲染。 | `bool` | false |
+| Size | 支持 `default`（378px）、`large`（736px）、数字像素值和 CSS 长度。优先于 `Width` 和 `Height`。 | `string` | - |
+| RootStyle | 抽屉最外层的样式。 | `string` | - |
+| GetContainer | 指定抽屉的挂载节点。 | `ElementReference?` | - |
+| DrawerRender | 自定义抽屉面板外层。 | `RenderFragment<RenderFragment>` | - |
+| ClosePlacement | 关闭按钮位于标题栏的起始端 `Start` 或末端 `End`。 | `DrawerClosePlacement` | Start |
+| CloseDisabled | 禁用关闭按钮。 | `bool` | false |
+| CloseIcon | 自定义关闭图标。 | `RenderFragment` | - |
+| ForceRender | 保持面板挂载。设为 false 时首次打开才渲染。 | `bool?` | - |
 | Title | 抽屉的标题 | OneOf<RenderFragment, 字符串> | - |
 | Closable | 在抽屉对话框的右上角是否可见关闭 (x) 按钮。| 布尔值 | 真实 |
 | ChildContent | 子组件 | 渲染片段 | - |
@@ -30,13 +42,13 @@ cover: https://gw.alipayobjects.com/zos/alicdn/7z8NJQhFb/Drawer.svg
 | MaskBlur | 模糊抽屉遮罩后方的页面内容。| 布尔值 | 假 |
 | Loading | 加载时使用活动骨架屏替换抽屉主体内容。| 布尔值 | 假 |
 | Placement | 抽屉的位置，选项可以是`left`，`top`，`right`，`bottom` | 字符串 | `正确` |
-| Width | 抽屉的宽度。仅在放置为“左”或“右”时使用。| 整数 | 256 |
-| Height | 抽屉高度。仅在 Placement 为“top”或“bottom”时使用 | 整数 | 256 |
+| Width | 抽屉的宽度。仅在放置为“左”或“右”时使用。| 整数 | 378 |
+| Height | 抽屉高度。仅在 Placement 为“top”或“bottom”时使用 | 整数 | 378 |
 | ZIndex | 抽屉的 z-index。| 整数 | 1000 |
 | OffsetX | X 坐标偏移量(px)。仅在放置为“左”或“右”时使用。| 整数 | 0 |
 | OffsetY | Y 坐标偏移量(px)。仅在放置为“顶部”或“底部”时使用。| 整数 | 0 |
 | Visible | 抽屉对话框是否可见。| 布尔值 | - |
-| Keyboard | 是否支持按esc关闭。**目前未实施** | 布尔值 | 真实 |
+| Keyboard | 按 Esc 关闭抽屉。 | bool | true |
 | Handler | 呈现为抽屉内容的兄弟的内容 | 渲染片段 | - |
 | OnClose | 指定当用户单击掩码、关闭按钮或取消按钮时将调用的回调。| 事件回调 | - |
 | OnOpen | 指定将在抽屉呈现后调用的回调 | 函数<任务> | - |
@@ -74,8 +86,8 @@ cover: https://gw.alipayobjects.com/zos/alicdn/7z8NJQhFb/Drawer.svg
 | BodyStyle         | Drawer body 样式                                         | `string`                                 | `{}`      |
 | HeaderStyle       | 可用于设置 Drawer 标题部分的样式                          | `string`         | -        |
 | Title             | 标题                                                    | `OneOf<RenderFragment, string>`          | -         |
-| Width             | 宽度                                                    | `int`                                    | `256`     |
-| Height            | 高度, 只在方向为 `'top'`或`'bottom'` 时生效             | `int`                                    | `256`     |
+| Width             | 宽度                                                    | string                                    | `378`     |
+| Height            | 高度, 只在方向为 `'top'`或`'bottom'` 时生效             | string                                    | `378`     |
 | WrapClassName     | 对话框外层容器的类名                                    | `string`                                 | -         |
 | ZIndex            | 设置 Drawer 的 `z-index`                                | `int`                                    | `1000`    |
 | Placement         | 抽屉的方向                                              | `'top' \| 'right' \| 'bottom' \| 'left'` | `'right'` |

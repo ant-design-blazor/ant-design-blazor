@@ -18,6 +18,15 @@ cover: https://gw.alipayobjects.com/zos/alicdn/3StSdUlSH/Modal.svg
 
 | 参数 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
+| Open | 通过 `@bind-Open` 双向绑定显示状态，兼容 `Visible`。 | `bool?` | false |
+| AfterOpenChange | 打开或关闭动画结束后，返回当前显示状态。 | `EventCallback<bool>` | - |
+| DestroyOnHidden | 关闭动画结束后销毁内容。 | `bool` | false |
+| Inline | 在已定位的父元素内渲染。 | `bool` | false |
+| ClassNames | 设置 `root`、`mask`、`wrapper`、`container`、`header`、`title`、`body`、`footer` 和 `close` 的类名。 | `IReadOnlyDictionary<string, string>` | - |
+| Styles | 按 `ClassNames` 相同的节点名设置内联样式。 | `IReadOnlyDictionary<string, string>` | - |
+| ScrollLock | 挂载到 body 时锁定页面滚动。 | `bool` | true |
+| AutoFocus | 开启焦点锁定时，打开后自动聚焦。 | `bool` | true |
+| FocusTrap | 将 Tab 键的焦点移动限制在弹窗内。 | `bool` | true |
 | AfterClose | Modal 关闭后的回调 | EventCallback | - |
 | BodyStyle | Modal body 样式 | string | - |
 | CancelText | 取消按钮文字 | string\|RenderFragment | Cancel |
@@ -29,7 +38,7 @@ cover: https://gw.alipayobjects.com/zos/alicdn/3StSdUlSH/Modal.svg
 | Header | 头部内容，当不需要头部时，可以设置为`null` | RenderFragment | - |
 | Footer | 底部内容，当不需要默认底部按钮时，可以设为 `null` | string\|RenderFragment | 确定取消按钮 |
 | ForceRender | 强制渲染 Modal | bool | false |
-| GetContainer | 指定 Modal 挂载的 HTML 节点, false 为挂载在当前 dom | ElementReference? | document.body |
+| GetContainer | 指定挂载节点。使用 `Inline` 在父元素内渲染。 | ElementReference? | document.body |
 | Keyboard | 是否支持键盘 esc 关闭 | bool | true |
 | Mask | 是否展示遮罩 | bool | true |
 | MaskClosable | 点击蒙层是否允许关闭 | bool | true |

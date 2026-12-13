@@ -6,49 +6,57 @@
     okProps.Type = ModalProps.OkType;
     okProps.Loading = ModalProps.ConfirmLoading;
     var cancelProps = ModalProps.CancelButtonProps ?? new ButtonProps();
+
+    RenderFragment cancel = @<Button OnClick="@HandleCancel"
+                Block="@cancelProps.Block"
+                Ghost="@cancelProps.Ghost"
+                Loading="@cancelProps.Loading"
+                Type="@cancelProps.Type"
+                Shape="@cancelProps.Shape"
+                Size="@cancelProps.Size"
+                Icon="@cancelProps.Icon"
+                Disabled="@cancelProps.Disabled"
+                Danger="@(cancelProps.Danger ?? false)">
+            @{
+                if (ModalProps.CancelText.IsT0)
+                {
+                    @(ModalProps.CancelText.AsT0)
+                }
+                else
+                {
+                    @(ModalProps.CancelText.AsT1)
+                }
+            }
+        </Button>;
+    RenderFragment ok = @<Button OnClick="@HandleOk"
+                Loading="@okProps.Loading"
+                Type="@okProps.Type"
+                Block="@okProps.Block"
+                Ghost="@okProps.Ghost"
+                Shape="@okProps.Shape"
+                Size="@okProps.Size"
+                Icon="@okProps.Icon"
+                Disabled="@okProps.Disabled"
+                Danger="@(okProps.Danger ?? false)">
+            @{
+                if (ModalProps.OkText.IsT0)
+                {
+                    @(ModalProps.OkText.AsT0)
+                }
+                else
+                {
+                    @(ModalProps.OkText.AsT1)
+                }
+            }
+        </Button>;
 }
 
-<div @attributes="AdditionalAttributes">
-    <Button OnClick="@HandleCancel"
-            Block="@cancelProps.Block"
-            Ghost="@cancelProps.Ghost"
-            Loading="@cancelProps.Loading"
-            Type="@cancelProps.Type"
-            Shape="@cancelProps.Shape"
-            Size="@cancelProps.Size"
-            Icon="@cancelProps.Icon"
-            Disabled="@cancelProps.Disabled"
-            Danger="@(cancelProps.Danger ?? false)">
-        @{
-            if (ModalProps.CancelText.IsT0)
-            {
-                @(ModalProps.CancelText.AsT0)
-            }
-            else
-            {
-                @(ModalProps.CancelText.AsT1)
-            }
-        }
-    </Button>
-    <Button OnClick="@HandleOk"
-            Loading="@okProps.Loading"
-            Type="@okProps.Type"
-            Block="@okProps.Block"
-            Ghost="@okProps.Ghost"
-            Shape="@okProps.Shape"
-            Size="@okProps.Size"
-            Icon="@okProps.Icon"
-            Disabled="@okProps.Disabled"
-            Danger="@(okProps.Danger ?? false)">
-        @{
-            if (ModalProps.OkText.IsT0)
-            {
-                @(ModalProps.OkText.AsT0)
-            }
-            else
-            {
-                @(ModalProps.OkText.AsT1)
-            }
-        }
-    </Button>
-</div>
+@* Keep the buttons adjacent. A whitespace node adds to the theme spacing. *@
+@if (AdditionalAttributes?.Count > 0)
+{
+    <div @attributes="AdditionalAttributes">@cancel@ok</div>
+}
+else
+{
+    @cancel@ok
+}

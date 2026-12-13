@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readTables, inspectPage, imageTableResolver, nestedTableResolver, navigationAndSliderResolver } from '../src/phase1-worklist.mjs';
+import { readTables, inspectPage, imageTableResolver, nestedTableResolver, componentOwnerResolver } from '../src/phase1-worklist.mjs';
 import { compareTokens } from '../src/verify-preview-tokens.mjs';
 
 test('Public API audit preserves nested fields, methods and deprecations but ignores code and FAQ', () => {
@@ -88,7 +88,7 @@ public sealed class Tour
 });
 
 test('Menu, Tabs and Slider map aliases only on the appropriate public type', () => {
-  const resolve = navigationAndSliderResolver({
+  const resolve = componentOwnerResolver({
     Menu: ['public partial class Menu : Base {\n    [Parameter] public RenderFragment ChildContent { get; set; }\n}',
       'public partial class Menu {\n    [Parameter]\n    [PublicApi("6.0.0")]\n    public RenderFragment OverflowedIndicator { get; set; }\n}'],
     TabPane: 'public partial class TabPane {\n    [Parameter] public RenderFragment Icon { get; set; }\n}',
@@ -104,4 +104,24 @@ test('Menu, Tabs and Slider map aliases only on the appropriate public type', ()
   assert.deepEqual(resolve('slider', { heading: 'API', key: 'range' }), { target: 'Slider.Range', shape: true });
   assert.equal(resolve('slider', { heading: 'tooltip', key: 'open' }).target, 'Slider.TooltipVisible');
   assert.equal(resolve('slider', { heading: 'API', key: 'keyboard' }).target, null);
+});
+
+test('Feedback API tables distinguish Modal parameters, service options and inherited members', () => {
+  const resolve = componentOwnerResolver({
+    AntDomComponentBase: 'public abstract class AntDomComponentBase {\n    [Parameter] public string Class { get; set; }\n}',
+    Drawer: 'public partial class Drawer {\n    [Parameter] public EventCallback OnResizeStart { get; set; }\n}',
+    Modal: 'public partial class Modal {\n    [Parameter] public bool Closable { get; set; }\n}',
+    ConfirmOptions: 'public class ConfirmOptions : DialogOptionsBase {\n    public string AutoFocusButton { get; set; }\n}',
+    DialogOptionsBase: 'public class DialogOptionsBase {\n    public bool ScrollLock { get; set; }\n}',
+    Spin: 'public partial class Spin {\n    [Parameter] public OneOf<double, string> Percent { get; set; }\n}'
+  });
+  assert.equal(resolve('drawer', { heading: 'API', key: 'className' }).target, 'AntDomComponentBase.Class');
+  assert.equal(resolve('drawer', { heading: 'ResizableConfig', key: 'onResizeStart' }).target, 'Drawer.OnResizeStart');
+  assert.equal(resolve('modal', { heading: 'API', key: 'closable' }).target, 'Modal.Closable');
+  const method = key => resolve('modal', { heading: 'Modal.method()', key });
+  assert.equal(method('closable').target, null);
+  assert.equal(method('scrollLock').target, 'DialogOptionsBase.ScrollLock');
+  assert.deepEqual(method('focusable.autoFocusButton'), { target: 'ConfirmOptions.AutoFocusButton', shape: true });
+  assert.equal(resolve('modal', { heading: 'ClosableType', key: 'onClose' }).target, null);
+  assert.deepEqual(resolve('spin', { heading: 'API', key: 'percent' }), { target: 'Spin.Percent', shape: true });
 });

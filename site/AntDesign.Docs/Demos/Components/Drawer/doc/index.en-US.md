@@ -25,6 +25,18 @@ tasks can be achieved more efficiently within thesame context.
 
 | Property      | Description                                                                                    | Type           | Default Value |
 | ------------- | ---------------------------------------------------------------------------------------------- | -------------- | ------------- |
+| Open | Use `@bind-Open` for two-way visibility binding. Alias of `Visible`. | `bool?` | false |
+| AfterOpenChange | Called after opening or closing finishes, with the resulting visibility. | `EventCallback<bool>` | - |
+| DestroyOnHidden | Remove content after closing. | `bool` | false |
+| Inline | Render inside a positioned parent. | `bool` | false |
+| Size | Use `default` (378px), `large` (736px), a number in pixels, or a CSS length. Takes precedence over `Width` and `Height`. | `string` | - |
+| RootStyle | Styles on the outer drawer. | `string` | - |
+| GetContainer | Mount the drawer in this element. | `ElementReference?` | - |
+| DrawerRender | Wrap the entire panel. | `RenderFragment<RenderFragment>` | - |
+| ClosePlacement | Place the close button at `Start` or `End` of the header. | `DrawerClosePlacement` | Start |
+| CloseDisabled | Disable the close button. | `bool` | false |
+| CloseIcon | Custom close icon. | `RenderFragment` | - |
+| ForceRender | Keep the panel mounted. Set to false to defer the first render until opening. | `bool?` | - |
 | Title         | the title for drawer                                                                           | string or slot | -             |
 | BodyStyle     | Style of the drawer content part                                                               | object         | -             |
 | HeaderStyle   | Style of the header content part                                                               | object         | -             |
@@ -36,13 +48,13 @@ tasks can be achieved more efficiently within thesame context.
 | MaskBlur      | Blur the page content behind the drawer mask.                                                  | boolean        | false         |
 | Loading       | Replace the drawer body content with an active skeleton while loading.                         | boolean        | false         |
 | Placement     | The placement of the Drawer, option could be `left` , `top`,`right`,`bottom`                   | string         | `right`       |
-| Width         | Width of the Drawer. Only used when placement is 'left' or 'right'.                            | int            | 256           |
-| Height        | Height of the Drawer. Only used when Placement is 'top' or 'bottom'                            | int            | 256           |
+| Width         | Width of the Drawer. Only used when placement is 'left' or 'right'.                            | string            | 378           |
+| Height        | Height of the Drawer. Only used when Placement is 'top' or 'bottom'                            | string            | 378           |
 | ZIndex        | The z-index of the Drawer.                                                                     | int            | 1000          |
 | OffsetX       | The the X coordinate offset(px). Only used when placement is `'left'` or `'right'`.            | int            | 0             |
 | OffsetY       | The the Y coordinate offset(px). Only used when placement is `'top'` or `'bottom'`.            | int            | 0             |
 | Visible       | Whether the Drawer dialog is visible or not.                                                   | boolean        | -             |
-| Keyboard      | Whether support press esc to close. **Not currently implemented**                              | boolean        | true          |
+| Keyboard | Press Escape to close the drawer. | bool | true |
 | Handler       | Content that renders as a sibling to the content of the Drawer                                 | RenderFragment | -             |
 | OnClose       | Specify a callback that will be called when a user clicks mask, close button or Cancel button. | EventCallback  | -             |
 | OnOpen        | Specify a callback that will be called after drawer rendered                                   | Func<Task>     | -             |
@@ -79,8 +91,8 @@ tasks can be achieved more efficiently within thesame context.
 | BodyStyle         | Body style for Drawer body element. Such as height, padding etc.                | `string`                                 | `{}`          |
 | HeaderStyle       | Header style for Drawer header element. Such as height, padding etc.            | `string`                                 | `{}`          |
 | Title             | The title for Drawer.                                                           | `OneOf<RenderFragment, string>`          | -             |
-| Width             | Width of the Drawer dialog.                                                     | `int`                                    | `256`         |
-| Height            | Height of the Drawer dialog, only when placement is `'top'` or `'bottom'`.      | `int`                                    | `256`         |
+| Width             | Width of the Drawer dialog.                                                     | string                                    | `378`         |
+| Height            | Height of the Drawer dialog, only when placement is `'top'` or `'bottom'`.      | string                                    | `378`         |
 | WrapClassName     | The class name of the container of the Drawer dialog.                           | `string`                                 | -             |
 | ZIndex            | The `z-index` of the Drawer.                                                    | `int`                                    | `1000`        |
 | Placement         | The placement of the Drawer.                                                    | `'top' \| 'right' \| 'bottom' \| 'left'` | `'right'`     |

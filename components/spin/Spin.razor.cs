@@ -5,7 +5,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Timers;
+using System.Threading;
+using OneOf;
 using Microsoft.AspNetCore.Components;
 
 namespace AntDesign
@@ -84,9 +85,32 @@ namespace AntDesign
 
         private const string PrefixCls = "ant-spin";
 
-        private bool _isLoading = true;
+        /// <summary>Show a backdrop with a centered indicator over the viewport.</summary>
+        [Parameter] public bool Fullscreen { get; set; }
 
-        private bool Simple => ChildContent == null;
+        /// <summary>A percentage from 0 to 100, or "auto" for estimated progress.</summary>
+        [Parameter] public OneOf<double, string> Percent { get; set; }
+
+        private bool _isLoading;
+        private bool _pending;
+        private int _delay;
+        private double _estimated;
+        private bool _showProgress;
+        private Timer _timer;
+        private bool Simple => ChildContent == null && !Fullscreen;
+        private bool Auto => Percent.IsT1 && Percent.AsT1 == "auto";
+        private double Progress => Auto ? _estimated : Percent.IsT0 && !double.IsNaN(Percent.AsT0)
+            ? Math.Min(100, Math.Max(0, Percent.AsT0)) : 0;
+
+        private string ProgressStyle
+        {
+            get
+            {
+                const double circumference = 80 * Math.PI;
+                var filled = circumference * (Progress / 100);
+                return FormattableString.Invariant($"stroke-dashoffset:{circumference / 4};stroke-dasharray:{filled} {circumference - filled}");
+            }
+        }
 
         private string EffectiveDescription => Description ?? Tip;
 
@@ -107,9 +131,9 @@ namespace AntDesign
         {
             var styleParts = new[]
             {
-                baseStyle,
                 GetSemanticValue(Styles, legacySlot),
-                GetSemanticValue(Styles, slot)
+                GetSemanticValue(Styles, slot),
+                baseStyle
             };
             var declarations = styleParts
                 .Where(value => !string.IsNullOrWhiteSpace(value))
@@ -122,8 +146,6 @@ namespace AntDesign
             return key != null && values != null && values.TryGetValue(key, out var value) ? value : null;
         }
 
-        private Timer _delayTimer;
-
         private void SetClass()
         {
             WrapperClassMapper
@@ -131,6 +153,8 @@ namespace AntDesign
 
             ClassMapper
                 .Add(PrefixCls)
+                .Add("ant-spin-css-var")
+                .If($"{PrefixCls}-fullscreen", () => Fullscreen)
                 .If($"{PrefixCls}-spinning", () => _isLoading)
                 .If($"{PrefixCls}-lg", () => Size == SpinSize.Large)
                 .If($"{PrefixCls}-sm", () => Size == SpinSize.Small)
@@ -142,52 +166,68 @@ namespace AntDesign
         {
             SetClass();
 
-            _isLoading = Spinning;
-
-            if (Delay > 0)
-            {
-                _delayTimer = new Timer(Delay);
-                _delayTimer.Elapsed += DelayElapsed;
-            }
-
             base.OnInitialized();
         }
 
         protected override void OnParametersSet()
         {
             base.OnParametersSet();
-
-            if (_delayTimer != null)
+            // Delay only the leading edge. A parent render must not restart the wait.
+            var pending = Spinning && !_isLoading && Delay > 0;
+            if (pending != _pending || (pending && _delay != Delay) || !Spinning || !Auto && !pending)
             {
-                if (_isLoading != Spinning)
-                {
-                    _delayTimer.Stop();
-                    _delayTimer.Start();
-                }
-                else
-                {
-                    _delayTimer.Stop();
-                }
+                StopTimer();
             }
-            else
+            _pending = pending;
+            _delay = Delay;
+            _isLoading = Spinning && !pending;
+            if (!_isLoading || !Auto) _estimated = 0;
+            _showProgress = _isLoading && (_showProgress || Progress > 0);
+        }
+
+        protected override void OnAfterRender(bool firstRender)
+        {
+            base.OnAfterRender(firstRender);
+            if (_timer != null || IsDisposed) return;
+            // Start timers only on the interactive renderer, never during SSR.
+            if (_pending || (_isLoading && Auto && _estimated <= 96))
             {
-                if (_isLoading != Spinning)
-                {
-                    _isLoading = Spinning;
-                    InvokeAsync(StateHasChanged);
-                }
+                Timer timer = null;
+                timer = new Timer(state => _ = InvokeAsync(() => Tick(timer)), null, Timeout.Infinite, Timeout.Infinite);
+                _timer = timer;
+                timer.Change(_pending ? _delay : 200, Timeout.Infinite);
             }
         }
 
-        private void DelayElapsed(object sender, ElapsedEventArgs args)
+        private void Tick(Timer timer)
         {
-            _isLoading = Spinning;
-            InvokeAsync(StateHasChanged);
+            if (IsDisposed || _timer != timer) return;
+            if (_pending)
+            {
+                StopTimer();
+                _pending = false;
+                _isLoading = true;
+            }
+            else
+            {
+                var step = _estimated <= 30 ? 0.05 : _estimated <= 70 ? 0.03 : 0.01;
+                _estimated += (100 - _estimated) * step;
+                if (_estimated <= 96) timer.Change(200, Timeout.Infinite);
+                else StopTimer();
+            }
+            _showProgress |= Progress > 0;
+            StateHasChanged();
+        }
+
+        private void StopTimer()
+        {
+            _timer?.Dispose();
+            _timer = null;
         }
 
         protected override void Dispose(bool disposing)
         {
-            _delayTimer?.Dispose();
+            if (disposing) StopTimer();
             base.Dispose(disposing);
         }
     }

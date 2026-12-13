@@ -58,6 +58,10 @@ namespace AntDesign
                 ZIndex = confirmOptions.ZIndex,
                 Keyboard = confirmOptions.Keyboard,
                 GetContainer = confirmOptions.GetContainer,
+                ClassNames = confirmOptions.ClassNames,
+                Styles = confirmOptions.Styles,
+                ScrollLock = confirmOptions.ScrollLock,
+                FocusTrap = confirmOptions.FocusTrap,
                 Footer = null,
 
                 ClassName = confirmOptions.ClassName,
@@ -66,7 +70,7 @@ namespace AntDesign
                 DestroyOnClose = true
             };
 
-            config.ClassName = "ant-modal-confirm ant-modal-confirm-" + confirmOptions.ConfirmType;
+            config.ClassName = $"ant-modal-confirm ant-modal-confirm-{confirmOptions.ConfirmType} {confirmOptions.ClassName}".TrimEnd();
             config.Title = null;
             config.CloseIcon = null;
             config.OnClosed = Close;

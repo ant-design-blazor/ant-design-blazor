@@ -133,6 +133,9 @@ namespace AntDesign
         /// </summary>
         public bool ForceRender { get; set; }
 
+        /// <summary>Render without moving the dialog out of its parent element.</summary>
+        public bool Inline { get; set; }
+
         #region internal
 
         internal string GetHeaderStyle()

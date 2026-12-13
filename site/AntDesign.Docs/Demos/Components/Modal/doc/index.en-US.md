@@ -15,6 +15,15 @@ When requiring users to interact with the application, but without jumping to a 
 
 | Property          | Description                                                  | Type                          | Default       |
 | ----------------- | ------------------------------------------------------------ | ----------------------------- | ------------- |
+| Open | Use `@bind-Open` for two-way visibility binding. Alias of `Visible`. | `bool?` | false |
+| AfterOpenChange | Called after opening or closing finishes, with the resulting visibility. | `EventCallback<bool>` | - |
+| DestroyOnHidden | Remove content after closing. | `bool` | false |
+| Inline | Render inside a positioned parent. | `bool` | false |
+| ClassNames | Classes for `root`, `mask`, `wrapper`, `container`, `header`, `title`, `body`, `footer` and `close`. | `IReadOnlyDictionary<string, string>` | - |
+| Styles | Inline styles keyed by the same slots as `ClassNames`. | `IReadOnlyDictionary<string, string>` | - |
+| ScrollLock | Lock document scrolling for dialogs mounted on the body. | `bool` | true |
+| AutoFocus | Move focus into the dialog on open when the focus trap is enabled. | `bool` | true |
+| FocusTrap | Keep Tab navigation inside the dialog. | `bool` | true |
 | AfterClose        | Specify a function that will  be called when modal is closed completely. | EventCallback                 | -             |
 | BodyStyle         | Body style for modal body  element. Such as height, padding etc. | string                        | -             |
 | CancelText        | Text of the Cancel button                                    | string\|RenderFragment        | Cancel        |
@@ -26,7 +35,7 @@ When requiring users to interact with the application, but without jumping to a 
 | Header            | Header content, set as Header="null" when you don't need default header      | RenderFragment                | -             |
 | Footer            | Footer content, set as Footer="null" when you don't need default buttons | string\|RenderFragment    | confirm and cancel buttons  |
 | ForceRender       | Force render Modal                                           | bool                          | false         |
-| GetContainer      | Return the mount node for  Modal                             | ElementReference?             | document.body |
+| GetContainer | Mount node. Use `Inline` to stay inside the parent. | ElementReference? | document.body |
 | Keyboard          | Whether support press esc to close                           | bool                          | true          |
 | Mask              | Whether show mask or not.                                    | bool                          | true          |
 | MaskClosable      | Whether to close the modal  dialog when the mask (area outside the modal) is clicked | bool                          | true          |

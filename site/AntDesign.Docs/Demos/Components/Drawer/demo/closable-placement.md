@@ -7,8 +7,8 @@ title:
 
 ## zh-CN
 
-组合不同弹出位置，并通过 `Closable` 隐藏右上角关闭按钮。
+将 `ClosePlacement` 设为 `DrawerClosePlacement.End`，把关闭按钮移到标题栏末端。
 
 ## en-US
 
-Choose a placement and use `Closable` to hide the close icon.
+Set `ClosePlacement` to `DrawerClosePlacement.End` to place the close button after the header actions.

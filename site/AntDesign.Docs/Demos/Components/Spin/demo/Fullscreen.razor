@@ -1,0 +1,36 @@
+@implements IDisposable
+
+<Button OnClick="ShowLoader">Show fullscreen</Button>
+<Spin Fullscreen Spinning="_spinning" Percent="_percent" />
+
+@code {
+    private bool _spinning;
+    private double _percent;
+    private readonly System.Threading.CancellationTokenSource _lifetime = new();
+
+    private async Task ShowLoader()
+    {
+        if (_spinning) return;
+        _spinning = true;
+        try
+        {
+            for (_percent = -10; _percent <= 120; _percent += 5)
+            {
+                StateHasChanged();
+                await Task.Delay(100, _lifetime.Token);
+            }
+        }
+        catch (OperationCanceledException) { }
+        finally
+        {
+            _spinning = false;
+            _percent = 0;
+        }
+    }
+
+    public void Dispose()
+    {
+        _lifetime.Cancel();
+        _lifetime.Dispose();
+    }
+}

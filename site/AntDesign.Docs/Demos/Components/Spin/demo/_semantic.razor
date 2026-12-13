@@ -1,10 +1,25 @@
 @using AntDesign.Docs.Components
 
-<SemanticDomPreview Component="spin">
-    <Flex Vertical Gap="FlexGap.Large" Style="width:100%">
-        <Spin />
-        <Spin Description="Loading">
-            <Alert Type="AlertType.Info" Message="Ant Design" Description="Further details about the context of this alert." />
-        </Spin>
-    </Flex>
+<SemanticDomPreview Component="spin" LocalPopup NodesOverride="@_markers.Nodes(DocumentationLanguage, "root", "section", "indicator", "description", "container")">
+    <div style="display:flex;width:100%;min-height:100%;align-items:stretch">
+        <div style="@Column">
+            <Spin ClassNames="_markers.Classes" Styles="_markers.Styles" />
+        </div>
+        <div style="@Column">
+            <Spin Description="Loading" ClassNames="_markers.Classes" Styles="_markers.Styles">
+                <div style="width:100px;height:100px;background:rgba(150,150,150,0.2);border-radius:8px"></div>
+            </Spin>
+        </div>
+        <div style="@Column">
+            <Spin Fullscreen Description="Loading" Style="position:absolute" ClassNames="_markers.Classes" Styles="_markers.Styles" />
+        </div>
+    </div>
 </SemanticDomPreview>
+
+@code {
+    [CascadingParameter(Name = "DocumentationLanguage")]
+    public string DocumentationLanguage { get; set; }
+
+    private readonly SemanticMarkers _markers = new("spin");
+    private const string Column = "position:relative;display:flex;align-items:center;justify-content:center;flex:1 1 30%;border-inline-end:1px solid rgba(150,150,150,0.2)";
+}

@@ -4,6 +4,12 @@
 
 namespace AntDesign
 {
+    public enum DrawerClosePlacement
+    {
+        Start,
+        End,
+    }
+
     public enum DrawerPlacement
     {
         Left,

@@ -22,12 +22,7 @@ async function inspectPreview() {
     const key = root.dataset.semanticComponent;
     const nodes = [...root.querySelectorAll('li[data-semantic-node]')];
     const content = root.querySelector('.adb-semantic-preview-content');
-    if (['modal', 'drawer'].includes(key)) {
-      content.querySelector('button').click();
-      await wait(600);
-    }
-    const scope = ['modal', 'drawer'].includes(key) ? document : content;
-    const lookup = node => [...scope.querySelectorAll(node.dataset.selector)].find(visible);
+    const lookup = node => [...content.querySelectorAll(node.dataset.selector)].find(visible);
     const matched = nodes.filter(lookup);
     const item = matched.find(node => node.dataset.semanticNode === 'root') ?? matched[0];
     if (!item) throw new Error(key + ' has no visible target');
@@ -90,7 +85,7 @@ async function inspectControl(component, instance = 0) {
     }
   };
 
-  if (['menu', 'tabs', 'slider'].includes(component)) {
+  if (['menu', 'tabs', 'slider', 'drawer', 'modal', 'spin'].includes(component)) {
     const get = selector => content.querySelector(selector);
     const items = () => [...root.querySelectorAll('li[data-semantic-node]')];
     const verify = async (mode, count) => {
@@ -107,7 +102,34 @@ async function inspectControl(component, instance = 0) {
       }
       await checkSlots(items(), mode, () => true);
     };
-    if (component === 'menu') {
+    if (['drawer', 'modal', 'spin'].includes(component)) {
+      const counts = { drawer: 10, modal: 9, spin: 5 };
+      await verify(component, counts[component]);
+      if (component === 'spin') {
+        const loaders = content.querySelectorAll('.ant-spin');
+        if (loaders.length !== 3 || !loaders[0].matches('.ant-spin-section')
+          || !loaders[1].querySelector('.ant-spin-container') || !loaders[2].matches('.ant-spin-fullscreen')
+          || !loaders[2].querySelector(':scope > .ant-spin-section')
+          || !loaders[2].classList.contains('semantic-mark-mask') || !loaders[2].style.getPropertyValue('--semantic-mark-mask'))
+          throw new Error('Expected standalone, embedded and fullscreen indicators');
+      } else {
+        const dialog = get('[role=dialog]');
+        const title = get('.ant-' + component + '-title');
+        if (!dialog || !title.id || title.id !== dialog.getAttribute('aria-labelledby')) throw new Error('Missing dialog label');
+        if (component === 'modal') {
+          const [cancel, ok] = content.querySelectorAll('.ant-modal-footer > button');
+          const a = cancel.getBoundingClientRect();
+          const b = ok.getBoundingClientRect();
+          const gap = Math.max(a.left, b.left) - Math.min(a.right, b.right);
+          if (Math.abs(gap - parseFloat(getComputedStyle(ok).marginInlineStart)) > 0.1)
+            throw new Error('Unexpected whitespace between modal footer buttons: ' + gap);
+        }
+        const mask = get('.ant-' + component + '-mask').getBoundingClientRect();
+        const bounds = content.getBoundingClientRect();
+        if (Math.abs(mask.top - bounds.top) > 1 || Math.abs(mask.height - bounds.height) > 1 || Math.abs(mask.width - bounds.width) > 2)
+          throw new Error(component + ' mask not constrained to semantic preview');
+      }
+    } else if (component === 'menu') {
       for (const [index, mode] of ['horizontal', 'vertical', 'inline'].entries()) {
         if (index) get('.ant-segmented').querySelectorAll('input')[index].click();
         const popup = '.ant-menu-submenu-popup';
@@ -660,6 +682,90 @@ async function checkMentionKeys(page) {
   await waitFor('clear', selector => document.querySelector(selector).value === '', input);
 }
 
+async function checkFeedback(page, name) {
+  const scope = '[data-semantic-component="' + name + '"] .adb-semantic-preview-content';
+  const go = async (id, target) => {
+    const root = '#components-' + name + '-demo-' + id;
+    await page.$eval(root, el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.waitForSelector(root + ' ' + target, { visible: true, timeout: 12000 });
+    return root + ' ';
+  };
+  const drag = async (prefix, vertical, size) => {
+    const edge = prefix + '.ant-drawer-resizable-dragger';
+    const panel = prefix + '.ant-drawer-content-wrapper';
+    await page.waitForFunction((el, v, n) => document.querySelector(el)?.getBoundingClientRect()[v ? 'height' : 'width'] === n,
+      { timeout: 6000 }, panel, vertical, size);
+    const box = await (await page.$(edge)).boundingBox();
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - (vertical ? 0 : 40), y + (vertical ? 40 : 0), { steps: 4 });
+    await page.mouse.up();
+    await page.waitForFunction((el, v, n) => {
+      const panel = document.querySelector(el);
+      return panel?.getBoundingClientRect()[v ? 'height' : 'width'] === n + 40
+        && !panel.classList.contains('ant-drawer-content-wrapper-dragging');
+    }, { timeout: 5000 }, panel, vertical, size);
+  };
+  if (name === 'spin') {
+    const progress = await go('percent', '.ant-switch');
+    await page.click(progress + '.ant-switch');
+    await page.waitForFunction(root => {
+      const bars = [...document.querySelectorAll(root + '[role=progressbar]')];
+      return bars.length === 3 && bars.every(el => +el.getAttribute('aria-valuenow') > 0 && +el.getAttribute('aria-valuenow') < 100);
+    }, { timeout: 5000 }, progress);
+    await page.click(progress + '.ant-switch');
+    const demo = await go('fullscreen', 'button');
+    await page.click(demo + 'button');
+    await page.waitForSelector(demo + '.ant-spin-fullscreen.ant-spin-spinning [role=progressbar]', { visible: true, timeout: 5000 });
+    await page.waitForSelector(demo + '.ant-spin-fullscreen.ant-spin-spinning', { hidden: true, timeout: 6000 });
+    return;
+  }
+  await page.$eval(scope, el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  if (name === 'drawer') await drag(scope + ' ', false, 300);
+  await page.click(scope + ' .ant-' + name + '-close');
+  await page.waitForSelector(scope + ' > button', { visible: true, timeout: 5000 });
+  await page.waitForSelector(scope + (name === 'drawer' ? ' .ant-drawer-open' : ' [role=dialog]'), { hidden: true, timeout: 5000 });
+  await new Promise(resolve => setTimeout(resolve, 400));
+  await page.click(scope + ' > button');
+  await page.waitForSelector(scope + ' [role=dialog]', { visible: true, timeout: 5000 });
+  if (name === 'drawer') {
+    const demo = await go('resizable', 'button.ant-btn-primary');
+    await page.click(demo + '.ant-radio-button-wrapper:first-child');
+    await page.click(demo + 'button.ant-btn-primary');
+    await page.waitForSelector(demo + '.ant-drawer-top.ant-drawer-open', { timeout: 5000 });
+    await new Promise(resolve => setTimeout(resolve, 400));
+    await drag(demo, true, 256);
+    await page.keyboard.press('Escape');
+    await page.waitForSelector(demo + '.ant-drawer-open', { hidden: true, timeout: 5000 });
+  } else {
+    const demo = await go('basic', 'button');
+    const before = await page.evaluate(() => document.body.style.overflow);
+    await page.click(demo + 'button');
+    await page.waitForFunction(() => document.querySelector('body > div > .ant-modal-root.ant-modal-open') &&
+      document.body.style.overflow === 'hidden', { timeout: 5000 });
+    await page.waitForFunction(() => document.activeElement?.closest('body > div > .ant-modal-root'), { timeout: 5000 });
+    const tabTo = async (selector, reverse = false) => {
+      if (reverse) await page.keyboard.down('Shift');
+      await page.keyboard.press('Tab');
+      if (reverse) await page.keyboard.up('Shift');
+      await page.waitForFunction(target => document.activeElement?.matches('body > div > .ant-modal-root ' + target),
+        { timeout: 3000 }, selector);
+    };
+    await tabTo('.ant-modal-close');
+    await tabTo('.ant-modal-footer > button:first-child');
+    await tabTo('.ant-modal-footer > button:last-child');
+    await tabTo('[role=dialog] > [tabindex="0"]:last-child');
+    await tabTo('.ant-modal-close');
+    await tabTo('[role=dialog] > [tabindex="0"]:first-child', true);
+    await tabTo('.ant-modal-footer > button:last-child', true);
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(value => !document.querySelector('body > div > .ant-modal-root.ant-modal-open')
+      && document.body.style.overflow === value, { timeout: 5000 }, before);
+  }
+}
+
 async function checkTabCard(page) {
   const demo = '#components-tabs-demo-card-top';
   await page.$eval(demo, el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
@@ -741,7 +847,14 @@ try {
         await page.waitForFunction(value => document.documentElement.dataset.theme === (value.startsWith('dark') ? 'dark' : 'default')
           && document.documentElement.dataset.themeCompact === String(value.endsWith('-compact'))
           && document.querySelector('#docs-theme-v6')?.href.endsWith('/' + value + '.css'),
-          { timeout: 8000 }, theme);
+          { timeout: 8000 }, theme).catch(async error => {
+            const actual = await page.evaluate(() => [
+              document.documentElement.dataset.theme,
+              document.documentElement.dataset.themeCompact,
+              document.querySelector('#docs-theme-v6')?.href
+            ]);
+            throw new Error('Expected theme ' + theme + ', got ' + JSON.stringify(actual) + '. ' + error.message);
+          });
       }
       if (name === 'tabs') {
         // The overflow menu mounts after the initial tab measurements.
@@ -749,13 +862,14 @@ try {
           { visible: true, timeout: 10000 });
       }
       data = await page.evaluate(inspectPreview);
-      if (['select', 'cascader', 'tree-select', 'auto-complete', 'date-picker', 'time-picker', 'input', 'mentions', 'color-picker', 'popover', 'image', 'float-button', 'carousel', 'tag', 'tour', 'transfer', 'menu', 'tabs', 'slider'].includes(name)) {
+      if (['select', 'cascader', 'tree-select', 'auto-complete', 'date-picker', 'time-picker', 'input', 'mentions', 'color-picker', 'popover', 'image', 'float-button', 'carousel', 'tag', 'tour', 'transfer', 'menu', 'tabs', 'slider', 'drawer', 'modal', 'spin'].includes(name)) {
         checkedSlots = await page.evaluate(inspectControl, name);
         if (name === 'float-button' || name === 'tag') {
           checkedSlots.push(...await page.evaluate(inspectControl, name, 1));
           if (name === 'float-button') await checkFloatButtonDemos(page);
         }
         if (name === 'transfer') await checkTransferDemos(page);
+        if (['drawer', 'modal', 'spin'].includes(name)) await checkFeedback(page, name);
         if (name === 'tabs') await checkTabCard(page);
         if (name === 'slider') await checkSlider(page);
         if (['image', 'carousel', 'tour'].includes(name) && isolated && lang === 'en-US' && theme === 'light') {

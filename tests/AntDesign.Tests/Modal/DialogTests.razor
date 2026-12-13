@@ -10,6 +10,7 @@
 
         Assert.Empty(cut.FindAll(".ant-modal-footer"));
         Assert.NotNull(cut.Find(".ant-modal-wrap[id^='ant-modal-wrap_']"));
-        Assert.Empty(cut.FindAll("[aria-hidden='true']"));
+        // Decorative SVGs may be hidden, but focusable nodes must remain exposed.
+        Assert.Empty(cut.FindAll("[aria-hidden='true']:not(svg)"));
     }
 }

@@ -9,5 +9,6 @@ namespace AntDesign
         Small,
         Default,
         Large,
+        Medium = Default,
     }
 }

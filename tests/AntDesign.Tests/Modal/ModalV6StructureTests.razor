@@ -28,4 +28,33 @@
         Assert.Null(root.QuerySelector(".ant-modal-content"));
         Assert.Null(root.QuerySelector(".ant-modal-wrap[role='dialog']"));
     }
+
+    [Fact]
+    public void Inline_modal_applies_nine_slots_and_releases_its_preview_after_closing()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var slots = new[] { "root", "mask", "wrapper", "container", "header", "title", "body", "footer", "close" };
+        var changes = new System.Collections.Generic.List<bool>();
+        var modal = Context.RenderComponent<AntDesign.Modal>(p => p
+            .Add(x => x.Inline, true)
+            .Add(x => x.Open, true)
+            .Add(x => x.Title, "Title")
+            .Add(x => x.FocusTrap, false)
+            .Add(x => x.ClassNames, slots.ToDictionary(slot => slot, slot => "custom-" + slot))
+            .Add(x => x.Styles, slots.ToDictionary(slot => slot, slot => "--test-" + slot + ":1"))
+            .Add(x => x.AfterOpenChange, changes.Add));
+        foreach (var slot in slots)
+        {
+            Assert.Contains("--test-" + slot + ":1", modal.Find(".custom-" + slot).GetAttribute("style"));
+        }
+        Assert.Equal(2, modal.FindAll(".custom-footer > button").Count);
+        Assert.Contains("position:absolute", modal.Find(".custom-mask").GetAttribute("style"));
+        modal.WaitForAssertion(() => Assert.Equal(new[] { true }, changes));
+        modal.SetParametersAndRender(p => p.Add(x => x.Open, false));
+        modal.WaitForAssertion(() => Assert.True(modal.Find(".custom-root").HasAttribute("hidden")));
+        modal.WaitForAssertion(() => Assert.Equal(new[] { true, false }, changes));
+        modal.SetParametersAndRender(p => p.Add(x => x.Open, true));
+        modal.WaitForAssertion(() => Assert.Equal(new[] { true, false, true }, changes));
+        Assert.False(modal.Find(".custom-root").HasAttribute("hidden"));
+    }
 }

@@ -32,4 +32,46 @@ public sealed class DrawerV6StructureTests : AntDesignTestBase
         drawer.Find(".ant-drawer-content-wrapper > .ant-drawer-section").Should().NotBeNull();
         drawer.FindAll(".ant-drawer-content").Should().BeEmpty();
     }
+
+    [Fact]
+    public void DrawerRendersCustomPanelAndRecalculatesSizeWhenPlacementChanges()
+    {
+        var drawer = RenderComponent<AntDesign.Drawer>(p => p
+            .Add(x => x.Open, true)
+            .Add(x => x.Inline, true)
+            .Add(x => x.Size, "large")
+            .Add(x => x.CloseDisabled, true)
+            .Add(x => x.ClosePlacement, DrawerClosePlacement.End)
+            .Add(x => x.DrawerRender, panel => builder =>
+            {
+                builder.OpenElement(0, "article");
+                builder.AddContent(1, panel);
+                builder.CloseElement();
+            }));
+        Assert.Contains("width:736px", drawer.Find(".ant-drawer-content-wrapper").GetAttribute("style"));
+        Assert.NotNull(drawer.Find(".ant-drawer-inline article > section .ant-drawer-header > .ant-drawer-close-end[disabled]"));
+        drawer.SetParametersAndRender(p => p.Add(x => x.Placement, DrawerPlacement.Top).Add(x => x.Size, "40vh"));
+        Assert.Contains("height:40vh", drawer.Find(".ant-drawer-content-wrapper").GetAttribute("style"));
+    }
+
+    [Fact]
+    public void EscapeHonorsKeyboardAndDestroysThePanelOnlyAfterLeaving()
+    {
+        var changes = new System.Collections.Generic.List<bool>();
+        var drawer = RenderComponent<AntDesign.Drawer>(p => p
+            .Add(x => x.ForceRender, false)
+            .Add(x => x.DestroyOnHidden, true)
+            .Add(x => x.Keyboard, false)
+            .Add(x => x.AfterOpenChange, changes.Add));
+        Assert.Empty(drawer.FindAll("[role=dialog]"));
+        drawer.SetParametersAndRender(p => p.Add(x => x.Open, true));
+        drawer.WaitForAssertion(() => Assert.Equal(new[] { true }, changes));
+        drawer.Find(".ant-drawer").KeyDown("Escape");
+        Assert.NotNull(drawer.Find(".ant-drawer-open"));
+        drawer.SetParametersAndRender(p => p.Add(x => x.Keyboard, true));
+        drawer.Find(".ant-drawer").KeyDown("Escape");
+        Assert.NotNull(drawer.Find(".ant-drawer[inert] [role=dialog]"));
+        drawer.WaitForAssertion(() => Assert.Empty(drawer.FindAll("[role=dialog]")));
+        Assert.Equal(new[] { true, false }, changes);
+    }
 }

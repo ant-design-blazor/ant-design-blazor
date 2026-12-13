@@ -12,10 +12,3 @@ title:
 ## en-US
 
 A small `Spin` is used for loading text, default sized `Spin` for loading a card-level block, and large `Spin` used for loading a **page**.
-
-<style>
-.ant-spin.ant-spin-spinning {
-  display: inline-block;
-  margin-right: 16px;
-}
-</style>

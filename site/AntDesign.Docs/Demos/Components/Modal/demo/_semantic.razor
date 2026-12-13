@@ -1,12 +1,28 @@
 @using AntDesign.Docs.Components
 
-<SemanticDomPreview Component="modal">
-    <Button Type="ButtonType.Primary" OnClick="() => _open = true">Open modal</Button>
-    <Modal Title="Title" @bind-Visible="_open">
+<SemanticDomPreview Component="modal" LocalPopup NodesOverride="@_markers.Nodes(DocumentationLanguage, "root", "mask", "container", "wrapper", "header", "title", "body", "footer", "close")">
+    @if (!_open)
+    {
+        <Button Type="ButtonType.Primary" OnClick="() => _open = true">Open modal</Button>
+    }
+    <Modal Inline @bind-Open="_open" Title="Title" Width="400" AutoFocus="false" FocusTrap="false"
+           ClassNames="_markers.Classes" Styles="_markers.Styles"
+           Style="top:50%;transform:translateY(-50%);margin-bottom:0;padding-bottom:0">
         <p>Some contents...</p>
     </Modal>
 </SemanticDomPreview>
 
 @code {
-    private bool _open;
+    [CascadingParameter(Name = "DocumentationLanguage")]
+    public string DocumentationLanguage { get; set; }
+
+    private readonly SemanticMarkers _markers = new("modal");
+    private bool _open = true;
+
+    protected override void OnInitialized()
+    {
+        _markers.Styles["root"] += ";position:absolute;inset:0";
+        _markers.Styles["wrapper"] += ";z-index:1";
+        _markers.Styles["mask"] += ";z-index:1";
+    }
 }

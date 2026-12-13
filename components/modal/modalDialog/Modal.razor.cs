@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using AntDesign.Core.Services;
 using AntDesign.Core.Documentation;
@@ -347,6 +348,30 @@ namespace AntDesign
         [Parameter]
         public bool ForceRender { get; set; }
 
+        /// <summary>Classes keyed by root, mask, wrapper, container, header, title, body, footer and close.</summary>
+        [Parameter] public IReadOnlyDictionary<string, string> ClassNames { get; set; }
+
+        /// <summary>Inline CSS declarations for the same slots as ClassNames.</summary>
+        [Parameter] public IReadOnlyDictionary<string, string> Styles { get; set; }
+
+        /// <summary>Render in place instead of moving the dialog to a portal.</summary>
+        [Parameter] public bool Inline { get; set; }
+
+        /// <summary>Lock document scrolling while a portaled dialog is open.</summary>
+        [Parameter] public bool ScrollLock { get; set; } = true;
+
+        /// <summary>Move focus into the dialog when it opens.</summary>
+        [Parameter] public bool AutoFocus { get; set; } = true;
+
+        /// <summary>Keep keyboard focus within the open dialog.</summary>
+        [Parameter] public bool FocusTrap { get; set; } = true;
+
+        /// <summary>Remove dialog content after the close transition finishes.</summary>
+        [Parameter] public bool DestroyOnHidden { get => DestroyOnClose; set => DestroyOnClose = value; }
+
+        /// <summary>Invoked after each completed open or close transition.</summary>
+        [Parameter] public EventCallback<bool> AfterOpenChange { get; set; }
+
         [Inject] private ClientDimensionService ClientDimensionService { get; set; }
 
         #endregion Parameter
@@ -360,6 +385,11 @@ namespace AntDesign
             DialogOptions options = new DialogOptions()
             {
                 OnClosed = OnAfterClose,
+                ClassNames = ClassNames,
+                Styles = Styles,
+                Inline = Inline,
+                ScrollLock = ScrollLock,
+                FocusTrap = FocusTrap,
                 BodyStyle = BodyStyle,
                 CancelText = CancelText ?? Locale.CancelText,
                 Centered = Centered,
@@ -479,8 +509,10 @@ namespace AntDesign
         {
             if (!_hasFocus)
             {
-                await JsInvokeAsync(JSInteropConstants.FocusDialog, $"#{_dialogWrapper.Dialog.SentinelStart}");
+                if (AutoFocus && FocusTrap)
+                    await JsInvokeAsync(JSInteropConstants.FocusDialog, $"#{_dialogWrapper.Dialog.SentinelStart}");
                 _hasFocus = true;
+                await AfterOpenChange.InvokeAsync(true);
                 if (AfterOpen.HasDelegate)
                 {
                     await AfterOpen.InvokeAsync(this);
@@ -503,6 +535,8 @@ namespace AntDesign
 
         private async Task OnAfterClose()
         {
+            _hasFocus = false;
+            await AfterOpenChange.InvokeAsync(false);
             if (AfterClose.HasDelegate)
             {
                 await AfterClose.InvokeAsync(this);

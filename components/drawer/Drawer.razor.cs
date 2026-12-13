@@ -77,6 +77,15 @@ namespace AntDesign
         [Parameter]
         public bool Closable { get; set; } = true;
 
+        /// <summary>Place the close button before the title or after the header actions.</summary>
+        [Parameter] public DrawerClosePlacement ClosePlacement { get; set; }
+
+        /// <summary>Custom contents for the close button.</summary>
+        [Parameter] public RenderFragment CloseIcon { get; set; }
+
+        /// <summary>Keep the close action visible but disabled.</summary>
+        [Parameter] public bool CloseDisabled { get; set; }
+
         /// <summary>
         /// Clicking on the mask (area outside the Drawer) to close the Drawer or not.
         /// </summary>
@@ -200,16 +209,16 @@ namespace AntDesign
         /// <summary>
         /// Width of the Drawer dialog, only when placement is 'left' or 'right'.
         /// </summary>
-        /// <default value="256" />
+        /// <default value="378" />
         [Parameter]
-        public string Width { get; set; } = "256";
+        public string Width { get; set; } = "378";
 
         /// <summary>
         /// Height of the Drawer dialog, only when placement is 'top' or 'bottom'.
         /// </summary>
-        /// <default value="256" />
+        /// <default value="378" />
         [Parameter]
-        public string Height { get; set; } = "256";
+        public string Height { get; set; } = "378";
 
         /// <summary>
         /// The z-index of the Drawer.
@@ -229,7 +238,7 @@ namespace AntDesign
             }
         }
 
-        private string InnerZIndexStyle => (_status.IsOpen() || _status == ComponentStatus.Closing) ? _zIndexStyle : "z-index:-9999;";
+        private string InnerZIndexStyle => (_status.IsOpen() || _status == ComponentStatus.Closing || _leaving) ? _zIndexStyle : "z-index:-9999;";
 
         /// <summary>
         /// The the X coordinate offset(px), only when placement is 'left' or 'right'.
@@ -314,12 +323,41 @@ namespace AntDesign
         #endregion Parameters
 
         private ComponentStatus _status;
-        private bool _hasInvokeClosed;
+        /// <summary>Panel size in pixels, a CSS length, "default" (378px) or "large" (736px).</summary>
+        [Parameter] public string Size { get; set; }
+
+        /// <summary>Styles on the outer drawer, including its mask.</summary>
+        [Parameter] public string RootStyle { get; set; }
+
+        /// <summary>Constrain the drawer to its positioned parent.</summary>
+        [Parameter] public bool Inline { get; set; }
+
+        /// <summary>Optional element that receives the drawer.</summary>
+        [Parameter] public ElementReference? GetContainer { get; set; }
+
+        /// <summary>Wrap the drawer panel in a custom template.</summary>
+        [Parameter] public RenderFragment<RenderFragment> DrawerRender { get; set; }
+
+        /// <summary>Keep the panel mounted when closed. When omitted, preserve eager Blazor rendering.</summary>
+        [Parameter] public bool? ForceRender { get; set; }
+
+        /// <summary>Unmount the panel after it finishes closing.</summary>
+        [Parameter] public bool DestroyOnHidden { get; set; }
+
+        /// <summary>Invoked when the transition to an open or closed drawer finishes.</summary>
+        [Parameter] public EventCallback<bool> AfterOpenChange { get; set; }
+
+        private bool _leaving;
+        private bool RenderPanel => _leaving || ForceRender == true || _isOpen || _status == ComponentStatus.Closing
+            || (!DestroyOnHidden && (ForceRender == null || _status == ComponentStatus.Closed));
+        private int _transition;
+        private string _lastSize;
+        private DrawerPlacement _resizePlacement;
+        private int? _resizeLimit;
+        private ElementReference? _mountedContainer;
         private bool _isOpen = default;
 
-        private DrawerPlacement _originalPlacement;
 
-        private bool PlacementChanging { get; set; } = false;
 
         /// <summary>
         /// 设置 Drawer 是否显示，以及显示时候的位置 Offset
@@ -344,9 +382,6 @@ namespace AntDesign
             }
         }
 
-        private const string Duration = "0.3s";
-        private const string Ease = "cubic-bezier(0.78, 0.14, 0.15, 0.86)";
-        private readonly string _transformTransition = $"transform {Duration} {Ease} 0s";
         private const int DefaultZIndez = 1000;
 
         /// <summary>
@@ -374,9 +409,13 @@ namespace AntDesign
 
         private bool IsLeftOrRight => Placement == DrawerPlacement.Left || Placement == DrawerPlacement.Right;
 
-        private string WidthPx => IsLeftOrRight ? StyleHelper.ToCssPixel(_resizedSize?.ToString() ?? Width) : null;
-
-        private string HeightPx => !IsLeftOrRight ? StyleHelper.ToCssPixel(_resizedSize?.ToString() ?? Height) : null;
+        private string PanelSize => StyleHelper.ToCssPixel(_resizedSize?.ToString() ?? (Size switch
+        {
+            "large" => "736",
+            "default" => "378",
+            null or "" => IsLeftOrRight ? Width : Height,
+            _ => Size
+        }));
 
         private ClassMapper TitleClassMapper { get; set; } = new ClassMapper();
 
@@ -411,22 +450,17 @@ namespace AntDesign
                 semanticStyle = deprecatedContentStyle;
             }
 
-            return string.Join(";", new[] { baseStyle, semanticStyle, overrideStyle }
+            var merged = string.Join(";", new[] { baseStyle, semanticStyle, overrideStyle }
                 .Where(value => !string.IsNullOrWhiteSpace(value))
-                .Select(value => value.Trim().TrimEnd(';')));
+                .Select(value => value.Trim().TrimEnd(';')).Where(value => value.Length > 0));
+            return merged.Length > 0 ? merged : null;
         }
 
         private string WrapperStyle => $@"
-            {(WidthPx != null ? $"width:{WidthPx};" : "")}
-            {(HeightPx != null ? $"height:{HeightPx};" : "")}
-            {(Transform != null ? $"transform:{Transform};" : "")}
-            {(PlacementChanging ? "transition:none;" : "")}";
+            {(IsLeftOrRight ? "width" : "height")}:{PanelSize};
+            {(Transform != null ? $"transform:{Transform};" : "")}";
 
-        // private static Regex _renderInCurrentContainerRegex = new Regex("position:[\\s]*absolute");
-
-        private string _drawerStyle = "";
-
-        // private bool _isPlacementFirstChange = true;
+        private string _drawerStyle;
 
         private void SetClass()
         {
@@ -435,34 +469,30 @@ namespace AntDesign
                 .Add(prefixCls)
                 .If($"{prefixCls}-open", () => _isOpen)
                 .Add($"{prefixCls}-{Placement.ToString().ToLowerInvariant()}")
-                .Add($"{prefixCls}-inline")
+                .Add($"{prefixCls}-css-var")
+                .If($"{prefixCls}-inline", () => Inline || GetContainer.HasValue)
                 .If($"{prefixCls}-rtl", () => RTL)
                 ;
 
             TitleClassMapper.Clear()
-                .If("ant-drawer-header", () => _title.Value != null || Closable)
+                .Add("ant-drawer-header")
                 .If("ant-drawer-header-close-only", () => _title.Value == null && Closable && Extra == null)
                 ;
         }
 
-        protected override void OnInitialized()
-        {
-            _originalPlacement = Placement;
-            base.OnInitialized();
-        }
-
         protected override void OnParametersSet()
         {
-            if (_lastWidth != Width || _lastHeight != Height || _lastPlacement != Placement)
+            if (_lastSize != Size || _lastWidth != Width || _lastHeight != Height || _lastPlacement != Placement)
             {
                 _resizedSize = null;
+                _lastSize = Size;
                 _lastWidth = Width;
                 _lastHeight = Height;
                 _lastPlacement = Placement;
             }
 
             SetClass();
-            _drawerStyle = "";
+            _drawerStyle = OffsetTransform == null ? null : $"transform: {OffsetTransform}";
             base.OnParametersSet();
         }
 
@@ -473,8 +503,23 @@ namespace AntDesign
                 await ClientDimensionService.GetScrollBarSizeAsync();
             }
 
+            if (!Inline && GetContainer is { } container && !container.Equals(_mountedContainer))
+            {
+                await JsInvokeAsync(JSInteropConstants.AddElementTo, Ref, container);
+                _mountedContainer = container;
+            }
+
+            // The JS drag listener captures the direction and maximum at attach time.
+            if (_resizeHandler != null && (!Resizable || _resizePlacement != Placement || _resizeLimit != MaxSize))
+            {
+                await DisposeResizeHandlerAsync();
+                _isResizing = false;
+            }
+
             if (Resizable && _resizeHandler == null)
             {
+                _resizePlacement = Placement;
+                _resizeLimit = MaxSize;
                 _drawerReference ??= DotNetObjectReference.Create(this);
                 _resizeHandler = await JsInvokeAsync<IJSObjectReference>(
                     JSInteropConstants.DrawerHelper.Attach,
@@ -484,50 +529,29 @@ namespace AntDesign
                     Placement.ToString().ToLowerInvariant(),
                     MaxSize ?? 0);
             }
-            else if (!Resizable && _resizeHandler != null)
+
+            if (_status == ComponentStatus.Opening || _status == ComponentStatus.Closing)
             {
-                await DisposeResizeHandlerAsync();
-            }
+                var opening = _status == ComponentStatus.Opening;
+                var version = ++_transition;
+                _leaving = !opening;
+                _status = opening ? ComponentStatus.Opened : ComponentStatus.Closed;
+                if (opening)
+                {
+                    if (OnOpen.HasDelegate) await OnOpen.InvokeAsync(this);
+                    if (OpenChanged.HasDelegate) await OpenChanged.InvokeAsync(true);
+                    if (Keyboard && !Inline && !_mountedContainer.HasValue)
+                        await FocusAsync(Ref, true);
+                }
 
-            switch (_status)
-            {
-                case ComponentStatus.Opening:
-                    {
-                        _status = ComponentStatus.Opened;
-
-                        if (OnOpen.HasDelegate)
-                        {
-                            await OnOpen.InvokeAsync(this);
-                        }
-
-                        if (Visible == false && VisibleChanged.HasDelegate)
-                        {
-                            await VisibleChanged.InvokeAsync(true);
-                        }
-                        if (OpenChanged.HasDelegate)
-                        {
-                            await OpenChanged.InvokeAsync(true);
-                        }
-
-                        _hasInvokeClosed = true;// avoid closing again
-
-                        _drawerStyle = !string.IsNullOrWhiteSpace(OffsetTransform)
-                            ? $"transform: {OffsetTransform};"
-                            : string.Empty;
-                        StateHasChanged();
-                        break;
-                    }
-                case ComponentStatus.Closing:
-                    {
-                        if (!_hasInvokeClosed)
-                        {
-                            await HandleClose();
-                        }
-
-                        _status = ComponentStatus.Closed;
-                        StateHasChanged();
-                        break;
-                    }
+                if (AfterOpenChange.HasDelegate || !opening)
+                {
+                    await Task.Delay(300);
+                    if (IsDisposed || version != _transition || opening != _isOpen) return;
+                    _leaving = false;
+                    if (AfterOpenChange.HasDelegate) await AfterOpenChange.InvokeAsync(opening);
+                }
+                StateHasChanged();
             }
 
             await base.OnAfterRenderAsync(isFirst);
@@ -611,17 +635,7 @@ namespace AntDesign
                 return;
             }
 
-            _hasInvokeClosed = false;
-            _status = ComponentStatus.Closing;
-        }
-
-        /// <summary>
-        /// clean-up after close
-        /// </summary>
-        /// <returns></returns>
-        private async Task HandleClose()
-        {
-            _hasInvokeClosed = true;
+            Visible = false;
             if (OnClose.HasDelegate)
             {
                 await OnClose.InvokeAsync(this);
@@ -634,34 +648,20 @@ namespace AntDesign
             {
                 await OpenChanged.InvokeAsync(false);
             }
-            _isOpen = false;
         }
 
-        private void CalcDrawerStyle()
-        {
-            string style = null;
-            if (_status == ComponentStatus.Opened)
-            {
-                var widthHeightTransition = IsLeftOrRight
-                    ? $"width 0s {Ease} {Duration}"
-                    : $"height 0s {Ease} {Duration}";
-
-                style = $"transition:{_transformTransition} {widthHeightTransition};";
-            }
-
-            if (!string.IsNullOrWhiteSpace(OffsetTransform))
-            {
-                style += $"transform: {OffsetTransform};";
-            }
-
-            _drawerStyle = style;
-        }
+        private Task HandleKeyDown(KeyboardEventArgs args) =>
+            Keyboard && Visible && args.Key == "Escape" ? CloseClick(new MouseEventArgs()) : Task.CompletedTask;
 
         protected override void Dispose(bool disposing)
         {
             if (_resizeHandler != null)
             {
                 _ = DisposeResizeHandlerAsync();
+            }
+            if (disposing && _mountedContainer is { } container)
+            {
+                _ = JsInvokeAsync(JSInteropConstants.DelElementFrom, "#" + Id, container);
             }
             _drawerReference?.Dispose();
             base.Dispose(disposing);

@@ -77,4 +77,38 @@
         Assert.Contains("padding: 4px", root.GetAttribute("style"));
         Assert.Equal("Loading", root.QuerySelector(".ant-spin-description")?.TextContent);
     }
+
+    [Fact]
+    public void Fullscreen_progress_clamps_values_and_retains_the_mask_alias()
+    {
+        var names = new Dictionary<string, string> { ["mask"] = "backdrop", ["section"] = "center" };
+        var styles = new Dictionary<string, string> { ["mask"] = "inset:2px" };
+        var spin = Context.RenderComponent<AntDesign.Spin>(p => p
+            .Add(x => x.Fullscreen, true)
+            .Add(x => x.ClassNames, names)
+            .Add(x => x.Styles, styles)
+            .Add(x => x.Percent, 120d));
+        var mask = spin.Find(".ant-spin-fullscreen.backdrop");
+        Assert.Contains("inset:2px", mask.GetAttribute("style"));
+        Assert.Equal("100", spin.Find(".center [role=progressbar]").GetAttribute("aria-valuenow"));
+        Assert.Contains(" 0", spin.Find(".ant-spin-dot-circle:last-child").GetAttribute("style"));
+        spin.SetParametersAndRender(p => p.Add(x => x.Percent, -5d));
+        Assert.Equal("0", spin.Find("[role=progressbar]").GetAttribute("aria-valuenow"));
+        Assert.NotNull(spin.Find(".ant-spin-dot-progress.ant-spin-dot-holder-hidden"));
+    }
+
+    [Fact]
+    public void Delayed_auto_progress_cancels_on_stop_and_restarts_from_zero()
+    {
+        var spin = Context.RenderComponent<AntDesign.Spin>(p => p.Add(x => x.Delay, 2000).Add(x => x.Percent, "auto"));
+        Assert.Equal("false", spin.Find(".ant-spin").GetAttribute("aria-busy"));
+        spin.SetParametersAndRender(p => p.Add(x => x.Spinning, false));
+        spin.SetParametersAndRender(p => p.Add(x => x.Spinning, true).Add(x => x.Delay, 0));
+        Assert.Equal("true", spin.Find(".ant-spin").GetAttribute("aria-busy"));
+        spin.WaitForAssertion(() => Assert.Equal("5", spin.Find("[role=progressbar]").GetAttribute("aria-valuenow")));
+        spin.SetParametersAndRender(p => p.Add(x => x.Spinning, false));
+        Assert.Empty(spin.FindAll("[role=progressbar]"));
+        spin.SetParametersAndRender(p => p.Add(x => x.Spinning, true));
+        Assert.Empty(spin.FindAll("[role=progressbar]"));
+    }
 }

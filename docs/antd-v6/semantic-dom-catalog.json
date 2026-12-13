@@ -2021,7 +2021,7 @@
         },
         {
           "name": "section",
-          "selector": ".ant-spin",
+          "selector": ".ant-spin-section",
           "description": "加载元素区域，设置相对定位、弹性盒子布局、对齐方式和颜色",
           "version": "6.0.0"
         },

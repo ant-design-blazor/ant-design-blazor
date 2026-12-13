@@ -7,8 +7,8 @@ title:
 
 ## zh-CN
 
-通过 `Width`（或顶部/底部抽屉的 `Height`）自定义抽屉尺寸。
+用 `Size` 设置预设尺寸、像素值或百分比。左右抽屉调整宽度，上下抽屉调整高度。
 
 ## en-US
 
-Customize drawer dimensions with `Width` (or `Height` for top and bottom placement).
+Use `Size` with a preset, pixel value or percentage. It controls the width for left and right drawers and the height for top and bottom drawers.

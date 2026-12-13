@@ -6,28 +6,16 @@
     {
         @if (Simple)
         {
-            <span class="@SemanticClass("indicator", "ant-spin-dot-holder")" style="@SemanticStyle("indicator")">
-                @if (Indicator != null) { @Indicator } else { @defaultTemplate }
-            </span>
-            @if (EffectiveDescription != null)
-            {
-                <div class="@SemanticClass("description", "ant-spin-description ant-spin-text", "tip")" style="@SemanticStyle("description", legacySlot: "tip")">@EffectiveDescription</div>
-            }
+            @IndicatorContent
         }
         else
         {
             <div class="@SemanticClass("section", "ant-spin-section")" style="@SemanticStyle("section")">
-                <span class="@SemanticClass("indicator", "ant-spin-dot-holder")" style="@SemanticStyle("indicator")">
-                    @if (Indicator != null) { @Indicator } else { @defaultTemplate }
-                </span>
-                @if (EffectiveDescription != null)
-                {
-                    <div class="@SemanticClass("description", "ant-spin-description ant-spin-text", "tip")" style="@SemanticStyle("description", legacySlot: "tip")">@EffectiveDescription</div>
-                }
+                @IndicatorContent
             </div>
         }
     }
-    @if (!Simple)
+    @if (ChildContent != null)
     {
         <div class="@SemanticClass("container", $"ant-spin-container {ContainerClass}")" style="@SemanticStyle("container")">
             @ChildContent
@@ -35,7 +23,26 @@
     }
 </div>
 
-@code{
+@code {
+    private RenderFragment IndicatorContent => @<text>
+        <span class="@SemanticClass("indicator", "ant-spin-dot-holder" + (Indicator == null && Progress > 0 ? " ant-spin-dot-holder-hidden" : ""))" style="@SemanticStyle("indicator")">
+            @if (Indicator != null) { @Indicator } else { @defaultTemplate }
+        </span>
+        @if (Indicator == null && _showProgress)
+        {
+            <span class="ant-spin-dot-holder ant-spin-dot-progress @(Progress <= 0 ? "ant-spin-dot-holder-hidden" : null)">
+                <svg viewBox="0 0 100 100" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@Progress.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                    <circle class="ant-spin-dot-circle ant-spin-dot-circle-bg" r="40" cx="50" cy="50" stroke-width="20" />
+                    <circle class="ant-spin-dot-circle" r="40" cx="50" cy="50" stroke-width="20" style="@ProgressStyle" />
+                </svg>
+            </span>
+        }
+        @if (EffectiveDescription != null)
+        {
+            <div class="@SemanticClass("description", "ant-spin-description ant-spin-text", "tip")" style="@SemanticStyle("description", legacySlot: "tip")">@EffectiveDescription</div>
+        }
+    </text>;
+
     RenderFragment defaultTemplate =
         @<span class="ant-spin-dot ant-spin-dot-spin">
             <i class="ant-spin-dot-item"></i>
@@ -44,6 +51,6 @@
             <i class="ant-spin-dot-item"></i>
         </span>;
 
-    private string RootClass => SemanticClass("root", $"{ClassMapper.Class} {WrapperClassMapper.Class} {(Simple ? "ant-spin-section" : _isLoading ? "ant-spin-nested-loading" : string.Empty)}", Simple ? "section" : null);
-    private string RootStyle => SemanticStyle("root", Style, Simple ? "section" : null);
+    private string RootClass => SemanticClass("root", $"{ClassMapper.Class} {WrapperClassMapper.Class} {(Simple ? "ant-spin-section" : ChildContent != null && _isLoading ? "ant-spin-nested-loading" : string.Empty)}", Simple ? "section" : Fullscreen ? "mask" : null);
+    private string RootStyle => SemanticStyle("root", Style, Simple ? "section" : Fullscreen ? "mask" : null);
 }

@@ -9,6 +9,12 @@ namespace AntDesign
 {
     public class DrawerOptions
     {
+        public string Size { get; set; }
+        public string RootStyle { get; set; }
+        public ElementReference? GetContainer { get; set; }
+        public RenderFragment<RenderFragment> DrawerRender { get; set; }
+        public bool Resizable { get; set; }
+        public int? MaxSize { get; set; }
         /// <summary>
         /// The drawer body content.
         /// </summary>
@@ -74,14 +80,14 @@ namespace AntDesign
         /// <summary>
         /// Width of the Drawer dialog.
         /// </summary>
-        /// <default value="256" />
-        public string Width { get; set; } = "256";
+        /// <default value="378" />
+        public string Width { get; set; } = "378";
 
         /// <summary>
         /// Height of the Drawer dialog, only when placement is 'top' or 'bottom'.
         /// </summary>
-        /// <default value="256" />
-        public string Height { get; set; } = "256";
+        /// <default value="378" />
+        public string Height { get; set; } = "378";
 
         /// <summary>
         /// The z-index of the Drawer.

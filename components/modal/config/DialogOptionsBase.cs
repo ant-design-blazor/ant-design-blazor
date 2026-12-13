@@ -2,6 +2,7 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
+using System.Collections.Generic;
 using AntDesign.Internal.ModalDialog;
 using Microsoft.AspNetCore.Components;
 using OneOf;
@@ -13,6 +14,21 @@ namespace AntDesign
     /// </summary>
     public class DialogOptionsBase
     {
+        /// <summary>Classes for individual dialog elements.</summary>
+        public IReadOnlyDictionary<string, string> ClassNames { get; set; }
+
+        /// <summary>Inline styles for individual dialog elements.</summary>
+        public IReadOnlyDictionary<string, string> Styles { get; set; }
+
+        /// <summary>Lock document scrolling while the dialog is visible.</summary>
+        public bool ScrollLock { get; set; } = true;
+
+        /// <summary>Keep keyboard focus inside the dialog.</summary>
+        public bool FocusTrap { get; set; } = true;
+
+        internal string SlotClass(string key, string initial) => SemanticSlots.Class(ClassNames, key, initial);
+        internal string SlotStyle(string key, string initial = null) => SemanticSlots.Style(Styles, key, initial);
+
         #region static and const
 
         /// <summary>

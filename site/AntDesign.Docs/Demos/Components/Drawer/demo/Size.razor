@@ -1,15 +1,30 @@
-<Space>
-    <Button Type="ButtonType.Primary" OnClick="() => _smallVisible = true">Open 320px drawer</Button>
-    <Button OnClick="() => _largeVisible = true">Open 720px drawer</Button>
+<Space Style="margin-bottom:16px">
+    <RadioGroup TValue="string" @bind-Value="_size">
+        <Radio RadioButton Value="@("large")">Large Size (736px)</Radio>
+        <Radio RadioButton Value="@("default")">Default Size (378px)</Radio>
+        @foreach (var size in new[] { "256", "500px", "50%", "20vw" })
+        {
+            <Radio RadioButton Value="@size">@size</Radio>
+        }
+    </RadioGroup>
 </Space>
-<Drawer @bind-Visible="_smallVisible" Width="320" Title='("Compact drawer")'>
-    <p>Drawer width can be customized.</p>
-</Drawer>
-<Drawer @bind-Visible="_largeVisible" Width="720" Title='("Wide drawer")'>
-    <p>A wider drawer can host richer content.</p>
+<Button Type="ButtonType.Primary" OnClick="() => _open = true">Open Drawer</Button>
+<Drawer @bind-Open="_open" Size="@_size" Title='@($"{_size} Drawer")'>
+    <Extra>
+        <Space>
+            <Button OnClick="Close">Cancel</Button>
+            <Button Type="ButtonType.Primary" OnClick="Close">OK</Button>
+        </Space>
+    </Extra>
+    <ChildContent>
+        <p>Some contents...</p>
+        <p>Some contents...</p>
+        <p>Some contents...</p>
+    </ChildContent>
 </Drawer>
 
 @code {
-    private bool _smallVisible;
-    private bool _largeVisible;
+    private string _size = "default";
+    private bool _open;
+    private void Close() => _open = false;
 }

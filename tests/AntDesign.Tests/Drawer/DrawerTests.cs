@@ -20,10 +20,10 @@ namespace AntDesign.Tests.Drawer
         }
 
         [Theory]
-        [InlineData(DrawerPlacement.Left, "width:256px;transform:translateX(-100%);")]
-        [InlineData(DrawerPlacement.Right, "width:256px;transform:translateX(100%);")]
-        [InlineData(DrawerPlacement.Top, "height:256px;transform:translateY(-100%);")]
-        [InlineData(DrawerPlacement.Bottom, "height:256px;transform:translateY(100%);")]
+        [InlineData(DrawerPlacement.Left, "width:378px;transform:translateX(-100%);")]
+        [InlineData(DrawerPlacement.Right, "width:378px;transform:translateX(100%);")]
+        [InlineData(DrawerPlacement.Top, "height:378px;transform:translateY(-100%);")]
+        [InlineData(DrawerPlacement.Bottom, "height:378px;transform:translateY(100%);")]
         public void ItShouldRenderWrapperProperly(DrawerPlacement placement, string contentWrapperStyle)
         {
             var systemUnderTest = RenderComponent<AntDesign.Drawer>(parameters => parameters.Add(x => x.Placement, placement));
@@ -34,10 +34,10 @@ namespace AntDesign.Tests.Drawer
         }
 
         [Theory]
-        [InlineData(DrawerPlacement.Top, DrawerPlacement.Left, "width:256px;transform:translateX(-100%);")]
-        [InlineData(DrawerPlacement.Top, DrawerPlacement.Right, "width:256px;transform:translateX(100%);")]
-        [InlineData(DrawerPlacement.Left, DrawerPlacement.Top, "height:256px;transform:translateY(-100%);")]
-        [InlineData(DrawerPlacement.Left, DrawerPlacement.Bottom, "height:256px;transform:translateY(100%);")]
+        [InlineData(DrawerPlacement.Top, DrawerPlacement.Left, "width:378px;transform:translateX(-100%);")]
+        [InlineData(DrawerPlacement.Top, DrawerPlacement.Right, "width:378px;transform:translateX(100%);")]
+        [InlineData(DrawerPlacement.Left, DrawerPlacement.Top, "height:378px;transform:translateY(-100%);")]
+        [InlineData(DrawerPlacement.Left, DrawerPlacement.Bottom, "height:378px;transform:translateY(100%);")]
         public void ItShouldChangePlacementAfterRender(DrawerPlacement initialPlacement, DrawerPlacement placement, string contentWrapperStyle)
         {
             var systemUnderTest = RenderComponent<AntDesign.Drawer>(parameters => parameters.Add(x => x.Placement, initialPlacement));

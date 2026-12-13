@@ -1,18 +1,15 @@
 ﻿@namespace AntDesign.Internal.ModalDialog
 
-@if (Config.TitleTemplate != null)
+@if (Config.TitleTemplate != null || !string.IsNullOrWhiteSpace(Config.Title))
 {
-
-        <div id="@TitleId" class=@($"{Config.PrefixCls}-title")>
+    <div id="@TitleId" class="@Config.SlotClass("title", $"{Config.PrefixCls}-title")" style="@Config.SlotStyle("title")">
+        @if (Config.TitleTemplate != null)
+        {
             @Config.TitleTemplate
-        </div>
-  
-}
-else if (!string.IsNullOrWhiteSpace(Config.Title))
-{
-  
-        <div id="@TitleId" class=@($"{Config.PrefixCls}-title")>
+        }
+        else
+        {
             @Config.Title
-        </div>
-  
+        }
+    </div>
 }

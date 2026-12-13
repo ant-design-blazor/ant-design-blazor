@@ -1,16 +1,21 @@
 @using AntDesign.Docs.Components
 
-<SemanticDomPreview Component="drawer">
-    <div style="height:320px;width:100%;position:relative;overflow:hidden">
+<SemanticDomPreview Component="drawer" LocalPopup NodesOverride="@_markers.Nodes(DocumentationLanguage, "root", "mask", "section", "header", "title", "extra", "body", "footer", "dragger", "close")">
+    @if (!_open)
+    {
         <Button OnClick="() => _open = true">Open drawer</Button>
-        <Drawer Style="position:absolute" @bind-Visible="_open" Title="@("Title")" Placement="DrawerPlacement.Right">
-            <Extra><Button OnClick="() => _open = false">Cancel</Button></Extra>
-            <ChildContent>Some contents...</ChildContent>
-            <Footer>Footer</Footer>
-        </Drawer>
-    </div>
+    }
+    <Drawer Inline @bind-Open="_open" Title='("Title")' Size="300" Resizable ClassNames="_markers.Classes" Styles="_markers.Styles">
+        <Extra><Button OnClick="() => _open = false">Cancel</Button></Extra>
+        <ChildContent><p>Some contents...</p></ChildContent>
+        <Footer><a class="ant-typography" role="link">Footer</a></Footer>
+    </Drawer>
 </SemanticDomPreview>
 
 @code {
-    private bool _open;
+    [CascadingParameter(Name = "DocumentationLanguage")]
+    public string DocumentationLanguage { get; set; }
+
+    private readonly SemanticMarkers _markers = new("drawer");
+    private bool _open = true;
 }

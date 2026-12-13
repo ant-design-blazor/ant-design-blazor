@@ -59,6 +59,7 @@ namespace AntDesign
         private string _modalAnimationClsName = "";
         private string _maskHideClsName = "ant-modal-mask-hidden";
         private string _wrapStyle = "display: none;";
+        private bool IsHidden => _wrapStyle == "display: none;";
 
         private bool _hasShow;
         private bool _hasDestroy = true;
@@ -168,7 +169,8 @@ namespace AntDesign
         /// <returns></returns>
         private async Task AppendToContainer()
         {
-            await JsInvokeAsync(JSInteropConstants.AddElementTo, _element, "body");
+            if (!Config.Inline)
+                await JsInvokeAsync(JSInteropConstants.AddElementTo, _element, (object)Config.GetContainer ?? "body");
         }
 
         #region mask and dialog click event
@@ -229,7 +231,7 @@ namespace AntDesign
                 await CloseAsync();
                 return;
             }
-            if (Visible)
+            if (Visible && Config.FocusTrap)
             {
                 if (e.Key == "Tab")
                 {
@@ -322,6 +324,14 @@ namespace AntDesign
                 _maskAnimationClsName = ModalAnimation.MaskEnter;
                 _modalAnimationClsName = ModalAnimation.ModalEnter;
             }
+        }
+
+        private string LayerStyle(string slot, string style)
+        {
+            if (Config.ZIndex != 1000) style = $"z-index:{Config.ZIndex};{style}";
+            if (Config.Inline) style = $"position:absolute;{style}";
+            if (slot == "wrapper" && IsHidden) return _wrapStyle;
+            return Config.SlotStyle(slot, style);
         }
 
         private string CalcWrapStyle()
@@ -453,7 +463,7 @@ namespace AntDesign
         private string GetMaskClsName()
         {
             var clsName = _maskHideClsName;
-            clsName += _maskAnimationClsName;
+            clsName += " " + _maskAnimationClsName;
             return clsName;
         }
 
@@ -503,6 +513,8 @@ namespace AntDesign
         protected override async Task OnParametersSetAsync()
         {
             if (PurePanel) { await base.OnParametersSetAsync(); return; }
+            _modalStyle = null;
+            if (Config.Inline) _hasDestroy = false;
             //Reduce one rendering when showing and not destroyed
             if (Visible)
             {
@@ -546,9 +558,15 @@ namespace AntDesign
                 return;
             }
 
+            var lockBody = Visible && Config.ScrollLock && !Config.Inline && Config.GetContainer == null;
+            if (_disableBodyScroll != lockBody)
+            {
+                _disableBodyScroll = lockBody;
+                await JsInvokeAsync(lockBody ? JSInteropConstants.DisableBodyScroll : JSInteropConstants.EnableBodyScroll);
+            }
+
             if (Visible)
             {
-                // disable body scroll
                 if (_hasDestroy)
                 {
                     _hasDestroy = false;
@@ -586,16 +604,22 @@ namespace AntDesign
 
         protected override void Dispose(bool disposing)
         {
-            if (PurePanel) { base.Dispose(disposing); return; }
+            base.Dispose(disposing);
+            if (!disposing || PurePanel) return;
+            if (_disableBodyScroll)
+            {
+                _disableBodyScroll = false;
+                _ = JsInvokeAsync(JSInteropConstants.EnableBodyScroll);
+            }
 
             CancelPendingHide();
             _ = TryResetModalStyle();
             // When a modal is defined in template, it will be destroyed when the page is navigated to different page component.
             // but sometime the opened modal dom would not be removed from body, and sometime it would...
             // so we remove it manually, and set a delay to avoid the dom being removed before the page is navigated.
-            if (!Config.CreateByService && !Config.DestroyOnClose && _prevUrl != NavigationManager.Uri)
+            if (!Config.Inline && !Config.CreateByService && !Config.DestroyOnClose && _prevUrl != NavigationManager.Uri)
             {
-                _ = JsInvokeAsync(JSInteropConstants.DelElementFrom, "#" + Id, "body", 1000);
+                _ = JsInvokeAsync(JSInteropConstants.DelElementFrom, "#" + Id, (object)Config.GetContainer ?? "body", 1000);
             }
         }
     }

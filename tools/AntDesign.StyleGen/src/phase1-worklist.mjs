@@ -127,12 +127,15 @@ export function nestedTableResolver(tourStep, transferContext) {
 
 // A property on a tab pane or an inline menu item does not implement a prop
 // on the parent. Resolve each nested table against the declaring type.
-export function navigationAndSliderResolver(sources) {
+export function componentOwnerResolver(sources) {
   const owners = {
     menu: { Menu: 'Menu', MenuItemType: 'MenuItem', SubMenuType: 'SubMenu',
       MenuItemGroupType: 'MenuItemGroup', MenuDividerType: 'MenuDivider' },
     tabs: { Tabs: 'Tabs', TabItemType: 'TabPane', MoreProps: 'TabsMore' },
-    slider: { API: 'Slider', range: 'Slider', tooltip: 'Slider' }
+    slider: { API: 'Slider', range: 'Slider', tooltip: 'Slider' },
+    drawer: { API: 'Drawer', ResizableConfig: 'Drawer' },
+    modal: { API: 'Modal', 'Modal.method()': 'ConfirmOptions' },
+    spin: { API: 'Spin' }
   };
   const aliases = {
     'Menu.items': 'ChildContent', 'Menu.tooltip': 'ShowCollapsedTooltip',
@@ -143,33 +146,44 @@ export function navigationAndSliderResolver(sources) {
     'TabItemType.label': 'TabTemplate', 'API.tooltip': 'HasTooltip',
     'tooltip.autoAdjustOverflow': 'TooltipAutoAdjustOverflow', 'tooltip.open': 'TooltipVisible',
     'tooltip.placement': 'TooltipPlacement', 'tooltip.getPopupContainer': 'GetTooltipPopupContainer',
-    'tooltip.formatter': 'TipFormatter'
+    'tooltip.formatter': 'TipFormatter', 'API.className': 'Class',
+    'Modal.method().focusable.autoFocusButton': 'AutoFocusButton'
   };
   const shape = new Set(['Menu.items', 'Menu.tooltip', 'Menu.expandIcon', 'Menu.onClick', 'Menu.onSelect',
     'Menu.onDeselect', 'SubMenuType.popupOffset', 'SubMenuType.onTitleClick', 'Tabs.items', 'Tabs.more',
     'Tabs.onEdit', 'Tabs.onTabClick', 'Tabs.animated', 'Tabs.tabBarExtraContent', 'API.range', 'API.tooltip',
-    'tooltip.open', 'tooltip.formatter', 'tooltip.getPopupContainer', 'API.disabled', 'API.marks']);
+    'tooltip.open', 'tooltip.formatter', 'tooltip.getPopupContainer', 'API.disabled', 'API.marks',
+    'API.classNames', 'API.styles', 'API.closable', 'API.mask', 'API.getContainer', 'API.resizable',
+    'API.size', 'API.percent', 'API.style', 'API.rootStyle', 'API.width', 'API.footer', 'API.onClose',
+    'API.onOk', 'API.onCancel', 'Modal.method().getContainer', 'Modal.method().mask', 'Modal.method().style',
+    'Modal.method().width', 'Modal.method().focusable.autoFocusButton', 'Modal.method().onOk', 'Modal.method().onCancel']);
+  const options = new Set(['TabsMore', 'ConfirmOptions', 'DialogOptionsBase']);
   const declared = new Map();
   for (const [owner, parts] of Object.entries(sources)) {
     const members = new Set();
     for (const source of [parts].flat()) {
-      const start = source.match(new RegExp('^( *)public (?:partial |sealed )?class ' + owner +
+      const start = source.match(new RegExp('^( *)public (?:partial |sealed |abstract )?class ' + owner +
         '\\b(?:<\\w+>)?\\s*(?::[^{]+)?\\{', 'm'));
       if (!start && owner !== 'MenuDivider') continue;
       const body = start ? source.slice(start.index + start[0].length).split(new RegExp('^' + start[1] + '}', 'm'))[0] : source;
       for (const [, parameter, key] of body.matchAll(/^ +(\[Parameter\]\s+(?:\[PublicApi\([^\]]+\)\]\s+)?)?public [\w<>,?.()[\] ]+ (\w+)\s*\{/gm)) {
-        // Slider infers read-only Range from TValue. TabsMore is an options object.
-        if (parameter || owner === 'TabsMore' || (owner === 'Slider' && key === 'Range')) members.add(key);
+        // Option objects do not use [Parameter]. Slider infers read-only Range from TValue.
+        if (parameter || options.has(owner) || (owner === 'Slider' && key === 'Range')) members.add(key);
       }
     }
     declared.set(owner, members);
   }
   return (name, { heading, key }) => {
+    // The standalone ClosableType object is not a Modal instance.
+    if (name === 'modal' && heading === 'ClosableType') return { target: null, shape: false };
     const owner = owners[name]?.[heading];
     if (!owner) return null;
     const path = heading + '.' + key;
     const member = aliases[path] ?? key[0].toUpperCase() + key.slice(1);
-    return { target: declared.get(owner)?.has(member) ? owner + '.' + member : null, shape: shape.has(path) };
+    const base = owner === 'ConfirmOptions' ? 'DialogOptionsBase' : 'AntDomComponentBase';
+    const inherited = owner === 'ConfirmOptions' || (['Drawer', 'Modal', 'Spin'].includes(owner) && ['Class', 'Style'].includes(member));
+    const declaring = declared.get(owner)?.has(member) ? owner : inherited && declared.get(base)?.has(member) ? base : null;
+    return { target: declaring ? declaring + '.' + member : null, shape: !!declaring && shape.has(path) };
   };
 }
 
@@ -183,7 +197,10 @@ async function collect(root, upstream, url) {
   const resolveNested = nestedTableResolver(
     readFileSync(join(root, 'components/tour/TourStep.cs'), 'utf8'),
     readFileSync(join(root, 'components/transfer/TransferSidePanelContext.cs'), 'utf8'));
-  const resolveOwner = navigationAndSliderResolver(Object.fromEntries(Object.entries({
+  const resolveOwner = componentOwnerResolver(Object.fromEntries(Object.entries({
+    AntDomComponentBase: 'core/Base/AntDomComponentBase.cs', Drawer: 'drawer/Drawer.razor.cs', Spin: 'spin/Spin.razor.cs',
+    Modal: 'modal/modalDialog/Modal.razor.cs', ConfirmOptions: 'modal/config/ConfirmOptions.cs',
+    DialogOptionsBase: 'modal/config/DialogOptionsBase.cs',
     Menu: ['menu/Menu.razor.cs', 'menu/Menu.Overflow.cs'], MenuItem: 'menu/MenuItem.razor.cs', MenuItemGroup: 'menu/MenuItemGroup.razor.cs',
     SubMenu: 'menu/SubMenu.razor.cs', MenuDivider: 'menu/MenuDivider.razor', Tabs: 'tabs/Tabs.razor.cs',
     TabPane: 'tabs/TabPane.razor.cs', TabsMore: 'tabs/TabsMore.cs', Slider: 'slider/Slider.razor.cs'

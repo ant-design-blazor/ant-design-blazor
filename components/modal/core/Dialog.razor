@@ -8,16 +8,16 @@
 else
 {
 <div @ref="@_element" id="@Id">
-    <div class="@GetRootClass()" style="@ThemeStyle">
+    <div hidden="@IsHidden" class="@Config.SlotClass("root", GetRootClass())" style="@Config.SlotStyle("root", ThemeStyle)">
         @if (Config.Mask)
         {
-            <div class="@($"{Config.PrefixCls}-mask {GetMaskClsName()}")" style="@Config.MaskStyle"></div>
+            <div class="@Config.SlotClass("mask", $"{Config.PrefixCls}-mask {GetMaskClsName()}")" style="@LayerStyle("mask", Config.MaskStyle)"></div>
         }
-        <div class="@($"{Config.PrefixCls}-wrap {Config.GetWrapClassNameExtended(this.Status)}")"
+        <div id="@($"ant-modal-wrap_{Id}")" class="@Config.SlotClass("wrapper", $"{Config.PrefixCls}-wrap {Config.GetWrapClassNameExtended(Status)}")"
              @onmouseup="@EventUtil.AsNonRenderingEventHandler(OnMaskMouseUp)"
              @onmousedown="@EventUtil.AsNonRenderingEventHandler(OnMaskMouseDown)"
              @onkeydown="@(EventUtil.AsNonRenderingEventHandler<KeyboardEventArgs>(OnKeyDown))"
-             style="@_wrapStyle">
+             style="@LayerStyle("wrapper", _wrapStyle)">
             @if (Config.ModalRender != null)
             {
                 @Config.ModalRender(ModalPanel)
@@ -42,52 +42,56 @@ else
                  @onmousedown:stopPropagation
                  @onmousedown="@EventUtil.AsNonRenderingEventHandler(OnDialogMouseDown)"
                  style="@GetStyle()">
-        <div class="@($"{Config.PrefixCls}-container")">
-        @if (Config.Closable)
+        @if (!PurePanel && Config.FocusTrap)
         {
-            <button type="button" aria-label="Close" class="@($"{Config.PrefixCls}-close")" @onclick="OnCloserClick">
-                <span class="@($"{Config.PrefixCls}-close-x")">
-                    <span role="img" aria-label="close" class="@($"anticon anticon-close {Config.PrefixCls}-close-icon")">
-                        @Config.CloseIcon
-                    </span>
-                </span>
-            </button>
+            <div id="@_sentinelStart" tabindex="0" style="width: 0px; height: 0px; overflow: hidden; outline: none;"></div>
         }
-        @if (Config.Maximizable)
-        {
-            <button type="button" aria-label="Max" class="@($"{Config.PrefixCls}-max-btn")" @onclick="OnMaxBtnClick">
-                <span class="@($"{Config.PrefixCls}-max-btn-x")">
-                    <span role="img" aria-label="Max" class="@($"anticon anticon-max {Config.PrefixCls}-max-btn-icon")">
-                        @if (Status == ModalStatus.Default)
-                        {
-                            @Config.MaximizeBtnIcon
-                        }
-                        else
-                        {
-                            @Config.RestoreBtnIcon
-                        }
+        <div class="@Config.SlotClass("container", $"{Config.PrefixCls}-container")" style="@Config.SlotStyle("container")">
+            @if (Config.Closable)
+            {
+                <button type="button" aria-label="Close" class="@Config.SlotClass("close", $"{Config.PrefixCls}-close")" style="@Config.SlotStyle("close")" @onclick="OnCloserClick">
+                    <span class="@($"{Config.PrefixCls}-close-x")">
+                        <span role="img" aria-label="close" class="@($"anticon anticon-close {Config.PrefixCls}-close-icon")">
+                            @Config.CloseIcon
+                        </span>
                     </span>
-                </span>
-            </button>
-        }
+                </button>
+            }
+            @if (Config.Maximizable)
+            {
+                <button type="button" aria-label="Max" class="@($"{Config.PrefixCls}-max-btn")" @onclick="OnMaxBtnClick">
+                    <span class="@($"{Config.PrefixCls}-max-btn-x")">
+                        <span role="img" aria-label="Max" class="@($"anticon anticon-max {Config.PrefixCls}-max-btn-icon")">
+                            @if (Status == ModalStatus.Default)
+                            {
+                                @Config.MaximizeBtnIcon
+                            }
+                            else
+                            {
+                                @Config.RestoreBtnIcon
+                            }
+                        </span>
+                    </span>
+                </button>
+            }
             @if (Config.Header != null)
             {
                 <CascadingValue Value="@Config">
                     <CascadingValue Name="TitleId" Value="@_titleId">
-                    <CascadingValue Name="Parent" Value="@this">
-                        <div @ref="@_dialogHeader" class="@($"{Config.PrefixCls}-header")" style="@Config.GetHeaderStyle()">
-                            @Config.Header
-                        </div>
-                    </CascadingValue>
+                        <CascadingValue Name="Parent" Value="@this">
+                            <div @ref="@_dialogHeader" class="@Config.SlotClass("header", $"{Config.PrefixCls}-header")" style="@Config.SlotStyle("header", Config.GetHeaderStyle())">
+                                @Config.Header
+                            </div>
+                        </CascadingValue>
                     </CascadingValue>
                 </CascadingValue>
             }
-            <div class="@($"{Config.PrefixCls}-body")" style="@GetBodyStyle()">
+            <div class="@Config.SlotClass("body", $"{Config.PrefixCls}-body")" style="@Config.SlotStyle("body", GetBodyStyle())">
                 @ChildContent
             </div>
-            @if (Config.Footer != null)
+            @if (HasFooterContent())
             {
-                <div class="@($"{Config.PrefixCls}-footer")">
+                <div class="@Config.SlotClass("footer", $"{Config.PrefixCls}-footer")" style="@Config.SlotStyle("footer")">
                     <CascadingValue Value="@Config">
                         @if (Config.Footer.Value.IsT0)
                         {
@@ -101,10 +105,9 @@ else
                 </div>
             }
         </div>
-        @if (!PurePanel)
+        @if (!PurePanel && Config.FocusTrap)
         {
-            <div id="@_sentinelStart" tabindex="0" aria-hidden="true" style="width: 0px; height: 0px; overflow: hidden; outline: none;"></div>
-            <div id="@_sentinelEnd" tabindex="0" aria-hidden="true" style="width: 0px; height: 0px; overflow: hidden; outline: none;"></div>
+            <div id="@_sentinelEnd" tabindex="0" style="width: 0px; height: 0px; overflow: hidden; outline: none;"></div>
         }
     </div>;
 }
