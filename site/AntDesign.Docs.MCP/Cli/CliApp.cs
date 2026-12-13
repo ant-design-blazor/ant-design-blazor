@@ -37,7 +37,7 @@ namespace AntDesign.Docs.MCP.Cli
                     var namesArg = searchCmd.Argument("names", "Comma-separated component names");
                     searchCmd.OnExecuteAsync(async cancellationToken =>
                     {
-                        var names = namesArg.Value;
+                var names = namesArg.Value ?? string.Empty;
                         return await AntDesign.Docs.MCP.Cli.ComponentCommand.RunAsync(new[] { "search", names });
                     });
                 });
@@ -55,7 +55,7 @@ namespace AntDesign.Docs.MCP.Cli
                     listCmd.OnExecuteAsync(async cancellationToken =>
                     {
                         var component = compArg.Value;
-                        return await AntDesign.Docs.MCP.Cli.DemoCommand.RunAsync(new[] { "list", component });
+                        return await AntDesign.Docs.MCP.Cli.DemoCommand.RunAsync(new[] { "list", component ?? string.Empty });
                     });
                 });
 
@@ -66,7 +66,7 @@ namespace AntDesign.Docs.MCP.Cli
                     srcCmd.OnExecuteAsync(async cancellationToken =>
                     {
                         var query = qArg.Value;
-                        return await AntDesign.Docs.MCP.Cli.DemoCommand.RunAsync(new[] { "source", query });
+                        return await AntDesign.Docs.MCP.Cli.DemoCommand.RunAsync(new[] { "source", query ?? string.Empty });
                     });
                 });
             });
@@ -144,13 +144,13 @@ namespace AntDesign.Docs.MCP.Cli
                 if (demoOption.HasValue())
                 {
                     var comp = demoOption.Value();
-                    return await AntDesign.Docs.MCP.Cli.DemoCommand.RunAsync(new[] { "list", comp });
+                    return await AntDesign.Docs.MCP.Cli.DemoCommand.RunAsync(new[] { "list", comp ?? string.Empty });
                 }
 
                 if (demoSourceOption.HasValue())
                 {
                     var q = demoSourceOption.Value();
-                    return await AntDesign.Docs.MCP.Cli.DemoCommand.RunAsync(new[] { "source", q });
+                    return await AntDesign.Docs.MCP.Cli.DemoCommand.RunAsync(new[] { "source", q ?? string.Empty });
                 }
 
                 app.ShowHelp();
