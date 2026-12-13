@@ -11,14 +11,8 @@
     private ComponentPropsCollection _propsCollection = new();
 
     /// <summary>The strongly typed component props to apply to matching child components.</summary>
-    [Parameter]
-    public ComponentPropsCollection Props { get; set; } = new();
 
-    [Parameter]
-    public RenderFragment ChildContent { get; set; }
 
-    [CascadingParameter]
-    private ComponentPropsCollection ParentPropsCollection { get; set; }
 
     protected override void OnParametersSet()
     {

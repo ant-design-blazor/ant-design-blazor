@@ -4,7 +4,7 @@
 
 namespace AntDesign
 {
-    public class GridRow : Row
+    public partial class GridRow : Row
     {
     }
 }

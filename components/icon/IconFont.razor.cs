@@ -4,7 +4,7 @@
 
 namespace AntDesign
 {
-    public class IconFont : Icon
+    public partial class IconFont : Icon
     {
         protected override void OnInitialized()
         {

@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace AntDesign
 {
-    public class Link : TypographyBase
+    public partial class Link : TypographyBase
     {
         protected override string HtmlType => "a";
 

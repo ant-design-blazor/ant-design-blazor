@@ -24,6 +24,11 @@ namespace AntDesign.Tests.Select
                 .SetResult(new AntDesign.JsInterop.DomRect());
             JSInterop.Setup<OverlayPosition>("AntDesign.interop.overlayHelper.addOverlayToContainer", _ => true)
                 .SetResult(new OverlayPosition());
+#if NET11_0
+            // bUnit 1.x invokes the older Virtualize callback signature, which does not match .NET 11.
+            JSInterop.SetupVoid(invocation => invocation.Identifier.Contains("Virtualize"))
+                .SetVoidResult();
+#endif
         }
 
         [Theory]

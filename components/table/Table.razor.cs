@@ -1,3 +1,6 @@
+using AntDesign.TableModels;
+using AntDesign.Internal;
+using AntDesign.Core.Component.ResizeObserver;
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
@@ -535,8 +538,13 @@ namespace AntDesign
         void ITable.AddSummaryRow(SummaryRow summaryRow)
         {
             _summaryRows ??= new List<SummaryRow>();
-            _summaryRows.Add(summaryRow);
+            if (!_summaryRows.Contains(summaryRow))
+            {
+                _summaryRows.Add(summaryRow);
+            }
         }
+
+        void ITable.RemoveSummaryRow(SummaryRow summaryRow) => _summaryRows?.Remove(summaryRow);
 
         private void OnColumnInitialized()
         {

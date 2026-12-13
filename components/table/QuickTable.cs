@@ -4,7 +4,7 @@
 
 namespace AntDesign
 {
-    public class QuickTable<TItem> : Table<TItem>
+    public partial class QuickTable<TItem> : Table<TItem>
     {
         public QuickTable()
         {

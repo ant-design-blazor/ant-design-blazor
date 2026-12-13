@@ -4,7 +4,7 @@
 
 namespace AntDesign
 {
-    public class TableHeader<TData> : Column<TData>
+    public partial class TableHeader<TData> : Column<TData>
     {
         protected override void OnInitialized()
         {

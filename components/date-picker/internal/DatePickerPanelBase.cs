@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace AntDesign
 {
-    public class DatePickerPanelBase<TValue> : PickerPanelBase
+    public partial class DatePickerPanelBase<TValue> : PickerPanelBase
     {
         [CascadingParameter]
         internal IDatePicker DatePicker { get; set; }
