@@ -105,6 +105,129 @@ namespace AntDesign.Tests.Image
             Assert.Contains(transforms, item => item.Action == "zoomOut" && item.Scale == 0.5);
         }
 
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task Items_alone_support_initial_preview_switch_close_and_reopen(bool inline)
+        {
+            SetupImagePreviewInterop();
+            var container = RenderComponent<ImagePreviewContainer>();
+            var changes = new List<bool>();
+            var visibility = new List<bool>();
+            var settings = new ImagePreviewOptions
+            {
+                GetContainer = inline ? false : "body",
+                FocusTrap = !inline,
+                OnOpenChange = EventCallback.Factory.Create<bool>(this, value => changes.Add(value))
+            };
+            var group = RenderComponent<ImagePreviewGroup>(p => p
+                .Add(x => x.PreviewVisible, true)
+                .Add(x => x.PreviewVisibleChanged, value => visibility.Add(value))
+                .Add(x => x.PreviewSettings, settings)
+                .Add(x => x.Items, new[]
+                {
+                    new ImagePreviewItem { Src = "first.png" },
+                    new ImagePreviewItem { Src = "second.png", Alt = "Second" }
+                })
+                .Add(x => x.Styles, new Dictionary<string, string> { ["popup.root"] = "position:absolute" })
+                .Add(x => x.ClassNames, new Dictionary<string, string> { ["popup.close"] = "close-test" })
+                .Add(x => x.Current, 1));
+            IRenderedFragment host = inline ? group : container;
+            Assert.Empty(group.FindAll("img.ant-image-img"));
+            var mount = Assert.Single(JSInterop.Invocations[JSInteropConstants.ImageComponentHelper.MountPreview]);
+            Assert.Null(mount.Arguments[2]);
+            if (inline) Assert.Empty(container.FindAll(".ant-image-preview"));
+            Assert.Equal("position:absolute", host.Find(".ant-image-preview").GetAttribute("style"));
+            Assert.Equal("Second", host.Find(".ant-image-preview-img").GetAttribute("alt"));
+            host.Find(".ant-image-preview-switch-prev").Click();
+            Assert.Equal("first.png", host.Find(".ant-image-preview-img").GetAttribute("src"));
+            await host.Find("button.close-test").ClickAsync(new MouseEventArgs());
+            Assert.Empty(host.FindAll(".ant-image-preview"));
+            Assert.Equal(new[] { false }, visibility);
+            Assert.Equal(new[] { true, false }, changes);
+            group.SetParametersAndRender(p => p.Add(x => x.PreviewVisible, true).Add(x => x.Current, 0));
+            Assert.Single(host.FindAll(".ant-image-preview"));
+            Assert.Equal("first.png", host.Find(".ant-image-preview-img").GetAttribute("src"));
+            group.SetParametersAndRender(p => p.Add(x => x.PreviewVisible, false));
+            Assert.Empty(host.FindAll(".ant-image-preview"));
+            Assert.Equal(new[] { true, false, true, false }, changes);
+        }
+
+        [Fact]
+        public void Empty_items_do_not_open_and_loading_items_later_preserves_inline_target()
+        {
+            SetupImagePreviewInterop();
+            var group = RenderComponent<ImagePreviewGroup>(p => p
+                .Add(x => x.PreviewSettings, new ImagePreviewOptions { GetContainer = false })
+                .Add(x => x.PreviewVisible, true)
+                .Add(x => x.Items, Array.Empty<ImagePreviewItem>()));
+            Assert.Empty(group.FindAll(".ant-image-preview"));
+            group.SetParametersAndRender(p => p.Add(x => x.Items, new[] { new ImagePreviewItem { Src = "new.png" } }));
+            Assert.Equal("new.png", group.Find(".ant-image-preview-img").GetAttribute("src"));
+            group.SetParametersAndRender(p => p.Add(x => x.Items, Array.Empty<ImagePreviewItem>()));
+            Assert.Empty(group.FindAll(".ant-image-preview"));
+        }
+
+        [Fact]
+        public void Group_and_child_styles_merge_when_opened_from_a_thumbnail()
+        {
+            SetupImagePreviewInterop();
+            var group = RenderComponent<ImagePreviewGroup>(p => p
+                .Add(x => x.PreviewSettings, new ImagePreviewOptions { GetContainer = false })
+                .Add(x => x.ClassNames, new Dictionary<string, string> { ["popup.root"] = "group-root" })
+                .Add(x => x.Styles, new Dictionary<string, string> { ["popup.body"] = "color:blue" })
+                .AddChildContent<AntDesign.Image>(image => image
+                    .Add(i => i.Src, "image.png")
+                    .Add(i => i.ClassNames, new Dictionary<string, string> { ["popup.root"] = "child-root" })
+                    .Add(i => i.Styles, new Dictionary<string, string> { ["popup.body"] = "color:red" })));
+            Assert.Empty(group.FindAll(".ant-image-preview"));
+            group.Find(".ant-image-cover").Click();
+            Assert.Equal("color:red;color:blue", group.Find(".child-root.group-root .ant-image-preview-body").GetAttribute("style"));
+        }
+
+        [Fact]
+        public void Items_group_can_customize_both_renderers_without_thumbnail_components()
+        {
+            SetupImagePreviewInterop();
+            RenderFragment<ImagePreviewImageRenderContext> imageRender = info => builder =>
+            {
+                builder.AddContent(0, "Image " + info.Alt);
+                builder.AddContent(1, info.OriginalNode);
+            };
+            RenderFragment<ImagePreviewActionsRenderContext> actions = info => builder =>
+                builder.AddContent(0, $"Buttons for {info.Current}");
+            var group = RenderComponent<ImagePreviewGroup>(p => p
+                .Add(x => x.Items, new[] { new ImagePreviewItem { Src = "a.png", Alt = "A" } })
+                .Add(x => x.PreviewVisible, true)
+                .Add(x => x.PreviewSettings, new ImagePreviewOptions { GetContainer = false, Mask = false })
+                .Add(x => x.ActionsRender, actions)
+                .Add(x => x.ImageRender, imageRender));
+            Assert.NotNull(group.Find(".ant-image-preview-mask-hidden"));
+            Assert.Equal("Buttons for 1", group.Find(".ant-image-preview-actions").TextContent.Trim());
+            Assert.Contains("Image A", group.Find(".ant-image-preview-body").TextContent);
+            Assert.Equal("a.png", group.Find(".ant-image-preview-img").GetAttribute("src"));
+        }
+
+        [Fact]
+        public void Preview_settings_apply_shared_root_class_and_override_legacy_mask_behavior()
+        {
+            SetupImagePreviewInterop();
+            var container = RenderComponent<ImagePreviewContainer>();
+            var image = RenderComponent<AntDesign.Image>(p => p
+                .Add(x => x.Src, "a.png")
+                .Add(x => x.PreviewMaskVisible, false)
+                .Add(x => x.PreviewSettings, new ImagePreviewOptions
+                {
+                    RootClassName = "shared",
+                    Mask = new ImagePreviewMask(Blur: true, Closable: false)
+                }));
+            image.Find(".ant-image.shared .ant-image-cover").Click();
+            var mask = container.Find(".ant-image-preview.shared .ant-image-preview-mask-blur");
+            Assert.DoesNotContain("ant-image-preview-mask-hidden", mask.ClassList);
+            mask.Click();
+            Assert.NotEmpty(container.FindAll(".ant-image-preview"));
+        }
+
         [Fact]
         public void PreviewGroup_notifies_when_the_active_image_changes()
         {

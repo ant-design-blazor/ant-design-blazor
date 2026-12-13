@@ -299,6 +299,7 @@ namespace AntDesign
             }
 
             ClassMapper.Add("ant-image css-var-root ant-image-css-var")
+                .Get(() => CurrentPreviewSettings?.RootClassName)
                 .If("ant-image-error", () => _isError);
 
             Group?.AddImage(this);
@@ -342,15 +343,12 @@ namespace AntDesign
 
         private void ShowPreview()
         {
-            var images = Group?.Images ?? new List<Image>() { this };
-            _imageRef = ImageService.OpenImages(images, Group, Group?.Items, Group?.Fallback);
-            if (_imageRef == null)
-                return;
-            _imageRef.SetTriggerElement(Ref);
-            var index = Group?.GetPreviewIndex(this) ?? 0;
+            _imageRef = Group == null
+                ? ImageService.OpenImages(new[] { this }, null, null, null, trigger: Ref)
+                : Group.OpenFrom(this, Ref);
+            if (_imageRef == null) return;
             _imageRef.OnClosed += OnPreviewClose;
-            _imageRef.SetInitialIndex(index);
-            _ = _imageRef.NotifyOpenChange(true);
+            if (Group == null) _ = _imageRef.NotifyOpenChange(true);
 
             if (PreviewVisibleChanged.HasDelegate)
             {

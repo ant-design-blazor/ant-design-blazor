@@ -1,15 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readTables, inspectPage } from '../src/phase1-worklist.mjs';
+import { readTables, inspectPage, imageTableResolver } from '../src/phase1-worklist.mjs';
 import { compareTokens } from '../src/verify-preview-tokens.mjs';
 
 test('Public API audit preserves nested fields, methods and deprecations but ignores code and FAQ', () => {
   const table = '| Property | Description |\n| --- | --- |\n| id | Row |';
-  const rows = readTables(['## API', table, '| ~~old~~ | Deprecated |', '### Option', table,
+  const rows = readTables(['## API', table, '| ~~old~~ | Deprecated |', '### Option', table, '#### ChildConfig', table,
     '```md', table, '```', '## Form.Item', table, '## Methods', '| Name | Description |', '| :--- | --- |',
     '| focus() | Focus |', '## FAQ', table].join('\r\n'));
   assert.deepEqual(rows.map(r => [r.heading, r.key, r.deprecated]), [
-    ['API', 'id', false], ['API', 'old', true], ['Option', 'id', false], ['Form.Item', 'id', false], ['Methods', 'focus()', false],
+    ['API', 'id', false], ['API', 'old', true], ['Option', 'id', false], ['ChildConfig', 'id', false], ['Form.Item', 'id', false], ['Methods', 'focus()', false],
   ]);
 });
 
@@ -41,4 +41,23 @@ test('Semantic DOM needs a unique heading, real controls and separate regular ex
   assert.deepEqual(inspectPage(page + heading, reference), ['duplicate-semantic-dom']);
   assert.deepEqual(inspectPage(page.replace('data-selector', 'title'), reference), ['semantic-preview']);
   assert.deepEqual(inspectPage(page.replace('aria-pressed', 'title'), reference), ['semantic-preview']);
+});
+
+test('Image preview options require a real owner and preserve group callback differences', () => {
+  const settings = '[Parameter] public ImagePreviewOptions PreviewSettings { get; set; }';
+  const image = settings + '[Parameter] public RenderFragment ImageRender { get; set; }';
+  const options = `public sealed class ImagePreviewOptions
+{
+    public double MinScale { get; set; }
+    public EventCallback<bool> OnOpenChange { get; set; }
+}
+public class Unrelated { public double MaxScale { get; set; } }`;
+  const resolve = imageTableResolver(image, settings, options);
+  const group = key => resolve({ heading: 'PreviewGroupType', key });
+  assert.equal(group('minScale').target, 'ImagePreviewGroup.PreviewSettings.MinScale');
+  assert.equal(group('maxScale').target, null);
+  assert.equal(group('imageRender').target, null);
+  assert.equal(group('onOpenChange').shape, true);
+  assert.equal(resolve({ heading: 'PreviewType', key: 'onOpenChange' }).shape, false);
+  assert.equal(imageTableResolver(image, '', options)({ heading: 'PreviewGroupType', key: 'minScale' }).target, null);
 });

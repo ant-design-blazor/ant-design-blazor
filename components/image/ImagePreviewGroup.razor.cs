@@ -36,23 +36,25 @@ namespace AntDesign
         [Parameter]
         public EventCallback<int> CurrentChanged { get; set; }
 
-        /// <summary>
-        /// Whether to open the preview image. Two-way binding.	
-        /// </summary>
-        /// <default value="true" />
+        /// <summary>CSS classes for popup.root, popup.mask, popup.body, popup.footer, popup.actions and popup.close.</summary>
         [Parameter]
-        public bool PreviewVisible
-        {
-            get => _previewVisible;
-            set
-            {
-                if (_previewVisible != value)
-                {
-                    _previewVisible = value;
-                    HandleVisibleChange(_previewVisible);
-                }
-            }
-        }
+        public IReadOnlyDictionary<string, string> ClassNames { get; set; }
+
+        /// <summary>Inline styles for the same preview slots as ClassNames.</summary>
+        [Parameter]
+        public IReadOnlyDictionary<string, string> Styles { get; set; }
+
+        /// <summary>Render the preview toolbar for any item, including items without a thumbnail.</summary>
+        [Parameter]
+        public RenderFragment<ImagePreviewActionsRenderContext> ActionsRender { get; set; }
+
+        /// <summary>Customize the active image using its transform and default image fragment.</summary>
+        [Parameter]
+        public RenderFragment<ImagePreviewImageRenderContext> ImageRender { get; set; }
+
+        /// <summary>Open the group on initial render or control it with @bind-PreviewVisible.</summary>
+        [Parameter]
+        public bool PreviewVisible { get; set; }
 
         /// <summary>
         /// Callback executed when <see cref="PreviewVisible"/> changes
@@ -63,17 +65,13 @@ namespace AntDesign
         [Inject]
         private ImageService ImageService { get; set; }
 
-        internal IList<Image> Images => _images;
-
-        private IList<Image> _images;
+        private readonly List<Image> _images = new();
 
         private ImageRef _imageRef;
-        private bool _previewVisible = true;
         private int _internalCurrent;
 
         internal void AddImage(Image image)
         {
-            _images ??= new List<Image>();
             _images.Add(image);
         }
 
@@ -129,37 +127,57 @@ namespace AntDesign
                 _ = CurrentChanged.InvokeAsync(current);
         }
 
-        internal void HandleVisibleChange(bool visible)
+        protected override void OnParametersSet()
         {
-            if (visible)
+            if (!PreviewVisible || Items is { Count: 0 })
             {
-                _imageRef = ImageService.OpenImages(_images, this, Items, Fallback);
-                if (_imageRef == null)
-                {
-                    return;
-                }
-                _imageRef.SetInitialIndex(Current ?? _internalCurrent);
-                _imageRef.OnClosed += OnPreviewClose;
-                _ = _imageRef.NotifyOpenChange(true);
-            }
-            else
-            {
-                if (_imageRef != null)
-                {
-                    _imageRef.OnClosed -= OnPreviewClose;
-                    ImageService.CloseImage(_imageRef);
-                }
+                _imageRef?.Close();
+                return;
             }
 
-            if (PreviewVisibleChanged.HasDelegate)
+            if (_imageRef == null)
+                OpenPreview(Current ?? _internalCurrent);
+            else if (Current.HasValue)
+                _imageRef.SetInitialIndex(Current.Value);
+        }
+
+        protected override void OnAfterRender(bool firstRender)
+        {
+            // Child images register during their own initialization, after group parameters.
+            if (PreviewVisible && _imageRef == null && Items == null && _images.Count > 0)
             {
-                PreviewVisibleChanged.InvokeAsync(visible);
+                OpenPreview(Current ?? _internalCurrent);
+                if (_imageRef?.Inline == true) StateHasChanged();
             }
+        }
+
+        internal ImageRef OpenFrom(Image image, ElementReference trigger)
+        {
+            if (_imageRef != null) return null;
+            OpenPreview(GetPreviewIndex(image), trigger);
+            if (_imageRef == null) return null;
+            PreviewVisible = true;
+            _ = PreviewVisibleChanged.InvokeAsync(true);
+            if (_imageRef?.Inline == true) StateHasChanged();
+            return _imageRef;
+        }
+
+        private void OpenPreview(int index, ElementReference trigger = default)
+        {
+            _imageRef = ImageService.OpenImages(_images, this, Items, Fallback, index, trigger);
+            if (_imageRef == null) return;
+            _imageRef.OnClosed += OnPreviewClose;
+            _ = _imageRef.NotifyOpenChange(true);
         }
 
         private void OnPreviewClose()
         {
+            _imageRef.OnClosed -= OnPreviewClose;
+            _imageRef = null;
+            if (!PreviewVisible) return;
             PreviewVisible = false;
+            _ = PreviewVisibleChanged.InvokeAsync(false);
+            StateHasChanged();
         }
 
         public void Dispose()
@@ -167,6 +185,7 @@ namespace AntDesign
             if (_imageRef != null)
             {
                 _imageRef.OnClosed -= OnPreviewClose;
+                _imageRef.Close();
             }
         }
     }

@@ -4,7 +4,7 @@
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
+using Microsoft.AspNetCore.Components;
 
 namespace AntDesign
 {
@@ -15,25 +15,19 @@ namespace AntDesign
         public event Action<ImageRef> ImagePreviewClosed;
 
         public ImageRef OpenImages(IList<Image> images)
+            => OpenImages(images, null, null, null);
+
+        internal ImageRef OpenImages(IList<Image> images, ImagePreviewGroup group, IReadOnlyList<ImagePreviewItem> items, string fallback,
+            int index = 0, ElementReference trigger = default)
         {
-            if (images?.Any() != true)
-                return null;
-
-            var imageRef = new ImageRef(images, this);
-
-            ImagePreviewOpened?.Invoke(imageRef);
-
-            return imageRef;
-        }
-
-        internal ImageRef OpenImages(IList<Image> images, ImagePreviewGroup group, IReadOnlyList<ImagePreviewItem> items, string fallback)
-        {
-            if (images?.Any() != true || (items != null && items.Count == 0))
+            if ((items?.Count ?? images?.Count ?? 0) == 0)
                 return null;
 
             var imageRef = new ImageRef(images, this, group, items, fallback);
 
-            ImagePreviewOpened?.Invoke(imageRef);
+            imageRef.SetInitialIndex(index);
+            imageRef.SetTriggerElement(trigger);
+            if (!imageRef.Inline) ImagePreviewOpened?.Invoke(imageRef);
 
             return imageRef;
         }

@@ -90,6 +90,33 @@ async function inspectControl(component) {
     }
   };
 
+  if (component === 'image') {
+    const popup = () => content.querySelector('.ant-image-preview');
+    const open = () => popup()?.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+    await waitFor(open, 'Missing local gallery');
+    const items = root.querySelectorAll('li[data-semantic-node]');
+    if (items.length !== 13) throw new Error('Missing image slots');
+    if (getComputedStyle(popup()).position !== 'absolute' || popup().offsetHeight < 360 ||
+        popup().getBoundingClientRect().bottom > content.getBoundingClientRect().bottom + 1) {
+      throw new Error('Image preview escaped its container');
+    }
+    await checkSlots(items, component, open);
+    const progress = () => popup()?.querySelector('.ant-image-preview-progress').innerText.trim();
+    if (progress() !== '1 / 2') throw new Error('Wrong initial index ' + progress());
+    const src = () => popup().querySelector('img').src;
+    const first = src();
+    popup().querySelector('button[aria-label="next"]').click();
+    await waitFor(() => progress() === '2 / 2' && first !== src(), 'Image switch failed');
+    popup().querySelector('button[aria-label="zoomIn"]').click();
+    await waitFor(() => popup().querySelector('img').style.transform.includes('1.5'), 'Cannot zoom image');
+    popup().querySelector('button[aria-label="close"]').click();
+    await waitFor(() => !popup() && content.querySelector('button.ant-btn'), 'Gallery did not close');
+    content.querySelector('button.ant-btn').click();
+    await waitFor(() => open() && progress() === '2 / 2', 'Gallery failed to reopen at the last index');
+    if (popup().querySelector('img').style.transform.includes('1.5')) throw new Error('Stale zoom');
+    return checked;
+  }
+
   if (['input', 'mentions', 'color-picker', 'popover'].includes(component)) {
     const popup = { mentions: '.ant-mentions-dropdown', 'color-picker': '.ant-color-picker.ant-popover', popover: '.ant-popover' }[component];
     const open = () => !popup || content.querySelector(popup)?.checkVisibility({ opacityProperty: true, visibilityProperty: true });
@@ -204,6 +231,46 @@ async function inspectControl(component) {
   return checked;
 }
 
+async function checkGallery(page) {
+  const demo = '#components-image-demo-preview-group-visible';
+  await page.$eval(demo, node => node.scrollIntoView({ block: 'center' }));
+  const cover = demo + ' .ant-image-cover';
+  await page.waitForSelector(cover, { visible: true, timeout: 15000 });
+  await page.click(cover);
+  const popup = 'body > .ant-image-preview';
+  await page.waitForSelector(popup, { visible: true, timeout: 10000 });
+  await page.click(popup + ' button[aria-label="next"]');
+  await page.waitForFunction(selector => document.querySelector(selector)?.innerText.trim() === '2 / 3',
+    { timeout: 8000 }, popup + ' .ant-image-preview-progress');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector(popup, { hidden: true, timeout: 8000 });
+  if (!await page.$('[data-semantic-component="image"] .ant-image-preview')) throw new Error('Unrelated gallery closed');
+}
+
+// Only run in a disposable English context so user preferences are untouched.
+async function checkGalleryThemes(page) {
+  for (const [label, file] of [['Dark', 'dark'], ['Compact', 'dark-compact'], ['Light', 'light-compact'], ['Compact', 'light']]) {
+    await page.mouse.move(85, 440);
+    await new Promise(resolve => setTimeout(resolve, 350));
+    await page.hover('.docs-theme-switch-button');
+    await page.waitForSelector('.docs-theme-switch-popup .ant-menu-item', { visible: true });
+    await page.evaluate(label => {
+      const option = [...document.querySelectorAll('.docs-theme-switch-popup .ant-menu-item')]
+        .find(item => item.innerText.toLowerCase().includes(label.toLowerCase()));
+      if (!option) throw new Error('Missing theme switch ' + label);
+      option.click();
+    }, label);
+    await page.waitForFunction(file => {
+      const preview = document.querySelector('[data-semantic-component="image"] .ant-image-preview-progress');
+      if (!preview || preview.innerText.trim() !== '2 / 2') return false;
+      const css = getComputedStyle(preview);
+      return document.querySelector('#docs-theme-v6')?.href.endsWith('/' + file + '.css')
+        && css.getPropertyValue('--ant-color-bg-container').trim() === (file.startsWith('dark') ? '#141414' : '#ffffff')
+        && css.lineHeight === (file.endsWith('compact') ? '18px' : '21px');
+    }, { timeout: 10000 }, file);
+  }
+}
+
 async function checkMentionKeys(page) {
   // Ordinary demos mount on demand when the page initially targets #semantic-dom.
   const input = '#components-mentions-demo-basic textarea';
@@ -271,9 +338,13 @@ try {
           { timeout: 8000 }, theme);
       }
       data = await page.evaluate(inspectPreview);
-      if (['select', 'cascader', 'tree-select', 'auto-complete', 'date-picker', 'time-picker', 'input', 'mentions', 'color-picker', 'popover'].includes(name)) {
+      if (['select', 'cascader', 'tree-select', 'auto-complete', 'date-picker', 'time-picker', 'input', 'mentions', 'color-picker', 'popover', 'image'].includes(name)) {
         checkedSlots = await page.evaluate(inspectControl, name);
         if (name === 'mentions') await checkMentionKeys(page);
+        if (name === 'image') {
+          if (isolated && lang === 'en-US' && theme === 'light') await checkGalleryThemes(page);
+          await checkGallery(page);
+        }
       }
       if (!data.some(item => item.key === name)) errors.push('Wrong component');
     } catch (error) {

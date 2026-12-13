@@ -1,29 +1,32 @@
-<div style="display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;">
-    <Image Width="160px"
-           Src="https://zos.alipayobjects.com/rmsportal/jkjgkEfvpUPVyRjUImniVslZfWPnJuuZ.png"
-           Alt="Semantic DOM preview image" />
-    <div style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;width:100%;">
-        <Image PlaceholderProgress="true" Preview="false" Width="160px" Height="88px"
-               ClassNames="_progressClassNames" Styles="_progressStyles" />
+<Flex Vertical Align="FlexAlign.Center" Style="min-height:100%;width:100%">
+    <Flex Align="FlexAlign.Center" Justify="FlexJustify.Center" Gap="FlexGap.Middle" Style="padding:var(--ant-padding);flex:none;flex-wrap:wrap">
+        <Image Width="200px" Alt="Ant Design"
+               Src="https://zos.alipayobjects.com/rmsportal/jkjgkEfvpUPVyRjUImniVslZfWPnJuuZ.png"
+               ClassNames="Slots.Classes" Styles="Slots.Styles" />
         <Image ProgressPercent="63" Preview="false" Width="160px" Height="88px"
-               ClassNames="_progressClassNames" Styles="_progressStyles" />
-    </div>
-</div>
+               ClassNames="Slots.Classes" Styles="Slots.Styles" />
+    </Flex>
+    <Flex Align="FlexAlign.Center" Justify="FlexJustify.Center" Style="flex:1;position:relative;min-height:360px;width:100%">
+        <ImagePreviewGroup Items="Items" @bind-PreviewVisible="_open" PreviewSettings="_settings"
+                           ClassNames="Slots.Classes" Styles="PopupStyles" />
+        @if (!_open)
+        {
+            <Button Icon="@IconType.Outline.Eye" OnClick="@(() => _open = true)">@LocaleProvider.CurrentLocale.Image.Preview</Button>
+        }
+    </Flex>
+</Flex>
 
 @code {
-    private static readonly IReadOnlyDictionary<string, string> _progressClassNames = new Dictionary<string, string>
+    private static readonly SemanticMarkers Slots = new("image");
+    private static readonly IReadOnlyDictionary<string, string> PopupStyles = new Dictionary<string, string>(Slots.Styles)
     {
-        ["placeholder.progress.root"] = "demo-image-progress-root",
-        ["placeholder.progress.content"] = "demo-image-progress-content",
-        ["placeholder.progress.rail"] = "demo-image-progress-rail",
-        ["placeholder.progress.indicator"] = "demo-image-progress-indicator"
+        ["popup.root"] = Slots.Styles["popup.root"] + ";position:absolute"
     };
-
-    private static readonly IReadOnlyDictionary<string, string> _progressStyles = new Dictionary<string, string>
-    {
-        ["placeholder.progress.root"] = "border-radius: 8px",
-        ["placeholder.progress.content"] = "color: #1677ff",
-        ["placeholder.progress.rail"] = "border-radius: 4px",
-        ["placeholder.progress.indicator"] = "font-weight: 600"
-    };
+    private static readonly ImagePreviewItem[] Items =
+    [
+        new() { Src = "https://gw.alipayobjects.com/zos/rmsportal/KDpgvguMpGfqaHPjicRK.svg", Alt = "Ant Design" },
+        new() { Src = "https://gw.alipayobjects.com/zos/antfincdn/aPkFc8Sj7n/method-draw-image.svg", Alt = "Illustration" }
+    ];
+    private readonly ImagePreviewOptions _settings = new() { GetContainer = false, FocusTrap = false };
+    private bool _open = true;
 }

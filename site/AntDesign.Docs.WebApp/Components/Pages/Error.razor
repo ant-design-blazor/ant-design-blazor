@@ -27,6 +27,9 @@
 </p>
 
 @code{
+    [Parameter]
+    public string? Locale { get; set; }
+
     [CascadingParameter]
     private HttpContext? HttpContext { get; set; }
 

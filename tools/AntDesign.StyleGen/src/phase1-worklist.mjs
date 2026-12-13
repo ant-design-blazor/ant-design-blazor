@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { extractBlazorApi } from './extract-blazor-api-to-json.mjs';
+import { extractBlazorApi, extractParameters } from './extract-blazor-api-to-json.mjs';
 import { extractReactApi } from './extract-react-api-to-json.mjs';
 import { findParameter, mapReactApiToBlazor } from './map-react-api-to-blazor.mjs';
 
@@ -24,7 +24,7 @@ export function readTables(markdown) {
       if (/^(FAQ|Semantic DOM|Design Token)$/i.test(heading)) inApi = false;
     }
     if (!inApi) continue;
-    const sub = lines[i].match(/^### (.+)/);
+    const sub = lines[i].match(/^#{3,6} (.+)/);
     if (sub) heading = sub[1].split(' {#')[0];
     const header = lines[i].match(/^\|\s*(Property|Name|Shape)\s*\|/i);
     if (!header || !/^\|\s*:?-+/.test(lines[i + 1] ?? '')) continue;
@@ -66,11 +66,46 @@ function readDoc(file, root) {
   });
 }
 
+// A preview table describes options on a particular component. A match in
+// a sibling component (e.g. Image.ImageRender on a group) is a false positive.
+export function imageTableResolver(imageSource, groupSource, optionsSource) {
+  const image = extractParameters(imageSource);
+  const group = extractParameters(groupSource);
+  const options = optionsSource.match(/public sealed class ImagePreviewOptions\s*\{([\s\S]*?)^\}/m)?.[1] ?? '';
+  const members = new Set([...options.matchAll(/^\s*public [\w<>,?. ]+ (\w+)\s*\{\s*get;\s*set;\s*\}/gm)]
+    .map(match => match[1]));
+  const aliases = {
+    'PlaceholderType.progress': 'PlaceholderProgress', 'ImageProgressConfig.percent': 'ProgressPercent',
+    'ImageProgressConfig.render': 'ProgressRender', 'PreviewType.cover': 'PreviewCover',
+    'PreviewType.src': 'PreviewSrc', 'PreviewType.open': 'PreviewVisible', 'PreviewGroupType.open': 'PreviewVisible',
+  };
+  return ({ heading, key }) => {
+    const grouped = heading === 'PreviewGroupType';
+    const path = heading + '.' + key;
+    if (!grouped && heading !== 'PreviewType' && !aliases[path]) return null;
+    const owner = grouped ? 'ImagePreviewGroup' : 'Image';
+    const params = grouped ? group : image;
+    const member = aliases[path] ?? (key[0].toUpperCase() + key.slice(1));
+    const config = params.some(p => p.name === 'PreviewSettings' && p.type === 'ImagePreviewOptions');
+    if (config && members.has(member)) {
+      const shape = ['getContainer', 'onChange', 'onTransform', 'countRender'].includes(key)
+        || (grouped && key === 'onOpenChange');
+      return { target: owner + '.PreviewSettings.' + member, shape };
+    }
+    if (!params.some(p => p.name === member)) return { target: null, shape: false };
+    return { target: owner + '.' + member, shape: ['PreviewType.open', 'PreviewType.cover', 'PlaceholderType.progress',
+      'ImageProgressConfig.render', 'PreviewType.imageRender', 'PreviewType.actionsRender',
+      'PreviewGroupType.imageRender', 'PreviewGroupType.actionsRender'].includes(path) };
+  };
+}
+
 async function collect(root, upstream, url) {
   const {upstream: baseline} = JSON.parse(readFileSync(join(root, '.vibedev/generated/antd-v6/ir/manifest.json')));
   const sha = execFileSync('git', ['-C', upstream, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
   if (sha !== baseline.revision) throw new Error('Use the React checkout pinned in the StyleGen manifest: ' + baseline.revision);
   const blazor = extractBlazorApi(root);
+  const imageFile = file => readFileSync(join(root, 'components/image', file + '.cs'), 'utf8');
+  const resolveImage = imageTableResolver(imageFile('Image.razor'), imageFile('ImagePreviewGroup.razor'), imageFile('ImagePreviewOptions'));
   const raw = mapReactApiToBlazor(extractReactApi(upstream), blazor);
   const target = join(root, 'site/AntDesign.Docs/Demos/Components');
   const docs = readdirSync(target);
@@ -84,6 +119,8 @@ async function collect(root, upstream, url) {
     const page = docs.find(d => normalize(d) === normalize(name));
     const rows = readTables(markdown).map(row => {
       if (row.column !== 'Property' || row.deprecated) return row;
+      const scoped = name === 'image' && resolveImage(row);
+      if (scoped) return { ...row, ...scoped };
       const prop = mapped?.props.find(p => p.reactProp === row.key);
       const fallback = findParameter(name, group, row.key);
       return { ...row, target: prop?.blazorParameter ?? fallback.parameter?.name ?? null,

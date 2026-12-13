@@ -3,3 +3,7 @@
 <CascadingValue Value="this" IsFixed>
     @ChildContent
 </CascadingValue>
+@if (_imageRef?.Inline == true)
+{
+    <ImagePreview @key="_imageRef" ImageRef="_imageRef" />
+}

@@ -21,6 +21,10 @@ const { build } = await require('tailwindcss').compile(`
 const docsBase = build([]);
 const keys = ['auto-complete', 'cascader', 'tree-select', 'select', 'date-picker', 'time-picker'];
 const additional = {
+  image: { control: 'ant-image-preview', target: 'ant-image-preview-body', fitContainer: true,
+    slots: ['ant-image-preview', 'ant-image-preview-mask', 'ant-image-preview-body', 'ant-image-preview-img',
+      'ant-image-preview-footer', 'ant-image-preview-progress', 'ant-image-preview-close',
+      'ant-image-preview-switch-next', 'ant-image-preview-actions', 'ant-image-preview-actions-action'] },
   input: { control: 'ant-input-affix-wrapper', target: 'ant-input', hostWidth: 360, width: 376, height: 48,
     slots: ['ant-input-affix-wrapper', 'ant-input-prefix', 'ant-input', 'ant-input-suffix', 'ant-input-clear-icon', 'ant-input-show-count-suffix'] },
   mentions: { control: 'ant-mentions', target: 'ant-mentions-dropdown', width: 270, height: 224,
@@ -48,7 +52,7 @@ const bundle = await esbuild.build({
       build.onResolve({ filter: /^antd$/ }, () => ({ path: resolve(source, 'components/index.ts') }));
       build.onResolve({ filter: /\/(?:SemanticPreview|useLocale)$/ }, args => {
         if (args.importer.endsWith('SelectSemanticTemplate.tsx') || args.importer.endsWith('date-picker/demo/_semantic.tsx')
-          || /\/(input|mentions|color-picker)\/demo\/_semantic(_input)?\.tsx$/.test(args.importer)) {
+          || /\/(input|mentions|color-picker|image)\/demo\/_semantic(_input)?\.tsx$/.test(args.importer)) {
           return { path: args.path, namespace: 'host' };
         }
       });
@@ -75,7 +79,7 @@ try {
     const target = config?.target ?? control + '-dropdown';
     const images = [];
     const stats = {};
-    let originFraction;
+    let originFraction, frame;
     for (const side of ['blazor', 'react']) {
       const page = await browser.newPage();
       const scope = side === 'react' ? 'main' : '.adb-semantic-preview-content';
@@ -91,7 +95,7 @@ try {
           Object.assign(document.querySelector('main').style, {
             position: 'relative', left: x + 'px', top: y + 'px', width: width ? width + 'px' : ''
           });
-        }, index, originFraction, config?.hostWidth);
+        }, index, originFraction, frame?.width ?? config?.hostWidth);
         await page.addScriptTag({ content: bundle.outputFiles[0].text });
       } else {
         const url = new URL('/en-US/components/' + key.replaceAll('-', '') + '?theme=light#semantic-dom', origin);
@@ -110,8 +114,32 @@ try {
       }
       await page.waitForFunction(selector => document.querySelector(selector)
         ?.checkVisibility({ opacityProperty: true, visibilityProperty: true }), {}, scope + ' .' + target);
+      if (key === 'image') {
+        await page.$eval(scope + ' .ant-image-preview-img', img => img.decode());
+        await page.$eval(scope + ' .ant-image-img', img => img.decode());
+      }
       await page.evaluate(async () => { await document.fonts.ready; });
       await new Promise(resolve => setTimeout(resolve, 900));
+      if (config?.fitContainer) {
+        // Match the gallery holder on both sides. The thumbnail and progress
+        // examples above it have different heights and are outside this crop.
+        const holder = await page.$(scope + ' .' + control);
+        if (side === 'blazor') {
+          frame = await holder.evaluate(el => {
+            const { width, height } = el.getBoundingClientRect();
+            return { width, height };
+          });
+        } else {
+          await holder.evaluate((el, size, [x, y]) => {
+            const parent = el.offsetParent;
+            parent.style.flex = 'none';
+            parent.style.height = size.height + 'px';
+            const box = el.getBoundingClientRect();
+            parent.style.left = x - (box.x - Math.round(box.x)) + 'px';
+            parent.style.top = y - (box.y - Math.round(box.y)) + 'px';
+          }, frame, originFraction);
+        }
+      }
       const { rect, nodes, dom } = await page.evaluate((selector, control, extraSlots) => {
         const host = document.querySelector(selector);
         const input = host.querySelector('.' + control).getBoundingClientRect();
@@ -144,7 +172,8 @@ try {
       writeFileSync(file + '.html', dom);
       stats[side] = nodes;
       const png = await page.screenshot({ path: file + '.png', captureBeyondViewport: false,
-        clip: { x: Math.round(rect.x) - 8, y: Math.round(rect.y) - 8, width: config?.width ?? 324, height: config?.height ?? (picker ? 420 : 236) } });
+        clip: frame ? { x: Math.round(rect.x), y: Math.round(rect.y), width: Math.round(frame.width), height: Math.round(frame.height) }
+          : { x: Math.round(rect.x) - 8, y: Math.round(rect.y) - 8, width: config?.width ?? 324, height: config?.height ?? (picker ? 420 : 236) } });
       images.push(PNG.sync.read(Buffer.from(png)));
       await page.close();
     }

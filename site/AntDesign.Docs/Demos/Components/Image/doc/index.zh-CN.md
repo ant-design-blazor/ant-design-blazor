@@ -57,6 +57,8 @@ cover: https://gw.alipayobjects.com/zos/antfincdn/D1dXz9PZqa/image.svg
 | Movable | 启用预览图片拖动 | `bool` | true |
 | FocusTrap | 预览打开时将键盘焦点限制在预览内 | `bool` | true |
 | GetContainer | 指定 CSS 选择器或 `ElementReference` 作为挂载容器，也可通过触发元素解析容器；设为 `false` 时保留在当前位置 | `object` | `"body"` |
+| RootClassName | 同时应用于缩略图与预览根节点的类名 | `string` | - |
+| Mask | 支持布尔值或配置 Enabled、Blur 和 Closable。未设置 Mask 时沿用原有遮罩参数 | `ImagePreviewMask` | - |
 | MaskClosable | 点击遮罩时关闭预览 | `bool` | true |
 | CloseIcon | 自定义关闭按钮内容 | `RenderFragment` | 关闭图标 |
 | OnOpenChange | 预览打开或关闭时触发 | `EventCallback<bool>` | - |
@@ -69,9 +71,13 @@ cover: https://gw.alipayobjects.com/zos/antfincdn/D1dXz9PZqa/image.svg
 
 | 参数 | 说明 | 类型 | 默认值 | 版本 |
 | --- | --- | --- | --- | --- |
-| PreviewVisible | 是否打开预览图片。支持双向绑定。 | bool | true | 0.10.0 |
-| Items | 有序的预览图片源；设置后替代子图片源 | `IReadOnlyList<ImagePreviewItem>` | 子图片 | 6.0.0 |
+| PreviewVisible | 控制预览的打开状态，支持首次渲染时打开和双向绑定 | bool | false | 0.10.0 |
+| Items | 有序的预览图片源，可直接使用，无需额外渲染隐藏的子图片 | `IReadOnlyList<ImagePreviewItem>` | 子图片 | 6.0.0 |
+| ClassNames | 设置 popup.root、popup.mask、popup.body、popup.footer、popup.actions 和 popup.close 的类名 | `IReadOnlyDictionary<string, string>` | - | 6.0.0 |
+| Styles | 设置相同预览节点的内联样式。将 GetContainer 设为 false 可在分组所在位置渲染 | `IReadOnlyDictionary<string, string>` | - | 6.0.0 |
 | Fallback | 预览图片加载失败时的备用地址 | string | - | 6.0.0 |
 | Current | 当前预览图片的受控零基索引 | `int?` | - | 6.0.0 |
 | CurrentChanged | 当前预览索引变化时触发 | `EventCallback<int>` | - | 6.0.0 |
 | PreviewSettings | 此分组共享的预览选项 | `ImagePreviewOptions` | 内置默认值 | 6.0.0 |
+| ActionsRender | 自定义分组预览的工具栏，无需提供缩略图 | `RenderFragment<ImagePreviewActionsRenderContext>` | - | 6.0.0 |
+| ImageRender | 使用默认图片片段和变换状态自定义当前预览图片 | `RenderFragment<ImagePreviewImageRenderContext>` | - | 6.0.0 |

@@ -1073,7 +1073,7 @@
         },
         {
           "name": "root",
-          "selector": ".ant-image",
+          "selector": ".ant-image:not(.ant-image-progress-wrapper)",
           "description": "根元素，设置相对定位和行内块布局样式",
           "version": "6.0.0"
         }

@@ -26,6 +26,12 @@ public sealed class ImagePreviewOptions
     /// <summary>Preview mount target: a CSS selector, ElementReference, resolver callback, or false to render inline. Defaults to body.</summary>
     public object GetContainer { get; set; } = "body";
 
+    /// <summary>Optional class shared by the thumbnail and preview root.</summary>
+    public string RootClassName { get; set; }
+
+    /// <summary>Overrides the thumbnail mask settings when provided. Accepts a boolean or a mask configuration.</summary>
+    public ImagePreviewMask Mask { get; set; }
+
     /// <summary>Whether clicking the preview mask closes the preview.</summary>
     public bool MaskClosable { get; set; } = true;
 
@@ -43,6 +49,12 @@ public sealed class ImagePreviewOptions
 
     /// <summary>Called when the active image in a group changes.</summary>
     public EventCallback<ImagePreviewChangeEventArgs> OnChange { get; set; }
+}
+
+/// <summary>Preview mask appearance. An unspecified Closable falls back to MaskClosable.</summary>
+public sealed record ImagePreviewMask(bool Enabled = true, bool Blur = false, bool? Closable = null)
+{
+    public static implicit operator ImagePreviewMask(bool enabled) => new(enabled);
 }
 
 /// <summary>Image preview transform snapshot.</summary>

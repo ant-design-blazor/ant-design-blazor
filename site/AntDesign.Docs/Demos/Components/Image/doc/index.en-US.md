@@ -56,6 +56,8 @@ Previewable image.
 | Movable | Enable image dragging in preview | `bool` | true |
 | FocusTrap | Keep keyboard focus within an open preview | `bool` | true |
 | GetContainer | Mount into a CSS selector or `ElementReference`, resolve the target from the trigger element, or set `false` to keep the preview inline | `object` | `"body"` |
+| RootClassName | Extra class on the thumbnail and the preview root | `string` | - |
+| Mask | Pass a boolean or configure Enabled, Blur and Closable. Omitted settings use the existing mask parameters. | `ImagePreviewMask` | - |
 | MaskClosable | Close preview when clicking the mask | `bool` | true |
 | CloseIcon | Custom close button content | `RenderFragment` | close icon |
 | OnOpenChange | Callback when the preview opens or closes | `EventCallback<bool>` | - |
@@ -67,9 +69,13 @@ Previewable image.
 
 | Property | Description | Type | Default | Version |
 | --- | --- | --- | --- | --- |
-| PreviewVisible | Whether to open the preview image. Two-way binding. | bool | true | 0.10.0 |
-| Items | Ordered preview sources; when set, these replace child image sources | `IReadOnlyList<ImagePreviewItem>` | child images | 6.0.0 |
+| PreviewVisible | Open the preview, including on first render. Supports two-way binding. | bool | false | 0.10.0 |
+| Items | Ordered preview sources. Can be used without child images. | `IReadOnlyList<ImagePreviewItem>` | child images | 6.0.0 |
+| ClassNames | Additional CSS classes for popup.root, popup.mask, popup.body, popup.footer, popup.actions and popup.close | `IReadOnlyDictionary<string, string>` | - | 6.0.0 |
+| Styles | Inline styles for the same preview nodes. Set GetContainer to false to render at the group location. | `IReadOnlyDictionary<string, string>` | - | 6.0.0 |
 | Fallback | Fallback image URL for preview sources | string | - | 6.0.0 |
 | Current | Controlled zero-based index of the active preview image | `int?` | - | 6.0.0 |
 | CurrentChanged | Callback when the active preview index changes | `EventCallback<int>` | - | 6.0.0 |
 | PreviewSettings | Shared preview options for this group | `ImagePreviewOptions` | built-in defaults | 6.0.0 |
+| ActionsRender | Customize group toolbar content, including galleries without thumbnails | `RenderFragment<ImagePreviewActionsRenderContext>` | - | 6.0.0 |
+| ImageRender | Render the active image with the default fragment and transform state | `RenderFragment<ImagePreviewImageRenderContext>` | - | 6.0.0 |

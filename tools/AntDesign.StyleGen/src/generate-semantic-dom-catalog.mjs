@@ -128,7 +128,7 @@ const semanticPathSelectors = {
   'float-button/trigger': '.ant-float-btn-group-trigger',
   'float-button/triggerContent': '.ant-float-btn-group-trigger .ant-float-btn-content',
   'float-button/triggerIcon': '.ant-float-btn-group-trigger .ant-float-btn-icon',
-  'image/root': '.ant-image',
+  'image/root': '.ant-image:not(.ant-image-progress-wrapper)',
   'image/placeholder.progress.root': '.ant-image-progress-wrapper',
   'image/placeholder.progress.content': '.ant-image-progress-content',
   'image/placeholder.progress.rail': '.ant-image-progress-rail',

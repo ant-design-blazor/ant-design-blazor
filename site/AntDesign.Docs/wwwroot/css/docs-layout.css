@@ -1523,9 +1523,14 @@ html.rtl .rc-footer-item-icon {
 .highlight {
   line-height: 1.5;
 }
-.markdown img {
+.markdown img:where(:not(.ant-image-img, .ant-image-preview-img)) {
   max-width: calc(100% - 32px);
   max-height: 100%;
+}
+.markdown .ant-image-preview {
+  line-height: 1.5;
+  font-variant-numeric: normal;
+  font-feature-settings: normal;
 }
 .markdown p > img {
   margin: 34px 0;

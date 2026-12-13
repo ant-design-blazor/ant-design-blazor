@@ -94,7 +94,7 @@ namespace AntDesign
 
         private void HandleMaskClick()
         {
-            if (ImageRef.PreviewSettings.MaskClosable)
+            if (ImageRef.PreviewSettings.Mask?.Closable ?? ImageRef.PreviewSettings.MaskClosable)
                 _ = HandleClose();
         }
 
@@ -149,7 +149,10 @@ namespace AntDesign
                 var getContainer = ImageRef.PreviewSettings.GetContainer;
                 if (getContainer is Func<ElementReference, ElementReference> containerResolver)
                     getContainer = containerResolver(ImageRef.TriggerElement);
-                await Js.InvokeVoidAsync(JSInteropConstants.ImageComponentHelper.MountPreview, _previewRoot, getContainer, ImageRef.TriggerElement);
+                // A gallery opened from Items has no thumbnail. A default ElementReference
+                // would serialize as an object rather than a DOM element.
+                ElementReference? trigger = string.IsNullOrEmpty(ImageRef.TriggerElement.Id) ? null : ImageRef.TriggerElement;
+                await Js.InvokeVoidAsync(JSInteropConstants.ImageComponentHelper.MountPreview, _previewRoot, getContainer, trigger);
                 await Js.InvokeVoidAsync(JSInteropConstants.ImgDragAndDrop, _previewBody, ImageRef.PreviewSettings.Movable);
                 await Js.InvokeVoidAsync(JSInteropConstants.ImageComponentHelper.SetupFocusTrap, _previewRoot, ImageRef.PreviewSettings.FocusTrap);
             }

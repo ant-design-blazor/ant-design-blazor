@@ -157,6 +157,9 @@
         }
 
 
+        if (Component.Equals("image", StringComparison.OrdinalIgnoreCase))
+            content["padding"] = 0;
+
         if (Component.Equals("collapse", StringComparison.OrdinalIgnoreCase))
         {
             // React mounts this preview inside a bordered code box, outside
@@ -303,6 +306,11 @@
             ["outlineOffset"] = "2px",
             ["boxShadow"] = $"0 0 0 4px color-mix(in srgb, {color} 20%, transparent)"
         };
+        if (Component.Equals("image", StringComparison.OrdinalIgnoreCase))
+        {
+            if (node.Name == "cover") rule["opacity"] = 1;
+            if (node.Name.StartsWith("popup.", StringComparison.Ordinal)) rule["outlineOffset"] = "-2px";
+        }
         return rule;
     }
 

@@ -3,5 +3,5 @@
 
 @foreach (var imageRef in _previewList)
 {
-    <ImagePreview ImageRef="@imageRef" />
+    <ImagePreview @key="imageRef" ImageRef="@imageRef" />
 }

@@ -4,7 +4,7 @@
 @if (_visible)
 {
     <div class="@ImageRef.SemanticClass("popup.root", $"ant-image-preview css-var-root ant-image-css-var {(ImageRef.PreviewSettings.Movable ? "ant-image-preview-movable" : string.Empty)}")" style="@ImageRef.SemanticStyle("popup.root")"
-         role="dialog" aria-modal="true" tabindex="-1" @ref="_previewRoot" @onkeydown="HandleKeyDown">
+         role="dialog" aria-modal="@(ImageRef.PreviewSettings.FocusTrap ? "true" : null)" tabindex="-1" @ref="_previewRoot" @onkeydown="HandleKeyDown">
         <div class="@ImageRef.SemanticClass("popup.mask", $"ant-image-preview-mask {(!ImageRef.PreviewMaskVisible ? "ant-image-preview-mask-hidden" : null)} {(ImageRef.PreviewMaskBlur ? "ant-image-preview-mask-blur" : null)}")" style="@ImageRef.SemanticStyle("popup.mask")" @onclick="HandleMaskClick" @onclick:stopPropagation></div>
         <div class="@ImageRef.SemanticClass("popup.body", "ant-image-preview-body")" style="@ImageRef.SemanticStyle("popup.body")" @ref="_previewBody" @onwheel="WeelHandZoom" @onclick:stopPropagation>
             @if (ImageRef.ImageRender is { } imageRender)
@@ -16,7 +16,7 @@
                 @DefaultPreviewImage
             }
         </div>
-        <button class="@ImageRef.SemanticClass("popup.close", "ant-image-preview-close")" style="@ImageRef.SemanticStyle("popup.close")" aria-label="close" @onclick="HandleClose" @onclick:stopPropagation>
+        <button type="button" class="@ImageRef.SemanticClass("popup.close", "ant-image-preview-close")" style="@ImageRef.SemanticStyle("popup.close")" aria-label="close" @onclick="HandleClose" @onclick:stopPropagation>
             @if (ImageRef.PreviewSettings.CloseIcon is { } closeIcon)
             {
                 @closeIcon
@@ -28,11 +28,11 @@
         </button>
         @if (ImageRef.ImageCount > 1)
         {
-            <button class="ant-image-preview-switch ant-image-preview-switch-prev @(ImageRef.CurrentIndex == 0 ? "ant-image-preview-switch-disabled" : string.Empty)"
+            <button type="button" class="ant-image-preview-switch ant-image-preview-switch-prev @(ImageRef.CurrentIndex == 0 ? "ant-image-preview-switch-disabled" : string.Empty)"
                     aria-label="previous" disabled="@(ImageRef.CurrentIndex == 0)" @onclick="SwitchPrevious" @onclick:stopPropagation>
                 <Icon Type="left" />
             </button>
-            <button class="ant-image-preview-switch ant-image-preview-switch-next @(ImageRef.CurrentIndex == ImageRef.ImageCount - 1 ? "ant-image-preview-switch-disabled" : string.Empty)"
+            <button type="button" class="ant-image-preview-switch ant-image-preview-switch-next @(ImageRef.CurrentIndex == ImageRef.ImageCount - 1 ? "ant-image-preview-switch-disabled" : string.Empty)"
                     aria-label="next" disabled="@(ImageRef.CurrentIndex == ImageRef.ImageCount - 1)" @onclick="SwitchNext" @onclick:stopPropagation>
                 <Icon Type="right" />
             </button>
@@ -47,7 +47,7 @@
                     }
                     else
                     {
-                        <bdi>@(ImageRef.CurrentIndex + 1) / @ImageRef.ImageCount</bdi>
+                        <bdi>@($"{ImageRef.CurrentIndex + 1} / {ImageRef.ImageCount}")</bdi>
                     }
                 </div>
             }
@@ -101,7 +101,7 @@
         builder.CloseElement();
     }
 
-    private RenderFragment DefaultPreviewImage => @<img id="preview-img" class="ant-image-preview-img" src="@(_fallbackPreviewSrc ?? ImageRef.ImageSrc)" alt="@ImageRef.ImageAlt"
+    private RenderFragment DefaultPreviewImage => @<img class="ant-image-preview-img" src="@(_fallbackPreviewSrc ?? ImageRef.ImageSrc)" alt="@ImageRef.ImageAlt"
          width="@ImageRef.CurrentItem.Width" height="@ImageRef.CurrentItem.Height" @onerror="HandlePreviewImageError"
          style="transform: translate3d(0px, 0px, 0) scale3d(@_zoomOutTimes, @_zoomOutTimes, 1) rotate(@(90 * _rotateTimes)deg) scaleX(@(_flipX ? -1 : 1)) scaleY(@(_flipY ? -1 : 1));" />;
 
