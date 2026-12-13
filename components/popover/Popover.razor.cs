@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using AntDesign.Internal;
@@ -72,6 +73,15 @@ namespace AntDesign
         /// <summary>Whether to render the popover arrow.</summary>
         [Parameter]
         public bool Arrow { get; set; } = true;
+
+        /// <summary>CSS classes for root, arrow, container, title and content.</summary>
+        [Parameter] public IReadOnlyDictionary<string, string> ClassNames { get; set; }
+
+        /// <summary>Inline styles for the same semantic parts as ClassNames.</summary>
+        [Parameter] public IReadOnlyDictionary<string, string> Styles { get; set; }
+
+        internal override string GetOverlayAdditionalClass() => SemanticSlots.Class(ClassNames, "root");
+        internal override string GetOverlayAdditionalStyle() => SemanticSlots.Style(Styles, "root");
 
         public Popover()
         {

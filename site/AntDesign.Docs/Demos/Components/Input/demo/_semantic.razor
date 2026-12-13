@@ -1,15 +1,29 @@
 @using AntDesign.Docs.Components
+@using AntDesign.Icons
 
 <SemanticDomPreview Component="input">
-    <Flex Vertical Gap="FlexGap.Middle" Style="width:280px">
-        <AntDesign.Input @bind-Value="_value" AllowClear ShowCount MaxLength="30">
-            <Prefix><Icon Type="@IconType.Outline.User" /></Prefix>
-            <Suffix>RMB</Suffix>
+    <Flex Direction="FlexDirection.Vertical" Gap="FlexGap.Middle" Style="width:360px;max-width:100%">
+        <AntDesign.Input @bind-Value="_value" AllowClear ShowCount ClassNames="@Slots.Classes" Styles="@Slots.Styles">
+            <Prefix><UserOutlined /></Prefix>
+            <Suffix><EditOutlined /></Suffix>
         </AntDesign.Input>
-        <TextArea @bind-Value="_value" ShowCount MaxLength="30" />
+        <InputPassword @bind-Value="_password" AllowClear ShowCount ClassNames="@Slots.Classes" Styles="@Slots.Styles">
+            <Prefix><UserOutlined /></Prefix>
+        </InputPassword>
+        <TextArea @bind-Value="_text" Rows="3" ShowCount MaxLength="100" AllowClear ClassNames="@Slots.Classes" Styles="@Slots.Styles" />
+        <AntDesign.Search @bind-Value="_search" Loading EnterButton="@("Searching...")" AllowClear ShowCount
+                          ClassNames="@Slots.Classes" Styles="@Slots.Styles">
+            <Prefix><UserOutlined /></Prefix>
+            <Suffix><EditOutlined /></Suffix>
+        </AntDesign.Search>
+        <InputOTP SeparatorText="-" ClassNames="@Slots.Classes" Styles="@Slots.Styles" />
     </Flex>
 </SemanticDomPreview>
 
 @code {
-    private string _value = "Ant Design";
+    private static readonly SemanticMarkers Slots = new("input");
+    private string _value = "Hello, Ant Design";
+    private string _password = "Hello, Ant Design";
+    private string _text = "Hello, Ant Design";
+    private string _search = "Hello, Ant Design";
 }

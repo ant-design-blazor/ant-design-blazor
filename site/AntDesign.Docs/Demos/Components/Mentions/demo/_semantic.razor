@@ -1,12 +1,19 @@
 @using AntDesign.Docs.Components
 
-<SemanticDomPreview Component="mentions">
-    <Mentions Rows="2" @bind-Value="_value" Style="width:240px">
-        <MentionsOption Value="afc163">afc163</MentionsOption>
-        <MentionsOption Value="zombieJ">zombieJ</MentionsOption>
-    </Mentions>
+<SemanticDomPreview Component="mentions" LocalPopup>
+    <Flex RefBack="@_host" Align="FlexAlign.FlexStart" Style="position:relative;height:200px">
+        <Mentions Rows="1" @bind-Value="_value" AllowClear Open GetPopupContainer="@(_ => _host.Current)"
+                  ClassNames="@Slots.Classes" Styles="@Slots.Styles">
+            <MentionsOption Value="afc163">afc163</MentionsOption>
+            <MentionsOption Value="zombieJ">zombieJ</MentionsOption>
+            <MentionsOption Value="thinkasany">thinkasany</MentionsOption>
+            <MentionsOption Value="meet-student">meet-student</MentionsOption>
+        </Mentions>
+    </Flex>
 </SemanticDomPreview>
 
 @code {
+    private static readonly SemanticMarkers Slots = new("mentions");
+    private readonly ForwardRef _host = new();
     private string _value = "Hi, @";
 }

@@ -18,8 +18,12 @@ cover: https://gw.alipayobjects.com/zos/alicdn/1PNL1p_cO/Popover.svg
 
 | 参数    | 说明     | 类型                               | 默认值 | 版本 |
 | ------- | -------- | ---------------------------------- | ------ | ---- |
-| content | 卡片内容 | string\|ReactNode\|() => ReactNode | -      |      |
-| title   | 卡片标题 | string\|ReactNode\|() => ReactNode | -      |      |
+| Content | 卡片正文 | `string` | — | |
+| ContentTemplate | 自定义正文，优先于 Content | `RenderFragment` | — | |
+| Title | 卡片标题 | `string` | — | |
+| TitleTemplate | 自定义标题，优先于 Title | `RenderFragment` | — | |
+| ClassNames | 设置 `root`、`arrow`、`container`、`title`、`content` 的 CSS 类名 | `IReadOnlyDictionary<string, string>` | — | |
+| Styles | 按 `ClassNames` 相同的键设置行内样式 | `IReadOnlyDictionary<string, string>` | — | |
 | Arrow   | 是否显示弹层箭头 | bool | true |      |
 
 更多属性请参考 [Tooltip](/components/tooltip/#API)。

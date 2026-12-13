@@ -1,12 +1,15 @@
 @using AntDesign.Docs.Components
 
-<SemanticDomPreview Component="color-picker">
-    <div @ref="_host" style="position:relative;min-height:370px">
-        <ColorPicker Value="#1677ff" Open GetPopupContainer="@(_ => _host)" />
-        <ColorPicker AllowClear />
-    </div>
+<SemanticDomPreview Component="color-picker" LocalPopup>
+    <Flex RefBack="@_host" Align="FlexAlign.FlexStart" Gap="FlexGap.Small" Style="position:relative;height:300px;line-height:1.5">
+        <ColorPicker @bind-Value="_value" Open ShowText AutoAdjustOverflow="false" GetPopupContainer="@(_ => _host.Current)"
+                     ClassNames="@Slots.Classes" Styles="@Slots.Styles" />
+        <ColorPicker Value="transparent" AllowClear ClassNames="@Slots.Classes" Styles="@Slots.Styles" />
+    </Flex>
 </SemanticDomPreview>
 
 @code {
-    private ElementReference _host;
+    private static readonly SemanticMarkers Slots = new("color-picker");
+    private readonly ForwardRef _host = new();
+    private string _value = "#1677ff";
 }

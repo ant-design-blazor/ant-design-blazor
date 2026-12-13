@@ -80,7 +80,7 @@ async function inspectControl(component) {
       if (target().style.getPropertyValue('--semantic-mark-' + name.replaceAll('.', '-')).trim() !== '1') {
         throw new Error('Missing Styles mapping on ' + name);
       }
-      if (name.startsWith('popup.') && [...document.querySelectorAll(item.dataset.selector)]
+      if ((name === 'popup' || name.startsWith('popup.')) && [...document.querySelectorAll(item.dataset.selector)]
         .some(el => !root.contains(el) && painted(el))) throw new Error('Highlight outside preview ' + name);
       if (name === 'placeholder' && !content.querySelector('.ant-select-content').innerText.includes('Please select')) throw new Error('Missing placeholder');
       pin.click();
@@ -89,6 +89,41 @@ async function inspectControl(component) {
       checked.push(mode + '.' + name);
     }
   };
+
+  if (['input', 'mentions', 'color-picker', 'popover'].includes(component)) {
+    const popup = { mentions: '.ant-mentions-dropdown', 'color-picker': '.ant-color-picker.ant-popover', popover: '.ant-popover' }[component];
+    const open = () => !popup || content.querySelector(popup)?.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+    await waitFor(open, 'Missing local popup ' + component);
+    await checkSlots(root.querySelectorAll('li[data-semantic-node]'), component, open);
+    if (component === 'input') {
+      const password = content.querySelector('input[type=password]');
+      const toggle = content.querySelector('.ant-input-password-icon');
+      toggle.click();
+      await waitFor(() => password.type === 'text', 'Cannot reveal password');
+      toggle.click();
+      await waitFor(() => password.type === 'password', 'Cannot hide password');
+      if (content.querySelectorAll('.ant-otp-separator').length !== 5) throw new Error('OTP separators');
+      content.querySelector('.ant-input-clear-icon .anticon').click();
+      await waitFor(() => !content.querySelector('input').value && content.querySelector('textarea').value === 'Hello, Ant Design',
+        'Clearing Input must leave the TextArea intact');
+    } else if (component === 'mentions') {
+      const options = content.querySelectorAll('.ant-mentions-dropdown-menu-item');
+      if (options.length !== 4) throw new Error('Expected four options');
+      const textarea = content.querySelector('textarea');
+      textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+      options[1].click();
+      await waitFor(() => textarea.value === 'Hi, @zombieJ ', 'Mention selection failed');
+      content.querySelector('.ant-mentions-clear-icon').click();
+      await waitFor(() => !textarea.value && content.querySelector('.ant-mentions-clear-icon').disabled, 'Mention clear failed');
+    } else if (component === 'color-picker') {
+      const input = content.querySelector('.ant-color-picker-hex-input input');
+      input.value = '52c41a';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      await waitFor(() => content.querySelector('.ant-color-picker-trigger-text').innerText.toLowerCase() === '#52c41a',
+        'Color change failed');
+    }
+    return checked;
+  }
 
   const tabs = content.querySelectorAll('.ant-segmented-item');
   if (tabs.length !== (auto ? 0 : 2)) throw new Error('Unexpected mode switch');
@@ -169,6 +204,38 @@ async function inspectControl(component) {
   return checked;
 }
 
+async function checkMentionKeys(page) {
+  // Ordinary demos mount on demand when the page initially targets #semantic-dom.
+  const input = '#components-mentions-demo-basic textarea';
+  await page.$eval('#components-mentions-demo-basic', el => el.scrollIntoView({ block: 'center' }));
+  await page.waitForSelector(input, { visible: true, timeout: 10000 });
+  const waitFor = (step, predicate, argument) => page.waitForFunction(predicate, { timeout: 8000 }, argument)
+    .catch(error => { throw new Error('Mentions ' + step + ' – ' + error.message); });
+  const selected = expected => waitFor('active option ' + expected, expected =>
+    [...document.querySelectorAll('.ant-mentions-dropdown-menu-item-active')].some(el =>
+      !el.closest('[data-semantic-component]') && el.innerText === expected &&
+      el.checkVisibility({ opacityProperty: true, visibilityProperty: true })),
+  expected);
+  await page.focus(input);
+  await waitFor('focus', selector => document.activeElement === document.querySelector(selector), input);
+  await page.keyboard.type('Hi, @');
+  await selected('afc163');
+  await page.keyboard.press('ArrowDown');
+  await selected('zombieJ');
+  await page.keyboard.press('Enter');
+  await waitFor('Enter and caret', selector => {
+    const textarea = document.querySelector(selector);
+    return textarea.value === 'Hi, @zombieJ ' && textarea.selectionStart === textarea.value.length;
+  }, input);
+  await page.keyboard.type('@ye');
+  await selected('yesmeck');
+  await page.keyboard.press('Escape');
+  await waitFor('Escape', () => [...document.querySelectorAll('.ant-mentions-dropdown')]
+    .every(el => el.closest('[data-semantic-component]') || !el.checkVisibility({ visibilityProperty: true, opacityProperty: true })));
+  await page.evaluate(selector => document.querySelector(selector).closest('.ant-mentions').querySelector('button').click(), input);
+  await waitFor('clear', selector => document.querySelector(selector).value === '', input);
+}
+
 const puppeteer = require('puppeteer');
 const isolated = endpoint === '--headless';
 const browser = isolated
@@ -184,7 +251,12 @@ try {
     });
     let data = [];
     let checkedSlots;
+    const theme = process.env.DOCS_THEME;
     try {
+      if (theme) {
+        if (!isolated) throw new Error('Theme overrides require --headless');
+        await page.evaluateOnNewDocument(value => localStorage.setItem('ant-design-blazor-doc-theme', value), theme);
+      }
       const url = new URL('/' + lang + '/components/' + name.replaceAll('-', '') + '#semantic-dom', origin);
       const response = await page.goto(url.href, { waitUntil: 'domcontentloaded', timeout: 60000 });
       if (!response.ok()) throw new Error('HTTP ' + response.status());
@@ -192,9 +264,16 @@ try {
       await page.waitForFunction(() => document.querySelector('[data-semantic-node] button[aria-pressed]')
         ?.getAttributeNames().some(attr => attr.startsWith('_bl_')), { timeout: 60000 });
       await new Promise(resolve => setTimeout(resolve, 650));
+      if (theme) {
+        await page.waitForFunction(value => document.documentElement.dataset.theme === (value.startsWith('dark') ? 'dark' : 'default')
+          && document.documentElement.dataset.themeCompact === String(value.endsWith('-compact'))
+          && document.querySelector('#docs-theme-v6')?.href.endsWith('/' + value + '.css'),
+          { timeout: 8000 }, theme);
+      }
       data = await page.evaluate(inspectPreview);
-      if (['select', 'cascader', 'tree-select', 'auto-complete', 'date-picker', 'time-picker'].includes(name)) {
+      if (['select', 'cascader', 'tree-select', 'auto-complete', 'date-picker', 'time-picker', 'input', 'mentions', 'color-picker', 'popover'].includes(name)) {
         checkedSlots = await page.evaluate(inspectControl, name);
+        if (name === 'mentions') await checkMentionKeys(page);
       }
       if (!data.some(item => item.key === name)) errors.push('Wrong component');
     } catch (error) {
@@ -202,7 +281,7 @@ try {
     } finally {
       await page.close();
     }
-    console.log(JSON.stringify({ name, lang, data, checkedSlots, errors }));
+    console.log(JSON.stringify({ name, lang, theme, data, checkedSlots, errors }));
     if (errors.length || data.some(d => !d.pinned || !d.changed || !d.released)) process.exitCode = 1;
   }
 } finally {

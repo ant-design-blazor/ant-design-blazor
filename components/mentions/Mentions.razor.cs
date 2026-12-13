@@ -36,6 +36,29 @@ namespace AntDesign
         [Parameter]
         public bool Disable { get; set; }
 
+        /// <summary>Disable editing and selection. Alias for Disable.</summary>
+        [Parameter] public bool Disabled { get => Disable; set => Disable = value; }
+
+        /// <summary>Display a button to clear the text.</summary>
+        [Parameter] public bool AllowClear { get; set; }
+
+        /// <summary>Called when the clear button is activated.</summary>
+        [Parameter] public EventCallback OnClear { get; set; }
+
+        /// <summary>Keep suggestions visible, for example when displaying an initial mention.</summary>
+        [Parameter] public bool Open { get; set; }
+
+        /// <summary>Resolve the suggestion popup container from the textarea.</summary>
+        [Parameter] public Func<ElementReference, ElementReference> GetPopupContainer { get; set; }
+
+        /// <summary>CSS classes for root, textarea, suffix and popup.</summary>
+        [Parameter] public IReadOnlyDictionary<string, string> ClassNames { get; set; }
+
+        /// <summary>Inline styles for the same semantic parts as ClassNames.</summary>
+        [Parameter] public IReadOnlyDictionary<string, string> Styles { get; set; }
+
+        private bool CanClear => !Disable && !Readonly && !string.IsNullOrEmpty(Value);
+
         [Parameter]
         public uint Rows { get; set; } = 3;
 
@@ -79,6 +102,16 @@ namespace AntDesign
         [Parameter]
         public EventCallback<string> ValueChanged { get; set; }
 
+        /// <summary>Fires for edits, selection and clearing.</summary>
+        [Parameter] public EventCallback<string> OnChange { get; set; }
+
+        /// <summary>Fires with the selected option and the prefix that started the mention.</summary>
+        [Parameter] public EventCallback<(MentionsDynamicOption option, string prefix)> OnSelect { get; set; }
+
+        [Parameter] public EventCallback<FocusEventArgs> OnFocus { get; set; }
+
+        [Parameter] public EventCallback<FocusEventArgs> OnBlur { get; set; }
+
         /// <summary>
         /// Dynamically load mention options for display when the user types a value after the prefix symbol
         /// </summary>
@@ -107,6 +140,7 @@ namespace AntDesign
 
         private CancellationTokenSource _cancellationTokenSource;
         private string[] _prefixes;
+        private string _lastPrefixSetting;
         private string _currentPrefix;
         private Regex _prefixsRegex;
 
@@ -114,36 +148,52 @@ namespace AntDesign
         internal List<MentionsDynamicOption> ShowOptions { get; } = [];
 
         private OverlayTrigger _overlayTrigger;
+        private readonly ForwardRef _editor = new();
+        private string _measureText;
+        private bool _positionPending;
+        private int? _selectionStart;
+        private int _revision;
+        private List<MentionsDynamicOption> CurrentOptions => ShowOptions.Count > 0 ? ShowOptions : OriginalOptions;
+        private DotNetObjectReference<Mentions> _keyHandler;
         internal string ActiveOptionValue { get; set; }
-        internal int ActiveOptionIndex => ShowOptions.FindIndex(x => x.Value == ActiveOptionValue);
+        internal int ActiveOptionIndex => CurrentOptions.FindIndex(x => x.Value == ActiveOptionValue);
 
         private void SetClassMap()
         {
             var prefixCls = "ant-mentions";
             ClassMapper.Clear()
                 .Add(prefixCls)
+                .Add($"{prefixCls}-css-var")
                 .Add($"{prefixCls}-{(Variant ?? InputVariant.Outlined).ToString().ToLowerInvariant()}")
-                .If($"{prefixCls}-disable", () => Disable)
+                .If($"{prefixCls}-disable {prefixCls}-disabled", () => Disable)
+                .If($"{prefixCls}-has-suffix", () => AllowClear)
                 .If($"{prefixCls}-focused", () => Focused)
                 .GetIf(() => $"{prefixCls}-status-{Status.Value.ToString().ToLowerInvariant()}", () => Status is FormValidateStatus.Error or FormValidateStatus.Warning)
                 .If($"{prefixCls}-rtl", () => RTL);
         }
 
-        protected override void OnInitialized()
-        {
-            base.OnInitialized();
-            SetClassMap();
-            InitializePrefixes();
-        }
-
         protected override void OnParametersSet()
         {
             base.OnParametersSet();
+            Value ??= string.Empty;
+            SetClassMap();
             InitializePrefixes();
+            if (Open && !string.IsNullOrEmpty(Value))
+            {
+                var last = _prefixes.Select(prefix => (prefix, index: Value.LastIndexOf(prefix, StringComparison.Ordinal)))
+                    .OrderByDescending(item => item.index).FirstOrDefault();
+                if (last.index >= 0 && last.prefix != null)
+                {
+                    _currentPrefix = last.prefix;
+                    _measureText = Value[..(last.index + last.prefix.Length)];
+                }
+            }
         }
 
         private void InitializePrefixes()
         {
+            if (_prefixes != null && _lastPrefixSetting == Prefix) return;
+            _lastPrefixSetting = Prefix;
             var p = Prefix;
             if (p == DefaultPrefix || string.IsNullOrWhiteSpace(p))
             {
@@ -184,6 +234,7 @@ namespace AntDesign
             var options = OriginalOptions;
             if (!options.Exists(x => x.Value == option.Value))
             {
+                if (Open && options.Count == 0) ActiveOptionValue = option.Value;
                 options.Add(new()
                 {
                     Value = option.Value,
@@ -209,7 +260,8 @@ namespace AntDesign
             {
                 try
                 {
-                    await JsInvokeAsync(JSInteropConstants.SetEditorKeyHandler, DotNetObjectReference.Create(this), _overlayTrigger.RefBack.Current);
+                    _keyHandler = DotNetObjectReference.Create(this);
+                    await JsInvokeAsync(JSInteropConstants.SetEditorKeyHandler, _keyHandler, _editor.Current);
                 }
                 catch (JSException)
                 {
@@ -217,28 +269,51 @@ namespace AntDesign
                 }
             }
             await base.OnAfterRenderAsync(firstRender);
-        }
-
-        [JSInvokable]
-        public void PrevOption()
-        {
-            var index = Math.Max(0, ActiveOptionIndex - 1);
-            if (index < ShowOptions.Count)
+            if (_positionPending)
             {
-                ActiveOptionValue = ShowOptions[index].Value;
-                StateHasChanged();
+                _positionPending = false;
+                if (_overlayTrigger.IsOverlayShow())
+                    await _overlayTrigger.GetOverlayComponent().UpdatePosition();
+                else
+                    await _overlayTrigger.Show();
+            }
+            if (_selectionStart is int position)
+            {
+                _selectionStart = null;
+                await JS.InvokeVoidAsync(JSInteropConstants.SetSelectionStart, _editor.Current, position);
             }
         }
 
-        [JSInvokable]
-        public void NextOption()
+        protected override void Dispose(bool disposing)
         {
-            var index = Math.Min(ActiveOptionIndex + 1, ShowOptions.Count - 1);
-            if (index >= 0 && index < ShowOptions.Count)
+            if (disposing)
             {
-                ActiveOptionValue = ShowOptions[index].Value;
-                StateHasChanged();
+                _revision++;
+                _keyHandler?.Dispose();
+                _cancellationTokenSource?.Cancel();
             }
+            base.Dispose(disposing);
+        }
+
+        [JSInvokable]
+        public void PrevOption() => MoveActive(-1);
+
+        [JSInvokable]
+        public void NextOption() => MoveActive(1);
+
+        private void MoveActive(int delta)
+        {
+            var options = CurrentOptions;
+            if (options.Count == 0) return;
+            var index = (ActiveOptionIndex + delta + options.Count) % options.Count;
+            Activate(options[index].Value);
+        }
+
+        internal void Activate(string value)
+        {
+            if (value == ActiveOptionValue) return;
+            ActiveOptionValue = value;
+            _overlayTrigger?.GetOverlayComponent()?.RefreshOverlayContent();
         }
 
         [JSInvokable]
@@ -250,40 +325,29 @@ namespace AntDesign
             }
         }
 
-        private async Task HideOverlay()
+        private async Task HandlePopupVisibility(bool visible)
         {
-            try
-            {
-                await JS.InvokeAsync<double[]>(JSInteropConstants.SetPopShowFlag, false);
-                await _overlayTrigger.Hide();
-            }
-            catch (JSException)
-            {
-                // Ignore JS exceptions during test scenarios
-            }
+            // A closed overlay must release Arrow and Enter even when dismissed by an outside click.
+            if (!visible || Open)
+                await JS.InvokeVoidAsync(JSInteropConstants.SetPopShowFlag, visible, _editor.Current);
         }
 
-        private async Task ShowOverlay(bool reCalcPosition)
+        private async Task HideOverlay()
         {
-            try
-            {
-                await JS.InvokeAsync<double[]>(JSInteropConstants.SetPopShowFlag, true);
+            _revision++;
+            _cancellationTokenSource?.Cancel();
+            _positionPending = false;
+            _measureText = null;
+            await _overlayTrigger.Hide();
+        }
 
-                // Always select the first option
-                ActiveOptionValue = ShowOptions.FirstOrDefault()?.Value;
-
-                // Recalculate position each time shown
-                var pos = await JS.InvokeAsync<double[]>(JSInteropConstants.GetCursorXY, _overlayTrigger.RefBack.Current);
-                var x = (int)Math.Round(pos[0]);
-                var y = (int)Math.Round(pos[1]);
-                await _overlayTrigger.Show(x, y);
-
-                await InvokeStateHasChangedAsync();
-            }
-            catch (JSException)
-            {
-                // Ignore JS exceptions during test scenarios
-            }
+        private async Task ShowOverlay(int prefixEnd)
+        {
+            // Position after Blazor has rendered the new prefix into the measurement element.
+            _measureText = Value[..prefixEnd];
+            _positionPending = true;
+            await JS.InvokeVoidAsync(JSInteropConstants.SetPopShowFlag, true, _editor.Current);
+            await InvokeStateHasChangedAsync();
         }
 
         private async Task OnKeyDown(KeyboardEventArgs args)
@@ -295,100 +359,88 @@ namespace AntDesign
             }
         }
 
-        private async Task OnInput(ChangeEventArgs args)
+        private async Task NotifyChangeAsync()
         {
-            Value = args.Value.ToString();
             await ValueChanged.InvokeAsync(Value);
-
-            try
-            {
-                var focusPosition = await JS.InvokeAsync<int>(JSInteropConstants.GetProp, _overlayTrigger.Ref, "selectionStart");
-                if (focusPosition == 0)
-                {
-                    await HideOverlay();
-                    return;
-                }
-
-                var lastPrefix = _prefixes
-                    .Select(p => (Prefix: p, Index: Value.AsSpan(0, focusPosition).LastIndexOf(p)))
-                    .Where(x => x.Index != -1)
-                    .OrderByDescending(x => x.Index)
-                    .FirstOrDefault();
-
-                // If no prefix found, hide options
-                if (lastPrefix is not { Prefix.Length: > 0 })
-                {
-                    await HideOverlay();
-                    return;
-                }
-
-                _currentPrefix = lastPrefix.Prefix;
-                var lastPrefixIndex = lastPrefix.Index;
-
-                // If cursor is right after the prefix, show all options
-                if (lastPrefixIndex == focusPosition - _currentPrefix.Length)
-                {
-                    await LoadItems(string.Empty);
-                    if (ShowOptions.Count > 0)
-                    {
-                        await ShowOverlay(true);
-                    }
-                    return;
-                }
-
-                // Get search text after the prefix
-                var searchTextSpan = Value.AsSpan(0, focusPosition)[(lastPrefixIndex + _currentPrefix.Length)..];
-                // If search text contains space, selection is complete
-                if (searchTextSpan.Contains([' '], StringComparison.Ordinal))
-                {
-                    await HideOverlay();
-                    return;
-                }
-                // Load and show matching options
-                await LoadItems(new(searchTextSpan));
-
-                if (ShowOptions.Count > 0)
-                {
-                    await ShowOverlay(true);
-                }
-                else
-                {
-                    await HideOverlay();
-                }
-            }
-            catch (JSException)
-            {
-                // Ignore JS exceptions during test scenarios
-            }
+            await OnChange.InvokeAsync(Value);
         }
 
-        private async Task LoadItems(string searchValue)
+        private async Task ClearAsync()
         {
-            if (OnSearch.HasDelegate)
+            if (!CanClear) return;
+            ShowOptions.Clear();
+            ActiveOptionValue = null;
+            Value = string.Empty;
+            await HideOverlay();
+            await NotifyChangeAsync();
+            await OnClear.InvokeAsync();
+        }
+
+        private async Task OnInput(ChangeEventArgs args)
+        {
+            if (Disable || Readonly) return;
+            var revision = ++_revision;
+            _cancellationTokenSource?.Cancel();
+            Value = args.Value?.ToString() ?? string.Empty;
+            await NotifyChangeAsync();
+            var cursor = await JS.InvokeAsync<int>(JSInteropConstants.GetProp, _editor.Current, "selectionStart");
+            if (revision != _revision) return;
+
+            if (cursor <= 0 || cursor > Value.Length)
             {
-                await OnSearch.InvokeAsync((searchValue, _currentPrefix));
+                await HideOverlay();
+                return;
+            }
+            var last = _prefixes
+                .Select(prefix => (prefix, index: Value.AsSpan(0, cursor).LastIndexOf(prefix)))
+                .Where(item => item.index >= 0)
+                .OrderByDescending(item => item.index)
+                .FirstOrDefault();
+            if (last.prefix == null)
+            {
+                await HideOverlay();
+                return;
             }
 
-            if (LoadOptions is null)
+            _currentPrefix = last.prefix;
+            var prefixEnd = last.index + last.prefix.Length;
+            var search = Value[prefixEnd..cursor];
+            if (search.Any(char.IsWhiteSpace))
             {
-                var optionsToShow = OriginalOptions.Where(x => x.Value.Contains(searchValue, StringComparison.OrdinalIgnoreCase)).ToList();
-                SetOptionsToShow(optionsToShow);
+                await HideOverlay();
+                return;
+            }
+
+            await OnSearch.InvokeAsync((search, last.prefix));
+            if (revision != _revision) return;
+            if (LoadOptions == null)
+            {
+                SetOptionsToShow(OriginalOptions.Where(x => x.Value.Contains(search, StringComparison.OrdinalIgnoreCase)));
             }
             else
             {
-                _cancellationTokenSource?.Cancel();
-                _cancellationTokenSource = new CancellationTokenSource();
-
+                using var request = new CancellationTokenSource();
+                _cancellationTokenSource = request;
                 try
                 {
-                    var options = await LoadOptions.Invoke(searchValue, _cancellationTokenSource.Token).ConfigureAwait(false);
+                    var options = await LoadOptions(search, request.Token);
+                    if (revision != _revision || request.IsCancellationRequested) return;
                     SetOptionsToShow(options);
                 }
-                catch (OperationCanceledException)
+                catch (OperationCanceledException) when (request.IsCancellationRequested)
                 {
-                    // Operation was cancelled, ignore
+                    return;
+                }
+                finally
+                {
+                    if (_cancellationTokenSource == request) _cancellationTokenSource = null;
                 }
             }
+
+            if (ShowOptions.Count > 0)
+                await ShowOverlay(prefixEnd);
+            else
+                await HideOverlay();
         }
 
         private void SetOptionsToShow(IEnumerable<MentionsDynamicOption> optionsToShow)
@@ -416,8 +468,14 @@ namespace AntDesign
         {
             try
             {
-                var focusPosition = await JS.InvokeAsync<int>(JSInteropConstants.GetProp, _overlayTrigger.Ref, "selectionStart");
-                var lastPrefixIndex = Value.AsSpan(0, focusPosition).LastIndexOf(_currentPrefix);
+                var focusPosition = await JS.InvokeAsync<int>(JSInteropConstants.GetProp, _editor.Current, "selectionStart");
+                if (Disable || Readonly) return;
+                var prefix = _currentPrefix ?? _prefixes.FirstOrDefault() ?? DefaultPrefix;
+                var option = CurrentOptions.FirstOrDefault(item => item.Value == optionValue);
+                if (option == null) return;
+                if (Open && focusPosition == 0) focusPosition = Value.Length;
+                if (focusPosition < 0 || focusPosition > Value.Length) return;
+                var lastPrefixIndex = Value.AsSpan(0, focusPosition).LastIndexOf(prefix);
                 var preText = lastPrefixIndex >= 0
                     ? Value.AsSpan(0, lastPrefixIndex)
                     : Value.AsSpan(0, focusPosition);
@@ -428,16 +486,13 @@ namespace AntDesign
 
                 Value = new StringBuilder()
                     .Append(preText)
-                    .Append(' ').Append(_currentPrefix).Append(optionValue).Append(' ')
+                    .Append(preText.Length == 0 ? string.Empty : " ").Append(prefix).Append(optionValue).Append(' ')
                     .Append(nextText)
                     .ToString();
-                await ValueChanged.InvokeAsync(Value);
+                await NotifyChangeAsync();
 
-                var pos = Value.Length - tailLength;
-                var js = $"document.querySelector('[_bl_{_overlayTrigger.Ref.Id}]').selectionStart = {pos};";
-                js += $"document.querySelector('[_bl_{_overlayTrigger.Ref.Id}]').selectionEnd = {pos}";
-                await JS.InvokeVoidAsync("eval", js);
-
+                _selectionStart = Value.Length - tailLength;
+                await OnSelect.InvokeAsync((option, prefix));
                 await HideOverlay();
                 await InvokeStateHasChangedAsync();
             }

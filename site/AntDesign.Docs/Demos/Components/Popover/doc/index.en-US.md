@@ -25,8 +25,12 @@ There are 2 rendering approaches for `Popover`:
 
 | Param   | Description         | Type                               | Default value | Version |
 | ------- | ------------------- | ---------------------------------- | ------------- | ------- |
-| content | Content of the card | string\|ReactNode\|() => ReactNode | -             |         |
-| title   | Title of the card   | string\|ReactNode\|() => ReactNode | -             |         |
+| Content | Plain text content | `string` | — | |
+| ContentTemplate | Custom body, overrides Content | `RenderFragment` | — | |
+| Title | Plain text title | `string` | — | |
+| TitleTemplate | Custom heading, overrides Title | `RenderFragment` | — | |
+| ClassNames | CSS classes for `root`, `arrow`, `container`, `title`, `content` | `IReadOnlyDictionary<string, string>` | — | |
+| Styles | Inline styles keyed by the same names as `ClassNames` | `IReadOnlyDictionary<string, string>` | — | |
 | Arrow   | Whether to render the popup arrow | bool | true |         |
 
 Consult [Tooltip's documentation](/components/tooltip/#API) to find more APIs.

@@ -37,18 +37,18 @@
                  OnOverlayMouseUp="OnOverlayMouseUp">
             @if (Arrow)
             {
-                <div class="ant-popover-arrow">
+                <div class="@SemanticSlots.Class(ClassNames, "arrow", "ant-popover-arrow")" style="@SemanticSlots.Style(Styles, "arrow")">
                     <span class="ant-popover-arrow-content"></span>
                 </div>
             }
-            <div class="ant-popover-container" role="tooltip">
+            <div class="@SemanticSlots.Class(ClassNames, "container", "ant-popover-container")" style="@SemanticSlots.Style(Styles, "container")" role="tooltip">
                 @if (TitleTemplate != null || !string.IsNullOrWhiteSpace(Title))
                 {
-                    <div class="ant-popover-title">
+                    <div class="@SemanticSlots.Class(ClassNames, "title", "ant-popover-title")" style="@SemanticSlots.Style(Styles, "title")">
                         @if (TitleTemplate != null)@TitleTemplate else @Title
                     </div>
                 }
-                <div class="ant-popover-content">
+                <div class="@SemanticSlots.Class(ClassNames, "content", "ant-popover-content")" style="@SemanticSlots.Style(Styles, "content")">
                     @if (ContentTemplate != null)@ContentTemplate else @Content
                 </div>
             </div>

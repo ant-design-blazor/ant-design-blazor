@@ -59,11 +59,19 @@ public sealed class SemanticDomCatalogGenerator : IIncrementalGenerator
                     Name = node.GetProperty("name").GetString() ?? string.Empty,
                     Selector = node.GetProperty("selector").GetString() ?? string.Empty,
                     Description = node.GetProperty("description").GetString() ?? string.Empty,
+                    English = node.TryGetProperty("descriptionEn", out var english) ? english.GetString() : null,
                     Version = node.TryGetProperty("version", out var version) ? version.GetString() : null,
                 }).ToArray(),
             }).ToArray();
 
         var englishDescriptions = new System.Collections.Generic.Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        // Pinned component sources can introduce slots before the next published dumi snapshot.
+        foreach (var component in components)
+        {
+            foreach (var node in component.Nodes.Where(node => !string.IsNullOrWhiteSpace(node.English)))
+                englishDescriptions[$"{component.Name}.{node.Name}"] = node.English!;
+        }
+
         if (!string.IsNullOrWhiteSpace(markdownJson))
         {
             using var markdown = JsonDocument.Parse(markdownJson);

@@ -13,39 +13,41 @@ When need to mention someone or something.
 
 ## API
 
-
-### Mention
-
-| Property | Description | Type | Default |
-| --- | --- | --- | --- |
-| autoFocus | Auto get focus when component mounted | boolean | `false` |
-| defaultValue | Default value | string |  |
-| filterOption | Customize filter option logic | false \| (input: string, option: OptionProps) => boolean |  |
-| notFoundContent | Set mentions content when not match | ReactNode | 'Not Found' |
-| placement | Set popup placement | `top` \| `bottom` | `bottom` |
-| prefix | Set trigger prefix keyword | string \| string[] | '@' |
-| Variant | Input appearance: `Outlined`, `Filled`, `Borderless`, or `Underlined` | `InputVariant` | `Outlined` |
-| Status | Validation status; supports `Error` or `Warning` | `FormValidateStatus?` | - |
-| split | Set split string before and after selected mention | string | ' ' |
-| validateSearch | Customize trigger search logic | (text: string, props: MentionsProps) => void |  |
-| value | Set value of mentions | string |  |
-| onChange | Trigger when value changed | (text: string) => void |  |
-| onSelect | Trigger when user select the option | (option: OptionProps, prefix: string) => void |  |
-| onSearch | Trigger when prefix hit | (text: string, prefix: string) => void |  |
-| onFocus | Trigger when mentions get focus | () => void |  |
-| onBlur | Trigger when mentions lose focus | () => void |  |
-| getPopupContainer | Set the mount HTML node for suggestions | () => HTMLElement |  |
-
-### Mention methods
-
-| Name    | Description  |
-| ------- | ------------ |
-| blur()  | remove focus |
-| focus() | get focus    |
-
-### Option
+### Mentions
 
 | Property | Description | Type | Default |
 | --- | --- | --- | --- |
-| children | suggestion content | ReactNode |  |
-| value | value of suggestion, the value will insert into input filed while selected | string | '' |
+| Value | Editor text. Use `@bind-Value` for two-way binding | `string` | `""` |
+| ValueChanged | Notifies the bound editor value | `EventCallback<string>` | — |
+| Prefix | Trigger prefixes separated by commas | `string` | `@` |
+| Rows | Number of visible text rows | `uint` | 3 |
+| Placeholder | Hint for an empty editor | `string` | — |
+| Disabled | Disable editing. `Disable` remains supported | `bool` | false |
+| Readonly | Make the text read-only | `bool` | false |
+| AllowClear | Show a clear button for editable text | `bool` | false |
+| Placement | Preferred position of suggestions | `Placement` | BottomLeft |
+| Open | Keep suggestions visible | `bool` | false |
+| GetPopupContainer | Resolve the popup container from the editor element | `Func<ElementReference, ElementReference>` | — |
+| Variant | Input appearance | `InputVariant?` | Outlined |
+| Status | Validation state | `FormValidateStatus?` | — |
+| LoadOptions | Load suggestions for the current search. A new request cancels the previous request | `Func<string, CancellationToken, Task<IEnumerable<MentionsDynamicOption>>>` | — |
+| TextareaTemplate | Custom editor with the supplied reference and input handlers | `RenderFragment<MentionsTextareaTemplateOptions>` | — |
+| OnChange | Text edited, selected or cleared | `EventCallback<string>` | — |
+| OnClear | Clear button activated | `EventCallback` | — |
+| OnSearch | Search text and the active prefix | `EventCallback<(string searchValue, string prefix)>` | — |
+| OnSelect | Selected option and the active prefix | `EventCallback<(MentionsDynamicOption option, string prefix)>` | — |
+| OnFocus | Default editor received focus | `EventCallback<FocusEventArgs>` | — |
+| OnBlur | Default editor lost focus | `EventCallback<FocusEventArgs>` | — |
+| ClassNames | CSS classes for `root`, `textarea`, `suffix`, `popup` | `IReadOnlyDictionary<string, string>` | — |
+| Styles | Inline styles keyed by the same names as `ClassNames` | `IReadOnlyDictionary<string, string>` | — |
+
+### MentionsOption
+
+| Property | Description | Type | Default |
+| --- | --- | --- | --- |
+| Value | Text inserted after the prefix | `string` | — |
+| ChildContent | Suggestion content | `RenderFragment` | — |
+
+### GetMentionNames()
+
+Returns each completed mention as a name and prefix pair. A whitespace character terminates the mention.

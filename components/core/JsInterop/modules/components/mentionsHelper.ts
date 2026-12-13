@@ -1,30 +1,27 @@
 ﻿export class mentionsHelper {
 
-  private static isPopShowFlag: boolean;
+  private static readonly activeEditors = new WeakSet<HTMLTextAreaElement>();
 
-  public static setPopShowFlag = function (show: boolean): void {
-    mentionsHelper.isPopShowFlag = show;
+  public static setPopShowFlag(show: boolean, element: HTMLElement): void {
+    const textarea = mentionsHelper.getTextarea(element);
+    if (show) mentionsHelper.activeEditors.add(textarea);
+    else mentionsHelper.activeEditors.delete(textarea);
   }
 
-  public static setEditorKeyHandler = function (Mentions: any, element: HTMLTextAreaElement): void {
-
-    const textArea = mentionsHelper.getTextarea(element);
-    textArea.onkeydown = async (ev): Promise<any> => {
-            //判断isPopShow不能用异步方法
-      if (!mentionsHelper.isPopShowFlag) return;
-      if (ev.key == "ArrowUp") {
-        ev.preventDefault();
-        await Mentions.invokeMethodAsync("PrevOption");
-      } else if (ev.key == "ArrowDown") {
-        ev.preventDefault();
-        await Mentions.invokeMethodAsync("NextOption");
-      }
-      else if (ev.key == "Enter") {
-        ev.preventDefault();
-        await Mentions.invokeMethodAsync("EnterOption");
-      }
-            //其他按键在c#中处理
-    }
+  public static setEditorKeyHandler(mentions: any, element: HTMLElement): void {
+    const textarea = mentionsHelper.getTextarea(element);
+    textarea.onkeydown = async (event): Promise<void> => {
+      if (event.isComposing || !mentionsHelper.activeEditors.has(textarea)) return;
+      const action = { ArrowUp: "PrevOption", ArrowDown: "NextOption", Enter: "EnterOption" }[event.key];
+      if (typeof action !== "string") return;
+      event.preventDefault();
+      await mentions.invokeMethodAsync(action);
+    };
+    // The measurement element must scroll with a multiline editor.
+    textarea.onscroll = () => {
+      const measure = textarea.closest('.ant-mentions')?.querySelector('.ant-mentions-measure');
+      if (measure) measure.scrollTop = textarea.scrollTop;
+    };
   }
 
   public static getProp = function (e: HTMLElement, propName: string): any {
@@ -64,7 +61,7 @@
     return [left, top];
   };
 
-  private static getTextarea(element: HTMLElement) {
+  private static getTextarea(element: HTMLElement): HTMLTextAreaElement {
     const textAreaTag = "TEXTAREA";
     let textarea = element;
     if (element.tagName != textAreaTag) {

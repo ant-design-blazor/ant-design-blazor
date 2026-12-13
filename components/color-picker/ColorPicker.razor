@@ -113,8 +113,9 @@
     </div>;
 }
 
-<Popover Visible="Open" VisibleChanged="HandleVisibleChanged" ComplexAutoCloseAndVisible="true" DestroyOnHidden="DestroyOnHidden" Disabled="Disabled" Trigger="Trigger"
+<Popover Visible="@(Open && !Disabled)" VisibleChanged="HandleVisibleChanged" ComplexAutoCloseAndVisible="true" DestroyOnHidden="DestroyOnHidden" Disabled="Disabled" Trigger="Trigger"
          Placement="Placement" Arrow="Arrow" ArrowPointAtCenter="ArrowPointAtCenter" GetPopupContainer="GetPopupContainer"
          BoundaryAdjustMode="@(AutoAdjustOverflow ? TriggerBoundaryAdjustMode.InView : TriggerBoundaryAdjustMode.None)"
+         ClassNames="@SemanticSlots.Child(ClassNames, "popup.")" Styles="@SemanticSlots.Child(Styles, "popup.")"
          OverlayClassName="ant-color-picker ant-color-picker-css-var" PopupWidthMode="content-only"
          OverlayDisplayStyle="block" UseCssZIndex Unbound="@BuildTrigger" ContentTemplate="@panelOverlay" />

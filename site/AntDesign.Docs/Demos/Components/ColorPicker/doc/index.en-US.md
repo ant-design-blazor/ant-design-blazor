@@ -15,6 +15,8 @@ Use it when a color value needs to be selected or previewed.
 
 | Parameter | Description | Type | Default |
 | --- | --- | --- | --- |
+| ClassNames | CSS classes for `root`, `body`, `content`, `description`, `popup.root`, `popup.container` | `IReadOnlyDictionary<string, string>` | — |
+| Styles | Inline styles keyed by the same names as `ClassNames` | `IReadOnlyDictionary<string, string>` | — |
 | Value | Current color value | string | `#1677ff` |
 | ValueChanged | Callback raised when the color changes; use `@bind-Value` for two-way binding | `EventCallback<string>` | — |
 | ChildContent | Optional content used as a custom trigger instead of the built-in swatch | `RenderFragment` | — |

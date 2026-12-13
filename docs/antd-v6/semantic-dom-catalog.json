@@ -576,15 +576,16 @@
           "version": "6.0.0"
         },
         {
+          "name": "popup.container",
+          "selector": ".ant-color-picker .ant-popover-container",
+          "descriptionEn": "Panel container with background, padding, rounded corners and shadow",
+          "description": "弹出面板内容容器，包含背景色、内边距、圆角和阴影等样式",
+          "version": "6.7.0"
+        },
+        {
           "name": "popup.root",
           "selector": ".ant-popover.ant-color-picker",
           "description": "弹出面板根容器，包含背景色、阴影效果、色彩选择面板、滑块控制和预设颜色等样式",
-          "version": "6.0.0"
-        },
-        {
-          "name": "popupOverlayInner",
-          "selector": ".ant-color-picker-popup-overlay-inner",
-          "description": "color-picker popupOverlayInner Semantic DOM 节点",
           "version": "6.0.0"
         },
         {
@@ -1103,7 +1104,7 @@
           "name": "clear",
           "selector": ".ant-input-clear-icon",
           "description": "清除按钮元素，包含清除内容按钮的布局、显隐和交互样式",
-          "version": "6.0.0"
+          "version": "6.4.0"
         },
         {
           "name": "count",
@@ -1113,7 +1114,7 @@
         },
         {
           "name": "input",
-          "selector": ".ant-input",
+          "selector": "input.ant-input",
           "description": "输入框元素",
           "version": "6.0.0"
         },
@@ -1143,7 +1144,7 @@
         },
         {
           "name": "textarea",
-          "selector": ".ant-input",
+          "selector": "textarea.ant-input",
           "description": "文本域元素，设置字体、行高、内边距、颜色、背景、边框、文本输入和多行文本展示样式",
           "version": "6.0.0"
         }
@@ -1269,7 +1270,7 @@
       "nodes": [
         {
           "name": "popup",
-          "selector": ".ant-mentions-popup",
+          "selector": ".ant-mentions-dropdown",
           "description": "弹出框元素，设置绝对定位、层级、背景色、圆角、阴影和下拉选项样式",
           "version": "6.0.0"
         },

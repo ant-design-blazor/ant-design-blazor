@@ -22,6 +22,8 @@ cover: https://gw.alipayobjects.com/zos/alicdn/xS9YEJhfe/Input.svg
 | ---------------- | -------------------------------------------- | ------------- | --------- |
 | AddOnBefore | 带标签的 input，设置前置标签                               | RenderFragment        | -         |
 | AddOnAfter            | 带标签的 input，设置后置标签           | RenderFragment         |
+| ClassNames | 设置 `root`、`input`、`prefix`、`suffix`、`clear`、`count` 的 CSS 类名。TextArea 用 `textarea` 指定文本域。Search 支持 `button.root`、`button.icon` 和 `button.content`。InputOTP 支持 `root`、`input` 和 `separator` | `IReadOnlyDictionary<string, string>` | — |
+| Styles | 按 `ClassNames` 相同的键设置行内样式 | `IReadOnlyDictionary<string, string>` | — |
 | AllowClear |可以点击清除图标删除内容                               | boolean        | false         |
 | AllowComplete | 控制 Input HTML 元素的自动完成属性.     | boolean        | true         |
 | AutoFocus            | 自动聚焦.           | boolean         | false
@@ -97,5 +99,6 @@ cover: https://gw.alipayobjects.com/zos/alicdn/xS9YEJhfe/Input.svg
 | Property | Description | Type | Default | Version |
 | --- | --- | --- | --- | --- |
 | IconRender | 自定义切换按钮 | RenderFragment | -         | 0.9
-| ShowPassowrd | 是否显示密码 | bool | false         | 0.9
+| ShowPassword | 是否显示密码 | bool | false         | 0.9
+| ShowPasswordChanged | 密码可见性变化，支持 `@bind-ShowPassword` | `EventCallback<bool>` | — | |
 | VisibilityToggle | 是否显示切换按钮 | bool        | true         |

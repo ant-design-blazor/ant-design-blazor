@@ -44,6 +44,9 @@ namespace AntDesign
             }
         }
 
+        /// <summary>Raised when the user reveals or hides the password. Supports @bind-ShowPassword.</summary>
+        [Parameter] public EventCallback<bool> ShowPasswordChanged { get; set; }
+
         /// <summary>
         /// Whether to show password visibility toggle button or not
         /// </summary>
@@ -137,16 +140,15 @@ namespace AntDesign
             }
         }
 
-        private void ToggleVisibility(MouseEventArgs args)
+        private Task ToggleVisibilityAsync()
         {
             if (!VisibilityToggle || Disabled)
             {
-                return;
+                return Task.CompletedTask;
             }
 
-            _visible = !_visible;
-            _eyeIcon = _visible ? IconType.Outline.Eye : IconType.Outline.EyeInvisible;
-            Type = _visible ? AntDesign.InputType.Text : AntDesign.InputType.Password;
+            ShowPassword = !_visible;
+            return ShowPasswordChanged.InvokeAsync(_visible);
         }
 
         private static void PreventDefault(MouseEventArgs args)
@@ -156,15 +158,14 @@ namespace AntDesign
         private async Task ToggleVisibilityAndFocusAsync(MouseEventArgs args)
         {
             if (Disabled) return;
-            ToggleVisibility(args);
+            await ToggleVisibilityAsync();
             await Focus(FocusBehavior.FocusAtLast);
         }
 
         private Task HandleToggleKeyDownAsync(KeyboardEventArgs args)
         {
             if (Disabled || args.Repeat || (args.Key != "Enter" && args.Key != " ")) return Task.CompletedTask;
-            ToggleVisibility(new MouseEventArgs());
-            return Task.CompletedTask;
+            return ToggleVisibilityAsync();
         }
     }
 }

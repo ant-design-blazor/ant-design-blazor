@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading.Tasks;
 using AntDesign.JsInterop;
 using AntDesign.Tests;
@@ -1320,9 +1321,28 @@ public sealed class AntDesignV6DomStructureTests : AntDesignTestBase
         Assert.Equal("Group title", cut.Find(".ant-dropdown-menu-item-group-title").TextContent.Trim());
     }
 
+    // The unbound Popover trigger listens through DomEventListener, outside Blazor's event delegation.
+    private Task ClickColorTriggerAsync(IRenderedComponent<AntDesign.ColorPicker> cut)
+    {
+        var listener = Assert.Single(MockedDomEventListener.Invocations,
+            call => call.Method.Name == nameof(IDomEventListener.AddExclusive) && Equals(call.Arguments[1], "click"));
+        var callback = Assert.IsType<Func<JsonElement, Task>>(listener.Arguments[2]);
+        return cut.InvokeAsync(() => callback(JsonSerializer.SerializeToElement(new { button = 0 })));
+    }
+
+    private void SetupColorPickerPopup()
+    {
+        JSInterop.Setup<AntDesign.Core.JsInterop.Modules.Components.OverlayPosition>(
+                AntDesign.JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true)
+            .SetResult(new AntDesign.Core.JsInterop.Modules.Components.OverlayPosition { Placement = AntDesign.Placement.BottomLeft, ZIndex = 5000 });
+        JSInterop.SetupVoid(AntDesign.JSInteropConstants.SelectHelper.ScrollToIndex, _ => true).SetVoidResult();
+        JSInterop.SetupVoid(AntDesign.JSInteropConstants.AddClsToFirstChild, _ => true).SetVoidResult();
+    }
+
     [Fact]
     public async Task ColorPicker_exposes_v6_trigger_and_popup_semantic_slots()
     {
+        SetupColorPickerPopup();
         var cut = Context.RenderComponent<AntDesign.ColorPicker>(parameters => parameters
             .Add(x => x.Value, "#ff0000")
             .Add(x => x.ShowText, true)
@@ -1336,7 +1356,7 @@ public sealed class AntDesignV6DomStructureTests : AntDesignTestBase
         Assert.Contains("background:#ff0000", cut.Find(".ant-color-picker-color-block-inner").GetAttribute("style"), StringComparison.OrdinalIgnoreCase);
         Assert.Equal("#FF0000", cut.Find(".ant-color-picker-trigger-text").TextContent);
 
-        await trigger.ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
+        await ClickColorTriggerAsync(cut);
         Assert.NotNull(cut.Find(".ant-popover.ant-color-picker"));
         Assert.NotNull(cut.Find(".ant-color-picker-inner-content"));
         Assert.NotNull(cut.Find(".ant-color-picker-select .ant-color-picker-saturation"));
@@ -1349,6 +1369,7 @@ public sealed class AntDesignV6DomStructureTests : AntDesignTestBase
     [Fact]
     public async Task ColorPicker_matches_react_small_disabled_trigger_classes()
     {
+        SetupColorPickerPopup();
         var cut = Context.RenderComponent<AntDesign.ColorPicker>(parameters => parameters
             .Add(x => x.Size, "small")
             .Add(x => x.Disabled, true)
@@ -1359,7 +1380,7 @@ public sealed class AntDesignV6DomStructureTests : AntDesignTestBase
         Assert.Contains("ant-color-picker-trigger-disabled", trigger.ClassList);
         Assert.DoesNotContain("button", trigger.InnerHtml, StringComparison.OrdinalIgnoreCase);
         Assert.Equal("#1677FF", cut.Find(".ant-color-picker-trigger-text").TextContent);
-        await trigger.ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
+        await ClickColorTriggerAsync(cut);
         Assert.Empty(cut.FindAll(".ant-popover.ant-color-picker"));
     }
 
@@ -1381,10 +1402,12 @@ public sealed class AntDesignV6DomStructureTests : AntDesignTestBase
             .Add(x => x.Open, true));
 
         Assert.Equal(2, cut.FindAll(".ant-color-picker-presets-color").Count);
-        await cut.FindAll(".ant-color-picker-presets-color")[1].ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
+        await cut.InvokeAsync(() => cut.FindAll(".ant-color-picker-presets-color")[1]
+            .ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs()));
         Assert.Equal("#52c41a", changed[^1]);
 
-        await cut.Find(".ant-color-picker-operation .ant-color-picker-clear").ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
+        await cut.InvokeAsync(() => cut.Find(".ant-color-picker-operation .ant-color-picker-clear")
+            .ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs()));
         Assert.True(cleared);
         Assert.Equal("transparent", changed[^1]);
         Assert.Contains("ant-color-picker-clear", cut.Find(".ant-color-picker-trigger").InnerHtml);
@@ -1393,6 +1416,7 @@ public sealed class AntDesignV6DomStructureTests : AntDesignTestBase
     [Fact]
     public async Task ColorPicker_panel_edits_hsb_and_switches_format()
     {
+        SetupColorPickerPopup();
         JSInterop.Setup<AntDesign.JsInterop.DomRect>(AntDesign.JSInteropConstants.GetBoundingClientRect, _ => true)
             .SetResult(new AntDesign.JsInterop.DomRect { Width = 300, Height = 160 });
         var changed = new List<string>();
@@ -1445,6 +1469,7 @@ public sealed class AntDesignV6DomStructureTests : AntDesignTestBase
     [Fact]
     public async Task ColorPicker_accepts_unprefixed_hex_input_and_ignores_disabled_panel_edits()
     {
+        SetupColorPickerPopup();
         var changed = new List<string>();
         var cut = Context.RenderComponent<AntDesign.ColorPicker>(parameters => parameters
             .Add(x => x.ValueChanged, value => changed.Add(value))

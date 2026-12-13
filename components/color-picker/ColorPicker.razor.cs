@@ -17,6 +17,10 @@ public partial class ColorPicker : AntDomComponentBase
     [Parameter] public EventCallback<string> ValueChanged { get; set; }
     /// <summary>Optional custom trigger content. When provided, it replaces the built-in color swatch trigger.</summary>
     [Parameter] public RenderFragment ChildContent { get; set; }
+    /// <summary>CSS classes for root, body, content, description, popup.root and popup.container.</summary>
+    [Parameter] public IReadOnlyDictionary<string, string> ClassNames { get; set; }
+    /// <summary>Inline styles for the same semantic parts as ClassNames.</summary>
+    [Parameter] public IReadOnlyDictionary<string, string> Styles { get; set; }
     [Parameter] public bool Open { get; set; }
     [Parameter] public EventCallback<bool> OpenChanged { get; set; }
     /// <summary>Popup placement relative to the trigger.</summary>
@@ -101,8 +105,8 @@ public partial class ColorPicker : AntDomComponentBase
     private RenderFragment<ForwardRef> BuildTrigger => trigger => builder =>
     {
         builder.OpenElement(0, "div");
-        builder.AddAttribute(1, "class", TriggerClass);
-        builder.AddAttribute(2, "style", TriggerStyle);
+        builder.AddAttribute(1, "class", SemanticSlots.Class(ClassNames, "root", TriggerClass));
+        builder.AddAttribute(2, "style", SemanticSlots.Style(Styles, "root", TriggerStyle));
         builder.AddElementReferenceCapture(3, element => trigger.Current = element);
         if (ChildContent is not null)
         {
@@ -124,17 +128,19 @@ public partial class ColorPicker : AntDomComponentBase
         else
         {
             builder.OpenElement(14, "div");
-            builder.AddAttribute(15, "class", "ant-color-picker-color-block");
+            builder.AddAttribute(15, "class", SemanticSlots.Class(ClassNames, "body", "ant-color-picker-color-block"));
+            builder.AddAttribute(15, "style", SemanticSlots.Style(Styles, "body"));
             builder.OpenElement(16, "div");
-            builder.AddAttribute(17, "class", "ant-color-picker-color-block-inner");
-            builder.AddAttribute(18, "style", $"background:{CurrentValue}");
+            builder.AddAttribute(17, "class", SemanticSlots.Class(ClassNames, "content", "ant-color-picker-color-block-inner"));
+            builder.AddAttribute(18, "style", SemanticSlots.Style(Styles, "content", $"background:{CurrentValue}"));
             builder.CloseElement();
             builder.CloseElement();
         }
         if (ShowText || ShowTextFormatter is not null)
         {
             builder.OpenElement(19, "div");
-            builder.AddAttribute(20, "class", "ant-color-picker-trigger-text");
+            builder.AddAttribute(20, "class", SemanticSlots.Class(ClassNames, "description", "ant-color-picker-trigger-text"));
+            builder.AddAttribute(20, "style", SemanticSlots.Style(Styles, "description"));
             builder.AddContent(21, ShowTextFormatter?.Invoke(CurrentValue) ?? DisplayValue);
             builder.CloseElement();
         }

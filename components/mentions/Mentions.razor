@@ -5,6 +5,12 @@
     <OverlayTrigger @ref="_overlayTrigger"
                     Trigger="new[] { Trigger.None }"
                     Placement="Placement"
+                    Visible="@(Open && !Disable && !Readonly)"
+                    VisibleChanged="@HandlePopupVisibility"
+                    GetPopupContainer="@(GetPopupContainer == null ? null : _ => GetPopupContainer(_editor.Current))"
+                    PopupWidthMode="content-only"
+                    OverlayClassName="@SemanticSlots.Class(ClassNames, "popup", "ant-mentions-css-var")"
+                    OverlayStyle="@SemanticSlots.Style(Styles, "popup")"
                     OverlayLeaveCls=""
                     OverlayEnterCls=""
                     HiddenMode=true
@@ -28,15 +34,17 @@
         </Overlay>
 
         <Unbound>
-            <div class="@ClassMapper.Class">
+            <div class="@SemanticSlots.Class(ClassNames, "root", ClassMapper.Class)" style="@GetComponentStyle("Mentions", SemanticSlots.Style(Styles, "root"))">
                 @if (TextareaTemplate == null)
                 {
                     <textarea @attributes="GetAdditionalAttributes(Attributes)" value="@Value"
-                          @ref="context.Current"
+                          @ref="_editor.Current"
                           @onkeydown="OnKeyDown"
                           @oninput="OnInput"
-                          style="@Style"
-                          class="rc-textarea ant-mentions-textarea"
+                          @onfocus="OnFocus" @onblur="OnBlur"
+                          style="@SemanticSlots.Style(Styles, "textarea", Style)"
+                          class="@SemanticSlots.Class(ClassNames, "textarea", "rc-textarea ant-mentions-textarea")"
+                          disabled="@Disable" readonly="@Readonly"
                           placeholder="@Placeholder"
                           rows="@Rows" />
                 }
@@ -46,8 +54,17 @@
                         Value = Value,
                         OnInput = OnInput,
                         OnKeyDown = OnKeyDown,
-                        RefBack = context
+                        RefBack = _editor
                     });
+                }
+                @* The zero-width anchor moves with the prefix as the text wraps, including in local popup containers. *@
+                <div class="ant-mentions-measure" aria-hidden="true">@_measureText<span @ref="context.Current">&#8203;</span></div>
+                @if (AllowClear)
+                {
+                    <span class="@SemanticSlots.Class(ClassNames, "suffix", "ant-mentions-suffix")" style="@SemanticSlots.Style(Styles, "suffix")">
+                        <button type="button" aria-label="Clear" disabled="@(!CanClear)" @onmousedown:preventDefault @onclick="ClearAsync"
+                                class="ant-mentions-clear-icon @(CanClear ? "" : "ant-mentions-clear-icon-hidden")"><Icon Type="@IconType.Fill.CloseCircle" Theme="IconThemeType.Fill" /></button>
+                    </span>
                 }
             </div>
         </Unbound>

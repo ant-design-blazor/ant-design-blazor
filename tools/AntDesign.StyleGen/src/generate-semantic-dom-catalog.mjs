@@ -149,7 +149,10 @@ const semanticPathSelectors = {
   'input/button.icon': '.ant-input-search .ant-btn-icon',
   'form/label': '.ant-form-item-label',
   'mentions/root': '.ant-mentions',
-  'mentions/popup': '.ant-mentions-popup',
+  'mentions/popup': '.ant-mentions-dropdown',
+  'input/textarea': 'textarea.ant-input',
+  'input/input': 'input.ant-input',
+  'color-picker/popup.container': '.ant-color-picker .ant-popover-container',
   'list/actions': '.ant-list-item-action',
   'list/extra': '.ant-list-item-extra',
   'menu/root': '.ant-menu',
@@ -347,7 +350,10 @@ if (existingJson) {
 const inventoryComponents = new Map();
 for (const entry of inventory.entries || []) {
   const paths = inventoryComponents.get(entry.component) || new Set();
-  for (const semanticPath of entry.semanticPaths || []) paths.add(semanticPath);
+  for (const semanticPath of entry.semanticPaths || []) {
+    // v6.7 moved the old ColorPicker inner overlay slot onto Popover's container.
+    paths.add(entry.component === 'color-picker' && semanticPath === 'popupOverlayInner' ? 'popup.container' : semanticPath);
+  }
   inventoryComponents.set(entry.component, paths);
 }
 
@@ -422,10 +428,13 @@ const catalog = {
         return {
           name,
           selector,
-          description: documented?.description || (previous?.description && previous.description !== generatedDescription
+          ...(component === 'color-picker' && name === 'popup.container'
+            ? { descriptionEn: 'Panel container with background, padding, rounded corners and shadow' } : {}),
+          description: documented?.description || (component === 'color-picker' && name === 'popup.container' ? '弹出面板内容容器，包含背景色、内边距、圆角和阴影等样式' : null) || (previous?.description && previous.description !== generatedDescription
             ? previous.description
             : previous?.description || generatedDescription),
-          version: previous?.version || '6.0.0',
+          version: component === 'color-picker' && name === 'popup.container' ? '6.7.0'
+            : component === 'input' && name === 'clear' ? '6.4.0' : previous?.version || '6.0.0',
         };
       }),
     };

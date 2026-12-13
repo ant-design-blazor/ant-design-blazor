@@ -15,6 +15,8 @@ title: ColorPicker
 
 | 参数 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
+| ClassNames | 设置 `root`、`body`、`content`、`description`、`popup.root`、`popup.container` 的 CSS 类名 | `IReadOnlyDictionary<string, string>` | — |
+| Styles | 按 `ClassNames` 相同的键设置行内样式 | `IReadOnlyDictionary<string, string>` | — |
 | Value | 当前颜色值 | string | `#1677ff` |
 | ValueChanged | 颜色变化时触发；使用 `@bind-Value` 进行双向绑定 | `EventCallback<string>` | — |
 | ChildContent | 可选的自定义触发器内容，替代默认色块 | `RenderFragment` | — |

@@ -39,6 +39,15 @@ namespace AntDesign
         [CascadingParameter]
         internal SpaceCompactItemContext CompactItemContext { get; set; }
 
+        /// <summary>CSS classes for root, input, prefix, suffix, clear and count. Search also accepts button.root, button.icon and button.content.</summary>
+        [Parameter] public IReadOnlyDictionary<string, string> ClassNames { get; set; }
+
+        /// <summary>Inline styles for the same semantic parts as ClassNames.</summary>
+        [Parameter] public IReadOnlyDictionary<string, string> Styles { get; set; }
+
+        protected string SlotClass(string name, string initial = null) => SemanticSlots.Class(ClassNames, name, initial);
+        protected string SlotStyle(string name, string initial = null) => SemanticSlots.Style(Styles, name, initial);
+
         protected string AffixWrapperClass { get; set; } = $"{PrefixCls}-affix-wrapper";
         private bool _hasAffixWrapper;
         protected string GroupWrapperClass { get; set; } = $"{PrefixCls}-group-wrapper";
@@ -629,9 +638,10 @@ namespace AntDesign
         protected RenderFragment ClearIcon => builder =>
         {
             builder.OpenElement(31, "span");
-            builder.AddAttribute(32, "class", $"{PrefixCls}-clear-icon " +
+            builder.AddAttribute(32, "class", SlotClass("clear", $"{PrefixCls}-clear-icon " +
                 (Suffix != null ? $"{PrefixCls}-clear-icon-has-suffix " : "") +
-                (!ShowClear ?? string.IsNullOrEmpty(_inputString) || Disabled ? $"{PrefixCls}-clear-icon-hidden " : ""));
+                (!ShowClear ?? string.IsNullOrEmpty(_inputString) || Disabled ? $"{PrefixCls}-clear-icon-hidden " : "")));
+            builder.AddAttribute(32, "style", SlotStyle("clear"));
 
             if (ClearIconTemplate != null)
             {
@@ -674,7 +684,11 @@ namespace AntDesign
             {
                 counterCls += " ant-input-show-count-has-suffix";
             }
-            builder.AddMarkupContent(111, $@"<span class=""{counterCls}"">{CountString}</span>");
+            builder.OpenElement(111, "span");
+            builder.AddAttribute(112, "class", SlotClass("count", counterCls));
+            builder.AddAttribute(113, "style", SlotStyle("count"));
+            builder.AddContent(114, CountString);
+            builder.CloseElement();
         };
 
         protected void DebounceChangeValue()
@@ -804,8 +818,8 @@ namespace AntDesign
             {
                 container = "groupWrapper";
                 builder.OpenElement(1, "span");
-                builder.AddAttribute(2, "class", string.Join(" ", GroupWrapperClass, WrapperClass));
-                builder.AddAttribute(3, "style", GetComponentStyle("Input", $"{WidthStyle} {WrapperStyle}"));
+                builder.AddAttribute(2, "class", SlotClass("root", string.Join(" ", GroupWrapperClass, WrapperClass)));
+                builder.AddAttribute(3, "style", GetComponentStyle("Input", SlotStyle("root", $"{WidthStyle} {WrapperStyle}")));
                 builder.OpenElement(4, "span");
                 builder.AddAttribute(5, "class", $"{PrefixCls}-wrapper {PrefixCls}-group {(RTL ? $" {PrefixCls}-group-rtl" : "")}");
             }
@@ -819,22 +833,18 @@ namespace AntDesign
                 builder.CloseElement();
             }
 
-            if (Prefix != null || hasSuffix)
-            {
-                _hasAffixWrapper = true;
-            }
+            _hasAffixWrapper = Prefix != null || hasSuffix;
+            ClassMapper.OriginalClass = _hasAffixWrapper ? null : Class;
 
             if (_hasAffixWrapper)
             {
-                AffixWrapperClass = string.Join(" ", Class ?? "", AffixWrapperClass);
-                ClassMapper.OriginalClass = "";
-
                 builder.OpenElement(21, "span");
-                builder.AddAttribute(22, "class", AffixWrapperClass);
+                var wrapperClass = string.Join(" ", Class ?? "", AffixWrapperClass);
+                builder.AddAttribute(22, "class", container == "input" ? SlotClass("root", wrapperClass) : wrapperClass);
                 if (container == "input")
                 {
                     container = "affixWrapper";
-                    builder.AddAttribute(23, "style", GetComponentStyle("Input", $"{WidthStyle} {WrapperStyle}"));
+                    builder.AddAttribute(23, "style", GetComponentStyle("Input", SlotStyle("root", $"{WidthStyle} {WrapperStyle}")));
                 }
                 if (WrapperRefBack != null)
                 {
@@ -846,15 +856,18 @@ namespace AntDesign
             {
                 // prefix
                 builder.OpenElement(31, "span");
-                builder.AddAttribute(32, "class", $"{PrefixCls}-prefix");
+                builder.AddAttribute(32, "class", SlotClass("prefix", $"{PrefixCls}-prefix"));
+                builder.AddAttribute(32, "style", SlotStyle("prefix"));
                 builder.AddContent(33, Prefix);
                 builder.CloseElement();
             }
 
             // input
             builder.OpenElement(41, "input");
-            builder.AddAttribute(42, "class", ClassMapper.Class);
-            builder.AddAttribute(43, "style", GetComponentStyle("Input", $"{WidthStyle} {Style}"));
+            var inputClass = SlotClass("input", ClassMapper.Class);
+            var inputStyle = SlotStyle("input", $"{WidthStyle} {Style}");
+            builder.AddAttribute(42, "class", container == "input" ? SlotClass("root", inputClass) : inputClass);
+            builder.AddAttribute(43, "style", GetComponentStyle("Input", container == "input" ? SlotStyle("root", inputStyle) : inputStyle));
 
             bool needsDisabled = Disabled;
             if (Attributes != null)
@@ -931,7 +944,8 @@ namespace AntDesign
             {
                 // suffix
                 builder.OpenElement(91, "span");
-                builder.AddAttribute(92, "class", $"{PrefixCls}-suffix");
+                builder.AddAttribute(92, "class", SlotClass("suffix", $"{PrefixCls}-suffix"));
+                builder.AddAttribute(92, "style", SlotStyle("suffix"));
 
                 if (AllowClear)
                 {

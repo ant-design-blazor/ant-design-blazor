@@ -52,7 +52,7 @@ namespace AntDesign
         {
             if (Mentions != null)
             {
-                Mentions.ActiveOptionValue = Value;
+                Mentions.Activate(Value);
             }
         }
 

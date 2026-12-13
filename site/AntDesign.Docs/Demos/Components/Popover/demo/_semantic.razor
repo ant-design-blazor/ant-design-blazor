@@ -1,10 +1,15 @@
 @using AntDesign.Docs.Components
 
-<SemanticDomPreview Component="popover">
-    <div id="semantic-popup-host" style="position:relative;margin-top:120px">
-        <Popover Visible Placement="Placement.Top" AutoAdjustOverflow="false"
-                 PopupContainerSelector="#semantic-popup-host" Title="Hello" Content="Ant Design love you!">
+<SemanticDomPreview Component="popover" LocalPopup>
+    <Flex RefBack="@_host" Style="position:relative;margin-top:120px">
+        <Popover Visible Placement="Placement.Top" AutoAdjustOverflow="false" GetPopupContainer="@(_ => _host.Current)"
+                 ClassNames="@Slots.Classes" Styles="@Slots.Styles" Title="Hello" Content="Ant Design love you!">
             <Button Type="ButtonType.Primary">Trigger</Button>
         </Popover>
-    </div>
+    </Flex>
 </SemanticDomPreview>
+
+@code {
+    private static readonly SemanticMarkers Slots = new("popover");
+    private readonly ForwardRef _host = new();
+}

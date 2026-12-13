@@ -21,6 +21,8 @@ A basic widget for getting the user input is a text field. Keyboard and mouse ca
 | --- | --- | --- | --- |
 | AddOnBefore | The label text displayed before (on the left side of) the input field.                             | RenderFragment        | -         |
 | AddOnAfter            | The label text displayed after (on the right side of) the input field.           | RenderFragment         |
+| ClassNames | CSS classes for `root`, `input`, `prefix`, `suffix`, `clear`, `count`. Use `textarea` for the TextArea field. Search also accepts `button.root`, `button.icon` and `button.content`. InputOTP accepts `root`, `input` and `separator` | `IReadOnlyDictionary<string, string>` | — |
+| Styles | Inline styles keyed by the same names as `ClassNames` | `IReadOnlyDictionary<string, string>` | — |
 | AllowClear | Allow to remove input content with clear icon                               | boolean        | false         |
 | AllowComplete | Controls the autocomplete attribute of the input HTML element.     | boolean        | true         |
 | AutoFocus            | Focus on input element.           | boolean         | false
@@ -97,5 +99,6 @@ A basic widget for getting the user input is a text field. Keyboard and mouse ca
 | Property | Description | Type | Default | Version |
 | --- | --- | --- | --- | --- |
 | IconRender | Custom toggle button. | RenderFragment | -         | 0.9
-| ShowPassowrd | Whether to show password | bool | false         | 0.9
+| ShowPassword | Whether to show password | bool | false         | 0.9
+| ShowPasswordChanged | Password visibility changed. Supports `@bind-ShowPassword` | `EventCallback<bool>` | — | |
 | VisibilityToggle | Whether show toggle button | bool        | true         |
