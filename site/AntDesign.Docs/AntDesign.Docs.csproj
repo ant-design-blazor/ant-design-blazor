@@ -11,8 +11,6 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.0" />
-    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.11.0" Condition="'$(EnableAOT)' != 'true'" />
-    <PackageReference Include="Microsoft.CodeAnalysis.Razor" Version="6.0.33" Condition="'$(EnableAOT)' != 'true'" />
   </ItemGroup>
 
   <ItemGroup>
@@ -20,10 +18,6 @@
     <Content Include="Pages\Index.razor" />
     <Compile Remove="Pages\**\*.cs;Demos\**\*.cs" />
     <Compile Include="Pages\Index.razor.cs" />
-  </ItemGroup>
-
-  <ItemGroup Condition="'$(EnableAOT)' == 'true'">
-    <Compile Remove="Services\CompilerService.cs" />
   </ItemGroup>
 
   <ItemGroup>

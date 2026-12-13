@@ -11,9 +11,7 @@ using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using AntDesign.Docs.Services;
-#if !ANTDESIGN_WASM_AOT
 using AntDesign.Docs.Wasm.Services;
-#endif
 
 namespace AntDesign.Docs.Wasm
 {
@@ -43,16 +41,9 @@ namespace AntDesign.Docs.Wasm
         private static void ConfigureServices(IServiceCollection services, IWebAssemblyHostEnvironment hostEnvironment)
         {
             services.AddTransient(sp => new HttpClient { BaseAddress = new Uri(hostEnvironment.BaseAddress) });
-#if ANTDESIGN_WASM_AOT
-            // Keep assemblies eager under AOT; the .NET 11 lazy-load runtime currently asserts during startup.
-            // Browser-side Roslyn compilation is unavailable in the AOT docs build.
-            services.AddAntDesignDocs(registerDemoCompiler: false);
-            services.AddScoped<IDemoCompiler, AotDemoCompiler>();
-#else
-            // Roslyn and its direct dependencies are lazy-loaded when a code sample is opened.
+            // Roslyn and its dependencies are lazy-loaded when a user edits a code sample.
             services.AddAntDesignDocs(registerDemoCompiler: false);
             services.AddScoped<IDemoCompiler, LazyDemoCompiler>();
-#endif
             Environment.SetEnvironmentVariable("DOTNET_ENVIRONMENT", hostEnvironment.Environment);
         }
     }

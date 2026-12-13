@@ -2,6 +2,7 @@
 @using AntDesign.Docs.Services
 @inject IJSRuntime JSRuntime
 @inject IDemoCompiler Compiler
+@inject IStringLocalizer Localizer
 
 @if (_error != null)
 {
@@ -10,29 +11,18 @@
     </Alert>
 }
 
-@if (IsAotBuild)
+@if (!_loaded)
 {
     <div class="highlight">
         <HighlightedCode Code="@Value" CanLoad Language="html"></HighlightedCode>
     </div>
 }
-else
-{
-    @if (!_loaded)
-    {
-        <div class="highlight">
-            <HighlightedCode Code="@Value" CanLoad Language="html"></HighlightedCode>
-        </div>
-    }
+
+<Spin Spinning="@_loading" Tip="@Localizer["app.demo.compiling"]">
     <Monaco Value=@_source Language="@_language" ValueChanged=@OnValueChanged @ref="@_monaco" OnLoaded="OnLoaded" />
-}
+</Spin>
 
 @code {
-#if !ANTDESIGN_WASM_AOT
-    private const bool IsAotBuild = false;
-#else
-    private const bool IsAotBuild = true;
-#endif
     private string Copy => $"copy('{_monaco?.Id}')";
     private Monaco _monaco;
     private ElementReference pre;
@@ -98,17 +88,14 @@ else
             _loading = true;
            // await _monaco.SetReadOnly(true);
 
+            await InvokeAsync(StateHasChanged);
             await Task.Yield();
 
             if (Compiled.HasDelegate == false)
                 return;
 
-#if ANTDESIGN_WASM_AOT
-            throw new NotSupportedException("Editing and compiling demo code isn't available in the AOT docs build.");
-#else
             var type = await Compiler.CompileAsync(_source);
             await Compiled.InvokeAsync(type);
-#endif
         }
         catch (Exception ex)
         {

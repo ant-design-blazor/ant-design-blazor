@@ -7,13 +7,30 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=0">
     <meta no-antblazor-css />
     <title>Ant Design of Blazor</title>
+    <meta name="author" content="James Yeung">
+    <meta name="description" content="🌈A set of enterprise-class UI components based on Ant Design and Blazor WebAssembly.">
     <base href="/" />
     <link rel="icon" href="logo.png" type="image/x-icon">
     <link rel="preconnect" href="https://C9UTAZSOWW-dsn.algolia.net" crossorigin />
-    <link href="_content/AntDesign.Docs/css/default.css" rel="stylesheet">
+    <link href="_content/AntDesign.Docs/css/default.css?v={version}" rel="stylesheet">
+    <link href="manifest.json?v={version}" rel="manifest" />
+    <link href="css/toast.css" rel="stylesheet" />
 </head>
 
 <body>
+    <script>
+        // Restore paths encoded by the GitHub Pages 404 fallback before Blazor routes.
+        (function (location) {
+            const query = new URLSearchParams(location.search);
+            if (query.has('p')) {
+                const path = (query.get('p') || '').replace(/~and~/g, '&');
+                const search = (query.get('q') || '').replace(/~and~/g, '&');
+                window.history.replaceState(null, null,
+                    location.pathname.replace(/\/$/, '') + path +
+                    (search ? '?' + search : '') + location.hash);
+            }
+        })(window.location);
+    </script>
     <noscript>Out-of-the-box mid-stage front/design solution!</noscript>
     <!-- AntDesign.Charts checks for its interop script before loading chart scripts in its initializer. -->
     <script type="application/json" src="_content/AntDesign.Charts/ant-design-charts-blazor.js"></script>
@@ -197,14 +214,14 @@
             </div>
         </div>
     </app>
+    <div id="toast-zh" class="toast">文档已更新，请点击 <a class="reload" onclick="reload()">此处</a> 更新。</div>
+    <div id="toast-en" class="toast">A new version of this app is available. Click <a class="reload" onclick="reload()">here</a> to update.</div>
 
     <script>
         window.DocSearchInit = window.DocSearchInit || function () { };
     </script>
+    <script src="js/docs-shell.js"></script>
     <script>
-        window.docsStaticLandingPage = /^\/(?:en-US|zh-CN)?\/?$/i.test(window.location.pathname);
-        window.docsWasmStartTask = null;
-
         function loadDocsScript(src, attributes) {
             return new Promise((resolve, reject) => {
                 const script = document.createElement('script');
@@ -216,10 +233,133 @@
             });
         }
 
-        window.startDocsWasm = function () {
-            if (!window.docsWasmStartTask) {
-                window.docsWasmStartTask = (async function () {
+        let wasmDecodeWorker;
+        let nextWasmDecodeId = 0;
+        const pendingWasmDecodes = new Map();
+        function decodeWasmOffMainThread(buffer) {
+            if (!wasmDecodeWorker) {
+                wasmDecodeWorker = new Worker('brotli-worker.js');
+                wasmDecodeWorker.onmessage = event => {
+                    const pending = pendingWasmDecodes.get(event.data.id);
+                    if (!pending) return;
+                    pendingWasmDecodes.delete(event.data.id);
+                    if (event.data.error) pending.reject(new Error(event.data.error));
+                    else pending.resolve(event.data.buffer);
+                };
+                wasmDecodeWorker.onerror = event => {
+                    const error = new Error(event.message || 'The WASM Brotli worker failed.');
+                    pendingWasmDecodes.forEach(pending => pending.reject(error));
+                    pendingWasmDecodes.clear();
+                    wasmDecodeWorker.terminate();
+                    wasmDecodeWorker = null;
+                };
+            }
+
+            return new Promise((resolve, reject) => {
+                const id = ++nextWasmDecodeId;
+                pendingWasmDecodes.set(id, { resolve, reject });
+                wasmDecodeWorker.postMessage({ id, buffer }, [buffer]);
+            });
+        }
+
+        async function fetchByteRange(url, start, end) {
+            let lastError;
+            for (let attempt = 0; attempt < 3; attempt++) {
+                const controller = new AbortController();
+                const timeout = setTimeout(() => controller.abort(), 45000);
+                try {
+                    const response = await fetch(url, {
+                        cache: 'no-cache',
+                        headers: { Range: `bytes=${start}-${end}` },
+                        signal: controller.signal
+                    });
+                    if (response.status !== 206) {
+                        throw new Error(`Range request failed with status ${response.status}.`);
+                    }
+                    const bytes = new Uint8Array(await response.arrayBuffer());
+                    if (bytes.length !== end - start + 1) {
+                        throw new Error('Range request returned an incomplete response.');
+                    }
+                    return { bytes, contentRange: response.headers.get('content-range') };
+                } catch (error) {
+                    lastError = error;
+                    if (attempt < 2) {
+                        await new Promise(resolve => setTimeout(resolve, 300 * (attempt + 1)));
+                    }
+                } finally {
+                    clearTimeout(timeout);
+                }
+            }
+
+            throw lastError || new Error('Unable to download a WASM byte range.');
+        }
+
+        async function loadWasmWithRanges(url) {
+            const chunkSize = 4 * 1024 * 1024;
+            const firstEnd = chunkSize - 1;
+            const firstChunk = await fetchByteRange(url, 0, firstEnd);
+            const totalSize = Number(firstChunk.contentRange?.split('/').pop());
+            if (!Number.isSafeInteger(totalSize) || totalSize <= firstChunk.bytes.length) {
+                throw new Error('The WASM response did not include a valid content range.');
+            }
+
+            const chunks = [firstChunk.bytes];
+            for (let start = chunkSize; start < totalSize; start += chunkSize) {
+                const end = Math.min(start + chunkSize - 1, totalSize - 1);
+                const chunk = await fetchByteRange(url, start, end);
+                chunks.push(chunk.bytes);
+            }
+
+            const combined = new Uint8Array(totalSize);
+            let offset = 0;
+            for (const chunk of chunks) {
+                combined.set(chunk, offset);
+                offset += chunk.length;
+            }
+            if (offset !== totalSize) {
+                throw new Error('The WASM range responses did not cover the full file.');
+            }
+
+            return combined.buffer;
+        }
+
+        async function loadBootResourceWithRetry(defaultUri, integrity, type) {
+            if (type === 'dotnetwasm') {
+                try {
+                    return { bytes: await loadWasmWithRanges(defaultUri + '.br'), compressed: true };
+                } catch (error) {
+                    console.warn('Chunked WASM download failed; retrying as a full response.', error);
+                }
+            }
+
+            let lastError;
+            for (let attempt = 0; attempt < 3; attempt++) {
+                try {
+                    const response = await fetch(defaultUri + '.br', { cache: 'no-cache' });
+                    if (response.ok) {
+                        return { bytes: await response.arrayBuffer(), compressed: true };
+                    }
+                    lastError = new Error(`Failed to load ${defaultUri}.br (${response.status}).`);
+                } catch (error) {
+                    lastError = error;
+                }
+
+                if (attempt < 2) {
+                    await new Promise(resolve => setTimeout(resolve, 300 * (attempt + 1)));
+                }
+            }
+
+            const fallback = await fetch(defaultUri, { cache: 'no-cache', integrity: integrity });
+            if (fallback.ok) {
+                return { bytes: await fallback.arrayBuffer(), compressed: false };
+            }
+
+            throw lastError || new Error(`Failed to load ${defaultUri}.br.`);
+        }
+
+        (async function () {
                     await loadDocsScript('decode.js');
+                    window.BrotliDecodeBytes = bytes => new Uint8Array(BrotliDecode(new Int8Array(bytes)));
                     await loadDocsScript('_framework/blazor.webassembly.js', { autostart: 'false' });
             const assetsResponse = await fetch('service-worker-assets.js', { cache: 'no-cache' });
             if (!assetsResponse.ok) {
@@ -261,72 +401,41 @@
                 }
 
                 return (async function () {
-                    const compressedResponse = await fetch(defaultUri + '.br', { cache: 'no-cache' });
-                    if (!compressedResponse.ok) {
-                        return fetch(defaultUri, { cache: 'no-cache', integrity: integrity });
+                    const resource = await loadBootResourceWithRetry(defaultUri, integrity, type);
+                    const contentType = type === 'dotnetwasm' ? 'application/wasm' : 'application/octet-stream';
+                    let content = resource.bytes;
+                    if (resource.compressed) {
+                        if (type === 'dotnetwasm') {
+                            const fallbackBytes = new Int8Array(resource.bytes).slice();
+                            try {
+                                content = await decodeWasmOffMainThread(resource.bytes);
+                            } catch (error) {
+                                console.warn('WASM worker decode failed; decoding on the main thread.', error);
+                                content = BrotliDecode(fallbackBytes);
+                            }
+                        } else {
+                            content = BrotliDecode(new Int8Array(resource.bytes));
+                        }
                     }
 
-                    const compressedBuffer = await compressedResponse.arrayBuffer();
-                    const decompressedBytes = BrotliDecode(new Int8Array(compressedBuffer));
-                    const contentType = type === 'dotnetwasm' ? 'application/wasm' : 'application/octet-stream';
-
-                    return new Response(decompressedBytes, {
+                    return new Response(content, {
                         headers: { 'content-type': contentType }
                     });
                 })();
             }
             });
 
-                })().catch(error => {
-                    window.docsWasmStartTask = null;
+        })().catch(error => {
                     console.error('Failed to start Blazor WebAssembly.', error);
-                    throw error;
-                });
-            }
-
-            return window.docsWasmStartTask;
-        };
-
-        if (!window.docsStaticLandingPage) {
-            window.startDocsWasm();
-        }
-
-        document.addEventListener('click', event => {
-            if (!window.docsStaticLandingPage) return;
-            const target = event.target instanceof Element ? event.target.closest('button') : null;
-            if (!target || target.closest('a[href]')) return;
-
-            const buttonText = target.textContent.trim();
-            if (buttonText === '简体中文' || buttonText === 'English') {
-                event.preventDefault();
-                const language = buttonText === 'English' ? 'en-US' : 'zh-CN';
-                const relativePath = window.location.pathname.replace(/^\/(?:en-US|zh-CN)(?=\/|$)/i, '').replace(/^\/+/, '');
-                window.location.assign(`/${language}${relativePath ? `/${relativePath}` : ''}`);
-            }
-            else if (buttonText === 'RTL' || buttonText === 'LTR') {
-                event.preventDefault();
-                document.documentElement.dir = buttonText.toLowerCase();
-                document.body.dir = buttonText.toLowerCase();
-            }
-        }, true);
-
-        document.addEventListener('change', event => {
-            if (!window.docsStaticLandingPage) return;
-            const target = event.target;
-            if (!(target instanceof HTMLInputElement) || target.type !== 'color') return;
-
-            window.ensureDocsLessTheme()
-                .then(() => window.less.modifyVars({ '@primary-color': target.value }))
-                .catch(error => console.error('Failed to apply the theme color.', error));
-        }, true);
+        });
     </script>
     <script>
         window.loadAntDesignCharts = function () {
             if (!window.antDesignChartsLoadTask) {
                 window.antDesignChartsLoadTask = (async function () {
                     for (const src of [
-                        '_content/AntDesign.Charts/g2plot.min.js',
-                        '_content/AntDesign.Charts/ant-design-charts-blazor.js'
+                        '_content/AntDesign.Charts/g2plot.min.js?v={version}',
+                        '_content/AntDesign.Charts/ant-design-charts-blazor.js?v={version}'
                     ]) {
                         await new Promise((resolve, reject) => {
                             const script = document.createElement('script');
@@ -349,7 +458,7 @@
             if (!window.docsPrismTask) {
                 window.docsPrismTask = new Promise((resolve, reject) => {
                     const prismScript = document.createElement('script');
-                    prismScript.src = '_content/AntDesign.Docs/js/prism.js';
+                    prismScript.src = '_content/AntDesign.Docs/js/prism.js?v={version}';
                     prismScript.onload = resolve;
                     prismScript.onerror = () => reject(new Error('Failed to load Prism.'));
                     document.head.appendChild(prismScript);
@@ -376,7 +485,7 @@
                 window.docsLessThemeTask = new Promise((resolve, reject) => {
                     const lessStylesheet = document.createElement('link');
                     lessStylesheet.rel = 'stylesheet/less';
-                    lessStylesheet.href = '_content/AntDesign.Docs/color.less';
+                    lessStylesheet.href = '_content/AntDesign.Docs/color.less?v={version}';
                     document.head.appendChild(lessStylesheet);
 
                     const lessScript = document.createElement('script');
@@ -402,13 +511,6 @@
     <link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/@docsearch/css@3" />
     <script src="https://fastly.jsdelivr.net/npm/@docsearch/js@3"></script>
     <script src="_content/AntDesign.Docs/js/docsearch.js"></script>
-    <script>
-        if (window.docsStaticLandingPage) {
-            const language = /^\/zh-CN(?:\/|$)/i.test(window.location.pathname) ? 'zh-CN' : 'en-US';
-            window.DocSearchInit(language);
-        }
-    </script>
-
     <script>
         var instances = {};
         window.monacoLoadTask = null;
@@ -442,8 +544,37 @@
             await window.ensureMonacoLoaded();
             console.log(id);
             var instance = monaco.editor.create(element, options);
+            var isComposing = false;
+            var compositionChanged = false;
+            var lastNotifiedValue = instance.getValue();
+            var notifyValueChanged = function () {
+                var value = instance.getValue();
+                if (value === lastNotifiedValue) {
+                    return;
+                }
+
+                lastNotifiedValue = value;
+                ref.invokeMethodAsync('OnChangeAsync', value);
+            };
+
+            element.addEventListener('compositionstart', function () {
+                isComposing = true;
+                compositionChanged = false;
+            });
+            element.addEventListener('compositionend', function () {
+                isComposing = false;
+                if (compositionChanged) {
+                    // Let Monaco apply the IME's final text before notifying Blazor.
+                    setTimeout(notifyValueChanged, 0);
+                }
+            });
             instance.onDidChangeModelContent(function () {
-                ref.invokeMethodAsync('OnChangeAsync', instance.getValue());
+                if (isComposing) {
+                    compositionChanged = true;
+                    return;
+                }
+
+                notifyValueChanged();
             });
             instances[id] = instance;
             return instance;

@@ -11,12 +11,14 @@ using System.Net.Http;
 using System.Reflection;
 using System.Runtime.Loader;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Razor.Language;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Razor;
+using Microsoft.JSInterop;
 
 namespace AntDesign.Docs.Services
 {
@@ -92,10 +94,12 @@ namespace AntDesign.Docs.Services
 @using System.Text.Json
 ";
         private readonly HttpClient _httpClient;
+        private readonly IJSRuntime _jsRuntime;
 
-        public CompilerService(HttpClient httpClient)
+        public CompilerService(HttpClient httpClient, IJSRuntime jsRuntime)
         {
             this._httpClient = httpClient;
+            this._jsRuntime = jsRuntime;
         }
 
         private async Task InitializeAsync()
@@ -135,6 +139,7 @@ namespace AntDesign.Docs.Services
                  typeof(AntDesign._Imports).Assembly,
                  typeof(ExpandoObject).Assembly,
                  typeof(_Imports).Assembly,
+                 typeof(CompilerService).Assembly,
                  typeof(System.ValueType).Assembly,
                  typeof(OneOf.IOneOf).Assembly,
              };
@@ -148,15 +153,55 @@ namespace AntDesign.Docs.Services
             if (referencedAssemblies.Any(assembly => string.IsNullOrEmpty(assembly.Location)))
             {
                 var list = new List<Stream>();
+                var manifestContent = await _httpClient.GetStringAsync("service-worker-assets.js");
+                var manifestStart = manifestContent.IndexOf('{');
+                var manifestEnd = manifestContent.LastIndexOf('}');
+                using var manifest = JsonDocument.Parse(manifestContent.AsMemory(manifestStart, manifestEnd - manifestStart + 1));
+                var assetUrls = manifest.RootElement.GetProperty("assets")
+                    .EnumerateArray()
+                    .Select(asset => asset.GetProperty("url").GetString())
+                    .Where(url => url is not null)
+                    .ToArray();
 
                 await Task.WhenAll(
                     referencedAssemblies.Select(async assembly =>
                     {
-                        var result = await _httpClient.GetAsync($"/_framework/{assembly.GetName().Name}.dll");
+                        var assemblyName = assembly.GetName().Name;
+                        var assetUrl = assetUrls
+                            .Where(url => url.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
+                            .Where(url =>
+                            {
+                                var fileName = Path.GetFileName(url);
+                                if (fileName.Equals($"{assemblyName}.dll", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    return true;
+                                }
+
+                                var prefix = assemblyName + ".";
+                                if (!fileName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
+                                    || !fileName.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    return false;
+                                }
+
+                                var fingerprint = fileName.Substring(prefix.Length, fileName.Length - prefix.Length - 4);
+                                return fingerprint.Length == 10 && fingerprint.All(char.IsLetterOrDigit);
+                            })
+                            .OrderByDescending(url => assemblyName.Length)
+                            .FirstOrDefault();
+                        if (assetUrl is null)
+                        {
+                            throw new FileNotFoundException($"No published metadata asset was found for assembly '{assemblyName}'.");
+                        }
+
+                        var result = await _httpClient.GetAsync($"{assetUrl}.br");
 
                         result.EnsureSuccessStatusCode();
 
-                        list.Add(await result.Content.ReadAsStreamAsync());
+                        var compressedBytes = await result.Content.ReadAsByteArrayAsync();
+                        var assemblyBytes = await _jsRuntime.InvokeAsync<byte[]>("BrotliDecodeBytes", compressedBytes);
+                        var assemblyStream = new MemoryStream(assemblyBytes);
+                        list.Add(assemblyStream);
                     })
                 );
 
@@ -185,13 +230,6 @@ namespace AntDesign.Docs.Services
             var syntaxTree = CSharpSyntaxTree.ParseText(csharpDocument.GeneratedCode, CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Latest));
 
             _compilation = _compilation.RemoveAllSyntaxTrees().AddSyntaxTrees(syntaxTree);
-
-            var errors = _compilation.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error);
-
-            if (errors.Any())
-            {
-                throw new ApplicationException(string.Join(Environment.NewLine, errors.Select(e => e.GetMessage())));
-            }
 
             using var stream = new MemoryStream();
 
