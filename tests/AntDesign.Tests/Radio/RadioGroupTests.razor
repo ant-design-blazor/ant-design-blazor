@@ -1,6 +1,60 @@
 ﻿@inherits AntDesignTestBase
 @code {
     [Fact]
+    public void Option_change_precedes_group_and_is_not_raised_on_reselection()
+    {
+        var events = new List<string>();
+        var options = new RadioOption<int>[]
+        {
+            new() { Value = 1, Label = "A" },
+            new() { Value = 2, Label = "B", OnChange = EventCallback.Factory.Create<int>(this, value => events.Add($"item {value}")) },
+            new() { Value = 3, Label = "C", Disabled = true }
+        };
+        var cut = Render(@<RadioGroup TValue="int" Options="options" DefaultValue="1"
+                                     OnChange='value => events.Add($"group {value}")' />);
+        cut.FindAll("label")[1].Click();
+        cut.FindAll("label")[1].Click();
+        cut.FindAll("label")[2].Click();
+        events.Should().Equal("item 2", "group 2");
+    }
+
+    [Fact]
+    public void Group_slots_apply_to_each_option_and_orientation_overrides_vertical()
+    {
+        var names = new Dictionary<string, string> { ["root"] = "choices", ["item"] = "choice", ["itemIcon"] = "symbol", ["itemLabel"] = "caption" };
+        var styles = new Dictionary<string, string> { ["root"] = "gap:2px", ["item"] = "color:red", ["itemIcon"] = "margin:1px", ["itemLabel"] = "padding:3px" };
+        var options = new[] { "A", "B" };
+        var cut = Render(@<RadioGroup TValue="string" Options="options" Name="letters" DefaultValue="@("A")"
+                                    Vertical Orientation="RadioOrientation.Horizontal" OptionType="RadioOptionType.Default"
+                                    ButtonStyle="RadioButtonStyle.Outline" ClassNames="names" Styles="styles" />);
+        cut.FindAll(".ant-radio-group-vertical").Count.Should().Be(0);
+        cut.Find(".ant-radio-group.choices").GetAttribute("style").Should().Contain("gap:2px");
+        cut.FindAll("label.choice .ant-radio.symbol input[name=letters]").Count.Should().Be(2);
+        cut.Find("label.choice").GetAttribute("style").Should().Contain("color:red");
+        cut.Find(".symbol").GetAttribute("style").Should().Contain("margin:1px");
+        cut.Find(".caption").GetAttribute("style").Should().Contain("padding:3px");
+        cut.Find("input[checked]").GetAttribute("value").Should().Be("A");
+        cut.FindAll("label.choice")[1].Click();
+        cut.Find("input[checked]").GetAttribute("value").Should().Be("B");
+    }
+
+    [Fact]
+    public void Button_group_and_child_slots_merge_and_keep_local_precedence()
+    {
+        var names = new Dictionary<string, string> { ["itemLabel"] = "from-group" };
+        var local = new Dictionary<string, string> { ["label"] = "from-child" };
+        var styles = new Dictionary<string, string> { ["itemLabel"] = "color:red" };
+        var childStyles = new Dictionary<string, string> { ["label"] = "color:blue" };
+        var cut = Render(@<RadioGroup TValue="int" Orientation="RadioOrientation.Vertical" OptionType="RadioOptionType.Button"
+                                    ClassNames="names" Styles="styles">
+            <Radio Value="1" ClassNames="local" Styles="childStyles">A</Radio>
+            <Radio Value="2">B</Radio>
+        </RadioGroup>);
+        cut.FindAll(".ant-radio-group-vertical .ant-radio-button-label.from-group").Count.Should().Be(2);
+        cut.Find(".from-group.from-child").GetAttribute("style").Should().Be("color:red;color:blue");
+    }
+
+    [Fact]
     public void Renders_basic_radioGroup()
     {
         var cut = Context.Render(@<RadioGroup Value="1">

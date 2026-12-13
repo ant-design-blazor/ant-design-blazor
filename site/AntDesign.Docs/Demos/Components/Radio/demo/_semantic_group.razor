@@ -1,0 +1,16 @@
+@using AntDesign.Docs.Components
+
+<SemanticDomPreview Component="radio" NodesOverride="@_markers.ChoiceGroupNodes(Language)">
+    <RadioGroup TValue="string" Options="_options" DefaultValue="@("apple")"
+                ClassNames="_markers.Classes" Styles="_markers.Styles" />
+</SemanticDomPreview>
+
+@code {
+    [CascadingParameter(Name = "DocumentationLanguage")] public string Language { get; set; }
+    private readonly SemanticMarkers _markers = new("radio");
+    private readonly RadioOption<string>[] _options =
+    {
+        new() { Value = "apple", Label = "Apple" },
+        new() { Value = "pear", Label = "Pear" }
+    };
+}

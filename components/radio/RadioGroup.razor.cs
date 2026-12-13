@@ -28,6 +28,14 @@ namespace AntDesign
         [Parameter]
         public RenderFragment ChildContent { get; set; }
 
+        /// <summary>Classes for root, item, itemIcon and itemLabel.</summary>
+        [Parameter]
+        public IReadOnlyDictionary<string, string> ClassNames { get; set; }
+
+        /// <summary>Inline styles for root, item, itemIcon and itemLabel.</summary>
+        [Parameter]
+        public IReadOnlyDictionary<string, string> Styles { get; set; }
+
         /// <summary>
         /// If the group is disabled or not
         /// </summary>
@@ -48,6 +56,14 @@ namespace AntDesign
         /// <summary>Make each radio fill an equal share of the group width.</summary>
         [Parameter]
         public bool Block { get; set; }
+
+        /// <summary>Layout direction. Takes precedence over Vertical.</summary>
+        [Parameter]
+        public RadioOrientation? Orientation { get; set; }
+
+        /// <summary>Use buttons or regular radios. If omitted, setting ButtonStyle still enables buttons for options.</summary>
+        [Parameter]
+        public RadioOptionType? OptionType { get; set; }
 
         /// <summary>Arrange the radios vertically.</summary>
         [Parameter]
@@ -92,7 +108,7 @@ namespace AntDesign
         [Parameter]
         public OneOf<string[], RadioOption<TValue>[]> Options { get; set; }
 
-        private bool IsButton => ButtonStyle.HasValue;
+        private bool IsButton => OptionType.HasValue ? OptionType == RadioOptionType.Button : ButtonStyle.HasValue;
 
         private bool _disabled;
         private Action<bool> OnDisabledValueChanged { get; set; }
@@ -119,7 +135,7 @@ namespace AntDesign
                 .If($"{prefixCls}-small", () => Size == InputSize.Small)
                 .GetIf(() => $"{prefixCls}-{_buttonStyleDics[ButtonStyle.Value]}", () => ButtonStyle.HasValue && ButtonStyle.IsIn(RadioButtonStyle.Outline, RadioButtonStyle.Solid))
                 .If($"{prefixCls}-block", () => Block)
-                .If($"{prefixCls}-vertical", () => Vertical)
+                .If($"{prefixCls}-vertical", () => Orientation.HasValue ? Orientation == RadioOrientation.Vertical : Vertical)
                 .If($"{prefixCls}-outline", () => !ButtonStyle.HasValue)
                 .If($"{prefixCls}-rtl", () => RTL)
                 .Add("ant-radio-css-var")

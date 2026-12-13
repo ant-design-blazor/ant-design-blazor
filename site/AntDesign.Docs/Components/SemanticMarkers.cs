@@ -12,6 +12,15 @@ internal sealed class SemanticMarkers(string component)
         return slots.Select(name => nodes[name]).ToArray();
     }
 
+    internal IReadOnlyList<SemanticDomNode> ChoiceGroupNodes(string? language)
+    {
+        var nodes = Nodes(language, "root", "item", "itemIcon", "itemLabel").ToArray();
+        nodes[0] = new SemanticDomNode("root", $".ant-{component}-group",
+            language?.StartsWith("en") == true ? "Group container, including layout and spacing." : "选项组容器，包括排列方向和间距。",
+            "6.7.0");
+        return nodes;
+    }
+
     internal Dictionary<string, string> Classes { get; } = SemanticDomCatalog.Get(component)
         .ToDictionary(node => node.Name, node => "semantic-mark-" + node.Name.Replace('.', '-'));
 

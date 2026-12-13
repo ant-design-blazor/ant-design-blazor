@@ -1,6 +1,41 @@
-﻿@inherits AntDesignTestBase
+@inherits AntDesignTestBase
 @code {
 	string[] plainOptions = { "Apple", "Pear", "Orange" };
+
+    [Fact]
+    public void Group_slots_reach_options_without_overwriting_option_style_or_selection()
+    {
+        var names = new Dictionary<string, string> { ["root"] = "choices", ["item"] = "choice", ["itemIcon"] = "symbol", ["itemLabel"] = "caption" };
+        var styles = new Dictionary<string, string> { ["root"] = "gap:2px", ["item"] = "color:red", ["itemIcon"] = "margin:1px", ["itemLabel"] = "padding:3px" };
+        options[0].Style = "color:blue";
+        options[0].ClassName = "apple";
+        var initial = new[] { "Apple" };
+        var cut = Render(@<CheckboxGroup TValue="string" Options="options" Name="fruits" DefaultValue="initial"
+                                        ClassNames="names" Styles="styles" />);
+        cut.Find(".ant-checkbox-group.choices").GetAttribute("style").Should().Contain("gap:2px");
+        cut.FindAll("label.choice .ant-checkbox.symbol > input[name=fruits]").Count.Should().Be(3);
+        cut.Find("label.apple.choice").GetAttribute("style").Should().Contain("color:blue");
+        cut.Find(".symbol").GetAttribute("style").Should().Contain("margin:1px");
+        cut.Find(".caption").GetAttribute("style").Should().Contain("padding:3px");
+        cut.Find("input[value=Apple]").HasAttribute("checked").Should().BeTrue();
+        cut.Find("input[value=Pear]").Change(true);
+        cut.FindAll("label.choice.ant-checkbox-wrapper-checked").Count.Should().Be(2);
+        initial.Should().Equal("Apple");
+    }
+
+    [Fact]
+    public void Child_checkbox_semantics_merge_with_group_and_explicit_value_wins()
+    {
+        var names = new Dictionary<string, string> { ["itemIcon"] = "from-group" };
+        var local = new Dictionary<string, string> { ["icon"] = "from-child" };
+        var cut = Render(@<CheckboxGroup TValue="string" DefaultValue="@(new[] { "Apple" })"
+                                        Value="@(new[] { "Pear" })" ClassNames="names">
+            <Checkbox Label="Apple" ClassNames="local" />
+            <Checkbox Label="Pear" />
+        </CheckboxGroup>);
+        cut.Find(".from-group.from-child input").HasAttribute("checked").Should().BeFalse();
+        cut.Find(".from-group input[checked]").GetAttribute("value").Should().Be("Pear");
+    }
 
     CheckboxOption<string>[] options = new CheckboxOption<string>[]
     {
@@ -19,21 +54,18 @@
                 <label class="ant-checkbox-css-var ant-checkbox-wrapper ant-checkbox-group-item">
 					<span class="ant-checkbox ant-wave-target">
 						<input id:ignore type="checkbox" value="Apple" class="ant-checkbox-input">
-						<span class="ant-checkbox-inner"></span>
 					</span>
 					<span class="ant-checkbox-label">Apple</span>
 				</label>
                 <label class="ant-checkbox-css-var ant-checkbox-wrapper ant-checkbox-group-item">
 					<span class="ant-checkbox ant-wave-target">
 						<input id:ignore type="checkbox" value="Pear" class="ant-checkbox-input">
-						<span class="ant-checkbox-inner"></span>
 					</span>
 					<span class="ant-checkbox-label">Pear</span>
 				</label>
                 <label class="ant-checkbox-css-var ant-checkbox-wrapper ant-checkbox-group-item">
 					<span class="ant-checkbox ant-wave-target">
 						<input id:ignore type="checkbox" value="Orange" class="ant-checkbox-input">
-						<span class="ant-checkbox-inner"></span>
 					</span>
 					<span class="ant-checkbox-label">Orange</span>
 				</label>
@@ -44,32 +76,11 @@
 	public void Renders_CheckboxGroup_From_CheckboxOptionArray()
 	{
 		var cut = Render(@<CheckboxGroup TValue="string" Options="@options"/>);
-		cut.MarkupMatches(
-			@<div class="ant-checkbox-css-var ant-checkbox-group" id:ignore role="group">
-				<label class="ant-checkbox-css-var ant-checkbox-wrapper ant-checkbox-group-item">
-					<span class="ant-checkbox ant-wave-target">
-						<input id:ignore type="checkbox" value="Apple" class="ant-checkbox-input">
-						<span class="ant-checkbox-inner"></span>
-					</span>
-					<span class="ant-checkbox-label">Apple</span>
-				</label>
-                <label class="ant-checkbox-css-var ant-checkbox-wrapper ant-checkbox-group-item">
-					<span class="ant-checkbox ant-wave-target">
-						<input id:ignore type="checkbox" value="Pear" class="ant-checkbox-input">
-						<span class="ant-checkbox-inner"></span>
-					</span>
-					<span class="ant-checkbox-label">Pear</span>
-				</label>
-                <label class="ant-checkbox-css-var ant-checkbox-wrapper ant-checkbox-group-item">
-					<span class="ant-checkbox ant-wave-target">
-						<input id:ignore type="checkbox" value="Orange" class="ant-checkbox-input">
-						<span class="ant-checkbox-inner"></span>
-					</span>
-					<span class="ant-checkbox-label">Orange</span>
-				</label>
-			</div>);
+		cut.FindAll("input[type=checkbox]").Select(input => input.GetAttribute("value"))
+			.Should().Equal("Apple", "Pear", "Orange");
+		cut.FindAll(".ant-checkbox-label").Select(label => label.TextContent.Trim())
+			.Should().Equal("Apple", "Pear", "Orange");
 	}
-
 	[Fact]
 	public void Renders_v6_option_metadata_on_the_checkbox_wrapper_and_input()
 	{

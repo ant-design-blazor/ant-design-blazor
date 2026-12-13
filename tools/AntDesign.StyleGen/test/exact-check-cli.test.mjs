@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { createArtifact, createBaseline, writeBaseline } from '../src/baseline.mjs';
 
-const cli = join(process.cwd(), 'src', 'cli.mjs');
+const cli = fileURLToPath(new URL('../src/cli.mjs', import.meta.url));
 const css = '.ant-btn {\n  color: var(--ant-color-text);\n}\n';
 
 async function createFixture(root, value = css) {

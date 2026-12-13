@@ -26,6 +26,14 @@ namespace AntDesign
         [Parameter]
         public RenderFragment ChildContent { get; set; }
 
+        /// <summary>Classes for root, item, itemIcon and itemLabel.</summary>
+        [Parameter]
+        public IReadOnlyDictionary<string, string> ClassNames { get; set; }
+
+        /// <summary>Inline styles for root, item, itemIcon and itemLabel.</summary>
+        [Parameter]
+        public IReadOnlyDictionary<string, string> Styles { get; set; }
+
         /// <summary>
         /// Options for checkboxes
         /// </summary>
@@ -78,9 +86,17 @@ namespace AntDesign
         [Parameter]
         public bool Disabled { get; set; }
 
+        /// <summary>Input name for all checkboxes in the group.</summary>
+        [Parameter]
+        public string Name { get; set; }
+
+        /// <summary>Initial selection when Value is not supplied.</summary>
+        [Parameter]
+        public TValue[] DefaultValue { get; set; }
+
         bool ICheckboxGroup.Disabled => Disabled;
 
-        string ICheckboxGroup.NameAttributeValue => NameAttributeValue;
+        string ICheckboxGroup.NameAttributeValue => Name ?? NameAttributeValue;
 
         private TValue[] _selectedValues;
         private Func<TValue[]> _currentValue;
@@ -155,25 +171,21 @@ namespace AntDesign
             if (ChildContent is null && MixedMode == CheckboxGroupMixedMode.ChildContentFirst)
                 MixedMode = CheckboxGroupMixedMode.OptionsFirst;
 
+            Value ??= DefaultValue;
             base.OnInitialized();
 
-            if (Value != null)
+            _selectedValues = Value ?? Array.Empty<TValue>();
+            if (Value != null && Options.Value != null && Options.IsT0)
             {
-                _selectedValues = Value;
-                if (Options.IsT0)
-                {
-                    Options.AsT0.ForEach(opt => opt.Checked = opt.Value.IsIn(_selectedValues));
-                }
+                Options.AsT0.ForEach(opt => opt.Checked = opt.Value.IsIn(_selectedValues));
             }
-
-            _selectedValues ??= Array.Empty<TValue>();
         }
 
         protected override void OnValueChange(TValue[] value)
         {
             base.OnValueChange(value);
 
-            _selectedValues = value;
+            _selectedValues = value ?? Array.Empty<TValue>();
 
             if (Options.Value != null && Options.IsT0)
             {
@@ -187,9 +199,9 @@ namespace AntDesign
             }
             else
             {
-                _checkboxItems.ForEach(x =>
+                _checkboxItems?.ForEach(x =>
                 {
-                    var checkBoxValue = ((TValue)x.ItemValue).IsIn(value);
+                    var checkBoxValue = ((TValue)x.ItemValue).IsIn(_selectedValues);
                     x.SetValue(checkBoxValue);
                 });
             }

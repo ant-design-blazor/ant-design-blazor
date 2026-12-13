@@ -2,9 +2,9 @@
 
 React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs 读取两端源码并访问本地中英文文档生成。
 
-类型扫描得到 3067 个候选，其中 1393 个尚未匹配。该扫描还包含内部接口。下表独立统计英文文档从 API 标题到 Semantic DOM、Design Token 或 FAQ 前的 Property、Name 和 Shape 表格，包括通过 embed 引用的共享表格，保留子表同名行，覆盖 Icon 等外部包。
+类型扫描得到 3067 个候选，其中 1386 个尚未匹配。该扫描还包含内部接口。下表独立统计英文文档从 API 标题到 Semantic DOM、Design Token 或 FAQ 前的 Property、Name 和 Shape 表格，包括通过 embed 引用的共享表格，保留子表同名行，覆盖 Icon 等外部包。
 
-共 2121 行有效 Property，其中 490 行未找到同名参数或登记的别名（含 38 行 onXxx 事件候选），216 行已找到参数但带有类型或语义差异标记。另有 54 行 Name 或 Shape 和 183 行弃用项需分别复核。匹配只代表候选，目录内不同子组件可能同名，仍需验证归属、默认值、事件和实际行为。
+共 2121 行有效 Property，其中 480 行未找到同名参数或登记的别名（含 36 行 onXxx 事件候选），238 行已找到参数但带有类型或语义差异标记。另有 54 行 Name 或 Shape 和 183 行弃用项需分别复核。匹配只代表候选，目录内不同子组件可能同名，仍需验证归属、默认值、事件和实际行为。
 
 ## 共用能力的复核顺序
 
@@ -12,14 +12,14 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 
 - `classNames` 涉及 13 个组件
 - `styles` 涉及 13 个组件
-- `label` 涉及 9 个组件
+- `label` 涉及 8 个组件
 - `key` 涉及 7 个组件
-- `title` 涉及 6 个组件
 - `defaultOpen` 涉及 5 个组件
-- `defaultValue` 涉及 5 个组件
 - `virtual` 涉及 5 个组件
 - `clearIcon` 涉及 5 个组件
 - `tabIndex` 涉及 5 个组件
+- `items` 涉及 5 个组件
+- `title` 涉及 5 个组件
 
 ## 各组件
 
@@ -52,13 +52,11 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 | Segmented | 19 | 7 | 0 | 0 | 0 | — |
 | Statistic | 28 | 7 | 0 | 0 | 1 | — |
 | Watermark | 19 | 7 | 0 | 0 | 0 | — |
-| Checkbox | 20 | 6 | 0 | 3 | 0 | — |
 | Popover | 21 | 6 | 0 | 0 | 4 | — |
 | Progress | 23 | 6 | 0 | 0 | 2 | — |
 | Tour | 33 | 6 | 7 | 0 | 0 | — |
 | Alert | 22 | 5 | 0 | 0 | 6 | — |
 | Masonry | 13 | 5 | 0 | 0 | 0 | — |
-| Radio | 29 | 4 | 0 | 2 | 0 | — |
 | Switch | 13 | 4 | 0 | 2 | 0 | — |
 | Timeline | 14 | 4 | 0 | 0 | 6 | — |
 | Tooltip | 21 | 4 | 0 | 0 | 4 | — |
@@ -82,6 +80,7 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 | Badge | 17 | 0 | 4 | 0 | 0 | — |
 | Card | 21 | 0 | 5 | 0 | 3 | — |
 | Carousel | 15 | 0 | 1 | 3 | 1 | — |
+| Checkbox | 20 | 0 | 9 | 3 | 0 | — |
 | Divider | 10 | 0 | 0 | 0 | 2 | — |
 | Dropdown | 13 | 0 | 2 | 0 | 4 | — |
 | Empty | 4 | 0 | 0 | 0 | 1 | — |
@@ -91,6 +90,7 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 | Icon | 16 | 0 | 0 | 0 | 0 | — |
 | Image | 53 | 0 | 15 | 0 | 12 | — |
 | Menu | 45 | 0 | 10 | 0 | 0 | — |
+| Radio | 29 | 0 | 13 | 2 | 0 | — |
 | Result | 7 | 0 | 0 | 0 | 0 | — |
 | Skeleton | 21 | 0 | 10 | 0 | 0 | — |
 | Slider | 29 | 0 | 9 | 2 | 4 | — |
@@ -113,7 +113,6 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 - **Button**　autoInsertSpace
 - **Calendar**　cellRender、fullCellRender
 - **Cascader**　displayRender、expandIcon、fieldNames、optionRender、label、filter、limit、matchInputWidth、render、sort、onSearch、searchIcon
-- **Checkbox**　defaultChecked、onBlur、onFocus、defaultValue、name、title
 - **Collapse**　activeKey、destroyOnHidden、expandIconPlacement、items、forceRender、label
 - **ColorPicker**　defaultFormat、mode、panelRender、onChangeComplete、toCssString、toHex、toHexString、toHsb、toHsbString、toRgb、toRgbString
 - **ConfigProvider**　componentDisabled、componentSize、csp、getPopupContainer、getTargetContainer、iconPrefixCls、locale、popupMatchSelectWidth、popupOverflow、prefixCls、renderEmpty、virtual、warning、disabled、showEffect、triggerType
@@ -136,7 +135,6 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 - **Popover**　align、autoAdjustOverflow、color、defaultOpen、fresh、zIndex
 - **Progress**　classNames、styles、success、rounding、percentPosition、gapPlacement
 - **QRCode**　bgColor
-- **Radio**　optionType、orientation、size、label
 - **Rate**　onChange、onHoverChange
 - **Segmented**　classNames、orientation、styles、vertical、shape、name、tooltip
 - **Select**　key

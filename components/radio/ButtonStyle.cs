@@ -4,6 +4,18 @@
 
 namespace AntDesign
 {
+    public enum RadioOrientation
+    {
+        Horizontal,
+        Vertical
+    }
+
+    public enum RadioOptionType
+    {
+        Default,
+        Button
+    }
+
     public enum RadioButtonStyle
     {
         Outline,

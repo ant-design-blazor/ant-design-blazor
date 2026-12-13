@@ -20,6 +20,11 @@ Checkbox
 
 | Property | Description | Type | Default Value |
 | --- | --- | --- | --- |
+| ClassNames | CSS classes for `root`, `icon`, `label` | `IReadOnlyDictionary<string, string>` | - |
+| Styles | Inline styles for `root`, `icon`, `label` | `IReadOnlyDictionary<string, string>` | - |
+| DefaultChecked | Initial state when neither Checked nor Value is set outside a group | bool | false |
+| OnFocus | Called when the input receives focus | `EventCallback<FocusEventArgs>` | - |
+| OnBlur | Called when the input loses focus | `EventCallback<FocusEventArgs>` | - |
 | AutoFocus | get focus when component mounted                             | boolean        | false         |
 | Checked            | Specifies whether the checkbox is selected.           | boolean         |false|
 | Disabled            | Disable checkbox           | boolean         |false       |
@@ -30,11 +35,12 @@ Checkbox Group
 
 | Property | Description | Type | Default Value |
 | --- | --- | --- | --- |
-| CheckboxItems | Check box items                             | IList<AntCheckbox>        | -         |
-| Disable | Disable all checkbox                               | boolean        | false         |
-| MixedMode            | Applies only when bot `Options` and `ChildContent` is used. Allows to select which section (`Options` or `ChildContent`) will be rendered first.           | (enum)CheckboxGroupMixedMode         |ChildContentFirst       |
+| ClassNames | CSS classes for `root`, `item`, `itemIcon`, `itemLabel` | `IReadOnlyDictionary<string, string>` | - |
+| Styles | Inline styles for `root`, `item`, `itemIcon`, `itemLabel` | `IReadOnlyDictionary<string, string>` | - |
+| DefaultValue | Initial selection when `Value` is omitted | `TValue[]` | - |
+| Name | Input name shared by the checkboxes | string | - |
+| Disabled | Disable all checkbox                               | boolean        | false         |
+| MixedMode            | Applies only when both `Options` and `ChildContent` is used. Allows to select which section (`Options` or `ChildContent`) will be rendered first.           | (enum)CheckboxGroupMixedMode         |ChildContentFirst       |
 | Options            |Specifies options         | CheckboxOption[]         |-       |
-| Value | List of selected value     | IList<string>        | Array.Empty<string>()         |
+| Value | List of selected value     | `TValue[]`        | Array.Empty<string>()         |
 | ValueChanged |The callback function that is triggered when the state changes| function(checkValue)|-     |
-
-

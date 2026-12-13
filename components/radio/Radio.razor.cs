@@ -35,6 +35,10 @@ namespace AntDesign
         [Parameter]
         public TValue Value { get; set; }
 
+        /// <summary>Invoked when the user selects this radio.</summary>
+        [Parameter]
+        public EventCallback<TValue> OnChange { get; set; }
+
         /// <summary>Tooltip text for the radio.</summary>
         [Parameter]
         public string Title { get; set; }
@@ -137,52 +141,45 @@ namespace AntDesign
         private string _name;
         private bool _defaultChecked;
 
+        private bool IsButton => RadioButton || RadioGroup?.OptionType == RadioOptionType.Button;
+
         protected void SetClass()
         {
             string prefixCls = "ant-radio";
             ClassMapper
-                .If($"{prefixCls}-wrapper", () => !RadioButton)
-                .If($"{prefixCls}-button-wrapper", () => RadioButton)
-                .If($"{prefixCls}-wrapper-checked", () => Checked && !RadioButton)
-                .If($"{prefixCls}-button-wrapper-checked", () => Checked && RadioButton)
-                .If($"{prefixCls}-wrapper-disabled", () => Disabled && !RadioButton)
-                .If($"{prefixCls}-button-wrapper-disabled", () => Disabled && RadioButton)
-                .If($"{prefixCls}-wrapper-block", () => GroupBlock && !RadioButton)
-                .If($"{prefixCls}-button-wrapper-block", () => GroupBlock && RadioButton)
-                .If($"{prefixCls}-button-wrapper-in-form-item", () => RadioButton && IsInFormItem)
+                .If($"{prefixCls}-wrapper", () => !IsButton)
+                .If($"{prefixCls}-button-wrapper", () => IsButton)
+                .If($"{prefixCls}-wrapper-checked", () => Checked && !IsButton)
+                .If($"{prefixCls}-button-wrapper-checked", () => Checked && IsButton)
+                .If($"{prefixCls}-wrapper-disabled", () => Disabled && !IsButton)
+                .If($"{prefixCls}-button-wrapper-disabled", () => Disabled && IsButton)
+                .If($"{prefixCls}-wrapper-block", () => GroupBlock && !IsButton)
+                .If($"{prefixCls}-button-wrapper-block", () => GroupBlock && IsButton)
+                .If($"{prefixCls}-button-wrapper-in-form-item", () => IsButton && IsInFormItem)
                 .If($"{prefixCls}-button-wrapper-rtl", () => RTL)
                 .Add("ant-radio-css-var");
 
             _radioClassMapper
-                .If(prefixCls, () => !RadioButton)
-                .If($"{prefixCls}-checked", () => Checked && !RadioButton)
-                .If($"{prefixCls}-disabled", () => Disabled && !RadioButton)
-                .If($"{prefixCls}-button", () => RadioButton)
-                .If($"{prefixCls}-button-checked", () => Checked && RadioButton)
-                .If($"{prefixCls}-button-disabled", () => Disabled && RadioButton)
+                .If(prefixCls, () => !IsButton)
+                .If($"{prefixCls}-checked", () => Checked && !IsButton)
+                .If($"{prefixCls}-disabled", () => Disabled && !IsButton)
+                .If($"{prefixCls}-button", () => IsButton)
+                .If($"{prefixCls}-button-checked", () => Checked && IsButton)
+                .If($"{prefixCls}-button-disabled", () => Disabled && IsButton)
                 .If($"{prefixCls}-rtl", () => RTL)
-                .If("ant-wave-target", () => !RadioButton);
+                .If("ant-wave-target", () => !IsButton);
 
             _inputClassMapper
-                .If($"{prefixCls}-input", () => !RadioButton)
-                .If($"{prefixCls}-button-input", () => RadioButton);
+                .If($"{prefixCls}-input", () => !IsButton)
+                .If($"{prefixCls}-button-input", () => IsButton);
 
         }
 
         internal string SemanticClass(string slot, string baseClass)
-        {
-            if (ClassNames == null || !ClassNames.TryGetValue(slot, out var customClass) || string.IsNullOrWhiteSpace(customClass))
-                return baseClass;
-            return string.IsNullOrWhiteSpace(baseClass) ? customClass : $"{baseClass} {customClass}";
-        }
+            => SemanticSlots.ChoiceClass(RadioGroup?.ClassNames, ClassNames, slot, baseClass);
 
         internal string SemanticStyle(string slot, string baseStyle = null)
-        {
-            var customStyle = Styles != null && Styles.TryGetValue(slot, out var value) ? value : null;
-            if (string.IsNullOrWhiteSpace(baseStyle)) return customStyle;
-            if (string.IsNullOrWhiteSpace(customStyle)) return baseStyle;
-            return $"{baseStyle.Trim().TrimEnd(';')}; {customStyle}";
-        }
+            => SemanticSlots.ChoiceStyle(RadioGroup?.Styles, Styles, slot, baseStyle);
 
         internal void SetName(string name) => _name = name;
 
@@ -250,6 +247,9 @@ namespace AntDesign
             {
                 return;
             }
+
+            if (!Checked && OnChange.HasDelegate)
+                await OnChange.InvokeAsync(Value);
 
             if (RadioGroup != null)
             {

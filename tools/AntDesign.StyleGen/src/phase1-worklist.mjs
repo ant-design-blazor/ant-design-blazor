@@ -136,6 +136,8 @@ export function componentOwnerResolver(sources) {
     drawer: { API: 'Drawer', ResizableConfig: 'Drawer' },
     modal: { API: 'Modal', 'Modal.method()': 'ConfirmOptions' },
     spin: { API: 'Spin' },
+    checkbox: { Checkbox: 'Checkbox', 'Checkbox.Group': 'CheckboxGroup' },
+    radio: { 'Radio/Radio.Button': 'Radio', 'Radio.Group': 'RadioGroup', CheckboxOptionType: 'RadioOption' },
     'input-number': { API: 'InputNumber', AllowClearConfig: 'InputNumberAllowClearOptions' },
     skeleton: { 'Common API': 'Skeleton', Skeleton: 'Skeleton', SkeletonTitleProps: 'Skeleton',
       SkeletonParagraphProps: 'Skeleton', 'Skeleton.Avatar': 'SkeletonElement',
@@ -167,14 +169,17 @@ export function componentOwnerResolver(sources) {
     'API.size', 'API.percent', 'API.style', 'API.rootStyle', 'API.width', 'API.footer', 'API.onClose',
     'API.onOk', 'API.onCancel', 'Modal.method().getContainer', 'Modal.method().mask', 'Modal.method().style',
     'Modal.method().width', 'Modal.method().focusable.autoFocusButton', 'Modal.method().onOk', 'Modal.method().onCancel']);
-  const options = new Set(['TabsMore', 'ConfirmOptions', 'DialogOptionsBase', 'InputNumberAllowClearOptions',
+  const options = new Set(['RadioOption', 'CheckboxOption', 'TabsMore', 'ConfirmOptions', 'DialogOptionsBase', 'InputNumberAllowClearOptions',
     'TypographyActionsConfig', 'TypographyCopyableConfig', 'TypographyEditableConfig', 'TypographyEllipsisConfig',
     'TypographyShimmerConfig']);
   const inheritedTypes = {
     ConfirmOptions: 'DialogOptionsBase', InputNumber: 'AntInputComponentBase',
+    Checkbox: 'AntInputBoolComponentBase', CheckboxGroup: 'AntInputComponentBase', RadioGroup: 'AntInputComponentBase',
     Text: 'TypographyBase', Paragraph: 'TypographyBase', Title: 'TypographyBase'
   };
   const componentShapes = {
+    checkbox: ['onChange', 'options', 'value', 'style'],
+    radio: ['onChange', 'options', 'value', 'style', 'buttonStyle', 'optionType'],
     'input-number': ['allowClear', 'controls', 'formatter', 'parser', 'defaultValue', 'value', 'step', 'onChange', 'onStep'],
     skeleton: ['avatar', 'paragraph', 'title', 'size', 'width'],
     splitter: ['collapsible', 'onResize', 'onResizeStart', 'onResizeEnd', 'onCollapse', 'size', 'defaultSize', 'min', 'max'],
@@ -198,7 +203,9 @@ export function componentOwnerResolver(sources) {
   return (name, { heading, key }) => {
     // The standalone ClosableType object is not a Modal instance.
     if (name === 'modal' && heading === 'ClosableType') return { target: null, shape: false };
-    const owner = owners[name]?.[heading];
+    // The Checkbox.Group table also documents per-option fields.
+    const owner = name === 'checkbox' && heading === 'Checkbox.Group' && ['title', 'className', 'style'].includes(key)
+      ? 'CheckboxOption' : owners[name]?.[heading];
     if (!owner) return null;
     const path = heading + '.' + key;
     if (owner === 'TypographyShimmerConfig' && key === 'duration') {
@@ -229,6 +236,10 @@ async function collect(root, upstream, url) {
     AntDomComponentBase: 'core/Base/AntDomComponentBase.cs', Drawer: 'drawer/Drawer.razor.cs', Spin: 'spin/Spin.razor.cs',
     AntInputComponentBase: 'core/Base/AntInputComponentBase.cs', InputNumber: 'input-number/InputNumber.razor.cs',
     InputNumberAllowClearOptions: 'input-number/InputNumberStepEventArgs.cs',
+    AntInputBoolComponentBase: 'core/Base/AntInputBoolComponentBase.cs',
+    Checkbox: 'checkbox/Checkbox.razor.cs', CheckboxGroup: 'checkbox/CheckboxGroup.razor.cs',
+    CheckboxOption: 'checkbox/CheckBoxOption.cs', Radio: 'radio/Radio.razor.cs', RadioGroup: 'radio/RadioGroup.razor.cs',
+    RadioOption: 'radio/RadioOption.cs',
     Skeleton: 'skeleton/Skeleton.razor.cs', SkeletonElement: 'skeleton/SkeletonElement.razor.cs',
     Splitter: 'splitter/Splitter.razor.cs', SplitterPanel: 'splitter/SplitterPanel.cs',
     Text: 'typography/Text.cs', Paragraph: 'typography/Paragraph.cs', Title: 'typography/Title.cs',

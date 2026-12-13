@@ -1,5 +1,21 @@
 ﻿@inherits AntDesignTestBase
 @code {
+    [Fact]
+    public void Unbound_checkbox_uses_default_once_and_notifies_focus_changes()
+    {
+        var events = new List<string>();
+        var cut = Render(@<Checkbox DefaultChecked OnFocus='() => events.Add("focus")' OnBlur='() => events.Add("blur")'>A</Checkbox>);
+        var input = cut.Find("input");
+        input.HasAttribute("checked").Should().BeTrue();
+        input.Focus();
+        input.Change(false);
+        input.Blur();
+        events.Should().Equal("focus", "blur");
+        cut.Find("input").HasAttribute("checked").Should().BeFalse();
+        var bound = Render(@<Checkbox DefaultChecked Checked="false">B</Checkbox>);
+        bound.Find("input").HasAttribute("checked").Should().BeFalse();
+    }
+
 	[Fact]
 	public void Renders_basic_checkbox()
 	{
@@ -8,7 +24,6 @@
 			@<label class="ant-checkbox-css-var ant-checkbox-wrapper">
 				<span class="ant-checkbox ant-wave-target">
 					<input id:ignore type="checkbox" class="ant-checkbox-input">
-					<span class="ant-checkbox-inner"></span>
 				</span>
 				<span class="ant-checkbox-label">Test</span>
 			</label>);
@@ -22,7 +37,7 @@
 		var cut = Render(@<Checkbox ClassNames="classNames" Styles="styles">Custom</Checkbox>);
 
 		cut.Find("label.custom-root").GetAttribute("style").Should().Contain("margin: 4px");
-		cut.Find(".ant-checkbox-inner.custom-icon").GetAttribute("style").Should().Contain("border-radius: 6px");
+		cut.Find(".ant-checkbox.custom-icon").GetAttribute("style").Should().Contain("border-radius: 6px");
 		cut.Find(".ant-checkbox-label.custom-label").GetAttribute("style").Should().Contain("color: blue");
 	}
 

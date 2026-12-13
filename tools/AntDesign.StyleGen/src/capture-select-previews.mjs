@@ -21,6 +21,16 @@ const { build } = await require('tailwindcss').compile(`
 const docsBase = build([]);
 const keys = ['auto-complete', 'cascader', 'tree-select', 'select', 'date-picker', 'time-picker'];
 const additional = {
+  checkbox: { control: 'ant-checkbox-wrapper', target: 'ant-checkbox-label', width: 122, height: 38,
+    slots: ['ant-checkbox-wrapper', 'ant-checkbox', 'ant-checkbox-input', 'ant-checkbox-label'] },
+  'checkbox-group': { component: 'checkbox', demo: '_semantic_group', control: 'ant-checkbox-group',
+    target: 'ant-checkbox-label', width: 182, height: 38,
+    slots: ['ant-checkbox-group', 'ant-checkbox-wrapper', 'ant-checkbox', 'ant-checkbox-input', 'ant-checkbox-label'] },
+  radio: { control: 'ant-radio-wrapper', target: 'ant-radio-label', width: 106, height: 38,
+    slots: ['ant-radio-wrapper', 'ant-radio', 'ant-radio-input', 'ant-radio-label'] },
+  'radio-group': { component: 'radio', demo: '_semantic_group', control: 'ant-radio-group',
+    target: 'ant-radio-label', width: 182, height: 38,
+    slots: ['ant-radio-group', 'ant-radio-wrapper', 'ant-radio', 'ant-radio-input', 'ant-radio-label'] },
   'input-number': { control: 'ant-input-number', target: 'ant-input-number-clear-icon', width: 216, height: 96,
     slots: ['ant-input-number', 'ant-input-number-input', 'ant-input-number-prefix', 'ant-input-number-suffix',
       'ant-input-number-clear-icon', 'ant-input-number-actions', 'ant-input-number-action', 'ant-input-number-mode-spinner'] },
@@ -97,7 +107,7 @@ const bundle = await esbuild.build({
       build.onResolve({ filter: /^antd$/ }, () => ({ path: resolve(source, 'components/index.ts') }));
       build.onResolve({ filter: /\/(?:SemanticPreview|useLocale)$/ }, args => {
         if (args.importer.endsWith('SelectSemanticTemplate.tsx') || args.importer.endsWith('date-picker/demo/_semantic.tsx')
-          || /\/(input|mentions|color-picker|image|float-button|tag|tour|transfer|menu|tabs|slider|modal|drawer|spin|input-number|skeleton|splitter|typography)\/demo\/_semantic(_input|_group|_element)?\.tsx$/.test(args.importer)) {
+          || /\/(input|mentions|color-picker|image|float-button|tag|tour|transfer|menu|tabs|slider|modal|drawer|spin|input-number|skeleton|splitter|typography|radio|checkbox)\/demo\/_semantic(_input|_group|_element)?\.tsx$/.test(args.importer)) {
           return { path: args.path, namespace: 'host' };
         }
       });
@@ -183,7 +193,7 @@ try {
       }
       await page.evaluate(async () => { await document.fonts.ready; });
       await new Promise(resolve => setTimeout(resolve, 900));
-      if (['tag', 'tag-group', 'transfer', 'tour', 'tabs', 'slider', 'menu', 'input-number', 'skeleton', 'skeleton-element', 'splitter', 'typography'].includes(key) && side === 'react') {
+      if (['tag', 'tag-group', 'transfer', 'tour', 'tabs', 'slider', 'menu', 'input-number', 'skeleton', 'skeleton-element', 'splitter', 'typography', 'checkbox', 'checkbox-group', 'radio', 'radio-group'].includes(key) && side === 'react') {
         await page.$eval('main', (host, selector, [x, y]) => {
           const box = host.querySelector('.' + selector).getBoundingClientRect();
           host.style.left = parseFloat(host.style.left) + x - (box.x - Math.round(box.x)) + 'px';

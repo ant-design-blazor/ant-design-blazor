@@ -1,0 +1,13 @@
+@using AntDesign.Docs.Components
+
+<SemanticDomPreview Component="checkbox" NodesOverride="@_markers.ChoiceGroupNodes(Language)">
+    <CheckboxGroup TValue="string" Options="_options" DefaultValue="_initial"
+                   ClassNames="_markers.Classes" Styles="_markers.Styles" />
+</SemanticDomPreview>
+
+@code {
+    [CascadingParameter(Name = "DocumentationLanguage")] public string Language { get; set; }
+    private readonly SemanticMarkers _markers = new("checkbox");
+    private readonly string[] _options = { "Apple", "Pear" };
+    private readonly string[] _initial = { "Apple" };
+}

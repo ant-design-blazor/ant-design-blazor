@@ -3,10 +3,10 @@
 @inherits AntInputComponentBase<TValue>
 
 <CascadingValue Value="this" IsFixed="@true">
-	<CascadingValue Value="Block" Name="GroupBlock" IsFixed="@true">
+	<CascadingValue Value="Block" Name="GroupBlock">
 	<CascadingValue Value="@(FormItem != null)" Name="IsInFormItem" IsFixed="@true">
 	<CascadingValue Value="true" Name="InGroup" IsFixed>
-        <div class="@ClassMapper.Class" style="@Style" id="@Id" role="radiogroup" @ref="Ref">
+        <div class="@SemanticSlots.Class(ClassNames, "root", ClassMapper.Class)" style="@SemanticSlots.Style(Styles, "root", Style)" id="@Id" role="radiogroup" @ref="Ref">
 			@if (Options.Value != null)
 			{
 				if (Options.IsT0)
@@ -22,7 +22,7 @@
 					{
                         <Radio Value="radio.Value" RadioButton="IsButton" Disabled="radio.Disabled || Disabled"
                                Class="@radio.ClassName" Style="@radio.Style" Title="@radio.Title"
-                               Id="@radio.Id" Required="@radio.Required">@radio.Label</Radio>
+                               Id="@radio.Id" Required="@radio.Required" OnChange="@radio.OnChange">@radio.Label</Radio>
 					}
 				}
 			}

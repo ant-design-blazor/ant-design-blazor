@@ -18,6 +18,6 @@
     </span>
     @if (ChildContent != null)
     {
-        <span class="@SemanticClass("label", RadioButton ? "ant-radio-button-label" : "ant-radio-label")" style="@SemanticStyle("label")">@ChildContent</span>
+        <span class="@SemanticClass("label", IsButton ? "ant-radio-button-label" : "ant-radio-label")" style="@SemanticStyle("label")">@ChildContent</span>
     }
 </label>

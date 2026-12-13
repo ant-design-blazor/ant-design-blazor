@@ -11,6 +11,26 @@ internal static class SemanticSlots
     internal static string Style(IReadOnlyDictionary<string, string> slots, string name, string initial = null)
         => Merge(slots, name, initial, ";");
 
+    // Choice groups address their children's root, icon and label as item, itemIcon and itemLabel.
+    internal static string ChoiceClass(IReadOnlyDictionary<string, string> group, IReadOnlyDictionary<string, string> item,
+        string slot, string initial)
+        => Class(item, slot, Class(group, ChoiceSlot(slot), initial));
+
+    internal static string ChoiceStyle(IReadOnlyDictionary<string, string> group, IReadOnlyDictionary<string, string> item,
+        string slot, string inline)
+    {
+        var style = Style(item, slot, Style(group, ChoiceSlot(slot)));
+        if (string.IsNullOrWhiteSpace(inline)) return style;
+        return string.IsNullOrWhiteSpace(style) ? inline : $"{style.TrimEnd(';')}; {inline}";
+    }
+
+    private static string ChoiceSlot(string slot) => slot switch
+    {
+        "icon" => "itemIcon",
+        "label" => "itemLabel",
+        _ => "item"
+    };
+
     private static string Merge(IReadOnlyDictionary<string, string> slots, string name, string initial, string separator)
     {
         if (slots == null || !slots.TryGetValue(name, out var value) || string.IsNullOrWhiteSpace(value))

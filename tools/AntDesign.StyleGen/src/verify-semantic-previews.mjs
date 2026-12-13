@@ -85,7 +85,7 @@ async function inspectControl(component, instance = 0) {
     }
   };
 
-  if (['menu', 'tabs', 'slider', 'drawer', 'modal', 'spin', 'input-number', 'skeleton', 'splitter', 'typography'].includes(component)) {
+  if (['menu', 'tabs', 'slider', 'drawer', 'modal', 'spin', 'input-number', 'skeleton', 'splitter', 'typography', 'checkbox', 'radio'].includes(component)) {
     const get = selector => content.querySelector(selector);
     const items = () => [...root.querySelectorAll('li[data-semantic-node]')];
     const verify = async (mode, count) => {
@@ -102,6 +102,30 @@ async function inspectControl(component, instance = 0) {
       }
       await checkSlots(items(), mode, () => true);
     };
+    if (component === 'checkbox' || component === 'radio') {
+      const group = !!instance;
+      const mode = group ? component + '-group' : component;
+      const inputs = [...content.querySelectorAll('input[type=' + component + ']')];
+      const selected = () => inputs.map(input => Number(input.checked)).join('');
+      const checkedItems = () => content.querySelectorAll('.ant-' + component + '-wrapper-checked').length;
+      if (selected() !== (group ? '10' : '0')) throw new Error(mode + ' wrong initial selection');
+      const expected = group && component === 'radio' ? '01' : group ? '11' : '1';
+      inputs.at(-1).click();
+      const updated = () => selected() === expected && checkedItems() === (expected === '11' ? 2 : 1);
+      await waitFor(updated, mode + ' selection');
+      await verify(mode, group ? 4 : 3);
+      if (!updated()) throw new Error(mode + ' lost selection while highlighting');
+      if (group) {
+        for (const item of items()) {
+          const n = item.dataset.semanticNode === 'root' ? 1 : 2;
+          if (content.querySelectorAll(item.dataset.selector).length !== n) throw new Error(mode + ' target count');
+        }
+        inputs[0].click();
+        await waitFor(() => selected() === (component === 'radio' ? '10' : '01') && checkedItems() === 1,
+          mode + ' second selection');
+      }
+      return checked;
+    }
     if (component === 'input-number') {
       await verify(component, 7);
       const fields = content.querySelectorAll('input');
@@ -910,9 +934,9 @@ try {
           { visible: true, timeout: 10000 });
       }
       data = await page.evaluate(inspectPreview);
-      if (['select', 'cascader', 'tree-select', 'auto-complete', 'date-picker', 'time-picker', 'input', 'mentions', 'color-picker', 'popover', 'image', 'float-button', 'carousel', 'tag', 'tour', 'transfer', 'menu', 'tabs', 'slider', 'drawer', 'modal', 'spin', 'input-number', 'skeleton', 'splitter', 'typography'].includes(name)) {
+      if (['select', 'cascader', 'tree-select', 'auto-complete', 'date-picker', 'time-picker', 'input', 'mentions', 'color-picker', 'popover', 'image', 'float-button', 'carousel', 'tag', 'tour', 'transfer', 'menu', 'tabs', 'slider', 'drawer', 'modal', 'spin', 'input-number', 'skeleton', 'splitter', 'typography', 'checkbox', 'radio'].includes(name)) {
         checkedSlots = await page.evaluate(inspectControl, name);
-        if (name === 'float-button' || name === 'tag' || name === 'skeleton') {
+        if (name === 'float-button' || name === 'tag' || name === 'skeleton' || name === 'checkbox' || name === 'radio') {
           checkedSlots.push(...await page.evaluate(inspectControl, name, 1));
           if (name === 'float-button') await checkFloatButtonDemos(page);
         }

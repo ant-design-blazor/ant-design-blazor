@@ -9,6 +9,7 @@ using System.Linq.Expressions;
 using System.Threading.Tasks;
 using AntDesign.Internal;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 
 namespace AntDesign
 {
@@ -70,13 +71,36 @@ namespace AntDesign
 
         private bool IsDisabled => IsFromOptions ? Disabled : Disabled || (CheckboxGroup?.Disabled ?? false);
 
+        /// <summary>Initial state for an unbound checkbox outside a group.</summary>
+        [Parameter]
+        public bool DefaultChecked { get; set; }
+
+        /// <summary>Fires when the native checkbox receives focus.</summary>
+        [Parameter]
+        public EventCallback<FocusEventArgs> OnFocus { get; set; }
+
+        /// <summary>Fires when the native checkbox loses focus.</summary>
+        [Parameter]
+        public EventCallback<FocusEventArgs> OnBlur { get; set; }
+
+        private bool _hasExplicitValue;
         private Dictionary<string, object> _attributes;
+
+        public override Task SetParametersAsync(ParameterView parameters)
+        {
+            _hasExplicitValue = parameters.TryGetValue<bool>(nameof(Checked), out _)
+                || parameters.TryGetValue<bool>(nameof(Value), out _);
+            return base.SetParametersAsync(parameters);
+        }
 
         [CascadingParameter(Name = "PrefixCls")]
         private string CascadingPrefixCls { get; set; }
 
         protected override void OnInitialized()
         {
+            if (!_hasExplicitValue && CheckboxGroup == null && DefaultChecked)
+                Checked = true;
+
             base.OnInitialized();
             if (!string.IsNullOrWhiteSpace(CascadingPrefixCls))
                 _prefixCls = CascadingPrefixCls;
@@ -127,19 +151,10 @@ namespace AntDesign
         private string _prefixCls = "ant-checkbox";
 
         internal string SemanticClass(string slot, string baseClass)
-        {
-            if (ClassNames == null || !ClassNames.TryGetValue(slot, out var customClass) || string.IsNullOrWhiteSpace(customClass))
-                return baseClass;
-            return string.IsNullOrWhiteSpace(baseClass) ? customClass : $"{baseClass} {customClass}";
-        }
+            => SemanticSlots.ChoiceClass(CheckboxGroup?.ClassNames, ClassNames, slot, baseClass);
 
         internal string SemanticStyle(string slot, string baseStyle = null)
-        {
-            var customStyle = Styles != null && Styles.TryGetValue(slot, out var value) ? value : null;
-            if (string.IsNullOrWhiteSpace(baseStyle)) return customStyle;
-            if (string.IsNullOrWhiteSpace(customStyle)) return baseStyle;
-            return $"{baseStyle.Trim().TrimEnd(';')}; {customStyle}";
-        }
+            => SemanticSlots.ChoiceStyle(CheckboxGroup?.Styles, Styles, slot, baseStyle);
 
         protected void SetClass()
         {

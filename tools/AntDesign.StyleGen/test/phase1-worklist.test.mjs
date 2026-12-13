@@ -158,3 +158,21 @@ test('Numeric fields, skeletons, splitter panels and text configs stay on their 
   assert.equal(target('typography', 'editable', 'onStart'), 'TypographyEditableConfig.OnStart');
   assert.equal(target('typography', 'copyable', 'onStart'), null);
 });
+
+test('Choice group slots, option fields and event handlers resolve on their own types', () => {
+  const resolve = componentOwnerResolver({
+    Checkbox: 'public class Checkbox {\n  [Parameter] public string Styles { get; set; }\n}',
+    CheckboxGroup: 'public class CheckboxGroup<TValue> {\n  [Parameter] public string Name { get; set; }\n}',
+    CheckboxOption: 'public class CheckboxOption<TValue> {\n  public string Title { get; set; }\n}',
+    RadioGroup: 'public class RadioGroup<TValue> {\n  [Parameter] public object OnChange { get; set; }\n}',
+    RadioOption: 'public class RadioOption<TValue> {\n  public string Label { get; set; }\n}'
+  });
+  const checkbox = key => resolve('checkbox', { heading: 'Checkbox.Group', key });
+  const option = key => resolve('radio', { heading: 'CheckboxOptionType', key });
+  assert.equal(checkbox('name').target, 'CheckboxGroup.Name');
+  assert.equal(checkbox('styles').target, null);
+  assert.equal(checkbox('title').target, 'CheckboxOption.Title');
+  assert.equal(option('onChange').target, null);
+  assert.equal(option('label').target, 'RadioOption.Label');
+  assert.equal(resolve('radio', { heading: 'Radio.Group', key: 'onChange' }).shape, true);
+});

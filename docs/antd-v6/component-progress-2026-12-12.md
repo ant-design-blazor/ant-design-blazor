@@ -136,6 +136,13 @@
 - 修订 API 所属类型与别名后，待定位从 548 行降到 490 行，其中 38 行为事件候选。已匹配但形态或语义待核的从 152 行增至 216 行。InputNumber 仍需核实 stringMode 的精度语义和引用方法。Typography 还缺 copyable.format、ellipsis.tooltip 与 ellipsis.onEllipsis 的映射。Skeleton、Splitter 的参数均有候选，分别有 10 和 12 行标记差异。接下来优先核对组预览、Form、Notification 与 DatePicker。
 - .NET 11 Release 单进程增量构建通过，有警告，本轮关闭分析器并保留源生成。Splitter 卸载测试改由渲染器调度，保留 5 秒限时。3,179 项定向测试和 271 项 StyleGen 测试通过，144 个中英文 SSR 路由结构检查未报错。干净构建和完整回归尚未执行。复现命令见 [第一阶段同步顺序](phase1-execution.md)。
 
+## 2026-12-13 Checkbox.Group 与 Radio.Group
+
+- 补齐 Checkbox.Group 的 Name、DefaultValue，以及 Radio.Group 的 Orientation、OptionType；Radio 单项增加选择回调。分组和单项均支持 React v6 的语义 ClassNames、Styles，并按 item、itemIcon、itemLabel 作用于真实子节点，原有 Blazor 属性继续可用。
+- 两种语言加入真实组件组成的分组预览。浏览器在英文浅色、中文暗色紧凑下分别验证 Checkbox 和 Radio 单体/分组：每种模式 332 次节点状态检查，覆盖选择变化、类名和内联样式高亮、取消恢复；组预览 4 个语义节点均命中。
+- .NET 11 Release Checkbox/Radio 定向测试 52 项通过；StyleGen 全套 272 项通过；文档重新构建并重启 5945 端口，144 个双语 SSR 页面 API/语义/Token 锚点扫描无待查页面。生成清单中 API 未定位由 490 行降至 480 行，语义差异标记为 238 行；Checkbox 有 20 项、Radio 有 29 项需继续核对形态或其他 API 行为。此批未宣称完整 API 或视觉同步。
+- 复现命令：`dotnet test tests/AntDesign.Tests -f net11.0 -c Release --filter 'FullyQualifiedName~.Checkbox.|FullyQualifiedName~.Radio.'`；`ANTD_PATH=/private/tmp/antd-v6-673-src node --test tools/AntDesign.StyleGen/test/*.test.mjs`；`DOCS_THEME=light ... verify-semantic-previews.mjs http://127.0.0.1:5945 --headless en-US checkbox radio` 及 `DOCS_THEME=dark-compact` 的 `zh-CN` 命令。干净构建和完整回归尚未执行。
+
 ## 中英文页面清单
 
 两种语言各 72 个组件，示例数按唯一示例 id 计数，含语义示例。API 列仅表示首屏锚点，Token 列按表格实际行数统计。上述四列的中英文结果一致。节点命中和固定高亮为英文浏览器记录（六个选择器、四个输入及浮层组件、Image、FloatButton、Carousel、Tag、Tour、Transfer、Menu、Tabs、Slider、Drawer、Modal、Spin、InputNumber、Skeleton、Splitter 和 Typography 包含双语条件状态复测），分母分别是预览中列出的节点数和抽测的预览数。多个预览重复使用同一节点时分别统计。未命中列出节点名，需切换状态或打开浮层进一步验证。表中 — 表示上游未要求独立预览。所有组件仍需完整 API、主题与视觉验收。
@@ -156,7 +163,7 @@
 | Card | 16 | 有 | 12/12 | 2/2 | 13 | 22 | 逐例核对交互和样式 |
 | Carousel | 7 | 有 | 7/7 | 1/1 | 7 | 7 | 本地预览对照上游 arrows。已测翻页、主题切换和容器变化，待核纵向、RTL 和手势 |
 | Cascader | 23 | 有 | 13/13 | 1/1 | 8 | 32 | 含单选 10/10 和多选 13/13。待核搜索、异步加载和键盘 |
-| Checkbox | 17 | 有 | 3/3 | 1/1 | 0 | 26 | 独立项已抽测，组预览待接入 |
+| Checkbox | 20 | 有 | 3/3 | 1/1 | 0 | 26 | 组预览已补，独立项与分组 7/7 语义节点已测；逐例核对其他 API 行为 |
 | Collapse | 14 | 有 | 5/5 | 1/1 | 10 | 23 | 已复测高度动画和交互 |
 | ColorPicker | 9 | 有 | 6/6 | 1/1 | 0 | 46 | 已验证触发器和 popup.container，待核弹层内主题切换 |
 | ConfigProvider | 6 | 有 | — | — | 0 | 0 | 逐例核对交互和样式 |
@@ -188,7 +195,7 @@
 | Popover | 7 | 有 | 5/5 | 1/1 | 2 | 13 | 已验证五处语义覆盖，待核嵌套主题和边界翻转 |
 | Progress | 14 | 有 | 5/5 | 1/1 | 6 | 15 | 逐例核对交互和样式 |
 | QRCode | 14 | 有 | 2/2 | 1/1 | 0 | 10 | 已同步 10 个全局引用 |
-| Radio | 22 | 有 | 3/3 | 1/1 | 14 | 29 | 独立项已抽测，组预览待接入 |
+| Radio | 29 | 有 | 3/3 | 1/1 | 14 | 29 | 组预览已补，独立项与分组 7/7 语义节点已测；逐例核对其他 API 行为 |
 | Rate | 9 | 有 | — | — | 6 | 6 | 逐例核对交互和样式 |
 | Result | 12 | 有 | 6/6 | 1/1 | 4 | 14 | 逐例核对交互和样式 |
 | Segmented | 10 | 有 | 4/4 | 1/1 | 8 | 24 | 切换与语义高亮已实测 |
