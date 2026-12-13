@@ -277,28 +277,40 @@ namespace AntDesign
 
         private Task Remove(NotificationConfig option)
         {
-            if (option.Duration > 0)
+            var duration = option.RemainingDuration ?? option.Duration ?? 0;
+            if (duration > 0)
             {
                 var cts = new CancellationTokenSource();
                 option.Cts = cts;
-
-                var task = Task.Delay(TimeSpan.FromSeconds(option.Duration.Value), cts.Token);
-
-                return task.ContinueWith((result) =>
+                var stopwatch = Stopwatch.StartNew();
+                var total = option.Duration ?? duration;
+                var startingProgress = option.ProgressValue;
+                return Task.Run(async () =>
                 {
-                    if (!cts.IsCancellationRequested)
+                    try
                     {
-                        RemoveItem(option);
+                        while (true)
+                        {
+                            var elapsed = stopwatch.Elapsed.TotalSeconds;
+                            var remaining = duration - elapsed;
+                            if (remaining <= 0) break;
+                            await Task.Delay(TimeSpan.FromMilliseconds(Math.Min(50, remaining * 1000)), cts.Token);
+                            option.ProgressValue = Math.Max(0, startingProgress - 100 * stopwatch.Elapsed.TotalSeconds / total);
+                            await InvokeAsync(StateHasChanged);
+                        }
+                        option.ProgressValue = 0;
+                        await RemoveItem(option);
                     }
-                }, TaskScheduler.Current);
-            }
-            else
-            {
-                return new Task(() =>
-                {
-                    RemoveItem(option);
+                    catch (OperationCanceledException)
+                    {
+                        var elapsed = stopwatch.Elapsed.TotalSeconds;
+                        option.RemainingDuration = Math.Max(0, duration - elapsed);
+                        option.ProgressValue = Math.Max(0, startingProgress - 100 * elapsed / total);
+                        await InvokeAsync(StateHasChanged);
+                    }
                 });
             }
+            return Task.CompletedTask;
         }
 
         private Task RemoveItem(NotificationConfig option)
@@ -358,6 +370,7 @@ namespace AntDesign
         {
             if (item.Config.PauseOnHover != false && item.Config.Duration > 0)
             {
+                item.Config.RemainingDuration ??= item.Config.Duration;
                 await Remove(item.Config);
             }
         }

@@ -93,6 +93,6 @@
 
     @if (Config.ShowProgress == true)
     {
-        <progress class="@GetSemanticClass("progress", $"{ClassPrefix}-notice-progress")" style="@GetSemanticStyle("progress")" value="100" max="100"></progress>
+        <progress class="@GetSemanticClass("progress", $"{ClassPrefix}-notice-progress")" style="@GetSemanticStyle("progress")" value="@Config.ProgressValue" max="100"></progress>
     }
 </div>

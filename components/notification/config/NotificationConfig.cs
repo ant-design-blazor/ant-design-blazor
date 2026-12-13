@@ -18,6 +18,10 @@ namespace AntDesign
         /// </summary>
         internal string AnimationClass { get; set; } = AnimationType.Enter;
 
+        internal double? RemainingDuration { get; set; }
+
+        internal double ProgressValue { get; set; } = 100;
+
         /// <summary>
         /// 自定义关闭按钮
         /// </summary>

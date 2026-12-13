@@ -40,6 +40,7 @@ public sealed class SemanticDomStructureTests : AntDesignTestBase
                 NotificationType = NotificationType.Success,
                 Duration = 0,
                 ShowProgress = true,
+                ProgressValue = 37,
                 Btn = builder => builder.AddContent(0, "My Button"),
                 Closable = true,
                 Role = "status",
@@ -60,7 +61,7 @@ public sealed class SemanticDomStructureTests : AntDesignTestBase
         Assert.NotNull(cut.Find(".ant-notification-close-icon"));
         Assert.Contains("outline: 1px solid red", cut.Find(".ant-notification-notice").GetAttribute("style"));
         Assert.Contains("accent-color: red", cut.Find("progress.ant-notification-notice-progress").GetAttribute("style"));
-        Assert.NotNull(cut.Find("progress.ant-notification-notice-progress[value='100'][max='100']"));
+        Assert.NotNull(cut.Find("progress.ant-notification-notice-progress[value='37'][max='100']"));
 
         var nonClosable = RenderComponent<NotificationItem>(parameters => parameters
             .Add(x => x.Config, new NotificationConfig { Message = "No close", Description = "Persistent", Duration = 0, Closable = false }));
