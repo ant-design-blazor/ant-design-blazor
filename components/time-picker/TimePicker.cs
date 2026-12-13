@@ -16,7 +16,7 @@ namespace AntDesign
     */
     [Documentation(DocumentationCategory.Components, DocumentationType.DataEntry, "https://gw.alipayobjects.com/zos/alicdn/h04Zsl98I/TimePicker.svg", Title = "TimePicker", SubTitle = "时间选择框")]
 
-    public class TimePicker<TValue> : DatePicker<TValue>
+    public partial class TimePicker<TValue> : DatePicker<TValue>
     {
         public TimePicker()
         {

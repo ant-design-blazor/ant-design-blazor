@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Components.Web;
 
 namespace AntDesign.Internal
 {
-    public class Element : AntDomComponentBase
+    public partial class Element : AntDomComponentBase
     {
         [Parameter]
         public string HtmlTag { get; set; }

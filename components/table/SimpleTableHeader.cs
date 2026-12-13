@@ -4,7 +4,7 @@
 
 namespace AntDesign
 {
-    public class SimpleTableHeader : ActionColumn
+    public partial class SimpleTableHeader : ActionColumn
     {
         protected override void OnInitialized()
         {
