@@ -22,13 +22,17 @@
     @RenderBody()
   </app>
   @{
-#if NET5_0_OR_GREATER
-  var polyfillPath = "_framework/blazor.polyfill.min.js";
-#else
-    var polyfillPath = "https://raw.githubusercontent.com/Daddoon/Blazor.Polyfill@3.0.8/Publish/Blazor.Polyfill.Publish/blazor.polyfill.min.js";
+  var polyfillPath = string.Empty;
+#if NET5_0 || NET6_0
+  polyfillPath = "_framework/blazor.polyfill.min.js";
+#elif !NET7_0_OR_GREATER
+    polyfillPath = "https://raw.githubusercontent.com/Daddoon/Blazor.Polyfill@3.0.8/Publish/Blazor.Polyfill.Publish/blazor.polyfill.min.js";
 #endif
   }
+  @if (!string.IsNullOrEmpty(polyfillPath))
+  {
   <script src="@polyfillPath"></script>
+  }
   <script src="_content/AntDesign.Charts/g2plot.min.js"></script>
   <script src="_content/AntDesign.Charts/ant-design-charts-blazor.js"></script>
   @* <script src="_content/AntDesign/js/ant-design-blazor.js"></script> *@

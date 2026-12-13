@@ -9,7 +9,7 @@ namespace AntDesign
 #if NET6_0_OR_GREATER
     [CascadingTypeParameter(nameof(TItem))]
 #endif
-    public class DirectoryTree<TItem> : Tree<TItem>
+    public partial class DirectoryTree<TItem> : Tree<TItem>
     {
         public DirectoryTree()
         {

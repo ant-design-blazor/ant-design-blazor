@@ -28,6 +28,8 @@ namespace AntDesign
     {
         protected readonly IInputMaskConverter InputMaskConverter = new DateTimeInputMaskConverter();
         DateTime? IDatePicker.HoverDateTime { get; set; }
+        bool IDatePicker.IsRangeSelectionActive => HasActiveRangeSelection;
+        protected virtual bool HasActiveRangeSelection => true;
         private TValue _swpValue;
 
         internal const int START_PICKER_INDEX = 0;
@@ -367,7 +369,11 @@ namespace AntDesign
         /// Function to determine if a provided date should be disabled
         /// </summary>
         [Parameter]
-        public virtual Func<DateTime, bool> DisabledDate { get; set; } = null;
+        public virtual Func<DateTime, DatePickerDisabledDateInfo, bool> DisabledDate { get; set; }
+
+        /// <summary>Legacy single-argument disabled-date callback.</summary>
+        [Parameter]
+        public Func<DateTime, bool> DisabledDateLegacy { get; set; }
 
         /// <summary>
         /// Function to determine if a hours in a date should be disabled
@@ -417,6 +423,18 @@ namespace AntDesign
         /// <default value="false" />
         [Parameter]
         public bool Use12Hours { get; set; }
+
+        /// <summary>Interval between hours in the time panel.</summary>
+        [Parameter]
+        public int HourStep { get; set; } = 1;
+
+        /// <summary>Interval between minutes in the time panel.</summary>
+        [Parameter]
+        public int MinuteStep { get; set; } = 1;
+
+        /// <summary>Interval between seconds in the time panel.</summary>
+        [Parameter]
+        public int SecondStep { get; set; } = 1;
 
         /// <summary>
         /// When true, will show week column in date panel
@@ -560,6 +578,12 @@ namespace AntDesign
                 await Js.InvokeVoidAsync(JSInteropConstants.AddPreventKeys, _inputStart.Ref, new[] { "ArrowUp", "ArrowDown" });
             }
 
+            await RefreshRangeInputPosition();
+
+        }
+
+        protected async Task RefreshRangeInputPosition()
+        {
             if (_needRefresh && IsRange)
             {
                 if (_inputStart.IsOnFocused)
@@ -586,11 +610,13 @@ namespace AntDesign
                     _activeBarStyle = "display: none";
                 }
 
+                await RefreshRangePanelPositionAsync();
                 RefreshComponentState();
+                _needRefresh = false;
             }
-
-            _needRefresh = false;
         }
+
+        protected virtual Task RefreshRangePanelPositionAsync() => Task.CompletedTask;
 
         protected override void Dispose(bool disposing)
         {
@@ -793,14 +819,22 @@ namespace AntDesign
                 {
                     if (!HasTimeInput)
                     {
-                        if (IsValidRange(date, index))
+                        var otherIndex = Math.Abs(index - 1);
+                        if (_pickerStatus[otherIndex].SelectedValue is DateTime otherDate)
                         {
-                            ChangeValue(date, index, false);
-
-                            var otherIndex = Math.Abs(index - 1);
-                            if (_pickerStatus[otherIndex].SelectedValue is not null)
+                            if (IsValidRange(date, index))
                             {
-                                ChangeValue(_pickerStatus[otherIndex].SelectedValue.Value, otherIndex, true);
+                                ChangeValue(date, index, false);
+                                ChangeValue(otherDate, otherIndex, true);
+                            }
+                            else
+                            {
+                                var (orderedStart, orderedEnd) = OrderRangeDates(date, otherDate, Picker);
+
+                                _pickerStatus[0].SelectedValue = orderedStart;
+                                _pickerStatus[1].SelectedValue = orderedEnd;
+                                ChangeValue(orderedStart, 0, false);
+                                ChangeValue(orderedEnd, 1, true);
                             }
                         }
                     }
@@ -853,7 +887,13 @@ namespace AntDesign
                     ChangeValue(_pickerStatus[index].SelectedValue.Value, index);
                 }
 
-                if (!(await SwitchFocus(index)))
+                var completedTimeRange = HasTimeInput
+                    && _pickerStatus[0].SelectedValue is not null
+                    && _pickerStatus[1].SelectedValue is not null
+                    && _pickerStatus[index].SelectedValue is DateTime selectedValue
+                    && IsValidRange(selectedValue, index);
+
+                if (completedTimeRange || !(await SwitchFocus(index)))
                 {
                     Close();
                 }
@@ -1369,6 +1409,13 @@ namespace AntDesign
             }
         }
 
+        internal static (DateTime Start, DateTime End) OrderRangeDates(DateTime first, DateTime second, DatePickerType picker)
+        {
+            return DateHelper.FormatDateByPicker(first, picker) <= DateHelper.FormatDateByPicker(second, picker)
+                ? (first, second)
+                : (second, first);
+        }
+
         protected bool IsValidRange(DateTime newValue, int newValueIndex)
         {
             var otherValue = GetIndexValue(Math.Abs(newValueIndex - 1));
@@ -1392,9 +1439,10 @@ namespace AntDesign
             Close();
         }
 
-        internal bool IsDisabledDate(DateTime input)
+        internal virtual bool IsDisabledDate(DateTime input)
         {
-            var disabledCurrentDate = DisabledDate is not null && DisabledDate(input);
+            var disabledCurrentDate = (DisabledDate?.Invoke(input, new DatePickerDisabledDateInfo(null, Picker)) ?? false)
+                || (DisabledDateLegacy?.Invoke(input) ?? false);
             if (!disabledCurrentDate)
             {
                 return false;
@@ -1413,7 +1461,7 @@ namespace AntDesign
             // This loop can be optimized so that if it is already available in the lower period, the current period is also available.
             for (var curr = currentPeriodStartDate; curr < currentPeriodEndDate; curr = curr.AddDays(1))
             {
-                if (!DisabledDate(curr))
+                if (!IsDisabledDate(curr))
                 {
                     return false;
                 }

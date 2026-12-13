@@ -63,6 +63,9 @@ app.UseBlazorPolyfill();
 app.UseStaticFiles();
 
 app.UseRouting();
+#if NET9_0_OR_GREATER
+app.MapStaticAssets();
+#endif
 app.MapControllers();
 
 app.MapBlazorHub();

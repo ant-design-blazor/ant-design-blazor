@@ -1,4 +1,4 @@
-﻿@namespace AntDesign
+@namespace AntDesign
 @inherits AntDomComponentBase
 
 @if (If == null || If.Invoke())
@@ -8,9 +8,5 @@
 
 @code
 {
-    [Parameter]
-    public RenderFragment ChildContent { get; set; }
 
-    [Parameter]
-    public Func<bool> If { get; set; }
 }

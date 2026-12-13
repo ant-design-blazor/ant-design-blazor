@@ -1,17 +1,17 @@
 <DatePicker TValue="DateTime?" ShowTime="@true"
                Format="@("yyyy-MM-dd HH:mm:ss")"
-               DisabledDate="date => date <= DateTime.Today"
+               DisabledDate="(date, info) => date <= DateTime.Today"
                DisabledTime="date => GetDisabledTime(date)" 
                />
 <br />
 <DatePicker TValue="DateTime?" Picker="DatePickerType.Month"
-               DisabledDate="date => date <= DateTime.Now"
+               DisabledDate="(date, info) => date <= DateTime.Now"
                 />
 <br />
-<RangePicker TValue="DateTime?[]" DisabledDate="date => date <= DateTime.Now"/>
+<RangePicker TValue="DateTime?[]" DisabledDate="(date, info) => date <= DateTime.Now"/>
 <br />
 <RangePicker TValue="DateTime?[]" ShowTime='@true'
-                DisabledDate="date => date <= DateTime.Now" 
+                DisabledDate="(date, info) => date <= DateTime.Now"
                 />
 
 @code {

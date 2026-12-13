@@ -1,4 +1,4 @@
-﻿@namespace AntDesign.Internal
+@namespace AntDesign.Internal
 @typeparam TItem
 @implements IDisposable
 @using AntDesign.TableModels
@@ -14,11 +14,7 @@
 
     private RowData<TItem> _rowData;
 
-    [Parameter]
-    public RowData<TItem> RowData { get; set; }
 
-    [Parameter]
-    public RenderFragment ChildContent { get; set; }
 
     protected override void OnInitialized()
     {

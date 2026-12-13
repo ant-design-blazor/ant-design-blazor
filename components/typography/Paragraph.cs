@@ -4,7 +4,7 @@
 
 namespace AntDesign
 {
-    public class Paragraph : TypographyBase
+    public partial class Paragraph : TypographyBase
     {
         protected override string HtmlType => "div";
     }

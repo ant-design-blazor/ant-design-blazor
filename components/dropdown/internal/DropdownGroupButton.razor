@@ -1,4 +1,4 @@
-﻿@namespace AntDesign.Internal
+@namespace AntDesign.Internal
 @inherits AntDomComponentBase
 
 <ButtonGroup Class="ant-dropdown-button" Style="@(Dropdown.Block ? $"display:flex; flex-direction:row;{Style}": Style)">
@@ -14,12 +14,6 @@
 </ButtonGroup>
 
 @code {
-    [CascadingParameter]
-    public Dropdown Dropdown { get; set; }
 
-    [Parameter]
-    public RenderFragment LeftButton { get; set; }
 
-    [Parameter]
-    public RenderFragment RightButton { get; set; }
 }
