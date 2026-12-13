@@ -17,6 +17,8 @@ Basic text writing, including headings, body text, lists, and more.
 
 The tables below document the Blazor component parameters. React v6-only parameters that are not currently available in Blazor are tracked separately in the parity audit.
 
+Text, Title and Paragraph accept ClassNames and Styles dictionaries. Use root for the container, actions for the group, action for each button and textarea for the input during editing. OnClick receives clicks on the text.
+
 ### Typography.Text
 
 | Property | Description | Type | Default | Version | Global Config |

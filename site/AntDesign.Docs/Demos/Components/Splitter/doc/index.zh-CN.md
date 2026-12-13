@@ -25,6 +25,12 @@ cover: https://gw.alipayobjects.com/zos/antfincdn/lkI2hNEDr2V/Tabs.svg
 
 | 参数 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
+| Orientation | 设置排列方向，优先于 Vertical 和 Layout。 | `SplitterLayout?` | - |
+| Vertical | 是否垂直排列。 | `bool?` | - |
+| Collapsible | 配置折叠动画 Motion 和自定义图标 StartIcon、EndIcon。面板单独开启折叠。 | `SplitterCollapsibleOptions` | - |
+| OnResizeStart | 开始拖动时的各面板尺寸。 | `EventCallback<string[]>` | - |
+| OnResizeEnd | 拖动或折叠完成后的尺寸。 | `EventCallback<string[]>` | - |
+| OnCollapse | 各面板的折叠状态和新尺寸。 | `EventCallback<SplitterCollapseEventArgs>` | - |
 | Layout | 设置面板水平或垂直排列。 | `SplitterLayout` | Horizontal |
 | ChildContent | 要分隔的 SplitterPanel 面板。 | `RenderFragment` | - |
 | Lazy | 拖动结束后再调整面板尺寸。 | `bool` | false |

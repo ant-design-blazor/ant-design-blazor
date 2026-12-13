@@ -135,7 +135,15 @@ export function componentOwnerResolver(sources) {
     slider: { API: 'Slider', range: 'Slider', tooltip: 'Slider' },
     drawer: { API: 'Drawer', ResizableConfig: 'Drawer' },
     modal: { API: 'Modal', 'Modal.method()': 'ConfirmOptions' },
-    spin: { API: 'Spin' }
+    spin: { API: 'Spin' },
+    'input-number': { API: 'InputNumber', AllowClearConfig: 'InputNumberAllowClearOptions' },
+    skeleton: { 'Common API': 'Skeleton', Skeleton: 'Skeleton', SkeletonTitleProps: 'Skeleton',
+      SkeletonParagraphProps: 'Skeleton', 'Skeleton.Avatar': 'SkeletonElement',
+      'Skeleton.Button': 'SkeletonElement', 'Skeleton.Input': 'SkeletonElement' },
+    splitter: { Splitter: 'Splitter', Panel: 'SplitterPanel' },
+    typography: { 'Typography.Text': 'Text', 'Typography.Title': 'Title', 'Typography.Paragraph': 'Paragraph',
+      actions: 'TypographyActionsConfig', copyable: 'TypographyCopyableConfig', editable: 'TypographyEditableConfig',
+      ellipsis: 'TypographyEllipsisConfig', shimmer: 'TypographyShimmerConfig' }
   };
   const aliases = {
     'Menu.items': 'ChildContent', 'Menu.tooltip': 'ShowCollapsedTooltip',
@@ -147,6 +155,8 @@ export function componentOwnerResolver(sources) {
     'tooltip.autoAdjustOverflow': 'TooltipAutoAdjustOverflow', 'tooltip.open': 'TooltipVisible',
     'tooltip.placement': 'TooltipPlacement', 'tooltip.getPopupContainer': 'GetTooltipPopupContainer',
     'tooltip.formatter': 'TipFormatter', 'API.className': 'Class',
+    'API.placeholder': 'PlaceHolder', 'SkeletonTitleProps.width': 'TitleWidth',
+    'SkeletonParagraphProps.rows': 'ParagraphRows', 'SkeletonParagraphProps.width': 'ParagraphWidth',
     'Modal.method().focusable.autoFocusButton': 'AutoFocusButton'
   };
   const shape = new Set(['Menu.items', 'Menu.tooltip', 'Menu.expandIcon', 'Menu.onClick', 'Menu.onSelect',
@@ -157,7 +167,19 @@ export function componentOwnerResolver(sources) {
     'API.size', 'API.percent', 'API.style', 'API.rootStyle', 'API.width', 'API.footer', 'API.onClose',
     'API.onOk', 'API.onCancel', 'Modal.method().getContainer', 'Modal.method().mask', 'Modal.method().style',
     'Modal.method().width', 'Modal.method().focusable.autoFocusButton', 'Modal.method().onOk', 'Modal.method().onCancel']);
-  const options = new Set(['TabsMore', 'ConfirmOptions', 'DialogOptionsBase']);
+  const options = new Set(['TabsMore', 'ConfirmOptions', 'DialogOptionsBase', 'InputNumberAllowClearOptions',
+    'TypographyActionsConfig', 'TypographyCopyableConfig', 'TypographyEditableConfig', 'TypographyEllipsisConfig',
+    'TypographyShimmerConfig']);
+  const inheritedTypes = {
+    ConfirmOptions: 'DialogOptionsBase', InputNumber: 'AntInputComponentBase',
+    Text: 'TypographyBase', Paragraph: 'TypographyBase', Title: 'TypographyBase'
+  };
+  const componentShapes = {
+    'input-number': ['allowClear', 'controls', 'formatter', 'parser', 'defaultValue', 'value', 'step', 'onChange', 'onStep'],
+    skeleton: ['avatar', 'paragraph', 'title', 'size', 'width'],
+    splitter: ['collapsible', 'onResize', 'onResizeStart', 'onResizeEnd', 'onCollapse', 'size', 'defaultSize', 'min', 'max'],
+    typography: ['copyable', 'editable', 'ellipsis', 'shimmer', 'autoSize', 'icon', 'tooltips', 'onExpand', 'symbol']
+  };
   const declared = new Map();
   for (const [owner, parts] of Object.entries(sources)) {
     const members = new Set();
@@ -179,11 +201,17 @@ export function componentOwnerResolver(sources) {
     const owner = owners[name]?.[heading];
     if (!owner) return null;
     const path = heading + '.' + key;
+    if (owner === 'TypographyShimmerConfig' && key === 'duration') {
+      const timing = ['MotionTime', 'WaitTime'];
+      const ok = timing.every(member => declared.get(owner)?.has(member));
+      return { target: ok ? timing.map(member => owner + '.' + member).join(' + ') : null, shape: ok };
+    }
     const member = aliases[path] ?? key[0].toUpperCase() + key.slice(1);
-    const base = owner === 'ConfirmOptions' ? 'DialogOptionsBase' : 'AntDomComponentBase';
-    const inherited = owner === 'ConfirmOptions' || (['Drawer', 'Modal', 'Spin'].includes(owner) && ['Class', 'Style'].includes(member));
-    const declaring = declared.get(owner)?.has(member) ? owner : inherited && declared.get(base)?.has(member) ? base : null;
-    return { target: declaring ? declaring + '.' + member : null, shape: !!declaring && shape.has(path) };
+    const base = inheritedTypes[owner] ?? (['Drawer', 'Modal', 'Spin'].includes(owner)
+      && ['Class', 'Style'].includes(member) ? 'AntDomComponentBase' : null);
+    const declaring = declared.get(owner)?.has(member) ? owner : base && declared.get(base)?.has(member) ? base : null;
+    return { target: declaring ? declaring + '.' + member : null, shape: !!declaring &&
+      (shape.has(path) || ['classNames', 'styles'].includes(key) || !!componentShapes[name]?.includes(key)) };
   };
 }
 
@@ -199,6 +227,13 @@ async function collect(root, upstream, url) {
     readFileSync(join(root, 'components/transfer/TransferSidePanelContext.cs'), 'utf8'));
   const resolveOwner = componentOwnerResolver(Object.fromEntries(Object.entries({
     AntDomComponentBase: 'core/Base/AntDomComponentBase.cs', Drawer: 'drawer/Drawer.razor.cs', Spin: 'spin/Spin.razor.cs',
+    AntInputComponentBase: 'core/Base/AntInputComponentBase.cs', InputNumber: 'input-number/InputNumber.razor.cs',
+    InputNumberAllowClearOptions: 'input-number/InputNumberStepEventArgs.cs',
+    Skeleton: 'skeleton/Skeleton.razor.cs', SkeletonElement: 'skeleton/SkeletonElement.razor.cs',
+    Splitter: 'splitter/Splitter.razor.cs', SplitterPanel: 'splitter/SplitterPanel.cs',
+    Text: 'typography/Text.cs', Paragraph: 'typography/Paragraph.cs', Title: 'typography/Title.cs',
+    ...Object.fromEntries(['Base', 'ActionsConfig', 'CopyableConfig', 'EditableConfig', 'EllipsisConfig', 'ShimmerConfig']
+      .map(type => ['Typography' + type, 'typography/TypographyBase.cs'])),
     Modal: 'modal/modalDialog/Modal.razor.cs', ConfirmOptions: 'modal/config/ConfirmOptions.cs',
     DialogOptionsBase: 'modal/config/DialogOptionsBase.cs',
     Menu: ['menu/Menu.razor.cs', 'menu/Menu.Overflow.cs'], MenuItem: 'menu/MenuItem.razor.cs', MenuItemGroup: 'menu/MenuItemGroup.razor.cs',

@@ -65,8 +65,6 @@ public class SplitterPanel : ComponentBase, IDisposable
         {
             _currentSize = _prevSize ?? Size ?? DefaultSize;
         }
-
-        Splitter.UpdatePaneState();
     }
 
     protected override void OnInitialized()
@@ -82,6 +80,7 @@ public class SplitterPanel : ComponentBase, IDisposable
 
     public override async Task SetParametersAsync(ParameterView parameters)
     {
+        var isCollapsibleChanged = parameters.IsParameterChanged(nameof(Collapsible), Collapsible);
         var isSizeChanged = parameters.IsParameterChanged(nameof(Size), Size);
         var isResizableChanged = parameters.IsParameterChanged(nameof(Resizable), Resizable);
         var isDefaultSizeChanged = parameters.IsParameterChanged(nameof(DefaultSize), DefaultSize);
@@ -97,7 +96,7 @@ public class SplitterPanel : ComponentBase, IDisposable
         else if (isDefaultSizeChanged && Size == null)
             _currentSize = DefaultSize;
 
-        if (isSizeChanged || isResizableChanged || isDefaultSizeChanged || isMinChanged || isMaxChanged || isShowCollapsibleIconChanged || isDestroyOnHiddenChanged)
+        if (isCollapsibleChanged || isSizeChanged || isResizableChanged || isDefaultSizeChanged || isMinChanged || isMaxChanged || isShowCollapsibleIconChanged || isDestroyOnHiddenChanged)
         {
             Splitter.UpdatePaneState();
         }

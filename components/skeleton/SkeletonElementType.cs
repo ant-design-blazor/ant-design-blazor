@@ -9,5 +9,7 @@ namespace AntDesign
         Button,
         Input,
         Avatar,
+        Image,
+        Node,
     }
 }

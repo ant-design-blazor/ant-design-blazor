@@ -7,13 +7,13 @@
     "semanticSource": "exported SemanticType definitions and public Props semantic schemas"
   },
   "scope": {
-    "semanticDefinitions": 70,
+    "semanticDefinitions": 72,
     "uniqueComponents": 61,
-    "uniqueSemanticPaths": 119,
-    "dumiSemanticDemoFiles": 71,
-    "dumiSemanticPaths": 352,
+    "uniqueSemanticPaths": 121,
+    "dumiSemanticDemoFiles": 73,
+    "dumiSemanticPaths": 361,
     "cssComponents": 72,
-    "existingBlazorComponents": 71,
+    "existingBlazorComponents": 72,
     "existingBlazorComponentsWithSemanticDefinition": [
       "alert",
       "anchor",
@@ -79,6 +79,7 @@
       "app",
       "avatar",
       "back-top",
+      "border-beam",
       "carousel",
       "col",
       "config-provider",
@@ -988,11 +989,102 @@
     },
     {
       "component": "checkbox",
+      "reactSource": "components/checkbox/Group.tsx",
+      "blazorDirectory": "components/checkbox",
+      "semanticType": "CheckboxGroupSemanticType",
+      "semanticPaths": [
+        "icon",
+        "item",
+        "itemIcon",
+        "itemLabel",
+        "label",
+        "root"
+      ],
+      "classNames": [
+        "item",
+        "itemIcon",
+        "itemLabel",
+        "root"
+      ],
+      "styles": [
+        "item",
+        "itemIcon",
+        "itemLabel",
+        "root"
+      ],
+      "dumiSemanticSources": [
+        {
+          "source": "components/checkbox/demo/_semantic.tsx",
+          "semanticPaths": [
+            "icon",
+            "label",
+            "root"
+          ]
+        },
+        {
+          "source": "components/checkbox/demo/_semantic_group.tsx",
+          "semanticPaths": [
+            "item",
+            "itemIcon",
+            "itemLabel",
+            "root"
+          ]
+        }
+      ],
+      "classNameMapping": [
+        {
+          "semanticPath": "icon",
+          "reactClassName": null,
+          "blazorClassName": null,
+          "status": "structure-migrated-pending-semantic-injection"
+        },
+        {
+          "semanticPath": "item",
+          "reactClassName": null,
+          "blazorClassName": null,
+          "status": "structure-migrated-pending-semantic-injection"
+        },
+        {
+          "semanticPath": "itemIcon",
+          "reactClassName": null,
+          "blazorClassName": null,
+          "status": "structure-migrated-pending-semantic-injection"
+        },
+        {
+          "semanticPath": "itemLabel",
+          "reactClassName": null,
+          "blazorClassName": null,
+          "status": "structure-migrated-pending-semantic-injection"
+        },
+        {
+          "semanticPath": "label",
+          "reactClassName": null,
+          "blazorClassName": null,
+          "status": "structure-migrated-pending-semantic-injection"
+        },
+        {
+          "semanticPath": "root",
+          "reactClassName": null,
+          "blazorClassName": null,
+          "status": "structure-migrated-pending-semantic-injection"
+        }
+      ],
+      "htmlSnapshot": {
+        "react": "pending-runtime-render",
+        "blazor": "structure-test-covered"
+      },
+      "migrationStatus": "structure-migrated"
+    },
+    {
+      "component": "checkbox",
       "reactSource": "components/checkbox/Checkbox.tsx",
       "blazorDirectory": "components/checkbox",
       "semanticType": "CheckboxSemanticType",
       "semanticPaths": [
         "icon",
+        "item",
+        "itemIcon",
+        "itemLabel",
         "label",
         "root"
       ],
@@ -1014,11 +1106,38 @@
             "label",
             "root"
           ]
+        },
+        {
+          "source": "components/checkbox/demo/_semantic_group.tsx",
+          "semanticPaths": [
+            "item",
+            "itemIcon",
+            "itemLabel",
+            "root"
+          ]
         }
       ],
       "classNameMapping": [
         {
           "semanticPath": "icon",
+          "reactClassName": null,
+          "blazorClassName": null,
+          "status": "structure-migrated-pending-semantic-injection"
+        },
+        {
+          "semanticPath": "item",
+          "reactClassName": null,
+          "blazorClassName": null,
+          "status": "structure-migrated-pending-semantic-injection"
+        },
+        {
+          "semanticPath": "itemIcon",
+          "reactClassName": null,
+          "blazorClassName": null,
+          "status": "structure-migrated-pending-semantic-injection"
+        },
+        {
+          "semanticPath": "itemLabel",
           "reactClassName": null,
           "blazorClassName": null,
           "status": "structure-migrated-pending-semantic-injection"
@@ -1127,6 +1246,7 @@
         "body",
         "content",
         "description",
+        "popup.container",
         "popup.root",
         "popupOverlayInner",
         "root"
@@ -1135,6 +1255,7 @@
         "body",
         "content",
         "description",
+        "popup.container",
         "popup.root",
         "root"
       ],
@@ -1142,6 +1263,7 @@
         "body",
         "content",
         "description",
+        "popup.container",
         "popup.root",
         "popupOverlayInner",
         "root"
@@ -1153,6 +1275,7 @@
             "body",
             "content",
             "description",
+            "popup.container",
             "popup.root",
             "root"
           ]
@@ -1173,6 +1296,12 @@
         },
         {
           "semanticPath": "description",
+          "reactClassName": null,
+          "blazorClassName": null,
+          "status": "structure-migrated-pending-semantic-injection"
+        },
+        {
+          "semanticPath": "popup.container",
           "reactClassName": null,
           "blazorClassName": null,
           "status": "structure-migrated-pending-semantic-injection"
@@ -1712,6 +1841,7 @@
         "itemContent",
         "itemIcon",
         "itemTitle",
+        "menu",
         "root"
       ],
       "classNames": [
@@ -1719,6 +1849,7 @@
         "itemContent",
         "itemIcon",
         "itemTitle",
+        "menu",
         "root"
       ],
       "styles": [
@@ -1726,6 +1857,7 @@
         "itemContent",
         "itemIcon",
         "itemTitle",
+        "menu",
         "root"
       ],
       "dumiSemanticSources": [
@@ -1736,6 +1868,7 @@
             "itemContent",
             "itemIcon",
             "itemTitle",
+            "menu",
             "root"
           ]
         }
@@ -1761,6 +1894,12 @@
         },
         {
           "semanticPath": "itemTitle",
+          "reactClassName": null,
+          "blazorClassName": null,
+          "status": "structure-migrated-pending-semantic-injection"
+        },
+        {
+          "semanticPath": "menu",
           "reactClassName": null,
           "blazorClassName": null,
           "status": "structure-migrated-pending-semantic-injection"
@@ -2336,6 +2475,7 @@
       "semanticPaths": [
         "action",
         "actions",
+        "clear",
         "input",
         "prefix",
         "root",
@@ -2343,6 +2483,7 @@
       ],
       "classNames": [
         "actions",
+        "clear",
         "input",
         "prefix",
         "root",
@@ -2350,6 +2491,7 @@
       ],
       "styles": [
         "actions",
+        "clear",
         "input",
         "prefix",
         "root",
@@ -2361,6 +2503,7 @@
           "semanticPaths": [
             "action",
             "actions",
+            "clear",
             "input",
             "prefix",
             "root",
@@ -2377,6 +2520,12 @@
         },
         {
           "semanticPath": "actions",
+          "reactClassName": null,
+          "blazorClassName": null,
+          "status": "structure-migrated-pending-semantic-injection"
+        },
+        {
+          "semanticPath": "clear",
           "reactClassName": null,
           "blazorClassName": null,
           "status": "structure-migrated-pending-semantic-injection"
@@ -4071,9 +4220,100 @@
       "component": "radio",
       "reactSource": "components/radio/interface.ts",
       "blazorDirectory": "components/radio",
+      "semanticType": "RadioGroupSemanticType",
+      "semanticPaths": [
+        "icon",
+        "item",
+        "itemIcon",
+        "itemLabel",
+        "label",
+        "root"
+      ],
+      "classNames": [
+        "item",
+        "itemIcon",
+        "itemLabel",
+        "root"
+      ],
+      "styles": [
+        "item",
+        "itemIcon",
+        "itemLabel",
+        "root"
+      ],
+      "dumiSemanticSources": [
+        {
+          "source": "components/radio/demo/_semantic.tsx",
+          "semanticPaths": [
+            "icon",
+            "label",
+            "root"
+          ]
+        },
+        {
+          "source": "components/radio/demo/_semantic_group.tsx",
+          "semanticPaths": [
+            "item",
+            "itemIcon",
+            "itemLabel",
+            "root"
+          ]
+        }
+      ],
+      "classNameMapping": [
+        {
+          "semanticPath": "icon",
+          "reactClassName": null,
+          "blazorClassName": null,
+          "status": "structure-migrated-pending-semantic-injection"
+        },
+        {
+          "semanticPath": "item",
+          "reactClassName": null,
+          "blazorClassName": null,
+          "status": "structure-migrated-pending-semantic-injection"
+        },
+        {
+          "semanticPath": "itemIcon",
+          "reactClassName": null,
+          "blazorClassName": null,
+          "status": "structure-migrated-pending-semantic-injection"
+        },
+        {
+          "semanticPath": "itemLabel",
+          "reactClassName": null,
+          "blazorClassName": null,
+          "status": "structure-migrated-pending-semantic-injection"
+        },
+        {
+          "semanticPath": "label",
+          "reactClassName": null,
+          "blazorClassName": null,
+          "status": "structure-migrated-pending-semantic-injection"
+        },
+        {
+          "semanticPath": "root",
+          "reactClassName": null,
+          "blazorClassName": null,
+          "status": "structure-migrated-pending-semantic-injection"
+        }
+      ],
+      "htmlSnapshot": {
+        "react": "pending-runtime-render",
+        "blazor": "structure-test-covered"
+      },
+      "migrationStatus": "structure-migrated"
+    },
+    {
+      "component": "radio",
+      "reactSource": "components/radio/interface.ts",
+      "blazorDirectory": "components/radio",
       "semanticType": "RadioSemanticType",
       "semanticPaths": [
         "icon",
+        "item",
+        "itemIcon",
+        "itemLabel",
         "label",
         "root"
       ],
@@ -4095,11 +4335,38 @@
             "label",
             "root"
           ]
+        },
+        {
+          "source": "components/radio/demo/_semantic_group.tsx",
+          "semanticPaths": [
+            "item",
+            "itemIcon",
+            "itemLabel",
+            "root"
+          ]
         }
       ],
       "classNameMapping": [
         {
           "semanticPath": "icon",
+          "reactClassName": null,
+          "blazorClassName": null,
+          "status": "structure-migrated-pending-semantic-injection"
+        },
+        {
+          "semanticPath": "item",
+          "reactClassName": null,
+          "blazorClassName": null,
+          "status": "structure-migrated-pending-semantic-injection"
+        },
+        {
+          "semanticPath": "itemIcon",
+          "reactClassName": null,
+          "blazorClassName": null,
+          "status": "structure-migrated-pending-semantic-injection"
+        },
+        {
+          "semanticPath": "itemLabel",
           "reactClassName": null,
           "blazorClassName": null,
           "status": "structure-migrated-pending-semantic-injection"
@@ -6928,7 +7195,7 @@
       "name": "border-beam",
       "className": "ant-border-beam",
       "reactStyleSource": "components/border-beam/style/index.ts",
-      "implementedInBlazor": false,
+      "implementedInBlazor": true,
       "hasSemanticDefinition": false,
       "migrationStatus": "inventory-only"
     },

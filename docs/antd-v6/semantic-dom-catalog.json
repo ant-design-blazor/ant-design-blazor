@@ -502,6 +502,27 @@
           "version": "6.0.0"
         },
         {
+          "name": "item",
+          "selector": ".ant-checkbox-group .ant-checkbox-wrapper",
+          "descriptionEn": "Container of an option in the group.",
+          "description": "选项容器。",
+          "version": "6.7.0"
+        },
+        {
+          "name": "itemIcon",
+          "selector": ".ant-checkbox-group .ant-checkbox",
+          "descriptionEn": "Icon of an option in the group.",
+          "description": "选项图标。",
+          "version": "6.7.0"
+        },
+        {
+          "name": "itemLabel",
+          "selector": ".ant-checkbox-group .ant-checkbox-label",
+          "descriptionEn": "Label of an option in the group.",
+          "description": "选项文本。",
+          "version": "6.7.0"
+        },
+        {
           "name": "label",
           "selector": ".ant-checkbox-label",
           "description": "文本元素，包含文本的内边距和与复选框的间距样式",
@@ -846,6 +867,13 @@
           "version": "6.0.0"
         },
         {
+          "name": "menu",
+          "selector": ".ant-dropdown-menu",
+          "descriptionEn": "Menu container in the popup.",
+          "description": "下拉菜单容器。",
+          "version": "6.6.0"
+        },
+        {
           "name": "root",
           "selector": ".ant-dropdown",
           "description": "dropdown 的根元素，设置定位、层级和容器样式",
@@ -1164,6 +1192,13 @@
           "selector": ".ant-input-number-actions",
           "description": "操作元素，设置绝对定位、宽度、flex布局和数值调节按钮样式",
           "version": "6.0.0"
+        },
+        {
+          "name": "clear",
+          "selector": ".ant-input-number-clear-icon",
+          "descriptionEn": "Button that clears the value, including icon size, placement and color.",
+          "description": "清空数值的按钮，可设置图标布局、大小和颜色。",
+          "version": "6.7.0"
         },
         {
           "name": "input",
@@ -1707,6 +1742,27 @@
           "version": "6.0.0"
         },
         {
+          "name": "item",
+          "selector": ".ant-radio-group .ant-radio-wrapper",
+          "descriptionEn": "Container of an option in the group.",
+          "description": "选项容器。",
+          "version": "6.7.0"
+        },
+        {
+          "name": "itemIcon",
+          "selector": ".ant-radio-group .ant-radio",
+          "descriptionEn": "Icon of an option in the group.",
+          "description": "选项图标。",
+          "version": "6.7.0"
+        },
+        {
+          "name": "itemLabel",
+          "selector": ".ant-radio-group .ant-radio-label",
+          "descriptionEn": "Label of an option in the group.",
+          "description": "选项文本。",
+          "version": "6.7.0"
+        },
+        {
           "name": "label",
           "selector": ".ant-radio-label, .ant-radio-button-label",
           "description": "文本元素，包含内边距、文字颜色、禁用状态、对齐方式等文本样式",
@@ -1892,7 +1948,7 @@
         },
         {
           "name": "content",
-          "selector": ".ant-skeleton",
+          "selector": ".ant-skeleton-element > span, .ant-skeleton-element > div",
           "description": "内容元素",
           "version": "6.0.0"
         },
@@ -3008,7 +3064,7 @@
         },
         {
           "name": "textarea",
-          "selector": ".ant-typography-edit-content",
+          "selector": ".ant-typography-edit-content textarea",
           "description": "可编辑模式下的 TextArea 元素样式，用于自定义编辑输入框的类名和内联样式",
           "version": "6.4.0"
         }

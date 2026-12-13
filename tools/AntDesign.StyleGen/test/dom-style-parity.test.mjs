@@ -283,11 +283,18 @@ test('React Semantic DOM documentation is the catalog target and nested type/Dum
   assert.ok(inventory.entries.find(({ component }) => component === 'table').dumiSemanticSources[0].semanticPaths.includes('body.cell'));
   assert.ok(!inventory.entries.find(({ component }) => component === 'table').dumiSemanticSources[0].semanticPaths.includes('Jim Green'));
   assert.deepEqual(coverage.catalogComponents, { total: 61, migrated: 61 });
-  assert.deepEqual(coverage.definitions, { total: 70, migrated: 70 });
-  assert.deepEqual(coverage.apiSlots, { total: 423, migrated: 423 });
-  assert.deepEqual(coverage.dumiPaths, { total: 352, migrated: 352 });
+  assert.deepEqual(coverage.definitions, { total: 72, migrated: 72 });
+  assert.deepEqual(coverage.apiSlots, { total: 434, migrated: 434 });
+  assert.deepEqual(coverage.dumiPaths, { total: 361, migrated: 361 });
   assert.deepEqual(coverage.documentedComponents, { total: 62, migrated: 62 });
   assert.deepEqual(coverage.documentedSlots, { total: 423, migrated: 423 });
+  const numberClear = catalog.components.find(c => c.name === 'input-number').nodes.find(n => n.name === 'clear');
+  assert.equal(numberClear.selector, '.ant-input-number-clear-icon');
+  assert.equal(numberClear.version, '6.7.0');
+  for (const key of ['checkbox', 'radio']) {
+    const item = catalog.components.find(c => c.name === key).nodes.find(n => n.name === 'item');
+    assert.equal(item.selector, '.ant-' + key + '-group .ant-' + key + '-wrapper');
+  }
   const treeSelectPopup = inventory.entries.find(({ semanticType }) => semanticType === 'TreeSelectPopupSemanticType');
   assert.ok(treeSelectPopup.classNames.includes('popup.itemSwitcher'));
   assert.ok(!treeSelectPopup.classNames.includes('itemSwitcher'));
@@ -301,7 +308,7 @@ test('DatePicker Dumi popup.root aliases the semantic.md popup node and its sele
   const demoPath = inventory.entries.find(({ component }) => component === 'date-picker').dumiSemanticSources[0].semanticPaths;
   assert.ok(demoPath.includes('popup.root'));
   assert.equal(popup.selector, '.ant-picker-dropdown');
-  assert.equal(getSemanticCatalogCoverage(inventory, catalog).dumiPaths.migrated, 352);
+  assert.equal(getSemanticCatalogCoverage(inventory, catalog).dumiPaths.migrated, 361);
 });
 
 test('DatePicker popup parity captures the blur-closing React overlay before activating Blazor', async () => {

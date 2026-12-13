@@ -152,6 +152,39 @@ namespace AntDesign
         [Parameter]
         public bool Controls { get; set; } = true;
 
+        /// <summary>Use "spinner" to display decrement and increment controls on opposite sides.</summary>
+        [Parameter] public string Mode { get; set; } = "input";
+        [Parameter] public bool ReadOnly { get; set; }
+        [Parameter] public bool ChangeOnBlur { get; set; } = true;
+        [Parameter] public string DecimalSeparator { get; set; }
+        [Parameter] public bool AllowClear { get; set; }
+        [Parameter] public InputNumberAllowClearOptions AllowClearOptions { get; set; }
+        [Parameter] public EventCallback OnClear { get; set; }
+        [Parameter] public EventCallback<KeyboardEventArgs> OnPressEnter { get; set; }
+        [Parameter] public EventCallback<InputNumberStepEventArgs<TValue>> OnStep { get; set; }
+        [Parameter] public IReadOnlyDictionary<string, string> ClassNames { get; set; }
+        [Parameter] public IReadOnlyDictionary<string, string> Styles { get; set; }
+
+        private bool Editable => !Disabled && !ReadOnly;
+        private bool ShowControls => Controls && Editable;
+        private bool Spinner => Mode == "spinner";
+        private bool ShowClear => AllowClearOptions != null ? !AllowClearOptions.Disabled : AllowClear;
+        private bool HasSuffix => Suffix.Value != null || FormItem?.FeedbackIcon != null;
+        private bool CanClear => Editable && !string.IsNullOrEmpty(DisplayValue);
+        private bool _cleared;
+        protected override void OnValueChange(TValue value)
+        {
+            if (!EqualityComparer<TValue>.Default.Equals(value, default)) _cleared = false;
+            base.OnValueChange(value);
+        }
+
+        private string DisplayValue => _inputString ?? (_cleared && EqualityComparer<TValue>.Default.Equals(CurrentValue, default) ? "" : CurrentValueAsString);
+        private string Slot(string name, string initial) => SemanticSlots.Class(ClassNames, name, initial);
+        private string SlotStyle(string name, string initial = null) => SemanticSlots.Style(Styles, name, initial);
+        private string ClearClass => Slot("clear", "ant-input-number-clear-icon"
+            + (CanClear ? "" : " ant-input-number-clear-icon-hidden")
+            + (HasSuffix ? " ant-input-number-clear-icon-has-suffix" : ""));
+
         /// <summary>
         /// Custom content for the increase control.
         /// </summary>
@@ -289,8 +322,7 @@ namespace AntDesign
         private readonly Func<TValue, TValue, bool> _equalToFunc;
         private readonly Func<TValue, int, TValue> _roundFunc;
 
-        private CancellationTokenSource _increaseTokenSource;
-        private CancellationTokenSource _decreaseTokenSource;
+        private CancellationTokenSource _stepSource;
 
         private Func<string, TValue, TValue> _parseFunc;
         private Func<TValue, string, string> _toStringFunc;
@@ -326,13 +358,13 @@ namespace AntDesign
             Expression<Func<TValue, TValue, TValue>> fexpSubtract;
             if (_smallIntegerType.Contains(underlyingType))
             {
-                fexpAdd = Expression.Lambda<Func<TValue, TValue, TValue>>(Expression.Convert(Expression.Add(Expression.Convert(piValue, typeof(int)), Expression.Convert(piStep, typeof(int))), _surfaceType), piValue, piStep);
-                fexpSubtract = Expression.Lambda<Func<TValue, TValue, TValue>>(Expression.Convert(Expression.Subtract(Expression.Convert(piValue, typeof(int)), Expression.Convert(piStep, typeof(int))), _surfaceType), piValue, piStep);
+                fexpAdd = Expression.Lambda<Func<TValue, TValue, TValue>>(Expression.ConvertChecked(Expression.AddChecked(Expression.Convert(piValue, typeof(int)), Expression.Convert(piStep, typeof(int))), _surfaceType), piValue, piStep);
+                fexpSubtract = Expression.Lambda<Func<TValue, TValue, TValue>>(Expression.ConvertChecked(Expression.SubtractChecked(Expression.Convert(piValue, typeof(int)), Expression.Convert(piStep, typeof(int))), _surfaceType), piValue, piStep);
             }
             else
             {
-                fexpAdd = Expression.Lambda<Func<TValue, TValue, TValue>>(Expression.Add(piValue, piStep), piValue, piStep);
-                fexpSubtract = Expression.Lambda<Func<TValue, TValue, TValue>>(Expression.Subtract(piValue, piStep), piValue, piStep);
+                fexpAdd = Expression.Lambda<Func<TValue, TValue, TValue>>(Expression.AddChecked(piValue, piStep), piValue, piStep);
+                fexpSubtract = Expression.Lambda<Func<TValue, TValue, TValue>>(Expression.SubtractChecked(piValue, piStep), piValue, piStep);
             }
             _increaseFunc = fexpAdd.Compile();
             _decreaseFunc = fexpSubtract.Compile();
@@ -422,6 +454,8 @@ namespace AntDesign
             {
                 if (Parser is not null)
                     result = _parseFunc(Parser(value), Value);
+                else if (!string.IsNullOrEmpty(DecimalSeparator))
+                    result = _parseFunc(value.Replace(DecimalSeparator, CultureInfo.NumberFormat.NumberDecimalSeparator), Value);
                 else
                     result = _parseFunc(value, Value);
             }
@@ -432,7 +466,9 @@ namespace AntDesign
         {
             ClassMapper
                 .Add(PrefixCls)
-                .Add("ant-input-number-mode-input")
+                .If("ant-input-number-mode-input", () => !Spinner)
+                .If("ant-input-number-mode-spinner", () => Spinner)
+                .If("ant-input-number-readonly", () => ReadOnly)
                 .Add("css-var-root")
                 .Add("ant-input-number-css-var")
                 .If("ant-input-number-outlined", () => Bordered && Variant == "outlined")
@@ -472,144 +508,95 @@ namespace AntDesign
             return !_equalToFunc(Max, defaultMax) && Max != null ? Max : (TValue)Convert.ChangeType(0, defaultType);
         }
 
-        private async Task IncreaseChangeValue()
+        private async Task StepAsync(bool up, string emitter, bool accelerated)
         {
-            if (_isNullable && Value == null)
+            if (!Editable || (up ? IsIncreaseDisabled : IsDecreaseDisabled)) return;
+            _inputString = null;
+            _cleared = false;
+            var offset = _step;
+            TValue next;
+            try
             {
-                await ChangeValueAsync(GetInitialValue(true));
-            }
-            else
-            {
-                var num = _increaseFunc(Value, _step);
-                await ChangeValueAsync(num);
-            }
-        }
-
-        private async Task DecreaseChangeValue()
-        {
-            if (_isNullable && Value == null)
-            {
-                await ChangeValueAsync(GetInitialValue(false));
-            }
-            else
-            {
-                var num = _decreaseFunc(Value, _step);
-                await ChangeValueAsync(num);
-            }
-        }
-
-        private async Task IncreaseDown()
-        {
-            if (_equalToFunc(Value, Max))
-            {
-                return;
-            }
-
-            _increaseTokenSource?.Cancel();
-            _increaseTokenSource = new CancellationTokenSource();
-
-            _ = Increase(_increaseTokenSource.Token).ConfigureAwait(false);
-
-            await SetFocus();
-
-            await IncreaseChangeValue();
-        }
-
-        private void IncreaseUp() => _increaseTokenSource?.Cancel();
-
-        private async Task Increase(CancellationToken cancellationToken)
-        {
-            await Task.Delay(600, CancellationToken.None);
-            while (true)
-            {
-                if (_equalToFunc(Value, Max) || cancellationToken.IsCancellationRequested)
+                if (accelerated)
                 {
-                    return;
+                    for (int i = 1; i < 10; i++) offset = _increaseFunc(offset, _step);
                 }
-                var num = _increaseFunc(Value, _step);
-                await ChangeValueAsync(num);
-                StateHasChanged();
-                await Task.Delay(_interval, CancellationToken.None);
+                next = _isNullable && Value == null ? GetInitialValue(up)
+                    : up ? _increaseFunc(Value, offset) : _decreaseFunc(Value, offset);
             }
-        }
-
-        private async Task DecreaseDown()
-        {
-            if (_equalToFunc(Value, Min))
+            catch (OverflowException)
             {
-                return;
+                next = up ? Max : Min;
             }
-
-            await SetFocus();
-
-            await DecreaseChangeValue();
-
-            _decreaseTokenSource?.Cancel();
-            _decreaseTokenSource = new CancellationTokenSource();
-            _ = Decrease(_decreaseTokenSource.Token).ConfigureAwait(false);
-        }
-
-        private void DecreaseUp() => _decreaseTokenSource?.Cancel();
-
-        private async Task Decrease(CancellationToken cancellationToken)
-        {
-            await Task.Delay(600, CancellationToken.None);
-            while (true)
+            await ChangeValueAsync(next);
+            if (OnStep.HasDelegate)
             {
-                if (_equalToFunc(Value, Min) || cancellationToken.IsCancellationRequested)
+                await OnStep.InvokeAsync(new InputNumberStepEventArgs<TValue>
                 {
-                    return;
-                }
-                var num = _decreaseFunc(Value, _step);
-                await ChangeValueAsync(num);
-                StateHasChanged();
-                await Task.Delay(_interval, CancellationToken.None);
+                    Value = CurrentValue,
+                    Offset = offset,
+                    Type = up ? "up" : "down",
+                    Emitter = emitter
+                });
             }
+        }
+
+        private async Task BeginStep(bool up, MouseEventArgs args)
+        {
+            if (!ShowControls || (up ? IsIncreaseDisabled : IsDecreaseDisabled)) return;
+            StopStep();
+            _stepSource = new CancellationTokenSource();
+            var token = _stepSource.Token;
+            await SetFocus();
+            await StepAsync(up, "handler", args.ShiftKey);
+            if (!token.IsCancellationRequested) _ = RepeatStep(up, args.ShiftKey, token);
+        }
+
+        private async Task RepeatStep(bool up, bool accelerated, CancellationToken token)
+        {
+            try
+            {
+                await Task.Delay(600, token);
+                while (!token.IsCancellationRequested && ShowControls && !(up ? IsIncreaseDisabled : IsDecreaseDisabled))
+                {
+                    await StepAsync(up, "handler", accelerated);
+                    if (token.IsCancellationRequested) return;
+                    StateHasChanged();
+                    await Task.Delay(_interval, token);
+                }
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        }
+
+        private void StopStep()
+        {
+            _stepSource?.Cancel();
+            _stepSource?.Dispose();
+            _stepSource = null;
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) StopStep();
+            base.Dispose(disposing);
         }
 
         private async Task OnKeyDown(KeyboardEventArgs e)
         {
-            if (!Keyboard)
+            if (!Editable) return;
+            if (e.Key == "Enter")
             {
-                return;
+                if (_inputString != null) await CommitInput(_inputString, true);
+                await OnPressEnter.InvokeAsync(e);
             }
-
-            if (e.Key == "ArrowUp")
+            else if (Keyboard && (e.Key == "ArrowUp" || e.Key == "ArrowDown"))
             {
-                if (_equalToFunc(Value, Max))
-                {
-                    return;
-                }
-
-                await IncreaseChangeValue();
-            }
-            else if (e.Key == "ArrowDown")
-            {
-                if (_equalToFunc(Value, Min))
-                {
-                    return;
-                }
-
-                await DecreaseChangeValue();
+                await StepAsync(e.Key == "ArrowUp", "keydown", e.ShiftKey);
             }
         }
 
-        private async Task OnWheel(WheelEventArgs e)
-        {
-            if (!ChangeOnWheel || !_focused || Disabled)
-            {
-                return;
-            }
-
-            if (e.DeltaY < 0 && !_equalToFunc(Value, Max))
-            {
-                await IncreaseChangeValue();
-            }
-            else if (e.DeltaY > 0 && !_equalToFunc(Value, Min))
-            {
-                await DecreaseChangeValue();
-            }
-        }
+        private Task OnWheel(WheelEventArgs e) => ChangeOnWheel && _focused && e.DeltaY != 0
+            ? StepAsync(e.DeltaY < 0, "wheel", e.ShiftKey) : Task.CompletedTask;
 
         #endregion Value Increase and Decrease Methods
 
@@ -631,7 +618,7 @@ namespace AntDesign
                 return;
             }
 
-            if (behavior == FocusBehavior.FocusAndClear)
+            if (behavior == FocusBehavior.FocusAndClear && Editable)
             {
                 await ChangeValueAsync(default);
                 _inputString = null;
@@ -653,9 +640,29 @@ namespace AntDesign
             StateHasChanged();
         }
 
-        private void OnInput(ChangeEventArgs args)
+        private async Task OnInput(ChangeEventArgs args)
         {
+            if (!Editable) return;
             _inputString = args.Value?.ToString();
+            if (_inputString is "-" or "+") return;
+            TryParseValueFromString(_inputString, out var parsed, out _);
+            // Keep intermediate text (e.g. "1.") and defer range clamping until a commit.
+            if (!_greaterThanFunc(parsed, Max) && !_greaterThanFunc(Min, parsed))
+                await ChangeValueAsync(parsed);
+        }
+
+        private async Task ClearInput()
+        {
+            if (!CanClear) return;
+            StopStep();
+            _inputString = null;
+            _cleared = true;
+            await SetFocus();
+            var previous = CurrentValue;
+            CurrentValue = default;
+            if (!EqualityComparer<TValue>.Default.Equals(previous, CurrentValue))
+                await OnChange.InvokeAsync(CurrentValue);
+            await OnClear.InvokeAsync();
         }
 
         private async Task OnFocusAsync(FocusEventArgs args)
@@ -672,21 +679,23 @@ namespace AntDesign
         private async Task OnBlurAsync()
         {
             _focused = false;
-            if (_inputString != null)
-            {
-                await ConvertNumberAsync(_inputString);
-                _inputString = null;
-            }
+            if (_inputString != null) await CommitInput(_inputString);
         }
 
-        private async Task ConvertNumberAsync(string inputString)
+        private Task CommitInput(string text) => CommitInput(text, ChangeOnBlur);
+
+        private Task CommitInput(string text, bool flush)
         {
-            _ = TryParseValueFromString(inputString, out TValue num, out _);
-            await ChangeValueAsync(num);
+            _inputString = null;
+            if (!Editable || !flush) return Task.CompletedTask;
+            TryParseValueFromString(text, out var parsed, out _);
+            return ChangeValueAsync(parsed);
         }
 
         private async Task ChangeValueAsync(TValue value)
         {
+            var previous = CurrentValue;
+            _cleared = false;
             if (_greaterThanFunc(value, Max))
                 value = Max;
             else if (_greaterThanFunc(Min, value))
@@ -707,9 +716,9 @@ namespace AntDesign
                     CurrentValue = value;
                 }
             }
-            if (OnChange.HasDelegate)
+            if (OnChange.HasDelegate && !EqualityComparer<TValue>.Default.Equals(previous, CurrentValue))
             {
-                await OnChange.InvokeAsync(value);
+                await OnChange.InvokeAsync(CurrentValue);
             }
         }
 
@@ -732,7 +741,7 @@ namespace AntDesign
         {
             if (Formatter != null)
             {
-                return Formatter(Value);
+                return Formatter(value);
             }
             else if (Format is { Length: > 0 })
             {
@@ -747,10 +756,19 @@ namespace AntDesign
             if (Precision > 0 || _decimalPlaces > 0)
             {
                 var nN = "n" + (Precision > 0 ? Precision : _decimalPlaces.Value);
+                if (!string.IsNullOrEmpty(DecimalSeparator))
+                    return FormatDecimal(value, "F" + nN.Substring(1));
                 return _toStringFunc(value, nN);
             }
 
-            return _toStringFunc(value, null);
+            return FormatDecimal(value, null);
+        }
+
+        private string FormatDecimal(TValue value, string format)
+        {
+            var text = _toStringFunc(value, format);
+            return string.IsNullOrEmpty(DecimalSeparator) ? text
+                : text.Replace(CultureInfo.NumberFormat.NumberDecimalSeparator, DecimalSeparator);
         }
     }
 }

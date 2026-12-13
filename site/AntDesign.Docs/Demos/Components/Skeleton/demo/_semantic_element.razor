@@ -1,0 +1,20 @@
+@using AntDesign.Docs.Components
+
+<SemanticDomPreview Component="skeleton" NodesOverride="@_markers.Nodes(Language, "root", "content")">
+    <div style="display:flex;flex-direction:column;width:fit-content;max-width:100%;margin-inline-end:auto">
+        <Segmented Labels="_elements" @bind-Value="_type" />
+        <Divider TitlePlacement="start" Plain>Preview</Divider>
+        <SkeletonElement Type="_type" ClassNames="_markers.Classes" Styles="_markers.Styles" />
+    </div>
+</SemanticDomPreview>
+
+@code {
+    [CascadingParameter(Name = "DocumentationLanguage")] public string Language { get; set; }
+    private readonly SemanticMarkers _markers = new("skeleton");
+    private SkeletonElementType _type = SkeletonElementType.Avatar;
+    private readonly SkeletonElementType[] _elements =
+    {
+        SkeletonElementType.Avatar, SkeletonElementType.Button, SkeletonElementType.Input,
+        SkeletonElementType.Image, SkeletonElementType.Node
+    };
+}

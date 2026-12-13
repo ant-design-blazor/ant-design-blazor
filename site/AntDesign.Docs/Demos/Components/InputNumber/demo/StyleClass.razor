@@ -1,13 +1,6 @@
-<div class="input-number-demo-style-class">
-    <AntDesign.InputNumber TValue="double" DefaultValue="3" Class="input-number-demo-custom" />
-</div>
+<AntDesign.InputNumber TValue="double" DefaultValue="3" ClassNames="_classes" Styles="_styles" />
 
-<style>
-    .input-number-demo-style-class .input-number-demo-custom {
-        width: 180px;
-    }
-
-    .input-number-demo-style-class .input-number-demo-custom .ant-input-number-input {
-        text-align: center;
-    }
-</style>
+@code {
+    private readonly Dictionary<string, string> _classes = new() { ["root"] = "input-number-demo-custom" };
+    private readonly Dictionary<string, string> _styles = new() { ["root"] = "width:180px", ["input"] = "text-align:center" };
+}

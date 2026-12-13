@@ -191,7 +191,13 @@ const semanticPathSelectors = {
   'qr-code/cover': '.ant-qrcode-cover',
   'radio/icon': '.ant-radio',
   'radio/label': '.ant-radio-label, .ant-radio-button-label',
-  'skeleton/content': '.ant-skeleton',
+  'checkbox/item': '.ant-checkbox-group .ant-checkbox-wrapper',
+  'checkbox/itemIcon': '.ant-checkbox-group .ant-checkbox',
+  'checkbox/itemLabel': '.ant-checkbox-group .ant-checkbox-label',
+  'radio/item': '.ant-radio-group .ant-radio-wrapper',
+  'radio/itemIcon': '.ant-radio-group .ant-radio',
+  'radio/itemLabel': '.ant-radio-group .ant-radio-label',
+  'skeleton/content': '.ant-skeleton-element > span, .ant-skeleton-element > div',
   'space/separator': '.ant-space-item',
   'spin/section': '.ant-spin-section',
   'spin/tip': '.ant-spin-description',
@@ -247,7 +253,7 @@ const semanticPathSelectors = {
   'tree-select/popup.itemSwitcher': '.ant-tree-switcher.ant-select-tree-switcher',
   'tree-select/prefix': '.ant-select-prefix',
   'tree-select/suffix': '.ant-select-suffix',
-  'typography/textarea': '.ant-typography-edit-content',
+  'typography/textarea': '.ant-typography-edit-content textarea',
   'color-picker/popup.root': '.ant-popover.ant-color-picker',
   'date-picker/popup.root': '.ant-picker-dropdown',
   'date-picker/popup.container': '.ant-picker-panel-container',
@@ -264,6 +270,7 @@ const semanticPathSelectors = {
   'image/popup.footer': '.ant-image-preview-footer',
   'image/popup.actions': '.ant-image-preview-actions',
   'image/popup.close': '.ant-image-preview-close',
+  'input-number/clear': '.ant-input-number-clear-icon',
   'input-number/action': '.ant-input-number-action',
   'input/button.root': '.ant-input-search-button',
   'input/button.content': '.ant-btn > span:not(.ant-btn-icon)',
@@ -349,6 +356,17 @@ if (existingJson) {
     if (existingJson.trim()) throw new Error(`Invalid existing Semantic DOM JSON: ${error.message}`);
   }
 }
+// Public slots added since the last generated dumi markdown snapshot.
+const additionalDescriptions = {
+  'input-number/clear': ['清空数值的按钮，可设置图标布局、大小和颜色。', 'Button that clears the value, including icon size, placement and color.', '6.7.0'],
+  'dropdown/menu': ['下拉菜单容器。', 'Menu container in the popup.', '6.6.0'],
+};
+for (const component of ['checkbox', 'radio']) {
+  additionalDescriptions[component + '/item'] = ['选项容器。', 'Container of an option in the group.', '6.7.0'];
+  additionalDescriptions[component + '/itemIcon'] = ['选项图标。', 'Icon of an option in the group.', '6.7.0'];
+  additionalDescriptions[component + '/itemLabel'] = ['选项文本。', 'Label of an option in the group.', '6.7.0'];
+}
+
 const inventoryComponents = new Map();
 for (const entry of inventory.entries || []) {
   const paths = inventoryComponents.get(entry.component) || new Set();
@@ -426,16 +444,18 @@ const catalog = {
           || (previous?.selector && !previousIsFallback ? previous.selector : null)
           || previous?.selector
           || fallbackSelector;
+        const extra = additionalDescriptions[component + '/' + name];
         const generatedDescription = `${component} ${name} Semantic DOM 节点`;
         return {
           name,
           selector,
+          ...(extra ? { descriptionEn: extra[1] } : {}),
           ...(component === 'color-picker' && name === 'popup.container'
             ? { descriptionEn: 'Panel container with background, padding, rounded corners and shadow' } : {}),
-          description: documented?.description || (component === 'color-picker' && name === 'popup.container' ? '弹出面板内容容器，包含背景色、内边距、圆角和阴影等样式' : null) || (previous?.description && previous.description !== generatedDescription
+          description: documented?.description || extra?.[0] || (component === 'color-picker' && name === 'popup.container' ? '弹出面板内容容器，包含背景色、内边距、圆角和阴影等样式' : null) || (previous?.description && previous.description !== generatedDescription
             ? previous.description
             : previous?.description || generatedDescription),
-          version: component === 'color-picker' && name === 'popup.container' ? '6.7.0'
+          version: extra ? extra[2] : component === 'color-picker' && name === 'popup.container' ? '6.7.0'
             : component === 'input' && name === 'clear' ? '6.4.0' : previous?.version || '6.0.0',
         };
       }),

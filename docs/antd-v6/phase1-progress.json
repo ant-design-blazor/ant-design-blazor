@@ -30,18 +30,18 @@
       "pending": 0
     },
     "definitions": {
-      "total": 70,
-      "migrated": 70,
+      "total": 72,
+      "migrated": 72,
       "pending": 0
     },
     "apiSlots": {
-      "total": 423,
-      "migrated": 423,
+      "total": 434,
+      "migrated": 434,
       "pending": 0
     },
     "dumiPaths": {
-      "total": 352,
-      "migrated": 352,
+      "total": 361,
+      "migrated": 361,
       "pending": 0
     },
     "documentedComponents": {
@@ -55,8 +55,8 @@
       "pending": 0
     },
     "structureMigration": {
-      "total": 70,
-      "migrated": 70,
+      "total": 72,
+      "migrated": 72,
       "pending": 0
     }
   },

@@ -4,6 +4,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
@@ -115,11 +116,6 @@ public partial class Splitter : AntDomComponentBase
     [Parameter]
     public EventCallback<int> OnDraggerDoubleClick { get; set; }
 
-    /// <summary>
-    /// Determines the unit of the pane size. (Default: <see cref="UnitOfPaneSize.Pixel"/>)
-    /// </summary>
-    // [Parameter]
-
     private DotNetObjectReference<Splitter> _thisRef;
 
 #if NET5_0_OR_GREATER
@@ -127,16 +123,22 @@ public partial class Splitter : AntDomComponentBase
     private Task _attachTask = Task.CompletedTask;
 #endif
     private bool _disposed;
-    /// <summary>
-    /// Determines if the spliter is vertical or horizontal.
-    /// </summary>
-    private bool Vertical => Layout == SplitterLayout.Horizontal;
+    [Parameter] public SplitterLayout? Orientation { get; set; }
+    [Parameter] public bool? Vertical { get; set; }
+    [Parameter] public SplitterCollapsibleOptions Collapsible { get; set; }
+    private RenderFragment StartIcon => Collapsible?.StartIcon ?? CollapseIconStart;
+    private RenderFragment EndIcon => Collapsible?.EndIcon ?? CollapseIconEnd;
+    [Parameter] public EventCallback<string[]> OnResizeStart { get; set; }
+    [Parameter] public EventCallback<string[]> OnResizeEnd { get; set; }
+    [Parameter] public EventCallback<SplitterCollapseEventArgs> OnCollapse { get; set; }
+
+    private bool IsVertical => Orientation.HasValue ? Orientation == SplitterLayout.Vertical
+        : Vertical ?? Layout == SplitterLayout.Vertical;
 
     private string _prefixCls = "ant-splitter";
 
     private IList<SplitterPanel> _panes = [];
 
-    private string[] _paneSizes = [];
     private int _activeDraggerIndex = -1;
 
     internal int GetPaneIndex(SplitterPanel panel) => _panes.IndexOf(panel);
@@ -148,7 +150,10 @@ public partial class Splitter : AntDomComponentBase
     /// </summary>
 
 #if NET5_0_OR_GREATER
+    [DynamicDependency(nameof(InitializeSizes))]
+    [DynamicDependency(nameof(SetDragging))]
     [DynamicDependency(nameof(UpdateSize))]
+    [DynamicDependency(nameof(ResizeMoving))]
     [DynamicDependency(nameof(DraggerDoubleClick))]
 #endif
     public Splitter()
@@ -160,8 +165,8 @@ public partial class Splitter : AntDomComponentBase
         base.OnInitialized();
 
         ClassMapper.Add($"{_prefixCls}")
-            .If($"{_prefixCls}-horizontal", () => Layout == SplitterLayout.Horizontal)
-            .If($"{_prefixCls}-vertical", () => Layout == SplitterLayout.Vertical)
+            .If($"{_prefixCls}-horizontal", () => !IsVertical)
+            .If($"{_prefixCls}-vertical", () => IsVertical)
             ;
     }
 
@@ -198,15 +203,35 @@ public partial class Splitter : AntDomComponentBase
     internal string GetPaneStyle(SplitterPanel pane)
     {
         var size = pane.EffectiveSize;
-        var styles = new List<string>
+        return (size == null ? "flex-basis:auto;flex-grow:1;" : $"flex-basis:{size};flex-grow:0;")
+            + (pane.IsCollapsed ? "overflow:hidden;" : "");
+    }
+
+    private string[] CurrentSizes() => _panes.Select(pane => pane.EffectiveSize ?? "auto").ToArray();
+
+    private async Task ToggleCollapse(SplitterPanel pane, SplitterPanel neighbor)
+    {
+        if (neighbor.IsCollapsed) return;
+        // After attachment the browser supplies pixel sizes, including for percentage panels.
+        // Preserve the pair's combined size when moving the separator to the edge and back.
+        var previous = pane.EffectiveSize;
+        pane.ToggleCollapse();
+        if (TryPixels(previous, out var before) && TryPixels(pane.EffectiveSize, out var after)
+            && TryPixels(neighbor.EffectiveSize, out var adjacent))
         {
-            size == null ? "flex-basis: auto; flex-grow: 1" : $"flex-basis: {size}; flex-grow: 0",
-        };
+            neighbor.SetCurrentSize(Math.Max(0, adjacent + before - after).ToString(CultureInfo.InvariantCulture) + "px");
+        }
+        var sizes = CurrentSizes();
+        await OnResize.InvokeAsync(sizes);
+        await OnResizeEnd.InvokeAsync(sizes);
+        await OnCollapse.InvokeAsync(new SplitterCollapseEventArgs(_panes.Select(p => p.IsCollapsed).ToArray(), sizes));
+    }
 
-        if (pane.IsCollapsed)
-            styles.Add("overflow: hidden");
-
-        return string.Join("; ", styles) + ";";
+    private static bool TryPixels(string size, out decimal value)
+    {
+        value = 0;
+        return size?.EndsWith("px", StringComparison.Ordinal) == true
+            && decimal.TryParse(size.Substring(0, size.Length - 2), NumberStyles.Number, CultureInfo.InvariantCulture, out value);
     }
 
     internal string SemanticClass(string slot, string baseClass)
@@ -218,6 +243,8 @@ public partial class Splitter : AntDomComponentBase
     private string GetPanelClass(SplitterPanel pane)
     {
         var baseClass = pane.IsCollapsed ? "ant-splitter-panel ant-splitter-panel-hidden" : "ant-splitter-panel";
+        if (Collapsible?.Motion == true && _activeDraggerIndex < 0)
+            baseClass += " ant-splitter-panel-transition";
         return SemanticClass("panel", baseClass);
     }
 
@@ -232,7 +259,7 @@ public partial class Splitter : AntDomComponentBase
 
     private string GetCollapseIconType(SplitterPanel pane, bool isStart)
     {
-        if (Vertical)
+        if (!IsVertical)
             return (isStart ^ pane.IsCollapsed) ? "left" : "right";
 
         return (isStart ^ pane.IsCollapsed) ? "up" : "down";
@@ -264,22 +291,25 @@ public partial class Splitter : AntDomComponentBase
     private string GetDraggerStyle(int index)
     {
         var stateSlot = _activeDraggerIndex == index ? "dragger.active" : "dragger.default";
-        var stateStyle = Styles != null && Styles.TryGetValue(stateSlot, out var value) ? value : null;
-        var style = SemanticStyle("dragger", stateStyle);
+        var style = SemanticStyle(stateSlot, SemanticStyle("dragger"));
         return string.IsNullOrWhiteSpace(style) ? null : style;
     }
 
     [JSInvokable]
-    public Task SetDragging(bool isDragging, int index = -1)
+    public async Task SetDragging(bool isDragging, int index = -1)
     {
-        if (_disposed) return Task.CompletedTask;
+        if (_disposed) return;
         var nextIndex = isDragging ? index : -1;
-        if (_activeDraggerIndex == nextIndex)
-            return Task.CompletedTask;
+        if (_activeDraggerIndex == nextIndex) return;
 
         _activeDraggerIndex = nextIndex;
-        return InvokeStateHasChangedAsync();
+        await InvokeStateHasChangedAsync();
+        if (isDragging) await OnResizeStart.InvokeAsync(CurrentSizes());
     }
+
+    [JSInvokable]
+    public Task ResizeMoving(string[] sizes) => !_disposed && _activeDraggerIndex >= 0
+        ? OnResize.InvokeAsync(sizes) : Task.CompletedTask;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -316,16 +346,13 @@ public partial class Splitter : AntDomComponentBase
     public async Task UpdateSize(string[] paneSizes)
     {
         if (_disposed) return;
-        _paneSizes = paneSizes;
         for (var i = 0; i < Math.Min(_panes.Count, paneSizes.Length); i++)
             _panes[i].SetCurrentSize(paneSizes[i]);
 
         await InvokeStateHasChangedAsync();
 
-        if (OnResize.HasDelegate)
-        {
-            await OnResize.InvokeAsync(_paneSizes);
-        }
+        await OnResize.InvokeAsync(paneSizes);
+        await OnResizeEnd.InvokeAsync(paneSizes);
     }
 
     [JSInvokable]
@@ -345,7 +372,7 @@ public partial class Splitter : AntDomComponentBase
 #if NET5_0_OR_GREATER
     private async Task AttachInteropAsync(object paneOptions)
     {
-        _handler = await JsInvokeAsync<IJSObjectReference>(JSInteropConstants.SplitterHelper.Attach, _thisRef, Ref, Lazy, paneOptions);
+        _handler = await JsInvokeAsync<IJSObjectReference>(JSInteropConstants.SplitterHelper.Attach, _thisRef, Ref, Lazy, paneOptions, OnResize.HasDelegate);
     }
 
     private async Task DisposeInteropAsync()
@@ -370,4 +397,26 @@ public partial class Splitter : AntDomComponentBase
     }
 #endif
 
+}
+
+/// <summary>Panel visibility and sizes following a collapse or restore.</summary>
+public sealed class SplitterCollapseEventArgs
+{
+    public bool[] Collapsed { get; }
+    public string[] Sizes { get; }
+
+    internal SplitterCollapseEventArgs(bool[] collapsed, string[] sizes)
+    {
+        Collapsed = collapsed;
+        Sizes = sizes;
+    }
+}
+
+
+/// <summary>Appearance of panel collapse controls. Panels opt in using SplitterPanel.Collapsible.</summary>
+public sealed class SplitterCollapsibleOptions
+{
+    public bool Motion { get; set; }
+    public RenderFragment StartIcon { get; set; }
+    public RenderFragment EndIcon { get; set; }
 }

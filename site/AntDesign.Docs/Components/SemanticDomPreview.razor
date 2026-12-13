@@ -167,6 +167,19 @@
         if (Component.ToLowerInvariant() is "image" or "spin")
             content["padding"] = 0;
 
+        if (Component.Equals("splitter", StringComparison.OrdinalIgnoreCase))
+        {
+            // Keep the Markdown heading reset outside the panel's secondary Typography title.
+            content["& .ant-splitter .ant-splitter-panel h5.ant-typography.ant-typography-secondary"] = new System.Collections.Generic.Dictionary<string, object>
+            {
+                ["fontSize"] = "var(--ant-font-size-heading-5)",
+                ["lineHeight"] = "var(--ant-line-height-heading-5)",
+                ["fontWeight"] = "var(--ant-font-weight-strong)",
+                ["marginBlockEnd"] = "var(--ant-typography-title-margin-bottom)",
+                ["color"] = "var(--ant-color-text-description)"
+            };
+        }
+
         if (Component.Equals("collapse", StringComparison.OrdinalIgnoreCase))
         {
             // React mounts this preview inside a bordered code box, outside

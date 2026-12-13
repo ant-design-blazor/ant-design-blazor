@@ -21,6 +21,17 @@ const { build } = await require('tailwindcss').compile(`
 const docsBase = build([]);
 const keys = ['auto-complete', 'cascader', 'tree-select', 'select', 'date-picker', 'time-picker'];
 const additional = {
+  'input-number': { control: 'ant-input-number', target: 'ant-input-number-clear-icon', width: 216, height: 96,
+    slots: ['ant-input-number', 'ant-input-number-input', 'ant-input-number-prefix', 'ant-input-number-suffix',
+      'ant-input-number-clear-icon', 'ant-input-number-actions', 'ant-input-number-action', 'ant-input-number-mode-spinner'] },
+  skeleton: { control: 'ant-skeleton', target: 'ant-skeleton-title', fitContainer: true,
+    slots: ['ant-skeleton', 'ant-skeleton-header', 'ant-skeleton-avatar', 'ant-skeleton-section', 'ant-skeleton-title', 'ant-skeleton-paragraph'] },
+  'skeleton-element': { component: 'skeleton', demo: '_semantic_element', control: 'ant-segmented', target: 'ant-skeleton-element',
+    width: 390, height: 152, slots: ['ant-segmented', 'ant-divider', 'ant-skeleton-element', 'ant-skeleton-avatar'] },
+  splitter: { control: 'ant-splitter', target: 'ant-splitter-panel', fitContainer: true,
+    slots: ['ant-splitter', 'ant-splitter-panel', 'ant-splitter-bar', 'ant-splitter-bar-dragger', 'ant-typography'] },
+  typography: { control: 'ant-flex', target: 'ant-typography', fitContainer: true,
+    slots: ['ant-flex', 'ant-switch', 'ant-typography', 'ant-typography-actions', 'ant-typography-expand', 'ant-typography-edit', 'ant-typography-copy'] },
   drawer: { control: 'ant-drawer', target: 'ant-drawer-section', previewFrame: true,
     slots: ['ant-drawer-mask', 'ant-drawer-section', 'ant-drawer-header', 'ant-drawer-title', 'ant-drawer-extra',
       'ant-drawer-body', 'ant-drawer-footer', 'ant-drawer-resizable-dragger', 'ant-drawer-close'] },
@@ -86,7 +97,7 @@ const bundle = await esbuild.build({
       build.onResolve({ filter: /^antd$/ }, () => ({ path: resolve(source, 'components/index.ts') }));
       build.onResolve({ filter: /\/(?:SemanticPreview|useLocale)$/ }, args => {
         if (args.importer.endsWith('SelectSemanticTemplate.tsx') || args.importer.endsWith('date-picker/demo/_semantic.tsx')
-          || /\/(input|mentions|color-picker|image|float-button|tag|tour|transfer|menu|tabs|slider|modal|drawer|spin)\/demo\/_semantic(_input|_group)?\.tsx$/.test(args.importer)) {
+          || /\/(input|mentions|color-picker|image|float-button|tag|tour|transfer|menu|tabs|slider|modal|drawer|spin|input-number|skeleton|splitter|typography)\/demo\/_semantic(_input|_group|_element)?\.tsx$/.test(args.importer)) {
           return { path: args.path, namespace: 'host' };
         }
       });
@@ -172,7 +183,7 @@ try {
       }
       await page.evaluate(async () => { await document.fonts.ready; });
       await new Promise(resolve => setTimeout(resolve, 900));
-      if (['tag', 'tag-group', 'transfer', 'tour', 'tabs', 'slider', 'menu'].includes(key) && side === 'react') {
+      if (['tag', 'tag-group', 'transfer', 'tour', 'tabs', 'slider', 'menu', 'input-number', 'skeleton', 'skeleton-element', 'splitter', 'typography'].includes(key) && side === 'react') {
         await page.$eval('main', (host, selector, [x, y]) => {
           const box = host.querySelector('.' + selector).getBoundingClientRect();
           host.style.left = parseFloat(host.style.left) + x - (box.x - Math.round(box.x)) + 'px';

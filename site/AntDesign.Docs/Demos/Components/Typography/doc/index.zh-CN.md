@@ -18,6 +18,8 @@ cover: https://gw.alipayobjects.com/zos/alicdn/GOM1KQ24O/Typography.svg
 
 下表记录 Blazor 组件参数。React v6 中存在、但 Blazor 尚未提供的参数会单独记录在对齐进度中。
 
+Text、Title 和 Paragraph 共用 ClassNames 和 Styles 字典。root 对应容器，actions 对应按钮组，action 对应每个操作按钮，textarea 对应编辑时的文本框。OnClick 接收正文点击事件。
+
 ### Typography.Text
 
 | 参数 | 说明 | 类型 | 默认值 | 版本 | 全局配置 |

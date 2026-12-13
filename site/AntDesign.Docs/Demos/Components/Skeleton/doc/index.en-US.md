@@ -21,6 +21,8 @@ Provide a placeholder while you wait for content to load, or to visualise conten
 
 | Property         | Description                                                                | Type                                     | Default |
 | ---------------- | -------------------------------------------------------------------------- | ---------------------------------------- | ------- |
+| Round | Round the title and paragraph placeholders. | `bool` | false |
+| ClassNames / Styles | Customize root, header, section, avatar, title and paragraph. | `IReadOnlyDictionary<string, string>` | - |
 | Active           | Show animation effect                                                      | `boolean`                                | `false` |
 | Avatar           | Show avatar placeholder                                                    | `boolean`                                | `false` |
 | AvatarSize       | Set the size of avatar                                                     | `OneOf<SkeletonElementSize, string>`     | -       |
@@ -55,3 +57,6 @@ Provide a placeholder while you wait for content to load, or to visualise conten
 | -------- | --------------------------- | ------------------------------------ | ----------------------------- |
 | Active   | Show animation effect       | `boolean`                            | `false`                       |
 | Size     | Set the size                | `OneOf<SkeletonElementSize, string>` | `SkeletonElementSize.Default` |
+### SkeletonElement
+
+Choose Avatar, Button, Input, Image or Node with Type. Block makes buttons and inputs fill their container. Supply ChildContent for a custom Node. ClassNames and Styles support root and content.

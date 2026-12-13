@@ -22,6 +22,12 @@ The `customize` demo also shows custom dragger/collapse icons and Splitter compo
 
 | Parameter | Description | Type | Default |
 | --- | --- | --- | --- |
+| Orientation | Set the axis, taking precedence over Vertical and Layout. | `SplitterLayout?` | - |
+| Vertical | Stack the panels vertically. | `bool?` | - |
+| Collapsible | Configure Motion, StartIcon and EndIcon. Enable collapsing per panel. | `SplitterCollapsibleOptions` | - |
+| OnResizeStart | Panel sizes when dragging starts. | `EventCallback<string[]>` | - |
+| OnResizeEnd | Sizes after dragging, collapsing or restoring a panel. | `EventCallback<string[]>` | - |
+| OnCollapse | Collapsed flags and new sizes for all panels. | `EventCallback<SplitterCollapseEventArgs>` | - |
 | Layout | Arrange panels side by side or vertically. | `SplitterLayout` | Horizontal |
 | ChildContent | SplitterPanel children. | `RenderFragment` | - |
 | Lazy | Defer resizing until dragging ends. | `bool` | false |

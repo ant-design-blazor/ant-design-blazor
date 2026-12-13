@@ -22,6 +22,8 @@ cover: https://gw.alipayobjects.com/zos/alicdn/KpcciCJgv/Skeleton.svg
 
 | 属性             | 说明                                                                       | 类型                                     | 默认值  |
 | ---------------- | -------------------------------------------------------------------------- | ---------------------------------------- | ------- |
+| `Round` | 标题和段落使用圆角。 | `bool` | false |
+| `ClassNames / Styles` | 设置 root、header、section、avatar、title、paragraph 的类名或样式。 | `IReadOnlyDictionary<string, string>` | - |
 | `Active`         | 是否展示动画效果                                                           | `boolean`                                | `false` |
 | `Avatar`         | 是否显示头像占位图                                                         | `boolean`                                | `false` |
 | `AvatarSize`     | 设置头像占位图的大小                                                       | `int \| 'large' \| 'small' \| 'default'` | -       |
@@ -56,3 +58,7 @@ cover: https://gw.alipayobjects.com/zos/alicdn/KpcciCJgv/Skeleton.svg
 | -------- | ---------------- | --------------------------------- | ----------- |
 | `Active` | 是否展示动画效果 | `boolean`                         | `false`     |
 | `Size`   | 大小             | `'large' \| 'small' \| 'default'` | `'default'` |
+
+### SkeletonElement
+
+支持 Avatar、Button、Input、Image 和 Node 五种 Type。使用 Block 让按钮或输入框占满可用宽度。Node 可用 ChildContent 自定义内容。ClassNames 和 Styles 支持 root、content。

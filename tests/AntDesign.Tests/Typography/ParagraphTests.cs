@@ -11,6 +11,29 @@ namespace AntDesign.Tests.Typography
     public class ParagraphTests : AntDesignTestBase
     {
         [Fact]
+        public void Semantic_actions_share_one_group_and_controlled_editing_initializes_the_text()
+        {
+            JSInterop.Mode = JSRuntimeMode.Loose;
+            var classes = new System.Collections.Generic.Dictionary<string, string>
+            {
+                ["root"] = "root-slot", ["actions"] = "group-slot", ["action"] = "button-slot", ["textarea"] = "input-slot"
+            };
+            var config = new TypographyEditableConfig { Text = "Original", Editing = false };
+            var cut = RenderComponent<Paragraph>(p => p.Add(x => x.ClassNames, classes)
+                .Add(x => x.Styles, new System.Collections.Generic.Dictionary<string, string> { ["textarea"] = "color:red" })
+                .Add(x => x.Copyable, true).Add(x => x.Editable, true).Add(x => x.EditConfig, config)
+                .Add(x => x.EllipsisConfig, new TypographyEllipsisConfig { Expandable = true, Rows = 2 })
+                .AddChildContent("Original"));
+            Assert.Single(cut.FindAll(".root-slot > .group-slot"));
+            Assert.Equal(3, cut.FindAll(".group-slot > button.button-slot").Count);
+            config.Editing = true;
+            cut.SetParametersAndRender(p => p.Add(x => x.EditConfig, config));
+            Assert.Equal("Original", cut.FindComponent<TextArea>().Instance.Value);
+            Assert.Contains("color:red", cut.Find("textarea.input-slot").GetAttribute("style"));
+            Assert.Empty(cut.FindAll(".group-slot"));
+        }
+
+        [Fact]
         public void ItShouldRenderBasicProperly()
         {
             var systemUnderTest = RenderComponent<Paragraph>(parameters => parameters

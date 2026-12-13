@@ -1,5 +1,10 @@
 @using AntDesign.Docs.Components
 
-<SemanticDomPreview Component="radio">
-    <Radio TValue="bool">Radio</Radio>
+<SemanticDomPreview Component="radio" NodesOverride="@_markers.Nodes(Language, "root", "icon", "label")">
+    <Radio ClassNames="_markers.Classes" Styles="_markers.Styles" TValue="bool">Radio</Radio>
 </SemanticDomPreview>
+
+@code {
+    [CascadingParameter(Name = "DocumentationLanguage")] public string Language { get; set; }
+    private readonly SemanticMarkers _markers = new("radio");
+}

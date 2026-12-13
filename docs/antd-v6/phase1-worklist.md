@@ -2,24 +2,24 @@
 
 React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs 读取两端源码并访问本地中英文文档生成。
 
-类型扫描得到 3067 个候选，其中 1412 个尚未匹配。该扫描还包含内部接口。下表独立统计英文文档从 API 标题到 Semantic DOM、Design Token 或 FAQ 前的 Property、Name 和 Shape 表格，包括通过 embed 引用的共享表格，保留子表同名行，覆盖 Icon 等外部包。
+类型扫描得到 3067 个候选，其中 1393 个尚未匹配。该扫描还包含内部接口。下表独立统计英文文档从 API 标题到 Semantic DOM、Design Token 或 FAQ 前的 Property、Name 和 Shape 表格，包括通过 embed 引用的共享表格，保留子表同名行，覆盖 Icon 等外部包。
 
-共 2121 行有效 Property，其中 548 行未找到同名参数或登记的别名（含 52 行 onXxx 事件候选），152 行已找到参数但带有类型或语义差异标记。另有 54 行 Name 或 Shape 和 183 行弃用项需分别复核。匹配只代表候选，目录内不同子组件可能同名，仍需验证归属、默认值、事件和实际行为。
+共 2121 行有效 Property，其中 490 行未找到同名参数或登记的别名（含 38 行 onXxx 事件候选），216 行已找到参数但带有类型或语义差异标记。另有 54 行 Name 或 Shape 和 183 行弃用项需分别复核。匹配只代表候选，目录内不同子组件可能同名，仍需验证归属、默认值、事件和实际行为。
 
 ## 共用能力的复核顺序
 
 按未匹配属性涉及的不同组件数降序，前十项如下。
 
-- `classNames` 涉及 15 个组件
-- `styles` 涉及 15 个组件
-- `label` 涉及 10 个组件
-- `tabIndex` 涉及 7 个组件
+- `classNames` 涉及 13 个组件
+- `styles` 涉及 13 个组件
+- `label` 涉及 9 个组件
 - `key` 涉及 7 个组件
-- `clearIcon` 涉及 6 个组件
 - `title` 涉及 6 个组件
 - `defaultOpen` 涉及 5 个组件
 - `defaultValue` 涉及 5 个组件
 - `virtual` 涉及 5 个组件
+- `clearIcon` 涉及 5 个组件
+- `tabIndex` 涉及 5 个组件
 
 ## 各组件
 
@@ -29,7 +29,6 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | Form | 91 | 60 | 0 | 15 | 0 | — |
 | Notification | 41 | 39 | 0 | 0 | 2 | — |
-| Typography | 79 | 38 | 0 | 0 | 0 | — |
 | DatePicker | 111 | 32 | 0 | 2 | 8 | — |
 | Upload | 53 | 22 | 3 | 0 | 0 | — |
 | Table | 112 | 21 | 17 | 0 | 3 | — |
@@ -38,7 +37,6 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 | Tree | 54 | 18 | 0 | 1 | 1 | — |
 | TreeSelect | 69 | 18 | 12 | 2 | 14 | — |
 | Mentions | 37 | 16 | 0 | 2 | 0 | — |
-| InputNumber | 34 | 14 | 0 | 3 | 3 | — |
 | List | 32 | 14 | 0 | 0 | 0 | — |
 | Listy | 14 | 14 | 0 | 5 | 0 | — |
 | AutoComplete | 37 | 13 | 0 | 2 | 10 | — |
@@ -60,14 +58,13 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 | Tour | 33 | 6 | 7 | 0 | 0 | — |
 | Alert | 22 | 5 | 0 | 0 | 6 | — |
 | Masonry | 13 | 5 | 0 | 0 | 0 | — |
-| Skeleton | 21 | 5 | 0 | 0 | 0 | — |
-| Splitter | 20 | 5 | 0 | 0 | 2 | — |
 | Radio | 29 | 4 | 0 | 2 | 0 | — |
 | Switch | 13 | 4 | 0 | 2 | 0 | — |
 | Timeline | 14 | 4 | 0 | 0 | 6 | — |
 | Tooltip | 21 | 4 | 0 | 0 | 4 | — |
 | Layout | 15 | 3 | 0 | 0 | 0 | — |
 | Pagination | 24 | 3 | 0 | 0 | 0 | — |
+| Typography | 79 | 3 | 25 | 0 | 0 | — |
 | Avatar | 13 | 2 | 2 | 0 | 4 | — |
 | BorderBeam | 12 | 2 | 0 | 0 | 0 | — |
 | Calendar | 16 | 2 | 2 | 0 | 1 | — |
@@ -76,9 +73,10 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 | Rate | 15 | 2 | 0 | 2 | 0 | — |
 | Affix | 4 | 1 | 0 | 0 | 0 | — |
 | Button | 20 | 1 | 2 | 0 | 1 | — |
+| InputNumber | 34 | 1 | 13 | 3 | 3 | — |
 | QRCode | 15 | 1 | 0 | 0 | 0 | — |
 | Select | 70 | 1 | 4 | 2 | 15 | — |
-| Tabs | 36 | 1 | 6 | 0 | 6 | — |
+| Tabs | 36 | 1 | 8 | 0 | 6 | — |
 | Anchor | 25 | 0 | 0 | 0 | 0 | — |
 | App | 3 | 0 | 0 | 0 | 0 | — |
 | Badge | 17 | 0 | 4 | 0 | 0 | — |
@@ -92,11 +90,13 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 | Grid | 17 | 0 | 0 | 0 | 0 | — |
 | Icon | 16 | 0 | 0 | 0 | 0 | — |
 | Image | 53 | 0 | 15 | 0 | 12 | — |
-| Menu | 45 | 0 | 8 | 0 | 0 | — |
+| Menu | 45 | 0 | 10 | 0 | 0 | — |
 | Result | 7 | 0 | 0 | 0 | 0 | — |
+| Skeleton | 21 | 0 | 10 | 0 | 0 | — |
 | Slider | 29 | 0 | 9 | 2 | 4 | — |
 | Space | 13 | 0 | 0 | 0 | 3 | — |
 | Spin | 9 | 0 | 4 | 0 | 2 | — |
+| Splitter | 20 | 0 | 12 | 0 | 2 | — |
 | Tag | 22 | 0 | 10 | 0 | 1 | — |
 | Transfer | 29 | 0 | 4 | 0 | 3 | — |
 
@@ -122,7 +122,7 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 - **Drawer**　focusable、push
 - **Form**　classNames、colon、disabled、component、fields、form、feedbackIcons、initialValues、labelWrap、preserve、scrollToFirstError、styles、validateMessages、validateTrigger、variant、onFieldsChange、onValuesChange、clearOnDestroy、dependencies、getValueFromEvent、getValueProps、hidden、htmlFor、initialValue、messageVariables、normalize、shouldUpdate、trigger、validateDebounce、validateFirst、valuePropName、add、move、remove、errors、onFormChange、warnings、touched、validating、value、defaultField、enum、len、max、message、min、pattern、transform、type、warningOnly、whitespace
 - **Input**　clearIcon、label、tabIndex、searchIcon、visible、onVisibleChange
-- **InputNumber**　allowClear、changeOnBlur、classNames、decimalSeparator、readOnly、styles、stringMode、mode、onClear、onPressEnter、onStep、clearIcon、label、tabIndex
+- **InputNumber**　stringMode
 - **Layout**　hasSider、reverseArrow、zeroWidthTriggerStyle
 - **List**　locale、renderItem、rowKey、position、align、column、gutter、xs、sm、md、lg、xl、xxl、xxxl
 - **Listy**　classNames、group、height、itemRender、items、rowHoverable、rowKey、scrollWidth、sticky、styles、virtual、onScroll、key、title
@@ -140,8 +140,6 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 - **Rate**　onChange、onHoverChange
 - **Segmented**　classNames、orientation、styles、vertical、shape、name、tooltip
 - **Select**　key
-- **Skeleton**　round、width、rows、block
-- **Splitter**　onCollapse、orientation、vertical、onResizeEnd、onResizeStart
 - **Statistic**　classNames、formatter、loading、styles、onChange、type
 - **Steps**　classNames、iconRender、initial、maxCount、orientation、styles、titlePlacement、variant、items、content
 - **Switch**　classNames、defaultChecked、defaultValue、styles
@@ -153,6 +151,6 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 - **Tour**　gap、scrollIntoViewOptions、getPopupContainer、nextButtonProps、prevButtonProps
 - **Tree**　allowDrop、classNames、fieldNames、filterTreeNode、height、loadData、loadedKeys、motion、styles、switcherLoadingIcon、titleRender、treeData、virtual、onDoubleClick、onDragOver、onLoad、onRightClick、expandAction
 - **TreeSelect**　defaultValue、fieldNames、listHeight、notFoundContent、treeDataSimpleMode、treeExpandAction、treeLoadedKeys、treeNodeLabelProp、virtual、label、filterTreeNode、treeNodeFilterProp、checkable、disableCheckbox、isLeaf、key、selectable、title
-- **Typography**　classNames、styles、onClick、placement、format、icon、tabIndex、text、tooltips、onCopy、autoSize、editing、enterIcon、maxLength、tooltip、triggerType、onCancel、onEnd、onStart、defaultExpanded、expandable、expanded、rows、suffix、symbol、onEllipsis、onExpand、duration
+- **Typography**　format、tooltip、onEllipsis
 - **Upload**　customRequest、iconRender、isImageUrl、itemRender、previewFile、progress、onFocus、uid、lastModifiedDate、crossOrigin、percent、status、thumbUrl、url、filename、file、onProgress、onError、onSuccess、format、filter
 - **Watermark**　inherit、font、onRemove、text、color、textAlign

@@ -168,6 +168,12 @@ namespace AntDesign
         [Parameter]
         public RenderFragment ChildContent { get; set; }
 
+        [Parameter] public IReadOnlyDictionary<string, string> ClassNames { get; set; }
+        [Parameter] public IReadOnlyDictionary<string, string> Styles { get; set; }
+        [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
+
+        private string ActionClass(string initial) => SemanticSlots.Class(ClassNames, "action", $"{initial} {PrefixName}-action");
+
         protected bool Editing => _editing;
 
         private bool _editing = false;
@@ -203,6 +209,10 @@ namespace AntDesign
 
             if (EditConfig?.Editing is bool editing)
             {
+                if (editing && !_editing)
+                {
+                    _editingOriginalText = _editingText = EditConfig.Text;
+                }
                 _editing = editing;
             }
 
@@ -247,7 +257,7 @@ namespace AntDesign
 
         private bool IsCssSingleLineEllipsis => IsEllipsisEnabled
             && !IsEllipsisExpanded
-            && !HasCustomEllipsisSuffix
+            && (!HasCustomEllipsisSuffix || HtmlType == "span")
             && EllipsisRows == 1;
 
         private bool IsCssMultiLineEllipsis => IsEllipsisEnabled
@@ -310,13 +320,14 @@ namespace AntDesign
                     buttonBuilder.AddAttribute(1, "type", "button");
                     buttonBuilder.AddAttribute(2, "aria-label", tooltipTitle ?? "Copy");
                     buttonBuilder.AddAttribute(3, "onclick", EventCallback.Factory.Create(this, Copy));
-                    buttonBuilder.AddAttribute(4, "class", $"{PrefixName}-copy{(_copyCompleted ? $" {PrefixName}-copy-success" : string.Empty)}");
-                    buttonBuilder.AddEventStopPropagationAttribute(5, "onclick", true);
+                    buttonBuilder.AddAttribute(4, "class", ActionClass($"{PrefixName}-copy{(_copyCompleted ? $" {PrefixName}-copy-success" : string.Empty)}"));
+                    buttonBuilder.AddAttribute(5, "style", SemanticSlots.Style(Styles, "action"));
+                    buttonBuilder.AddEventStopPropagationAttribute(6, "onclick", true);
                     if (CopyConfig?.TabIndex is int tabIndex)
                     {
-                        buttonBuilder.AddAttribute(6, "tabindex", tabIndex);
+                        buttonBuilder.AddAttribute(7, "tabindex", tabIndex);
                     }
-                    buttonBuilder.AddElementReferenceCapture(7, reference => forwardRef.Current = reference);
+                    buttonBuilder.AddElementReferenceCapture(8, reference => forwardRef.Current = reference);
                     if ((_copyCompleted ? CopyConfig?.CopiedIcon : CopyConfig?.Icon) is RenderFragment customIcon)
                     {
                         buttonBuilder.AddContent(8, customIcon);
@@ -344,12 +355,12 @@ namespace AntDesign
                 builder.AddAttribute(22, nameof(Tooltip.Disabled), string.IsNullOrWhiteSpace(tooltipTitle));
                 builder.AddAttribute(23, nameof(Tooltip.Unbound), (RenderFragment<ForwardRef>)(forwardRef => buttonBuilder =>
                 {
-                    buttonBuilder.OpenElement(0, "div");
-                    buttonBuilder.AddAttribute(1, "class", $"{PrefixName}-edit {PrefixName}-action");
-                    buttonBuilder.AddAttribute(2, "role", "button");
+                    buttonBuilder.OpenElement(0, "button");
+                    buttonBuilder.AddAttribute(1, "class", ActionClass($"{PrefixName}-edit"));
+                    buttonBuilder.AddAttribute(2, "type", "button");
                     buttonBuilder.AddAttribute(3, "tabindex", EditConfig?.TabIndex ?? 0);
                     buttonBuilder.AddAttribute(4, "aria-label", tooltipTitle ?? "Edit");
-                    buttonBuilder.AddAttribute(5, "style", "border: 0px; background: transparent; padding: 0px; line-height: inherit; display: inline-block;");
+                    buttonBuilder.AddAttribute(5, "style", SemanticSlots.Style(Styles, "action"));
                     buttonBuilder.AddAttribute(6, "onclick", EventCallback.Factory.Create(this, ToggleEditing));
                     buttonBuilder.AddEventStopPropagationAttribute(7, "onclick", true);
                     buttonBuilder.AddElementReferenceCapture(11, reference => forwardRef.Current = reference);
@@ -375,7 +386,7 @@ namespace AntDesign
             return builder =>
             {
                 builder.OpenComponent<TextArea>(4);
-                builder.AddAttribute(5, nameof(TextArea.Class), $"{PrefixName}-textarea");
+                builder.AddAttribute(5, nameof(TextArea.Class), SemanticSlots.Class(ClassNames, "textarea", $"{PrefixName}-textarea"));
                 builder.AddAttribute(6, nameof(TextArea.Rows), (uint)1);
                 builder.AddAttribute(7, nameof(TextArea.AutoSize), EditConfig.AutoSize);
                 builder.AddAttribute(8, nameof(TextArea.MaxLength), EditConfig.MaxLength);
@@ -394,6 +405,10 @@ namespace AntDesign
                 builder.AddAttribute(15, "ValueChanged", EventCallback.Factory.Create<string>(this, OnEditableValueChange));
                 builder.AddAttribute(16, nameof(TextArea.OnBlur), EventCallback.Factory.Create<FocusEventArgs>(this, ConfirmEdit));
                 builder.AddAttribute(17, nameof(TextArea.OnKeyUp), EventCallback.Factory.Create<KeyboardEventArgs>(this, OnEditKeyUp));
+                if (Styles != null && Styles.TryGetValue("textarea", out var textareaStyle))
+                {
+                    builder.AddAttribute(18, nameof(TextArea.Styles), new Dictionary<string, string> { ["textarea"] = textareaStyle });
+                }
                 builder.CloseComponent();
 
                 if (!EditConfig.HideEnterIcon)
@@ -502,15 +517,20 @@ namespace AntDesign
             builder.OpenElement(1, _editing ? "div" : HtmlType);
             AddElementAttributes(builder, 2);
             builder.AddAttribute(3, "aria-busy", IsShimmerEnabled ? "true" : null);
-            builder.AddAttribute(4, "class", ClassMapper.Class);
-            builder.AddAttribute(5, "style", TypographyStyle);
+            builder.AddAttribute(4, "class", SemanticSlots.Class(ClassNames, "root", ClassMapper.Class));
+            builder.AddAttribute(5, "style", SemanticSlots.Style(Styles, "root", TypographyStyle));
             builder.AddAttribute(6, "title", Title);
             builder.AddMultipleAttributes(7, GetAdditionalAttributes(null));
-            if (Editable && !Editing && EditConfig?.TriggerType is TypographyEditableTriggerType.Text or TypographyEditableTriggerType.Both)
+            var editOnClick = Editable && !Editing && EditConfig?.TriggerType is TypographyEditableTriggerType.Text or TypographyEditableTriggerType.Both;
+            if (editOnClick || OnClick.HasDelegate)
             {
-                builder.AddAttribute(8, "onclick", EventCallback.Factory.Create(this, ToggleEditing));
+                builder.AddAttribute(8, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, args =>
+                {
+                    if (editOnClick) ToggleEditing();
+                    return OnClick.InvokeAsync(args);
+                }));
             }
-            builder.AddElementReferenceCapture(47, r => Ref = r);
+            builder.AddElementReferenceCapture(9, r => Ref = r);
 
             if (Editing && EditConfig != null)
             {
@@ -518,54 +538,35 @@ namespace AntDesign
             }
             else
             {
-                builder.AddContent(10, GetEllipsisContent());
-
-                if (CanToggleEllipsis)
+                builder.AddContent(11, GetEllipsisContent());
+                var showEdit = Editable && (EditConfig == null
+                    || EditConfig.TriggerType is TypographyEditableTriggerType.Icon or TypographyEditableTriggerType.Both);
+                if (CanToggleEllipsis || showEdit || Copyable)
                 {
-                    builder.OpenElement(32, "span");
-                    builder.AddAttribute(33, "class", $"{PrefixName}-actions");
-                    builder.OpenElement(34, "button");
-                    builder.AddAttribute(35, "type", "button");
-                    builder.AddAttribute(36, "class", IsEllipsisExpanded ? "ant-typography-collapse" : "ant-typography-expand");
-                    builder.AddAttribute(37, "aria-label", IsEllipsisExpanded
-                        ? LocaleProvider.CurrentLocale.Text.Collapse
-                        : LocaleProvider.CurrentLocale.Text.Expand);
-                    builder.AddAttribute(38, "onclick", EventCallback.Factory.Create(this, ToggleEllipsis));
-                    builder.AddEventStopPropagationAttribute(39, "onclick", true);
-                    builder.AddContent(40, IsEllipsisExpanded ? EllipsisConfig.CollapseSymbol : EllipsisConfig.Symbol);
-                    builder.CloseElement();
-                    builder.CloseElement();
-                }
-            }
-
-            if (Editable && !Editing)
-            {
-                var showEditIcon = EditConfig == null
-                    || EditConfig.TriggerType is TypographyEditableTriggerType.Icon or TypographyEditableTriggerType.Both;
-                if (showEditIcon || Copyable)
-                {
-                    builder.OpenElement(28, "span");
-                    builder.AddAttribute(29, "class", $"{PrefixName}-actions");
-                    if (showEditIcon)
+                    var placement = Actions?.Placement == TypographyActionPlacement.Start ? $" {PrefixName}-actions-start" : "";
+                    builder.OpenElement(12, "span");
+                    builder.AddAttribute(13, "class", SemanticSlots.Class(ClassNames, "actions", $"{PrefixName}-actions{placement}"));
+                    // Unbound tooltips emit whitespace between their triggers. Keep the button margins as the only gap.
+                    builder.AddAttribute(14, "style", SemanticSlots.Style(Styles, "actions", showEdit && Copyable ? "display:inline-flex;align-items:baseline" : null));
+                    if (CanToggleEllipsis)
                     {
-                        builder.AddContent(30, EditIcon());
+                        builder.OpenElement(15, "button");
+                        builder.AddAttribute(16, "type", "button");
+                        builder.AddAttribute(17, "class", ActionClass(IsEllipsisExpanded ? "ant-typography-collapse" : "ant-typography-expand"));
+                        builder.AddAttribute(18, "style", SemanticSlots.Style(Styles, "action"));
+                        builder.AddAttribute(19, "aria-label", IsEllipsisExpanded
+                            ? LocaleProvider.CurrentLocale.Text.Collapse
+                            : LocaleProvider.CurrentLocale.Text.Expand);
+                        builder.AddAttribute(20, "onclick", EventCallback.Factory.Create(this, ToggleEllipsis));
+                        builder.AddEventStopPropagationAttribute(21, "onclick", true);
+                        builder.AddContent(22, IsEllipsisExpanded ? EllipsisConfig.CollapseSymbol : EllipsisConfig.Symbol);
+                        builder.CloseElement();
                     }
-                    if (Copyable) builder.AddContent(31, CopyIcon());
+                    if (showEdit) builder.AddContent(23, EditIcon());
+                    if (Copyable) builder.AddContent(24, CopyIcon());
                     builder.CloseElement();
                 }
             }
-            else if (Copyable && !Editing)
-            {
-            builder.OpenElement(38, "span");
-                builder.AddAttribute(39, "class", $"{PrefixName}-actions");
-            if (Actions?.Placement == TypographyActionPlacement.Start)
-            {
-                builder.AddAttribute(40, "class", $"{PrefixName}-actions {PrefixName}-actions-start");
-            }
-                builder.AddContent(41, CopyIcon());
-                builder.CloseElement();
-            }
-
             builder.CloseElement();
         }
 

@@ -125,3 +125,36 @@ test('Feedback API tables distinguish Modal parameters, service options and inhe
   assert.equal(resolve('modal', { heading: 'ClosableType', key: 'onClose' }).target, null);
   assert.deepEqual(resolve('spin', { heading: 'API', key: 'percent' }), { target: 'Spin.Percent', shape: true });
 });
+
+test('Numeric fields, skeletons, splitter panels and text configs stay on their declaring types', () => {
+  const resolve = componentOwnerResolver({
+    AntInputComponentBase: `public abstract class AntInputComponentBase<TValue> {
+    [Parameter] public virtual TValue Value { get; set; }
+}`,
+    InputNumberAllowClearOptions: `public sealed class InputNumberAllowClearOptions {
+    public bool Disabled { get; set; }
+}`,
+    Skeleton: `public partial class Skeleton {
+    [Parameter] public int? ParagraphRows { get; set; }
+}`,
+    SplitterPanel: `public class SplitterPanel {
+    [Parameter] public string Size { get; set; }
+}`,
+    TypographyBase: `public abstract class TypographyBase {
+    [Parameter] public bool Editable { get; set; }
+}`,
+    TypographyEditableConfig: `public class TypographyEditableConfig {
+    public Action OnStart { get; set; }
+}`
+  });
+  const target = (name, heading, key) => resolve(name, { heading, key }).target;
+  assert.equal(target('input-number', 'API', 'value'), 'AntInputComponentBase.Value');
+  assert.equal(target('input-number', 'AllowClearConfig', 'disabled'), 'InputNumberAllowClearOptions.Disabled');
+  assert.equal(target('input-number', 'API', 'disabled'), null);
+  assert.equal(target('skeleton', 'SkeletonParagraphProps', 'rows'), 'Skeleton.ParagraphRows');
+  assert.equal(target('splitter', 'Panel', 'size'), 'SplitterPanel.Size');
+  assert.equal(target('splitter', 'Splitter', 'size'), null);
+  assert.equal(target('typography', 'Typography.Text', 'editable'), 'TypographyBase.Editable');
+  assert.equal(target('typography', 'editable', 'onStart'), 'TypographyEditableConfig.OnStart');
+  assert.equal(target('typography', 'copyable', 'onStart'), null);
+});

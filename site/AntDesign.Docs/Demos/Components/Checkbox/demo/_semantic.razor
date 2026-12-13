@@ -1,5 +1,10 @@
 @using AntDesign.Docs.Components
 
-<SemanticDomPreview Component="checkbox">
-    <Checkbox>Checkbox</Checkbox>
+<SemanticDomPreview Component="checkbox" NodesOverride="@_markers.Nodes(Language, "root", "icon", "label")">
+    <Checkbox ClassNames="_markers.Classes" Styles="_markers.Styles">Checkbox</Checkbox>
 </SemanticDomPreview>
+
+@code {
+    [CascadingParameter(Name = "DocumentationLanguage")] public string Language { get; set; }
+    private readonly SemanticMarkers _markers = new("checkbox");
+}

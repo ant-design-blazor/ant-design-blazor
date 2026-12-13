@@ -1,5 +1,10 @@
 @using AntDesign.Docs.Components
 
-<SemanticDomPreview Component="skeleton">
-    <Skeleton Avatar ParagraphRows="4" />
+<SemanticDomPreview Component="skeleton" NodesOverride="@_markers.Nodes(Language, "root", "header", "section", "avatar", "title", "paragraph")">
+    <Skeleton Avatar ParagraphRows="4" ClassNames="_markers.Classes" Styles="_markers.Styles" />
 </SemanticDomPreview>
+
+@code {
+    [CascadingParameter(Name = "DocumentationLanguage")] public string Language { get; set; }
+    private readonly SemanticMarkers _markers = new("skeleton");
+}

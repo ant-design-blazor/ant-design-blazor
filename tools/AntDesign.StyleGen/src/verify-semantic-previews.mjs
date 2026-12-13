@@ -85,7 +85,7 @@ async function inspectControl(component, instance = 0) {
     }
   };
 
-  if (['menu', 'tabs', 'slider', 'drawer', 'modal', 'spin'].includes(component)) {
+  if (['menu', 'tabs', 'slider', 'drawer', 'modal', 'spin', 'input-number', 'skeleton', 'splitter', 'typography'].includes(component)) {
     const get = selector => content.querySelector(selector);
     const items = () => [...root.querySelectorAll('li[data-semantic-node]')];
     const verify = async (mode, count) => {
@@ -102,6 +102,54 @@ async function inspectControl(component, instance = 0) {
       }
       await checkSlots(items(), mode, () => true);
     };
+    if (component === 'input-number') {
+      await verify(component, 7);
+      const fields = content.querySelectorAll('input');
+      if (fields.length !== 2 || fields[0].value !== '100' || fields[1].value !== '100') throw new Error('Missing numeric defaults');
+      fields[0].focus();
+      fields[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+      await waitFor(() => fields[0].value === '101', 'Numeric keyboard step');
+      get('.ant-input-number-clear-icon').click();
+      await waitFor(() => !fields[0].value && get('.ant-input-number-clear-icon').disabled, 'Clear number');
+      const spinner = fields[1].closest('.ant-input-number');
+      const decrease = spinner.querySelector('.ant-input-number-action-down');
+      if (decrease !== spinner.firstElementChild) throw new Error('Spinner order');
+      for (const event of ['mousedown', 'mouseup']) decrease.dispatchEvent(new MouseEvent(event, { bubbles: true }));
+      await waitFor(() => fields[1].value === '99', 'Spinner decrease');
+      return checked;
+    }
+    if (component === 'skeleton') {
+      if (!instance) {
+        await verify(component, 6);
+        if (content.querySelectorAll('.ant-skeleton-paragraph > li').length !== 4) throw new Error('Wrong number of rows');
+      } else {
+        const choices = content.querySelectorAll('.ant-segmented-item');
+        for (const [i, type] of ['avatar', 'button', 'input', 'image', 'node'].entries()) {
+          if (i) choices[i].click();
+          await waitFor(() => get('.ant-skeleton-element > .ant-skeleton-' + type), 'Missing ' + type);
+          await verify(type, 2);
+        }
+        if (choices.length !== 5) throw new Error('Missing skeleton choices');
+      }
+      return checked;
+    }
+    if (component === 'splitter') {
+      await verify(component, 3);
+      return checked;
+    }
+    if (component === 'typography') {
+      if (content.querySelectorAll('.ant-typography-actions').length !== 1 ||
+          content.querySelectorAll('.ant-typography-actions > button.semantic-mark-action').length !== 3) {
+        throw new Error('Expected one group with expand, edit and copy');
+      }
+      await checkSlots(items().filter(el => el.dataset.semanticNode !== 'textarea'), 'read', () => true);
+      get('.ant-switch').click();
+      await waitFor(() => get('textarea')?.value.startsWith('Ant Design is'), 'Controlled editor did not retain text');
+      await checkSlots(items().filter(el => ['root', 'textarea'].includes(el.dataset.semanticNode)), 'edit', () => true);
+      get('textarea').dispatchEvent(new KeyboardEvent('keyup', { key: 'Escape', bubbles: true }));
+      await waitFor(() => !get('textarea') && get('.ant-typography-edit'), 'Editor cancel');
+      return checked;
+    }
     if (['drawer', 'modal', 'spin'].includes(component)) {
       const counts = { drawer: 10, modal: 9, spin: 5 };
       await verify(component, counts[component]);
@@ -862,9 +910,9 @@ try {
           { visible: true, timeout: 10000 });
       }
       data = await page.evaluate(inspectPreview);
-      if (['select', 'cascader', 'tree-select', 'auto-complete', 'date-picker', 'time-picker', 'input', 'mentions', 'color-picker', 'popover', 'image', 'float-button', 'carousel', 'tag', 'tour', 'transfer', 'menu', 'tabs', 'slider', 'drawer', 'modal', 'spin'].includes(name)) {
+      if (['select', 'cascader', 'tree-select', 'auto-complete', 'date-picker', 'time-picker', 'input', 'mentions', 'color-picker', 'popover', 'image', 'float-button', 'carousel', 'tag', 'tour', 'transfer', 'menu', 'tabs', 'slider', 'drawer', 'modal', 'spin', 'input-number', 'skeleton', 'splitter', 'typography'].includes(name)) {
         checkedSlots = await page.evaluate(inspectControl, name);
-        if (name === 'float-button' || name === 'tag') {
+        if (name === 'float-button' || name === 'tag' || name === 'skeleton') {
           checkedSlots.push(...await page.evaluate(inspectControl, name, 1));
           if (name === 'float-button') await checkFloatButtonDemos(page);
         }
@@ -872,6 +920,21 @@ try {
         if (['drawer', 'modal', 'spin'].includes(name)) await checkFeedback(page, name);
         if (name === 'tabs') await checkTabCard(page);
         if (name === 'slider') await checkSlider(page);
+        if (name === 'splitter') {
+          const handle = await page.$('[data-semantic-component="splitter"] [role=separator]');
+          await handle.evaluate(el => el.scrollIntoView({ block: 'center' }));
+          const box = await handle.boundingBox();
+          const active = (el, state) => el.classList.contains('semantic-mark-dragger-' + state)
+            && getComputedStyle(el).getPropertyValue('--semantic-mark-dragger-' + state).trim() === '1';
+          await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+          await page.mouse.down();
+          await page.waitForFunction(active, { timeout: 4000 }, handle, 'active');
+          await page.mouse.move(box.x + box.width / 2 + 56, box.y + box.height / 2, { steps: 5 });
+          await page.mouse.up();
+          await page.waitForFunction(active, { timeout: 4000 }, handle, 'default');
+          if (Math.abs((await handle.boundingBox()).x - box.x - 56) > 1) throw new Error('Dragger did not retain size');
+          checkedSlots.push('dragger.active', 'dragger.default');
+        }
         if (['image', 'carousel', 'tour'].includes(name) && isolated && lang === 'en-US' && theme === 'light') {
           await checkPreviewThemes(page, name);
         }

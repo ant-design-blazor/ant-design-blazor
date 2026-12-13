@@ -19,7 +19,7 @@
 
     void RenderCustomSplitter(RenderTreeBuilder __builder, string style, SplitterLayout layout)
     {
-        <Splitter Style="@($"box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); {style}")" Layout="layout">
+        <Splitter Style="@($"box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); {style}")" Orientation="layout" Collapsible="@(new SplitterCollapsibleOptions { Motion = true })">
             <SplitterPanel Collapsible Min="20%">
                 @Desc("First")
             </SplitterPanel>

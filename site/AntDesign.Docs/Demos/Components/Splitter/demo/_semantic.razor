@@ -1,12 +1,17 @@
 @using AntDesign.Docs.Components
 
-<SemanticDomPreview Component="splitter">
-    <Splitter Style="height:200px">
-        <SplitterPanel>
-            <div style="height:100%;display:grid;place-items:center">Panel 1</div>
-        </SplitterPanel>
-        <SplitterPanel>
-            <div style="height:100%;display:grid;place-items:center">Panel 2</div>
-        </SplitterPanel>
+<SemanticDomPreview Component="splitter" NodesOverride="@_markers.Nodes(Language, "root", "panel", "dragger")">
+    <Splitter Style="height:200px;box-shadow:0 0 10px rgba(0,0,0,.1)" ClassNames="_markers.Classes" Styles="_markers.Styles">
+        <SplitterPanel>@Description("First")</SplitterPanel>
+        <SplitterPanel>@Description("Second")</SplitterPanel>
     </Splitter>
 </SemanticDomPreview>
+
+@code {
+    [CascadingParameter(Name = "DocumentationLanguage")] public string Language { get; set; }
+    private readonly SemanticMarkers _markers = new("splitter");
+
+    private RenderFragment Description(string text) => @<Flex Justify="FlexJustify.Center" Align="FlexAlign.Center" Style="height:100%">
+        <Title Type="TextElementType.Secondary" Level="5" Style="white-space:nowrap">@text</Title>
+    </Flex>;
+}

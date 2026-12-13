@@ -2,9 +2,9 @@
 @using AntDesign.Docs.Services
 
 <SemanticDomPreview Component="typography" Language="@EffectiveLanguage" NodesOverride="@VisibleNodes">
-    <Flex Vertical Gap="FlexGap.Middle" Align="FlexAlign.Start" Style="width:100%;">
+    <Flex Vertical Gap="FlexGap.Middle" Align="FlexAlign.Start" Style="width:100%;align-self:flex-start;">
         <Switch @bind-Checked="_editing" CheckedChildren="Editing" UnCheckedChildren="Editing" />
-        <Paragraph Copyable Editable EditConfig="EditConfig" EllipsisConfig="_ellipsisConfig" Style="width:100%;">
+        <Paragraph ClassNames="_markers.Classes" Styles="_markers.Styles" Copyable Editable EditConfig="EditConfig" EllipsisConfig="_ellipsisConfig" Style="width:100%;">
             @EditConfig.Text
         </Paragraph>
     </Flex>
@@ -15,17 +15,18 @@
     [Inject] private AntDesign.Extensions.Localization.ILocalizationService LocalizationService { get; set; }
 
     private string EffectiveLanguage => string.IsNullOrWhiteSpace(Language) ? LocalizationService.CurrentCulture.Name : Language;
+    private readonly SemanticMarkers _markers = new("typography");
     private bool _editing;
     private TypographyEditableConfig EditConfig => new()
     {
         Text = _text,
         Editing = _editing,
-        OnEditingChange = value => _editing = value,
+        OnEditingChange = value => { _editing = value; StateHasChanged(); },
         OnChange = value => _text = value
     };
-    private string _text = "Ant Design is a design language for background applications, refined by Ant UED Team. It aims to unify the interface specifications for internal applications.";
-    private readonly TypographyEllipsisConfig _ellipsisConfig = new() { Rows = 2, Expandable = true };
-    private IReadOnlyList<SemanticDomNode> VisibleNodes => SemanticDomCatalog.Get("typography", EffectiveLanguage)
+    private string _text = "Ant Design is a design language for background applications, refined by Ant UED Team. It aims to uniform the user interface specs for internal background projects, lower the unnecessary cost of design differences and implementation and liberate the resources of design and front-end development.";
+    private readonly TypographyEllipsisConfig _ellipsisConfig = new() { Rows = 2, Expandable = true, Symbol = LocaleProvider.CurrentLocale.Text.Expand };
+    private IReadOnlyList<SemanticDomNode> VisibleNodes => _markers.Nodes(EffectiveLanguage, "root", "actions", "action", "textarea")
         .Select(node => node with { Version = "6.4.0" })
         .ToArray();
 }

@@ -61,6 +61,10 @@ export class typographyHelper {
 
     const rootStyle = getComputedStyle(root);
     const actions = root.querySelector<HTMLElement>(':scope > .ant-typography-actions');
+    // Re-measure the full group, even if the previous text fitted without expansion.
+    const expand = actions?.querySelector<HTMLElement>('.ant-typography-expand');
+    if (actions) actions.hidden = false;
+    if (expand) expand.hidden = false;
     const contentWidth = Math.max(0,
       root.clientWidth
         - parseFloat(rootStyle.paddingLeft || '0')
@@ -150,8 +154,8 @@ export class typographyHelper {
         state.appliedText = content.textContent ?? '';
         const ellipsis = root.querySelector<HTMLElement>(':scope > span[aria-hidden="true"] + span[aria-hidden="true"]');
         if (ellipsis) ellipsis.hidden = true;
-        const actions = root.querySelector<HTMLElement>(':scope > .ant-typography-actions');
-        if (actions) actions.hidden = true;
+        if (expand) expand.hidden = true;
+        if (actions) actions.hidden = actions.children.length === 1;
         return;
       }
 
@@ -168,8 +172,6 @@ export class typographyHelper {
       state.appliedText = content.textContent ?? '';
       const ellipsis = root.querySelector<HTMLElement>(':scope > span[aria-hidden="true"] + span[aria-hidden="true"]');
       if (ellipsis) ellipsis.hidden = false;
-      const actions = root.querySelector<HTMLElement>(':scope > .ant-typography-actions');
-      if (actions) actions.hidden = false;
     } finally {
       measure.remove();
     }

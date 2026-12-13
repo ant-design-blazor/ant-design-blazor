@@ -5,7 +5,7 @@ const dblclick = "dblclick";
 const touchstart = "touchstart";
 
 export class splitterHelper {
-  static async attach(component, container, lazy = false, paneOptions = []) {
+  static async attach(component, container, lazy = false, paneOptions = [], reportMoves = false) {
     const draggers = [...container.querySelectorAll(":scope > .ant-splitter-bar > .ant-splitter-bar-dragger")];
     const panes = [...container.querySelectorAll(":scope > .ant-splitter-panel")];
     const dimension = container.classList.contains("ant-splitter-horizontal") ? "width" : "height";
@@ -107,6 +107,8 @@ export class splitterHelper {
       draggers.forEach((dragger) => {
         dragger.removeEventListener(pointerdown, onPointerDown);
         dragger.removeEventListener(pointerup, onPointerUp);
+        dragger.removeEventListener("pointercancel", onPointerUp);
+        dragger.removeEventListener(pointermove, onPointerMove);
         dragger.removeEventListener(dblclick, onDoubleClick);
         dragger.removeEventListener(touchstart, preventDefault);
       });
@@ -281,7 +283,12 @@ export class splitterHelper {
       setAriaValues();
     };
 
-    const onPointerMove = (event) => updateSize(event, !lazy);
+    const onPointerMove = (event) => {
+      updateSize(event, !lazy);
+      if (reportMoves && !lazy && dragState) {
+        component.invokeMethodAsync("ResizeMoving", panes.map((pane) => `${Math.round(sizeOf(pane))}px`));
+      }
+    };
 
     const onDoubleClick = (event) => {
       const index = draggers.indexOf(event.currentTarget);
@@ -293,7 +300,7 @@ export class splitterHelper {
         return;
 
       const { dragger, index } = dragState;
-      updateSize(event, true);
+      if (event.type !== "pointercancel") updateSize(event, true);
       dragger.removeEventListener(pointermove, onPointerMove);
       if (dragger.hasPointerCapture(event.pointerId))
         dragger.releasePointerCapture(event.pointerId);
@@ -311,6 +318,7 @@ export class splitterHelper {
     draggers.forEach((dragger) => {
       dragger.addEventListener(pointerdown, onPointerDown);
       dragger.addEventListener(pointerup, onPointerUp);
+      dragger.addEventListener("pointercancel", onPointerUp);
       dragger.addEventListener(dblclick, onDoubleClick);
       dragger.addEventListener(touchstart, preventDefault, { passive: false });
     });

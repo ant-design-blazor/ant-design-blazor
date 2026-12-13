@@ -1,36 +1,37 @@
-﻿@namespace AntDesign
+@namespace AntDesign
 @inherits AntDomComponentBase
 
-<div class="@SemanticClass("root", ClassMapper.Class)" style="@SemanticStyle("root", GetComponentStyle("Skeleton", Style))" id="@Id" @ref="Ref">
-
-    @if (Loading)
-    {
-        if (Avatar)
+@if (Loading)
+{
+    <div class="@SemanticClass("root", ClassMapper.Class)" style="@SemanticStyle("root", GetComponentStyle("Skeleton", Style))" id="@Id" @ref="Ref">
+        @if (Avatar)
         {
             <div class="@SemanticClass("header", "ant-skeleton-header")" style="@SemanticStyle("header")">
-                <SkeletonElement Type="@SkeletonElementType.Avatar" Size="@AvatarSize" Shape="@AvatarShape"
-                                 SpanClass="@SemanticClass("avatar")" SpanStyle="@SemanticStyle("avatar")"></SkeletonElement>
+                <span class="@SemanticClass("avatar", SkeletonElement.ShapeClass(SkeletonElementType.Avatar, AvatarSize, Shape))"
+                      style="@SemanticStyle("avatar", SkeletonElement.ShapeStyle(AvatarSize))"></span>
             </div>
         }
-        <div class="ant-skeleton-content ant-skeleton-section">
-            @if (Title)
-            {
-                <h3 class="@SemanticClass("title", "ant-skeleton-title")" style="@SemanticStyle("title", $"width:{ToCSSUnit(TitleWidth)}")"></h3>
-            }
-            @if (Paragraph)
-            {
-                <ul class="@SemanticClass("paragraph", "ant-skeleton-paragraph")" style="@SemanticStyle("paragraph")">
-                    @foreach (var row in this._paragraphRowsList)
-                    {
-                        <li class="@SemanticClass("paragraphLi")" style="@SemanticStyle("paragraphLi", $"width:{ToCSSUnit(row)}")"></li>
-                    }
-                </ul>
-            }
-        </div>
-    }
-    @if (!Loading)
-    {
-        @ChildContent
-    }
-
-</div>
+        @if (Title || Paragraph)
+        {
+            <div class="@SemanticClass("section", "ant-skeleton-content ant-skeleton-section")" style="@SemanticStyle("section")">
+                @if (Title)
+                {
+                    <h3 class="@SemanticClass("title", "ant-skeleton-title")" style="@SemanticStyle("title", WidthStyle(TitleWidth, Paragraph ? (Avatar ? "50%" : "38%") : null))"></h3>
+                }
+                @if (Paragraph)
+                {
+                    <ul class="@SemanticClass("paragraph", "ant-skeleton-paragraph")" style="@SemanticStyle("paragraph")">
+                        @for (var i = 0; i < Rows; i++)
+                        {
+                            <li class="@SemanticClass("paragraphLi")" style="@SemanticStyle("paragraphLi", ParagraphStyle(i))"></li>
+                        }
+                    </ul>
+                }
+            </div>
+        }
+    </div>
+}
+else
+{
+    @ChildContent
+}

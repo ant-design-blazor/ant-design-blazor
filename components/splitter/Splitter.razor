@@ -27,18 +27,20 @@
                     <div class="ant-splitter-bar-preview" style="--ant-splitter-bar-preview-offset: 0px"></div>
                 }
                 <div class="@GetDraggerClass(paneIndex)" style="@GetDraggerStyle(paneIndex)"
-                    role="separator" aria-disabled="@IsDraggerDisabled(paneIndex).ToString().ToLowerInvariant()" aria-orientation="@(Vertical ? "vertical" : "horizontal")">
+                    role="separator" aria-disabled="@IsDraggerDisabled(paneIndex).ToString().ToLowerInvariant()" aria-orientation="@(IsVertical ? "horizontal" : "vertical")">
                     @if (DraggerIcon != null)
                     {
                         <span class="ant-splitter-bar-dragger-icon">@DraggerIcon</span>
                     }
                 </div>
-                @if (pane.Collapsible)
+                @if (pane.Collapsible && !nextPane.IsCollapsed)
                 {
-                    <div class="ant-splitter-bar-collapse-bar ant-splitter-bar-collapse-bar-start @GetCollapseVisibilityClass(pane) @(CollapseIconStart != null ? "ant-splitter-bar-collapse-bar-customize" : null)" @onclick="pane.ToggleCollapse">
-                        @if (CollapseIconStart != null)
+                    <div class="ant-splitter-bar-collapse-bar ant-splitter-bar-collapse-bar-start @GetCollapseVisibilityClass(pane) @(StartIcon != null ? "ant-splitter-bar-collapse-bar-customize" : null)" role="button" tabindex="0" aria-expanded="@((!pane.IsCollapsed).ToString().ToLowerInvariant())"
+                         @onclick="() => ToggleCollapse(pane, nextPane)"
+                         @onkeydown="@(e => e.Key is "Enter" or " " ? ToggleCollapse(pane, nextPane) : Task.CompletedTask)">
+                        @if (StartIcon != null)
                         {
-                            <span class="ant-splitter-bar-collapse-icon ant-splitter-bar-collapse-start">@CollapseIconStart</span>
+                            <span class="ant-splitter-bar-collapse-icon ant-splitter-bar-collapse-start">@StartIcon</span>
                         }
                         else
                         {
@@ -46,12 +48,14 @@
                         }
                     </div>
                 }
-                @if (nextPane.Collapsible)
+                @if (nextPane.Collapsible && !pane.IsCollapsed)
                 {
-                    <div class="ant-splitter-bar-collapse-bar ant-splitter-bar-collapse-bar-end @GetCollapseVisibilityClass(nextPane) @(CollapseIconEnd != null ? "ant-splitter-bar-collapse-bar-customize" : null)" @onclick="nextPane.ToggleCollapse">
-                        @if (CollapseIconEnd != null)
+                    <div class="ant-splitter-bar-collapse-bar ant-splitter-bar-collapse-bar-end @GetCollapseVisibilityClass(nextPane) @(EndIcon != null ? "ant-splitter-bar-collapse-bar-customize" : null)" role="button" tabindex="0" aria-expanded="@((!nextPane.IsCollapsed).ToString().ToLowerInvariant())"
+                         @onclick="() => ToggleCollapse(nextPane, pane)"
+                         @onkeydown="@(e => e.Key is "Enter" or " " ? ToggleCollapse(nextPane, pane) : Task.CompletedTask)">
+                        @if (EndIcon != null)
                         {
-                            <span class="ant-splitter-bar-collapse-icon ant-splitter-bar-collapse-end">@CollapseIconEnd</span>
+                            <span class="ant-splitter-bar-collapse-icon ant-splitter-bar-collapse-end">@EndIcon</span>
                         }
                         else
                         {

@@ -2,6 +2,7 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
+using System.Collections.Generic;
 using Microsoft.AspNetCore.Components;
 using OneOf;
 
@@ -19,7 +20,7 @@ namespace AntDesign
         public bool Active { get; set; } = false;
 
         /// <summary>
-        /// Type of the element. Possible values: input, avatar, button
+        /// Type of the element. Possible values include input, avatar, button, image and node
         /// </summary>
         [Parameter]
         public SkeletonElementType Type { get; set; }
@@ -43,73 +44,47 @@ namespace AntDesign
         /// <summary>Additional inline style applied to the skeleton shape element.</summary>
         [Parameter] public string SpanStyle { get; set; }
 
+        [Parameter] public bool Block { get; set; }
+        [Parameter] public RenderFragment ChildContent { get; set; }
+        [Parameter] public IReadOnlyDictionary<string, string> ClassNames { get; set; }
+        [Parameter] public IReadOnlyDictionary<string, string> Styles { get; set; }
+
         #endregion Parameters
 
-        private ClassMapper _spanClassMapper = new ClassMapper();
+        private string ContentClass => SemanticSlots.Class(ClassNames, "content",
+            ShapeClass(Type, Size, Shape) + (string.IsNullOrWhiteSpace(SpanClass) ? "" : " " + SpanClass));
+        private string ContentStyle => SemanticSlots.Style(Styles, "content",
+            string.IsNullOrEmpty(SpanStyle) ? ShapeStyle(Size) : $"{ShapeStyle(Size)};{SpanStyle}");
 
-        private string _spanStyle = "";
-
-        private string SpanClassName => string.IsNullOrWhiteSpace(SpanClass) ? _spanClassMapper.Class : $"{_spanClassMapper.Class} {SpanClass}";
-        private string SpanStyleValue => string.IsNullOrWhiteSpace(SpanStyle) ? _spanStyle : $"{_spanStyle.Trim().TrimEnd(';')}; {SpanStyle}";
-
-        private void SetClassMap()
+        internal static string ShapeClass(SkeletonElementType type, OneOf<SkeletonElementSize, string> size, SkeletonElementShape shape)
         {
-            ClassMapper
-                .Add("ant-skeleton")
-                .If("ant-skeleton-element", () => true)
-                .If("ant-skeleton-active", () => Active)
-                .If("ant-skeleton-rtl", () => RTL);
+            var prefix = "ant-skeleton-" + type.ToString().ToLowerInvariant();
+            if (type is SkeletonElementType.Image or SkeletonElementType.Node) return prefix;
+            if (type == SkeletonElementType.Avatar && shape == SkeletonElementShape.Default) shape = SkeletonElementShape.Circle;
+            var sizeClass = size.IsT0 ? size.AsT0 switch
+            {
+                SkeletonElementSize.Large => $" {prefix}-lg",
+                SkeletonElementSize.Small => $" {prefix}-sm",
+                _ => ""
+            } : "";
+            return prefix + sizeClass + (shape == SkeletonElementShape.Default || type == SkeletonElementType.Input
+                ? "" : $" {prefix}-{shape.ToString().ToLowerInvariant()}");
+        }
+
+        internal static string ShapeStyle(OneOf<SkeletonElementSize, string> size)
+        {
+            if (!size.IsT1 || string.IsNullOrWhiteSpace(size.AsT1)) return null;
+            var length = StyleHelper.ToCssPixel(size.AsT1);
+            return $"width:{length};height:{length};line-height:{length}";
         }
 
         protected override void OnInitialized()
         {
-            SetClassMap();
-
-            if (Type == SkeletonElementType.Button)
-                SetButtonMap();
-            else if (Type == SkeletonElementType.Avatar)
-                SetAvatarMap();
-            else if (Type == SkeletonElementType.Input)
-                SetInputMap();
-        }
-
-        private void SetButtonMap()
-        {
-            _spanClassMapper.Clear().If("ant-skeleton-button", () => true)
-                .If("ant-skeleton-button-round", () => Shape == SkeletonElementShape.Round)
-                .If("ant-skeleton-button-circle", () => Shape == SkeletonElementShape.Circle)
-                .If("ant-skeleton-button-lg", () => Size.AsT0 == SkeletonElementSize.Large)
-                .If("ant-skeleton-button-sm", () => Size.AsT0 == SkeletonElementSize.Small);
-        }
-
-        private void SetAvatarMap()
-        {
-            _spanClassMapper.Clear().If("ant-skeleton-avatar", () => true)
-                .If("ant-skeleton-avatar-square", () => Shape == SkeletonElementShape.Square)
-                .If("ant-skeleton-avatar-circle", () => Shape == SkeletonElementShape.Circle)
-                .If("ant-skeleton-avatar-lg", () => Size.AsT0 == SkeletonElementSize.Large)
-                .If("ant-skeleton-avatar-sm", () => Size.AsT0 == SkeletonElementSize.Small);
-        }
-
-        private void SetInputMap()
-        {
-            _spanClassMapper.Clear().If("ant-skeleton-input", () => true)
-               .If("ant-skeleton-input-lg", () => Size.AsT0 == SkeletonElementSize.Large)
-               .If("ant-skeleton-input-sm", () => Size.AsT0 == SkeletonElementSize.Small);
-        }
-
-        protected override void OnParametersSet()
-        {
-            if (Type == SkeletonElementType.Avatar)
-            {
-                if (Size.IsT0 == true)
-                {
-                    var sideLength = $"{Size.IsT0}px";
-                    Style = $"width: {sideLength}, height: {sideLength}, 'line-height': {sideLength} ";
-                }
-            }
-            StateHasChanged();
-            base.OnParametersSet();
+            ClassMapper.Add("ant-skeleton ant-skeleton-element ant-skeleton-css-var")
+                .If("ant-skeleton-active", () => Active)
+                .If("ant-skeleton-block", () => Block && Type is SkeletonElementType.Button or SkeletonElementType.Input)
+                .If("ant-skeleton-rtl", () => RTL);
+            base.OnInitialized();
         }
     }
 }

@@ -1,5 +1,21 @@
 @using AntDesign.Docs.Components
 
-<SemanticDomPreview Component="input-number">
-    <AntDesign.InputNumber TValue="int" DefaultValue="100" Prefix="@("￥")" Suffix="@("RMB")" Style="width:200px" />
+<SemanticDomPreview Component="input-number" NodesOverride="@_markers.Nodes(Language, "root", "prefix", "input", "suffix", "actions", "action", "clear")">
+    <div style="display:flex;flex-direction:column;gap:16px">
+        <AntDesign.InputNumber TValue="int?" DefaultValue="100" AllowClear Prefix="@("￥")" Suffix="@("RMB")"
+                               Style="width:200px" ClassNames="_markers.Classes" Styles="_markers.Styles" />
+        <AntDesign.InputNumber TValue="int?" DefaultValue="100" AllowClear Mode="spinner"
+                               Style="width:200px" ClassNames="_markers.Classes" Styles="_markers.Styles" />
+    </div>
 </SemanticDomPreview>
+
+@code {
+    [CascadingParameter(Name = "DocumentationLanguage")] public string Language { get; set; }
+    private readonly SemanticMarkers _markers = new("input-number");
+
+    protected override void OnInitialized()
+    {
+        _markers.Styles["actions"] += ";opacity:1;width:24px";
+        _markers.Styles["suffix"] += ";margin-inline-end:28px";
+    }
+}

@@ -62,7 +62,7 @@ namespace AntDesign
         /// Avatar size
         /// </summary>
         [Parameter]
-        public OneOf<SkeletonElementSize, string> AvatarSize { get; set; }
+        public OneOf<SkeletonElementSize, string> AvatarSize { get; set; } = SkeletonElementSize.Large;
 
         /// <summary>
         /// Avatar shape
@@ -97,13 +97,13 @@ namespace AntDesign
         public RenderFragment ChildContent { get; set; }
 
         /// <summary>
-        /// Semantic class names keyed by root, header, avatar, title, paragraph, and paragraphLi.
+        /// Semantic class names keyed by root, header, section, avatar, title, paragraph, and paragraphLi.
         /// </summary>
         [Parameter]
         public IReadOnlyDictionary<string, string> ClassNames { get; set; }
 
         /// <summary>
-        /// Semantic inline styles keyed by root, header, avatar, title, paragraph, and paragraphLi.
+        /// Semantic inline styles keyed by root, header, section, avatar, title, paragraph, and paragraphLi.
         /// </summary>
         [Parameter]
         public IReadOnlyDictionary<string, string> Styles { get; set; }
@@ -123,115 +123,38 @@ namespace AntDesign
             return $"{baseStyle.Trim().TrimEnd(';')}; {semanticStyle}";
         }
 
-        private IList<OneOf<int?, string>> _paragraphRowsList;
+        /// <summary>Use rounded title and paragraph placeholders.</summary>
+        [Parameter] public bool Round { get; set; }
 
-        private void SetClassMap()
+        private SkeletonElementShape Shape => AvatarShape != SkeletonElementShape.Default
+            ? AvatarShape : Title && !Paragraph ? SkeletonElementShape.Square : SkeletonElementShape.Circle;
+
+        private int Rows => ParagraphRows ?? (ParagraphWidth.IsT2 && ParagraphWidth.AsT2 != null
+            ? ParagraphWidth.AsT2.Count : !Avatar && Title ? 3 : 2);
+
+        private static string WidthStyle(OneOf<int?, string> width, string fallback = null)
         {
-            ClassMapper
-                .Add("ant-skeleton")
-                .If("ant-skeleton-with-avatar", () => this.Avatar)
-                .If("ant-skeleton-active", () => this.Active)
-                .If("ant-skeleton-rtl", () => RTL);
+            var raw = width.Value?.ToString() ?? fallback;
+            return string.IsNullOrWhiteSpace(raw) ? null : $"width:{StyleHelper.ToCssPixel(raw)}";
+        }
+
+        private string ParagraphStyle(int index)
+        {
+            if (ParagraphWidth.IsT2 && ParagraphWidth.AsT2 is { } widths)
+                return index < widths.Count ? WidthStyle(widths[index]) : null;
+            if (index != Rows - 1) return null;
+            return WidthStyle(ParagraphWidth.IsT1 ? (OneOf<int?, string>)ParagraphWidth.AsT1 : ParagraphWidth.AsT0,
+                Avatar && Title ? null : "61%");
         }
 
         protected override void OnInitialized()
         {
-            SetClassMap();
-            UpdateProps();
+            ClassMapper.Add("ant-skeleton ant-skeleton-css-var")
+                .If("ant-skeleton-with-avatar", () => Avatar)
+                .If("ant-skeleton-active", () => Active)
+                .If("ant-skeleton-round", () => Round)
+                .If("ant-skeleton-rtl", () => RTL);
             base.OnInitialized();
-        }
-
-        private static string ToCSSUnit(OneOf<int?, string> value)
-        {
-            if (value.IsT0)
-                return StyleHelper.ToCssPixel(value.AsT0.Value);
-            else
-                return StyleHelper.ToCssPixel(value.AsT1);
-        }
-
-        private void UpdateProps()
-        {
-            SetTitleProps();
-            SetAvatarProps();
-            SetParagraphProps();
-        }
-
-        private void SetTitleProps()
-        {
-            if (Title == false) return;
-
-            if (TitleWidth.Value == null)
-            {
-                if (!Avatar && Paragraph)
-                {
-                    TitleWidth = "38%";
-                }
-                else if (Avatar && Paragraph)
-                {
-                    TitleWidth = "50%";
-                }
-                else
-                {
-                    TitleWidth = "";
-                }
-            }
-        }
-
-        private void SetAvatarProps()
-        {
-            if (Avatar == false) return;
-
-            if (AvatarShape == null)
-            {
-                AvatarShape = SkeletonElementShape.Circle;
-            }
-
-            if (AvatarSize.Value == null)
-            {
-                AvatarSize = SkeletonElementSize.Default;
-            }
-        }
-
-        private void SetParagraphProps()
-        {
-            if (Paragraph == false) return;
-
-            int rows;
-            if (ParagraphRows.HasValue)
-            {
-                rows = ParagraphRows.Value - 1;
-            }
-            else if (!Avatar && Title)
-            {
-                rows = 2;
-            }
-            else
-            {
-                rows = 1;
-            }
-
-            if (ParagraphWidth.Value == null)
-            {
-                _paragraphRowsList = CreateRowsList(rows, "61%");
-            }
-            else
-            {
-                _paragraphRowsList = ParagraphWidth.Match(
-                      f0 => CreateRowsList(rows, f0),
-                      f1 => CreateRowsList(rows, f1),
-                      f2 => f2);
-            }
-        }
-
-        private static List<OneOf<int?, string>> CreateRowsList(int rows, OneOf<int?, string> lastWidth)
-        {
-            var rowlist = new List<OneOf<int?, string>>();
-            for (int i = 0; i < rows; i++)
-            {
-                rowlist.Add("");
-            }
-            rowlist.Add(lastWidth);
-            return rowlist;
         }
     }
 }
