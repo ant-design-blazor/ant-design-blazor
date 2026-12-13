@@ -1,7 +1,8 @@
 @using AntDesign.Docs.Components
 
 <SemanticDomPreview Component="form">
-    <Form Model="_model" LabelColSpan="8" WrapperColSpan="16" Style="width:100%;max-width:600px">
+    <Form Model="_model" LabelColSpan="8" WrapperColSpan="16" Style="width:100%;max-width:600px"
+          ClassNames="_markers.Classes" Styles="_markers.Styles">
         <FormItem Label="Username" Name="Username" Help="Please input your username!" ValidateStatus="FormValidateStatus.Error">
             <Extra>Enter your account name.</Extra>
             <ChildContent><Input @bind-Value="context.Username" /></ChildContent>
@@ -11,6 +12,7 @@
 
 @code {
     private readonly User _model = new();
+    private readonly SemanticMarkers _markers = new("form");
     private sealed class User
     {
         public string Username { get; set; } = string.Empty;

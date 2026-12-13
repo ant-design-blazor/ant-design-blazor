@@ -34,6 +34,65 @@ namespace AntDesign.Tests.Form.Validation
             Assert.Equal(1, notifications);
         }
 
+        [Fact]
+        public void FormSemanticSlots_ShouldApplyClassesAndStylesToTheirNodes()
+        {
+            JSInterop.Setup<Window>("AntDesign.interop.domInfoHelper.getWindow", _ => true).SetResult(new Window
+            {
+                InnerHeight = 1000m,
+                InnerWidth = 1000m
+            });
+
+            var classNames = new Dictionary<string, string>
+            {
+                ["root"] = "form-root-custom",
+                ["label"] = "form-label-custom",
+                ["content"] = "form-content-custom",
+                ["help"] = "form-help-custom",
+                ["helpItem"] = "form-help-item-custom",
+                ["extra"] = "form-extra-custom"
+            };
+            var styles = new Dictionary<string, string>
+            {
+                ["root"] = "--form-root: 1",
+                ["label"] = "--form-label: 1",
+                ["content"] = "--form-content: 1",
+                ["help"] = "--form-help: 1",
+                ["helpItem"] = "--form-help-item: 1",
+                ["extra"] = "--form-extra: 1"
+            };
+            RenderFragment<object> childContent = _ => builder =>
+            {
+                builder.OpenComponent<FormItem>(0);
+                builder.AddAttribute(1, nameof(FormItem.Label), "Username");
+                builder.AddAttribute(2, nameof(FormItem.Help), "A helpful hint");
+                builder.AddAttribute(3, nameof(FormItem.Extra), (RenderFragment)(b => b.AddContent(0, "Extra text")));
+                builder.AddAttribute(4, nameof(FormItem.ChildContent), (RenderFragment)(b => b.AddContent(0, "Field")));
+                builder.CloseComponent();
+            };
+
+            var cut = RenderComponent<Form<object>>(parameters => parameters
+                .Add(form => form.Model, new object())
+                .Add(form => form.ChildContent, childContent)
+                .Add(form => form.ClassNames, classNames)
+                .Add(form => form.Styles, styles));
+
+            foreach (var (selector, className, style) in new[]
+            {
+                ("form", "form-root-custom", "--form-root: 1"),
+                (".ant-form-item-label", "form-label-custom", "--form-label: 1"),
+                (".ant-form-item-control-input-content", "form-content-custom", "--form-content: 1"),
+                (".ant-form-item-explain", "form-help-custom", "--form-help: 1"),
+                (".ant-form-item-explain", "form-help-item-custom", "--form-help-item: 1"),
+                (".ant-form-item-extra", "form-extra-custom", "--form-extra: 1")
+            })
+            {
+                var element = cut.Find(selector);
+                Assert.Contains(className, element.ClassList);
+                Assert.Contains(style, element.GetAttribute("style"));
+            }
+        }
+
         [Theory]
         [MemberData(nameof(RequiredMarkTestData))]
         public void ItShouldRenderProperRequiredMark(bool isRequired, FormRequiredMark requiredMark, string expectedMarkup)
@@ -81,37 +140,37 @@ namespace AntDesign.Tests.Form.Validation
             yield return new object[]{
                 true,
                 FormRequiredMark.Optional,
-                "<label class=\"\">Test Label</label>"
+                "<label class=\"\" title=\"Test Label\">Test Label</label>"
             };
 
             yield return new object[]{
                 true,
                 FormRequiredMark.Required,
-                "<label class=\"ant-form-item-required\">Test Label</label>"
+                "<label class=\"ant-form-item-required\" title=\"Test Label\">Test Label</label>"
             };
 
             yield return new object[]{
                 true,
                 FormRequiredMark.None,
-                "<label class=\"\">Test Label</label>"
+                "<label class=\"\" title=\"Test Label\">Test Label</label>"
             };
 
             yield return new object[]{
                 false,
                 FormRequiredMark.Optional,
-                "<label class=\"\">Test Label<span class=\"ant-form-item-optional\">(optional)</span></label>"
+                "<label class=\"\" title=\"Test Label\">Test Label<span class=\"ant-form-item-optional\">(optional)</span></label>"
             };
 
             yield return new object[]{
                 false,
                 FormRequiredMark.Required,
-                "<label class=\"\">Test Label</label>"
+                "<label class=\"\" title=\"Test Label\">Test Label</label>"
             };
 
             yield return new object[]{
                 false,
                 FormRequiredMark.None,
-                "<label class=\"\">Test Label</label>"
+                "<label class=\"\" title=\"Test Label\">Test Label</label>"
             };
         }
 

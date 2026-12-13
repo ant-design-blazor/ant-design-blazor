@@ -11,7 +11,7 @@
 | 版本与组件范围 | 72 个公开组件页与 72 个样式目录的成员不同。Grid 涉及 Row、Col，TimePicker 复用 DatePicker，Icon 来自独立包，BackTop 归入 FloatButton | 以公开组件页为入口，保留源目录、子组件、配置对象和依赖的对应关系 |
 | 全局主题 | 12 个 C# 算法场景共 6432 个值。浏览器对 14 个首页预设逐个检查 7505 个全局值，V4 预设修复前有 21 处差异，修复后为 0 | 保留自动回归，下一步比组件局部覆盖、嵌套和浮层。该检查只验证固定预设的全局变量 |
 | 文档 | 中英文 144 个路由的首屏结构待查组件从 34 降至 0。更新 Checkbox.Group、Radio.Group 独立语义预览后，英文浅色和中文暗色紧凑各检查 332 次节点状态。两种模式的组选择、ClassNames、Styles、高亮和恢复均通过 | 首轮未命中的 86 项均已复核，包含别名、重复项和条件节点。仍需按组件逐项验证其余 ClassNames、Styles 与高亮作用范围 |
-| 公开 API | 2121 行非弃用 Property，480 行待定位，其中 36 行为事件候选。另有 238 行找到参数但带有类型或语义差异标记 | 按所有者确认映射，保留方法、嵌套配置、弃用项和类型提取独有项。Checkbox/Radio 分组新增默认选择、Name、Orientation、OptionType 及选项事件映射；匹配名称仍不能证明行为一致 |
+| 公开 API | 2121 行非弃用 Property，478 行待定位，其中 36 行为事件候选。另有 238 行找到参数但带有类型或语义差异标记 | 按所有者确认映射，保留方法、嵌套配置、弃用项和类型提取独有项。Checkbox/Radio 分组新增默认选择、Name、Orientation、OptionType 及选项事件映射；Form 的 classNames/styles 已接入六个实际节点；匹配名称仍不能证明行为一致 |
 | 统计偏差实例 | Notification 显示 39 行待定位，实际 NotificationConfig 已有 Duration、Description 等成员。Select 仅剩的未匹配行是 OptGroup.key | 先查参数、配置类、服务、泛型基类、模板和事件绑定，再决定是否新增组件 API |
 
 ## 实施顺序

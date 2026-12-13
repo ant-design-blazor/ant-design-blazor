@@ -6,7 +6,7 @@
     <Row Class="ant-form-item-row">
         @if (!NoStyle && ( !string.IsNullOrEmpty(DisplayName) || LabelTemplate != null))
         {
-            <AntDesign.Col @attributes="GetLabelColAttributes()" Class="@_labelClassMapper.Class">
+            <AntDesign.Col @attributes="GetLabelColAttributes()" Class="@_labelClassMapper.Class" Style="@SemanticStyle("label")">
                 @if (LabelTemplate != null)
                 {
                     @LabelTemplate
@@ -34,7 +34,7 @@
 
         <AntDesign.Col @attributes="GetWrapperColAttributes()" Class=@($"{_prefixCls}-control")>
             <div class=@($"{_prefixCls}-control-input")>
-                <div class=@($"{_prefixCls}-control-input-content")>
+                <div class="@SemanticClass("content", $"{_prefixCls}-control-input-content")" style="@SemanticStyle("content")">
                     <CascadingValue Value="this" Name="FormItem" TValue="IFormItem" IsFixed="@true">
                         @ChildContent
                     </CascadingValue>
@@ -46,7 +46,7 @@
                 <div class="ant-form-item-additional" style="min-height: 24px;">
                     @if (ValidationMessages.Length > 0)
                     {
-                        <div class="ant-form-css-var ant-form-item-explain ant-form-item-explain-connected" id="@HelpElementId">
+                        <div class="@SemanticClass("helpItem", SemanticClass("help", "ant-form-css-var ant-form-item-explain ant-form-item-explain-connected"))" style="@SemanticStyle("helpItem", SemanticStyle("help"))" id="@HelpElementId">
                             @foreach (var message in ValidationMessages)
                             {
                                 <div class=@($"{_prefixCls}-explain-{ValidateStatus.ToString().ToLowerInvariant()}")>
@@ -57,7 +57,7 @@
                     }
                     @if (Extra != null)
                     {
-                        <div class="ant-form-item-extra" id="@ExtraElementId">@Extra</div>
+                        <div class="@SemanticClass("extra", "ant-form-item-extra")" style="@SemanticStyle("extra")" id="@ExtraElementId">@Extra</div>
                     }
                 </div>
             }

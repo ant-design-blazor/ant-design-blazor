@@ -2,16 +2,16 @@
 
 React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs 读取两端源码并访问本地中英文文档生成。
 
-类型扫描得到 3067 个候选，其中 1386 个尚未匹配。该扫描还包含内部接口。下表独立统计英文文档从 API 标题到 Semantic DOM、Design Token 或 FAQ 前的 Property、Name 和 Shape 表格，包括通过 embed 引用的共享表格，保留子表同名行，覆盖 Icon 等外部包。
+类型扫描得到 3067 个候选，其中 1384 个尚未匹配。该扫描还包含内部接口。下表独立统计英文文档从 API 标题到 Semantic DOM、Design Token 或 FAQ 前的 Property、Name 和 Shape 表格，包括通过 embed 引用的共享表格，保留子表同名行，覆盖 Icon 等外部包。
 
-共 2121 行有效 Property，其中 480 行未找到同名参数或登记的别名（含 36 行 onXxx 事件候选），238 行已找到参数但带有类型或语义差异标记。另有 54 行 Name 或 Shape 和 183 行弃用项需分别复核。匹配只代表候选，目录内不同子组件可能同名，仍需验证归属、默认值、事件和实际行为。
+共 2121 行有效 Property，其中 478 行未找到同名参数或登记的别名（含 36 行 onXxx 事件候选），238 行已找到参数但带有类型或语义差异标记。另有 54 行 Name 或 Shape 和 183 行弃用项需分别复核。匹配只代表候选，目录内不同子组件可能同名，仍需验证归属、默认值、事件和实际行为。
 
 ## 共用能力的复核顺序
 
 按未匹配属性涉及的不同组件数降序，前十项如下。
 
-- `classNames` 涉及 13 个组件
-- `styles` 涉及 13 个组件
+- `classNames` 涉及 12 个组件
+- `styles` 涉及 12 个组件
 - `label` 涉及 8 个组件
 - `key` 涉及 7 个组件
 - `defaultOpen` 涉及 5 个组件
@@ -27,7 +27,7 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 
 | 组件 | Property | 待定位 | 已标差异 | Name / Shape | 弃用 | 首屏待查 |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| Form | 91 | 60 | 0 | 15 | 0 | — |
+| Form | 91 | 58 | 0 | 15 | 0 | — |
 | Notification | 41 | 39 | 0 | 0 | 2 | — |
 | DatePicker | 111 | 32 | 0 | 2 | 8 | — |
 | Upload | 53 | 22 | 3 | 0 | 0 | — |
@@ -119,7 +119,7 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 - **DatePicker**　cellRender、defaultOpen、order、preserveInvalidOnBlur、minDate、maxDate、mode、nextIcon、panelRender、prevIcon、suffix、superNextIcon、superPrevIcon、clearIcon、nowButton、okButton、label、tabIndex、pickerValue、showNow、showTime.defaultOpenValue、tagRender、allowEmpty、separator、onCalendarChange
 - **Descriptions**　items、label
 - **Drawer**　focusable、push
-- **Form**　classNames、colon、disabled、component、fields、form、feedbackIcons、initialValues、labelWrap、preserve、scrollToFirstError、styles、validateMessages、validateTrigger、variant、onFieldsChange、onValuesChange、clearOnDestroy、dependencies、getValueFromEvent、getValueProps、hidden、htmlFor、initialValue、messageVariables、normalize、shouldUpdate、trigger、validateDebounce、validateFirst、valuePropName、add、move、remove、errors、onFormChange、warnings、touched、validating、value、defaultField、enum、len、max、message、min、pattern、transform、type、warningOnly、whitespace
+- **Form**　colon、disabled、component、fields、form、feedbackIcons、initialValues、labelWrap、preserve、scrollToFirstError、validateMessages、validateTrigger、variant、onFieldsChange、onValuesChange、clearOnDestroy、dependencies、getValueFromEvent、getValueProps、hidden、htmlFor、initialValue、messageVariables、normalize、shouldUpdate、trigger、validateDebounce、validateFirst、valuePropName、add、move、remove、errors、onFormChange、warnings、touched、validating、value、defaultField、enum、len、max、message、min、pattern、transform、type、warningOnly、whitespace
 - **Input**　clearIcon、label、tabIndex、searchIcon、visible、onVisibleChange
 - **InputNumber**　stringMode
 - **Layout**　hasSider、reverseArrow、zeroWidthTriggerStyle

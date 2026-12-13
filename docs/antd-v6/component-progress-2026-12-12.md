@@ -143,6 +143,13 @@
 - .NET 11 Release Checkbox/Radio 定向测试 52 项通过；StyleGen 全套 272 项通过；文档重新构建并重启 5945 端口，144 个双语 SSR 页面 API/语义/Token 锚点扫描无待查页面。生成清单中 API 未定位由 490 行降至 480 行，语义差异标记为 238 行；Checkbox 有 20 项、Radio 有 29 项需继续核对形态或其他 API 行为。此批未宣称完整 API 或视觉同步。
 - 复现命令：`dotnet test tests/AntDesign.Tests -f net11.0 -c Release --filter 'FullyQualifiedName~.Checkbox.|FullyQualifiedName~.Radio.'`；`ANTD_PATH=/private/tmp/antd-v6-673-src node --test tools/AntDesign.StyleGen/test/*.test.mjs`；`DOCS_THEME=light ... verify-semantic-previews.mjs http://127.0.0.1:5945 --headless en-US checkbox radio` 及 `DOCS_THEME=dark-compact` 的 `zh-CN` 命令。干净构建和完整回归尚未执行。
 
+## 2026-12-13 Form 语义样式
+
+- Form 的 `ClassNames`、`Styles` 已传递到根节点和 FormItem 的 label、content、help、helpItem、extra 五类真实节点；Form 语义示例补传标记字典，避免预览只展示名称却无法定位 DOM。
+- FormItem 组件测试首次暴露七个已有断言不包含当前 label `title` 属性，另一个 Name setter 在相同值时重复通知。更新断言并让值未变时短路；Form/FormItem 定向测试 12/12 通过。
+- 144 个双语 SSR 路由再次扫描无结构待查页面。Form 六个语义节点在英文浅色和中文暗色紧凑各通过高亮、Styles 检查和取消恢复；.NET 11 Release 文档构建 0 错误。API 未定位行数由 480 降至 478，Form 余 58 行候选需按配置、字段、规则及实例方法归属继续复核。完整构建会产生 486 条现有兼容性/弃用警告。
+- 下一批按当前缺口数核对 Notification（39）、DatePicker（32）及共享反馈/选择器能力。此批未覆盖的 Form API、其他主题矩阵、RTL 和干净构建仍待验证。
+
 ## 中英文页面清单
 
 两种语言各 72 个组件，示例数按唯一示例 id 计数，含语义示例。API 列仅表示首屏锚点，Token 列按表格实际行数统计。上述四列的中英文结果一致。节点命中和固定高亮为英文浏览器记录（六个选择器、四个输入及浮层组件、Image、FloatButton、Carousel、Tag、Tour、Transfer、Menu、Tabs、Slider、Drawer、Modal、Spin、InputNumber、Skeleton、Splitter 和 Typography 包含双语条件状态复测），分母分别是预览中列出的节点数和抽测的预览数。多个预览重复使用同一节点时分别统计。未命中列出节点名，需切换状态或打开浮层进一步验证。表中 — 表示上游未要求独立预览。所有组件仍需完整 API、主题与视觉验收。
@@ -175,7 +182,7 @@
 | Empty | 7 | 有 | 4/4 | 1/1 | 0 | 8 | 已补 API 表 |
 | Flex | 6 | 有 | — | — | 0 | 3 | 逐例核对交互和样式 |
 | FloatButton | 16 | 有 | 11/11 | 2/2 | 0 | 21 | 单体 3/3，分组 8/8。已测点击、悬停与拖拽，待核 RTL、多方向动画及 BackTop 进度环 |
-| Form | 58 | 有 | 6/6 | 1/1 | 10 | 31 | 逐例核对交互和样式 |
+| Form | 58 | 有 | 6/6 | 1/1 | 10 | 31 | 六个语义节点的 class/style 与亮暗高亮已测；字段/规则/实例 API 仍待逐项核对 |
 | Grid | 13 | 有 | — | — | 0 | 0 | 逐例核对交互和样式 |
 | Icon | 5 | 有 | — | — | 0 | 0 | 842 项 DOM 已逐一核对，待核暗色对比度及清空性能 |
 | Image | 15 | 有 | 13/13 | 1/1 | 6 | 20 | 已验证本地与全屏相册、切图、缩放、关闭重开。待核事件参数、键盘焦点和 RTL |

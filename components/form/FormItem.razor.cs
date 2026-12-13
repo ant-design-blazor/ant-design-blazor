@@ -30,6 +30,12 @@ namespace AntDesign
         [CascadingParameter(Name = "Form")]
         private IForm Form { get; set; }
 
+        [CascadingParameter(Name = "FormClassNames")]
+        private IReadOnlyDictionary<string, string> FormClassNames { get; set; }
+
+        [CascadingParameter(Name = "FormStyles")]
+        private IReadOnlyDictionary<string, string> FormStyles { get; set; }
+
         [CascadingParameter(Name = "FormItem")]
         private IFormItem ParentFormItem { get; set; }
 
@@ -42,6 +48,11 @@ namespace AntDesign
             get => _name;
             set
             {
+                if (string.Equals(_name, value, StringComparison.Ordinal))
+                {
+                    return;
+                }
+
                 _name = value;
                 _nameChanged?.Invoke();
             }
@@ -362,9 +373,16 @@ namespace AntDesign
 
             _labelClassMapper
                 .Add($"{_prefixCls}-label")
+                .Add(SemanticSlots.Class(FormClassNames, "label"))
                 .If($"{_prefixCls}-label-left", () => FormLabelAlign == AntLabelAlignType.Left)
                 ;
         }
+
+        private string SemanticClass(string slot, string initial = null)
+            => SemanticSlots.Class(FormClassNames, slot, initial);
+
+        private string SemanticStyle(string slot, string initial = null)
+            => SemanticSlots.Style(FormStyles, slot, initial);
 
         private void SetRules()
         {

@@ -85,7 +85,7 @@ async function inspectControl(component, instance = 0) {
     }
   };
 
-  if (['menu', 'tabs', 'slider', 'drawer', 'modal', 'spin', 'input-number', 'skeleton', 'splitter', 'typography', 'checkbox', 'radio'].includes(component)) {
+  if (['form', 'menu', 'tabs', 'slider', 'drawer', 'modal', 'spin', 'input-number', 'skeleton', 'splitter', 'typography', 'checkbox', 'radio'].includes(component)) {
     const get = selector => content.querySelector(selector);
     const items = () => [...root.querySelectorAll('li[data-semantic-node]')];
     const verify = async (mode, count) => {
@@ -102,6 +102,10 @@ async function inspectControl(component, instance = 0) {
       }
       await checkSlots(items(), mode, () => true);
     };
+    if (component === 'form') {
+      await verify(component, 6);
+      return checked;
+    }
     if (component === 'checkbox' || component === 'radio') {
       const group = !!instance;
       const mode = group ? component + '-group' : component;
@@ -934,7 +938,7 @@ try {
           { visible: true, timeout: 10000 });
       }
       data = await page.evaluate(inspectPreview);
-      if (['select', 'cascader', 'tree-select', 'auto-complete', 'date-picker', 'time-picker', 'input', 'mentions', 'color-picker', 'popover', 'image', 'float-button', 'carousel', 'tag', 'tour', 'transfer', 'menu', 'tabs', 'slider', 'drawer', 'modal', 'spin', 'input-number', 'skeleton', 'splitter', 'typography', 'checkbox', 'radio'].includes(name)) {
+      if (['select', 'cascader', 'tree-select', 'auto-complete', 'date-picker', 'time-picker', 'input', 'mentions', 'color-picker', 'popover', 'image', 'float-button', 'carousel', 'tag', 'tour', 'transfer', 'form', 'menu', 'tabs', 'slider', 'drawer', 'modal', 'spin', 'input-number', 'skeleton', 'splitter', 'typography', 'checkbox', 'radio'].includes(name)) {
         checkedSlots = await page.evaluate(inspectControl, name);
         if (name === 'float-button' || name === 'tag' || name === 'skeleton' || name === 'checkbox' || name === 'radio') {
           checkedSlots.push(...await page.evaluate(inspectControl, name, 1));

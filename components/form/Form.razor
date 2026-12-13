@@ -3,6 +3,7 @@
 @typeparam TModel
 @using Microsoft.AspNetCore.Components.Forms;
 @using AntDesign.Internal;
+@using System.Collections.Generic;
 
 @if (Loading)
 {
@@ -16,8 +17,8 @@ else
 }
 
 @code {
-    private RenderFragment FormContent => @<EditForm class="@ClassMapper.Class"
-              style="@Style"
+    private RenderFragment FormContent => @<EditForm class="@SemanticClass("root", ClassMapper.Class)"
+              style="@SemanticStyle("root", Style)"
               id="@Id"
               method="@(string.IsNullOrEmpty(Name) ? null : Method.Method)"
               FormName="@Name"
@@ -38,6 +39,8 @@ else
         {
             <DataAnnotationsValidator />
         }
+        <CascadingValue Value="ClassNames" Name="FormClassNames" TValue="IReadOnlyDictionary<string, string>">
+        <CascadingValue Value="Styles" Name="FormStyles" TValue="IReadOnlyDictionary<string, string>">
         <CascadingValue Value="this" Name="Form" TValue="IForm" IsFixed="@true">
             @if (Size.HasValue)
             {
@@ -49,6 +52,8 @@ else
             {
                 @ChildContent(Model)
             }
+        </CascadingValue>
+        </CascadingValue>
         </CascadingValue>
     </EditForm>;
 }

@@ -45,6 +45,20 @@ namespace AntDesign
     {
         private readonly string _prefixCls = "ant-form";
 
+        /// <summary>Classes for the form root and its semantic form item elements.</summary>
+        [Parameter]
+        public IReadOnlyDictionary<string, string> ClassNames { get; set; }
+
+        /// <summary>Inline styles for the form root and its semantic form item elements.</summary>
+        [Parameter]
+        public IReadOnlyDictionary<string, string> Styles { get; set; }
+
+        private string SemanticClass(string slot, string initial = null)
+            => SemanticSlots.Class(ClassNames, slot, initial);
+
+        private string SemanticStyle(string slot, string initial = null)
+            => SemanticSlots.Style(Styles, slot, initial);
+
         /// <summary>
         /// Change how required/optional field labels are displayed on the form.
         /// <list type="bullet">
