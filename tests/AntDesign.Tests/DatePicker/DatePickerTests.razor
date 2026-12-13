@@ -54,6 +54,36 @@
         container!.QuerySelector(".ant-picker-panel-layout .ant-picker-panel").Should().NotBeNull();
     }
 
+    [Fact]
+    public void Min_and_max_date_disable_dates_outside_the_allowed_range()
+    {
+        JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
+        JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true)
+            .SetResult(new OverlayPosition());
+        var cut = Render<AntDesign.DatePicker<DateTime?>>(
+            @<DatePicker TValue="DateTime?" Open="true" DefaultPickerValue="@(new DateTime(2024, 3, 1))"
+                         MinDate="@(new DateTime(2024, 3, 15))" MaxDate="@(new DateTime(2024, 3, 20))" />);
+
+        cut.Find("td.ant-picker-cell[title='2024-03-14']").ClassList.Should().Contain("ant-picker-cell-disabled");
+        cut.Find("td.ant-picker-cell[title='2024-03-15']").ClassList.Should().NotContain("ant-picker-cell-disabled");
+        cut.Find("td.ant-picker-cell[title='2024-03-20']").ClassList.Should().NotContain("ant-picker-cell-disabled");
+        cut.Find("td.ant-picker-cell[title='2024-03-21']").ClassList.Should().Contain("ant-picker-cell-disabled");
+    }
+
+    [Fact]
+    public void Default_open_opens_date_and_range_pickers_on_first_render()
+    {
+        JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
+        JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true)
+            .SetResult(new OverlayPosition());
+
+        var datePicker = Render<AntDesign.DatePicker<DateTime?>>(@<DatePicker TValue="DateTime?" DefaultOpen="true" />);
+        datePicker.WaitForElement(".ant-picker-dropdown").Should().NotBeNull();
+
+        var rangePicker = Render<AntDesign.RangePicker<DateTime?[]>>(@<RangePicker TValue="DateTime?[]" DefaultOpen="true" />);
+        rangePicker.WaitForElement(".ant-picker-dropdown-range").Should().NotBeNull();
+    }
+
     [Theory]
     [MemberData(nameof(DatePickerTestData.Data), MemberType = typeof(DatePickerTestData))]
     public void DefaultValue_applied_to_value<T>(T defaultValue)

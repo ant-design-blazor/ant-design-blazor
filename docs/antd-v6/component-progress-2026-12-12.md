@@ -157,6 +157,12 @@
 - Notification 定向测试 5/5、StyleGen API 提取/映射测试 35/35 通过。英文亮色和中文暗色紧凑的浏览器语义检查均为 11/11，覆盖每个节点的命中、高亮、释放。文档站 .NET 11 Release 构建 0 错误。
 - 修正清单扫描器对服务配置类型的归属识别后，Notification 未映射候选由 39 降至 5：全局 `getContainer`、`maxCount`、`stack`（全局表中重复项分别统计）；`Message` / `Btn` 的两项旧 API 保持弃用兼容。`showProgress` 的动态百分比/暂停计时与 React 的剩余时长语义，以及 Notification 其余配置行为仍需单独复核。下一批继续处理 DatePicker 中已确认的交互/表单缺口，并安排通知计时回归。
 
+## 2026-12-13 DatePicker 日期边界
+
+- 新增 `MinDate`、`MaxDate`（PublicApi 5.14.0），DatePicker 与 RangePicker 共享同一边界判定。日期模式按天禁用，月、季、年等面板仅在整个周期落到边界外时禁用，边界所在周期仍可选择。补齐 `DefaultOpen` 首次渲染展开行为，两个组件共用实现。
+- 中英文 API 文档补充日期边界及初始展开说明。DatePicker 定向测试已通过 47/47；新增最小/最大边界选择和两个 Picker 的初次展开测试，本次扩展后的复测待完成。
+- 尚未完成 min/max 与日期区间、周历、年份面板、时间面板及受控面板导航的 React 对照；这项实现只覆盖选择格状态，不宣称导航箭头已按边界禁用。DatePicker 的其他候选属性和 RangePicker 回调仍待逐项实现与行为验证。
+
 ## 中英文页面清单
 
 两种语言各 72 个组件，示例数按唯一示例 id 计数，含语义示例。API 列仅表示首屏锚点，Token 列按表格实际行数统计。上述四列的中英文结果一致。节点命中和固定高亮为英文浏览器记录（六个选择器、四个输入及浮层组件、Image、FloatButton、Carousel、Tag、Tour、Transfer、Menu、Tabs、Slider、Drawer、Modal、Spin、InputNumber、Skeleton、Splitter 和 Typography 包含双语条件状态复测），分母分别是预览中列出的节点数和抽测的预览数。多个预览重复使用同一节点时分别统计。未命中列出节点名，需切换状态或打开浮层进一步验证。表中 — 表示上游未要求独立预览。所有组件仍需完整 API、主题与视觉验收。
@@ -181,7 +187,7 @@
 | Collapse | 14 | 有 | 5/5 | 1/1 | 10 | 23 | 已复测高度动画和交互 |
 | ColorPicker | 9 | 有 | 6/6 | 1/1 | 0 | 46 | 已验证触发器和 popup.container，待核弹层内主题切换 |
 | ConfigProvider | 6 | 有 | — | — | 0 | 0 | 逐例核对交互和样式 |
-| DatePicker | 36 | 有 | 11/11 | 1/1 | 40 | 69 | 范围模式另测 11/11。待核范围取消、键盘、跨主题和额外面板 |
+| DatePicker | 36 | 有 | 11/11 | 1/1 | 40 | 69 | MinDate/MaxDate 选择边界已测；待核日期区间、周历、面板导航、范围取消、键盘、跨主题和额外面板 |
 | Descriptions | 8 | 有 | 6/6 | 1/1 | 10 | 16 | 横纵布局及边框组合已测 |
 | Divider | 10 | 有 | 3/3 | 1/1 | 3 | 11 | 逐例核对交互和样式 |
 | Drawer | 19 | 有 | 10/10 | 1/1 | 4 | 23 | 拖动区双向复测。wrapper 为扩展，content 兼容 section。待查 push 与 focusable |

@@ -179,6 +179,26 @@ namespace AntDesign
         public bool ShowToday { get; set; } = true;
 
         /// <summary>
+        /// The earliest selectable date. Dates before this value are disabled and the calendar cannot navigate to periods entirely before it.
+        /// </summary>
+        [Parameter]
+        [PublicApi("5.14.0")]
+        public DateTime? MinDate { get; set; }
+
+        /// <summary>
+        /// The latest selectable date. Dates after this value are disabled and the calendar cannot navigate to periods entirely after it.
+        /// </summary>
+        [Parameter]
+        [PublicApi("5.14.0")]
+        public DateTime? MaxDate { get; set; }
+
+        /// <summary>
+        /// Whether to open the picker by default on its first render.
+        /// </summary>
+        [Parameter]
+        public bool DefaultOpen { get; set; }
+
+        /// <summary>
         /// Require an explicit confirmation before applying a selected date.
         /// </summary>
         [Parameter]
@@ -571,6 +591,8 @@ namespace AntDesign
 
         protected override void OnInitialized()
         {
+            Open |= DefaultOpen;
+
             // set default picker type
             if (_isSetPicker == false)
             {
@@ -1706,6 +1728,13 @@ namespace AntDesign
 
         internal bool IsDisabledDate(DateTime input)
         {
+            GetPickerPeriod(input, out var periodStart, out var periodEnd);
+            if ((MinDate is DateTime minDate && periodEnd < minDate.Date)
+                || (MaxDate is DateTime maxDate && periodStart > maxDate.Date))
+            {
+                return true;
+            }
+
             var disabledCurrentDate = DisabledDate is not null && DisabledDate(input);
             if (!disabledCurrentDate)
             {
@@ -1732,6 +1761,41 @@ namespace AntDesign
             }
 
             return disabledCurrentDate;
+        }
+
+        private void GetPickerPeriod(DateTime input, out DateTime start, out DateTime end)
+        {
+            start = Picker switch
+            {
+                DatePickerType.Week => DayOfWeekHelper.GetWeekStartDate(input, Locale.FirstDayOfWeek, out _).Date,
+                DatePickerType.Month => new DateTime(input.Year, input.Month, 1),
+                DatePickerType.Quarter => new DateTime(input.Year, ((input.Month - 1) / 3 * 3) + 1, 1),
+                DatePickerType.Year => new DateTime(input.Year, 1, 1),
+                DatePickerType.Decade => new DateTime(Math.Max(1, input.Year / 10 * 10), 1, 1),
+                _ => input.Date
+            };
+
+            end = Picker switch
+            {
+                DatePickerType.Week => AddToPeriodEnd(start, days: 6),
+                DatePickerType.Month => AddToPeriodEnd(start, months: 1, days: -1),
+                DatePickerType.Quarter => AddToPeriodEnd(start, months: 3, days: -1),
+                DatePickerType.Year => AddToPeriodEnd(start, years: 1, days: -1),
+                DatePickerType.Decade => AddToPeriodEnd(start, years: 10, days: -1),
+                _ => start
+            };
+        }
+
+        private static DateTime AddToPeriodEnd(DateTime start, int years = 0, int months = 0, int days = 0)
+        {
+            try
+            {
+                return start.AddYears(years).AddMonths(months).AddDays(days).Date;
+            }
+            catch (ArgumentOutOfRangeException)
+            {
+                return DateTime.MaxValue.Date;
+            }
         }
 
         protected void ToDateTimeOffset(DateTime value, out DateTimeOffset? currentValue, out DateTimeOffset newValue)

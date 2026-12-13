@@ -50,6 +50,9 @@ cover: https://gw.alipayobjects.com/zos/alicdn/RT_USzA48/DatePicker.svg
 | dateRender | 自定义日期单元格的内容 | function(currentDate: moment, today: moment) => React.ReactNode | - |  |
 | disabled | 禁用 | boolean | false |  |
 | disabledDate | 不可选择的日期 | (currentDate: moment) => boolean | 无 |  |
+| MinDate | 最早可选日期；完全早于该日期的面板周期均不可选。 | `DateTime?` | - | 5.14.0 |
+| MaxDate | 最晚可选日期；完全晚于该日期的面板周期均不可选。 | `DateTime?` | - | 5.14.0 |
+| DefaultOpen | 初次渲染时展开选择面板。 | boolean | false |  |
 | dropdownClassName | 额外的弹出日历 className | string | - |  |
 | GetPopupContainer | 根据触发元素选择面板挂载容器 | `Func<ElementReference, ElementReference>` | - |  |
 | locale（TODO） | 国际化配置 | object | [默认配置](https://github.com/ant-design/ant-design/blob/master/components/date-picker/locale/example.json) |  |

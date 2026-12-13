@@ -45,6 +45,9 @@ The following APIs are shared by DatePicker, YearPicker, MonthPicker, RangePicke
 | dateRender | custom rendering function for date cells | function(currentDate: moment, today: moment) => React.ReactNode | - |  |
 | disabled | determine whether the DatePicker is disabled | boolean | false |  |
 | disabledDate | specify the date that cannot be selected | (currentDate: moment) => boolean | - |  |
+| MinDate | Earliest selectable date; whole picker periods before it are disabled. | `DateTime?` | - | 5.14.0 |
+| MaxDate | Latest selectable date; whole picker periods after it are disabled. | `DateTime?` | - | 5.14.0 |
+| DefaultOpen | Open the picker on its first render. | boolean | false |  |
 | dropdownClassName | to customize the className of the popup calendar | string | - |  |
 | GetPopupContainer | Choose the container for the panel from the trigger element. | `Func<ElementReference, ElementReference>` | - |  |
 | locale | Localization configuration. Note: do not change the order of days in the ShortWeekDays array. The wrong order will result in the incorrect day headers. | object | [default](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/locales/en-US.json) |  |
