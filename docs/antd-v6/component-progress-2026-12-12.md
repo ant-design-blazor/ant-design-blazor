@@ -160,7 +160,7 @@
 ## 2026-12-13 DatePicker 日期边界
 
 - 新增 `MinDate`、`MaxDate`（PublicApi 5.14.0），DatePicker 与 RangePicker 共享同一边界判定。日期模式按天禁用，月、季、年等面板仅在整个周期落到边界外时禁用，边界所在周期仍可选择。补齐 `DefaultOpen` 首次渲染展开行为，两个组件共用实现。
-- 中英文 API 文档补充日期边界及初始展开说明。DatePicker 定向测试已通过 47/47；新增最小/最大边界选择和两个 Picker 的初次展开测试，本次扩展后的复测待完成。
+- 中英文 API 文档补充日期边界及初始展开说明。DatePicker 定向测试 48/48 通过，覆盖最小/最大边界选择和 DatePicker、RangePicker 初次展开。StyleGen API 抽取映射确认 `minDate` / `maxDate` 对应 5.14.0、`defaultOpen` 映射到 `DefaultOpen`。
 - 尚未完成 min/max 与日期区间、周历、年份面板、时间面板及受控面板导航的 React 对照；这项实现只覆盖选择格状态，不宣称导航箭头已按边界禁用。DatePicker 的其他候选属性和 RangePicker 回调仍待逐项实现与行为验证。
 
 ## 中英文页面清单
