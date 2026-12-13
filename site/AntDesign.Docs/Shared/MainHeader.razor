@@ -9,12 +9,17 @@
         </GridCol>
         @if (_isMobile)
         {
-            <Dropdown Placement="Placement.BottomRight" Trigger="new[] { Trigger.Click }">
+            <Dropdown Placement="Placement.BottomRight"
+                      Trigger="new[] { Trigger.None }"
+                      Visible="_mobileMenuVisible"
+                      VisibleChanged="OnMobileMenuVisibleChanged">
                 <Overlay>
                     <HeaderMenu IsMobile />
                 </Overlay>
                 <ChildContent>
-                    <Icon Type="@IconType.Outline.UnorderedList" Class="nav-phone-icon" />
+                    <Icon Type="@IconType.Outline.UnorderedList"
+                          Class="nav-phone-icon"
+                          @onclick="ToggleMobileMenu" />
                 </ChildContent>
             </Dropdown>
         }
@@ -29,6 +34,7 @@
 
 @code {
     public bool _isMobile;
+    private bool _mobileMenuVisible;
 
     [Parameter] public bool IsHome { get; set; }
 
@@ -37,10 +43,25 @@
     private void OnBreakpoint(BreakpointType breakpoint)
     {
         _isMobile = breakpoint.IsIn(BreakpointType.Sm, BreakpointType.Xs, BreakpointType.Md);
+        if (!_isMobile)
+        {
+            _mobileMenuVisible = false;
+        }
+
         if (OnMobileModeChanged.HasDelegate)
         {
             OnMobileModeChanged.InvokeAsync(_isMobile);
         }
+    }
+
+    private void ToggleMobileMenu()
+    {
+        _mobileMenuVisible = !_mobileMenuVisible;
+    }
+
+    private void OnMobileMenuVisibleChanged(bool visible)
+    {
+        _mobileMenuVisible = visible;
     }
 }
 
