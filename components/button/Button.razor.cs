@@ -116,6 +116,12 @@ namespace AntDesign
         public bool Ghost { get; set; }
 
         /// <summary>
+        /// The URL to navigate to. When set, the component renders an anchor element.
+        /// </summary>
+        [Parameter]
+        public string Href { get; set; }
+
+        /// <summary>
         /// Set the original html type of the button element.
         /// </summary>
         /// <default value="button" />
@@ -157,7 +163,7 @@ namespace AntDesign
         /// Do not propagate events when button is clicked.
         /// </summary>
         [Parameter]
-        public bool OnClickStopPropagation { get; set; } = true;
+        public bool OnClickStopPropagation { get; set; } = false;
 
         /// <summary>
         /// Can set button shape: `circle` | `round` or `null` (default, which is rectangle).
@@ -227,7 +233,7 @@ namespace AntDesign
 
         private async Task HandleOnClick(MouseEventArgs args)
         {
-            if (Loading)
+            if (Loading || Disabled)
                 return;
 
             if (OnClick.HasDelegate)
@@ -243,6 +249,22 @@ namespace AntDesign
                 {
                     await OnClick.InvokeAsync(args);
                 }
+            }
+        }
+
+        private string AnchorClass => Disabled ? $"{ClassMapper.Class} ant-btn-disabled" : ClassMapper.Class;
+
+        private string AnchorTabIndex
+        {
+            get
+            {
+                if (Disabled)
+                    return "-1";
+
+                if (AdditionalAttributes != null && AdditionalAttributes.TryGetValue("tabindex", out var value))
+                    return value?.ToString() ?? "0";
+
+                return "0";
             }
         }
 

@@ -2,35 +2,64 @@
 @inherits AntDomComponentBase
 
 <CascadingValue Value="this" IsFixed="@true">
-    <button @attributes="AdditionalAttributes" class="@ClassMapper.Class" style="@(this.Danger ? BtnWave + Style : Style)" id="@Id" type="@HtmlType" @ref="@Ref"
-            @onclick="HandleOnClick" disabled="@Disabled"
-            @onclick:stopPropagation="@OnClickStopPropagation"
-            @onmouseup="OnMouseUp"
-            ant-click-animating-without-extra-node="@(this._animating ? "true":"false")" aria-label="@AriaLabel">
-        @if (Loading)
+    @if (Href != null)
+    {
+        <a @attributes="AdditionalAttributes" class="@AnchorClass" style="@(this.Danger ? BtnWave + Style : Style)" id="@Id" href="@(Disabled ? null : Href)" @ref="@Ref"
+           @onclick="HandleOnClick" @onclick:preventDefault="@(Disabled || Loading)"
+           @onclick:stopPropagation="@OnClickStopPropagation" @onmouseup="OnMouseUp"
+           tabindex="@AnchorTabIndex" aria-disabled="@(Disabled ? "true" : "false")" aria-label="@AriaLabel">
+            @RenderButtonContent()
+        </a>
+    }
+    else
+    {
+        <button @attributes="AdditionalAttributes" class="@ClassMapper.Class" style="@(this.Danger ? BtnWave + Style : Style)" id="@Id" type="@HtmlType" @ref="@Ref"
+                @onclick="HandleOnClick" disabled="@Disabled"
+                @onclick:stopPropagation="@OnClickStopPropagation"
+                @onmouseup="OnMouseUp"
+                ant-click-animating-without-extra-node="@(this._animating ? "true":"false")" aria-label="@AriaLabel">
+            @RenderButtonContent()
+        </button>
+    }
+</CascadingValue>
+
+@code {
+    private RenderFragment RenderButtonContent() => builder =>
+    {
+        if (Loading)
         {
-            <span class="ant-btn-loading-icon">
-                <Icon Type="loading" />
-            </span>
+            builder.OpenElement(0, "span");
+            builder.AddAttribute(1, "class", "ant-btn-loading-icon");
+            builder.OpenComponent<Icon>(2);
+            builder.AddAttribute(3, "Type", "loading");
+            builder.CloseComponent();
+            builder.CloseElement();
         }
         else if (!string.IsNullOrEmpty(Icon))
         {
-            <Icon Type="@Icon" />
-		}
-		else if (!string.IsNullOrEmpty(IconFont))
-		{
-			<Icon IconFont="@IconFont" />
-		}
-        @if (ChildContent != default)
+            builder.OpenComponent<Icon>(4);
+            builder.AddAttribute(5, "Type", Icon);
+            builder.CloseComponent();
+        }
+        else if (!string.IsNullOrEmpty(IconFont))
         {
-            @if (NoSpanWrap)
+            builder.OpenComponent<Icon>(6);
+            builder.AddAttribute(7, "IconFont", IconFont);
+            builder.CloseComponent();
+        }
+
+        if (ChildContent != default)
+        {
+            if (NoSpanWrap)
             {
-                @ChildContent
+                builder.AddContent(8, ChildContent);
             }
             else
             {
-                <span>@ChildContent</span>
+                builder.OpenElement(9, "span");
+                builder.AddContent(10, ChildContent);
+                builder.CloseElement();
             }
         }
-    </button>
-</CascadingValue>
+    };
+}

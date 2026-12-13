@@ -87,6 +87,43 @@ namespace AntDesign.Tests.Button
         }
 
         [Fact]
+        public void Renders_Href_as_an_anchor()
+        {
+            var cut = Context.RenderComponent<AntDesign.Button>(p =>
+            {
+                p.Add(x => x.Href, "/docs");
+                p.AddChildContent("Open");
+            });
+
+            var anchor = cut.Find("a");
+            Assert.Equal("/docs", anchor.GetAttribute("href"));
+            Assert.Equal("0", anchor.GetAttribute("tabindex"));
+            Assert.Equal("false", anchor.GetAttribute("aria-disabled"));
+            Assert.Equal("Open", anchor.TextContent.Trim());
+        }
+
+        [Fact]
+        public void Disabled_Href_removes_navigation_and_suppresses_OnClick()
+        {
+            var clicked = false;
+            var cut = Context.RenderComponent<AntDesign.Button>(p =>
+            {
+                p.Add(x => x.Href, "/docs");
+                p.Add(x => x.Disabled, true);
+                p.Add(x => x.OnClick, _ => clicked = true);
+            });
+
+            var anchor = cut.Find("a");
+            anchor.Click();
+
+            Assert.Null(anchor.GetAttribute("href"));
+            Assert.Equal("-1", anchor.GetAttribute("tabindex"));
+            Assert.Equal("true", anchor.GetAttribute("aria-disabled"));
+            Assert.Contains("ant-btn-disabled", anchor.ClassList);
+            Assert.False(clicked);
+        }
+
+        [Fact]
         public void Renders_loading_icon()
         {
             var cut = Context.RenderComponent<AntDesign.Button>(p =>
