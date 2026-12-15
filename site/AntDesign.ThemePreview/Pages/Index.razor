@@ -3,7 +3,9 @@
 
 <PageTitle>Ant Design v6 新样式预览</PageTitle>
 
-<div class="preview-shell" style="@CurrentStyle">
+<style>@((MarkupString)ComponentStyles.Css)</style>
+
+<div class="@ComponentStyles.Cx("preview-shell", "surface")" style="@CurrentStyle">
     <header>
         <div>
             <p class="preview-eyebrow">Ant Design Blazor · v6 migration</p>
@@ -63,19 +65,23 @@
         Token = new ThemeToken(CurrentTheme.Tokens)
     });
 
-    private string CurrentStyle
+    private StyleSheetResult ComponentStyles => _styleFactory.CreateStyles("preview", CurrentContext, context => new
     {
-        get
+        surface = new
         {
-            var tokenStyle = string.Join("; ", CurrentTheme.Tokens.Select(token => $"--ant-{TokenView.ToKebabCase(token.Key)}: {token.Value}"));
-            var generated = _styleFactory.Create("preview", "surface", CurrentContext, context => new StyleDefinition
+            color = context.CssVar("colorText"),
+            backgroundColor = context.CssVar("colorBgContainer"),
+            borderColor = context.CssVar("colorBorder"),
+            borderStyle = "solid",
+            borderWidth = 1,
+            accent = CssStyleRule.Selector("& .preview-eyebrow", new
             {
-                Selector = ".preview-shell",
-                Declarations = { new StyleDeclaration { Property = "--preview-primary", Value = context.CssVar("colorPrimary") } }
-            });
-            return $"{tokenStyle}; --preview-generated-class: {generated.ClassName}";
+                color = context.CssVar("colorPrimary")
+            })
         }
-    }
+    });
+
+    private string CurrentStyle => string.Join("; ", CurrentTheme.Tokens.Select(token => $"--ant-{TokenView.ToKebabCase(token.Key)}: {token.Value}"));
 
     private void ChangeTheme(ChangeEventArgs args)
     {

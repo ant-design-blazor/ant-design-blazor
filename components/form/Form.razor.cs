@@ -1,4 +1,4 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
+// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
@@ -45,6 +45,7 @@ namespace AntDesign
     public partial class Form<TModel> : AntDomComponentBase, IForm
     {
         private readonly string _prefixCls = "ant-form";
+        private bool? _disabled;
 
         /// <summary>Classes for the form root and its semantic form item elements.</summary>
         [Parameter]
@@ -53,6 +54,20 @@ namespace AntDesign
         /// <summary>Inline styles for the form root and its semantic form item elements.</summary>
         [Parameter]
         public IReadOnlyDictionary<string, string> Styles { get; set; }
+
+        /// <summary>Disables Ant Design controls inside this form.</summary>
+        [Parameter]
+        [PublicApi("4.21.0")]
+        public bool Disabled
+        {
+            get => _disabled ?? FormDisabled;
+            set => _disabled = value;
+        }
+
+        /// <summary>Visual variant applied to input controls inside the form.</summary>
+        [Parameter]
+        [PublicApi("5.13.0")]
+        public InputVariant Variant { get; set; } = InputVariant.Outlined;
 
         private string SemanticClass(string slot, string initial = null)
             => SemanticSlots.Class(ClassNames, slot, initial);
@@ -96,6 +111,16 @@ namespace AntDesign
         [Parameter]
         [PublicApi("6.7.0")]
         public AntLabelAlignType? LabelAlign { get; set; }
+
+        /// <summary>Whether to display a colon after form item labels by default.</summary>
+        [Parameter]
+        [PublicApi("4.18.0")]
+        public bool? Colon { get; set; }
+
+        /// <summary>Whether form item labels may wrap onto multiple lines.</summary>
+        [Parameter]
+        [PublicApi("4.18.0")]
+        public bool? LabelWrap { get; set; }
 
         /// <summary>Default tooltip settings for labels in this form.</summary>
         [Parameter]
@@ -274,6 +299,11 @@ namespace AntDesign
         [Parameter]
         public FormLocale Locale { get; set; } = LocaleProvider.CurrentLocale.Form;
 
+        /// <summary>Validation message templates for this form, overriding locale and global defaults.</summary>
+        [Parameter]
+        [PublicApi("4.0.0")]
+        public FormValidateErrorMessages ValidateMessages { get; set; }
+
         [CascadingParameter(Name = "FormProvider")]
         private IFormProvider FormProvider { get; set; }
 
@@ -289,6 +319,8 @@ namespace AntDesign
 #else
         private CancellationTokenSource _validateOnChangeCancellationTokenSource;
 #endif
+        private readonly object _pendingRuleValidationLock = new();
+        private readonly Dictionary<FieldIdentifier, CancellationTokenSource> _pendingRuleValidations = new();
         private IList<IFormItem> _formItems = new List<IFormItem>();
         private bool _previousValidateOnChange;
         private IList<IControlValueAccessor> _controls = new List<IControlValueAccessor>();
@@ -303,6 +335,8 @@ namespace AntDesign
         EditContext IForm.EditContext => _editContext;
 
         AntLabelAlignType? IForm.LabelAlign => LabelAlign;
+        bool IForm.Colon => Colon ?? ConfigProvider?.Form?.Colon ?? true;
+        bool IForm.LabelWrap => LabelWrap ?? ConfigProvider?.Form?.LabelWrap ?? false;
         FormTooltipConfig IForm.TooltipConfig => TooltipConfig;
         FormSize IForm.Size => Size.GetValueOrDefault();
         string IForm.Name => Name;
@@ -313,6 +347,7 @@ namespace AntDesign
 
         FormValidateMode IForm.ValidateMode => ValidateMode;
         FormLocale IForm.Locale => Locale;
+        FormValidateErrorMessages IForm.ValidateMessages => ValidateMessages;
 
         private event Action<IForm> OnFinishEvent;
 
@@ -372,6 +407,15 @@ namespace AntDesign
 #if NET11_0_OR_GREATER
             Interlocked.Exchange(ref _validateOnChangeCancellationTokenSource, null)?.Cancel();
 #endif
+            lock (_pendingRuleValidationLock)
+            {
+                foreach (var pending in _pendingRuleValidations.Values)
+                {
+                    pending.Cancel();
+                }
+                _pendingRuleValidations.Clear();
+            }
+
             if (_editContext != null)
             {
                 if (OnFieldChanged.HasDelegate)
@@ -461,13 +505,36 @@ namespace AntDesign
                 return;
             }
 
+            if (formItem.ValidateDebounce > 0)
+            {
+                var cancellationTokenSource = new CancellationTokenSource();
+                lock (_pendingRuleValidationLock)
+                {
+                    if (_pendingRuleValidations.TryGetValue(args.FieldIdentifier, out var previous))
+                    {
+                        previous.Cancel();
+                    }
+                    _pendingRuleValidations[args.FieldIdentifier] = cancellationTokenSource;
+                }
+
+                _ = ValidateFieldWithRulesDebouncedAsync(formItem, args.FieldIdentifier, cancellationTokenSource);
+                return;
+            }
+
+            ValidateFieldWithRules(formItem, args.FieldIdentifier);
+        }
+
+        private void ValidateFieldWithRules(IFormItem formItem, FieldIdentifier fieldIdentifier)
+        {
+            _rulesValidator.ClearError(fieldIdentifier);
+
             var result = formItem.ValidateFieldWithRules();
 
             if (result.Any())
             {
                 var errors = new Dictionary<FieldIdentifier, List<string>>
                 {
-                    [args.FieldIdentifier] = [.. result.Select(r => r.ErrorMessage)]
+                    [fieldIdentifier] = [.. result.Select(r => r.ErrorMessage)]
                 };
 
                 _rulesValidator.DisplayErrors(errors);
@@ -475,6 +542,41 @@ namespace AntDesign
 
             // invoke StateHasChanged to update the form state like error message and IsModified
             InvokeAsync(StateHasChanged);
+        }
+
+        private async Task ValidateFieldWithRulesDebouncedAsync(IFormItem formItem, FieldIdentifier fieldIdentifier, CancellationTokenSource cancellationTokenSource)
+        {
+            try
+            {
+                await Task.Delay(formItem.ValidateDebounce, cancellationTokenSource.Token);
+                await InvokeAsync(() =>
+                {
+                    if (!cancellationTokenSource.IsCancellationRequested && _editContext != null && _formItems.Contains(formItem))
+                    {
+                        ValidateFieldWithRules(formItem, fieldIdentifier);
+                    }
+                });
+            }
+            catch (OperationCanceledException)
+            {
+                // A newer field change or component disposal superseded this validation.
+            }
+            catch (ObjectDisposedException)
+            {
+                // The form was disposed while the debounce delay was pending.
+            }
+            finally
+            {
+                lock (_pendingRuleValidationLock)
+                {
+                    if (_pendingRuleValidations.TryGetValue(fieldIdentifier, out var pending)
+                        && ReferenceEquals(pending, cancellationTokenSource))
+                    {
+                        _pendingRuleValidations.Remove(fieldIdentifier);
+                    }
+                }
+                cancellationTokenSource.Dispose();
+            }
         }
 
         private void RulesModeOnValidationRequested(object sender, ValidationRequestedEventArgs args)
@@ -500,6 +602,15 @@ namespace AntDesign
         {
             if (!ValidateOnChange || _editContext == null)
                 return;
+
+            var formItem = _formItems.FirstOrDefault(item => item.GetFieldIdentifier().Equals(args.FieldIdentifier));
+            if (formItem?.ValidateDebounce > 0)
+            {
+                // RulesModeOnFieldChanged schedules this field's debounced validation.
+                // Avoid running EditContext.Validate() here, which would bypass the
+                // per-item delay and validate all fields immediately.
+                return;
+            }
 
             var ctx = _editContext;
 #if NET11_0_OR_GREATER
@@ -562,6 +673,14 @@ namespace AntDesign
         void IForm.RemoveFormItem(IFormItem formItem)
         {
             _formItems.Remove(formItem);
+            var fieldIdentifier = formItem.GetFieldIdentifier();
+            lock (_pendingRuleValidationLock)
+            {
+                if (_pendingRuleValidations.Remove(fieldIdentifier, out var pending))
+                {
+                    pending.Cancel();
+                }
+            }
         }
 
         void IForm.AddControl(IControlValueAccessor valueAccessor)

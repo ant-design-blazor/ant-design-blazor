@@ -88,14 +88,14 @@
                         }
                         <AutoCompleteInput @bind-Value="@CurrentValue" Disabled="@Disabled" Variant="@InputStyleVariant" Bordered="@InputBordered" InputElementSuffixClass="@InputStatusClass" Style="@InputStyle" Id="@Id" DebounceMilliseconds="DebounceMilliseconds" BindOnInput AutoComplete AdditionalAttributes="@InputAttributes" Class="@InputClass" />
                     </div>
-                    @if (AllowClear && !Disabled && !string.IsNullOrEmpty(CurrentValue))
+                    @if (ShowClear && !Disabled && !string.IsNullOrEmpty(CurrentValue))
                     {
                         <button class="@SemanticClass("clear", "ant-select-clear")" style="@SemanticStyle("clear")"
-                                type="button" aria-label="Clear" @onmousedown:preventDefault
+                                type="button" aria-label="@(EffectiveAllowClearOptions?.Label ?? "Clear")" tabindex="@EffectiveAllowClearOptions?.TabIndex" @onmousedown:preventDefault
                                 @onclick="ClearAsync" @onclick:stopPropagation>
-                            @if (ClearIconTemplate != null)
+                            @if (EffectiveClearIcon != null)
                             {
-                                @ClearIconTemplate
+                                @EffectiveClearIcon
                             }
                             else
                             {

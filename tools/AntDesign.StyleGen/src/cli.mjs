@@ -6,7 +6,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createArtifact, createBaseline, readBaseline, sha256, writeBaseline } from './baseline.mjs';
 import { compareArtifactSets, compareCss } from './style-diff.mjs';
-import { generateReactCssBaseline, publishThemeCss } from './react-css-baseline.mjs';
+import { generateAntDesignStyles, publishThemeCss } from './ant-design-styles.mjs';
 import { generateIconCategoriesSource, syncAntDesignIconCategories } from './icon-categories.mjs';
 import { csharpTokenType, extractComponentTokenDefinitions, mergeDocumentedComponentTokens } from './component-tokens.mjs';
 import { globalTokenDefaults, syncGlobalTokenDocs } from './global-token-docs.mjs';
@@ -29,6 +29,7 @@ const usage = `Usage:
   node src/cli.mjs export-llms --docs-url <running-docs-site-url> --output <static-site-root>
   node src/cli.mjs generate-llms-tokens --ir <style-ir.json> --antd-path <path> --output <llms-tokens.json>
   node src/cli.mjs sync-semantic-dom --antd-path <path> [--blazor-path <path>] [--output <semantic-dom-catalog.json>] [--semantic-docs-path <react-_site>] [--semantic-md-output <path>]
+  node src/cli.mjs ant-design-styles --antd-path <path> --output <css-output-dir> [--docs-theme-output <path>]
   node src/cli.mjs css-baseline-update --antd-path <path> --output <path> [--docs-theme-output <path>]
   node src/cli.mjs exact-check --expected <baseline-dir> --actual <candidate-dir> [--allowlist <id,id>] [--report <path>]
   node src/cli.mjs theme-exact-check --expected <react-theme-css-dir> --actual <blazor-theme-css-dir> [--themes <key,key>] [--report <path>]
@@ -972,11 +973,11 @@ if (args.help || args.command === 'help') {
       }
     }
   }
-} else if (args.command === 'css-baseline-update') {
-  if (!args['antd-path'] || !args.output) fail('css-baseline-update requires --antd-path and --output');
-  else generateReactCssBaseline({ antdPath: args['antd-path'], output: args.output, docsThemeOutput: args['docs-theme-output'] })
+} else if (args.command === 'ant-design-styles' || args.command === 'css-baseline-update') {
+  if (!args['antd-path'] || !args.output) fail(`${args.command} requires --antd-path and --output`);
+  else generateAntDesignStyles({ antdPath: args['antd-path'], output: args.output, docsThemeOutput: args['docs-theme-output'] })
     .then((result) => console.log(JSON.stringify(result, null, 2)))
     .catch((error) => fail(error.message));
 } else {
-  fail('supported commands are sync, baseline-update, css-baseline-update, sync-color-spec, generate-csharp-tokens, generate-csharp-theme-tokens, generate-theme-reference, generate-preview-theme-catalog, generate-llms-tokens, export-llms, sync-v6, sync-semantic-dom, exact-check and theme-exact-check');
+  fail('supported commands are sync, baseline-update, ant-design-styles, css-baseline-update, sync-color-spec, generate-csharp-tokens, generate-csharp-theme-tokens, generate-theme-reference, generate-preview-theme-catalog, generate-llms-tokens, export-llms, sync-v6, sync-semantic-dom, exact-check and theme-exact-check');
 }

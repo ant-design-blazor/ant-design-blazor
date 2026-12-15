@@ -32,6 +32,7 @@ cover: https://gw.alipayobjects.com/zos/alicdn/qtJm4yt45/AutoComplete.svg
 | Placeholder | 输入框为空时的提示。 | `string` | - |
 | Disabled | 禁用输入。 | `bool` | false |
 | AllowClear | 显示清除按钮。 | `bool` | false |
+| AllowClearOptions | 配置清除图标、无障碍名称、Tab 顺序和禁用状态（6.7.0）。 | `AllowClearConfig` | - |
 | ClearIconTemplate | 自定义清除图标。 | `RenderFragment` | - |
 | Open | 控制下拉面板的显示，默认面板没有选项时保持关闭。 | `bool?` | null |
 | DefaultActiveFirstOption | 默认高亮第一个选项。 | `bool` | true |

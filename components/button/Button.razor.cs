@@ -117,8 +117,10 @@ namespace AntDesign
         /// Whether the `Button` is disabled.
         /// </summary>
         /// <default value="false" />
+        private bool? _disabled;
+
         [Parameter]
-        public bool Disabled { get; set; }
+        public bool Disabled { get => _disabled ?? FormDisabled; set => _disabled = value; }
 
         /// <summary>
         /// Make background transparent and invert text and border colors
@@ -232,7 +234,7 @@ namespace AntDesign
         /// Do not propagate events when button is clicked.
         /// </summary>
         [Parameter]
-        public bool OnClickStopPropagation { get; set; } = true;
+        public bool OnClickStopPropagation { get; set; }
 
         /// <summary>
         /// Can set button shape: `circle` | `round` or `null` (default, which is rectangle).
@@ -400,7 +402,7 @@ namespace AntDesign
 
         private async Task HandleOnClick(MouseEventArgs args)
         {
-            if (Loading)
+            if (Disabled || Loading)
                 return;
 
             if (OnClick.HasDelegate)

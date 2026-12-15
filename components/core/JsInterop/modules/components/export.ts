@@ -21,3 +21,4 @@ export { collapseHelper } from './collapseHelper';
 export { floatButtonHelper } from './floatButtonHelper';
 export { typographyHelper } from './typographyHelper';
 export { formHelper } from './formHelper';
+export { notificationHelper } from './notificationHelper';

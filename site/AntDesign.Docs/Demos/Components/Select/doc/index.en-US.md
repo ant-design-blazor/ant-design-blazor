@@ -101,6 +101,7 @@ The rows below document the Blazor component parameters and explain their mappin
 | ClassNames | Customize classes for semantic parts of the Select component. Use dotted keys such as `popup.root` for nested popup parts. | IReadOnlyDictionary&lt;string, string> | - | 6.0.0 | 5.25.0 |
 | DefaultActiveFirstOption | Whether to activate the first enabled option when the dropdown opens. | bool | true |  | × |
 | DefaultOpen | Whether the dropdown is open on the first render. Use `Open` to control it after initialization. | bool | false | 6.0.0 | × |
+| ShowAction | Actions that open the dropdown. Supports `click` and `focus`; defaults to `click`. | string[] | `click` | Blazor extension | × |
 | DefaultValue | The initial selected option. | TItemValue | - |  | × |
 | Disabled | Whether the Select component is disabled. | bool | false |  | × |
 | ~~DropdownClassName~~ | **Obsolete:** legacy popup class name. Use `PopupClassName`, matching React's `popupClassName`. | string | - |  | × |

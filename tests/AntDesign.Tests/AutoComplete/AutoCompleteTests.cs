@@ -5,6 +5,7 @@
 using AntDesign.JsInterop;
 using Bunit;
 using FluentAssertions;
+using Microsoft.AspNetCore.Components;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -62,6 +63,41 @@ namespace AntDesign.Tests.AutoComplete
             button.Click();
             events.Should().Equal("value:", "clear", "search:");
             cut.Instance.Value.Should().BeEmpty();
+            cut.FindAll(".ant-select-clear").Should().BeEmpty();
+        }
+
+        [Fact]
+        public void AllowClear_options_customize_the_button_and_can_disable_it()
+        {
+            JSInterop.Setup<HtmlElement>("AntDesign.interop.domInfoHelper.getInfo", _ => true);
+            RenderFragment icon = builder => builder.AddContent(0, "custom clear");
+            var options = new AllowClearConfig { ClearIcon = icon, Label = "Clear autocomplete", TabIndex = -1 };
+            var cut = RenderComponent<AutoComplete<string>>(parameters => parameters
+                .Add(x => x.Value, "Ada")
+                .Add(x => x.AllowClearOptions, options));
+
+            var clear = cut.Find("button.ant-select-clear");
+            clear.TextContent.Trim().Should().Be("custom clear");
+            clear.GetAttribute("aria-label").Should().Be("Clear autocomplete");
+            clear.GetAttribute("tabindex").Should().Be("-1");
+
+            cut.SetParametersAndRender(parameters => parameters.Add(x => x.AllowClearOptions, new AllowClearConfig { Disabled = true }));
+            cut.FindAll(".ant-select-clear").Should().BeEmpty();
+        }
+
+        [Fact]
+        public void ConfigProvider_allow_clear_is_inherited_and_explicit_component_value_wins()
+        {
+            JSInterop.Setup<HtmlElement>("AntDesign.interop.domInfoHelper.getInfo", _ => true);
+            var providerConfig = new ClearableComponentConfig { AllowClear = true };
+            var cut = RenderComponent<ConfigProvider>(parameters => parameters
+                .Add(x => x.AutoComplete, providerConfig)
+                .AddChildContent<AutoComplete<string>>(child => child.Add(x => x.Value, "Ada")));
+
+            cut.Find("button.ant-select-clear").GetAttribute("aria-label").Should().Be("Clear");
+            cut.SetParametersAndRender(parameters => parameters
+                .Add(x => x.AutoComplete, providerConfig)
+                .AddChildContent<AutoComplete<string>>(child => child.Add(x => x.Value, "Ada").Add(x => x.AllowClear, false)));
             cut.FindAll(".ant-select-clear").Should().BeEmpty();
         }
 

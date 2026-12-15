@@ -32,6 +32,8 @@ namespace AntDesign.Tests
             //Needed for Tests using Overlay
             Services.AddScoped<DomEventService>(sp => new TestDomEventService(Context.JSInterop.JSRuntime, MockedDomEventListener));
             JSInterop.SetupVoid(JSInteropConstants.OverlayComponentHelper.DeleteOverlayFromContainer, _ => true).SetVoidResult();
+            JSInterop.SetupVoid("AntDesign.interop.styleHelper.addCls", _ => true).SetVoidResult();
+            JSInterop.SetupVoid("AntDesign.interop.styleHelper.addClsToFirstChild", _ => true).SetVoidResult();
             JSInterop.SetupVoid(JSInteropConstants.OverlayComponentHelper.BindImmediateOpen, _ => true).SetVoidResult();
             JSInterop.Setup<Overlay.ImmediateOverlayState>(JSInteropConstants.OverlayComponentHelper.GetImmediateOverlayState, _ => true)
                 .SetResult(new Overlay.ImmediateOverlayState());

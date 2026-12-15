@@ -26,6 +26,7 @@ cover: https://gw.alipayobjects.com/zos/alicdn/jPE-itMFM/Mentions.svg
 | Disabled | 禁用编辑，兼容原有的 `Disable` | `bool` | false |
 | Readonly | 只读模式 | `bool` | false |
 | AllowClear | 允许清空可编辑的内容 | `bool` | false |
+| AllowClearOptions | 配置清除图标、无障碍名称、Tab 顺序和禁用状态（6.7.0）。 | `AllowClearConfig` | - |
 | Placement | 建议列表的优先弹出位置 | `Placement` | BottomLeft |
 | Open | 保持建议列表展开 | `bool` | false |
 | GetPopupContainer | 根据编辑元素指定建议列表的挂载容器 | `Func<ElementReference, ElementReference>` | — |

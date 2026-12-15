@@ -262,6 +262,7 @@ Inherit from `Column`.
 | ColumnTitleTemplate | Customize the header with access to the default select-all checkbox. | RenderFragment&lt;RenderFragment&gt; | - | 6.7.0 |
 | GetTitleCheckboxProps | Return additional attributes for the header checkbox. Its checked state remains table-controlled; an `onChange` or `CheckedChange` delegate can observe the requested state. | Func&lt;IDictionary&lt;string, object&gt;&gt; | - | 6.7.0 |
 | GetCheckboxProps | Return additional checkbox attributes for a row, based on its record. `disabled` is combined with the row and column disabled state; checked state and change handlers remain table-controlled. | Func&lt;object, IDictionary&lt;string, object&gt;&gt; | - | - |
+| OnSelect | Runs when a row selection changes and provides the record, its new selected state, and all selected records. Browser-native event details are not available in Blazor. | EventCallback&lt;TableRowSelectionEventArgs&gt; | - | 6.7.3 |
 | Align | Align the selection column. Inherited from `ColumnBase`. | ColumnAlign | Left | - |
 | Width | Set the selection column width using a CSS size string, such as `32px`. Inherited from `ColumnBase`. | string | - | - |
 | Fixed | Fix the selection column to the left or right. Inherited from `ColumnBase`. | ColumnFixPlacement? | - | - |

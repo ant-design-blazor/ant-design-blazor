@@ -39,4 +39,6 @@ cover: https://gw.alipayobjects.com/zos/alicdn/1vqv2bj68/Pagination.svg
 | Total | 数据总数 | int | 0 |  |
 | OnChange | 页码改变的回调，参数是改变后的页码及每页条数 | Function(PaginationEventArgs) | null |  |
 | OnShowSizeChange | PageSize 变化的回调 | Function(PaginationEventArgs) | null |  |
+| ClassNames | `root`、`item` 语义节点的 CSS 类名；支持字典或接收当前 `Pagination` 实例的回调 | `IReadOnlyDictionary<string, string>` | `Func<Pagination, IReadOnlyDictionary<string, string>>` | - | 6.7.0 |
+| Styles | `root`、`item` 语义节点的内联样式；支持字典或接收当前 `Pagination` 实例的回调 | `IReadOnlyDictionary<string, string>` | `Func<Pagination, IReadOnlyDictionary<string, string>>` | - | 6.7.0 |
 | TotalBoundaryShowSizeChanger | 当 `Total` 大于该值, ShowSizeChanger 默认为 `true` | int | 50 |  |

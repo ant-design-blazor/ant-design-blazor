@@ -1,4 +1,4 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
+// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
@@ -75,6 +75,11 @@ namespace AntDesign
         /// </summary>
         [Parameter]
         public string Label { get; set; }
+
+        /// <summary>Whether to display a colon after this item's label.</summary>
+        [Parameter]
+        [PublicApi("4.18.0")]
+        public bool? Colon { get; set; }
 
         /// <summary>
         /// Custom label content for the item. Takes priority over <see cref="Label"/>. If neither <see cref="Label"/> or <see cref="LabelTemplate"/> are provided, the DisplayName attribute value or field name will be used (in that order).
@@ -163,6 +168,11 @@ namespace AntDesign
         [Parameter]
         public bool NoStyle { get; set; } = false;
 
+        /// <summary>Hides the form item while keeping its field registered and participating in validation.</summary>
+        [Parameter]
+        [PublicApi("6.7.3")]
+        public bool Hidden { get; set; }
+
         private bool _isRequiredByValidationRuleOrAttribute;
 
         private bool IsRequired => _isRequiredByValidationRuleOrAttribute || Required || ParentFormItem?.IsRequired == true;
@@ -189,6 +199,13 @@ namespace AntDesign
         /// </summary>
         [Parameter]
         public FormValidationRule[] Rules { get; set; }
+
+        /// <summary>Delays validation triggered by field changes by this many milliseconds.</summary>
+        [Parameter]
+        [PublicApi("5.9.0")]
+        public int? ValidateDebounce { get; set; }
+
+        int IFormItem.ValidateDebounce => Math.Max(0, ValidateDebounce ?? 0);
 
         /// <summary>
         /// Used in conjunction with <see cref="ValidateStatus"/> to display the verification status icon. It is recommended to use it only with the Input component
@@ -266,6 +283,8 @@ namespace AntDesign
 
         private bool _helpAnimationEntering;
 
+        private bool _helpAnimationUpdating;
+
         private bool _helpShouldUnmount;
 
         private long _helpAnimationVersion;
@@ -289,6 +308,14 @@ namespace AntDesign
             : !string.IsNullOrEmpty(ToolTip);
 
         private string DisplayName => Label ?? _propertyReflector?.DisplayName;
+
+        private bool EffectiveColon => Colon ?? Form?.Colon ?? ConfigProvider?.Form?.Colon ?? true;
+
+        private bool HasColon => EffectiveColon && Form?.Layout != FormLayout.Vertical;
+
+        private string DisplayLabel => HasColon && DisplayName is { } label
+            ? System.Text.RegularExpressions.Regex.Replace(label, "[:：]\\s*$", string.Empty)
+            : DisplayName;
 
         private string LabelFor => _control is not null && !string.IsNullOrWhiteSpace(_controlId)
             ? _controlId
@@ -403,12 +430,13 @@ namespace AntDesign
             }
 
             var entering = _helpAnimationEntering;
+            var updating = _helpAnimationUpdating;
             var version = _helpAnimationVersion;
             _helpAnimationPending = false;
 
             try
             {
-                await Js.InvokeVoidAsync(JSInteropConstants.FormComponentHelper.AnimateHelp, _helpElement, entering);
+                await Js.InvokeVoidAsync(JSInteropConstants.FormComponentHelper.AnimateHelp, _helpElement, entering, updating);
             }
             catch (JSDisconnectedException)
             {
@@ -419,7 +447,7 @@ namespace AntDesign
                 // Static prerendering has no browser JS runtime; keep the rendered state usable.
             }
 
-            if (!entering && version == _helpAnimationVersion && _helpShouldUnmount)
+            if (!entering && !updating && version == _helpAnimationVersion && _helpShouldUnmount)
             {
                 _helpIsMounted = false;
                 _helpShouldUnmount = false;
@@ -432,13 +460,23 @@ namespace AntDesign
         {
             if (messages.Length > 0)
             {
-                var shouldAnimate = !_helpIsMounted || _helpAnimationPending && !_helpAnimationEntering;
+                var messagesChanged = !_displayedValidationMessages.SequenceEqual(messages);
+                var shouldEnter = !_helpIsMounted || _helpShouldUnmount
+                    || _helpAnimationPending && !_helpAnimationEntering && !_helpAnimationUpdating;
                 _displayedValidationMessages = messages;
                 _helpIsMounted = true;
                 _helpShouldUnmount = false;
-                if (shouldAnimate)
+                if (shouldEnter)
                 {
                     _helpAnimationEntering = true;
+                    _helpAnimationUpdating = false;
+                    _helpAnimationPending = true;
+                    _helpAnimationVersion++;
+                }
+                else if (messagesChanged)
+                {
+                    _helpAnimationEntering = false;
+                    _helpAnimationUpdating = true;
                     _helpAnimationPending = true;
                     _helpAnimationVersion++;
                 }
@@ -449,6 +487,7 @@ namespace AntDesign
             {
                 _helpShouldUnmount = true;
                 _helpAnimationEntering = false;
+                _helpAnimationUpdating = false;
                 _helpAnimationPending = true;
                 _helpAnimationVersion++;
             }
@@ -459,6 +498,7 @@ namespace AntDesign
             ClassMapper
                 .Add(_prefixCls)
                 .Add("ant-form-css-var")
+                .If($"{_prefixCls}-hidden", () => Hidden)
                 .If($"{_prefixCls}-inline", () => Form?.Layout == FormLayout.Inline)
                 .If($"{_prefixCls}-{Form?.Layout.ToString().ToLowerInvariant()}", () => Form != null && Form.Layout != FormLayout.Inline)
                 .If($"{_prefixCls}-with-help", () => !_isValid)
@@ -474,6 +514,7 @@ namespace AntDesign
                 .Add(SemanticSlots.Class(FormClassNames, "label"))
                 .If($"{_prefixCls}-label-start", () => FormLabelAlign is AntLabelAlignType.Start or AntLabelAlignType.Left)
                 .If($"{_prefixCls}-label-left", () => FormLabelAlign == AntLabelAlignType.Left)
+                .If($"{_prefixCls}-label-wrap", () => Form?.LabelWrap ?? ConfigProvider?.Form?.LabelWrap ?? false)
                 ;
         }
 
@@ -589,9 +630,25 @@ namespace AntDesign
             return wrapperColParameter.ToAttributes();
         }
 
-        private string GetLabelClass() => IsRequired && Form?.RequiredMark == FormRequiredMark.Required
-            ? $"{_prefixCls}-required"
-            : _labelCls;
+        private string GetLabelClass()
+        {
+            var classes = new List<string>();
+            if (IsRequired && Form?.RequiredMark == FormRequiredMark.Required)
+            {
+                classes.Add($"{_prefixCls}-required");
+            }
+            else if (!string.IsNullOrWhiteSpace(_labelCls))
+            {
+                classes.Add(_labelCls);
+            }
+
+            if (!EffectiveColon)
+            {
+                classes.Add($"{_prefixCls}-no-colon");
+            }
+
+            return string.Join(" ", classes);
+        }
 
         protected override void Dispose(bool disposing)
         {
@@ -758,7 +815,7 @@ namespace AntDesign
 
             var propertyValue = _fieldValueGetter.Invoke(_fieldIdentifier.Model);
 
-            var validateMessages = Form?.Locale.DefaultValidateMessages ?? ConfigProvider?.Form?.ValidateMessages ?? new FormValidateErrorMessages();
+            var validateMessages = Form?.ValidateMessages ?? Form?.Locale.DefaultValidateMessages ?? ConfigProvider?.Form?.ValidateMessages ?? new FormValidateErrorMessages();
 
             foreach (var rule in _rules)
             {

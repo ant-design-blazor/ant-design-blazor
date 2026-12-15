@@ -1,4 +1,5 @@
 ﻿@using AntDesign.Docs.Services
+@using AntDesign.Theming
 <header id="header" class="clearfix @(IsHome?"home-header":"") @_styles["root"]">
     <Row Style="display: flex; flex-flow: nowrap; height: 64px;" OnBreakpoint="OnBreakpoint">
         <GridCol Class="docs-header-logo" Flex="@(IsHome ? "none" : null)" Xs="24" Sm="24" Md="6" Lg="6" Xl="5" Xxl="4">
@@ -26,7 +27,7 @@
     </Row>
 </header>
 
-<style>@((MarkupString)_styles.CssText)</style>
+<style>@((MarkupString)_styles.Css)</style>
 <style>
     #header #logo{gap:12px;flex:none;overflow:visible!important}
     #header #logo img{flex:none;width:32px;height:32px;margin:0}
@@ -51,139 +52,363 @@
 </style>
 
 @code {
-    private static readonly CssStyleSheet _styles = CssInJs.CreateStyles("docs-header", new System.Collections.Generic.Dictionary<string, object>
-    {
-        ["root"] = new System.Collections.Generic.Dictionary<string, object>
-        {
-            ["&#header"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["position"] = "sticky", ["top"] = 0, ["zIndex"] = 1000, ["maxWidth"] = "100%", ["background"] = "var(--ant-color-bg-container)", ["boxShadow"] = "0 2px 8px #f0f1f2", ["backdropFilter"] = "blur(8px)",
-                ["transition"] = "all 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86)"
-            },
-            ["[data-theme='dark'] &#header"] = new System.Collections.Generic.Dictionary<string, object> { ["boxShadow"] = "0 2px 8px 0 rgba(0, 0, 0, 0.65)" },
-            ["[data-theme='dark'] &#header #search-box input::placeholder"] = new System.Collections.Generic.Dictionary<string, object> { ["color"] = "rgba(255, 255, 255, 0.3)" },
-            ["&#header > .ant-row > .ant-col h1"] = new System.Collections.Generic.Dictionary<string, object> { ["marginBottom"] = 0 },
-            ["&#header #logo"] = new System.Collections.Generic.Dictionary<string, object> { ["display"] = "inline-flex", ["alignItems"] = "center", ["columnGap"] = 12 },
-            ["&#header #logo img"] = new System.Collections.Generic.Dictionary<string, object> { ["width"] = 32, ["height"] = 32, ["display"] = "inline-block", ["flex"] = "none", ["margin"] = 0 },
-            ["&#header.home-header"] = new System.Collections.Generic.Dictionary<string, object> { ["position"] = "sticky !important", ["top"] = 0, ["maxWidth"] = "100%", ["margin"] = 0, ["background"] = "var(--ant-color-bg-container)", ["boxShadow"] = "var(--ant-box-shadow-tertiary, 0 2px 8px rgba(0,0,0,.08))" },
-            ["&#header.home-header .docs-header-logo"] = new System.Collections.Generic.Dictionary<string, object> { ["width"] = "auto", ["maxWidth"] = "none", ["flex"] = "none" },
-            ["&#header.home-header .menu-row"] = new System.Collections.Generic.Dictionary<string, object> { ["display"] = "flex", ["width"] = "auto", ["maxWidth"] = "none", ["minWidth"] = 0, ["flex"] = "1 1 auto" },
-            ["&#header .menu-row"] = new System.Collections.Generic.Dictionary<string, object> { ["display"] = "flex", ["alignItems"] = "center", ["justifyContent"] = "flex-end", ["columnGap"] = 2, ["paddingInlineEnd"] = 16, ["minWidth"] = 0, ["margin"] = 0 },
-            // Give the horizontal menu a bounded flex slot so its responsive
-            // overflow observer can move trailing items into the More menu.
-            ["&#header .header-navigation"] = new System.Collections.Generic.Dictionary<string, object> { ["position"] = "relative", ["flex"] = "none", ["width"] = "max-content" },
-            ["&#header #nav.ant-menu-horizontal"] = new System.Collections.Generic.Dictionary<string, object> { ["display"] = "flex", ["flexWrap"] = "nowrap", ["width"] = "max-content", ["minWidth"] = 0, ["borderBottom"] = "none" },
-            ["&#header #nav > li"] = new System.Collections.Generic.Dictionary<string, object> { ["flex"] = "none", ["margin"] = 0 },
-            ["&#header .docs-header-mobile-trigger"] = new System.Collections.Generic.Dictionary<string, object> { ["position"] = "absolute", ["insetInlineEnd"] = 16, ["top"] = 16, ["width"] = 32, ["height"] = 32, ["margin"] = 0 },
-            ["&#header .nav-phone-icon"] = new System.Collections.Generic.Dictionary<string, object> { ["position"] = "relative", ["top"] = "auto", ["right"] = "auto", ["zIndex"] = "auto", ["display"] = "inline-flex", ["alignItems"] = "center", ["justifyContent"] = "center", ["verticalAlign"] = "top", ["lineHeight"] = 1, ["width"] = 32, ["height"] = 32, ["padding"] = 0 },
-            ["&#header .header-desktop-utilities"] = new System.Collections.Generic.Dictionary<string, object> { ["display"] = "flex", ["alignItems"] = "center", ["gap"] = 2 },
-            ["@media (min-width: 768px)"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["&#header .menu-row"] = new System.Collections.Generic.Dictionary<string, object> { ["minWidth"] = 0, ["flex"] = "1 1 0", ["maxWidth"] = "none" },
-                ["&#header .docs-header-mobile-trigger"] = new System.Collections.Generic.Dictionary<string, object> { ["display"] = "none" },
-            },
-            ["@media (width < 768px)"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                // Apply the narrow layout immediately, including while the
-                // debounced Row breakpoint callback is still in flight.
-                ["&#header:not(.home-header) .menu-row"] = new System.Collections.Generic.Dictionary<string, object> { ["display"] = "none" },
-                ["&#header:not(.home-header) .docs-header-logo"] = new System.Collections.Generic.Dictionary<string, object> { ["flex"] = "1 1 0", ["width"] = "100%", ["maxWidth"] = "100%" },
-                ["&#header.home-header .docs-header-logo"] = new System.Collections.Generic.Dictionary<string, object> { ["flex"] = "0 0 auto", ["width"] = "auto", ["maxWidth"] = "none" },
-                ["&#header.home-header .menu-row"] = new System.Collections.Generic.Dictionary<string, object> { ["display"] = "flex", ["flex"] = "1 1 auto", ["width"] = "auto", ["maxWidth"] = "none", ["minWidth"] = 0, ["paddingInlineEnd"] = 48 },
-                ["&#header"] = new System.Collections.Generic.Dictionary<string, object> { ["textAlign"] = "center" },
-                ["&#header #logo"] = new System.Collections.Generic.Dictionary<string, object> { ["paddingInline"] = 0 },
-                ["&#header .docs-header-mobile-trigger"] = new System.Collections.Generic.Dictionary<string, object> { ["display"] = "block" }
-            },
-            ["&#header .menu-row > *"] = new System.Collections.Generic.Dictionary<string, object> { ["margin"] = 0 },
-            ["&#header .header-button"] = new System.Collections.Generic.Dictionary<string, object> { ["color"] = "rgba(0, 0, 0, 0.85)", ["borderColor"] = "#d9d9d9" },
-            ["&#header #nav"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["height"] = "100%", ["fontSize"] = 14,
-                ["fontFamily"] = "Avenir, AlibabaSans, -apple-system, 'system-ui', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji', sans-serif",
-                ["border"] = 0
-            },
-            ["&#header #nav.ant-menu-horizontal > .ant-menu-item, &#header #nav.ant-menu-horizontal > .ant-menu-submenu"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["minWidth"] = 56, ["height"] = 64, ["paddingRight"] = 8, ["paddingLeft"] = 8, ["lineHeight"] = "64px"
-            },
-            ["&#header #nav.ant-menu-horizontal > .ant-menu-item::after, &#header #nav.ant-menu-horizontal > .ant-menu-submenu::after"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["top"] = "auto", ["right"] = 12, ["bottom"] = 1, ["left"] = 12, ["borderWidth"] = "0 0 2px"
-            },
-            ["&#header #nav.ant-menu-horizontal .ant-menu-submenu-title .anticon"] = new System.Collections.Generic.Dictionary<string, object> { ["margin"] = 0 },
-            ["&#header #nav.ant-menu-horizontal > .ant-menu-item-selected a"] = new System.Collections.Generic.Dictionary<string, object> { ["color"] = "var(--ant-primary-color)" },
-            ["&#header #nav > .ant-menu-item, &#header #nav > .ant-menu-submenu"] = new System.Collections.Generic.Dictionary<string, object> { ["textAlign"] = "center" },
-            ["&#header #nav .ant-menu-item > a"] = new System.Collections.Generic.Dictionary<string, object> { ["color"] = "rgba(0, 0, 0, 0.85)" },
-            ["&#header #nav .ant-menu-item-selected > a, &#header #nav .ant-menu-item > a:hover"] = new System.Collections.Generic.Dictionary<string, object> { ["color"] = "var(--ant-primary-color)" },
-            ["&#header #search-box"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["position"] = "relative", ["display"] = "flex", ["flex"] = "0 1 220px !important", ["width"] = 220, ["maxWidth"] = 220, ["minWidth"] = 0, ["alignItems"] = "center", ["height"] = 32,
-                ["margin"] = "0 16px 0 0 !important", ["paddingLeft"] = 0, ["lineHeight"] = "32px", ["whiteSpace"] = "nowrap",
-                ["borderLeft"] = "none", ["borderRadius"] = 4, ["background"] = "var(--ant-color-bg-container)", ["transition"] = "background 0.3s"
-            },
-            ["&#header #search-box:hover, &#header #search-box:focus-within"] = new System.Collections.Generic.Dictionary<string, object> { ["background"] = "var(--ant-color-fill-secondary, rgba(0, 0, 0, 0.06))" },
-            [".ant-row-rtl &#header #search-box"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["margin"] = "0 0 0 16px !important", ["paddingRight"] = 0, ["paddingLeft"] = 0,
-                ["borderRight"] = "none", ["borderLeft"] = "none"
-            },
-            ["&#header #search-box > *"] = new System.Collections.Generic.Dictionary<string, object> { ["flex"] = "auto" },
-            ["&#header .docs-search-input"] = new System.Collections.Generic.Dictionary<string, object> { ["width"] = "100%", ["maxWidth"] = "100%", ["minWidth"] = 0, ["boxSizing"] = "border-box", ["overflow"] = "hidden" },
-            ["&#header #search-box .anticon"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["position"] = "absolute", ["top"] = "50%", ["zIndex"] = 1, ["flex"] = "none", ["color"] = "#ced4d9",
-                ["transform"] = "translateY(-50%)", ["pointerEvents"] = "none"
-            },
-            ["&#header #search-box input"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["width"] = "100%", ["maxWidth"] = "100%", ["height"] = "100%", ["padding"] = "0 12px 0 32px", ["fontSize"] = 14,
-                ["background"] = "transparent", ["border"] = 0, ["borderRadius"] = 4, ["boxShadow"] = "none"
-            },
-            [".ant-row-rtl &#header #search-box input"] = new System.Collections.Generic.Dictionary<string, object> { ["padding"] = "0 40px 0 38px" },
-            ["&#header #search-box input::placeholder"] = new System.Collections.Generic.Dictionary<string, object> { ["color"] = "#a3b1bf" },
-            ["&#header #github-btn"] = new System.Collections.Generic.Dictionary<string, object> { ["display"] = "flex", ["flexFlow"] = "nowrap", ["height"] = "auto" },
-            ["&#header #github-btn .gh-btn"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["height"] = "auto", ["padding"] = "1px 4px", ["background"] = "transparent", ["border"] = 0
-            },
-            ["&#header #github-btn .gh-btn .gh-ico"] = new System.Collections.Generic.Dictionary<string, object> { ["width"] = 20, ["height"] = 20, ["margin"] = 0 },
-            ["&#header #github-btn .gh-btn .gh-text"] = new System.Collections.Generic.Dictionary<string, object> { ["display"] = "none" },
-            ["&#header #github-btn .gh-count"] = new System.Collections.Generic.Dictionary<string, object> { ["display"] = "block", ["height"] = "auto", ["padding"] = "4px 8px", ["fontWeight"] = "normal", ["background"] = "#fff" },
-            ["&#header #github-btn .gh-count:hover"] = new System.Collections.Generic.Dictionary<string, object> { ["color"] = "var(--ant-primary-color)" },
-            ["&#header #github-btn.responsive-mode .gh-count, .ant-row-rtl &#header #github-btn .gh-count"] = new System.Collections.Generic.Dictionary<string, object> { ["display"] = "none !important" },
-            ["&#header #logo"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["display"] = "inline-flex", ["alignItems"] = "center", ["columnGap"] = 12,
-                ["height"] = 64, ["paddingLeft"] = 40, ["overflow"] = "hidden", ["color"] = "var(--ant-color-text)",
-                ["fontWeight"] = "bold", ["fontSize"] = 18,
-                ["fontFamily"] = "PuHuiTi, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji', sans-serif",
-                ["lineHeight"] = "64px", ["letterSpacing"] = "-0.18px", ["whiteSpace"] = "nowrap", ["textDecoration"] = "none"
-            },
-            ["&#header #logo img"] = new System.Collections.Generic.Dictionary<string, object> { ["width"] = 32, ["height"] = 32, ["display"] = "inline-block", ["flex"] = "none", ["marginRight"] = 0 },
-            ["&#header .ant-row-rtl #logo"] = new System.Collections.Generic.Dictionary<string, object> { ["float"] = "right", ["paddingRight"] = 40, ["paddingLeft"] = 0 },
-            ["&#header .ant-row-rtl #logo img"] = new System.Collections.Generic.Dictionary<string, object> { ["marginRight"] = 0, ["marginLeft"] = 0 },
-            ["@media only screen and (max-width: 767.99px)"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["&#header"] = new System.Collections.Generic.Dictionary<string, object> { ["textAlign"] = "center" },
-                ["&#header #logo"] = new System.Collections.Generic.Dictionary<string, object> { ["paddingRight"] = 0, ["paddingLeft"] = 0 },
-            },
-            ["@media (max-width: 576px)"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["&#header.home-header .ant-row .ant-col"] = new System.Collections.Generic.Dictionary<string, object> { ["margin"] = "0 auto" },
-                ["&#header.home-header .ant-row .ant-col a"] = new System.Collections.Generic.Dictionary<string, object> { ["paddingRight"] = 0, ["paddingLeft"] = 0 },
-                ["&#header.home-header .ant-row .ant-col:last-child"] = new System.Collections.Generic.Dictionary<string, object> { ["display"] = "none" }
-            },
-            // Keep the responsive menu rules after the base rules. The style
-            // generator preserves dictionary order, so earlier media rules
-            // would otherwise lose to declarations emitted below them.
-            ["@media (width < 1120px)"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["&#header .header-navigation"] = new System.Collections.Generic.Dictionary<string, object> { ["width"] = "auto", ["minWidth"] = 0, ["flex"] = "1 1 0" },
-                ["&#header #nav.ant-menu-horizontal"] = new System.Collections.Generic.Dictionary<string, object> { ["width"] = "100%" },
-                ["&#header .header-desktop-utilities"] = new System.Collections.Generic.Dictionary<string, object> { ["display"] = "none" },
-            }
-        }
-    });
+    private static readonly StyleSheetResult _styles = new StyleFactory().CreateStyles("docs-header", new ThemeContext(new ThemeConfig()), _ => new {
+                root = new {
+                    rule0 = CssStyleRule.Selector("&#header", new {
+                                position = "sticky",
+                                top = 0,
+                                zIndex = 1000,
+                                maxWidth = "100%",
+                                background = "var(--ant-color-bg-container)",
+                                boxShadow = "0 2px 8px #f0f1f2",
+                                backdropFilter = "blur(8px)",
+                                transition = "all 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86)"
+                            }),
+                    rule1 = CssStyleRule.Selector("[data-theme='dark'] &#header", new {
+                                boxShadow = "0 2px 8px 0 rgba(0, 0, 0, 0.65)"
+                            }),
+                    rule2 = CssStyleRule.Selector("[data-theme='dark'] &#header #search-box input::placeholder", new {
+                                color = "rgba(255, 255, 255, 0.3)"
+                            }),
+                    rule3 = CssStyleRule.Selector("&#header > .ant-row > .ant-col h1", new {
+                                marginBottom = 0
+                            }),
+                    rule4 = CssStyleRule.Selector("&#header #logo", new {
+                                display = "inline-flex",
+                                alignItems = "center",
+                                columnGap = 12
+                            }),
+                    rule5 = CssStyleRule.Selector("&#header #logo img", new {
+                                width = 32,
+                                height = 32,
+                                display = "inline-block",
+                                flex = "none",
+                                margin = 0
+                            }),
+                    rule6 = CssStyleRule.Selector("&#header.home-header", new {
+                                position = "sticky !important",
+                                top = 0,
+                                maxWidth = "100%",
+                                margin = 0,
+                                background = "var(--ant-color-bg-container)",
+                                boxShadow = "var(--ant-box-shadow-tertiary, 0 2px 8px rgba(0,0,0,.08))"
+                            }),
+                    rule7 = CssStyleRule.Selector("&#header.home-header .docs-header-logo", new {
+                                width = "auto",
+                                maxWidth = "none",
+                                flex = "none"
+                            }),
+                    rule8 = CssStyleRule.Selector("&#header.home-header .menu-row", new {
+                                display = "flex",
+                                width = "auto",
+                                maxWidth = "none",
+                                minWidth = 0,
+                                flex = "1 1 auto"
+                            }),
+                    rule9 = CssStyleRule.Selector("&#header .menu-row", new {
+                                display = "flex",
+                                alignItems = "center",
+                                justifyContent = "flex-end",
+                                columnGap = 2,
+                                paddingInlineEnd = 16,
+                                minWidth = 0,
+                                margin = 0
+                            }),
+                    // Give the horizontal menu a bounded flex slot so its responsive
+                    // overflow observer can move trailing items into the More menu.
+                    rule10 = CssStyleRule.Selector("&#header .header-navigation", new {
+                                position = "relative",
+                                flex = "none",
+                                width = "max-content"
+                            }),
+                    rule11 = CssStyleRule.Selector("&#header #nav.ant-menu-horizontal", new {
+                                display = "flex",
+                                flexWrap = "nowrap",
+                                width = "max-content",
+                                minWidth = 0,
+                                borderBottom = "none"
+                            }),
+                    rule12 = CssStyleRule.Selector("&#header #nav > li", new {
+                                flex = "none",
+                                margin = 0
+                            }),
+                    rule13 = CssStyleRule.Selector("&#header .docs-header-mobile-trigger", new {
+                                position = "absolute",
+                                insetInlineEnd = 16,
+                                top = 16,
+                                width = 32,
+                                height = 32,
+                                margin = 0
+                            }),
+                    rule14 = CssStyleRule.Selector("&#header .nav-phone-icon", new {
+                                position = "relative",
+                                top = "auto",
+                                right = "auto",
+                                zIndex = "auto",
+                                display = "inline-flex",
+                                alignItems = "center",
+                                justifyContent = "center",
+                                verticalAlign = "top",
+                                lineHeight = 1,
+                                width = 32,
+                                height = 32,
+                                padding = 0
+                            }),
+                    rule15 = CssStyleRule.Selector("&#header .header-desktop-utilities", new {
+                                display = "flex",
+                                alignItems = "center",
+                                gap = 2
+                            }),
+                    rule16 = CssStyleRule.Media("(min-width: 768px)", new {
+                                rule0 = CssStyleRule.Selector("&#header .menu-row", new {
+                                            minWidth = 0,
+                                            flex = "1 1 0",
+                                            maxWidth = "none"
+                                        }),
+                                rule1 = CssStyleRule.Selector("&#header .docs-header-mobile-trigger", new {
+                                            display = "none"
+                                        })
+                            }),
+                    rule17 = CssStyleRule.Media("(width < 768px)", new {
+                                rule0 = CssStyleRule.Selector("&#header:not(.home-header) .menu-row", new {
+                                            display = "none"
+                                        }),
+                                rule1 = CssStyleRule.Selector("&#header:not(.home-header) .docs-header-logo", new {
+                                            flex = "1 1 0",
+                                            width = "100%",
+                                            maxWidth = "100%"
+                                        }),
+                                rule2 = CssStyleRule.Selector("&#header.home-header .docs-header-logo", new {
+                                            flex = "0 0 auto",
+                                            width = "auto",
+                                            maxWidth = "none"
+                                        }),
+                                rule3 = CssStyleRule.Selector("&#header.home-header .menu-row", new {
+                                            display = "flex",
+                                            flex = "1 1 auto",
+                                            width = "auto",
+                                            maxWidth = "none",
+                                            minWidth = 0,
+                                            paddingInlineEnd = 48
+                                        }),
+                                rule4 = CssStyleRule.Selector("&#header", new {
+                                            textAlign = "center"
+                                        }),
+                                rule5 = CssStyleRule.Selector("&#header #logo", new {
+                                            paddingInline = 0
+                                        }),
+                                rule6 = CssStyleRule.Selector("&#header .docs-header-mobile-trigger", new {
+                                            display = "block"
+                                        })
+                            }),
+                    rule18 = CssStyleRule.Selector("&#header .menu-row > *", new {
+                                margin = 0
+                            }),
+                    rule19 = CssStyleRule.Selector("&#header .header-button", new {
+                                color = "rgba(0, 0, 0, 0.85)",
+                                borderColor = "#d9d9d9"
+                            }),
+                    rule20 = CssStyleRule.Selector("&#header #nav", new {
+                                height = "100%",
+                                fontSize = 14,
+                                fontFamily = "Avenir, AlibabaSans, -apple-system, 'system-ui', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji', sans-serif",
+                                border = 0
+                            }),
+                    rule21 = CssStyleRule.Selector("&#header #nav.ant-menu-horizontal > .ant-menu-item, &#header #nav.ant-menu-horizontal > .ant-menu-submenu", new {
+                                minWidth = 56,
+                                height = 64,
+                                paddingRight = 8,
+                                paddingLeft = 8,
+                                lineHeight = "64px"
+                            }),
+                    rule22 = CssStyleRule.Selector("&#header #nav.ant-menu-horizontal > .ant-menu-item::after, &#header #nav.ant-menu-horizontal > .ant-menu-submenu::after", new {
+                                top = "auto",
+                                right = 12,
+                                bottom = 1,
+                                left = 12,
+                                borderWidth = "0 0 2px"
+                            }),
+                    rule23 = CssStyleRule.Selector("&#header #nav.ant-menu-horizontal .ant-menu-submenu-title .anticon", new {
+                                margin = 0
+                            }),
+                    rule24 = CssStyleRule.Selector("&#header #nav.ant-menu-horizontal > .ant-menu-item-selected a", new {
+                                color = "var(--ant-primary-color)"
+                            }),
+                    rule25 = CssStyleRule.Selector("&#header #nav > .ant-menu-item, &#header #nav > .ant-menu-submenu", new {
+                                textAlign = "center"
+                            }),
+                    rule26 = CssStyleRule.Selector("&#header #nav .ant-menu-item > a", new {
+                                color = "rgba(0, 0, 0, 0.85)"
+                            }),
+                    rule27 = CssStyleRule.Selector("&#header #nav .ant-menu-item-selected > a, &#header #nav .ant-menu-item > a:hover", new {
+                                color = "var(--ant-primary-color)"
+                            }),
+                    rule28 = CssStyleRule.Selector("&#header #search-box", new {
+                                position = "relative",
+                                display = "flex",
+                                flex = "0 1 220px !important",
+                                width = 220,
+                                maxWidth = 220,
+                                minWidth = 0,
+                                alignItems = "center",
+                                height = 32,
+                                margin = "0 16px 0 0 !important",
+                                paddingLeft = 0,
+                                lineHeight = "32px",
+                                whiteSpace = "nowrap",
+                                borderLeft = "none",
+                                borderRadius = 4,
+                                background = "var(--ant-color-bg-container)",
+                                transition = "background 0.3s"
+                            }),
+                    rule29 = CssStyleRule.Selector("&#header #search-box:hover, &#header #search-box:focus-within", new {
+                                background = "var(--ant-color-fill-secondary, rgba(0, 0, 0, 0.06))"
+                            }),
+                    rule30 = CssStyleRule.Selector(".ant-row-rtl &#header #search-box", new {
+                                margin = "0 0 0 16px !important",
+                                paddingRight = 0,
+                                paddingLeft = 0,
+                                borderRight = "none",
+                                borderLeft = "none"
+                            }),
+                    rule31 = CssStyleRule.Selector("&#header #search-box > *", new {
+                                flex = "auto"
+                            }),
+                    rule32 = CssStyleRule.Selector("&#header .docs-search-input", new {
+                                width = "100%",
+                                maxWidth = "100%",
+                                minWidth = 0,
+                                boxSizing = "border-box",
+                                overflow = "hidden"
+                            }),
+                    rule33 = CssStyleRule.Selector("&#header #search-box .anticon", new {
+                                position = "absolute",
+                                top = "50%",
+                                zIndex = 1,
+                                flex = "none",
+                                color = "#ced4d9",
+                                transform = "translateY(-50%)",
+                                pointerEvents = "none"
+                            }),
+                    rule34 = CssStyleRule.Selector("&#header #search-box input", new {
+                                width = "100%",
+                                maxWidth = "100%",
+                                height = "100%",
+                                padding = "0 12px 0 32px",
+                                fontSize = 14,
+                                background = "transparent",
+                                border = 0,
+                                borderRadius = 4,
+                                boxShadow = "none"
+                            }),
+                    rule35 = CssStyleRule.Selector(".ant-row-rtl &#header #search-box input", new {
+                                padding = "0 40px 0 38px"
+                            }),
+                    rule36 = CssStyleRule.Selector("&#header #search-box input::placeholder", new {
+                                color = "#a3b1bf"
+                            }),
+                    rule37 = CssStyleRule.Selector("&#header #github-btn", new {
+                                display = "flex",
+                                flexFlow = "nowrap",
+                                height = "auto"
+                            }),
+                    rule38 = CssStyleRule.Selector("&#header #github-btn .gh-btn", new {
+                                height = "auto",
+                                padding = "1px 4px",
+                                background = "transparent",
+                                border = 0
+                            }),
+                    rule39 = CssStyleRule.Selector("&#header #github-btn .gh-btn .gh-ico", new {
+                                width = 20,
+                                height = 20,
+                                margin = 0
+                            }),
+                    rule40 = CssStyleRule.Selector("&#header #github-btn .gh-btn .gh-text", new {
+                                display = "none"
+                            }),
+                    rule41 = CssStyleRule.Selector("&#header #github-btn .gh-count", new {
+                                display = "block",
+                                height = "auto",
+                                padding = "4px 8px",
+                                fontWeight = "normal",
+                                background = "#fff"
+                            }),
+                    rule42 = CssStyleRule.Selector("&#header #github-btn .gh-count:hover", new {
+                                color = "var(--ant-primary-color)"
+                            }),
+                    rule43 = CssStyleRule.Selector("&#header #github-btn.responsive-mode .gh-count, .ant-row-rtl &#header #github-btn .gh-count", new {
+                                display = "none !important"
+                            }),
+                    rule44 = CssStyleRule.Selector("&#header #logo", new {
+                                display = "inline-flex",
+                                alignItems = "center",
+                                columnGap = 12,
+                                height = 64,
+                                paddingLeft = 40,
+                                overflow = "hidden",
+                                color = "var(--ant-color-text)",
+                                fontWeight = "bold",
+                                fontSize = 18,
+                                fontFamily = "PuHuiTi, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji', sans-serif",
+                                lineHeight = "64px",
+                                letterSpacing = "-0.18px",
+                                whiteSpace = "nowrap",
+                                textDecoration = "none"
+                            }),
+                    rule45 = CssStyleRule.Selector("&#header #logo img", new {
+                                width = 32,
+                                height = 32,
+                                display = "inline-block",
+                                flex = "none",
+                                marginRight = 0
+                            }),
+                    rule46 = CssStyleRule.Selector("&#header .ant-row-rtl #logo", new {
+                                @float = "right",
+                                paddingRight = 40,
+                                paddingLeft = 0
+                            }),
+                    rule47 = CssStyleRule.Selector("&#header .ant-row-rtl #logo img", new {
+                                marginRight = 0,
+                                marginLeft = 0
+                            }),
+                    rule48 = CssStyleRule.Media("only screen and (max-width: 767.99px)", new {
+                                rule0 = CssStyleRule.Selector("&#header", new {
+                                            textAlign = "center"
+                                        }),
+                                rule1 = CssStyleRule.Selector("&#header #logo", new {
+                                            paddingRight = 0,
+                                            paddingLeft = 0
+                                        })
+                            }),
+                    rule49 = CssStyleRule.Media("(max-width: 576px)", new {
+                                rule0 = CssStyleRule.Selector("&#header.home-header .ant-row .ant-col", new {
+                                            margin = "0 auto"
+                                        }),
+                                rule1 = CssStyleRule.Selector("&#header.home-header .ant-row .ant-col a", new {
+                                            paddingRight = 0,
+                                            paddingLeft = 0
+                                        }),
+                                rule2 = CssStyleRule.Selector("&#header.home-header .ant-row .ant-col:last-child", new {
+                                            display = "none"
+                                        })
+                            }),
+                    // Keep responsive menu rules after base rules so the generated CSS
+                    // preserves the same cascade as the previous ordered definition.
+                    rule50 = CssStyleRule.Media("(width < 1120px)", new {
+                                rule0 = CssStyleRule.Selector("&#header .header-navigation", new {
+                                            width = "auto",
+                                            minWidth = 0,
+                                            flex = "1 1 0"
+                                        }),
+                                rule1 = CssStyleRule.Selector("&#header #nav.ant-menu-horizontal", new {
+                                            width = "100%"
+                                        }),
+                                rule2 = CssStyleRule.Selector("&#header .header-desktop-utilities", new {
+                                            display = "none"
+                                        })
+                            })
+                }
+            });
 
     public bool _isMobile;
     private bool _mobileNavigationOpen;

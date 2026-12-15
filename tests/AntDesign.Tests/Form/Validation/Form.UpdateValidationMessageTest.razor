@@ -1,4 +1,5 @@
 ﻿@inherits AntDesignTestBase
+@using System.Linq
 
 @code {
     class Model
@@ -35,6 +36,9 @@
 
         form.SetValidationMessages(nameof(_model.ValidateField), ["New Error message"]);
         cut.Find(".ant-form-item-explain-error").Text().Trim().Should().Be("New Error message");
+        JSInterop.Invocations
+            .Where(invocation => invocation.Identifier == JSInteropConstants.FormComponentHelper.AnimateHelp)
+            .Should().Contain(invocation => invocation.Arguments.Count == 3 && Equals(invocation.Arguments[2], true));
 
         form.SetValidationMessages(nameof(_model.ValidateField), []);
         cut.WaitForAssertion(() => cut.FindAll(".ant-form-item-explain").Should().BeEmpty());

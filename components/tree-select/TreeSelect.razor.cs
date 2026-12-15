@@ -70,7 +70,7 @@ namespace AntDesign
         [Parameter]
         public InputVariant? Variant { get; set; }
 
-        private InputVariant EffectiveVariant => Variant ?? (Bordered ? InputVariant.Outlined : InputVariant.Borderless);
+        private InputVariant EffectiveVariant => Variant ?? (Bordered ? FormVariant ?? InputVariant.Outlined : InputVariant.Borderless);
 
         /// <summary>
         /// Whether to allow multiple selections or not
@@ -572,7 +572,7 @@ namespace AntDesign
                 // Applying it here used to resize the popup after it was
                 // already visible (and sometimes after the animation began).
                 await SetDropdownStyleAsync();
-                if (!Open)
+                if (Open != true)
                     FocusIfInSearch();
             }
             else

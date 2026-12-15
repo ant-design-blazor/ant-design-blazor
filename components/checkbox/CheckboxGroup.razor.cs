@@ -20,6 +20,10 @@ namespace AntDesign
 
     public partial class CheckboxGroup<TValue> : AntInputComponentBase<TValue[]>, ICheckboxGroup
     {
+        /// <summary>Whether all options in the group are disabled.</summary>
+        [Parameter]
+        public override bool Disabled { get => base.Disabled; set => base.Disabled = value; }
+
         /// <summary>
         /// Display content in the group. Use <see cref="MixedMode"/> to specify where this should render if using with <see cref="Options"/>
         /// </summary>
@@ -80,12 +84,6 @@ namespace AntDesign
         public EventCallback<TValue[]> OnChange { get; set; }
 
         /// <summary>
-        /// Disable all checkboxes in the group
-        /// </summary>
-        /// <default value="false" />
-        [Parameter]
-        public bool Disabled { get; set; }
-
         /// <summary>Input name for all checkboxes in the group.</summary>
         [Parameter]
         public string Name { get; set; }

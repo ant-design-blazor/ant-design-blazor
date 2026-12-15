@@ -33,7 +33,7 @@ test('Semantic DOM needs a unique heading, real controls and separate regular ex
   const reference = '## Examples\n\n## Semantic DOM\n';
   const heading = '<h2 id="semantic-dom"></h2>';
   const demo = '<section id="components-test-demo-_semantic"></section>';
-  const preview = '<div data-semantic-component="test"><div class="ant-col adb-semantic-preview-content"></div>' +
+  const preview = '<div data-semantic-component="test"><div class="ant-col semantic-preview-content-77e20530"></div>' +
     '<ul><li data-semantic-node="root" data-selector=".ant-test"><button aria-pressed="false"></button></li></ul></div>';
   assert.deepEqual(inspectPage(heading + demo, reference), ['semantic-preview', 'examples']);
   const page = heading + demo + preview + '<section id="components-test-demo-basic"></section>';
@@ -106,6 +106,13 @@ test('Menu, Tabs and Slider map aliases only on the appropriate public type', ()
   assert.equal(resolve('slider', { heading: 'API', key: 'keyboard' }).target, null);
 });
 
+test('ConfigProvider API properties are resolved against ConfigProvider itself', () => {
+  const resolve = componentOwnerResolver({
+    ConfigProvider: 'public partial class ConfigProvider {\n    [Parameter]\n    [PublicApi("5.3.0")]\n    public bool? ComponentDisabled { get; set; }\n}'
+  });
+  assert.equal(resolve('config-provider', { heading: 'API', key: 'componentDisabled' }).target, 'ConfigProvider.ComponentDisabled');
+});
+
 test('Feedback API tables distinguish Modal parameters, service options and inherited members', () => {
   const resolve = componentOwnerResolver({
     AntDomComponentBase: 'public abstract class AntDomComponentBase {\n    [Parameter] public string Class { get; set; }\n}',
@@ -175,4 +182,43 @@ test('Choice group slots, option fields and event handlers resolve on their own 
   assert.equal(option('onChange').target, null);
   assert.equal(option('label').target, 'RadioOption.Label');
   assert.equal(resolve('radio', { heading: 'Radio.Group', key: 'onChange' }).shape, true);
+});
+
+test('Message notice and global settings resolve to their configuration types', () => {
+  const resolve = componentOwnerResolver({
+    MessageConfig: `public class MessageConfig {\n public bool? PauseOnHover { get; set; }\n public string ClassName { get; set; }\n public Dictionary<string, string> ClassNames { get; set; }\n public string Style { get; set; }\n public Dictionary<string, string> Styles { get; set; }\n public Action<MouseEventArgs> OnClick { get; set; }\n public event Action OnClose;\n }`,
+    MessageGlobalConfig: `public class MessageGlobalConfig {\n public bool PauseOnHover { get; set; }\n public Dictionary<string, string> ClassNames { get; set; }\n public Dictionary<string, string> Styles { get; set; }\n }`
+  });
+  assert.equal(resolve('message', { heading: 'API', key: 'pauseOnHover' }).target, 'MessageConfig.PauseOnHover');
+  assert.equal(resolve('message', { heading: 'API', key: 'className' }).target, 'MessageConfig.ClassName');
+  assert.equal(resolve('message', { heading: 'API', key: 'classNames' }).target, 'MessageConfig.ClassNames');
+  assert.equal(resolve('message', { heading: 'API', key: 'style' }).target, 'MessageConfig.Style');
+  assert.equal(resolve('message', { heading: 'API', key: 'styles' }).target, 'MessageConfig.Styles');
+  assert.equal(resolve('message', { heading: 'API', key: 'onClick' }).target, 'MessageConfig.OnClick');
+  assert.equal(resolve('message', { heading: 'API', key: 'onClose' }).target, 'MessageConfig.OnClose');
+  assert.equal(resolve('message', { heading: 'message.config', key: 'pauseOnHover' }).target, 'MessageGlobalConfig.PauseOnHover');
+  assert.equal(resolve('message', { heading: 'message.config', key: 'classNames' }).target, 'MessageGlobalConfig.ClassNames');
+  assert.equal(resolve('message', { heading: 'message.config', key: 'styles' }).target, 'MessageGlobalConfig.Styles');
+});
+
+test('Notification hook fields and global settings resolve to their configuration types', () => {
+  const resolve = componentOwnerResolver({
+    NotificationConfig: `public class NotificationConfig {\n public string Title { get; set; }\n public string Description { get; set; }\n }`,
+    NotificationGlobalConfig: `public class NotificationGlobalConfig {\n public int? MaxCount { get; set; }\n public double? Top { get; set; }\n public ElementReference? GetContainer { get; set; }\n public OneOf<bool, NotificationStackOptions>? Stack { get; set; }\n }`
+  });
+  assert.equal(resolve('notification', { heading: 'API', key: 'title' }).target, 'NotificationConfig.Title');
+  assert.equal(resolve('notification', { heading: 'API', key: 'maxCount' }).target, 'NotificationGlobalConfig.MaxCount');
+  assert.equal(resolve('notification', { heading: 'notification.config', key: 'top' }).target, 'NotificationGlobalConfig.Top');
+  assert.equal(resolve('notification', { heading: 'notification.config', key: 'getContainer' }).target, 'NotificationGlobalConfig.GetContainer');
+  assert.equal(resolve('notification', { heading: 'notification.config', key: 'getContainer' }).shape, true);
+  assert.equal(resolve('notification', { heading: 'API', key: 'stack' }).target, 'NotificationGlobalConfig.Stack');
+});
+
+test('Select showAction maps to the configurable Blazor trigger list', () => {
+  const resolve = componentOwnerResolver({
+    Select: `public class Select {\n [Parameter]\n public string[] ShowAction { get; set; }\n }`
+  });
+  const result = resolve('select', { heading: 'API', key: 'showAction' });
+  assert.equal(result.target, 'Select.ShowAction');
+  assert.equal(result.shape, true);
 });

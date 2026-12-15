@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Threading;
@@ -295,6 +296,7 @@ namespace AntDesign.Internal
 
         private Placement? _placementWithRTL = null;
         private Placement? _lastRequestedPlacement;
+        private string _preventDefaultKeysSignature;
 
         internal Placement PlacementWithRTL => (Placement)_placementWithRTL;
 
@@ -382,6 +384,14 @@ namespace AntDesign.Internal
             get => _visible;
             set => _visible = value;
         }
+
+        /// <summary>
+        /// Keys whose browser default action is prevented while the overlay is visible.
+        /// The listener runs synchronously in the browser so custom trigger keyboard
+        /// navigation does not wait for a server or WebAssembly event callback.
+        /// </summary>
+        [Parameter]
+        public IReadOnlyCollection<string> PreventDefaultKeysWhenVisible { get; set; }
 
         /// <summary>
         /// Whether the overlay is open. This is the canonical state parameter;
@@ -498,10 +508,9 @@ namespace AntDesign.Internal
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {
+            var isUnbound = Unbound != null || (ChildContent == null && Ref.Id != null);
             if (firstRender)
             {
-                var isUnbound = Unbound != null || (ChildContent == null && Ref.Id != null);
-
                 if (isUnbound)
                 {
                     // A component can supply a more precise anchor than the
@@ -524,16 +533,20 @@ namespace AntDesign.Internal
                     }
                 }
 
-                if (!string.IsNullOrWhiteSpace(TriggerCls))
+            }
+
+            // A child component can rewrite its own class attribute on later
+            // renders. Reapply the scope after every render so custom trigger
+            // tokens remain available to overlays portaled outside that scope.
+            if (!string.IsNullOrWhiteSpace(TriggerCls))
+            {
+                if (isUnbound)
                 {
-                    if (isUnbound)
-                    {
-                        await Js.InvokeVoidAsync(JSInteropConstants.StyleHelper.AddCls, Ref, TriggerCls);
-                    }
-                    else if (ChildContent != null)
-                    {
-                        await Js.InvokeVoidAsync(JSInteropConstants.StyleHelper.AddClsToFirstChild, Ref, TriggerCls);
-                    }
+                    await Js.InvokeVoidAsync(JSInteropConstants.StyleHelper.AddCls, Ref, TriggerCls);
+                }
+                else if (ChildContent != null)
+                {
+                    await Js.InvokeVoidAsync(JSInteropConstants.StyleHelper.AddClsToFirstChild, Ref, TriggerCls);
                 }
             }
 
@@ -554,6 +567,26 @@ namespace AntDesign.Internal
                     StateHasChanged();
                 }
             }
+
+            await SyncPreventDefaultKeysAsync();
+        }
+
+        private async Task SyncPreventDefaultKeysAsync()
+        {
+            var keys = PreventDefaultKeysWhenVisible?
+                .Where(key => !string.IsNullOrWhiteSpace(key))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray() ?? [];
+            var signature = string.Join("\0", keys);
+            if (string.Equals(signature, _preventDefaultKeysSignature, StringComparison.Ordinal))
+                return;
+
+            if (!string.IsNullOrEmpty(_preventDefaultKeysSignature))
+                await Js.InvokeVoidAsync(JSInteropConstants.RemovePreventKeys, Ref);
+
+            _preventDefaultKeysSignature = signature;
+            if (keys.Length > 0)
+                await Js.InvokeVoidAsync(JSInteropConstants.AddPreventKeys, Ref, keys, true);
         }
 
         protected Task OnUnboundMouseEnter(JsonElement jsonElement) => OnTriggerMouseEnter();
@@ -579,6 +612,9 @@ namespace AntDesign.Internal
 
         protected override void Dispose(bool disposing)
         {
+            if (!string.IsNullOrEmpty(_preventDefaultKeysSignature))
+                Js.InvokeVoidAsync(JSInteropConstants.RemovePreventKeys, Ref);
+
             CancelMouseDelay(ref _mouseEnterDelayCancellation);
             CancelMouseDelay(ref _mouseLeaveDelayCancellation);
             DomEventListener?.Dispose();

@@ -25,6 +25,26 @@
 | Segmented | 本轮再测三次同步点击各 3 ms，Sales 和 Expenses 之间的滑块位置始终在 96 到 192 px 之间。 |
 | SubMenu 和 Collapse | 与 React 6.7.3 的示例比较，默认高度与透明度过渡均为 200 ms。实测展开、收起、快速反向切换、嵌套、手风琴、受控模式、键盘和减少动态效果。可设置 Animation=false 关闭动画。 |
 
+## Form.Disabled 上下文
+
+- 为 Form 增加公开的 `Disabled` 参数，并通过 `FormDisabled` 级联给共享输入基类、Button、ColorPicker、Rate、InputOTP、Mentions、Upload、Tree 和 Transfer。补齐未包在 RadioGroup 中的 Radio 对 Form 禁用上下文的响应；显式传入 `Disabled=false` 仍可覆盖 Form 状态。
+- 重写 Disabled 示例以使用真实 `<Form Disabled>` 和 FormItem，不再给每个子控件重复传入状态；示例覆盖 Input、Radio、Select、DatePicker、InputNumber、TextArea、Switch、Upload、Button、Slider、ColorPicker、Rate、Mentions、Transfer 和 Tree。
+- ConfigProvider 新增 React `componentDisabled` 对应的 `ComponentDisabled` 参数（5.3.0），与 Form 共用 `FormDisabled` 级联；Form 未显式设置时继承 Provider，显式 `Disabled=false` 可覆盖，嵌套 Provider 也可覆盖。中英文文档 API 与可交互示例已补齐。
+- .NET 11 定向测试验证 Form 与 Provider 的继承/覆盖、嵌套 Provider、独立 Radio 和 Input、RadioGroup、Button、Upload、Transfer 的禁用状态，2 项通过。首次宽回归暴露 `RangePicker.Disabled` 与输入基类参数重名；移除基类参数声明并在具体输入基类重新暴露后保留其 `bool | bool[]` API，修复后 Form/ConfigProvider 相关回归 463/463 通过。旧校验测试也补上新的动画 JS interop mock。全套组件兼容性、浏览器控件外观和 Tree / TreeSelect / Cascader 场景仍需复核。
+- StyleGen 补充 ConfigProvider 所属类型后，当前有效 Property 未定位 419 行，类型/语义形态差异 221 行；ConfigProvider `componentDisabled` 已对齐，另有 16 行未定位（多数为缺少 Blazor 等价项的全局 API 或 hook）。Form 未定位 56 行，含内部字段库类型，须继续逐项分类，不能当作真实缺失总数。72 个中英文路由结构复扫 0 个问题。
+
+## FormItem 校验消息动画
+
+- 按 React 6.7.3 的 `ErrorList` / `explain` 动画分层修正：消息容器只淡入淡出；消息项独立执行高度收缩、透明度和 `translateY(-5px)` 过渡。移除原先对容器高度的动画，避免验证消息出现时挤压整个 FormItem。
+- 覆盖新增、内容替换、移除时的状态同步；新增 JS 动画测试 2/2 通过，FormItem/验证消息 .NET 定向回归 16/16 通过。浏览器逐帧对照 React 的动画时序仍待复核。
+
+## antd-style Create Styles 编程模型
+
+- `StyleFactory.CreateStyles` 以 C# 匿名对象作为样式定义入口，生成带哈希的样式类；支持 token/CSS 变量、`CssStyleRule` 嵌套选择器、伪类、媒体查询、`Cx` 类名组合及等价结果缓存。`CssStyleObject.From` 用于把扁平匿名对象转成 inline CSS 声明；数值按 CSS 单位规则处理。
+- 主题迁移预览页和独立 `AntDesign.ThemePreview` 现在都通过匿名对象调用 `CreateStyles`，输出生成的 CSS 并实际应用生成类；示例组合真实 Button、Alert、Input 组件。文档站预览切换到 Dark 后 scope、主题元信息和 CSS 变量均更新，背景变量从 `#ffffff` 变为 `#141414`。
+- StyleFactory 定向测试 6/6 通过；独立主题预览站 Debug 构建 0 错误（含现存兼容性、弃用及组件参数分析告警）。本地文档预览服务器继续运行在 5945。此 API 覆盖 `createStyles` 的 C# 对象样式模型；React hook、组件属性推导和浏览器专属运行时能力不作一对一映射。
+- 首页 Theme Preview 的样式表现已从文档专用 `CssInJs` 生成器迁移到主题感知的 `StyleFactory.CreateStyles`；生成类按样式键索引的兼容用法保留，样式文本使用 `StyleSheetResult.Css` 输出。文档站 net11 Debug 构建通过，StyleFactory 定向测试 6/6 通过。
+
 ## 验证范围和后续顺序
 
 上一批按 React 6.7.3 发布标签重新生成 234 个全局默认值、72 个组件的样式、14 套预览主题及紧凑样式。组件文档 Token 对应 584/584 行，全局 Token 使用项对应 1473/1473 行。数据来自 [第一阶段生成报告](phase1-progress.json)，覆盖率只衡量生成数据的一致性，逐组件的视觉和交互仍需检查。
@@ -155,13 +175,21 @@
 - 对照 React 6.7.3 `notification/interface.ts` 和语义示例，Notice 的 9 个节点及列表 `list`、`listContent` 均已接入 `ClassNames` / `Styles`；列表级配置走 `NotificationGlobalConfig`，通知项级配置走 `NotificationConfig`。
 - 补充 React 对应的 `Title` / `Actions` 新属性（保留 `Message` / `Btn` 兼容）、`Closable`、`Role`、`PauseOnHover`、`ShowProgress` 和根节点 `Props`。悬停暂停现可按项或全局关闭，重复 key 与 `UpdateAsync` 会更新别名标题；`Props` 的任意根节点属性会与组件参数合并。
 - Notification 定向测试 5/5、StyleGen API 提取/映射测试 35/35 通过。英文亮色和中文暗色紧凑的浏览器语义检查均为 11/11，覆盖每个节点的命中、高亮、释放。文档站 .NET 11 Release 构建 0 错误。
-- 修正清单扫描器对服务配置类型的归属识别后，Notification 未映射候选由 39 降至 5：全局 `getContainer`、`maxCount`、`stack`（全局表中重复项分别统计）；`Message` / `Btn` 的两项旧 API 保持弃用兼容。`showProgress` 的动态百分比/暂停计时与 React 的剩余时长语义，以及 Notification 其余配置行为仍需单独复核。下一批继续处理 DatePicker 中已确认的交互/表单缺口，并安排通知计时回归。
+- 修正清单扫描器对服务配置类型的归属识别后，Notification 未映射候选曾由 39 降至 5；后续全局 `MaxCount` 已在 `NotificationGlobalConfig` 实现，超限时移除最早通知，并补充双语配置文档及行为测试。`getContainer` 现以 `ElementReference` 配置并将各 placement 宿主移动到目标元素，清单标注其与 React callback 的形状差异。Notification 定向回归 12/12 通过。当前清单剩余未映射项为 `stack` 与旧 `className`；`showProgress` 的百分比/暂停计时语义及其他配置行为仍待复核。
+- StyleGen Notification 所属类型映射用例修复重复 owner 覆盖问题：API 表按 notice `NotificationConfig` 解析，`notification.config` 与全局字段按 `NotificationGlobalConfig` 解析。固定 `ANTD_PATH=/private/tmp/antd-v6-673-src` 后，全套 StyleGen 测试 278/278 通过；未提供该环境变量时默认读取其他 React checkout，会造成 revision/token 测试误报。文档站 net11 Debug 构建 0 错误，5945 本地 SSR 路由仍为 200。
+- Notification `getContainer` 增加 DOM 挂载回归：确认通知宿主通过现有 `addElementTo` helper 移至配置元素，且不增加语义节点。通知测试 12/12、StyleGen owner 映射 13/13、文档站 net11 Debug 构建 0 错误；5945 英文 Notification SSR 为 200，HTML 中包含该配置说明。此处 API 映射 JSON 已在 `stack` 实现前生成，不能作为现状统计。
 
 ## 2026-12-13 DatePicker 日期边界
 
 - 新增 `MinDate`、`MaxDate`（PublicApi 5.14.0），DatePicker 与 RangePicker 共享同一边界判定。日期模式按天禁用，月、季、年等面板仅在整个周期落到边界外时禁用，边界所在周期仍可选择。补齐 `DefaultOpen` 首次渲染展开行为，两个组件共用实现。
 - 中英文 API 文档补充日期边界及初始展开说明。DatePicker 定向测试 48/48 通过，覆盖最小/最大边界选择和 DatePicker、RangePicker 初次展开。StyleGen API 抽取映射确认 `minDate` / `maxDate` 对应 5.14.0、`defaultOpen` 映射到 `DefaultOpen`。
 - 尚未完成 min/max 与日期区间、周历、年份面板、时间面板及受控面板导航的 React 对照；这项实现只覆盖选择格状态，不宣称导航箭头已按边界禁用。DatePicker 的其他候选属性和 RangePicker 回调仍待逐项实现与行为验证。
+
+## 2026-12-13 RangePicker 日历变更
+
+- 对齐 React RangePicker `onCalendarChange`：每次起止端点实际变化时触发，允许结束日期尚未选择；事件参数携带当前两端日期、格式化字符串和 `start` / `end` 范围标识。API 标记为 6.7.3，中英文 DatePicker 文档同步说明。
+- RangePicker 新增回归覆盖确认前选择起始日期的事件内容。DatePicker 定向测试 49/49、StyleGen 测试 11/11 通过；Development 环境下重新扫描全部 72 个中英文文档路由，页面结构问题为 0。API 清单中 DatePicker 未匹配候选从 31 降至 28，整体从 425 降至 422；其余候选仍须按类型和真实行为逐项核验。
+- FormItem 错误消息出现、消失和替换动画已完成 .NET 11 定向回归 19/19，TS lint、类型检查和 bundle 构建通过；浏览器动态反转及主题矩阵尚待验证。
 
 ## 2026-12-13 Form 标签逻辑对齐
 
@@ -170,7 +198,13 @@
 - 补齐 React Form 的 `scrollToFirstError` 常用布尔模式：增加默认关闭的 `ScrollToFirstError` 参数，提交失败后按表单字段顺序滚动到首个错误的 FormItem，采用自动滚动和 `nearest` 对齐；常规提交、`Submit()` 和 `SubmitAsync()` 均经过失败处理链路；补充中英文 API 文档。React 的 `ScrollFocusOptions` 对象配置仍未映射，需在 API 差异中保留记录。FormItem 定向回归测试 15/15 通过（覆盖现有语义节点及标签对齐）；API 抽取能匹配到新增参数，但类型映射不会识别 React 联合类型造成的形状差异。
 - Form tooltip 增加 Form 默认配置、FormItem 覆盖和 ConfigProvider 默认配置，可传标题模板、图标、位置、箭头、颜色、禁用状态；保留旧 `ToolTip` 字符串参数。StyleGen 将 React `tooltip` 映射到 `TooltipConfig` 并标记 shape-difference（React Props/ReactNode 与 Blazor 配置对象不同）；继承/覆盖测试 16/16 通过。
 - FormItem 校验消息同步 React `show-help` 与 `show-help-item` 动画：出现时淡入、上移 5px 并展开高度，消失时淡出、上移并收高后卸载；快速反转时取消旧动画，尊重 reduced-motion。真实校验消息回归 1/1、FormItem 定向测试 16/16、TS bundle 构建通过。消息动画使用 Web Animations API 驱动 React 同款时长变量；仍需浏览器实测布局、视觉与动态校验反转。
+- 复查后补齐已显示错误文本被新错误文本替换时的过渡：新消息淡入并上移，保留容器当前高度，不走卸载/收起分支，并加入回归断言验证更新动画模式。针对 helper 的 ESLint、TS `--noEmit` 与 bundle 构建通过；清理构建缓存后，FormItem/Message .NET 11 定向回归 19/19 通过；浏览器动态反转仍待测。
 - Form 仍有字段、实例方法、验证配置等候选未逐条核验；映射扫描会混入内部 rc-field-form 属性，未据此把候选计数当成真实缺失数。
+
+## 2026-12-13 Message 悬停计时
+
+- 对齐 React 6.7.3 的 `pauseOnHover`：`MessageConfig.PauseOnHover` 可覆盖全局设置，`MessageGlobalConfig.PauseOnHover` 默认启用。悬停时保存计时剩余时长，离开后按剩余时长续计；更新同 Key 消息时重置计时，销毁消息时取消计时任务。
+- 自定义 Icon 已接入消息图标节点。中英文 API 文档、StyleGen 配置类型归属映射已同步；按 React 6.7.3 补齐 Message 的全局/单条 `classNames`、`styles`，以及根节点 `className`、`style`、`onClick`，并让消息列表、列表内容、消息根节点、包装层、图标和标题支持语义定制。StyleGen 映射后 Message 未定位项从 19 降到 3 行；剩余 `getContainer`、`prefixCls`、`stack`。扫描器现识别配置对象上的 C# 生命周期事件，`MessageConfig.OnClose` 的两处文档行不再误报缺失；StyleGen 所有者测试 11/11，FormItem/Message .NET 11 定向回归 19/19；测试覆盖类名/样式合并、点击回调、自定义图标，以及悬停暂停和剩余时长恢复。
 
 ## 中英文页面清单
 
@@ -196,7 +230,7 @@
 | Collapse | 14 | 有 | 5/5 | 1/1 | 10 | 23 | 已复测高度动画和交互 |
 | ColorPicker | 9 | 有 | 6/6 | 1/1 | 0 | 46 | 已验证触发器和 popup.container，待核弹层内主题切换 |
 | ConfigProvider | 6 | 有 | — | — | 0 | 0 | 逐例核对交互和样式 |
-| DatePicker | 36 | 有 | 11/11 | 1/1 | 40 | 69 | MinDate/MaxDate 选择边界已测；待核日期区间、周历、面板导航、范围取消、键盘、跨主题和额外面板 |
+| DatePicker | 36 | 有 | 11/11 | 1/1 | 40 | 69 | MinDate/MaxDate、RangePicker OnCalendarChange、Order 自动排序开关已测；待核周历、面板导航、范围取消、键盘、跨主题和额外面板 |
 | Descriptions | 8 | 有 | 6/6 | 1/1 | 10 | 16 | 横纵布局及边框组合已测 |
 | Divider | 10 | 有 | 3/3 | 1/1 | 3 | 11 | 逐例核对交互和样式 |
 | Drawer | 19 | 有 | 10/10 | 1/1 | 4 | 23 | 拖动区双向复测。wrapper 为扩展，content 兼容 section。待查 push 与 focusable |
@@ -204,7 +238,7 @@
 | Empty | 7 | 有 | 4/4 | 1/1 | 0 | 8 | 已补 API 表 |
 | Flex | 6 | 有 | — | — | 0 | 3 | 逐例核对交互和样式 |
 | FloatButton | 16 | 有 | 11/11 | 2/2 | 0 | 21 | 单体 3/3，分组 8/8。已测点击、悬停与拖拽，待核 RTL、多方向动画及 BackTop 进度环 |
-| Form | 58 | 有 | 6/6 | 1/1 | 10 | 31 | 六个语义节点的 class/style 与亮暗高亮已测；labelAlign、scrollToFirstError 布尔模式、tooltip 继承/覆盖及 FormItem 消息动画已测；滚动对象选项、浏览器动画/主题矩阵、字段/规则/实例 API 仍待逐项核对 |
+| Form | 58 | 有 | 6/6 | 1/1 | 10 | 六个语义节点的 class/style 与亮暗高亮已测；labelAlign、scrollToFirstError、Disabled、FormItem 消息动画、Colon/LabelWrap 已定向验证；浏览器动态反转/主题矩阵、字段/规则/实例 API 仍待逐项核对 |
 | Grid | 13 | 有 | — | — | 0 | 0 | 逐例核对交互和样式 |
 | Icon | 5 | 有 | — | — | 0 | 0 | 842 项 DOM 已逐一核对，待核暗色对比度及清空性能 |
 | Image | 15 | 有 | 13/13 | 1/1 | 6 | 20 | 已验证本地与全屏相册、切图、缩放、关闭重开。待核事件参数、键盘焦点和 RTL |
@@ -216,9 +250,9 @@
 | Masonry | 7 | 有 | 2/2 | 1/1 | 0 | 3 | 逐例核对交互和样式 |
 | Mentions | 10 | 有 | 4/4 | 1/1 | 20 | 45 | 已验证浮层、清空和键盘选择，待核 RTL、多行及输入法 |
 | Menu | 17 | 有 | 10/10 | 1/1 | 55 | 29 | 横向 10、纵向 12、内嵌 11 个节点均已复测。popup.root 与 popup 同节点。待查受控选中和 RTL |
-| Message | 8 | 有 | 6/6 | 1/1 | 3 | 28 | 逐例核对交互和样式 |
+| Message | 8 | 有 | 6/6 | 1/1 | 3 | 28 | pauseOnHover 与语义样式、自定义 Icon 已实现并通过定向测试；仍需核对 getContainer、prefixCls、stack 和浏览器动画表现 |
 | Modal | 35 | 有 | 9/9 | 1/1 | 6 | 38 | 复测本地遮罩、关闭重开和滚动锁。待查服务方法与关闭配置 |
-| Notification | 9 | 有 | 11/11 | 1/1 | 7 | 33 | 已让 showProgress 跟随自动关闭倒计时递减；悬停保存剩余时间并继续。定向测试 9/9、.NET 11 组件构建通过；浏览器节奏/悬停视觉仍待验证 |
+| Notification | 9 | 有 | 11/11 | 1/1 | 7 | 33 | 已实现 maxCount、getContainer、stack 阈值折叠/悬停展开及 showProgress 倒计时；定向测试 17/17、.NET 11 组件构建通过。浏览器堆叠视觉、showProgress 节奏仍待验证 |
 | Pagination | 18 | 有 | 2/2 | 1/1 | 12 | 37 | 逐例核对交互和样式 |
 | Popconfirm | 7 | 有 | 6/6 | 1/1 | 1 | 7 | 逐例核对交互和样式 |
 | Popover | 7 | 有 | 5/5 | 1/1 | 2 | 13 | 已验证五处语义覆盖，待核嵌套主题和边界翻转 |
@@ -250,3 +284,77 @@
 | Typography | 12 | 有 | 4/4 | 1/1 | 2 | 44 | 切换编辑后检查 textarea |
 | Upload | 25 | 有 | 4/4 | 1/1 | 2 | 36 | 逐例核对交互和样式 |
 | Watermark | 6 | 有 | — | — | 0 | 0 | 逐例核对交互和样式 |
+
+## Form.Item 隐藏字段
+
+- 对照 React 6.7.3 FormItem，增加 `Hidden` 公共参数并使用上游已有的 `.ant-form-item-hidden` 样式类。仅隐藏布局，不移除 FormItem 或其子树，因此字段仍注册在表单并参与验证。
+- 中英文 API 文档已补充。新增 bUnit 覆盖隐藏类和子字段仍保留在渲染树中；FormItem 定向测试 16/16 通过。文档站 .NET 11 Debug 构建 0 错误。StyleGen 已识别 `Form.Item.hidden → FormItem.Hidden`，并从未映射清单移除。继续核对隐藏字段提交/校验、受控值以及 Form.Item 其他真实 API 缺口。
+
+## Form 标签 API 对齐
+
+- 对照 React 6.7.3 Form 与 FormItem 标签逻辑，新增 Form `Colon`、`LabelWrap` 和 FormItem `Colon` 参数；支持 `ConfigProvider.Form` 的全局默认值，单项 `Colon` 覆盖表单默认值。横向/内联布局在冒号开启时会清理字符串标签末尾已有的 `:` 或 `：`；关闭冒号时保留原文字并添加上游 `ant-form-item-no-colon` 类；LabelWrap 使用上游 `ant-form-item-label-wrap` 类。
+- Form 中英文 API 表与 `PublicApi` 版本元数据已更新。Form/FormItem 定向测试 22/22 通过，文档站 net11 Debug 构建 0 错误，`git diff --check` 通过。测试及构建有仓库原有依赖安全、Analyzer 和文档警告；未做浏览器视觉矩阵，本条行为由 bUnit 覆盖。
+
+## DatePicker 多选与范围排序
+
+- 补上 React 6.7.3 的 `order` 参数（Blazor `Order`，默认 `true`，版本 5.14.0）。RangePicker 初始参数在完整绑定后按 `Order` 处理，避免参数书写顺序导致 `Order=false` 仍提前排序；关闭时保留绑定数组顺序。DatePicker 多选值的读取同样遵循该开关。
+- RangePicker 新增默认排序和 `Order=false` 的行为测试；DatePicker/RangePicker 定向测试 564/564 通过。文档站 net11 Debug 构建 0 错误，中英文 API 表更新。尚未验证多选 tag 顺序的浏览器视觉；StyleGen 清单正在刷新。
+- 重提取当前 Blazor API 并生成 React-first 映射：75 个 React 声明组件、3039 个 props 中，Form `colon`/`labelWrap` 和 DatePicker `order` 均已精确映射。72 个公开映射组件整体仍有 1315 个扫描候选标记为 missing（含内部声明与子类型差异），后续仍须按 owner 逐个审查，不能视为用户 API 缺口总数。
+
+## 文档站样式编译器归并
+
+- 删除文档站 `CssInJs.CreateStyles` 自有的反射、单位换算和 CSS 规则编译实现；该入口现在将样式交给共享 `StyleFactory.CreateStyles`，保证生成类名、缓存、嵌套规则和匿名对象语义统一。保留 `CssStyleSheet`/`CssText` 兼容包装，避免一次性改变所有文档组件调用点。
+- `CssInJs.CreateGlobalStyles` 也复用共享 `CssStyleObject.ToCssRules` 编译嵌套 CSS，避免维护第二套规则生成器。
+- 首页样式已从嵌套 `Dictionary<string, object>` 迁移为匿名对象形式的共享 `StyleFactory.CreateStyles`，伪类、RTL、媒体查询用 `CssStyleRule` 描述；页面输出使用 `StyleSheetResult.Css`。其余文档组件的旧字典调用仍待逐批迁移。
+
+## Notification 堆叠与 CSS 编译统一回归
+
+- 按 React 6.7.3 实现 Notification `stack`：默认阈值 3，支持配置阈值；超过阈值时按新通知优先折叠，悬停展开；测量各通知高度并设置层叠偏移，关闭 stack 时清除 JS 写入的尺寸变量。公开设置使用 `OneOf<bool, NotificationStackOptions>`。
+- Notification 与 CSS 编译器定向 .NET 测试 17/17、Notification JS 测试 2/2、StyleGen worklist 测试 13/13 通过；组件 net11 Debug 构建成功，`git diff --check` 通过。堆叠效果尚未通过真实浏览器视觉回归。
+- 重新从当前源码提取 Blazor API 并生成 React 映射：Notification `stack`、`maxCount`、`getContainer` 均解析到 `NotificationGlobalConfig`，不再以旧 JSON 的 missing 状态误报。新映射总计 72 个目标组件已对应，仍有大量属性形状/映射待审，不能据此声称全 API 同步完成。
+- `CssStyleObject.ToCssIdentifier` 修复 camelCase 样式键生成 kebab-case 类名；全局规则使用共享编译器验证，不再依赖旧紧凑格式。`CreateStyles` 的文档包装仍留作兼容入口，文档组件现存字典调用点尚未逐项迁移。
+- 首页直接使用共享 `StyleFactory.CreateStyles`，去掉该页对 `CssInJs` / `CssStyleSheet` 兼容包装的依赖；文档站 WebApp net11 Debug 构建 0 错误，Development 模式下 5945 英文首页 SSR 返回 200，输出包含生成类及 grid、RTL 等 CSS 规则。首次 Production 启动因开发静态资源缺失返回 500，改回原本 Development 模式后验证通过。
+- 复核首页样式入口后确认匿名对象 `CreateStyles` 已生效（SSR 返回 200，生成 `docs-home-root-*` 类）；StyleGen 全量回归 279/279 通过，`git diff --check` 通过。其余文档页面仍有 17 处旧字典样式定义经兼容包装接入共享编译器，尚未全部转换为匿名对象 `CreateStyles`；不把首页迁移误报为全站完成。
+- 将 `MockBrowser`、`GithubButton`、`ContributorsList`、消息语义预览和 Select 样式示例迁至匿名对象 `StyleFactory.CreateStyles`，覆盖嵌套伪类、暗色选择器、媒体查询和多样式键；文档站 net11 Debug 构建 0 错误，StyleFactory 测试 6/6。5945 的首页与 Button 文档 SSR 均 200，并验证 GithubButton 与 contributors 的生成类落在实际 HTML 中。
+- 复跑 72 页 API/SSR 清单，已将最新结果写回 [phase1-worklist.md](phase1-worklist.md)：1919 个候选中 774 个未匹配，2121 行文档属性中 412 行未定位，223 行存在类型/语义差异，另有 54 项 Name/Shape 和 183 项弃用声明待复核。修正后的语义预览检测没有再把当前哈希类名误报为缺失。
+- 上述迁移后，文档站仍有 12 个 `CssInJs.CreateStyles(..., Dictionary<...>)` 样式定义待迁移；共享字典包装继续保留到剩余调用点完成改写后再移除。
+- 随后将 `NavMenu`、`MobileDocsNavigation`、`PrevNextNav` 和 `Monaco` 的 CSS 定义也迁到匿名对象 `CreateStyles`。Select 文档 SSR 200，实际输出 NavMenu、移动导航及前后页导航的生成类；net11 文档站构建 0 错误，`git diff --check` 通过。旧字典定义现剩 8 处；其余调用待逐个迁移，兼容包装尚不能删除。
+- 首页推荐卡片 `Recommend` 与 `MainFooter` 也完成迁移，匿名对象规则覆盖卡片悬停/响应式样式，以及 footer 的暗色/浅色、图标、移动布局。net11 文档站构建 0 错误；首页 SSR 200，HTML 确认生成并使用 Recommend 和 Footer 的 root、main、description、container 等样式类。当前扫描到 6 个旧字典样式调用点待迁移，`CssInJs` 兼容包装仍需保留。
+- 文档主布局 `MainLayout` 也已迁到匿名对象 `CreateStyles`，保留响应式断点、RTL、暗色背景及局部 `--ant-font-family`。为支持匿名对象声明非标 CSS 属性，`CssStyleObject` 现在能编译 `StyleDeclaration` 属性值，并加入覆盖测试。文档站 net11 Debug 构建 0 错误，StyleFactory 测试 6/6，Select 页 SSR 200 且输出自定义属性；剩余 5 个旧字典样式点。
+- Icon 图标目录迁到匿名对象 `CreateStyles`；`SemanticDomPreview` 改为直接使用 `StyleFactory.CreateStyles`，保留运行时生成的任意选择器；`Components`、`CodeBox`、`MainHeader` 也已绕过文档专用包装，直接调用共享 `CreateStyles`。移除了 `CssStyleSheet` 和 `CssInJs.CreateStyles` 兼容层。随后将三个大型静态样式定义也转换为匿名对象；再把 `HomeThemePreview` 的动态 Token 值、主题 swatch 和响应式样式，以及 `SemanticDomPreview` 的动态高亮选择器转换为匿名样式对象。新增 `CssStyleRule.Group` 支持在匿名定义中表达运行时规则集合；Semantic DOM 的全局 portaled 样式仍通过 `CreateGlobalStyles` 生成。Grid `FlexAlign` 与 `UseBreakpoint` demo 也把全局选择器迁成局部生成类。将旧 `CssInJsTests` 中的样式定义测试迁移到共享 API，并添加动态规则组测试。net11 文档站构建 0 错误，StyleFactory/CssInJs 样式相关测试 11/11，5945 首页、Select 和 Grid 路由均为 200；检查首页主题 CSS、swatch 与语义预览生成 CSS。文档站里剩余 `CreateGlobalStyles` 仅用于 portaled 节点高亮，其运行时全局选择器不可绑定到局部组件类；`git diff --check` 通过。Grid 页面 SSR 先显示懒加载占位，尚未通过交互浏览器确认 demo 实例上的类。
+- 本轮将 Semantic DOM 的 Markdown reset 与 portaled 高亮规则也改成匿名对象 `CreateStyles`，新增 `CssStyleRule.Global` 显式表达必须跨越生成类作用域的 portal 选择器，并覆盖全局/局部规则同组生成。删除文档专用 `CssInJs.CreateGlobalStyles` 服务以及最后一处样式字典生成入口；剩余的 `Dictionary<string, object>` 均用于 Blazor 属性、表格数据等，不是 CSS 声明。文档站 net11 Debug 构建产物已生成；定向 CreateStyles 测试 5/5 通过，`git diff --check` 通过。尚待用 5945 浏览器验证语义预览的实际全局高亮样式。
+- RangePicker 对齐 React 6.7.3 `allowEmpty`：增加 `OneOf<bool, bool[]> AllowEmpty`（默认两端必填），在弹层关闭时提交已选的一端；清空被允许为空的端点时也提交部分范围，必填端点仍不提前提交。避免 `Order=true` 对部分范围排序并把空值挪到另一端。更新 AllowEmpty demo 与中英文 API/说明。API 提取已覆盖 76 个 Blazor 组件、3138 个参数，React 映射为 1584 exact、134 alias、103 shape difference、1313 missing 候选；`allowEmpty → AllowEmpty` 状态为 exact。RangePicker 定向测试 54/54，组件 net11 构建成功，文档 WebApp net11 构建成功，5945 日期文档 SSR 200，`git diff --check` 通过。浏览器自动化连接两次超时，未取得实际交互截图；下次需人工在 5945 检查 AllowEmpty 示例。72 项 worklist 已重跑，DatePicker 缺失项列表不再包含 `allowEmpty`。
+- DatePicker/RangePicker 补齐 React 6.7.3 `preserveInvalidOnBlur`，作为共享参数公开并标注 `5.14.0`。输入期间保留原始无效文本；失焦后仅在开启该参数时保留，默认行为仍清空；有效输入、选中日期和清除操作会清除旧草稿。更新双语 API 文档并新增可交互示例。单选保留、范围端点保留、默认失焦清空和范围值未初始化时清除草稿共 4 个新增 bUnit 回归全部通过；DatePicker 测试组 569/569。组件和 Docs WebApp net11 Debug 构建通过，`/en-US/components/datepicker` SSR 200。使用本机 Chrome 实际加载 WASM 示例，输入 `not a date` 并失焦后仍显示原文。重新提取 React 映射后两张 DatePicker API 表均识别 `preserveInvalidOnBlur → PreserveInvalidOnBlur`，DatePicker 待定位项由 26 降至 25；`git diff --check` 通过。
+
+## CreateStyles 统一匿名对象样式入口
+
+- 移除公开的 `CssStyleObject` 字典转换接口，将其内部职责收敛为 `CssStyleCompiler`。样式作者现在统一通过 `StyleFactory.CreateStyles` 将动态匿名对象编译为带哈希类名的 CSS，覆盖简单属性、token/CSS 变量、嵌套选择器和媒体查询；theme token 与 ConfigProvider 字典保留为配置数据结构。
+- `CreateStyles` 测试覆盖 camelCase 到 kebab-case、像素与 unitless 数值、零值和 vendor 前缀。定向 net11 测试 6/6 通过，`git diff --check` 通过。
+- `IStyleFactory` 现直接公开 `CreateStyles`，使依赖注入的工厂契约也能接收匿名对象样式定义；删除了仅对具体 `StyleFactory` 有效的强转扩展。接口调用回归已包含在 6 项 CreateStyles 定向测试中；文档站 net11 Debug 构建 0 错误。
+- 本轮继续清理首页 Theme Preview 的最后一个组件内联 CSS 字典：`Card.Styles` 的 root/body 字典改为 `CreateStyles` 生成的 `mainCard` 类及 `.ant-card-body` 规则，暗色背景也从当前生成主题定义读取。构建后 `/en-US/` SSR 返回 200，输出 mainCard 与 body 规则；`git diff --check` 通过。`CreateStyles`/`StyleFactory` 定向测试 12/12 通过。随后将 HomeThemePreview 测试选择器与 CSS 断言改为验证当前 hash 类和序列化输出；Theme Preview 定向回归 12/12 通过，消除了迁移后使用旧 `adb-*` 类名造成的误报。
+
+## Form variant 级联
+
+- 对齐 React 6.7.3 Form `variant`（5.13.0）：Form 默认 outlined，并将变体级联给 Input、InputNumber、Select、TreeSelect、Cascader、DatePicker、Mentions、AutoComplete 与 OTP；控件显式 Variant 优先，旧 Bordered=false 仍映射为 borderless。Form 文档 demo 改为实际设置 Form.Variant，移除原先用于模拟变体的 CSS。
+- Form 定向回归 136/136，CreateStyles 定向测试 7/7，Docs WebApp net11 Debug 构建成功。API 映射将 Form `variant → Variant` 记为 exact。重启实际运行的 5945 WebApp 后用 Chrome 检查 Variant demo：默认 filled 下 Input、InputNumber、Select、DatePicker 均含 filled 类，显式 underlined 的 Input 保持 underlined。
+
+## Tag Semantic DOM 回调
+
+- 按 React 6.7.3 `TagProps` 与 `CheckableTagGroupProps` 类型补齐 `ClassNamesFunc`、`StylesFunc`。回调接收当前 Blazor 组件实例，返回值覆盖对应静态字典；Tag 的 `root/icon/content/close` 和分组的 `root/item` 均读取回调结果。Card 的同类回调已存在，本次修正映射说明，避免清单误报为静态字典独有。
+- 增加 Tag 与 CheckableTagGroup 参数上下文和实际节点输出测试；Tag、CheckableTagGroup 与 Card 定向回归 33/33 通过。API/映射快照重生成，后续仍需在 React 与 Blazor 同条件页面核验计算样式及嵌套 Tag 行为。
+
+## AutoComplete / Mentions AllowClear
+
+- 为 AutoComplete 与 Mentions 接入共享 `AllowClearConfig` 对象：支持图标、aria-label、tabIndex 和 disabled 行为，同时保留原有 bool `AllowClear` 与自定义图标用法。双语 API 页面补充 options 参数。
+- ConfigProvider 新增 AutoComplete、Mentions 子树默认配置；嵌套 Provider 对 allow-clear 标志、options 字段和自定义图标逐字段继承。组件显式 `AllowClear`/`AllowClearOptions` 优先于 Provider 值。
+- 回归覆盖局部选项、自定义图标/aria-label/tabIndex、禁用状态、Provider 默认值、显式局部关闭及嵌套 Provider 的字段回退；定向 net11 测试 11/11 通过。文档站 net11 Release 构建 0 错误。API 抽取及映射已重生成（75 个 React 声明组件，72 个目标页映射）；最新 worklist 为 2121 行文档 API 中 393 行待定位、223 行形状差异，仍须逐项判断和实现，不能视为完成。
+
+## Pagination Semantic DOM
+
+- 对照 React 6.7.3 `PaginationSemanticType` 与 semantic tests，补齐 `root`/`item` 的静态 `ClassNames`、`Styles` 和基于当前 Pagination 实例计算的回调。样式覆盖实际挂到根列表、页码、简单模式页项以及前后/跳转分页项；保留既有 `Class`、`Style`、`ItemClass`、`ItemStyle`。
+- 双语 API 表和 Style demo 已展示静态/动态用法；回归检查 root/item 的输出和 `Disabled` 改变后回调结果。新增测试 1/1 通过，Docs net11 Release 构建 0 错误，API 映射中 `classNames` 与 `styles` 均从 missing 变为 exact；72 页清单未定位行由 393 降至 391。包含 Table demo coverage 的宽泛 Pagination 过滤还触发既有未配置 `tableHelper.bindTableRowHover` 的测试失败，Pagination 语义测试本身单独通过。未取得浏览器实测，本项仍需视觉回归。
+
+## Message Semantic DOM 回调
+
+- 对照 React Message `ArgsProps` 和全局 `ConfigOptions` 的语义样式函数，在 `MessageConfig` 与 `MessageGlobalConfig` 增加 `ClassNamesFunc` / `StylesFunc`。回调按每条消息的类型与参数生成 `root/wrapper/icon/title` 等 slot；全局结果与消息局部结果合并，局部结果后应用。更新同 key 消息时也替换语义回调。
+- 新增全局+局部回调优先级测试；该测试 1/1、Message/Notification SemanticDomStructure 测试组 10/10 通过。双语 API 表和函数式 demo 已补齐，Docs net11 Release 构建 0 错误。API 抽取将 MessageConfig/MessageGlobalConfig 归属到 Message 后，72 个目标页的 React 映射统计为 exact 1608、alias 133、shape difference 103、missing 1290；源码候选 1907 项中有 754 项尚未匹配，文档 Property 仍有 391 行待定位。尚未取得新 demo 的实际浏览器运行证据。

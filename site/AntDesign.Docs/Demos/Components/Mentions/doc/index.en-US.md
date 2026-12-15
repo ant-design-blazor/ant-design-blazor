@@ -25,6 +25,7 @@ When need to mention someone or something.
 | Disabled | Disable editing. `Disable` remains supported | `bool` | false |
 | Readonly | Make the text read-only | `bool` | false |
 | AllowClear | Show a clear button for editable text | `bool` | false |
+| AllowClearOptions | Configure the clear icon, accessible label, tab order, and disabled state (6.7.0). | `AllowClearConfig` | - |
 | Placement | Preferred position of suggestions | `Placement` | BottomLeft |
 | Open | Keep suggestions visible | `bool` | false |
 | GetPopupContainer | Resolve the popup container from the editor element | `Func<ElementReference, ElementReference>` | — |

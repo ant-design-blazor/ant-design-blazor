@@ -270,6 +270,12 @@ namespace AntDesign
             public static string AnimateHelp => $"{FUNC_PREFIX}animateHelp";
         }
 
+        public static class NotificationComponentHelper
+        {
+            private const string FUNC_PREFIX = JSInteropConstants.FUNC_PREFIX + "notificationHelper.";
+            public static string UpdateStackPosition => $"{FUNC_PREFIX}updateStackPosition";
+        }
+
         public static class ImageComponentHelper
         {
             private const string FUNC_PREFIX = JSInteropConstants.FUNC_PREFIX + "imageHelper.";

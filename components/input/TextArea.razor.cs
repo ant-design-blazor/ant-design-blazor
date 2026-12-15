@@ -142,7 +142,7 @@ namespace AntDesign
 
         private ClassMapper _warpperClassMapper = new();
         private ClassMapper _textareaClassMapper = new();
-        private bool HasTextareaWrapper => Suffix != null || AllowClear || FormItem?.FeedbackIcon != null || ShowCount;
+        private bool HasTextareaWrapper => Suffix != null || AllowClearEnabled || FormItem?.FeedbackIcon != null || ShowCount;
 
         private bool _afterFirstRender = false;
         private PressEnterEventArgs _duringPressEnterArgs;
@@ -154,7 +154,7 @@ namespace AntDesign
             _warpperClassMapper
                 .Add($"{PrefixCls}-affix-wrapper")
                 .Add($"{PrefixCls}-{EffectiveVariant.ToString().ToLowerInvariant()}")
-                .If($"{PrefixCls}-affix-wrapper-textarea-with-clear-btn", () => AllowClear)
+                .If($"{PrefixCls}-affix-wrapper-textarea-with-clear-btn", () => AllowClearEnabled)
                 .If($"{PrefixCls}-affix-wrapper-has-feedback", () => FormItem?.HasFeedback == true)
                 .GetIf(() => $"{PrefixCls}-status-{(Status ?? FormItem?.ValidateStatus).Value.ToString().ToLowerInvariant()}", () => (Status ?? FormItem?.ValidateStatus) is { } wrapperStatus && wrapperStatus != FormValidateStatus.Default)
                 .GetIf(() => $"{PrefixCls}-affix-wrapper-status-{(Status ?? FormItem?.ValidateStatus).Value.ToString().ToLowerInvariant()}", () => (Status ?? FormItem?.ValidateStatus) is { } status && status != FormValidateStatus.Default)

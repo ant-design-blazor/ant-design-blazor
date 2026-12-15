@@ -126,8 +126,18 @@ namespace AntDesign.Theming
                     foreach (var value in values) componentValues[value.Key] = value.Value;
                 }
             }
-            ResolveInputComponentValues(result, GetResolvedTokenValues(inheritedTokens, inheritedAlgorithm));
+            var resolvedTokens = GetResolvedTokenValues(inheritedTokens, inheritedAlgorithm);
+            ResolveInputComponentValues(result, resolvedTokens);
+            ResolveButtonComponentValues(result, resolvedTokens);
             return result;
+        }
+
+        private static void ResolveButtonComponentValues(IDictionary<string, IDictionary<string, string>> components, IReadOnlyDictionary<string, string> tokens)
+        {
+            if (!tokens.TryGetValue("controlOutline", out var outline) || string.IsNullOrWhiteSpace(outline)) return;
+            if (!tokens.TryGetValue("controlOutlineWidth", out var width) || string.IsNullOrWhiteSpace(width)) return;
+            if (!components.TryGetValue("Button", out var button)) components["Button"] = button = new Dictionary<string, string>(StringComparer.Ordinal);
+            if (!button.ContainsKey("primaryShadow")) button["primaryShadow"] = $"0 {width}px 0 {outline}";
         }
 
         private static void ResolveInputComponentValues(IDictionary<string, IDictionary<string, string>> components, IReadOnlyDictionary<string, string> tokens)

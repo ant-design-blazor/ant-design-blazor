@@ -33,14 +33,44 @@ namespace AntDesign
         [Parameter]
         public RenderFragment ChildContent { get; set; }
 
+        private bool? _disabled;
+
         [Parameter]
-        public bool Disable { get; set; }
+        public bool Disable { get => _disabled ?? FormDisabled; set => _disabled = value; }
 
         /// <summary>Disable editing and selection. Alias for Disable.</summary>
-        [Parameter] public bool Disabled { get => Disable; set => Disable = value; }
+        [Parameter] public bool Disabled { get => Disable; set => _disabled = value; }
 
         /// <summary>Display a button to clear the text.</summary>
         [Parameter] public bool AllowClear { get; set; }
+
+        private bool _allowClearParameterSpecified;
+
+        /// <summary>Clear-control options equivalent to React's object form of allowClear.</summary>
+        [Parameter, PublicApi("6.7.0")] public AllowClearConfig AllowClearOptions { get; set; }
+
+        /// <summary>Custom content for the clear button.</summary>
+        [Parameter, PublicApi("6.7.0")] public RenderFragment ClearIconTemplate { get; set; }
+
+        internal AllowClearConfig EffectiveAllowClearOptions => AllowClearOptions ?? ConfigProvider?.ResolvedMentions.AllowClearOptions;
+
+        internal bool ShowClear => AllowClearOptions != null
+            ? AllowClearOptions.Disabled != true
+            : _allowClearParameterSpecified
+                ? AllowClear
+                : EffectiveAllowClearOptions != null
+                    ? EffectiveAllowClearOptions.Disabled != true
+                    : ConfigProvider?.ResolvedMentions.AllowClear == true;
+
+        internal RenderFragment EffectiveClearIcon => EffectiveAllowClearOptions?.ClearIcon
+            ?? ClearIconTemplate
+            ?? ConfigProvider?.ResolvedMentions.ClearIcon;
+
+        public override async Task SetParametersAsync(ParameterView parameters)
+        {
+            _allowClearParameterSpecified = parameters.TryGetValue<bool>(nameof(AllowClear), out _);
+            await base.SetParametersAsync(parameters);
+        }
 
         /// <summary>Called when the clear button is activated.</summary>
         [Parameter] public EventCallback OnClear { get; set; }
@@ -79,7 +109,7 @@ namespace AntDesign
         /// Visual style of the mentions input. Defaults to outlined.
         /// </summary>
         [Parameter]
-        public InputVariant? Variant { get; set; } = InputVariant.Outlined;
+        public InputVariant? Variant { get; set; }
 
         /// <summary>
         /// Validation status of the mentions input.
@@ -164,7 +194,7 @@ namespace AntDesign
             ClassMapper.Clear()
                 .Add(prefixCls)
                 .Add($"{prefixCls}-css-var")
-                .Add($"{prefixCls}-{(Variant ?? InputVariant.Outlined).ToString().ToLowerInvariant()}")
+                .Add($"{prefixCls}-{(Variant ?? FormVariant ?? InputVariant.Outlined).ToString().ToLowerInvariant()}")
                 .If($"{prefixCls}-disable {prefixCls}-disabled", () => Disable)
                 .If($"{prefixCls}-has-suffix", () => AllowClear)
                 .If($"{prefixCls}-focused", () => Focused)

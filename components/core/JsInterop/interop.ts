@@ -26,6 +26,7 @@ export {
   floatButtonHelper,
   typographyHelper,
   formHelper,
+  notificationHelper,
 } from './modules/components/export'
 
 

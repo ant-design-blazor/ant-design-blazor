@@ -1,4 +1,4 @@
-@using AntDesign.Docs.Services
+@using AntDesign.Theming
 
 <span id="github-btn" class="@_styles["root"]">
     <Tooltip Title="GitHub">
@@ -15,27 +15,57 @@
     }
 </span>
 
-<style>@((MarkupString)_styles.CssText)</style>
+<style>@((MarkupString)_styles.Css)</style>
 
 @code {
-    private static readonly CssStyleSheet _styles = CssInJs.CreateStyles("docs-github-button", new System.Collections.Generic.Dictionary<string, object>
+    private static readonly StyleSheetResult _styles = new StyleFactory().CreateStyles("docs-github-button", new ThemeContext(new ThemeConfig()), _ => new
     {
-        ["root"] = new System.Collections.Generic.Dictionary<string, object>
+        root = new
         {
-            ["font"] = "bold 11px/14px 'Helvetica Neue', Helvetica, Arial, sans-serif", ["height"] = 20, ["overflow"] = "hidden",
-            ["& .gh-btn, & .gh-count, & .gh-ico"] = new System.Collections.Generic.Dictionary<string, object> { ["float"] = "left" },
-            ["& .gh-btn, & .gh-count"] = new System.Collections.Generic.Dictionary<string, object> { ["padding"] = "2px 5px 2px 4px", ["color"] = "#333", ["textDecoration"] = "none", ["whiteSpace"] = "nowrap", ["cursor"] = "pointer", ["borderRadius"] = 3 },
-            ["& .gh-btn"] = new System.Collections.Generic.Dictionary<string, object> { ["background"] = "linear-gradient(to bottom, #fcfcfc 0, #eee 100%) no-repeat", ["border"] = "1px solid #d5d5d5" },
-            ["& .gh-btn:hover, & .gh-btn:focus"] = new System.Collections.Generic.Dictionary<string, object> { ["textDecoration"] = "none", ["background"] = "linear-gradient(to bottom, #eee 0, #ddd 100%) no-repeat", ["borderColor"] = "#ccc" },
-            ["& .gh-btn:active"] = new System.Collections.Generic.Dictionary<string, object> { ["background"] = "#dcdcdc", ["borderColor"] = "#b5b5b5", ["boxShadow"] = "inset 0 2px 4px rgba(0, 0, 0, 0.15)" },
-            ["& .gh-ico"] = new System.Collections.Generic.Dictionary<string, object> { ["display"] = "block", ["width"] = 14, ["height"] = 14, ["marginRight"] = 4, ["backgroundImage"] = "none", ["fill"] = "currentColor" },
-            ["& .gh-count"] = new System.Collections.Generic.Dictionary<string, object> { ["position"] = "relative", ["display"] = "none", ["marginLeft"] = 4, ["backgroundColor"] = "#fafafa", ["border"] = "1px solid #d4d4d4" },
-            ["& .gh-count:hover, & .gh-count:focus"] = new System.Collections.Generic.Dictionary<string, object> { ["color"] = "#4183c4" },
-            ["& .gh-count::before, & .gh-count::after"] = new System.Collections.Generic.Dictionary<string, object> { ["content"] = "''", ["position"] = "absolute", ["display"] = "inline-block", ["width"] = 0, ["height"] = 0, ["borderColor"] = "transparent", ["borderStyle"] = "solid" },
-            ["& .gh-count::before"] = new System.Collections.Generic.Dictionary<string, object> { ["top"] = "50%", ["left"] = -3, ["marginTop"] = -4, ["borderWidth"] = "4px 4px 4px 0", ["borderRightColor"] = "#fafafa" },
-            ["& .gh-count::after"] = new System.Collections.Generic.Dictionary<string, object> { ["top"] = "50%", ["left"] = -4, ["zIndex"] = -1, ["marginTop"] = -5, ["borderWidth"] = "5px 5px 5px 0", ["borderRightColor"] = "#d4d4d4" },
-            ["[data-theme='dark'] & .gh-ico"] = new System.Collections.Generic.Dictionary<string, object> { ["color"] = "#fff" },
-            ["@media (prefers-color-scheme: dark)"] = new System.Collections.Generic.Dictionary<string, object> { ["& .gh-ico"] = new System.Collections.Generic.Dictionary<string, object> { ["fill"] = "currentColor" } }
+            font = "bold 11px/14px 'Helvetica Neue', Helvetica, Arial, sans-serif", height = 20, overflow = "hidden",
+            buttonsAndIcons = CssStyleRule.Selector("& .gh-btn, & .gh-count, & .gh-ico", new { @float = "left" }),
+            buttons = CssStyleRule.Selector("& .gh-btn, & .gh-count", new
+            {
+                padding = "2px 5px 2px 4px", color = "#333", textDecoration = "none", whiteSpace = "nowrap", cursor = "pointer", borderRadius = 3
+            }),
+            button = CssStyleRule.Selector("& .gh-btn", new
+            {
+                background = "linear-gradient(to bottom, #fcfcfc 0, #eee 100%) no-repeat", border = "1px solid #d5d5d5"
+            }),
+            buttonHover = CssStyleRule.Selector("& .gh-btn:hover, & .gh-btn:focus", new
+            {
+                textDecoration = "none", background = "linear-gradient(to bottom, #eee 0, #ddd 100%) no-repeat", borderColor = "#ccc"
+            }),
+            buttonActive = CssStyleRule.Selector("& .gh-btn:active", new
+            {
+                background = "#dcdcdc", borderColor = "#b5b5b5", boxShadow = "inset 0 2px 4px rgba(0, 0, 0, 0.15)"
+            }),
+            icon = CssStyleRule.Selector("& .gh-ico", new
+            {
+                display = "block", width = 14, height = 14, marginRight = 4, backgroundImage = "none", fill = "currentColor"
+            }),
+            count = CssStyleRule.Selector("& .gh-count", new
+            {
+                position = "relative", display = "none", marginLeft = 4, backgroundColor = "#fafafa", border = "1px solid #d4d4d4"
+            }),
+            countHover = CssStyleRule.Selector("& .gh-count:hover, & .gh-count:focus", new { color = "#4183c4" }),
+            countArrows = CssStyleRule.Selector("& .gh-count::before, & .gh-count::after", new
+            {
+                content = "''", position = "absolute", display = "inline-block", width = 0, height = 0, borderColor = "transparent", borderStyle = "solid"
+            }),
+            countBefore = CssStyleRule.Selector("& .gh-count::before", new
+            {
+                top = "50%", left = -3, marginTop = -4, borderWidth = "4px 4px 4px 0", borderRightColor = "#fafafa"
+            }),
+            countAfter = CssStyleRule.Selector("& .gh-count::after", new
+            {
+                top = "50%", left = -4, zIndex = -1, marginTop = -5, borderWidth = "5px 5px 5px 0", borderRightColor = "#d4d4d4"
+            }),
+            darkIcon = CssStyleRule.Selector("[data-theme='dark'] & .gh-ico", new { color = "#fff" }),
+            systemDark = CssStyleRule.Media("(prefers-color-scheme: dark)", new
+            {
+                icon = CssStyleRule.Selector("& .gh-ico", new { fill = "currentColor" })
+            })
         }
     });
 }

@@ -59,6 +59,7 @@ cover: https://gw.alipayobjects.com/zos/alicdn/RT_USzA48/DatePicker.svg
 | mode（TODO） | 日期面板的状态（[设置后无法选择年份/月份？](/docs/react/faq#当我指定了-DatePicker/RangePicker-的-mode-属性后，点击后无法选择年份/月份？)） | `time` \| `date` \| `month` \| `year` \| `decade` | - |  |
 | open | 控制弹层是否展开 | boolean | - |  |
 | NeedConfirm | 需要点击确认按钮后才应用选择的日期 | boolean | false |  |
+| Order | 多选和范围选择时是否自动对值排序（5.14.0）。 | `bool` | true | 5.14.0 |
 | picker | 设置选择器类型 | `date` \| `week` \| `month` \| `quarter` (4.1.0) \| `year` | `date` |  |
 | placeholder | 输入框提示文字 | string\|RangePicker\[] | - |  |
 | placement | 选择框弹出的位置 | `bottomLeft` `bottomRight` `topLeft` `topRight` | bottomLeft |  |
@@ -72,6 +73,7 @@ cover: https://gw.alipayobjects.com/zos/alicdn/RT_USzA48/DatePicker.svg
 | onPanelChange | 日历面板切换的回调 | function(value, mode) | - |  |
 | OnClearClick | 清除按钮点击时的回调 | Action | - |  |
 | inputReadOnly | 设置输入框为只读（避免在移动设备上打开虚拟键盘） | boolean | false |  |
+| PreserveInvalidOnBlur | 失去焦点后仍保留手动输入的无效文本 | boolean | false | 5.14.0 |
 | Mask | 指定输入格式，可使输入自动识别为时间值     | string  | - | |
 
 ### 共同的方法
@@ -149,7 +151,7 @@ cover: https://gw.alipayobjects.com/zos/alicdn/RT_USzA48/DatePicker.svg
 
 | 参数 | 说明 | 类型 | 默认值 | 版本 |
 | --- | --- | --- | --- | --- |
-| allowEmpty（TODO） | 允许起始项部分为空 | \[boolean, boolean] | \[false, false] |  |
+| AllowEmpty | 允许起始或结束日期为空；单个布尔值同时应用于两端 | `bool` \| `bool[]` | `[false, false]` | 6.7.3 |
 | defaultValue | 默认日期 | [moment](http://momentjs.com/)\[] | 无 |  |
 | defaultPickerValue | 默认面板日期 | [moment](http://momentjs.com/)\[] | 无 |  |
 | disabled | 禁用起始项 | `[boolean, boolean]` | 无 |  |
@@ -161,7 +163,7 @@ cover: https://gw.alipayobjects.com/zos/alicdn/RT_USzA48/DatePicker.svg
 | showTime | 增加时间选择功能 | Object\|boolean | [TimePicker Options](/components/time-picker/#API) |  |
 | showTime.defaultValue | 设置用户选择日期时默认的时分秒，[例子](#components-date-picker-demo-disabled-date) | [moment](http://momentjs.com/)\[] | \[moment(), moment()] |  |
 | value | 日期 | [moment](http://momentjs.com/)\[] | 无 |  |
-| onCalendarChange（TODO） | 待选日期发生变化的回调 | function(dates: \[moment, moment\], dateStrings: \[string, string\]) | 无 |  |
+| OnCalendarChange | 起始或结束日期变化时触发，范围尚未完整时也会触发。事件参数包含起止日期、格式化字符串和发生变化的一端（`start` 或 `end`）。 | `EventCallback<DateRangeCalendarChangedEventArgs>` | 无 |  |
 | onChange | 日期范围发生变化的回调 | function(dates: \[moment, moment\], dateStrings: \[string, string\]) | 无 |  |
 
 <style>

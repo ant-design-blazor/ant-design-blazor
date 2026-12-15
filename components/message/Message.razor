@@ -6,11 +6,11 @@
     if (coinfigs.Count > 0)
     {
         <div>
-            <div class="ant-message ant-message-list ant-message-top ant-message-css-var" style="top: @(_top)px;" @ref="Ref">
-                <div class="ant-message-list-content ant-message-list-content-increase">
+            <div class="@GetSemanticClass("list", "ant-message ant-message-list ant-message-top ant-message-css-var")" style="@GetSemanticStyle("list", $"top: {_top}px;")" @ref="Ref">
+                <div class="@GetSemanticClass("listContent", "ant-message-list-content ant-message-list-content-increase")" style="@GetSemanticStyle("listContent")">
                     @foreach (var config in coinfigs)
                     {
-                        <MessageItem @key="config" Config="config" OnMouseEnter="OnMouseEnter" OnMouseLeave="OnMouseLeave"></MessageItem>
+                        <MessageItem @key="config" Config="config" GlobalClassNames="_semanticClassNames" GlobalStyles="_semanticStyles" GlobalClassNamesFunc="_semanticClassNamesFunc" GlobalStylesFunc="_semanticStylesFunc" OnMouseEnter="OnMouseEnter" OnMouseLeave="OnMouseLeave"></MessageItem>
                     }
                 </div>
             </div>

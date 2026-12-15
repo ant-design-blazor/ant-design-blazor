@@ -1,14 +1,36 @@
 <div class="pagination-style-class-demo">
-    <Pagination Total="500" Class="pagination-style-class-root"
-                Style="border:2px dashed #ccc;padding:8px"
-                ItemStyle="border-radius:999px" />
-    <Pagination Total="500" Size="PaginationSize.Small" Class="pagination-style-class-root"
-                Style="border:2px dashed #ccc;padding:8px"
-                ItemStyle="background-color:rgba(200,200,200,0.3);margin-inline-end:4px" />
+    <Button OnClick="ToggleDisabled">Toggle the callback state</Button>
+    <Pagination Total="500" ClassNames="@semanticClasses" Styles="@semanticStyles" />
+    <Pagination Total="500" Size="PaginationSize.Small" Disabled="@disabled"
+                ClassNamesFunc="@GetSemanticClasses" StylesFunc="@GetSemanticStyles" />
 </div>
 
-<style>
-    .pagination-style-class-root {
-        width: fit-content;
-    }
-</style>
+@code {
+    private readonly IReadOnlyDictionary<string, string> semanticClasses = new Dictionary<string, string>
+    {
+        ["root"] = "pagination-semantic-root",
+        ["item"] = "pagination-semantic-item"
+    };
+
+    private readonly IReadOnlyDictionary<string, string> semanticStyles = new Dictionary<string, string>
+    {
+        ["root"] = "border: 2px dashed #ccc; padding: 8px",
+        ["item"] = "border-radius: 999px"
+    };
+
+    private bool disabled;
+
+    private void ToggleDisabled() => disabled = !disabled;
+
+    private IReadOnlyDictionary<string, string> GetSemanticClasses(Pagination pagination) => new Dictionary<string, string>
+    {
+        ["root"] = pagination.Size == PaginationSize.Small ? "pagination-small-root" : "pagination-default-root",
+        ["item"] = pagination.Disabled ? "pagination-item-disabled" : "pagination-item-enabled"
+    };
+
+    private IReadOnlyDictionary<string, string> GetSemanticStyles(Pagination pagination) => new Dictionary<string, string>
+    {
+        ["root"] = "border: 2px dashed #ccc; padding: 8px",
+        ["item"] = pagination.Disabled ? "color: #999" : "color: #1677ff"
+    };
+}

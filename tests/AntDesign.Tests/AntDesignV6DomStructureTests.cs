@@ -39,6 +39,7 @@ public sealed class AntDesignV6DomStructureTests : AntDesignTestBase
         JSInterop.SetupVoid("AntDesign.interop.domManipulationHelper.setDomAttribute", _ => true);
         JSInterop.SetupVoid(AntDesign.JSInteropConstants.CollapseHelper.Attach, _ => true);
         JSInterop.SetupVoid(AntDesign.JSInteropConstants.CollapseHelper.Detach, _ => true);
+        JSInterop.SetupVoid(AntDesign.JSInteropConstants.FormComponentHelper.AnimateHelp, _ => true);
     }
 
     [Fact]
@@ -240,6 +241,34 @@ public sealed class AntDesignV6DomStructureTests : AntDesignTestBase
         Assert.Equal("false", cut.Find(".ant-pagination-next").GetAttribute("aria-disabled"));
         Assert.Contains("ant-pagination-item-active", cut.Find(".ant-pagination-item-1").ClassList);
         Assert.Equal("nofollow", cut.Find(".ant-pagination-item-1 a").GetAttribute("rel"));
+    }
+
+    [Fact]
+    public void Pagination_applies_semantic_class_and_style_overrides_to_root_and_items()
+    {
+        var cut = Context.RenderComponent<AntDesign.Pagination>(parameters => parameters
+            .Add(x => x.Total, 50)
+            .Add(x => x.Size, AntDesign.PaginationSize.Small)
+            .Add(x => x.ClassNamesFunc, pagination => new Dictionary<string, string>
+            {
+                ["root"] = $"semantic-root-{pagination.Size.ToString().ToLowerInvariant()}",
+                ["item"] = pagination.Disabled ? "semantic-item-disabled" : "semantic-item-enabled"
+            })
+            .Add(x => x.StylesFunc, pagination => new Dictionary<string, string>
+            {
+                ["root"] = pagination.Size == AntDesign.PaginationSize.Small ? "background-color: rgb(230, 247, 255)" : "background-color: rgb(246, 255, 237)",
+                ["item"] = pagination.Disabled ? "color: rgb(217, 217, 217)" : "color: rgb(82, 196, 26)"
+            }));
+
+        var root = cut.Find(".ant-pagination");
+        Assert.Contains("semantic-root-small", root.ClassList);
+        Assert.Contains("semantic-item-enabled", cut.Find(".ant-pagination-item-1").ClassList);
+        Assert.Contains("background-color: rgb(230, 247, 255)", root.GetAttribute("style"));
+        Assert.Contains("color: rgb(82, 196, 26)", cut.Find(".ant-pagination-item-1").GetAttribute("style"));
+
+        cut.SetParametersAndRender(parameters => parameters.Add(x => x.Disabled, true));
+        Assert.Contains("semantic-item-disabled", cut.Find(".ant-pagination-item-1").ClassList);
+        Assert.Contains("color: rgb(217, 217, 217)", cut.Find(".ant-pagination-item-1").GetAttribute("style"));
     }
 
     [Fact]

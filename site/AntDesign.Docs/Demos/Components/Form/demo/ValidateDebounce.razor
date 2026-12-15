@@ -1,0 +1,18 @@
+<Form Model="@model" ValidateMode="@FormValidateMode.Rules" ValidateOnChange="true">
+    <FormItem Label="Username" ValidateDebounce="500" HasFeedback
+              Rules="@(new[] { new FormValidationRule { Type = FormFieldType.String, Min = 3, Max = 16, Message = "Enter 3 to 16 characters." } })">
+        <Input @bind-Value="@context.Username" Placeholder="Type to validate after 500 ms" DebounceMilliseconds="0" />
+    </FormItem>
+    <FormItem>
+        <Button Type="ButtonType.Primary" HtmlType="submit">Submit</Button>
+    </FormItem>
+</Form>
+
+@code {
+    private readonly Model model = new();
+
+    private sealed class Model
+    {
+        public string Username { get; set; } = string.Empty;
+    }
+}

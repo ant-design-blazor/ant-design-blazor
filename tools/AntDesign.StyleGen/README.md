@@ -24,11 +24,12 @@ node tools/AntDesign.StyleGen/src/phase1-progress.mjs \
   /Volumes/Data/GitHub/ant-design-blazor \
   docs/antd-v6/phase1-progress.json
 
-# 可选：同时用 React v6 CSS-in-JS 原编译器生成文档站 light+compact 与
-# dark+compact 组合样式；它们是静态预构建文件，不使用运行时 Token 编译。
-node tools/AntDesign.StyleGen/src/cli.mjs css-baseline-update \
+# 使用 React v6 原生 CSS-in-JS 提取器生成 ant-design-styles：主题预览清单中的
+# 全部主题，以及文档站的 light+compact / dark+compact 样式。CSS 已预构建，
+# 浏览器运行时只加载所选主题文件，不运行 React 或 Token 编译器。
+npm run styles --prefix tools/AntDesign.StyleGen -- \
   --antd-path /Volumes/Data/GitHub/ant-design \
-  --output /tmp/antd-v6-react-css-baseline \
+  --output /tmp/antd-v6-ant-design-styles \
   --docs-theme-output /Volumes/Data/GitHub/ant-design-blazor/components/wwwroot/css/antd-v6
 
 # 从 React 文档构建产物中的 semantic.md 同步正式 slot、说明和抽象 DOM 到 JSON。
@@ -54,6 +55,12 @@ SemanticType 的交叉继承、`SemanticAllType` 包装、嵌套 slot，以及�
 StyleGen 自己声明 TypeScript 与 jsdom 依赖，不要求从相邻 React 仓库解析这些工具包。
 selector 是 Blazor 预览的目标映射：已有映射在同步时按 component/slot 稳定保留，新 slot
 使用默认类名推导；组件实现或 DOM 结构改变时，应更新 JSON 中对应 selector 并补充结构测试。
+
+生成器直接调用 React 仓库中的 `@ant-design/static-style-extract`，由
+`@ant-design/cssinjs` 编译组件样式；不维护 Less/Sass 副本或手写主题算法。
+`manifest.json` 会记录 React revision、组件版本、提取器版本和 CSS-in-JS 版本，
+CSS 输出和 Blazor 包中的 `wwwroot/css/antd-v6` 是同一份文件。旧命令
+`css-baseline-update` 保留为兼容别名。
 
 CSS 生成器会在 React `ConfigProvider` 中显式设置
 `theme.cssVar.key = 'css-var-root'`，避免 React `useId()` 产生

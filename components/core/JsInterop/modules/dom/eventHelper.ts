@@ -94,12 +94,18 @@ export class eventHelper {
     }
   }
 
-  static addPreventKeys(inputElement, keys: string[]) {
+  static addPreventKeys(inputElement, keys: string[], onlyWhenOverlayVisible = false) {
     if (inputElement) {
       const dom = domInfoHelper.get(inputElement);
       keys = keys.map(function (x) { return x.toUpperCase(); })
-      state.eventCallbackRegistry[inputElement.id + "keydown"] = (e) => this.preventKeys(e, keys);
-      (dom as HTMLElement).addEventListener("keydown", state.eventCallbackRegistry[inputElement.id + "keydown"], false);
+      const element = dom as HTMLElement & { __antPreventKeysListener?: (event: KeyboardEvent) => void };
+      if (element.__antPreventKeysListener) element.removeEventListener("keydown", element.__antPreventKeysListener, false);
+      const listener = (e: KeyboardEvent) => {
+        if (!onlyWhenOverlayVisible || element.getAttribute("data-ant-overlay-visible") === "true") this.preventKeys(e, keys);
+      };
+      element.__antPreventKeysListener = listener;
+      state.eventCallbackRegistry[inputElement.id + "keydown"] = listener;
+      element.addEventListener("keydown", listener, false);
     }
   }
 
@@ -114,7 +120,10 @@ export class eventHelper {
     if (inputElement) {
       const dom = domInfoHelper.get(inputElement);
       if (dom) {
-        (dom as HTMLElement).removeEventListener("keydown", state.eventCallbackRegistry[inputElement.id + "keydown"]);
+        const element = dom as HTMLElement & { __antPreventKeysListener?: (event: KeyboardEvent) => void };
+        const listener = element.__antPreventKeysListener ?? state.eventCallbackRegistry[inputElement.id + "keydown"];
+        element.removeEventListener("keydown", listener, false);
+        delete element.__antPreventKeysListener;
         state.eventCallbackRegistry[inputElement.id + "keydown"] = null;
       }
     }

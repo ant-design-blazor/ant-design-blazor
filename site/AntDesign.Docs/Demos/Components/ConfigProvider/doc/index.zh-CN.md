@@ -17,10 +17,13 @@ ConfigProvider 用于为组件树提供统一的方向、主题和表单配置�
 | --- | --- | --- | --- |
 | Direction | 文字方向 | string | -- |
 | Size | 向下传递给支持该配置的组件的默认尺寸 | FormSize?（`Small`、`Default`、`Large`） | `Default` |
+| ComponentDisabled | 向下传递给支持该配置的组件的默认禁用状态；内层 Form 或组件参数可覆盖 | bool? | -- |
 | Variant | 向下传递给支持该配置的数据录入组件的默认外观 | `outlined` \| `filled` \| `borderless` \| `underlined` | `outlined` |
 | Theme | 全局主题 | GlobalTheme | -- |
 | ThemeConfig | Design Token 与组件主题配置 | ThemeConfig | -- |
 | Form | 全局表单配置 | FormConfig | -- |
+| AutoComplete | AutoComplete 子孙组件继承的默认清除按钮配置 | ClearableComponentConfig | -- |
+| Mentions | Mentions 子孙组件继承的默认清除按钮配置 | ClearableComponentConfig | -- |
 
 `FormConfig.Tooltip` 为 Form 和 FormItem 标签提供默认提示配置，FormItem 的单项设置优先级更高。
 

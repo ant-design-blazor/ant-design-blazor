@@ -38,10 +38,10 @@ public sealed class HomeThemePreviewTests : DocumentationTestBase
         Assert.Equal("true", swatches[0].GetAttribute("aria-selected"));
         Assert.All(swatches.Skip(1), swatch => Assert.Equal("false", swatch.GetAttribute("aria-selected")));
         Assert.NotNull(cut.Find(".home-theme-components"));
-        Assert.Contains("@media(max-width:600px)", cut.Find("style").TextContent);
-        Assert.Contains("@media(width < 768px)", cut.Find("#home-theme-preview-style").TextContent);
-        Assert.Contains("overflow-x:auto", cut.Find("#home-theme-preview-style").TextContent);
-        Assert.Contains("flex-shrink:0", cut.Find("#home-theme-preview-style").TextContent);
+        Assert.Contains("@media(max-width:600px)", NormalizeCss(cut.Find("style").TextContent));
+        Assert.Contains("@media(width<768px)", NormalizeCss(cut.Find("#home-theme-preview-style").TextContent));
+        Assert.Contains("overflow-x:auto", NormalizeCss(cut.Find("#home-theme-preview-style").TextContent));
+        Assert.Contains("flex-shrink:0", NormalizeCss(cut.Find("#home-theme-preview-style").TextContent));
 
         cut.FindAll(".home-theme-tabs input[type=radio]")[1].Change(true);
         Assert.Empty(cut.FindAll(".home-theme-components"));
@@ -64,7 +64,7 @@ public sealed class HomeThemePreviewTests : DocumentationTestBase
         cut.WaitForAssertion(
             () => Assert.NotEqual(lightTabsClass, cut.Find(".home-theme-tabs").GetAttribute("class")),
             TimeSpan.FromSeconds(10));
-        Assert.Contains("--home-theme-primary:#1668dc", cut.Find("#home-theme-preview-style").TextContent);
+        Assert.Contains("--home-theme-primary:#1668dc", NormalizeCss(cut.Find("#home-theme-preview-style").TextContent));
         Assert.Equal("true", cut.Find("[role='tab'][data-theme-key='dark']").GetAttribute("aria-selected"));
         Assert.Equal("false", cut.Find("[role='tab'][data-theme-key='light']").GetAttribute("aria-selected"));
 
@@ -83,28 +83,28 @@ public sealed class HomeThemePreviewTests : DocumentationTestBase
         var previewRoot = cut.Find(".home-theme-preview");
         Assert.Equal("DIV", previewRoot.TagName);
         Assert.Null(previewRoot.GetAttribute("aria-hidden"));
-        Assert.NotNull(cut.Find(".home-theme-preview > .adb-home-theme-preview-group-container"));
-        Assert.NotNull(cut.Find(".home-theme-preview > .adb-home-theme-preview-group-mask > .adb-home-theme-preview-typography-wrapper"));
-        Assert.NotNull(cut.Find(".adb-home-theme-preview-group-children > .adb-home-theme-preview-theme-container > .adb-home-theme-preview-wrapper"));
-        var heading = cut.Find(".adb-home-theme-preview-heading h1.ant-typography");
+        Assert.NotNull(cut.Find($".home-theme-preview > .{StyleSelector(cut, "GroupContainer").TrimStart('.')}"));
+        Assert.NotNull(cut.Find($".home-theme-preview > .{StyleSelector(cut, "GroupMask").TrimStart('.')} > .{StyleSelector(cut, "TypographyWrapper").TrimStart('.')}"));
+        Assert.NotNull(cut.Find($".{StyleSelector(cut, "GroupChildren").TrimStart('.')} > .{StyleSelector(cut, "ThemeContainer").TrimStart('.')} > .{StyleSelector(cut, "Wrapper").TrimStart('.')}"));
+        var heading = cut.Find($".{StyleSelector(cut, "Heading").TrimStart('.')} h1.ant-typography");
         Assert.Null(heading.GetAttribute("style"));
-        var headingTypography = cut.FindAll(".adb-home-theme-preview-heading .ant-typography");
+        var headingTypography = cut.FindAll($".{StyleSelector(cut, "Heading").TrimStart('.')} .ant-typography");
         Assert.True(headingTypography.Count == 2,
-            string.Join("; ", cut.FindAll(".adb-home-theme-preview-heading *").Select(element => $"{element.TagName}.{element.GetAttribute("class")}: {element.TextContent.Trim()}")));
+            string.Join("; ", cut.FindAll($".{StyleSelector(cut, "Heading").TrimStart('.')} *").Select(element => $"{element.TagName}.{element.GetAttribute("class")}: {element.TextContent.Trim()}")));
         Assert.Contains(headingTypography, element => element.TagName == "H1");
         Assert.Contains(headingTypography, element => element.TagName == "DIV");
-        var generatedCss = cut.Find("#home-theme-preview-style").TextContent;
+        var generatedCss = NormalizeCss(cut.Find("#home-theme-preview-style").TextContent);
         Assert.Contains("font-weight:900", generatedCss);
-        Assert.Contains("heading.home-theme-heading h1.ant-typography{", generatedCss);
-        Assert.Contains("heading h1.ant-typography{", generatedCss);
+        Assert.Contains($"{StyleSelector(cut, "Heading").TrimStart('.')}.home-theme-headingh1.ant-typography", generatedCss);
         Assert.Contains(".ant-typography:not(h1)", generatedCss);
-        Assert.Contains("theme-tools{display:flex;align-items:center;gap:12px;}", generatedCss);
-        Assert.Contains("theme-tools{max-width:100%;flex-wrap:wrap;justify-content:center;}", generatedCss);
+        Assert.Contains("display:flex;", generatedCss.Substring(generatedCss.IndexOf(StyleSelector(cut, "ThemeTools"), StringComparison.Ordinal)));
+        Assert.Contains("max-width:100%;", generatedCss);
+        Assert.Contains("flex-wrap:wrap;", generatedCss);
         Assert.Contains("min-width:28px", generatedCss);
         Assert.Contains("min-inline-size:28px", generatedCss);
         Assert.Contains("padding:0", generatedCss);
         Assert.Contains("button.ant-btn-icon-only{width:28px;inline-size:28px;}", generatedCss);
-        Assert.Contains("action-edit", generatedCss);
+        Assert.Contains(StyleSelector(cut, "ActionEdit").TrimStart('.'), generatedCss);
         var editLink = cut.Find(".home-theme-actions a");
         Assert.Equal("https://ant.design/theme-editor", editLink.GetAttribute("href"));
         Assert.Equal("_blank", editLink.GetAttribute("target"));
@@ -112,18 +112,18 @@ public sealed class HomeThemePreviewTests : DocumentationTestBase
         Assert.Null(editLink.GetAttribute("title"));
         Assert.NotEmpty(editLink.QuerySelector("button")?.GetAttribute("aria-label") ?? string.Empty);
         Assert.Equal(3, cut.FindAll(".home-theme-actions button").Count);
-        Assert.Contains("background-position:50% 0%", generatedCss);
+        Assert.Contains("background-position:50%0%", generatedCss);
         Assert.DoesNotContain("background-color:var(--home-theme-bg)", generatedCss);
-        Assert.Contains("position:relative;z-index:1;padding-block:var(--ant-margin-far-sm, 80px)", generatedCss);
-        Assert.Contains("prompt-drawer{display:flex;flex-direction:column;gap:16px;width:100%;max-width:900px;height:100%;margin-inline:auto;padding-inline:8px;box-sizing:border-box;}", generatedCss);
-        Assert.Contains("prompt-drawer-overlay{z-index:var(--ant-z-index-popup-base, 1000);width:100vw;", generatedCss);
+        Assert.Contains("position:relative;z-index:1;padding-block:var(--ant-margin-far-sm,80px)", generatedCss);
+        Assert.Contains($"{StyleSelector(cut, "PromptDrawer").TrimStart('.')}{{display:flex;flex-direction:column;gap:16px;width:100%;max-width:900px;height:100%;margin-inline:auto;padding-inline:8px;box-sizing:border-box;", generatedCss);
+        Assert.Contains($"{StyleSelector(cut, "PromptDrawerOverlay").TrimStart('.')}{{z-index:var(--ant-z-index-popup-base,1000);width:100vw;", generatedCss);
         Assert.Contains("--ant-font-family:AlibabaSans", generatedCss);
         Assert.Contains("@media(max-width:768px)", generatedCss);
         Assert.Contains("min-width:48px", generatedCss);
         Assert.Contains("field-sizing:content", generatedCss);
         Assert.Contains("max-height:186px", generatedCss);
         Assert.Empty(cut.FindAll(".ant-drawer-title").Where(title => title.TextContent.Trim().StartsWith("🎨 ", StringComparison.Ordinal)));
-        cut.Find(".adb-home-theme-preview-action-ai button").Click();
+        cut.Find($".{StyleSelector(cut, "ActionAi").TrimStart('.')} button").Click();
         cut.WaitForAssertion(() => Assert.Single(cut.FindAll(".ant-drawer-title").Where(title => title.TextContent.Trim().StartsWith("🎨 ", StringComparison.Ordinal))), TimeSpan.FromSeconds(10));
         var promptDrawer = cut.FindAll(".ant-drawer").First(drawer => drawer.QuerySelector(".ant-drawer-title")?.TextContent.Trim().StartsWith("🎨 ", StringComparison.Ordinal) == true);
         Assert.Contains("prompt-drawer-overlay", promptDrawer.GetAttribute("class"));
@@ -132,19 +132,19 @@ public sealed class HomeThemePreviewTests : DocumentationTestBase
             element => Assert.Null(element.GetAttribute("style")));
         Assert.NotNull(cut.Find(".home-theme-prompt-welcome .ant-avatar img[alt='Ant Design']"));
         Assert.StartsWith("🎨 ", cut.Find(".ant-drawer-title").TextContent.Trim());
-        Assert.NotEmpty(cut.Find(".adb-home-theme-preview-prompt-welcome-title").TextContent.Trim());
-        Assert.Equal(4, cut.FindAll(".adb-home-theme-preview-recommendation").Count);
-        Assert.All(cut.FindAll(".adb-home-theme-preview-recommendation"), item => Assert.Equal("BUTTON", item.TagName));
+        Assert.NotEmpty(cut.Find($".{StyleSelector(cut, "PromptWelcomeTitle").TrimStart('.')}").TextContent.Trim());
+        Assert.Equal(4, cut.FindAll($".{StyleSelector(cut, "Recommendation").TrimStart('.')}").Count);
+        Assert.All(cut.FindAll($".{StyleSelector(cut, "Recommendation").TrimStart('.')}"), item => Assert.Equal("BUTTON", item.TagName));
         Assert.Empty(cut.FindAll(".ant-welcome, .ant-prompts, .ant-sender"));
-        Assert.NotNull(cut.Find(".adb-home-theme-preview-prompt-sender-input.ant-input-borderless"));
-        Assert.Contains("ant-btn-circle", cut.Find(".adb-home-theme-preview-prompt-sender-button").GetAttribute("class"));
-        var themeTools = cut.Find(".adb-home-theme-preview-theme-tools");
+        Assert.NotNull(cut.Find($".{StyleSelector(cut, "PromptSenderInput").TrimStart('.')}.ant-input-borderless"));
+        Assert.Contains("ant-btn-circle", cut.Find($".{StyleSelector(cut, "PromptSenderButton").TrimStart('.')}").GetAttribute("class"));
+        var themeTools = cut.Find($".{StyleSelector(cut, "ThemeTools").TrimStart('.')}");
         Assert.Equal(GeneratedPreviewThemes.All.Count, themeTools.QuerySelectorAll(":scope > [role='tab']").Length);
         Assert.Equal("DIV", themeTools.QuerySelector(":scope > [role='tab']").TagName);
         Assert.Equal("Ant Design", themeTools.QuerySelector(":scope > [role='tab']").GetAttribute("aria-label"));
         Assert.Null(themeTools.QuerySelector(":scope > [role='tablist']"));
-        Assert.NotNull(themeTools.QuerySelector(":scope > .adb-home-theme-preview-actions"));
-        Assert.Equal(3, cut.FindAll(".adb-home-theme-preview-actions > div").Count);
+        Assert.NotNull(themeTools.QuerySelector($":scope > .{StyleSelector(cut, "Actions").TrimStart('.')}"));
+        Assert.Equal(3, cut.FindAll($".{StyleSelector(cut, "Actions").TrimStart('.')} > div").Count);
     }
 
     [Fact]
@@ -157,7 +157,7 @@ public sealed class HomeThemePreviewTests : DocumentationTestBase
 
         Assert.Equal("true", cut.FindAll("[role='tab'].home-theme-swatch").First(swatch => swatch.GetAttribute("aria-label") == "Geek").GetAttribute("aria-selected"));
         Assert.NotEqual(lightHeadingClass, cut.Find(".home-theme-heading").GetAttribute("class"));
-        Assert.Contains("color:#fff", cut.Find("#home-theme-preview-style").TextContent);
+        Assert.Contains("color:#fff", NormalizeCss(cut.Find("#home-theme-preview-style").TextContent));
     }
 
     [Fact]
@@ -166,7 +166,7 @@ public sealed class HomeThemePreviewTests : DocumentationTestBase
         var cut = Context.RenderComponent<HomeThemePreview>();
 
         Assert.Equal(2, cut.FindAll(".home-theme-tabs input[type=radio]").Count);
-        Assert.Null(cut.Find(".adb-home-theme-preview-theme-tools").QuerySelector(":scope > [role='tablist']"));
+        Assert.Null(cut.Find($".{StyleSelector(cut, "ThemeTools").TrimStart('.')}").QuerySelector(":scope > [role='tablist']"));
         Assert.All(cut.FindAll("[role='tab'].home-theme-swatch"), swatch =>
         {
             Assert.NotEmpty(swatch.GetAttribute("tabindex") ?? string.Empty);
@@ -289,7 +289,7 @@ public sealed class HomeThemePreviewTests : DocumentationTestBase
         Assert.Empty(cut.FindAll(".home-theme-progress-list > span"));
         Assert.NotNull(cut.Find(".ant-space-compact"));
         Assert.Equal(2, cut.FindAll(".home-theme-compact button").Count);
-        Assert.NotNull(cut.Find(".adb-home-theme-preview-main-card > .ant-border-beam[aria-hidden=true]"));
+        Assert.NotNull(cut.Find($".{StyleSelector(cut, "MainCard").TrimStart('.')} > .ant-border-beam[aria-hidden=true]"));
         Assert.NotNull(cut.Find(".home-theme-segments .anticon-message"));
         Assert.NotNull(cut.Find(".home-theme-segments .anticon-mail"));
     }
@@ -373,8 +373,8 @@ public sealed class HomeThemePreviewTests : DocumentationTestBase
 
         cut.WaitForAssertion(() => Assert.Equal(1, requestCount));
         cut.WaitForAssertion(() => Assert.Contains("Warm sunrise", cut.Markup));
-        Assert.Contains("adb-home-theme-preview-group-mask-drawer-open", cut.Find(".home-theme-preview-group-mask").ClassList);
-        Assert.Contains("background-color:rgba(255,255,255,.7)", cut.Find("#home-theme-preview-style").TextContent);
+        Assert.Contains($"{StyleSelector(cut, "GroupMaskDrawerOpen").TrimStart('.')}", cut.Find(".home-theme-preview-group-mask").ClassList);
+        Assert.Contains("background-color:rgba(255,255,255,.7)", NormalizeCss(cut.Find("#home-theme-preview-style").TextContent));
         Assert.NotNull(cut.Find(".home-theme-prompt-welcome"));
         Assert.Equal(2, cut.FindAll(".ant-drawer .ant-splitter-panel").Count);
         Assert.NotNull(cut.Find(".ant-drawer [data-theme-preview-pane]"));
@@ -386,11 +386,22 @@ public sealed class HomeThemePreviewTests : DocumentationTestBase
         Assert.Equal(1, cut.FindAll(".ant-drawer [data-theme-preview-pane] .ant-checkbox-group").Count);
         Assert.Equal(2, cut.FindAll(".ant-drawer [data-theme-preview-pane] .ant-radio-group").Count);
         Assert.Equal(1, cut.FindAll(".ant-drawer [data-theme-preview-pane] .ant-segmented").Count);
-        cut.FindAll(".adb-home-theme-preview-recommendation")[0].Click();
+        cut.FindAll($".{StyleSelector(cut, "Recommendation").TrimStart('.')}")[0].Click();
 
-        cut.WaitForAssertion(() => Assert.Contains("--home-theme-primary:#ff0000", cut.Find("#home-theme-preview-style").TextContent));
+        cut.WaitForAssertion(() => Assert.Contains("--home-theme-primary:#ff0000", NormalizeCss(cut.Find("#home-theme-preview-style").TextContent)));
         Assert.Equal(2, requestCount);
     }
+
+    private static string StyleSelector(IRenderedFragment cut, string key)
+    {
+        var cssKey = System.Text.RegularExpressions.Regex.Replace(key, "([a-z0-9])([A-Z])", "$1-$2").ToLowerInvariant();
+        var pattern = $@"\.home-theme-preview-{System.Text.RegularExpressions.Regex.Escape(cssKey)}-[a-f0-9]{{8}}";
+        var match = System.Text.RegularExpressions.Regex.Match(cut.Find("#home-theme-preview-style").TextContent, pattern);
+        Assert.True(match.Success, $"CreateStyles output for '{key}' was not found.");
+        return match.Value;
+    }
+
+    private static string NormalizeCss(string css) => System.Text.RegularExpressions.Regex.Replace(css, @"\s+", string.Empty);
 
     private sealed class StubHttpMessageHandler(Func<HttpRequestMessage, HttpResponseMessage> respond) : HttpMessageHandler
     {

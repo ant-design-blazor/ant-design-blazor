@@ -1,4 +1,5 @@
 @using AntDesign.Icons
+@using AntDesign.Theming
 
 <Flex Direction="FlexDirection.Vertical" Gap="FlexGap.Medium">
     <Select TItemValue="string" TItem="string" DataSource="@_cities" ItemValue="city => city" ItemLabel="city => city"
@@ -11,13 +12,13 @@
         <PrefixIcon><MehOutlined /></PrefixIcon>
     </Select>
 </Flex>
-<style>@((MarkupString)_sheet.CssText)</style>
+<style>@((MarkupString)_sheet.Css)</style>
 
 @code {
     private static readonly string[] _cities = { "GuangZhou", "ShenZhen" };
-    private static readonly CssStyleSheet _sheet = CssInJs.CreateStyles("select-semantic-demo", new Dictionary<string, object>
+    private static readonly StyleSheetResult _sheet = new StyleFactory().CreateStyles("select-semantic-demo", new ThemeContext(new ThemeConfig()), _ => new
     {
-        ["root"] = new Dictionary<string, object> { ["borderRadius"] = 8, ["width"] = 300 }
+        root = new { borderRadius = 8, width = 300 }
     });
     private readonly IReadOnlyDictionary<string, string> _classes = new Dictionary<string, string> { ["root"] = _sheet["root"] };
     private readonly IReadOnlyDictionary<string, string> _styles = new Dictionary<string, string>

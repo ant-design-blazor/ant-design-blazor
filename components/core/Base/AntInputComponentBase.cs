@@ -34,6 +34,7 @@ namespace AntDesign
         private bool _shouldGenerateFieldNames;
         private bool _hasInitializedParameters;
         private bool _hasExplicitSizeParameter;
+        private bool? _disabled;
 
         private Action<object, TValue> _setValueDelegate;
 
@@ -47,6 +48,13 @@ namespace AntDesign
 
         [CascadingParameter(Name = "FormItem")]
         protected IFormItem FormItem { get; set; }
+
+        /// <summary>Whether the input is disabled, including the enclosing Form disabled state.</summary>
+        public virtual bool Disabled
+        {
+            get => _disabled ?? FormDisabled;
+            set => _disabled = value;
+        }
 
         [CascadingParameter] private EditContext? CascadedEditContext { get; set; }
 

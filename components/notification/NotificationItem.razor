@@ -2,8 +2,9 @@
 @inherits NotificationBase
 
 <div @attributes="GetRootAttributes()" id="@Config.Key"
-     class="@GetSemanticClass("root", $"{ClassPrefix}-notice {(Config.Closable == false ? null : $"{ClassPrefix}-notice-closable")} {GetClassName()}")"
+     class="@GetSemanticClass("root", $"{ClassPrefix}-notice {(Config.Closable == false ? null : $"{ClassPrefix}-notice-closable")} {(StackEnabled && NotificationIndex < StackThreshold ? $"{ClassPrefix}-notice-stack-in-threshold" : null)} {GetClassName()}")"
      style="@GetSemanticStyle("root", GetStyle())"
+     data-notification-index="@GetNotificationIndex()"
      @onclick="OnClick"
      @onmouseenter="HandleMouseEnter"
      @onmouseleave="HandleMouseLeave"

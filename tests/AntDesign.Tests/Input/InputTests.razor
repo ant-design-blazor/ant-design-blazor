@@ -215,6 +215,31 @@
     }
 
     [Fact]
+    public void Input_allow_clear_config_sets_accessibility_and_disables_clearing()
+    {
+        RenderFragment clearIcon = builder => builder.AddContent(0, "custom-clear");
+        var config = new AllowClearConfig
+        {
+            ClearIcon = clearIcon,
+            Disabled = true,
+            Label = "Clear input value",
+            TabIndex = -1
+        };
+        var value = "selected";
+        var cut = Render<AntDesign.Input<string>>(@<AntDesign.Input TValue="string"
+                                                                    @bind-Value="value"
+                                                                    AllowClearOptions="@config" />);
+
+        var clearButton = cut.Find("span.ant-input-clear-icon");
+        clearButton.GetAttribute("aria-label").Should().Be("Clear input value");
+        clearButton.GetAttribute("aria-disabled").Should().Be("true");
+        clearButton.GetAttribute("tabindex").Should().Be("-1");
+        clearButton.TextContent.Should().Contain("custom-clear");
+        clearButton.Click();
+        value.Should().Be("selected");
+    }
+
+    [Fact]
     public void Input_default_change()
     {
         //Arrange
@@ -328,6 +353,7 @@
     {
         JSInterop.Setup<AntDesign.JsInterop.Window>(JSInteropConstants.GetWindow)
 			.SetResult(new AntDesign.JsInterop.Window());
+        JSInterop.SetupVoid("AntDesign.interop.formHelper.animateHelp", _ => true).SetVoidResult();
         TestModel model  = new();
         Input<int> input=null; 
         var cut = Render<AntDesign.Form<TestModel>>(

@@ -16,14 +16,14 @@
                             Disabled="Disabled"
                             Placement="@Placement"
                             Direction="@Direction"
-                            Trigger="new[] { Trigger.Click }"
+                            Trigger="@ShowActionTriggers"
                             DestroyOnHidden="@DestroyPopupOnHidden"
                             ClickIgnoreSelector="@($".{ClassPrefix}-selection-item-remove, .{ClassPrefix}-clear, .ant-tag-close-icon")"
                             HiddenMode
                             ImmediateOpenWidthMode="@ImmediatePopupWidthMode"
                             ImmediateOpenWidth="@ImmediatePopupWidth"
                             ImmediateOpenMaxWidth="@ImmediatePopupMaxWidth"
-                            ImmediateOpenOnPointerDown
+                            ImmediateOpenOnPointerDown="@(Open != false && ShowActionTriggers.Contains(Trigger.Click))"
                             ComplexAutoCloseAndVisible="@(!KeepDropdownOpen)"
                             BoundaryAdjustMode="@BoundaryAdjustMode"
                             OnBeforeVisibleChange="@OnOverlayBeforeVisibleChangeAsync"
@@ -33,10 +33,12 @@
                             PopupContainerSelector="@PopupContainerSelector"
                             Unbound="@(!UseChildContentAsTrigger || TriggerContent == null? (RenderFragment<ForwardRef>)RenderTriggerContent : null)"
                             ChildContent="@(UseChildContentAsTrigger && Unbound == null? TriggerContent : null)"
+                            TriggerCls="@TriggerClassName"
                             OverlayClassName="@OverlayClassName"
                             OverlayDisplayStyle="block"
                             UseCssZIndex
                             OverlayStyle="@(GetSemanticStyle("popup.root", _dropdownStyle))"
+                            PreventDefaultKeysWhenVisible="@PreventDefaultKeysWhenVisible"
                             GetPopupContainer="@GetPopupContainer"
                             OverlayEnterCls="ant-slide-up-enter ant-slide-up-enter-active ant-slide-up">
                 <Overlay>

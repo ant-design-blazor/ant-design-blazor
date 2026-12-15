@@ -1,5 +1,6 @@
 ﻿@using AntDesign.JsInterop
 @using AntDesign.Docs.Services
+@using AntDesign.Theming
 @using System.Globalization
 @implements IDisposable
 @implements IAsyncDisposable
@@ -108,7 +109,7 @@
     </style>
 </div>
 
-<style>@((MarkupString)_styles.CssText)</style>
+<style>@((MarkupString)_styles.Css)</style>
 
 @inject InteropService InteropService
 @inject IJSRuntime JS
@@ -118,104 +119,312 @@
 
 @code {
 
-    private static readonly CssStyleSheet _styles = CssInJs.CreateStyles("docs-code-box", new System.Collections.Generic.Dictionary<string, object>
-    {
-        ["root"] = new System.Collections.Generic.Dictionary<string, object>
-        {
-            ["position"] = "relative", ["display"] = "inline-block", ["width"] = "100%", ["margin"] = "0 0 16px", ["backgroundColor"] = "#fff",
-            ["border"] = "1px solid rgba(0, 0, 0, 0.06)", ["borderRadius"] = 2, ["transition"] = "all 0.2s",
-            ["& .code-box-title, & .code-box-title a, & .code-box-demo"] = new System.Collections.Generic.Dictionary<string, object> { ["background"] = "#fff" },
-            ["& .code-box-title, & .code-box-title a"] = new System.Collections.Generic.Dictionary<string, object> { ["color"] = "rgba(0, 0, 0, 0.85)" },
-            ["& .code-box-demo"] = new System.Collections.Generic.Dictionary<string, object> { ["padding"] = "42px 24px 50px", ["color"] = "var(--ant-color-text)", ["borderBottom"] = "1px solid rgba(0, 0, 0, 0.06)" },
-            // Match React's demo wrapper: fixed-width examples scroll locally,
-            // rather than widening the entire component documentation page.
-            ["& .code-box-demo > .demo"] = new System.Collections.Generic.Dictionary<string, object> { ["overflow"] = "auto" },
-            // The vertical List layout intentionally lets its action row extend
-            // into the demo's horizontal padding, as it does in the React docs.
-            // The generic scroll wrapper clips that final few pixels on narrow screens.
-            ["& .code-box-demo:has(.ant-list-vertical) > .demo"] = new System.Collections.Generic.Dictionary<string, object> { ["overflow"] = "visible" },
-            // Typography's editable heading input is shifted left to align its
-            // text with the static heading. Keep that leading border outside
-            // the demo viewport instead of clipping it at the scroll wrapper.
-            ["&:has(.ant-typography-edit-content) .code-box-demo, &:has(.ant-typography-edit-content) .code-box-demo > .demo"] = new System.Collections.Generic.Dictionary<string, object> { ["overflow"] = "visible" },
-            ["&[id^='components-grid-demo-'] .code-box-demo .ant-row > div"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["minHeight"] = 30, ["marginTop"] = 8, ["marginBottom"] = 8, ["color"] = "#fff", ["textAlign"] = "center", ["borderRadius"] = 0
-            },
-            ["&[id^='components-grid-demo-'] .code-box-demo .ant-row > div:not(.gutter-row)"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["paddingTop"] = 16, ["paddingBottom"] = 16, ["backgroundColor"] = "#1677ff"
-            },
-            ["&[id^='components-grid-demo-'] .code-box-demo .ant-row > div:not(.gutter-row):nth-child(2n + 1)"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["backgroundColor"] = "rgba(22, 119, 255, 0.75)"
-            },
-            ["&[id^='components-grid-demo-'] .code-box-demo .ant-row > div.gutter-row"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["marginTop"] = 0, ["marginBottom"] = 0
-            },
-            ["&[id='components-grid-demo-playground'] .code-box-demo .ant-row > div"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["marginTop"] = 0, ["marginBottom"] = 0
-            },
-            ["& iframe"] = new System.Collections.Generic.Dictionary<string, object> { ["width"] = "100%", ["border"] = 0 },
-            ["& .markdown pre"] = new System.Collections.Generic.Dictionary<string, object> { ["margin"] = "0.5em 0", ["padding"] = "6px 12px" },
-            ["& .markdown pre code"] = new System.Collections.Generic.Dictionary<string, object> { ["margin"] = 0, ["background"] = "#f5f5f5" },
-            ["& .code-box-meta.markdown"] = new System.Collections.Generic.Dictionary<string, object> { ["position"] = "relative", ["width"] = "100%", ["fontSize"] = 14, ["borderRadius"] = "0 0 2px 2px", ["transition"] = "background-color 0.4s" },
-            ["& .code-box-meta blockquote"] = new System.Collections.Generic.Dictionary<string, object> { ["lineHeight"] = 1.5 },
-            ["& .code-box-meta h4, & section.code-box-meta p"] = new System.Collections.Generic.Dictionary<string, object> { ["margin"] = 0 },
-            ["& .code-box-meta > p"] = new System.Collections.Generic.Dictionary<string, object> { ["width"] = "100%", ["margin"] = "0.5em 0", ["paddingRight"] = 25, ["fontSize"] = 12, ["wordBreak"] = "break-word" },
-            [".ant-row-rtl & .code-box-meta > p"] = new System.Collections.Generic.Dictionary<string, object> { ["paddingRight"] = 0, ["paddingLeft"] = 25 },
-            ["& .code-box-title"] = new System.Collections.Generic.Dictionary<string, object> { ["position"] = "absolute", ["top"] = -14, ["marginLeft"] = 16, ["padding"] = "1px 8px", ["color"] = "#777", ["borderRadius"] = "6px 6px 0 0", ["transition"] = "background-color 0.4s" },
-            [".ant-row-rtl & .code-box-title"] = new System.Collections.Generic.Dictionary<string, object> { ["marginRight"] = 16, ["marginLeft"] = 0, ["borderRadius"] = "6px 0 0 6px" },
-            ["& .code-box-title a, & .code-box-title a:hover"] = new System.Collections.Generic.Dictionary<string, object> { ["color"] = "rgba(0, 0, 0, 0.85)", ["fontWeight"] = 500, ["fontSize"] = 14 },
-            ["& .code-box-description"] = new System.Collections.Generic.Dictionary<string, object> { ["padding"] = "18px 24px 12px" },
-            ["& a.edit-button"] = new System.Collections.Generic.Dictionary<string, object> { ["position"] = "absolute", ["top"] = 7, ["right"] = -16, ["paddingRight"] = 6, ["fontSize"] = 12, ["textDecoration"] = "none", ["background"] = "inherit", ["transform"] = "scale(0.9)" },
-            ["& a.edit-button .anticon"] = new System.Collections.Generic.Dictionary<string, object> { ["color"] = "rgba(0, 0, 0, 0.45)", ["transition"] = "all 0.3s" },
-            ["& a.edit-button .anticon:hover"] = new System.Collections.Generic.Dictionary<string, object> { ["color"] = "rgba(0, 0, 0, 0.85)" },
-            [".ant-row.ant-row-rtl & a.edit-button"] = new System.Collections.Generic.Dictionary<string, object> { ["right"] = "auto", ["left"] = -22, ["marginRight"] = 0, ["paddingRight"] = 8, ["paddingLeft"] = 6 },
-            ["& .code-expand-icon"] = new System.Collections.Generic.Dictionary<string, object> { ["cursor"] = "pointer" },
-            ["& .code-expand-icon-show, & .code-expand-icon-hide"] = new System.Collections.Generic.Dictionary<string, object> { ["position"] = "absolute", ["top"] = 0, ["left"] = 0, ["width"] = "100%", ["maxWidth"] = "100%", ["margin"] = 0, ["boxShadow"] = "none", ["transition"] = "all 0.4s", ["userSelect"] = "none" },
-            [".ant-row-rtl & .code-expand-icon-show, .ant-row-rtl & .code-expand-icon-hide"] = new System.Collections.Generic.Dictionary<string, object> { ["right"] = 0, ["left"] = "auto" },
-            ["& .code-expand-icon-show"] = new System.Collections.Generic.Dictionary<string, object> { ["opacity"] = 0.55, ["pointerEvents"] = "auto" },
-            ["& .code-expand-icon-show:hover, & .code-expand-icon.ant-tooltip-open .code-expand-icon-show"] = new System.Collections.Generic.Dictionary<string, object> { ["opacity"] = 1 },
-            ["& .code-expand-icon-hide"] = new System.Collections.Generic.Dictionary<string, object> { ["opacity"] = 0, ["pointerEvents"] = "none" },
-            ["& .code-box-actions"] = new System.Collections.Generic.Dictionary<string, object> { ["display"] = "flex", ["justifyContent"] = "center", ["padding"] = "12px 0", ["borderTop"] = "1px dashed rgba(0, 0, 0, 0.06)", ["opacity"] = 0.7, ["transition"] = "opacity 0.3s" },
-            ["& .code-box-actions:hover"] = new System.Collections.Generic.Dictionary<string, object> { ["opacity"] = 1 },
-            ["& .code-box-actions > .code-box-code-action"] = new System.Collections.Generic.Dictionary<string, object> { ["position"] = "relative", ["display"] = "flex", ["alignItems"] = "center", ["width"] = 16, ["height"] = 16, ["marginLeft"] = 16, ["color"] = "rgba(0, 0, 0, 0.45)", ["cursor"] = "pointer", ["transition"] = "all 0.24s" },
-            [".ant-row-rtl & .code-box-actions > .code-box-code-action"] = new System.Collections.Generic.Dictionary<string, object> { ["marginRight"] = 16, ["marginLeft"] = 0 },
-            ["& .code-box-actions > .code-box-code-action:first-child"] = new System.Collections.Generic.Dictionary<string, object> { ["marginLeft"] = 0 },
-            [".ant-row-rtl & .code-box-actions > .code-box-code-action:first-child"] = new System.Collections.Generic.Dictionary<string, object> { ["marginRight"] = 0 },
-            ["& .code-box-actions > .code-box-code-action:hover"] = new System.Collections.Generic.Dictionary<string, object> { ["color"] = "rgba(0, 0, 0, 0.85)" },
-            ["& .code-box-code-copy"] = new System.Collections.Generic.Dictionary<string, object> { ["width"] = 14, ["height"] = 14, ["fontSize"] = 14, ["textAlign"] = "center", ["background"] = "#fff", ["cursor"] = "pointer", ["transition"] = "transform 0.24s" },
-            ["& .code-box-code-copy:hover"] = new System.Collections.Generic.Dictionary<string, object> { ["transform"] = "scale(1.2)" },
-            ["& .code-box-code-copy.anticon-check"] = new System.Collections.Generic.Dictionary<string, object> { ["color"] = "#52c41a !important", ["fontWeight"] = "bold" },
-            ["& .highlight-wrapper"] = new System.Collections.Generic.Dictionary<string, object> { ["display"] = "none", ["overflow"] = "auto", ["borderRadius"] = "0 0 2px 2px" },
-            ["& .highlight-wrapper-expand"] = new System.Collections.Generic.Dictionary<string, object> { ["display"] = "block" },
-            ["& .highlight"] = new System.Collections.Generic.Dictionary<string, object> { ["position"] = "relative" },
-            ["& .highlight .ant-tabs-nav-list"] = new System.Collections.Generic.Dictionary<string, object> { ["margin"] = "0 auto" },
-            ["& .highlight pre"] = new System.Collections.Generic.Dictionary<string, object> { ["margin"] = 0, ["padding"] = 0, ["background"] = "#fff" },
-            ["& .highlight:not(:first-child)"] = new System.Collections.Generic.Dictionary<string, object> { ["borderTop"] = "1px dashed rgba(0, 0, 0, 0.06)" },
-            ["& pre"] = new System.Collections.Generic.Dictionary<string, object> { ["width"] = "auto", ["margin"] = 0 },
-            ["& pre code"] = new System.Collections.Generic.Dictionary<string, object> { ["background"] = "#fff", ["border"] = "none" },
-            ["& .highlight-wrapper:hover .code-box-code-copy"] = new System.Collections.Generic.Dictionary<string, object> { ["opacity"] = 1 },
-            ["&:target"] = new System.Collections.Generic.Dictionary<string, object> { ["border"] = "1px solid var(--ant-primary-color)" },
-            ["[data-theme='dark'] &"] = new System.Collections.Generic.Dictionary<string, object> { ["background"] = "#141414", ["borderColor"] = "#303030" },
-            ["[data-theme='dark'] & .code-box-title, [data-theme='dark'] & .code-box-title a, [data-theme='dark'] & .code-box-demo, [data-theme='dark'] & .code-box-meta"] = new System.Collections.Generic.Dictionary<string, object> { ["background"] = "#141414", ["color"] = "rgba(255, 255, 255, 0.85)" },
-            ["[data-theme='dark'] & .code-box-demo"] = new System.Collections.Generic.Dictionary<string, object> { ["borderBottomColor"] = "rgba(255, 255, 255, 0.12)" },
-            ["[data-theme='dark'] & .code-box-actions"] = new System.Collections.Generic.Dictionary<string, object> { ["borderTopColor"] = "rgba(255, 255, 255, 0.12)" },
-            ["[data-theme='dark'] & .code-box-code-copy"] = new System.Collections.Generic.Dictionary<string, object> { ["background"] = "#141414" },
-            ["[data-theme='dark'] & .code-box-title, [data-theme='dark'] & .code-box-title a"] = new System.Collections.Generic.Dictionary<string, object> { ["color"] = "rgba(255, 255, 255, 0.85)", ["background"] = "#141414" },
-            ["[data-theme='dark'] & .code-box-title a.edit-button, [data-theme='dark'] & .code-box-title a.edit-button .anticon"] = new System.Collections.Generic.Dictionary<string, object> { ["color"] = "rgba(255, 255, 255, 0.45)" },
-            ["[data-theme='dark'] & .code-box-title a.edit-button:hover, [data-theme='dark'] & .code-box-title a.edit-button:hover .anticon"] = new System.Collections.Generic.Dictionary<string, object> { ["color"] = "rgba(255, 255, 255, 0.85)" },
-            ["[data-theme='dark'] & .markdown pre code"] = new System.Collections.Generic.Dictionary<string, object> { ["background"] = "#262626" },
-            ["[data-theme='dark'] & .markdown pre"] = new System.Collections.Generic.Dictionary<string, object> { ["margin"] = "0.5em 0", ["padding"] = "6px 12px" },
-            ["[data-theme='dark'] & .code-expand-icon-show"] = new System.Collections.Generic.Dictionary<string, object> { ["opacity"] = 0.45 },
-            ["[data-theme='dark'] & .code-expand-icon-show:hover"] = new System.Collections.Generic.Dictionary<string, object> { ["opacity"] = 0.65 },
-            ["[data-theme='dark'] & .code-box-actions > .code-box-code-action"] = new System.Collections.Generic.Dictionary<string, object> { ["color"] = "rgba(255, 255, 255, 0.45)" },
-            ["[data-theme='dark'] & .code-box-actions > .code-box-code-action:hover"] = new System.Collections.Generic.Dictionary<string, object> { ["color"] = "rgba(255, 255, 255, 0.85)" }
-        }
-    });
+    private static readonly StyleSheetResult _styles = new StyleFactory().CreateStyles("docs-code-box", new ThemeContext(new ThemeConfig()), _ => new {
+                root = new {
+                    position = "relative",
+                    display = "inline-block",
+                    width = "100%",
+                    margin = "0 0 16px",
+                    backgroundColor = "#fff",
+                    border = "1px solid rgba(0, 0, 0, 0.06)",
+                    borderRadius = 2,
+                    transition = "all 0.2s",
+                    rule0 = CssStyleRule.Selector("& .code-box-title, & .code-box-title a, & .code-box-demo", new {
+                                background = "#fff"
+                            }),
+                    rule1 = CssStyleRule.Selector("& .code-box-title, & .code-box-title a", new {
+                                color = "rgba(0, 0, 0, 0.85)"
+                            }),
+                    rule2 = CssStyleRule.Selector("& .code-box-demo", new {
+                                padding = "42px 24px 50px",
+                                color = "var(--ant-color-text)",
+                                borderBottom = "1px solid rgba(0, 0, 0, 0.06)"
+                            }),
+                    // Match React's demo wrapper: fixed-width examples scroll locally,
+                    // rather than widening the entire component documentation page.
+                    rule3 = CssStyleRule.Selector("& .code-box-demo > .demo", new {
+                                overflow = "auto"
+                            }),
+                    // The vertical List layout intentionally lets its action row extend
+                    // into the demo's horizontal padding, so it must not be clipped.
+                    rule4 = CssStyleRule.Selector("& .code-box-demo:has(.ant-list-vertical) > .demo", new {
+                                overflow = "visible"
+                            }),
+                    // Typography's editable heading input is shifted left to align its
+                    // text with the static heading. Keep its leading border visible.
+                    rule5 = CssStyleRule.Selector("&:has(.ant-typography-edit-content) .code-box-demo, &:has(.ant-typography-edit-content) .code-box-demo > .demo", new {
+                                overflow = "visible"
+                            }),
+                    rule6 = CssStyleRule.Selector("&[id^='components-grid-demo-'] .code-box-demo .ant-row > div", new {
+                                minHeight = 30,
+                                marginTop = 8,
+                                marginBottom = 8,
+                                color = "#fff",
+                                textAlign = "center",
+                                borderRadius = 0
+                            }),
+                    rule7 = CssStyleRule.Selector("&[id^='components-grid-demo-'] .code-box-demo .ant-row > div:not(.gutter-row)", new {
+                                paddingTop = 16,
+                                paddingBottom = 16,
+                                backgroundColor = "#1677ff"
+                            }),
+                    rule8 = CssStyleRule.Selector("&[id^='components-grid-demo-'] .code-box-demo .ant-row > div:not(.gutter-row):nth-child(2n + 1)", new {
+                                backgroundColor = "rgba(22, 119, 255, 0.75)"
+                            }),
+                    rule9 = CssStyleRule.Selector("&[id^='components-grid-demo-'] .code-box-demo .ant-row > div.gutter-row", new {
+                                marginTop = 0,
+                                marginBottom = 0
+                            }),
+                    rule10 = CssStyleRule.Selector("&[id='components-grid-demo-playground'] .code-box-demo .ant-row > div", new {
+                                marginTop = 0,
+                                marginBottom = 0
+                            }),
+                    rule11 = CssStyleRule.Selector("& iframe", new {
+                                width = "100%",
+                                border = 0
+                            }),
+                    rule12 = CssStyleRule.Selector("& .markdown pre", new {
+                                margin = "0.5em 0",
+                                padding = "6px 12px"
+                            }),
+                    rule13 = CssStyleRule.Selector("& .markdown pre code", new {
+                                margin = 0,
+                                background = "#f5f5f5"
+                            }),
+                    rule14 = CssStyleRule.Selector("& .code-box-meta.markdown", new {
+                                position = "relative",
+                                width = "100%",
+                                fontSize = 14,
+                                borderRadius = "0 0 2px 2px",
+                                transition = "background-color 0.4s"
+                            }),
+                    rule15 = CssStyleRule.Selector("& .code-box-meta blockquote", new {
+                                lineHeight = 1.5
+                            }),
+                    rule16 = CssStyleRule.Selector("& .code-box-meta h4, & section.code-box-meta p", new {
+                                margin = 0
+                            }),
+                    rule17 = CssStyleRule.Selector("& .code-box-meta > p", new {
+                                width = "100%",
+                                margin = "0.5em 0",
+                                paddingRight = 25,
+                                fontSize = 12,
+                                wordBreak = "break-word"
+                            }),
+                    rule18 = CssStyleRule.Selector(".ant-row-rtl & .code-box-meta > p", new {
+                                paddingRight = 0,
+                                paddingLeft = 25
+                            }),
+                    rule19 = CssStyleRule.Selector("& .code-box-title", new {
+                                position = "absolute",
+                                top = -14,
+                                marginLeft = 16,
+                                padding = "1px 8px",
+                                color = "#777",
+                                borderRadius = "6px 6px 0 0",
+                                transition = "background-color 0.4s"
+                            }),
+                    rule20 = CssStyleRule.Selector(".ant-row-rtl & .code-box-title", new {
+                                marginRight = 16,
+                                marginLeft = 0,
+                                borderRadius = "6px 0 0 6px"
+                            }),
+                    rule21 = CssStyleRule.Selector("& .code-box-title a, & .code-box-title a:hover", new {
+                                color = "rgba(0, 0, 0, 0.85)",
+                                fontWeight = 500,
+                                fontSize = 14
+                            }),
+                    rule22 = CssStyleRule.Selector("& .code-box-description", new {
+                                padding = "18px 24px 12px"
+                            }),
+                    rule23 = CssStyleRule.Selector("& a.edit-button", new {
+                                position = "absolute",
+                                top = 7,
+                                right = -16,
+                                paddingRight = 6,
+                                fontSize = 12,
+                                textDecoration = "none",
+                                background = "inherit",
+                                transform = "scale(0.9)"
+                            }),
+                    rule24 = CssStyleRule.Selector("& a.edit-button .anticon", new {
+                                color = "rgba(0, 0, 0, 0.45)",
+                                transition = "all 0.3s"
+                            }),
+                    rule25 = CssStyleRule.Selector("& a.edit-button .anticon:hover", new {
+                                color = "rgba(0, 0, 0, 0.85)"
+                            }),
+                    rule26 = CssStyleRule.Selector(".ant-row.ant-row-rtl & a.edit-button", new {
+                                right = "auto",
+                                left = -22,
+                                marginRight = 0,
+                                paddingRight = 8,
+                                paddingLeft = 6
+                            }),
+                    rule27 = CssStyleRule.Selector("& .code-expand-icon", new {
+                                cursor = "pointer"
+                            }),
+                    rule28 = CssStyleRule.Selector("& .code-expand-icon-show, & .code-expand-icon-hide", new {
+                                position = "absolute",
+                                top = 0,
+                                left = 0,
+                                width = "100%",
+                                maxWidth = "100%",
+                                margin = 0,
+                                boxShadow = "none",
+                                transition = "all 0.4s",
+                                userSelect = "none"
+                            }),
+                    rule29 = CssStyleRule.Selector(".ant-row-rtl & .code-expand-icon-show, .ant-row-rtl & .code-expand-icon-hide", new {
+                                right = 0,
+                                left = "auto"
+                            }),
+                    rule30 = CssStyleRule.Selector("& .code-expand-icon-show", new {
+                                opacity = 0.55,
+                                pointerEvents = "auto"
+                            }),
+                    rule31 = CssStyleRule.Selector("& .code-expand-icon-show:hover, & .code-expand-icon.ant-tooltip-open .code-expand-icon-show", new {
+                                opacity = 1
+                            }),
+                    rule32 = CssStyleRule.Selector("& .code-expand-icon-hide", new {
+                                opacity = 0,
+                                pointerEvents = "none"
+                            }),
+                    rule33 = CssStyleRule.Selector("& .code-box-actions", new {
+                                display = "flex",
+                                justifyContent = "center",
+                                padding = "12px 0",
+                                borderTop = "1px dashed rgba(0, 0, 0, 0.06)",
+                                opacity = 0.7,
+                                transition = "opacity 0.3s"
+                            }),
+                    rule34 = CssStyleRule.Selector("& .code-box-actions:hover", new {
+                                opacity = 1
+                            }),
+                    rule35 = CssStyleRule.Selector("& .code-box-actions > .code-box-code-action", new {
+                                position = "relative",
+                                display = "flex",
+                                alignItems = "center",
+                                width = 16,
+                                height = 16,
+                                marginLeft = 16,
+                                color = "rgba(0, 0, 0, 0.45)",
+                                cursor = "pointer",
+                                transition = "all 0.24s"
+                            }),
+                    rule36 = CssStyleRule.Selector(".ant-row-rtl & .code-box-actions > .code-box-code-action", new {
+                                marginRight = 16,
+                                marginLeft = 0
+                            }),
+                    rule37 = CssStyleRule.Selector("& .code-box-actions > .code-box-code-action:first-child", new {
+                                marginLeft = 0
+                            }),
+                    rule38 = CssStyleRule.Selector(".ant-row-rtl & .code-box-actions > .code-box-code-action:first-child", new {
+                                marginRight = 0
+                            }),
+                    rule39 = CssStyleRule.Selector("& .code-box-actions > .code-box-code-action:hover", new {
+                                color = "rgba(0, 0, 0, 0.85)"
+                            }),
+                    rule40 = CssStyleRule.Selector("& .code-box-code-copy", new {
+                                width = 14,
+                                height = 14,
+                                fontSize = 14,
+                                textAlign = "center",
+                                background = "#fff",
+                                cursor = "pointer",
+                                transition = "transform 0.24s"
+                            }),
+                    rule41 = CssStyleRule.Selector("& .code-box-code-copy:hover", new {
+                                transform = "scale(1.2)"
+                            }),
+                    rule42 = CssStyleRule.Selector("& .code-box-code-copy.anticon-check", new {
+                                color = "#52c41a !important",
+                                fontWeight = "bold"
+                            }),
+                    rule43 = CssStyleRule.Selector("& .highlight-wrapper", new {
+                                display = "none",
+                                overflow = "auto",
+                                borderRadius = "0 0 2px 2px"
+                            }),
+                    rule44 = CssStyleRule.Selector("& .highlight-wrapper-expand", new {
+                                display = "block"
+                            }),
+                    rule45 = CssStyleRule.Selector("& .highlight", new {
+                                position = "relative"
+                            }),
+                    rule46 = CssStyleRule.Selector("& .highlight .ant-tabs-nav-list", new {
+                                margin = "0 auto"
+                            }),
+                    rule47 = CssStyleRule.Selector("& .highlight pre", new {
+                                margin = 0,
+                                padding = 0,
+                                background = "#fff"
+                            }),
+                    rule48 = CssStyleRule.Selector("& .highlight:not(:first-child)", new {
+                                borderTop = "1px dashed rgba(0, 0, 0, 0.06)"
+                            }),
+                    rule49 = CssStyleRule.Selector("& pre", new {
+                                width = "auto",
+                                margin = 0
+                            }),
+                    rule50 = CssStyleRule.Selector("& pre code", new {
+                                background = "#fff",
+                                border = "none"
+                            }),
+                    rule51 = CssStyleRule.Selector("& .highlight-wrapper:hover .code-box-code-copy", new {
+                                opacity = 1
+                            }),
+                    rule52 = CssStyleRule.Selector("&:target", new {
+                                border = "1px solid var(--ant-primary-color)"
+                            }),
+                    rule53 = CssStyleRule.Selector("[data-theme='dark'] &", new {
+                                background = "#141414",
+                                borderColor = "#303030"
+                            }),
+                    rule54 = CssStyleRule.Selector("[data-theme='dark'] & .code-box-title, [data-theme='dark'] & .code-box-title a, [data-theme='dark'] & .code-box-demo, [data-theme='dark'] & .code-box-meta", new {
+                                background = "#141414",
+                                color = "rgba(255, 255, 255, 0.85)"
+                            }),
+                    rule55 = CssStyleRule.Selector("[data-theme='dark'] & .code-box-demo", new {
+                                borderBottomColor = "rgba(255, 255, 255, 0.12)"
+                            }),
+                    rule56 = CssStyleRule.Selector("[data-theme='dark'] & .code-box-actions", new {
+                                borderTopColor = "rgba(255, 255, 255, 0.12)"
+                            }),
+                    rule57 = CssStyleRule.Selector("[data-theme='dark'] & .code-box-code-copy", new {
+                                background = "#141414"
+                            }),
+                    rule58 = CssStyleRule.Selector("[data-theme='dark'] & .code-box-title, [data-theme='dark'] & .code-box-title a", new {
+                                color = "rgba(255, 255, 255, 0.85)",
+                                background = "#141414"
+                            }),
+                    rule59 = CssStyleRule.Selector("[data-theme='dark'] & .code-box-title a.edit-button, [data-theme='dark'] & .code-box-title a.edit-button .anticon", new {
+                                color = "rgba(255, 255, 255, 0.45)"
+                            }),
+                    rule60 = CssStyleRule.Selector("[data-theme='dark'] & .code-box-title a.edit-button:hover, [data-theme='dark'] & .code-box-title a.edit-button:hover .anticon", new {
+                                color = "rgba(255, 255, 255, 0.85)"
+                            }),
+                    rule61 = CssStyleRule.Selector("[data-theme='dark'] & .markdown pre code", new {
+                                background = "#262626"
+                            }),
+                    rule62 = CssStyleRule.Selector("[data-theme='dark'] & .markdown pre", new {
+                                margin = "0.5em 0",
+                                padding = "6px 12px"
+                            }),
+                    rule63 = CssStyleRule.Selector("[data-theme='dark'] & .code-expand-icon-show", new {
+                                opacity = 0.45
+                            }),
+                    rule64 = CssStyleRule.Selector("[data-theme='dark'] & .code-expand-icon-show:hover", new {
+                                opacity = 0.65
+                            }),
+                    rule65 = CssStyleRule.Selector("[data-theme='dark'] & .code-box-actions > .code-box-code-action", new {
+                                color = "rgba(255, 255, 255, 0.45)"
+                            }),
+                    rule66 = CssStyleRule.Selector("[data-theme='dark'] & .code-box-actions > .code-box-code-action:hover", new {
+                                color = "rgba(255, 255, 255, 0.85)"
+                            })
+                }
+            });
 
     [Parameter]
     public string ComponentName { get; set; }

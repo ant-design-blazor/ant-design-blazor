@@ -11,6 +11,12 @@ namespace AntDesign
 {
     public abstract class AntDomComponentBase : AntComponentBase
     {
+        [CascadingParameter(Name = "FormDisabled")]
+        protected bool FormDisabled { get; set; }
+
+        [CascadingParameter(Name = "FormVariant")]
+        protected InputVariant? FormVariant { get; set; }
+
         /// <summary>
         /// Additional HTML attributes for the component's DOM target.
         /// </summary>

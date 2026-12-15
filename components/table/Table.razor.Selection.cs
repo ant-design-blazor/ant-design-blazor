@@ -13,6 +13,8 @@ namespace AntDesign
 {
     public partial class Table<TItem> : ITable
     {
+        IReadOnlyList<object> ITable.GetSelectedRows() => _selectedRows.Cast<object>().ToArray();
+
         IReadOnlyList<string> ITable.GetCurrentPageSelectionKeys(Func<RowData, bool> isDisabled)
         {
             var visited = new HashSet<RowData>();

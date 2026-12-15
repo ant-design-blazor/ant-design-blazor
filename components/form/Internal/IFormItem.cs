@@ -20,6 +20,8 @@ namespace AntDesign.Internal
 
         public string Name { get; }
 
+        internal int ValidateDebounce { get; }
+
         public string AriaDescribedBy { get; }
 
         internal IForm Form { get; }

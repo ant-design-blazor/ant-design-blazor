@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import test from 'node:test';
 import { compareArtifactSets, compareCss } from '../src/style-diff.mjs';
 import { createArtifact, readBaseline } from '../src/baseline.mjs';
-import { normalizeBlazorThemeScope } from '../src/react-css-baseline.mjs';
+import { normalizeBlazorThemeScope } from '../src/ant-design-styles.mjs';
 
 const repo = resolve(new URL('../../..', import.meta.url).pathname);
 const antdPath = process.env.ANTD_PATH ?? resolve(repo, '../ant-design');
@@ -37,12 +37,19 @@ test('generates the phase-one React CSS catalog for all components and themes', 
     const themes = JSON.parse(await readFile(join(output, 'themes.json'), 'utf8'));
     const docsThemeModes = JSON.parse(await readFile(join(output, 'docs-theme-modes.json'), 'utf8'));
     const manifest = JSON.parse(await readFile(join(output, 'manifest.json'), 'utf8'));
+    const docsManifest = JSON.parse(await readFile(join(docsThemeOutput, 'docs-theme-modes.manifest.json'), 'utf8'));
     assert.equal(components.total, 72);
     assert.equal(components.generated, 72);
     assert.deepEqual(components.unsupported, []);
     assert.equal(themes.length, 14);
     assert.deepEqual(docsThemeModes.map((theme) => theme.key), ['light-compact', 'dark-compact']);
     assert.equal(manifest.upstream.version, '6.7.3');
+    assert.equal(manifest.generator.name, 'ant-design-styles');
+    assert.equal(manifest.generator.engine, '@ant-design/static-style-extract');
+    assert.equal(manifest.generator.engineVersion, '2.1.0');
+    assert.equal(manifest.generator.cssInJs, '@ant-design/cssinjs');
+    assert.equal(manifest.generator.cssInJsVersion, '2.1.2');
+    assert.deepEqual(docsManifest.generator, manifest.generator);
     assert.ok(manifest.artifacts.length >= 72 * 14);
     assert.ok(existsSync(join(output, 'themes', 'light.css')));
     assert.ok(existsSync(join(output, 'themes', 'serene.css')));

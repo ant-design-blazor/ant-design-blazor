@@ -1,5 +1,6 @@
 ﻿@inherits LayoutComponentBase
 @using AntDesign.Docs.Services
+@using AntDesign.Theming
 
 <div id="react-content" class="@_styles["root"]">
     <MainHeader OnMobileModeChanged="isMobile=> _isMobile=isMobile" />
@@ -48,86 +49,69 @@
     </div>
 </div>
 
-<style>@((MarkupString)_styles.CssText)</style>
+<style>@((MarkupString)_styles.Css)</style>
 
 @code {
-    private static readonly CssStyleSheet _styles = CssInJs.CreateStyles("docs-layout", new System.Collections.Generic.Dictionary<string, object>
+    private static readonly StyleSheetResult _styles = new StyleFactory().CreateStyles("docs-layout", new ThemeContext(new ThemeConfig()), _ => new
     {
-        ["root"] = new System.Collections.Generic.Dictionary<string, object>
+        root = new
         {
-            ["&#react-content"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["height"] = "100%", ["transition"] = "transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86)"
-            }
+            content = CssStyleRule.Selector("&#react-content", new { height = "100%", transition = "transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86)" })
         },
-        ["mainWrapper"] = new System.Collections.Generic.Dictionary<string, object>
+        mainWrapper = new
         {
-            ["position"] = "relative", ["padding"] = "32px 0 0", ["background"] = "var(--ant-color-bg-container, #fff)",
-            ["[data-theme='dark'] &"] = new System.Collections.Generic.Dictionary<string, object> { ["background"] = "var(--ant-color-bg-container, #141414)" },
-            ["transition"] = "all 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86)",
-            ["& .docs-main-content"] = new System.Collections.Generic.Dictionary<string, object> { ["minWidth"] = 0 },
-            ["& .main-container"] = new System.Collections.Generic.Dictionary<string, object>
+            position = "relative", padding = "32px 0 0", background = "var(--ant-color-bg-container, #fff)",
+            dark = CssStyleRule.Selector("[data-theme='dark'] &", new { background = "var(--ant-color-bg-container, #141414)" }),
+            transition = "all 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86)",
+            docsContent = CssStyleRule.Selector("& .docs-main-content", new { minWidth = 0 }),
+            mainContainer = CssStyleRule.Selector("& .main-container", new
             {
-                ["position"] = "relative", ["minHeight"] = 500, ["padding"] = "0 170px 32px 64px", ["background"] = "var(--ant-color-bg-container, #fff)",
-                ["color"] = "var(--ant-color-text, rgba(0, 0, 0, 0.88))",
-                ["fontFamily"] = "var(--ant-font-family)",
-                ["--ant-font-family"] = "AlibabaSans, -apple-system, 'system-ui', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'",
-                ["transition"] = "all 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86)"
-            },
-            ["& .main-container .markdown h2, & .main-container .markdown h3, & .main-container .markdown h4, & .main-container .markdown h5, & .main-container .markdown h6"] = new System.Collections.Generic.Dictionary<string, object>
+                position = "relative", minHeight = 500, padding = "0 170px 32px 64px", background = "var(--ant-color-bg-container, #fff)",
+                color = "var(--ant-color-text, rgba(0, 0, 0, 0.88))", fontFamily = "var(--ant-font-family)",
+                fontFamilyVariable = new StyleDeclaration { Property = "--ant-font-family", Value = "AlibabaSans, -apple-system, 'system-ui', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'" },
+                transition = "all 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86)"
+            }),
+            markdownHeadings = CssStyleRule.Selector("& .main-container .markdown h2, & .main-container .markdown h3, & .main-container .markdown h4, & .main-container .markdown h5, & .main-container .markdown h6", new
             {
-                ["fontFamily"] = "Avenir, var(--ant-font-family), sans-serif",
-                ["color"] = "var(--ant-color-text, rgba(0, 0, 0, 0.88))"
-            },
-            ["& .main-container .markdown"] = new System.Collections.Generic.Dictionary<string, object>
+                fontFamily = "Avenir, var(--ant-font-family), sans-serif", color = "var(--ant-color-text, rgba(0, 0, 0, 0.88))"
+            }),
+            markdown = CssStyleRule.Selector("& .main-container .markdown", new { color = "var(--ant-color-text, rgba(0, 0, 0, 0.88))" }),
+            overviewHeading = CssStyleRule.Selector("& .main-container .docs-component-overview-content > h1", new
             {
-                ["color"] = "var(--ant-color-text, rgba(0, 0, 0, 0.88))"
-            },
-            ["& .main-container .docs-component-overview-content > h1"] = new System.Collections.Generic.Dictionary<string, object>
+                fontFamily = "var(--ant-font-family)", fontSize = 32, fontWeight = 600, lineHeight = "1.2105263157894737", color = "var(--ant-color-text, rgba(0, 0, 0, 0.88))"
+            }),
+            componentContainer = CssStyleRule.Selector("& .main-container-component", new
             {
-                ["fontFamily"] = "var(--ant-font-family)",
-                ["fontSize"] = 32,
-                ["fontWeight"] = 600,
-                ["lineHeight"] = "1.2105263157894737",
-                ["color"] = "var(--ant-color-text, rgba(0, 0, 0, 0.88))"
-            },
-            ["& .main-container-component"] = new System.Collections.Generic.Dictionary<string, object>
+                paddingInline = "48px 164px", background = "var(--ant-color-bg-container, #fff)", fontFamily = "var(--ant-font-family)", lineHeight = "var(--ant-line-height)",
+                fontFamilyVariable = new StyleDeclaration { Property = "--ant-font-family", Value = "AlibabaSans, -apple-system, 'system-ui', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'" }
+            }),
+            componentHeading = CssStyleRule.Selector("& .main-container-component .docs-component-overview-content > h1", new
             {
-                ["paddingInline"] = "48px 164px", ["background"] = "var(--ant-color-bg-container, #fff)",
-                ["fontFamily"] = "var(--ant-font-family)",
-                ["lineHeight"] = "var(--ant-line-height)",
-                ["--ant-font-family"] = "AlibabaSans, -apple-system, 'system-ui', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'"
-            },
-            ["& .main-container-component .docs-component-overview-content > h1"] = new System.Collections.Generic.Dictionary<string, object>
+                // The React documentation shell places component titles at the top of the content row without markdown's extra heading margin.
+                marginTop = 0
+            }),
+            rtlContainer = CssStyleRule.Selector(".ant-row-rtl & .main-container", new { padding = "0 64px 144px 170px" }),
+            tablet = CssStyleRule.Media("only screen and (max-width: 992px)", new
             {
-                // The React documentation shell positions its component title
-                // at the top of the 32px-spaced content row without markdown's
-                // additional 8px heading margin.
-                ["marginTop"] = 0
-            },
-            [".ant-row-rtl & .main-container"] = new System.Collections.Generic.Dictionary<string, object> { ["padding"] = "0 64px 144px 170px" },
-            ["@media only screen and (max-width: 992px)"] = new System.Collections.Generic.Dictionary<string, object>
+                main = CssStyleRule.Selector("& .main-container", new { paddingRight = 48, paddingLeft = 48 }),
+                component = CssStyleRule.Selector("& .main-container-component", new { paddingInline = "48px" })
+            }),
+            mobile = CssStyleRule.Media("only screen and (max-width: 767.99px)", new
             {
-                ["& .main-container"] = new System.Collections.Generic.Dictionary<string, object> { ["paddingRight"] = 48, ["paddingLeft"] = 48 },
-                ["& .main-container-component"] = new System.Collections.Generic.Dictionary<string, object> { ["paddingInline"] = "48px" }
-            },
-            ["@media only screen and (max-width: 767.99px)"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["&"] = new System.Collections.Generic.Dictionary<string, object> { ["width"] = "100%", ["margin"] = 0, ["borderRadius"] = 0 },
-                ["& .main-container, .ant-row-rtl & .main-container"] = new System.Collections.Generic.Dictionary<string, object> { ["marginRight"] = 0, ["marginLeft"] = 0, ["paddingRight"] = 16, ["paddingLeft"] = 16 },
-                ["& .main-container-component"] = new System.Collections.Generic.Dictionary<string, object> { ["paddingInline"] = "48px" },
-                // Hide the prerendered desktop column before JS reports the breakpoint.
-                ["& > .ant-row > .main-menu"] = new System.Collections.Generic.Dictionary<string, object> { ["display"] = "none" },
-                ["& .main-container > .markdown > *, .ant-row-rtl & .main-container > .markdown > *"] = new System.Collections.Generic.Dictionary<string, object> { ["width"] = "100% !important" },
-                ["& .drawer .ant-menu-inline .ant-menu-item::after, & .drawer .ant-menu-vertical .ant-menu-item::after"] = new System.Collections.Generic.Dictionary<string, object> { ["right"] = "auto", ["left"] = 0 }
-            }
+                root = CssStyleRule.Selector("&", new { width = "100%", margin = 0, borderRadius = 0 }),
+                main = CssStyleRule.Selector("& .main-container, .ant-row-rtl & .main-container", new { marginRight = 0, marginLeft = 0, paddingRight = 16, paddingLeft = 16 }),
+                component = CssStyleRule.Selector("& .main-container-component", new { paddingInline = "48px" }),
+                menu = CssStyleRule.Selector("& > .ant-row > .main-menu", new { display = "none" }),
+                markdown = CssStyleRule.Selector("& .main-container > .markdown > *, .ant-row-rtl & .main-container > .markdown > *", new { width = "100% !important" }),
+                drawerMenuItem = CssStyleRule.Selector("& .drawer .ant-menu-inline .ant-menu-item::after, & .drawer .ant-menu-vertical .ant-menu-item::after", new { right = "auto", left = 0 })
+            })
         },
-        ["mainMenu"] = new System.Collections.Generic.Dictionary<string, object>
+        mainMenu = new
         {
-            // Keep the sidebar aligned with the document row directly below the header.
-            ["zIndex"] = 1, ["& > div, & > div > div"] = new System.Collections.Generic.Dictionary<string, object> { ["height"] = "100%" }
+            zIndex = 1,
+            content = CssStyleRule.Selector("& > div, & > div > div", new { height = "100%" })
         },
-        ["mainMenuInner"] = new System.Collections.Generic.Dictionary<string, object> { ["height"] = "100%" },
+        mainMenuInner = new { height = "100%" }
     });
 
     private string MainMenuClass => $"main-menu {_styles["mainMenu"]}";

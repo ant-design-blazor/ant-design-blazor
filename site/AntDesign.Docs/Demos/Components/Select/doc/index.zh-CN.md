@@ -102,6 +102,7 @@ cover: https://gw.alipayobjects.com/zos/alicdn/_0XzgOis7/Select.svg
 | ClassNames | 自定义 Select 语义节点的类名。弹出层等嵌套节点使用 `popup.root` 这样的点分键。 | IReadOnlyDictionary&lt;string, string> | - | 6.0.0 | 5.25.0 |
 | DefaultActiveFirstOption | 下拉菜单打开时是否默认激活第一个未禁用选项。 | bool | true |  | × |
 | DefaultOpen | 首次渲染时是否打开下拉菜单。初始化后可使用 `Open` 控制开合状态。 | bool | false | 6.0.0 | × |
+| ShowAction | 打开下拉菜单的触发方式，支持 `click` 和 `focus`；默认为 `click`。 | string[] | `click` | Blazor 扩展 | × |
 | DefaultValue | 初始选中的选项。 | TItemValue | - |  | × |
 | Disabled | 是否禁用 | bool | false |  | × |
 | ~~DropdownClassName~~ | **已弃用：**旧版弹出层类名。请使用与 React `popupClassName` 对应的 `PopupClassName`。 | string | - |  | × |

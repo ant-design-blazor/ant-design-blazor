@@ -21,11 +21,82 @@
 
 #if NET6_0_OR_GREATER
     [Fact]
+    public async Task FormItem_validate_debounce_delays_field_rule_validation()
+    {
+        JSInterop.Setup<AntDesign.JsInterop.Window>(JSInteropConstants.GetWindow)
+            .SetResult(new AntDesign.JsInterop.Window());
+        JSInterop.SetupVoid("AntDesign.interop.formHelper.animateHelp", _ => true).SetVoidResult();
+
+        var rules = new[] { _validateStringValueMaxThreeCharacters };
+        var model = new CompositeModel();
+        Form<CompositeModel>? form = null;
+        var cut = Render<Form<CompositeModel>>(
+            @<AntDesign.Form @ref="@form" Model="@model" ValidateMode="@FormValidateMode.Rules" ValidateOnChange="true">
+                <AntDesign.FormItem Label="Name" ValidateDebounce="120" Rules="@rules">
+                    <AntDesign.Input Id="debouncedInput" @bind-Value="@context.First.Name" DebounceMilliseconds="0" />
+                </AntDesign.FormItem>
+            </AntDesign.Form>);
+
+        cut.Find("#debouncedInput").Input("1234");
+        Assert.Empty(form!.EditContext.GetValidationMessages(() => model.First.Name));
+
+        await Task.Delay(35);
+        Assert.Empty(form.EditContext.GetValidationMessages(() => model.First.Name));
+
+        await Task.Delay(130);
+        Assert.Contains(_validateStringValueMaxThreeCharacters.Message, form.EditContext.GetValidationMessages(() => model.First.Name));
+    }
+
+    [Fact]
+    public async Task FormItem_validate_debounce_uses_the_latest_field_value()
+    {
+        var rules = new[] { _validateStringValueMaxThreeCharacters };
+        var model = new CompositeModel();
+        Form<CompositeModel>? form = null;
+        var cut = Render<Form<CompositeModel>>(
+            @<AntDesign.Form @ref="@form" Model="@model" ValidateMode="@FormValidateMode.Rules" ValidateOnChange="true">
+                <AntDesign.FormItem Label="Name" ValidateDebounce="100" Rules="@rules">
+                    <AntDesign.Input Id="latestValueInput" @bind-Value="@context.First.Name" DebounceMilliseconds="0" />
+                </AntDesign.FormItem>
+            </AntDesign.Form>);
+
+        var input = cut.Find("#latestValueInput");
+        input.Input("1234");
+        await Task.Delay(25);
+        input.Input("12");
+        await Task.Delay(130);
+
+        Assert.Equal("12", model.First.Name);
+        Assert.Empty(form!.EditContext.GetValidationMessages(() => model.First.Name));
+    }
+
+    [Fact]
+    public void FormItem_validate_debounce_does_not_delay_submit_validation()
+    {
+        var rules = new[] { _validateStringValueMaxThreeCharacters };
+        var model = new CompositeModel();
+        Form<CompositeModel>? form = null;
+        var cut = Render<Form<CompositeModel>>(
+            @<AntDesign.Form @ref="@form" Model="@model" ValidateMode="@FormValidateMode.Rules" ValidateOnChange="true">
+                <AntDesign.FormItem Label="Name" ValidateDebounce="500" Rules="@rules">
+                    <AntDesign.Input Id="submitValidationInput" @bind-Value="@context.First.Name" DebounceMilliseconds="0" />
+                </AntDesign.FormItem>
+            </AntDesign.Form>);
+
+        cut.Find("#submitValidationInput").Input("1234");
+        Assert.Empty(form!.EditContext.GetValidationMessages(() => model.First.Name));
+
+        Assert.False(form.Validate());
+        Assert.Contains(_validateStringValueMaxThreeCharacters.Message, form.EditContext.GetValidationMessages(() => model.First.Name));
+    }
+
+    [Fact]
     public void Form_EditContext_with_RulesModeValidation_and_CompositeModel_should_validate_properly()
     {
         //Arrange
         JSInterop.Setup<AntDesign.JsInterop.Window>(JSInteropConstants.GetWindow)
             .SetResult(new AntDesign.JsInterop.Window());
+        JSInterop.SetupVoid("AntDesign.interop.formHelper.animateHelp", _ => true).SetVoidResult();
 
         var rules = new [] { _validateStringValueMaxThreeCharacters };
         CompositeModel model = new CompositeModel();

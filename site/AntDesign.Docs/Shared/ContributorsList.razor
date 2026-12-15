@@ -1,4 +1,4 @@
-﻿@using AntDesign.Docs.Services
+﻿@using AntDesign.Theming
 
 <ul class="@_styles["root"]">
     @if (_avatarList?.Any() == true)
@@ -24,16 +24,16 @@
     }
 </ul>
 
-<style>@((MarkupString)_styles.CssText)</style>
+<style>@((MarkupString)_styles.Css)</style>
 
 @code {
-    private static readonly CssStyleSheet _styles = CssInJs.CreateStyles("docs-contributors", new System.Collections.Generic.Dictionary<string, object>
+    private static readonly StyleSheetResult _styles = new StyleFactory().CreateStyles("docs-contributors", new ThemeContext(new ThemeConfig()), _ => new
     {
-        ["root"] = new System.Collections.Generic.Dictionary<string, object>
+        root = new
         {
-            ["display"] = "flex", ["flexWrap"] = "wrap", ["listStyle"] = "none", ["margin"] = "120px 0 0 !important", ["padding"] = 0,
-            ["& > a, & .ant-avatar + .ant-avatar"] = new System.Collections.Generic.Dictionary<string, object> { ["marginRight"] = 8, ["marginBottom"] = 8 }
+            display = "flex", flexWrap = "wrap", listStyle = "none", margin = "120px 0 0 !important", padding = 0,
+            items = CssStyleRule.Selector("& > a, & .ant-avatar + .ant-avatar", new { marginRight = 8, marginBottom = 8 })
         },
-        ["placeholder"] = new System.Collections.Generic.Dictionary<string, object> { ["marginRight"] = 8, ["marginBottom"] = 8 }
+        placeholder = new { marginRight = 8, marginBottom = 8 }
     });
 }

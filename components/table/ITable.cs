@@ -51,6 +51,8 @@ namespace AntDesign
 
         internal IReadOnlyList<string> GetCurrentPageSelectionKeys(Func<RowData, bool> isDisabled);
 
+        internal IReadOnlyList<object> GetSelectedRows();
+
         internal void ApplySelectionPreset(string action, Func<object, bool> isDisabled);
 
         void SelectAll();

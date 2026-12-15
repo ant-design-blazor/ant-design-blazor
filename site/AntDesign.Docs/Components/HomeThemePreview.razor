@@ -8,7 +8,7 @@
 @using System.Globalization
 @inject HttpClient HttpClient
 
-<style id="home-theme-preview-style">@((MarkupString)_styles.CssText)</style>
+<style id="home-theme-preview-style">@((MarkupString)_styles.Css)</style>
 <div class="@GetClass("home-theme-preview", "root")">
     <div class="@_styles["groupContainer"]"></div>
     <div class="@GetClass("home-theme-preview-group-mask", "groupMask", _promptVisible ? "groupMaskDrawerOpen" : null)">
@@ -214,7 +214,7 @@
     @if (!_dashboard)
     {
         <div class="ant-app @_styles["app"]">
-        <Card Class="@_styles["mainCard"]" Styles="@_mainCardStyles">
+        <Card Class="@_styles["mainCard"]">
         <Decoration><BorderBeam LineWidth="@(OneOf.OneOf<double, string>.FromT1("2px"))" /></Decoration>
         <ChildContent>
         <div class="@GetClass("home-theme-components", "components")">
@@ -453,7 +453,6 @@
     private string? _confirmMessage, _buttonFeedback, _signupFeedback;
     private bool _dialogVisible = true;
     private bool _notificationVisible = true;
-    private IReadOnlyDictionary<string, string> _mainCardStyles => new Dictionary<string, string> { ["root"] = $"background-color:{(SelectedTheme.DarkBackground ? "lab(14% 0 0)" : "transparent")};backdrop-filter:blur(12px);box-shadow:0 4px 12px rgba(0,0,0,.08),0 12px 32px rgba(0,0,0,.08)", ["body"] = "padding:0" };
     private NotificationConfig PreviewNotification => new()
     {
         Message = "Ant Design", Description = "An enterprise-class design system for building modern, intelligent, and delightful user experiences.",
@@ -520,13 +519,13 @@
     private string DashboardEmployeeMetaClass => _styles["dashboardEmployeeMeta"];
     private RenderFragment DashboardTableTitle => @<Space><Title Level="4" Class="@_styles["dashboardPanelTitle"]">All Employees</Title><Tag>32</Tag></Space>;
     private RenderFragment SearchPrefix => @<Icon Type="@IconType.Outline.Search" />;
-    private CssStyleSheet _styles = CreatePreviewStyles(CreateThemeShell(CreateThemeConfig("light"), Themes[0]));
+    private StyleSheetResult _styles = CreatePreviewStyles(CreateThemeShell(CreateThemeConfig("light"), Themes[0]));
     private PreviewThemeDefinition SelectedTheme => Themes.First(item => item.Key == _selected);
 
     private string GetClass(string existing, params string[] generated) => $"{existing} {string.Join(" ", generated.Where(name => !string.IsNullOrWhiteSpace(name)).Select(name => _styles[name]))}";
     private string GetTabClass(bool selected) => $"{(selected ? "selected" : string.Empty)} {_styles["tab"]}";
     private string GetTabItemClass() => $"{_styles["tab"]} {(SelectedTheme.DarkBackground ? _styles["tabsItemDark"] : string.Empty)}";
-    private string GetSwatchClass(string key) => $"home-theme-swatch {_styles["themeBlock"]} {_styles[$"swatch-{key}"]} {(key == _selected ? _styles["active"] : string.Empty)}";
+    private string GetSwatchClass(string key) => $"home-theme-swatch {_styles["themeBlock"]} {_styles["swatch"]} {(key == _selected ? _styles["active"] : string.Empty)}";
     private void SelectTheme(string key)
     {
         _selected = key;
@@ -649,246 +648,7 @@
     {
         var values = config.GetResolvedTokenValues();
         return new ThemeShell(values["colorPrimary"], values["colorBgLayout"], values["colorText"],
-            values["colorBorder"], values["colorTextSecondary"], definition.Background);
-    }
-
-    private static CssStyleSheet CreatePreviewStyles(ThemeShell theme)
-    {
-        var rules = new System.Collections.Generic.Dictionary<string, object>
-        {
-            ["root"] = Css(("--home-theme-primary", theme.Primary), ("--home-theme-bg", theme.Background), ("--home-theme-text", theme.Text), ("--home-theme-border", theme.Border), ("--home-theme-muted", theme.Muted),
-                ("--preview-surface", "var(--home-theme-bg)"), ("--preview-text", "var(--home-theme-text)"), ("--preview-border", "var(--home-theme-border)"),
-                ("boxSizing", "border-box"), ("width", "100%"), ("maxWidth", "none"), ("margin", 0),
-                ("position", "relative"), ("transition", "all var(--ant-motion-duration-slow)"),
-                ("border", 0), ("borderRadius", 0),
-                ("backgroundImage", string.IsNullOrEmpty(theme.BackgroundImage) ? "linear-gradient(180deg, #ffffff 0%, #F5F8FF 100%)" : $"url('{theme.BackgroundImage}')"),
-                ("backgroundSize", "cover"), ("backgroundPosition", "50% 0%"), ("backgroundRepeat", "no-repeat"), ("color", "var(--preview-text)"),
-                ("boxShadow", "none"),
-                ("@media(max-width:600px)", Css(("maxWidth", "none")))),
-            ["app"] = Css(("width", "100%")),
-            ["notificationPanel"] = Css(("width", "100%")),
-            ["promptDrawer"] = Css(("display", "flex"), ("flexDirection", "column"), ("gap", 16), ("width", "100%"), ("maxWidth", 900), ("height", "100%"), ("marginInline", "auto"), ("paddingInline", 8), ("boxSizing", "border-box"),
-                ("@media(max-width:768px)", Css(("maxWidth", "100%")))),
-            ["promptDrawerOverlay"] = Css(("zIndex", "var(--ant-z-index-popup-base, 1000)"), ("width", "100vw"),
-                ("fontFamily", "AlibabaSans, -apple-system, 'system-ui', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif"),
-                ("--ant-font-family", "AlibabaSans, -apple-system, 'system-ui', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif")),
-            ["promptDrawerSplit"] = Css(("height", "100%"), ("minHeight", 0), ("width", "100%")),
-            ["promptPreviewPane"] = Css(("height", "100%"), ("paddingInline", 8), ("boxSizing", "border-box"), ("overflow", "hidden")),
-            ["promptPreviewScroll"] = Css(("height", "100%"), ("paddingInline", 8), ("overflow", "auto"), ("boxSizing", "border-box")),
-            ["promptPreviewCard"] = Css(("minHeight", "100%"), ("boxSizing", "border-box"), ("backgroundColor", "rgba(255,255,255,.7)")),
-            ["promptPreviewCanvas"] = Css(("display", "flex"), ("flexDirection", "column"), ("gap", 16), ("minHeight", "100%"), ("padding", 16), ("boxSizing", "border-box"),
-                ("& > .ant-flex-gap-middle:nth-child(3) .ant-select", Css(("overflow", "hidden"))),
-                ("& > .ant-flex-gap-middle:nth-child(3) .ant-select-content", Css(("display", "flex"), ("flexWrap", "nowrap"), ("alignItems", "center"), ("height", 24), ("overflow", "hidden")))),
-            ["promptContent"] = Css(("display", "flex"), ("flexDirection", "column"), ("gap", 16), ("flex", "1 1 0%"), ("minHeight", 0), ("paddingBottom", 16), ("overflow", "auto")),
-            ["promptWelcome"] = Css(("display", "flex"), ("gap", 16), ("padding", "12px 16px"), ("borderRadius", 8), ("background", "linear-gradient(97deg,#f2f9fe 0%,#f7f3ff 100%)"),
-                ("& .ant-avatar", Css(("flexShrink", 0))),
-                ("@media(max-width:768px)", Css(("alignItems", "flex-start")))),
-            ["promptWelcomeCopy"] = Css(("flex", "1 1 auto"), ("minWidth", 0), ("gap", 8), ("@media(max-width:768px)", Css(("minWidth", 48)))),
-            ["promptWelcomeTitle"] = Css(("display", "block"), ("margin", 0), ("fontSize", 20), ("fontWeight", 600)),
-            ["promptWelcomeDescription"] = Css(("display", "block"), ("fontSize", 14)),
-            ["recommendationsSection"] = Css(("display", "flex"), ("flexDirection", "column"), ("gap", 12), ("paddingBottom", 32)),
-            ["recommendationsDivider"] = Css(("&.ant-divider", Css(("margin", 0), ("fontSize", 12), ("lineHeight", 1.5714285714)))),
-            ["recommendationsList"] = Css(("marginTop", 4), ("width", "100%"), ("gap", 12)),
-            ["recommendation"] = Css(("flex", "0 0 auto"), ("padding", "12px 16px"), ("height", "auto"), ("whiteSpace", "normal"), ("textAlign", "start"), ("borderColor", "var(--ant-color-border-secondary, #f0f0f0)"), ("borderRadius", 8),
-                ("&:hover", Css(("borderColor", "var(--ant-color-primary-border)"))),
-                ("& > span", Css(("fontSize", 14), ("lineHeight", "22px")))),
-            ["promptSender"] = Css(("flex", "0 1 auto"), ("border", "1px solid var(--ant-color-border, rgba(0,0,0,.1))"), ("borderRadius", 12), ("background", "var(--ant-color-bg-container, #fff)")),
-            ["promptSenderContent"] = Css(("display", "flex"), ("alignItems", "flex-end"), ("gap", 8), ("padding", 12)),
-            ["promptSenderInput"] = Css(("flex", "1 1 auto"), ("minHeight", 54), ("maxHeight", 186), ("fieldSizing", "content"), ("padding", "5px 0"), ("resize", "none"), ("border", 0), ("boxShadow", "none")),
-            ["promptSenderActions"] = Css(("display", "flex"), ("flex", "0 0 auto"), ("alignItems", "center")),
-            ["promptSenderButton"] = Css(("width", 32), ("height", 32), ("padding", 0),
-                ("&.ant-btn-primary:disabled", Css(("color", "#fff"), ("background", "rgba(22,119,255,.45)"), ("borderColor", "transparent")))),
-            ["promptChat"] = Css(("display", "flex"), ("flexDirection", "column"), ("gap", 12), ("overflow", "auto"), ("flex", 1), ("minHeight", 0)),
-            ["promptUserMessage"] = Css(("alignSelf", "flex-end"), ("maxWidth", "85%"), ("padding", "12px 16px"), ("borderRadius", "16px 16px 4px 16px"), ("background", "var(--ant-color-primary)"), ("color", "#fff"), ("overflowWrap", "anywhere")),
-            ["promptResponseCard"] = Css(("maxWidth", "100%"), ("padding", 16), ("borderRadius", 12), ("background", "linear-gradient(135deg,rgba(22,119,255,.06),rgba(114,46,209,.06))")),
-            ["promptResponse"] = Css(("whiteSpace", "pre-wrap"), ("overflowWrap", "anywhere"), ("margin", 0), ("fontSize", 13), ("lineHeight", 1.6)),
-            ["contributorOverflow"] = Css(("display", "flex"), ("width", "100%"), ("height", "100%"), ("alignItems", "center"), ("justifyContent", "center")),
-            ["groupContainer"] = Css(("position", "absolute"), ("inset", 0), ("overflow", "hidden")),
-            ["groupMask"] = Css(("position", "relative"), ("zIndex", 1), ("paddingBlock", "var(--ant-margin-far-sm, 80px)")),
-            ["groupMaskDrawerOpen"] = Css(("zIndex", 1001)),
-            ["typographyWrapper"] = Css(("textAlign", "center")),
-            ["groupChildren"] = Css(("width", "100%"), ("display", "flex"), ("justifyContent", "center"), ("alignItems", "center")),
-            ["themeContainer"] = Css(("width", "100%"), ("display", "flex"), ("flexDirection", "column"), ("alignItems", "center")),
-            ["wrapper"] = Css(("width", "100%"), ("maxWidth", 1320), ("marginInline", "auto"), ("display", "flex"), ("flexDirection", "column"), ("gap", 16)),
-            ["heading"] = Css(("width", "100%"), ("textAlign", "center"),
-                ("&.home-theme-heading h1.ant-typography", Css(("margin", 0), ("fontSize", "var(--ant-font-size-heading-1)"), ("fontWeight", 900), ("lineHeight", "var(--ant-line-height-heading-1)"), ("color", "var(--preview-text)"))),
-                ("& .ant-typography:not(h1)", Css(("marginTop", "var(--ant-margin-sm)"), ("marginBottom", "calc(var(--ant-margin-xxl) * 7 / 6)"))),
-                ("@media(width < 768px)", Css(("&.home-theme-heading h1.ant-typography", Css(("fontSize", "var(--ant-font-size-heading-2)"))), ("& .ant-typography:not(h1)", Css(("marginBottom", "var(--ant-margin-xxl)")))))),
-            ["headingDark"] = Css(("& .ant-typography", Css(("color", "#fff")))),
-            ["headingTitle"] = Css(("display", "flex"), ("alignItems", "center"), ("justifyContent", "center"), ("gap", 8)),
-            ["controls"] = Css(("display", "flex"), ("width", "100%"), ("alignItems", "center"), ("justifyContent", "space-between"), ("gap", 16),
-                ("@media(max-width:1200px)", Css(("justifyContent", "center"), ("flexDirection", "column")))),
-            ["themeTools"] = Css(("display", "flex"), ("alignItems", "center"), ("gap", 12),
-                ("@media(max-width:768px)", Css(("maxWidth", "100%"), ("flexWrap", "wrap"), ("justifyContent", "center")))),
-            ["actions"] = Css(("display", "contents"), ("& button, & a", Css(("display", "flex"), ("alignItems", "center"), ("justifyContent", "center"), ("height", 28), ("width", 28), ("minWidth", 28), ("minInlineSize", 28), ("padding", 0), ("borderRadius", "50%"), ("fontSize", 15), ("border", 0), ("background", "transparent"), ("color", "var(--ant-color-primary-border)"), ("cursor", "pointer"))), ("& button.ant-btn-icon-only", Css(("width", 28), ("inlineSize", 28)))),
-            ["actionCopy"] = Css(("display", "contents"), ("@media(max-width:1200px)", Css(("display", "none")))),
-            ["actionEdit"] = Css(("display", "contents"), ("@media(max-width:1200px)", Css(("display", "none")))),
-            ["actionAi"] = Css(("display", "contents"), ("@media(max-width:1200px)", Css(("display", "none")))),
-            ["previewTabs"] = Css(("display", "flex"), ("gap", 4), ("padding", 3), ("borderRadius", 100), ("background", "var(--ant-color-fill-quaternary, color-mix(in srgb,var(--home-theme-text) 7%,var(--home-theme-bg)))"),
-                ("& .ant-segmented-group", Css(("gap", 2))),
-                ("& .ant-segmented-item-label", Css(("minHeight", 30), ("lineHeight", "30px"))),
-                ("@media(max-width:768px)", Css(("width", "60%")))),
-            ["tabsDark"] = Css(("backgroundColor", "rgba(255,255,255,.14)"), ("backdropFilter", "blur(18px)"), ("boxShadow", "inset 0 0 0 1px rgba(255,255,255,.16)"),
-                ("& .ant-segmented-thumb", Css(("backgroundColor", "rgba(255,255,255,.96)"), ("boxShadow", "0 8px 18px rgba(0,0,0,.24)")))),
-            ["tab"] = Css(("minWidth", 112), ("border", 0), ("borderRadius", 100),
-                ("color", "var(--ant-color-text-tertiary, var(--home-theme-muted))"), ("cursor", "pointer"), ("transition", "color .2s, background-color .2s"),
-                ("&.ant-segmented-item-selected", Css(("color", "var(--ant-color-text, var(--home-theme-text))"), ("background", "var(--ant-color-bg-elevated, var(--home-theme-bg))"), ("boxShadow", "0 2px 8px rgba(0,0,0,.08)"))),
-                ("@media(max-width:768px)", Css(("minWidth", 0), ("flex", 1), ("paddingInline", 12), ("fontSize", 16)))),
-            ["tabsItemDark"] = Css(("color", "rgba(255,255,255,.78)"),
-                ("&:not(.ant-segmented-item-selected):not(.ant-segmented-item-disabled):hover", Css(("color", "#fff"), ("background", "rgba(255,255,255,.08)"))),
-                ("&.ant-segmented-item-selected", Css(("color", "var(--ant-color-text, var(--home-theme-text))")))),
-            ["themeBlock"] = Css(("display", "grid"), ("width", 20), ("height", 20), ("padding", 0), ("border", 0), ("borderRadius", "100%"),
-                ("background", "var(--ant-color-bg-layout)"), ("boxShadow", "0 4px 8px rgba(0,0,0,.15)"), ("cursor", "pointer"),
-                ("placeItems", "center"), ("flexShrink", 0), ("fontSize", 20), ("outline", "2px solid var(--ant-color-bg-layout)"), ("transition", "background-color .1s, transform .1s, opacity .1s"),
-                ("& img", Css(("display", "block"), ("width", "100%"), ("height", "100%"), ("borderRadius", "100%"))),
-                ("&:hover, &:focus-visible", Css(("outline", "2px solid var(--ant-color-primary-border, var(--home-theme-primary))"), ("transform", "scale(1.1)")))),
-            ["active"] = Css(("outline", "2px solid var(--ant-color-primary-border)")),
-            ["mainCard"] = Css(("width", "100%"), ("maxWidth", 1320), ("margin", "0 auto"), ("padding", 32), ("borderRadius", 16)),
-            ["components"] = Css(("display", "flex"), ("gap", 12), ("alignItems", "flex-start"), ("justifyContent", "center"), ("margin", "0 auto")),
-            ["previewColumn"] = Css(("flex", 1), ("display", "flex"), ("flexDirection", "column"), ("gap", "var(--ant-padding-lg)"),
-                ("&:first-child", Css(("@media(max-width:768px)", Css(("display", "none")))))),
-            ["leftContent"] = Css(("display", "flex"), ("flexDirection", "column"), ("gap", "var(--ant-margin)")),
-            ["rightColumn"] = Css(("flex", "0 0 320px"), ("width", 320), ("@media(max-width:1200px)", Css(("display", "none")))),
-            ["controlGrid"] = Css(("display", "flex"), ("flexDirection", "column"), ("gap", "var(--ant-margin)"),
-                ("& input::placeholder", Css(("color", "var(--home-theme-muted)"))),
-                ("@media(max-width:700px)", Css(("gap", 8)))),
-            ["controlRow"] = Css(("display", "flex"), ("gap", "var(--ant-margin)"), ("alignItems", "center"),
-                ("& > :first-child", Css(("flex", "1 1 auto"), ("minWidth", 0))),
-                ("& > .ant-select", Css(("flex", "0 0 300px"), ("width", "300px"), ("maxWidth", "100%"))),
-                ("@media(max-width:700px)", Css(
-                    ("flexWrap", "wrap"),
-                    ("& > .ant-select", Css(("flexBasis", "100%"), ("width", "100%")))))) ,
-            ["controlRowSecond"] = Css(("display", "flex"), ("gap", "var(--ant-margin)"), ("alignItems", "center"),
-                ("& > .ant-color-picker-trigger, & > .home-theme-compact", Css(("flex", "none"))),
-                ("& > .ant-picker", Css(("flex", 1), ("minWidth", 0)))),
-            ["colorPicker"] = Css(("display", "flex"), ("alignItems", "center"), ("gap", 8), ("& i", Css(("width", 22), ("height", 22), ("borderRadius", 4), ("background", "var(--home-theme-primary)")))),
-            ["compact"] = Css(("display", "flex")),
-            ["date"] = Css(("textAlign", "left"), ("color", "var(--home-theme-muted) !important")),
-            ["options"] = Css(("display", "flex"), ("alignItems", "center"), ("justifyContent", "space-between"), ("gap", 8), ("fontSize", 12), ("marginBlockStart", 16),
-                ("& label", Css(("whiteSpace", "nowrap"))), ("& input", Css(("accentColor", "var(--home-theme-primary)"))),
-                ("@media(max-width:700px)", Css(("flexWrap", "wrap")))),
-            ["toggle"] = Css(("width", 42), ("height", 22), ("padding", 2), ("border", 0), ("borderRadius", 20), ("background", "var(--home-theme-primary)"),
-                ("& i", Css(("display", "block"), ("width", 18), ("height", 18), ("marginLeft", "auto"), ("borderRadius", "50%"), ("background", "#fff")))),
-            ["spinner"] = Css(("width", 19), ("height", 19), ("border", "3px solid var(--preview-border)"), ("borderTopColor", "var(--home-theme-primary)"), ("borderRadius", "50%")),
-            ["steps"] = Css(("marginBlockStart", 16)),
-            ["progressList"] = Css(("display", "flex"), ("flexDirection", "column"), ("gap", 16), ("marginTop", 8)),
-            ["statuses"] = Css(("display", "flex"), ("alignItems", "center"), ("justifyContent", "space-between"), ("gap", 6), ("fontSize", 11),
-                ("& .ant-badge-status-text", Css(("marginInlineStart", 4), ("fontSize", 10))),
-                ("@media(max-width:700px)", Css(("flexWrap", "wrap")))),
-            ["lowerGrid"] = Css(("display", "flex"), ("padding", 0), ("gap", 12)),
-            ["qr"] = Css(("flex", "0 0 auto")),
-            ["lowerControls"] = Css(("flex", 1), ("minWidth", 0)),
-            ["miniIcons"] = Css(("display", "flex"), ("justifyContent", "space-around")),
-            ["tagsCard"] = Css(("justifyContent", "center"), ("marginBlockEnd", 8)),
-            ["tags"] = Css(("display", "flex"), ("alignItems", "center"), ("gap", "var(--ant-margin-xs)")),
-            ["confirm"] = Css(("padding", 10), ("borderRadius", 6), ("background", "color-mix(in srgb,var(--home-theme-text) 8%,var(--home-theme-bg))"), ("fontSize", 12)),
-            ["confirmTitle"] = Css(("fontWeight", 500), ("lineHeight", 1.5)),
-            ["confirmActions"] = Css(("display", "flex"), ("justifyContent", "flex-end"), ("gap", 6), ("marginTop", 12), ("& .ant-btn", Css(("height", 28), ("paddingInline", 8), ("fontSize", 12)))),
-            ["segments"] = Css(("minWidth", 0)),
-            ["verify"] = Css(("display", "flex"), ("alignItems", "center"), ("flexDirection", "column"), ("textAlign", "center"),
-                ("& h5.ant-typography", Css(("margin", "0 0 8px"), ("fontSize", 16), ("lineHeight", "24px"))),
-                ("& .ant-typography-secondary", Css(("color", "var(--home-theme-muted)"), ("fontSize", 14), ("lineHeight", "22px"))),
-                ("& a", Css(("color", "var(--home-theme-primary)")))),
-            ["contributors"] = Css(("width", "100%"), ("display", "flex"), ("justifyContent", "center"), ("marginBlockEnd", 16),
-                ("& .ant-avatar", Css(("position", "relative"), ("width", 46), ("height", 46), ("lineHeight", "46px"))),
-                ("& .ant-avatar-string", Css(("position", "absolute"), ("left", "50%")))),
-            ["otp"] = Css(("marginBlock", 16)),
-            ["profile"] = Css(("& .ant-card-body", Css(("display", "flex"), ("alignItems", "flex-start"), ("gap", "var(--ant-margin)"))),
-                ("& .ant-avatar", Css(("flex", "0 0 60px"), ("width", 60), ("height", 60), ("overflow", "hidden"))),
-                ("& .ant-avatar img", Css(("display", "block"), ("width", "100%"), ("height", "100%"), ("objectFit", "contain"))),
-                ("& h5", Css(("margin", 0))), ("& .ant-typography-secondary", Css(("fontSize", 13))), ("& p", Css(("margin", "8px 0"), ("fontSize", 14)))),
-            ["previewAlert"] = Css(("width", "100%"), ("minWidth", 0), ("& .ant-alert-description", Css(("overflowWrap", "anywhere")))),
-            ["brandMark"] = Css(("display", "grid"), ("flex", "0 0 46px"), ("width", 46), ("height", 46), ("placeItems", "center"), ("border", "5px solid var(--home-theme-primary)"), ("borderRadius", 10), ("color", "#ed4b65"), ("fontSize", 24)),
-            ["notice"] = Css(("display", "flex"), ("gap", 12), ("padding", 16), ("borderRadius", 8), ("background", "color-mix(in srgb,var(--home-theme-text) 8%,var(--home-theme-bg))"),
-                ("& > b", Css(("display", "grid"), ("flex", "0 0 24px"), ("width", 24), ("height", 24), ("placeItems", "center"), ("borderRadius", "50%"), ("background", "#389e0d"), ("color", "#fff"))),
-                ("& strong", Css(("fontSize", 14))), ("& button", Css(("float", "right"), ("border", 0), ("background", "transparent"), ("color", "var(--home-theme-muted)"))), ("& p", Css(("margin", "6px 0 0"), ("fontSize", 12), ("lineHeight", 1.5)))),
-            ["signup"] = Css(("textAlign", "center"),
-                ("& .ant-card-body", Css(("padding", "32px 24px"))),
-                ("& .ant-avatar", Css(("marginBottom", 16))),
-                ("& h4.ant-typography", Css(("color", "var(--home-theme-text)")))),
-            ["signupDescription"] = Css(("display", "block"), ("margin", "0 0 24px"), ("color", "var(--home-theme-muted)"), ("fontSize", 14), ("lineHeight", "22px"), ("textAlign", "center")),
-            ["divider"] = Css(("display", "flex"), ("alignItems", "center"), ("gap", 10), ("width", "100%"), ("margin", "14px 0 4px"), ("color", "var(--home-theme-muted)"), ("fontSize", 11),
-                ("&::before, &::after", Css(("height", 1), ("flex", 1), ("background", "var(--preview-border)")))),
-            ["dialog"] = Css(("border", 0), ("borderRadius", 8), ("background", "color-mix(in srgb,var(--home-theme-text) 9%,var(--home-theme-bg))"),
-                ("& .ant-card-body", Css(("padding", 18))),
-                ("& strong", Css(("display", "block"), ("fontSize", 14))), ("& p", Css(("margin", "8px 0 14px"), ("fontSize", 12), ("lineHeight", 1.5), ("overflowWrap", "anywhere")))),
-            ["dialogCopy"] = Css(("minWidth", 0)),
-            ["dialogActions"] = Css(("display", "flex"), ("justifyContent", "flex-end"), ("gap", 8), ("& .ant-btn", Css(("height", 30), ("paddingInline", 10), ("fontSize", 12)))),
-            ["demoCard"] = Css(("minWidth", 0), ("padding", 22), ("border", "1px solid var(--preview-border)"), ("borderRadius", 12),
-                ("background", "color-mix(in srgb,var(--home-theme-bg) 95%,var(--home-theme-primary))"),
-                ("& h3", Css(("margin", "0 0 8px"), ("color", "var(--preview-text)"), ("fontSize", 17))),
-                ("& p", Css(("margin", "0 0 20px"), ("color", "var(--home-theme-muted)"), ("fontSize", 13))),
-                ("& .ant-alert", Css(("marginTop", 16)))),
-            ["cardHeader"] = Css(("display", "flex"), ("alignItems", "center"), ("gap", 10), ("marginBottom", 22), ("& small", Css(("fontSize", 11), ("color", "var(--home-theme-muted)")))),
-            ["avatar"] = Css(("display", "grid"), ("width", 36), ("height", 36), ("placeItems", "center"), ("borderRadius", 10), ("background", "var(--home-theme-primary)"), ("color", "white"), ("fontWeight", 700)),
-            ["more"] = Css(("marginLeft", "auto"), ("color", "var(--home-theme-muted)")),
-            ["buttonRow"] = Css(("display", "flex"), ("gap", 8), ("flexWrap", "wrap"), ("marginBottom", 18),
-                ("& .ant-btn", Css(("padding", "7px 12px"), ("border", "1px solid var(--preview-border)"), ("borderRadius", 6), ("background", "var(--home-theme-bg)"), ("color", "var(--preview-text)"))),
-                ("& .ant-btn-primary", Css(("borderColor", "var(--home-theme-primary)"), ("background", "var(--home-theme-primary)"), ("color", "#fff"))),
-                ("& .ant-btn-dashed", Css(("borderStyle", "dashed")))),
-            ["progress"] = Css(("height", 6), ("marginTop", 18), ("borderRadius", 8), ("background", "color-mix(in srgb,var(--home-theme-text) 10%,var(--home-theme-bg))"), ("overflow", "hidden"),
-                ("& span", Css(("display", "block"), ("width", "72%"), ("height", "100%"), ("borderRadius", "inherit"), ("background", "var(--home-theme-primary)")))),
-            ["formCard"] = Css(("& label", Css(("display", "block"), ("margin", "12px 0"), ("color", "var(--home-theme-muted)"), ("fontSize", 12))),
-                ("& input, & select", Css(("display", "block"), ("width", "100%"), ("marginTop", 6), ("padding", "8px 10px"), ("border", "1px solid var(--preview-border)"), ("borderRadius", 6), ("background", "var(--home-theme-bg)"), ("color", "var(--preview-text)")))),
-            ["check"] = Css(("display", "flex"), ("alignItems", "center"), ("gap", 8), ("marginTop", 16), ("fontSize", 13),
-                ("& span", Css(("display", "grid"), ("width", 16), ("height", 16), ("placeItems", "center"), ("borderRadius", 4), ("background", "var(--home-theme-primary)"), ("color", "white")))),
-            ["switch"] = Css(("display", "flex"), ("alignItems", "center"), ("justifyContent", "space-between"), ("gap", 8), ("marginTop", 16), ("fontSize", 13),
-                ("& i", Css(("width", 32), ("height", 18), ("borderRadius", 20), ("background", "var(--home-theme-primary)"))),
-                ("& i::after", Css(("display", "block"), ("width", 14), ("height", 14), ("margin", "2px 0 0 16px"), ("borderRadius", "50%"), ("background", "white"), ("content", "\"\"")))),
-            ["dashboard"] = Css(("width", "100%"), ("minHeight", 480), ("overflow", "hidden"), ("borderRadius", 16),
-                ("background", "rgba(240,242,245,.25)"), ("backdropFilter", "blur(50px)"), ("boxShadow", "0 2px 10px 2px rgba(0,0,0,.1)"), ("transition", "all var(--ant-motion-duration-slow)")),
-            ["dashboardDark"] = Css(("background", "#000")),
-            ["dashboardHeaderDark"] = Css(("borderBottomColor", "rgba(255,255,255,.1)")),
-            ["dashboardHeader"] = Css(("display", "flex"), ("alignItems", "center"), ("height", "calc(var(--ant-control-height-lg) * 1.2)"), ("paddingInline", "var(--ant-padding-lg) !important"),
-                ("borderBottom", "1px solid var(--ant-color-split)"), ("lineHeight", "calc(var(--ant-control-height-lg) * 1.2)")),
-            ["dashboardLogo"] = Css(("display", "flex"), ("alignItems", "center"), ("columnGap", "var(--ant-padding)"),
-                ("& > span", Css(("width", 30), ("height", 30), ("overflow", "hidden"))), ("& img", Css(("width", 30), ("height", 30), ("verticalAlign", "top"))),
-                ("& h1", Css(("margin", 0), ("fontWeight", 400), ("fontSize", "var(--ant-font-size-lg)"), ("lineHeight", 1.5)))),
-            ["dashboardMenu"] = Css(("marginInlineStart", "auto")),
-            ["dashboardAvatar"] = Css(("width", 20), ("height", 20), ("borderRadius", "100%"), ("backgroundRepeat", "no-repeat"), ("backgroundPosition", "center"), ("boxShadow", "0 0 2px rgba(0,0,0,.2)")),
-            ["dashboardShell"] = Css(("width", "100%"), ("minHeight", 480), ("overflow", "hidden"), ("transition", "all var(--ant-motion-duration-slow)"),
-                ("& .ant-card", Css(("height", "100%"))), ("& .ant-card-body", Css(("display", "flex"), ("flexDirection", "column"), ("height", "100%")))),
-            ["dashboardToolbar"] = Css(("marginBlockEnd", "var(--ant-margin-md)"),
-                ("@media(max-width:700px)", Css(("flexWrap", "wrap"), ("gap", "var(--ant-margin)")))),
-            ["dashboardTabs"] = Css(("padding", 3), ("borderRadius", 999),
-                ("& .ant-segmented-item", Css(("minWidth", 96), ("borderRadius", 999), ("fontWeight", 600))),
-                ("& .ant-segmented-thumb", Css(("borderRadius", 999)))),
-            ["dashboardMain"] = Css(("minWidth", 0), ("padding", "0 24px 24px")),
-            ["dashboardBreadcrumb"] = Css(("margin", "16px 0")),
-            ["dashboardStatValue"] = Css(("display", "flex"), ("alignItems", "center"), ("justifyContent", "space-between"), ("gap", "var(--ant-margin-sm)"),
-                ("& .ant-statistic-header", Css(("display", "none"))),
-                ("& .ant-statistic-content-value", Css(("fontFeatureSettings", "normal"), ("fontVariantNumeric", "normal"))),
-                ("& .ant-statistic-content-value-int", Css(("fontFeatureSettings", "normal"), ("fontVariantNumeric", "normal")))),
-            ["dashboardStatTrend"] = Css(("marginInlineStart", "auto"), ("border", 0), ("fontWeight", 600)),
-            ["dashboardPanelTitle"] = Css(("margin", "0 !important")),
-            ["dashboardTableCard"] = Css(("marginBlockStart", "var(--ant-margin-md)")),
-            ["dashboardTableActions"] = Css(("marginBlock", "var(--ant-margin-md)")),
-            ["dashboardEmployee"] = Css(("minWidth", 0)),
-            ["dashboardEmployeeMeta"] = Css(("lineHeight", 1.3)),
-            ["dashboardKpis"] = Css(("marginBlockEnd", "var(--ant-margin-md)")),
-            ["dashboardTable"] = Css(("borderColor", "var(--preview-border)"), ("background", "var(--home-theme-bg)"),
-                ("& .ant-card-body", Css(("padding", 16))), ("& .ant-table", Css(("background", "var(--home-theme-bg)"))),
-                ("& .ant-table-thead > tr > th", Css(("background", "color-mix(in srgb,var(--home-theme-bg) 92%,var(--home-theme-text))"))),
-                ("@media(max-width:700px)", Css(("& .ant-card-body", Css(("padding", 10))), ("overflowX", "auto")))),
-            ["dashboardTableHeader"] = Css(("display", "flex"), ("alignItems", "center"), ("gap", 8), ("marginBottom", 12),
-                ("& h4", Css(("margin", 0), ("fontSize", 16))), ("& .ant-input", Css(("width", 170), ("marginLeft", "auto"))),
-                ("@media(max-width:700px)", Css(("flexWrap", "wrap"), ("& .ant-input", Css(("width", "100%"), ("marginLeft", 0)))))),
-            ["dashboardTableActions"] = Css(("marginBlock", "20px")),
-            ["chart"] = Css(("display", "flex"), ("alignItems", "flex-end"), ("gap", 10), ("height", 110), ("marginTop", 18), ("padding", "10px 20px"), ("border", "1px solid var(--preview-border)"), ("borderRadius", 8),
-                ("& span", Css(("height", "45%"), ("flex", 1), ("borderRadius", "4px 4px 0 0"), ("background", "color-mix(in srgb,var(--home-theme-primary) 65%,var(--home-theme-bg))"))),
-                ("& span:nth-child(3n)", Css(("height", "78%"))), ("& span:nth-child(3n + 1)", Css(("height", "60%"))), ("& span:nth-child(3n + 2)", Css(("height", "90%"))),
-                ("@media(max-width:600px)", Css(("height", 90))))
-        };
-        foreach (var swatch in Themes)
-            rules[$"swatch-{swatch.Key}"] = Css(("--swatch-color", "var(--ant-color-bg-layout)"));
-        return CssInJs.CreateStyles("home-theme-preview", rules);
-    }
-
-    private static System.Collections.Generic.Dictionary<string, object> Css(params (string Key, object Value)[] declarations)
-    {
-        var result = new System.Collections.Generic.Dictionary<string, object>(declarations.Length);
-        foreach (var (key, value) in declarations) result[key] = value;
-        return result;
+            values["colorBorder"], values["colorTextSecondary"], definition.Background, definition.DarkBackground);
     }
 
     private async Task CopyThemeAsync()
@@ -1123,5 +883,4 @@
     }
 
     private static readonly IReadOnlyList<PreviewThemeDefinition> Themes = GeneratedPreviewThemes.All;
-    private sealed record ThemeShell(string Primary, string Background, string Text, string Border, string Muted, string BackgroundImage);
 }

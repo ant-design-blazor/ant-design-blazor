@@ -1,15 +1,16 @@
 ﻿@using AntDesign.Docs.Services
+@using AntDesign.Theming
 @implements IDisposable
 
 <div @ref="_editor" class="@($"{_styles["root"]} {(!_loaded ? _styles["loading"] : string.Empty)}")"></div>
 
-<style>@((MarkupString)_styles.CssText)</style>
+<style>@((MarkupString)_styles.Css)</style>
 
 @code {
-    private static readonly CssStyleSheet _styles = CssInJs.CreateStyles("docs-monaco", new System.Collections.Generic.Dictionary<string, object>
+    private static readonly StyleSheetResult _styles = new StyleFactory().CreateStyles("docs-monaco", new ThemeContext(new ThemeConfig()), _ => new
     {
-        ["root"] = new System.Collections.Generic.Dictionary<string, object> { ["height"] = 500, ["width"] = "100%" },
-        ["loading"] = new System.Collections.Generic.Dictionary<string, object> { ["visibility"] = "hidden" }
+        root = new { height = 500, width = "100%" },
+        loading = new { visibility = "hidden" }
     });
 
     [Inject]

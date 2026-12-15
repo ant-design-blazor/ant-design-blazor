@@ -47,7 +47,7 @@ export function inspectPage(html, doc) {
     if (html.split('id="semantic-dom"').length !== 2) issues.push('duplicate-semantic-dom');
     const previews = html.split(/<div\b[^>]*\bdata-semantic-component="[^"]+"[^>]*>/).slice(1);
     if (!previews.length || previews.some(block =>
-      !/<div\b[^>]*\badb-semantic-preview-content\b/.test(block) ||
+      !/<div\b[^>]*\bsemantic-preview-content-[\w-]+/.test(block) ||
       !/<li\b[^>]*\bdata-semantic-node="[^"]+"[^>]*\bdata-selector="[^"]+"/.test(block) ||
       !/<button\b[^>]*\baria-pressed="(?:true|false)"/.test(block))) {
       issues.push('semantic-preview');
@@ -129,6 +129,9 @@ export function nestedTableResolver(tourStep, transferContext) {
 // on the parent. Resolve each nested table against the declaring type.
 export function componentOwnerResolver(sources) {
   const owners = {
+    'config-provider': { API: 'ConfigProvider' },
+    select: { API: 'Select' },
+    notification: { API: 'NotificationConfig', 'notification.config': 'NotificationGlobalConfig' },
     menu: { Menu: 'Menu', MenuItemType: 'MenuItem', SubMenuType: 'SubMenu',
       MenuItemGroupType: 'MenuItemGroup', MenuDividerType: 'MenuDivider' },
     tabs: { Tabs: 'Tabs', TabItemType: 'TabPane', MoreProps: 'TabsMore' },
@@ -143,6 +146,7 @@ export function componentOwnerResolver(sources) {
       SkeletonParagraphProps: 'Skeleton', 'Skeleton.Avatar': 'SkeletonElement',
       'Skeleton.Button': 'SkeletonElement', 'Skeleton.Input': 'SkeletonElement' },
     splitter: { Splitter: 'Splitter', Panel: 'SplitterPanel' },
+    message: { API: 'MessageConfig', 'message.config': 'MessageGlobalConfig' },
     typography: { 'Typography.Text': 'Text', 'Typography.Title': 'Title', 'Typography.Paragraph': 'Paragraph',
       actions: 'TypographyActionsConfig', copyable: 'TypographyCopyableConfig', editable: 'TypographyEditableConfig',
       ellipsis: 'TypographyEllipsisConfig', shimmer: 'TypographyShimmerConfig' }
@@ -168,8 +172,9 @@ export function componentOwnerResolver(sources) {
     'API.classNames', 'API.styles', 'API.closable', 'API.mask', 'API.getContainer', 'API.resizable',
     'API.size', 'API.percent', 'API.style', 'API.rootStyle', 'API.width', 'API.footer', 'API.onClose',
     'API.onOk', 'API.onCancel', 'Modal.method().getContainer', 'Modal.method().mask', 'Modal.method().style',
+    'notification.config.getContainer',
     'Modal.method().width', 'Modal.method().focusable.autoFocusButton', 'Modal.method().onOk', 'Modal.method().onCancel']);
-  const options = new Set(['RadioOption', 'CheckboxOption', 'TabsMore', 'ConfirmOptions', 'DialogOptionsBase', 'InputNumberAllowClearOptions',
+  const options = new Set(['RadioOption', 'CheckboxOption', 'TabsMore', 'ConfirmOptions', 'DialogOptionsBase', 'MessageConfig', 'MessageGlobalConfig', 'NotificationConfig', 'NotificationGlobalConfig', 'InputNumberAllowClearOptions',
     'TypographyActionsConfig', 'TypographyCopyableConfig', 'TypographyEditableConfig', 'TypographyEllipsisConfig',
     'TypographyShimmerConfig']);
   const inheritedTypes = {
@@ -178,6 +183,9 @@ export function componentOwnerResolver(sources) {
     Text: 'TypographyBase', Paragraph: 'TypographyBase', Title: 'TypographyBase'
   };
   const componentShapes = {
+    select: ['showAction'],
+    'date-picker': ['onCalendarChange'],
+    message: ['className', 'classNames', 'styles', 'style'],
     checkbox: ['onChange', 'options', 'value', 'style'],
     radio: ['onChange', 'options', 'value', 'style', 'buttonStyle', 'optionType'],
     'input-number': ['allowClear', 'controls', 'formatter', 'parser', 'defaultValue', 'value', 'step', 'onChange', 'onStep'],
@@ -197,6 +205,11 @@ export function componentOwnerResolver(sources) {
         // Option objects do not use [Parameter]. Slider infers read-only Range from TValue.
         if (parameter || options.has(owner) || (owner === 'Slider' && key === 'Range')) members.add(key);
       }
+      // Service configuration objects may expose lifecycle callbacks as
+      // public events instead of settable properties (for example MessageConfig.OnClose).
+      for (const [, key] of body.matchAll(/^ +public\s+event\s+[\w<>,?.()[\] ]+\s+(\w+)\s*;/gm)) {
+        if (options.has(owner)) members.add(key);
+      }
     }
     declared.set(owner, members);
   }
@@ -205,7 +218,10 @@ export function componentOwnerResolver(sources) {
     if (name === 'modal' && heading === 'ClosableType') return { target: null, shape: false };
     // The Checkbox.Group table also documents per-option fields.
     const owner = name === 'checkbox' && heading === 'Checkbox.Group' && ['title', 'className', 'style'].includes(key)
-      ? 'CheckboxOption' : owners[name]?.[heading];
+      ? 'CheckboxOption'
+      : name === 'notification' && heading === 'API' && ['bottom', 'getContainer', 'maxCount', 'rtl', 'stack', 'top'].includes(key)
+        ? 'NotificationGlobalConfig'
+        : owners[name]?.[heading];
     if (!owner) return null;
     const path = heading + '.' + key;
     if (owner === 'TypographyShimmerConfig' && key === 'duration') {
@@ -213,7 +229,9 @@ export function componentOwnerResolver(sources) {
       const ok = timing.every(member => declared.get(owner)?.has(member));
       return { target: ok ? timing.map(member => owner + '.' + member).join(' + ') : null, shape: ok };
     }
-    const member = aliases[path] ?? key[0].toUpperCase() + key.slice(1);
+    const member = name === 'message' && key === 'className'
+      ? 'ClassName'
+      : aliases[path] ?? key[0].toUpperCase() + key.slice(1);
     const base = inheritedTypes[owner] ?? (['Drawer', 'Modal', 'Spin'].includes(owner)
       && ['Class', 'Style'].includes(member) ? 'AntDomComponentBase' : null);
     const declaring = declared.get(owner)?.has(member) ? owner : base && declared.get(base)?.has(member) ? base : null;
@@ -233,7 +251,7 @@ async function collect(root, upstream, url) {
     readFileSync(join(root, 'components/tour/TourStep.cs'), 'utf8'),
     readFileSync(join(root, 'components/transfer/TransferSidePanelContext.cs'), 'utf8'));
   const resolveOwner = componentOwnerResolver(Object.fromEntries(Object.entries({
-    AntDomComponentBase: 'core/Base/AntDomComponentBase.cs', Drawer: 'drawer/Drawer.razor.cs', Spin: 'spin/Spin.razor.cs',
+    AntDomComponentBase: 'core/Base/AntDomComponentBase.cs', ConfigProvider: 'config-provider/ConfigProvider.razor.cs', Drawer: 'drawer/Drawer.razor.cs', Spin: 'spin/Spin.razor.cs',
     AntInputComponentBase: 'core/Base/AntInputComponentBase.cs', InputNumber: 'input-number/InputNumber.razor.cs',
     InputNumberAllowClearOptions: 'input-number/InputNumberStepEventArgs.cs',
     AntInputBoolComponentBase: 'core/Base/AntInputBoolComponentBase.cs',
@@ -246,6 +264,8 @@ async function collect(root, upstream, url) {
     ...Object.fromEntries(['Base', 'ActionsConfig', 'CopyableConfig', 'EditableConfig', 'EllipsisConfig', 'ShimmerConfig']
       .map(type => ['Typography' + type, 'typography/TypographyBase.cs'])),
     Modal: 'modal/modalDialog/Modal.razor.cs', ConfirmOptions: 'modal/config/ConfirmOptions.cs',
+    MessageConfig: 'message/config/MessageConfig.cs', MessageGlobalConfig: 'message/config/MessageGlobalConfig.cs',
+    NotificationConfig: 'notification/config/NotificationConfig.cs', NotificationGlobalConfig: 'notification/config/NotificationGlobalConfig.cs', NotificationStackOptions: 'notification/config/NotificationStackOptions.cs',
     DialogOptionsBase: 'modal/config/DialogOptionsBase.cs',
     Menu: ['menu/Menu.razor.cs', 'menu/Menu.Overflow.cs'], MenuItem: 'menu/MenuItem.razor.cs', MenuItemGroup: 'menu/MenuItemGroup.razor.cs',
     SubMenu: 'menu/SubMenu.razor.cs', MenuDivider: 'menu/MenuDivider.razor', Tabs: 'tabs/Tabs.razor.cs',

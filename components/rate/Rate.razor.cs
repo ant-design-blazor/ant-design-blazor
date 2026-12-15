@@ -44,8 +44,10 @@ namespace AntDesign
         /// Whether to disable the selection or not
         /// </summary>
         /// <default value="false"/>
+        private bool? _disabled;
+
         [Parameter]
-        public bool Disabled { get; set; } = false;
+        public bool Disabled { get => _disabled ?? FormDisabled; set => _disabled = value; }
 
         /// <summary>
         /// Whether to focus on render or not

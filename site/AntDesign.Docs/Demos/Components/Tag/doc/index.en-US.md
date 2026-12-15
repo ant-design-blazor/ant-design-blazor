@@ -25,6 +25,7 @@ Tag for categorizing or marking items.
 | ChildContent | Tag content. | RenderFragment | - |
 | Class | CSS class on the root. | string | - |
 | ClassNames | Semantic classes for `root`, `icon`, `content`, and `close`. | IReadOnlyDictionary<string, string> | - |
+| ClassNamesFunc | Computes semantic classes from the current Tag parameters (6.7.0). | Func<Tag, IReadOnlyDictionary<string, string>> | - |
 | CloseIcon | Custom close icon content; enables the close control when `Closable` is omitted. | RenderFragment | - |
 | Closable | Whether to show the close control. An explicit `false` suppresses it even when `CloseIcon` is set. | bool? | false |
 | Color | Preset color, status color, or custom CSS color. | OneOf<TagColor, string> | TagColor.Default |
@@ -39,6 +40,7 @@ Tag for categorizing or marking items.
 | OnClosing | Blazor callback that can cancel closing through `CloseEventArgs.Cancel`. | EventCallback<CloseEventArgs<MouseEventArgs>> | - |
 | RootClassName | Additional class on the tag root. React `rootClassName` equivalent. | string | - |
 | Styles | Semantic inline styles for `root`, `icon`, `content`, and `close`. | IReadOnlyDictionary<string, string> | - |
+| StylesFunc | Computes semantic inline styles from the current Tag parameters (6.7.0). | Func<Tag, IReadOnlyDictionary<string, string>> | - |
 | Style | Inline style on the root. | string | - |
 | Target | Browsing context when `Href` is set. | string | - |
 | Variant | Visual style: `Filled`, `Solid`, or `Outlined`. | TagVariant? | Filled |
@@ -62,6 +64,8 @@ React v6 also provides `Disabled` and `Customize close` examples. The matching B
 | Disabled | Disables every option. | bool | false |
 | RootClassName | Additional class on the group root. | string | - |
 | ClassNames | Semantic classes for `root` and `item`. | IReadOnlyDictionary<string, string> | - |
+| ClassNamesFunc | Computes semantic classes from the current group parameters (6.7.0). | Func<CheckableTagGroup, IReadOnlyDictionary<string, string>> | - |
 | Styles | Semantic styles for `root` and `item`. | IReadOnlyDictionary<string, string> | - |
+| StylesFunc | Computes semantic styles from the current group parameters (6.7.0). | Func<CheckableTagGroup, IReadOnlyDictionary<string, string>> | - |
 
 `CheckableTagGroup` is a Blazor convenience component. React v6 provides `CheckableTag` as a controlled checkbox-like tag. The group supports controlled `Value` / `Values` and uncontrolled `DefaultValue`; its string-only option model is Blazor-specific.

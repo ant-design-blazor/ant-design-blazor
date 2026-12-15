@@ -51,22 +51,22 @@
         }
         <ul
             @attributes="GetRootAttributes()"
-            class="@ClassMapper.Class"
+            class="@RootSlotClass"
             @ref="Ref">
             <li
                 title="@(ShowTitle ? Locale.PrevPage : null)"
                 @onclick="Prev"
                 tabIndex="@(HasPrev() ? 0 : null)"
                 @onkeypress="RunIfEnterPrev"
-                class="@($"{_prevClass.Class} {ItemClass}")"
-                style="@ItemStyle"
+                class="@ItemSlotClass($"{_prevClass.Class} {ItemClass}")"
+                style="@ItemSlotStyle()"
                 aria-disabled="@(!HasPrev() ? "true" : "false")">
                 @RenderPrev(prevPage)
             </li>
             <li
                 title="@(ShowTitle ? $"{_current}/{allPages}" : null)"
-                class="@($"{PrefixCls}-simple-pager {ItemClass}")"
-                style="@ItemStyle">
+                class="@ItemSlotClass($"{PrefixCls}-simple-pager {ItemClass}")"
+                style="@ItemSlotStyle()">
                 <input
                     type="text"
                     aria-label="Go to"
@@ -83,8 +83,8 @@
                 @onclick="Next"
                 tabIndex="@(HasPrev() ? 0 : null)"
                 @onkeypress="RunIfEnterNext"
-                class="@($"{_nextClass.Class} {ItemClass}")"
-                style="@ItemStyle"
+                class="@ItemSlotClass($"{_nextClass.Class} {ItemClass}")"
+                style="@ItemSlotStyle()"
                 aria-disabled="@(!HasNext() ? "true" : "false")">
                 @RenderNext(nextPage)
             </li>
@@ -106,8 +106,8 @@
                          @key="@("noPager")"
                          Page="@allPages"
                          Class="@($"{PrefixCls}-disabled")"
-                         ItemClass="@ItemClass"
-                         ItemStyle="@ItemStyle"
+                         ItemClass="@ItemSlotClass(ItemClass)"
+                         ItemStyle="@ItemSlotStyle()"
                          ItemRender="@ItemRender"/>
                     );
             }
@@ -123,8 +123,8 @@
                          @key="@key"
                          Page="@key"
                          Active="@(_current == key)"
-                         ItemClass="@ItemClass"
-                         ItemStyle="@ItemStyle"
+                         ItemClass="@ItemSlotClass(ItemClass)"
+                         ItemStyle="@ItemSlotStyle()"
                          ItemRender="@ItemRender"/>
                     );
             }
@@ -174,8 +174,8 @@
                      Page="allPages"
                      Active="@false"
                      ShowTitle="ShowTitle"
-                     ItemClass="@ItemClass"
-                     ItemStyle="@ItemStyle"
+                     ItemClass="@ItemSlotClass(ItemClass)"
+                     ItemStyle="@ItemSlotStyle()"
                      ItemRender="@ItemRender"/>;
             firstPager =
                 @<PaginationPager
@@ -186,8 +186,8 @@
                      Page="1"
                      Active="@false"
                      ShowTitle="ShowTitle"
-                     ItemClass="@ItemClass"
-                     ItemStyle="@ItemStyle"
+                     ItemClass="@ItemSlotClass(ItemClass)"
+                     ItemStyle="@ItemSlotStyle()"
                      ItemRender="@ItemRender"/>;
 
             var left = Math.Max(1, _current - pageBufferSize);
@@ -228,8 +228,8 @@
                          Active="@(_current == key)"
                          ShowTitle="ShowTitle"
                          Class=""
-                         ItemClass="@ItemClass"
-                         ItemStyle="@ItemStyle"
+                         ItemClass="@ItemSlotClass(ItemClass)"
+                         ItemStyle="@ItemSlotStyle()"
                          ItemRender="@ItemRender"/>
                     );
             }
@@ -246,8 +246,8 @@
                          Active="@(_current == left)"
                          ShowTitle="ShowTitle"
                          Class="@($"{PrefixCls}-item-after-jump-prev")"
-                         ItemClass="@ItemClass"
-                         ItemStyle="@ItemStyle"
+                         ItemClass="@ItemSlotClass(ItemClass)"
+                         ItemStyle="@ItemSlotStyle()"
                          ItemRender="@ItemRender"/>;
                 pagerList.AddFirst(jumpPrev);
             }
@@ -263,8 +263,8 @@
                          Active="@(_current == right)"
                          ShowTitle="ShowTitle"
                          Class="@($"{PrefixCls}-item-before-jump-next")"
-                         ItemClass="@ItemClass"
-                         ItemStyle="@ItemStyle"
+                         ItemClass="@ItemSlotClass(ItemClass)"
+                         ItemStyle="@ItemSlotStyle()"
                          ItemRender="@ItemRender"/>;
                 pagerList.AddLast(jumpNext);
             }
@@ -306,7 +306,7 @@
 
         <ul
             @attributes="GetRootAttributes()"
-            class="@ClassMapper.Class"
+            class="@RootSlotClass"
             @ref="Ref">
             @totalText
             <li
@@ -314,7 +314,8 @@
                 @onclick="Prev"
                 tabIndex="@(prevDisabled ? null : 0)"
                 @onkeypress="RunIfEnterPrev"
-                class="@_prevClass.Class"
+                class="@ItemSlotClass(_prevClass.Class)"
+                style="@ItemSlotStyle()"
                 aria-disabled="@(prevDisabled.ToString().ToLowerInvariant())">
                 @RenderPrev(prevPage)
             </li>
@@ -327,7 +328,8 @@
                 @onclick="Next"
                 tabIndex="@(nextDisabled ? null : 0)"
                 @onkeypress="RunIfEnterNext"
-                class="@_nextClass.Class"
+                class="@ItemSlotClass(_nextClass.Class)"
+                style="@ItemSlotStyle()"
                 aria-disabled="@(nextDisabled.ToString().ToLowerInvariant())">
                 @RenderNext(nextPage)
             </li>

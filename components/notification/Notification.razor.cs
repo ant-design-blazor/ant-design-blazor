@@ -89,8 +89,40 @@ namespace AntDesign
         private readonly ConcurrentDictionary<string, NotificationConfig>
             _configKeyDict = new ConcurrentDictionary<string, NotificationConfig>();
 
+        private readonly List<NotificationConfig> _orderedConfigs = new();
+
         private IReadOnlyDictionary<string, string> _semanticClassNames;
         private IReadOnlyDictionary<string, string> _semanticStyles;
+        private ElementReference? _getContainer;
+        private readonly Dictionary<NotificationPlacement, ElementReference> _mountedContainers = new();
+        private readonly HashSet<NotificationPlacement> _hoveredStackPlacements = new();
+        private bool _stackEnabled;
+        private bool _stackWasEnabled;
+        private int _stackThreshold = 3;
+
+        private string GetContainerHostId(NotificationPlacement placement) => $"{ClassPrefix}-host-{Id}-{placement}";
+
+        protected override async Task OnAfterRenderAsync(bool firstRender)
+        {
+            await base.OnAfterRenderAsync(firstRender);
+            foreach (var placement in _configDict.Keys)
+            {
+                if (_getContainer is ElementReference container
+                    && (!_mountedContainers.TryGetValue(placement, out var mounted) || !mounted.Equals(container)))
+                {
+                    var mountedSuccessfully = await JsInvokeAsync<bool>(JSInteropConstants.AddElementTo, $"#{GetContainerHostId(placement)}", container);
+                    if (mountedSuccessfully) _mountedContainers[placement] = container;
+                }
+
+                if (_stackEnabled || _stackWasEnabled)
+                {
+                    await JsInvokeAsync(JSInteropConstants.NotificationComponentHelper.UpdateStackPosition,
+                        $"#{GetContainerHostId(placement)} .{ClassPrefix}-list", _stackEnabled, _stackThreshold, 8,
+                        IsStackExpanded(placement, _configDict[placement].Count));
+                }
+            }
+            _stackWasEnabled = _stackEnabled;
+        }
 
         private string GetSemanticClass(string slot, string baseClass)
         {
@@ -116,7 +148,32 @@ namespace AntDesign
             {
                 className += $" {ClassPrefix}-rtl";
             }
+            if (_stackEnabled)
+            {
+                className += $" {ClassPrefix}-stack";
+                if (IsStackExpanded(placement, _configDict.TryGetValue(placement, out var configs) ? configs.Count : 0))
+                {
+                    className += $" {ClassPrefix}-stack-expanded";
+                }
+                if (_hoveredStackPlacements.Contains(placement))
+                {
+                    className += $" {ClassPrefix}-list-hovered";
+                }
+            }
             return className;
+        }
+
+        private bool IsStackExpanded(NotificationPlacement placement, int count) =>
+            _stackEnabled && (_hoveredStackPlacements.Contains(placement) || count <= _stackThreshold);
+
+        private void OnStackMouseEnter(NotificationPlacement placement)
+        {
+            if (_stackEnabled && _hoveredStackPlacements.Add(placement)) InvokeAsync(StateHasChanged);
+        }
+
+        private void OnStackMouseLeave(NotificationPlacement placement)
+        {
+            if (_hoveredStackPlacements.Remove(placement)) InvokeAsync(StateHasChanged);
         }
 
         private string GetStyle(NotificationPlacement placement)
@@ -168,6 +225,7 @@ namespace AntDesign
         private bool _defaultPauseOnHover = true;
         private bool _defaultShowProgress;
         private bool _defaultClosable = true;
+        private int? _maxCount;
 
         private RenderFragment _defaultCloseIcon = (builder) =>
         {
@@ -210,8 +268,30 @@ namespace AntDesign
             _defaultPauseOnHover = defaultConfig.PauseOnHover ?? true;
             _defaultShowProgress = defaultConfig.ShowProgress ?? false;
             _defaultClosable = defaultConfig.Closable ?? true;
+            if (defaultConfig.Stack.HasValue)
+            {
+                var stack = defaultConfig.Stack.Value;
+                _stackEnabled = stack.IsT0 ? stack.AsT0 : true;
+                _stackThreshold = stack.IsT1 ? Math.Max(1, stack.AsT1.Threshold ?? 3) : 3;
+                InvokeAsync(StateHasChanged);
+            }
+            if (defaultConfig.MaxCount.HasValue)
+            {
+                _maxCount = defaultConfig.MaxCount.Value > 0 ? defaultConfig.MaxCount : null;
+                while (_maxCount is int maxCount && _orderedConfigs.Count > maxCount)
+                {
+                    var oldest = _orderedConfigs.FirstOrDefault(config => config.AnimationClass == AnimationType.Enter);
+                    if (oldest == null) break;
+                    _ = RemoveItem(oldest);
+                }
+            }
             _semanticClassNames = defaultConfig.ClassNames;
             _semanticStyles = defaultConfig.Styles;
+            if (defaultConfig.GetContainer.HasValue)
+            {
+                _getContainer = defaultConfig.GetContainer;
+                InvokeAsync(StateHasChanged);
+            }
         }
 
         private NotificationConfig ExtendConfig(NotificationConfig config)
@@ -269,6 +349,12 @@ namespace AntDesign
                 if (canAdd)
                 {
                     _configDict[placement].Add(option);
+                    _orderedConfigs.Add(option);
+                    if (_maxCount is int maxCount && _orderedConfigs.Count > maxCount)
+                    {
+                        var oldest = _orderedConfigs.FirstOrDefault(config => config.AnimationClass == AnimationType.Enter);
+                        if (oldest != null) await RemoveItem(oldest);
+                    }
                     await InvokeAsync(StateHasChanged);
                     await Remove(option);
                 }
@@ -330,6 +416,7 @@ namespace AntDesign
                     {
                         configList.Remove(option);
                     }
+                    _orderedConfigs.Remove(option);
 
                     if (!string.IsNullOrWhiteSpace(option.Key))
                     {

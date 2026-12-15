@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
+using AntDesign.Core.Documentation;
 using AntDesign.Internal;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
@@ -28,6 +29,10 @@ namespace AntDesign
     [Documentation(DocumentationCategory.Components, DocumentationType.DataEntry, "https://gw.alipayobjects.com/zos/alicdn/qtJm4yt45/AutoComplete.svg", Title = "AutoComplete", SubTitle = "自动完成")]
     public partial class AutoComplete<TOption> : AntInputComponentBase<string>, IAutoCompleteRef
     {
+        /// <summary>Whether the autocomplete is disabled.</summary>
+        [Parameter]
+        public override bool Disabled { get => base.Disabled; set => base.Disabled = value; }
+
         /// <summary>
         /// Input element placeholder
         /// </summary>
@@ -35,11 +40,6 @@ namespace AntDesign
         public string Placeholder { get; set; }
 
         /// <summary>
-        /// Disable
-        /// </summary>
-        [Parameter]
-        public bool Disabled { get; set; }
-
         /// <summary>Content displayed before the built-in input.</summary>
         [Parameter]
         public RenderFragment Prefix { get; set; }
@@ -68,6 +68,27 @@ namespace AntDesign
         [Parameter]
         public bool AllowClear { get; set; }
 
+        private bool _allowClearParameterSpecified;
+
+        /// <summary>Clear-control options equivalent to React's object form of allowClear.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public AllowClearConfig AllowClearOptions { get; set; }
+
+        private AllowClearConfig EffectiveAllowClearOptions => AllowClearOptions ?? ConfigProvider?.ResolvedAutoComplete.AllowClearOptions;
+
+        private bool ShowClear => AllowClearOptions != null
+            ? AllowClearOptions.Disabled != true
+            : _allowClearParameterSpecified
+                ? AllowClear
+                : EffectiveAllowClearOptions != null
+                    ? EffectiveAllowClearOptions.Disabled != true
+                    : ConfigProvider?.ResolvedAutoComplete.AllowClear == true;
+
+        private RenderFragment EffectiveClearIcon => EffectiveAllowClearOptions?.ClearIcon
+            ?? ClearIconTemplate
+            ?? ConfigProvider?.ResolvedAutoComplete.ClearIcon;
+
         /// <summary>Custom content for the clear control.</summary>
         [Parameter]
         public RenderFragment ClearIconTemplate { get; set; }
@@ -78,7 +99,7 @@ namespace AntDesign
 
         /// <summary>Visual input variant: outlined, filled, borderless, or underlined.</summary>
         [Parameter]
-        public string Variant { get; set; } = "outlined";
+        public string Variant { get; set; }
 
         /// <summary>Validation status shown on the autocomplete control.</summary>
         [Parameter]
@@ -324,13 +345,13 @@ namespace AntDesign
         {
             get
             {
-                var variant = string.IsNullOrWhiteSpace(Variant) ? "outlined" : Variant.ToLowerInvariant();
+                var variant = EffectiveVariant;
                 var status = Status != FormValidateStatus.Default ? Status : FormItem?.ValidateStatus ?? FormValidateStatus.Default;
                 var classes = $"ant-select ant-select-{variant} ant-select-auto-complete ant-select-css-var";
                 if (!string.IsNullOrWhiteSpace(Class)) classes += $" {Class}";
                 if (Disabled) classes += " ant-select-disabled";
                 if (status != FormValidateStatus.Default) classes += $" ant-select-status-{status.ToString().ToLowerInvariant()}";
-                if (AllowClear) classes += " ant-select-allow-clear";
+                if (ShowClear) classes += " ant-select-allow-clear";
                 if (_isFocused) classes += " ant-select-focused";
                 classes += " ant-select-single";
                 if (_isOpened) classes += " ant-select-open";
@@ -400,10 +421,12 @@ namespace AntDesign
 
         internal string InputStyle => SemanticStyle("input", null);
 
-        internal bool InputBordered => !string.Equals(Variant, "borderless", StringComparison.OrdinalIgnoreCase)
-            && !string.Equals(Variant, "underlined", StringComparison.OrdinalIgnoreCase);
+        private string EffectiveVariant => string.IsNullOrWhiteSpace(Variant) ? (FormVariant ?? InputVariant.Outlined).ToString().ToLowerInvariant() : Variant.ToLowerInvariant();
 
-        internal InputVariant InputStyleVariant => Variant?.ToLowerInvariant() switch
+        internal bool InputBordered => !string.Equals(EffectiveVariant, "borderless", StringComparison.OrdinalIgnoreCase)
+            && !string.Equals(EffectiveVariant, "underlined", StringComparison.OrdinalIgnoreCase);
+
+        internal InputVariant InputStyleVariant => EffectiveVariant switch
         {
             "filled" => InputVariant.Filled,
             "borderless" => InputVariant.Borderless,
@@ -527,6 +550,7 @@ namespace AntDesign
 
         public override async Task SetParametersAsync(ParameterView parameters)
         {
+            _allowClearParameterSpecified = parameters.TryGetValue<bool>(nameof(AllowClear), out _);
             var optionsChanged = parameters.IsParameterChanged(nameof(Options), Options)
                 || parameters.IsParameterChanged(nameof(OptionDataItems), OptionDataItems);
 

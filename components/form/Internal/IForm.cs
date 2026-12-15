@@ -18,6 +18,10 @@ namespace AntDesign
 
         internal AntLabelAlignType? LabelAlign { get; }
 
+        internal bool Colon { get; }
+
+        internal bool LabelWrap { get; }
+
         internal FormTooltipConfig TooltipConfig { get; }
 
         internal FormValidateMode ValidateMode { get; }
@@ -39,6 +43,8 @@ namespace AntDesign
         internal bool ValidateOnChange { get; }
 
         internal FormLocale Locale { get; }
+
+        internal FormValidateErrorMessages ValidateMessages { get; }
 
         internal event Action<IForm> OnFinishEvent;
 

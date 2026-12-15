@@ -29,6 +29,10 @@ namespace AntDesign
     [Documentation(DocumentationCategory.Components, DocumentationType.DataEntry, "https://gw.alipayobjects.com/zos/alicdn/HZ3meFc6W/Silder.svg", Title = "Slider", SubTitle = "滑动输入条")]
     public partial class Slider<TValue> : AntInputComponentBase<TValue>
     {
+        /// <summary>Whether the slider is disabled.</summary>
+        [Parameter]
+        public override bool Disabled { get => base.Disabled; set => base.Disabled = value; }
+
         private const string PreFixCls = "ant-slider";
         [Inject]
         private IDomEventListener DomEventListener { get; set; }
@@ -41,11 +45,6 @@ namespace AntDesign
         public TValue DefaultValue { get; set; }
 
         /// <summary>
-        /// If true, the slider will not be interactable
-        /// </summary>
-        [Parameter]
-        public bool Disabled { get; set; }
-
         /// <summary>
         /// Whether the range track can be dragged as a whole while preserving its width.
         /// </summary>

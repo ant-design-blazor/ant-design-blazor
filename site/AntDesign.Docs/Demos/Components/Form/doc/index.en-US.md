@@ -19,7 +19,12 @@ High performance Form component with data scope management. Including data colle
 | --- | --- | --- | --- |
 | Autocomplete| Whether input elements can by default have their values automatically completed by the browser. | string | on \| off | off  |
 | Layout | Form Layout | [FormLayout](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/form/types/FormLayout.cs) | FormLayout.Horizontal |
+| Disabled | Disable Ant Design controls inside the form (4.21.0). | `bool` | `false` |
+| Variant | Visual variant cascaded to input controls inside the form (5.13.0). | `InputVariant` | `InputVariant.Outlined` |
+| ValidateMessages | Validation message templates for this form; overrides `Locale` and `ConfigProvider.Form.ValidateMessages` (4.0.0). | `FormValidateErrorMessages` | - |
 | LabelAlign | Logical alignment for form labels (6.7.0). `Left` and `Right` remain supported as aliases for `Start` and `End`. | `AntLabelAlignType.Start` \| `End` \| `Left` \| `Right` | End |
+| Colon | Whether labels display a trailing colon by default (4.18.0). A FormItem value overrides this setting. | `bool?` | true |
+| LabelWrap | Whether labels may wrap onto multiple lines (4.18.0). | `bool?` | false |
 | ScrollToFirstError | Scroll to the first invalid field after submission (5.2.0). | `bool` | `false` |
 | TooltipConfig | Default label tooltip settings inherited by FormItem; an item-level setting overrides it. | `FormTooltipConfig` | - |
 | LabelCol | label label layout, same as \<Col\> component, set span offset value | [ColLayoutParam](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/form/ColLayoutParam.cs) |-|
@@ -67,6 +72,7 @@ var isValid = await form.ValidateAsync(cts.Token);
 | Name | Description | Type | Default Value |
 | --- | --- | --- | --- |
 | Label | **label** Label text | string | Display or DisplayName characteristics of the input component |
+| Colon | Whether this label displays a trailing colon (4.18.0). Overrides Form.Colon. | `bool?` | Inherit from Form, otherwise true |
 | LabelTemplate | **label** Template | RenderFragment |-|
 | TooltipConfig | **label** Tooltip content, icon, placement, arrow and color settings. Overrides Form and ConfigProvider defaults. | `FormTooltipConfig` | Inherit |
 | ToolTip | **label** Legacy text-only tooltip content. | string | - |
@@ -78,9 +84,11 @@ var isValid = await form.ValidateAsync(cts.Token);
 | WrapperColSpan | Same as WrapperCol.Span | int |-|
 | WrapperColOffset | Same as WrapperCol.Offset | int |-|
 | NoStyle | No style when true, it is used as a pure field control | bool | false |
+| Hidden | Hides the item while keeping its field registered and validated | bool | false |
 | Required | Whether it is required or not, true will generate * sign after label | bool | Required feature of input binding attribute |
 | LabelStyle | **Label** Label Style | string |-|
 | Rules | Validation rules, set the validation logic of the field | [FormValidationRule[]](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/form/Validate/Rule/FormValidationRule.cs) |-|
+| ValidateDebounce | Delay field-change rule validation by this many milliseconds. Submit-time validation is not delayed (5.9.0). | `int?` | - |
 | HasFeedback | Used in conjunction with the **validateStatus** property to display the verification status icon. It is recommended to use it only with the Input component | bool | false |
 | ValidateStatus | Validation status, if not set, it will be automatically generated according to validation rules | [FormValidateStatus](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/form/FormValidateStatus.cs) | FormValidateStatus.Default |
 | Help | Prompt information | string | Automatically generated according to verification rules |

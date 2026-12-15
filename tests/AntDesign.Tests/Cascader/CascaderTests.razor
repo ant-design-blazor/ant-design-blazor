@@ -25,6 +25,21 @@
     }
 
     [Fact]
+    public void Forwards_keyboard_default_keys_to_overlay_trigger()
+    {
+        JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
+
+        var keys = new[] { "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter", "Escape" };
+        var cut = Render<AntDesign.Cascader>(@<AntDesign.Cascader PreventDefaultKeysWhenVisible="@keys">
+            <button type="button">Custom trigger</button>
+        </AntDesign.Cascader>);
+
+        cut.Find(".antblazor-overlay-trigger-wrapper[data-ant-overlay-visible='false']").Should().NotBeNull();
+        JSInterop.VerifyInvoke(JSInteropConstants.AddPreventKeys).Arguments[1].Should().BeEquivalentTo(keys);
+        JSInterop.VerifyInvoke(JSInteropConstants.AddPreventKeys).Arguments[2].Should().Be(true);
+    }
+
+    [Fact]
     public void Root_exposes_the_v6_select_and_cascader_css_variable_scopes()
     {
         var cut = Context.Render(@<AntDesign.Cascader />);
@@ -33,6 +48,15 @@
         Assert.Contains("ant-select-outlined", root.ClassList);
         Assert.Contains("ant-select-css-var", root.ClassList);
         Assert.Contains("ant-cascader-css-var", root.ClassList);
+    }
+
+    [Fact]
+    public void Custom_child_trigger_receives_cascader_token_scope_for_portaled_popups()
+    {
+        var cut = Context.Render(@<AntDesign.Cascader><span>Custom trigger</span></AntDesign.Cascader>);
+        var overlayTrigger = cut.FindComponent<AntDesign.Internal.OverlayTrigger>();
+
+        Assert.Equal("ant-cascader-css-var", overlayTrigger.Instance.TriggerCls);
     }
 
     [Theory]
@@ -77,6 +101,23 @@
         var popup = cut.Find(".ant-select-dropdown.ant-cascader-dropdown");
         Assert.NotNull(popup.QuerySelector(".ant-cascader-menu-item"));
         JSInterop.VerifyInvoke("AntDesign.interop.overlayHelper.addOverlayToContainer");
+    }
+
+    [Fact]
+    public void Renders_custom_option_content_in_cascader_menu()
+    {
+        JSInterop.SetupVoid("AntDesign.interop.styleHelper.addClsToFirstChild", _ => true);
+        JSInterop.Setup<OverlayPosition>("AntDesign.interop.domInfoHelper.getOverlayPosition", _ => true)
+            .SetResult(new OverlayPosition());
+        JSInterop.Setup<OverlayPosition>("AntDesign.interop.overlayHelper.addOverlayToContainer", _ => true)
+            .SetResult(new OverlayPosition());
+
+        RenderFragment<CascaderNode> optionRender = node => builder =>
+            builder.AddContent(0, $"Custom: {node.Label}");
+        var cut = Render<AntDesign.Cascader>(@<AntDesign.Cascader
+            Options="@Options" Open="true" OptionRender="@optionRender" />);
+
+        Assert.Equal("Custom: Province", cut.Find("li[data-path-key='province'] .ant-cascader-menu-item-content").TextContent.Trim());
     }
 
     [Fact]

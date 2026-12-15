@@ -5,6 +5,7 @@
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using AntDesign.Theming;
+using AntDesign.Core.Documentation;
 
 namespace AntDesign
 {
@@ -31,6 +32,16 @@ namespace AntDesign
         /// </summary>
         [Parameter]
         public FormSize? Size { get; set; }
+
+        /// <summary>Sets the default disabled state for supported components in this subtree.</summary>
+        [Parameter]
+        [PublicApi("5.3.0")]
+        public bool? ComponentDisabled { get; set; }
+
+        [CascadingParameter(Name = "FormDisabled")]
+        private bool ParentComponentDisabled { get; set; }
+
+        public bool ResolvedComponentDisabled => ComponentDisabled ?? ParentComponentDisabled;
 
         [CascadingParameter(Name = "FormSize")]
         private FormSize? ParentSize { get; set; }
@@ -136,6 +147,23 @@ namespace AntDesign
 
         [Parameter]
         public FormConfig Form { get; set; }
+
+        /// <summary>Default clear-control settings for AutoComplete descendants.</summary>
+        [Parameter, PublicApi("6.7.0")]
+        public ClearableComponentConfig AutoComplete { get; set; }
+
+        /// <summary>Default clear-control settings for Mentions descendants.</summary>
+        [Parameter, PublicApi("6.7.0")]
+        public ClearableComponentConfig Mentions { get; set; }
+
+        [CascadingParameter]
+        private ConfigProvider ParentConfigProvider { get; set; }
+
+        public ClearableComponentConfig ResolvedAutoComplete => (AutoComplete ?? new ClearableComponentConfig())
+            .Inherit(ParentConfigProvider?.ResolvedAutoComplete);
+
+        public ClearableComponentConfig ResolvedMentions => (Mentions ?? new ClearableComponentConfig())
+            .Inherit(ParentConfigProvider?.ResolvedMentions);
 
         [Parameter]
         public RenderFragment ChildContent { get; set; }

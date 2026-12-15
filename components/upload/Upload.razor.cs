@@ -129,8 +129,10 @@ namespace AntDesign
         /// Disable upload button
         /// </summary>
         /// <default value="false" />
+        private bool? _disabled;
+
         [Parameter]
-        public bool Disabled { get; set; }
+        public bool Disabled { get => _disabled ?? FormDisabled; set => _disabled = value; }
 
         /// <summary>
         /// Additional data to be uploaded with the files

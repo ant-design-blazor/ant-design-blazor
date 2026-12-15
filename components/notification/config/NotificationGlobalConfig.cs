@@ -4,6 +4,7 @@
 
 using Microsoft.AspNetCore.Components;
 using System.Collections.Generic;
+using OneOf;
 
 namespace AntDesign
 {
@@ -12,6 +13,11 @@ namespace AntDesign
     /// </summary>
     public class NotificationGlobalConfig
     {
+        /// <summary>
+        /// DOM element that receives the notification lists. React's callback form is represented by a Blazor element reference.
+        /// </summary>
+        public ElementReference? GetContainer { get; set; }
+
         /// <summary>
         /// 消息从底部弹出时，距离底部的位置，单位像素。
         /// </summary>
@@ -50,6 +56,12 @@ namespace AntDesign
 
         /// <summary>Whether notices render a close button.</summary>
         public bool? Closable { get; set; }
+
+        /// <summary>Maximum number of visible notifications. The oldest notice is dismissed when this limit is exceeded.</summary>
+        public int? MaxCount { get; set; }
+
+        /// <summary>Whether to stack notices after the configured threshold, or stack options. Defaults to disabled.</summary>
+        public OneOf<bool, NotificationStackOptions>? Stack { get; set; }
 
         /// <summary>Semantic classes for notification list nodes.</summary>
         public IReadOnlyDictionary<string, string> ClassNames { get; set; }

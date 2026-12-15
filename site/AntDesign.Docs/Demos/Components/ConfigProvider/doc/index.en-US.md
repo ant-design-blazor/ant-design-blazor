@@ -17,10 +17,13 @@ Use it when an application needs consistent Ant Design theme, direction, or glob
 | --- | --- | --- | --- |
 | Direction | Text direction | string | -- |
 | Size | Default size inherited by supported components in this subtree | FormSize? (`Small`, `Default`, `Large`) | `Default` |
+| ComponentDisabled | Default disabled state inherited by supported components; nested Form or component values can override it | bool? | -- |
 | Variant | Default data-entry appearance inherited by supported components | `outlined` \| `filled` \| `borderless` \| `underlined` | `outlined` |
 | Theme | Global theme | GlobalTheme | -- |
 | ThemeConfig | Design Token and component theme configuration | ThemeConfig | -- |
 | Form | Global form configuration | FormConfig | -- |
+| AutoComplete | Default clear-control settings inherited by AutoComplete descendants | ClearableComponentConfig | -- |
+| Mentions | Default clear-control settings inherited by Mentions descendants | ClearableComponentConfig | -- |
 
 `FormConfig.Tooltip` supplies default tooltip settings to Form and FormItem labels; item-level settings take precedence.
 

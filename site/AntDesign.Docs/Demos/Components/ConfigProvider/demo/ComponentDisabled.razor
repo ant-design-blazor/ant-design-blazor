@@ -1,0 +1,19 @@
+<Space Direction="SpaceDirection.Vertical" Size="SpaceSize.Large" Style="width:100%">
+    <Checkbox @bind-Checked="_disabled">Disable components</Checkbox>
+
+    <ConfigProvider ComponentDisabled="@_disabled">
+        <Space Wrap>
+            <Input TValue="string" Placeholder="Input" Style="width: 180px;" />
+            <Button Type="ButtonType.Primary">Button</Button>
+            <Select TItemValue="string" TItem="string" DataSource="@_options"
+                    ItemValue="value => value" ItemLabel="value => value"
+                    Placeholder="Select" Style="width: 160px;" />
+            <DatePicker TValue="DateTime?" />
+        </Space>
+    </ConfigProvider>
+</Space>
+
+@code {
+    private bool _disabled = true;
+    private readonly string[] _options = ["Apple", "Orange", "Banana"];
+}

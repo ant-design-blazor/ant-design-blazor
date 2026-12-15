@@ -1,5 +1,6 @@
 @using AntDesign.Docs.Services
 @using AntDesign.Docs.Components
+@using AntDesign.Theming
 <section class="main-container main-container-component @_styles["root"]">
     <article>
 
@@ -312,7 +313,7 @@
     }
 </style>
 
-<style>@((MarkupString)_styles.CssText)</style>
+<style>@((MarkupString)_styles.Css)</style>
 
 @code {
     private static bool IsSecondaryPreview(DemoItem demo) =>
@@ -327,132 +328,248 @@
         </section>
     </section>;
 
-    private static readonly CssStyleSheet _styles = CssInJs.CreateStyles("docs-component-page", new System.Collections.Generic.Dictionary<string, object>
-    {
-        ["root"] = new System.Collections.Generic.Dictionary<string, object>
-        {
-            ["& .adb-docs-component-page-demo-grid-row"] = new System.Collections.Generic.Dictionary<string, object> { ["width"] = "calc(100% + 16px)" },
-            ["& .toc-affix"] = new System.Collections.Generic.Dictionary<string, object> { ["position"] = "fixed", ["top"] = 92, ["insetInlineEnd"] = 0, ["width"] = 148, ["padding"] = 0, ["borderRadius"] = "var(--ant-border-radius)", ["boxSizing"] = "border-box", ["marginInlineEnd"] = "calc(8px - 100vw + 100%)", ["zIndex"] = 10 },
-            ["& .toc-affix .ant-anchor-wrapper"] = new System.Collections.Generic.Dictionary<string, object> { ["padding"] = "var(--ant-padding-xxs)", ["backdropFilter"] = "blur(8px)" },
-            ["& .toc-affix .ant-anchor"] = new System.Collections.Generic.Dictionary<string, object> { ["fontSize"] = 12 },
-            ["& .toc-affix .ant-anchor .ant-anchor-ink::before"] = new System.Collections.Generic.Dictionary<string, object> { ["width"] = 1, ["borderLeft"] = "1px solid var(--ant-color-border-secondary, rgba(0, 0, 0, 0.06))" },
-            ["& .toc-affix .ant-anchor .ant-anchor-link-active"] = new System.Collections.Generic.Dictionary<string, object> { ["position"] = "relative", ["zIndex"] = 2, ["marginLeft"] = -2, ["borderLeft"] = "2px solid var(--ant-primary-color)" },
-            [".ant-row-rtl & .toc-affix .ant-anchor .ant-anchor-link-active"] = new System.Collections.Generic.Dictionary<string, object> { ["marginRight"] = -2, ["marginLeft"] = 0, ["borderRight"] = "2px solid var(--ant-primary-color)", ["borderLeft"] = "none" },
-            ["& .toc-affix .ant-anchor .ant-anchor-ink-ball.visible"] = new System.Collections.Generic.Dictionary<string, object> { ["display"] = "none" },
-            ["& .toc-affix .ant-anchor .ant-anchor-link"] = new System.Collections.Generic.Dictionary<string, object> { ["padding"] = "0 0 4px 16px", ["lineHeight"] = 1.5 },
-            [".ant-row-rtl & .toc-affix .ant-anchor .ant-anchor-link"] = new System.Collections.Generic.Dictionary<string, object> { ["padding"] = "0 16px 4px 0" },
-            ["& .toc-affix .ant-anchor .ant-anchor-link.ant-anchor-link-active .ant-anchor-link-title"] = new System.Collections.Generic.Dictionary<string, object> { ["color"] = "var(--ant-primary-color)" },
-            ["& .toc-affix .ant-anchor .ant-anchor-link .ant-anchor-link-title"] = new System.Collections.Generic.Dictionary<string, object> { ["width"] = 110, ["color"] = "var(--ant-color-text, rgba(0, 0, 0, 0.85))", ["whiteSpace"] = "nowrap", ["textOverflow"] = "ellipsis" },
-            ["& .markdown h1 .subtitle"] = new System.Collections.Generic.Dictionary<string, object> { ["marginLeft"] = 12 },
-            ["& .all-code-box-controls"] = new System.Collections.Generic.Dictionary<string, object> { ["float"] = "right" },
-            ["& .docs-debug-toggle"] = new System.Collections.Generic.Dictionary<string, object> { ["marginInlineStart"] = 8, ["verticalAlign"] = "middle" },
-            [".ant-row-rtl & .all-code-box-controls"] = new System.Collections.Generic.Dictionary<string, object> { ["float"] = "left" },
-            ["& .code-box-expand-trigger"] = new System.Collections.Generic.Dictionary<string, object> { ["position"] = "relative", ["marginLeft"] = 12, ["color"] = "#3b4357", ["fontSize"] = 20, ["cursor"] = "pointer", ["opacity"] = 0.75, ["transition"] = "all 0.3s" },
-            ["& .code-box-expand-trigger:hover"] = new System.Collections.Generic.Dictionary<string, object> { ["opacity"] = 1 },
-            [".ant-row-rtl & .code-box-expand-trigger"] = new System.Collections.Generic.Dictionary<string, object> { ["marginRight"] = 8, ["marginLeft"] = 0 },
-            ["& .code-boxes-col-1-1"] = new System.Collections.Generic.Dictionary<string, object> { ["width"] = "100%" },
-            ["& .code-boxes-col-2-1"] = new System.Collections.Generic.Dictionary<string, object> { ["display"] = "inline-block", ["verticalAlign"] = "top" },
-            ["@media only screen and (max-width: 992px)"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                // React keeps the component TOC's 148px rail plus its 16px
-                // gutter outside the content column. The Blazor column already
-                // has a 48px outer gutter, so reserve the remaining 116px here.
-                ["& article"] = new System.Collections.Generic.Dictionary<string, object> { ["marginInlineEnd"] = "calc(148px - 32px)" },
-                ["& .adb-docs-component-page-demo-grid-row"] = new System.Collections.Generic.Dictionary<string, object> { ["width"] = "100%", ["marginLeft"] = 0, ["marginRight"] = 0 },
-                ["& .code-boxes-col-2-1, & .code-boxes-col-1-1"] = new System.Collections.Generic.Dictionary<string, object> { ["float"] = "none", ["width"] = "100%" },
-                ["& .adb-docs-component-page-demo-grid-column-stack"] = new System.Collections.Generic.Dictionary<string, object> { ["display"] = "contents", ["paddingLeft"] = 0, ["paddingRight"] = 0 },
-                ["& .adb-docs-demo-card"] = new System.Collections.Generic.Dictionary<string, object> { ["width"] = "100%" }
-            },
-            ["& .markdown.api-container hr"] = new System.Collections.Generic.Dictionary<string, object> { ["margin"] = "12px 0" },
-            ["[data-theme='dark'] & .markdown.api-container table tbody tr:hover"] = new System.Collections.Generic.Dictionary<string, object> { ["background"] = "#262626" },
-            [".ant-row-rtl & #components-tooltip-demo-placement .code-box-demo, .ant-row-rtl & #components-popover-demo-placement .code-box-demo, .ant-row-rtl & #components-popconfirm-demo-placement .code-box-demo"] = new System.Collections.Generic.Dictionary<string, object> { ["direction"] = "ltr" },
-            ["& .ant-page-header"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["position"] = "relative",
-                ["boxSizing"] = "border-box",
-                ["padding"] = "var(--ant-padding-md, 16px) var(--ant-padding-lg, 24px)",
-                ["color"] = "var(--ant-color-text, rgba(0, 0, 0, 0.88))",
-                ["backgroundColor"] = "var(--ant-color-bg-container, #fff)"
-            },
-            ["& .ant-page-header-ghost"] = new System.Collections.Generic.Dictionary<string, object> { ["backgroundColor"] = "transparent" },
-            ["& .ant-page-header.has-breadcrumb"] = new System.Collections.Generic.Dictionary<string, object> { ["paddingTop"] = "var(--ant-padding-sm, 12px)" },
-            ["& .ant-page-header.has-footer"] = new System.Collections.Generic.Dictionary<string, object> { ["paddingBottom"] = 0 },
-            ["& .ant-page-header-heading"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["display"] = "flex",
-                ["alignItems"] = "center",
-                ["justifyContent"] = "space-between",
-                ["minWidth"] = 0
-            },
-            ["& .ant-page-header-heading-left"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["display"] = "flex",
-                ["alignItems"] = "center",
-                ["minWidth"] = 0,
-                ["overflow"] = "hidden"
-            },
-            ["& .ant-page-header-back"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["marginInlineEnd"] = "var(--ant-margin-md, 20px)",
-                ["fontSize"] = 16,
-                ["lineHeight"] = 1
-            },
-            ["& .ant-page-header-back-button"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["color"] = "var(--ant-color-text, rgba(0, 0, 0, 0.88))",
-                ["cursor"] = "pointer"
-            },
-            ["& .ant-page-header-back-button:hover"] = new System.Collections.Generic.Dictionary<string, object> { ["color"] = "var(--ant-color-primary-hover, #4096ff)" },
-            ["& .ant-page-header-heading-title"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["margin"] = "0 var(--ant-margin-sm, 12px) 0 0",
-                ["color"] = "var(--ant-color-text-heading, rgba(0, 0, 0, 0.88))",
-                ["fontWeight"] = "var(--ant-font-weight-strong, 600)",
-                ["fontSize"] = "var(--ant-font-size-heading-4, 20px)",
-                ["lineHeight"] = "var(--ant-control-height, 32px)",
-                ["overflow"] = "hidden",
-                ["whiteSpace"] = "nowrap",
-                ["textOverflow"] = "ellipsis"
-            },
-            ["& .ant-page-header-heading-sub-title"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["marginInlineEnd"] = "var(--ant-margin-sm, 12px)",
-                ["color"] = "var(--ant-color-text-secondary, rgba(0, 0, 0, 0.65))",
-                ["fontSize"] = "var(--ant-font-size, 14px)",
-                ["lineHeight"] = "var(--ant-line-height, 1.5714)",
-                ["overflow"] = "hidden",
-                ["whiteSpace"] = "nowrap",
-                ["textOverflow"] = "ellipsis"
-            },
-            ["& .ant-page-header-heading-tags .ant-tag"] = new System.Collections.Generic.Dictionary<string, object> { ["marginInlineEnd"] = "var(--ant-margin-xs, 8px)" },
-            ["& .ant-page-header-heading-extra"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["marginBlock"] = "calc(var(--ant-margin-xs, 8px) / 2)",
-                ["whiteSpace"] = "nowrap"
-            },
-            ["& .ant-page-header-heading-extra > *"] = new System.Collections.Generic.Dictionary<string, object> { ["whiteSpace"] = "unset" },
-            ["& .ant-page-header-content"] = new System.Collections.Generic.Dictionary<string, object> { ["paddingTop"] = "var(--ant-padding-sm, 12px)" },
-            ["& .ant-page-header-footer"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["marginTop"] = "var(--ant-margin-md, 20px)"
-            },
-            ["& .ant-page-header-footer .ant-tabs-nav"] = new System.Collections.Generic.Dictionary<string, object> { ["margin"] = 0 },
-            ["& .ant-page-header-footer .ant-tabs-nav::before"] = new System.Collections.Generic.Dictionary<string, object> { ["border"] = "none" },
-            ["& .ant-page-header-footer .ant-tabs-tab"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["paddingBlock"] = "var(--ant-padding-xs, 8px)",
-                ["fontSize"] = "var(--ant-font-size-lg, 16px)"
-            },
-            ["& .ant-page-header-compact .ant-page-header-heading"] = new System.Collections.Generic.Dictionary<string, object> { ["flexWrap"] = "wrap" },
-            ["@media (max-width: 576px)"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["& .ant-page-header-heading"] = new System.Collections.Generic.Dictionary<string, object> { ["flexWrap"] = "wrap" },
-                ["& .ant-page-header-heading-extra"] = new System.Collections.Generic.Dictionary<string, object> { ["width"] = "100%", ["whiteSpace"] = "normal" }
-            }
-        },
-        ["demoGridRow"] = new System.Collections.Generic.Dictionary<string, object> { ["marginLeft"] = -8, ["marginRight"] = -8 },
-        ["demoGridColumn"] = new System.Collections.Generic.Dictionary<string, object> { ["paddingLeft"] = 8, ["paddingRight"] = 8 },
-        ["demoGridColumnStack"] = new System.Collections.Generic.Dictionary<string, object> { ["paddingLeft"] = 8, ["paddingRight"] = 8, ["display"] = "flex", ["flexDirection"] = "column" },
-        ["carbonAd"] = new System.Collections.Generic.Dictionary<string, object> { ["float"] = "right" }
-    });
+    private static readonly StyleSheetResult _styles = new StyleFactory().CreateStyles("docs-component-page", new ThemeContext(new ThemeConfig()), _ => new {
+                root = new {
+                    rule0 = CssStyleRule.Selector("& .adb-docs-component-page-demo-grid-row", new {
+                                width = "calc(100% + 16px)"
+                            }),
+                    rule1 = CssStyleRule.Selector("& .toc-affix", new {
+                                position = "fixed",
+                                top = 92,
+                                insetInlineEnd = 0,
+                                width = 148,
+                                padding = 0,
+                                borderRadius = "var(--ant-border-radius)",
+                                boxSizing = "border-box",
+                                marginInlineEnd = "calc(8px - 100vw + 100%)",
+                                zIndex = 10
+                            }),
+                    rule2 = CssStyleRule.Selector("& .toc-affix .ant-anchor-wrapper", new {
+                                padding = "var(--ant-padding-xxs)",
+                                backdropFilter = "blur(8px)"
+                            }),
+                    rule3 = CssStyleRule.Selector("& .toc-affix .ant-anchor", new {
+                                fontSize = 12
+                            }),
+                    rule4 = CssStyleRule.Selector("& .toc-affix .ant-anchor .ant-anchor-ink::before", new {
+                                width = 1,
+                                borderLeft = "1px solid var(--ant-color-border-secondary, rgba(0, 0, 0, 0.06))"
+                            }),
+                    rule5 = CssStyleRule.Selector("& .toc-affix .ant-anchor .ant-anchor-link-active", new {
+                                position = "relative",
+                                zIndex = 2,
+                                marginLeft = -2,
+                                borderLeft = "2px solid var(--ant-primary-color)"
+                            }),
+                    rule6 = CssStyleRule.Selector(".ant-row-rtl & .toc-affix .ant-anchor .ant-anchor-link-active", new {
+                                marginRight = -2,
+                                marginLeft = 0,
+                                borderRight = "2px solid var(--ant-primary-color)",
+                                borderLeft = "none"
+                            }),
+                    rule7 = CssStyleRule.Selector("& .toc-affix .ant-anchor .ant-anchor-ink-ball.visible", new {
+                                display = "none"
+                            }),
+                    rule8 = CssStyleRule.Selector("& .toc-affix .ant-anchor .ant-anchor-link", new {
+                                padding = "0 0 4px 16px",
+                                lineHeight = 1.5
+                            }),
+                    rule9 = CssStyleRule.Selector(".ant-row-rtl & .toc-affix .ant-anchor .ant-anchor-link", new {
+                                padding = "0 16px 4px 0"
+                            }),
+                    rule10 = CssStyleRule.Selector("& .toc-affix .ant-anchor .ant-anchor-link.ant-anchor-link-active .ant-anchor-link-title", new {
+                                color = "var(--ant-primary-color)"
+                            }),
+                    rule11 = CssStyleRule.Selector("& .toc-affix .ant-anchor .ant-anchor-link .ant-anchor-link-title", new {
+                                width = 110,
+                                color = "var(--ant-color-text, rgba(0, 0, 0, 0.85))",
+                                whiteSpace = "nowrap",
+                                textOverflow = "ellipsis"
+                            }),
+                    rule12 = CssStyleRule.Selector("& .markdown h1 .subtitle", new {
+                                marginLeft = 12
+                            }),
+                    rule13 = CssStyleRule.Selector("& .all-code-box-controls", new {
+                                @float = "right"
+                            }),
+                    rule14 = CssStyleRule.Selector("& .docs-debug-toggle", new {
+                                marginInlineStart = 8,
+                                verticalAlign = "middle"
+                            }),
+                    rule15 = CssStyleRule.Selector(".ant-row-rtl & .all-code-box-controls", new {
+                                @float = "left"
+                            }),
+                    rule16 = CssStyleRule.Selector("& .code-box-expand-trigger", new {
+                                position = "relative",
+                                marginLeft = 12,
+                                color = "#3b4357",
+                                fontSize = 20,
+                                cursor = "pointer",
+                                opacity = 0.75,
+                                transition = "all 0.3s"
+                            }),
+                    rule17 = CssStyleRule.Selector("& .code-box-expand-trigger:hover", new {
+                                opacity = 1
+                            }),
+                    rule18 = CssStyleRule.Selector(".ant-row-rtl & .code-box-expand-trigger", new {
+                                marginRight = 8,
+                                marginLeft = 0
+                            }),
+                    rule19 = CssStyleRule.Selector("& .code-boxes-col-1-1", new {
+                                width = "100%"
+                            }),
+                    rule20 = CssStyleRule.Selector("& .code-boxes-col-2-1", new {
+                                display = "inline-block",
+                                verticalAlign = "top"
+                            }),
+                    // React keeps the component TOC's 148px rail plus its 16px
+                    // gutter outside the content column. The Blazor column already
+                    // has a 48px outer gutter, so reserve the remaining 116px here.
+                    rule21 = CssStyleRule.Media("only screen and (max-width: 992px)", new {
+                                rule0 = CssStyleRule.Selector("& article", new {
+                                            marginInlineEnd = "calc(148px - 32px)"
+                                        }),
+                                rule1 = CssStyleRule.Selector("& .adb-docs-component-page-demo-grid-row", new {
+                                            width = "100%",
+                                            marginLeft = 0,
+                                            marginRight = 0
+                                        }),
+                                rule2 = CssStyleRule.Selector("& .code-boxes-col-2-1, & .code-boxes-col-1-1", new {
+                                            @float = "none",
+                                            width = "100%"
+                                        }),
+                                rule3 = CssStyleRule.Selector("& .adb-docs-component-page-demo-grid-column-stack", new {
+                                            display = "contents",
+                                            paddingLeft = 0,
+                                            paddingRight = 0
+                                        }),
+                                rule4 = CssStyleRule.Selector("& .adb-docs-demo-card", new {
+                                            width = "100%"
+                                        })
+                            }),
+                    rule22 = CssStyleRule.Selector("& .markdown.api-container hr", new {
+                                margin = "12px 0"
+                            }),
+                    rule23 = CssStyleRule.Selector("[data-theme='dark'] & .markdown.api-container table tbody tr:hover", new {
+                                background = "#262626"
+                            }),
+                    rule24 = CssStyleRule.Selector(".ant-row-rtl & #components-tooltip-demo-placement .code-box-demo, .ant-row-rtl & #components-popover-demo-placement .code-box-demo, .ant-row-rtl & #components-popconfirm-demo-placement .code-box-demo", new {
+                                direction = "ltr"
+                            }),
+                    rule25 = CssStyleRule.Selector("& .ant-page-header", new {
+                                position = "relative",
+                                boxSizing = "border-box",
+                                padding = "var(--ant-padding-md, 16px) var(--ant-padding-lg, 24px)",
+                                color = "var(--ant-color-text, rgba(0, 0, 0, 0.88))",
+                                backgroundColor = "var(--ant-color-bg-container, #fff)"
+                            }),
+                    rule26 = CssStyleRule.Selector("& .ant-page-header-ghost", new {
+                                backgroundColor = "transparent"
+                            }),
+                    rule27 = CssStyleRule.Selector("& .ant-page-header.has-breadcrumb", new {
+                                paddingTop = "var(--ant-padding-sm, 12px)"
+                            }),
+                    rule28 = CssStyleRule.Selector("& .ant-page-header.has-footer", new {
+                                paddingBottom = 0
+                            }),
+                    rule29 = CssStyleRule.Selector("& .ant-page-header-heading", new {
+                                display = "flex",
+                                alignItems = "center",
+                                justifyContent = "space-between",
+                                minWidth = 0
+                            }),
+                    rule30 = CssStyleRule.Selector("& .ant-page-header-heading-left", new {
+                                display = "flex",
+                                alignItems = "center",
+                                minWidth = 0,
+                                overflow = "hidden"
+                            }),
+                    rule31 = CssStyleRule.Selector("& .ant-page-header-back", new {
+                                marginInlineEnd = "var(--ant-margin-md, 20px)",
+                                fontSize = 16,
+                                lineHeight = 1
+                            }),
+                    rule32 = CssStyleRule.Selector("& .ant-page-header-back-button", new {
+                                color = "var(--ant-color-text, rgba(0, 0, 0, 0.88))",
+                                cursor = "pointer"
+                            }),
+                    rule33 = CssStyleRule.Selector("& .ant-page-header-back-button:hover", new {
+                                color = "var(--ant-color-primary-hover, #4096ff)"
+                            }),
+                    rule34 = CssStyleRule.Selector("& .ant-page-header-heading-title", new {
+                                margin = "0 var(--ant-margin-sm, 12px) 0 0",
+                                color = "var(--ant-color-text-heading, rgba(0, 0, 0, 0.88))",
+                                fontWeight = "var(--ant-font-weight-strong, 600)",
+                                fontSize = "var(--ant-font-size-heading-4, 20px)",
+                                lineHeight = "var(--ant-control-height, 32px)",
+                                overflow = "hidden",
+                                whiteSpace = "nowrap",
+                                textOverflow = "ellipsis"
+                            }),
+                    rule35 = CssStyleRule.Selector("& .ant-page-header-heading-sub-title", new {
+                                marginInlineEnd = "var(--ant-margin-sm, 12px)",
+                                color = "var(--ant-color-text-secondary, rgba(0, 0, 0, 0.65))",
+                                fontSize = "var(--ant-font-size, 14px)",
+                                lineHeight = "var(--ant-line-height, 1.5714)",
+                                overflow = "hidden",
+                                whiteSpace = "nowrap",
+                                textOverflow = "ellipsis"
+                            }),
+                    rule36 = CssStyleRule.Selector("& .ant-page-header-heading-tags .ant-tag", new {
+                                marginInlineEnd = "var(--ant-margin-xs, 8px)"
+                            }),
+                    rule37 = CssStyleRule.Selector("& .ant-page-header-heading-extra", new {
+                                marginBlock = "calc(var(--ant-margin-xs, 8px) / 2)",
+                                whiteSpace = "nowrap"
+                            }),
+                    rule38 = CssStyleRule.Selector("& .ant-page-header-heading-extra > *", new {
+                                whiteSpace = "unset"
+                            }),
+                    rule39 = CssStyleRule.Selector("& .ant-page-header-content", new {
+                                paddingTop = "var(--ant-padding-sm, 12px)"
+                            }),
+                    rule40 = CssStyleRule.Selector("& .ant-page-header-footer", new {
+                                marginTop = "var(--ant-margin-md, 20px)"
+                            }),
+                    rule41 = CssStyleRule.Selector("& .ant-page-header-footer .ant-tabs-nav", new {
+                                margin = 0
+                            }),
+                    rule42 = CssStyleRule.Selector("& .ant-page-header-footer .ant-tabs-nav::before", new {
+                                border = "none"
+                            }),
+                    rule43 = CssStyleRule.Selector("& .ant-page-header-footer .ant-tabs-tab", new {
+                                paddingBlock = "var(--ant-padding-xs, 8px)",
+                                fontSize = "var(--ant-font-size-lg, 16px)"
+                            }),
+                    rule44 = CssStyleRule.Selector("& .ant-page-header-compact .ant-page-header-heading", new {
+                                flexWrap = "wrap"
+                            }),
+                    rule45 = CssStyleRule.Media("(max-width: 576px)", new {
+                                rule0 = CssStyleRule.Selector("& .ant-page-header-heading", new {
+                                            flexWrap = "wrap"
+                                        }),
+                                rule1 = CssStyleRule.Selector("& .ant-page-header-heading-extra", new {
+                                            width = "100%",
+                                            whiteSpace = "normal"
+                                        })
+                            })
+                },
+                demoGridRow = new {
+                    marginLeft = -8,
+                    marginRight = -8
+                },
+                demoGridColumn = new {
+                    paddingLeft = 8,
+                    paddingRight = 8
+                },
+                demoGridColumnStack = new {
+                    paddingLeft = 8,
+                    paddingRight = 8,
+                    display = "flex",
+                    flexDirection = "column"
+                },
+                carbonAd = new {
+                    @float = "right"
+                }
+            });
 }

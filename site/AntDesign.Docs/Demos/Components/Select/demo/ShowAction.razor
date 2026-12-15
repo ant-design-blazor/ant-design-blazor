@@ -1,0 +1,18 @@
+<Space Wrap="true">
+    <Select TItemValue="string" TItem="string"
+            DataSource="_options"
+            Placeholder="Open on click"
+            ShowAction="_clickAction"
+            Style="width: 180px" />
+    <Select TItemValue="string" TItem="string"
+            DataSource="_options"
+            Placeholder="Open on focus"
+            ShowAction="_focusAction"
+            Style="width: 180px" />
+</Space>
+
+@code {
+    private readonly string[] _options = ["Apple", "Pear", "Orange"];
+    private readonly string[] _clickAction = ["click"];
+    private readonly string[] _focusAction = ["focus"];
+}

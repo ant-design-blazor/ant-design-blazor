@@ -1,5 +1,6 @@
 using AntDesign.JsInterop;
 using AntDesign.Core.JsInterop.Modules.Components;
+using AntDesign;
 using Bunit;
 using System.Linq;
 using Microsoft.AspNetCore.Components;
@@ -42,6 +43,27 @@ public class SelectApiTests : AntDesignTestBase
         component.Find(".ant-select").TriggerEvent("onclick", new MouseEventArgs());
         Assert.Equal(1, mouseDownCount);
         Assert.Equal(1, clickCount);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("focus")]
+    [InlineData("click,focus")]
+    public void Show_action_configures_dropdown_open_triggers(string actions)
+    {
+        var component = actions == null
+            ? RenderComponent<AntDesign.Select<string, string>>()
+            : RenderComponent<AntDesign.Select<string, string>>(parameters => parameters
+                .Add(select => select.ShowAction, actions.Split(',')));
+        var trigger = component.FindComponent<AntDesign.Internal.OverlayTrigger>().Instance;
+        var expected = actions switch
+        {
+            "focus" => new[] { Trigger.Focus },
+            "click,focus" => new[] { Trigger.Click, Trigger.Focus },
+            _ => new[] { Trigger.Click }
+        };
+        Assert.Equal(expected, trigger.Trigger);
+        Assert.Equal(expected.Contains(Trigger.Click), trigger.ImmediateOpenOnPointerDown);
     }
 
     [Fact]

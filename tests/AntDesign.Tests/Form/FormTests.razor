@@ -3,6 +3,102 @@
 @code {
 
     [Fact]
+    public void Form_disabled_cascades_to_input_controls_and_can_be_turned_off()
+    {
+        JSInterop.SetupVoid("AntDesign.interop.styleHelper.removeClsFromFirstChild", _ => true).SetVoidResult();
+        JSInterop.SetupVoid("AntDesign.interop.styleHelper.addClsToFirstChild", _ => true).SetVoidResult();
+        var model = new Model { Text = "test" };
+        var cut = Render<Form<Model>>(@<Form TModel="Model" Model="@model" Disabled>
+            <ChildContent Context="formModel">
+                <FormItem>
+                    <Input @bind-Value="formModel.Text" />
+                    <RadioGroup TValue="string">
+                        <Radio Value='@("option")'>Option</Radio>
+                    </RadioGroup>
+                    <Radio TValue="string" Value='@("standalone")'>Standalone</Radio>
+                    <Radio TValue="string" Value='@("enabled")' Disabled="false">Explicitly enabled</Radio>
+                    <Button>Submit</Button>
+                    <Upload>
+                        <Button>Upload</Button>
+                    </Upload>
+                    <Transfer DataSource="_disabledTransferItems" />
+                </FormItem>
+            </ChildContent>
+        </Form>);
+
+        cut.Find("input").HasAttribute("disabled").Should().BeTrue();
+        cut.FindComponent<RadioGroup<string>>().Instance.Disabled.Should().BeTrue();
+        cut.FindAll("input[type=radio]")[0].HasAttribute("disabled").Should().BeTrue();
+        cut.FindAll("input[type=radio]")[1].HasAttribute("disabled").Should().BeTrue();
+        cut.FindAll("input[type=radio]")[2].HasAttribute("disabled").Should().BeFalse();
+        cut.Find("button").HasAttribute("disabled").Should().BeTrue();
+        cut.FindComponent<Upload>().Instance.Disabled.Should().BeTrue();
+        cut.FindComponent<Transfer>().Instance.Disabled.Should().BeTrue();
+
+        cut.SetParametersAndRender(ParameterView.FromDictionary(new Dictionary<string, object>
+        {
+            [nameof(Form<Model>.Disabled)] = false
+        }));
+
+        cut.Find("input").HasAttribute("disabled").Should().BeFalse();
+        cut.FindComponent<RadioGroup<string>>().Instance.Disabled.Should().BeFalse();
+        cut.FindAll("input[type=radio]")[0].HasAttribute("disabled").Should().BeFalse();
+        cut.FindAll("input[type=radio]")[1].HasAttribute("disabled").Should().BeFalse();
+        cut.Find("button").HasAttribute("disabled").Should().BeFalse();
+        cut.FindComponent<Upload>().Instance.Disabled.Should().BeFalse();
+        cut.FindComponent<Transfer>().Instance.Disabled.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Form_variant_cascades_to_input_controls_and_explicit_control_variant_wins()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var model = new Model { Text = "value" };
+        var cut = Render<Form<Model>>(@<Form TModel="Model" Model="@model" Variant="@InputVariant.Filled">
+            <ChildContent Context="formModel">
+                <Input Value="@formModel.Text" />
+                <Input Value="@formModel.Text" Variant="@InputVariant.Underlined" />
+                <AntDesign.InputNumber TValue="int" Value="3" />
+                <Select TItemValue="string" TItem="string" />
+            </ChildContent>
+        </Form>);
+
+        cut.FindAll("input.ant-input-filled").Should().HaveCount(1);
+        cut.Find("input.ant-input-underlined").Should().NotBeNull();
+        cut.Find(".ant-input-number.ant-input-number-filled").Should().NotBeNull();
+        cut.Find(".ant-select.ant-select-filled").Should().NotBeNull();
+    }
+
+    [Fact]
+    public void ConfigProvider_component_disabled_is_inherited_and_form_can_override_it()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var model = new Model { Text = "test" };
+        var cut = Render<ConfigProvider>(@<ConfigProvider ComponentDisabled="true">
+            <Input @bind-Value="model.Text" />
+            <Form TModel="Model" Model="@model" Disabled="false">
+                <ChildContent Context="formModel">
+                    <Input @bind-Value="formModel.Text" />
+                </ChildContent>
+            </Form>
+            <ConfigProvider ComponentDisabled="false">
+                <Input @bind-Value="model.Text" />
+            </ConfigProvider>
+        </ConfigProvider>);
+
+        var inputs = cut.FindAll("input");
+        inputs.Should().HaveCount(3);
+        inputs[0].HasAttribute("disabled").Should().BeTrue();
+        inputs[1].HasAttribute("disabled").Should().BeFalse();
+        inputs[2].HasAttribute("disabled").Should().BeFalse();
+    }
+
+    private readonly List<TransferItem> _disabledTransferItems = new()
+    {
+        new() { Key = "form-disabled", Title = "Form disabled" }
+    };
+
+    [Fact]
     public void Form_Should_Rendered_With_Tabs()
     {
         //Arrange

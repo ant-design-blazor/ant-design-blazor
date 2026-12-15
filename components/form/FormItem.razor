@@ -14,7 +14,7 @@
                 else
                 {
                     <label class=@GetLabelClass() for="@LabelFor" title="@DisplayName" style="@LabelStyle">
-                        @DisplayName
+                        @DisplayLabel
                         @if (Form?.RequiredMark == FormRequiredMark.Optional && !IsRequired)
                         {
                             <span class="ant-form-item-optional">@Form.Locale.Optional</span>

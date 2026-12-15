@@ -5,8 +5,12 @@
     "version": "6.7.3"
   },
   "generator": {
-    "name": "@ant-design-blazor/react-css-baseline",
-    "version": "0.1.0"
+    "name": "ant-design-styles",
+    "version": "1.0.0",
+    "engine": "@ant-design/static-style-extract",
+    "cssInJs": "@ant-design/cssinjs",
+    "engineVersion": "2.1.0",
+    "cssInJsVersion": "2.1.2"
   },
   "scope": "ant-theme",
   "modes": [

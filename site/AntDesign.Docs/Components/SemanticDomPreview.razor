@@ -1,8 +1,9 @@
 @using AntDesign.Docs.Services
+@using AntDesign.Theming
 @using Microsoft.AspNetCore.Components.Web
 @namespace AntDesign.Docs.Components
 
-<style>@((MarkupString)(PreviewStyles.CssText + GlobalHighlightStyles))</style>
+<style>@((MarkupString)(PreviewStyles.Css + GlobalHighlightStyles))</style>
 <div class="@PreviewStyles["root"]" data-semantic-component="@Component" data-active-semantic="@ActiveKey">
     <Row>
         <Col Span="16" Xs="24" Md="16" Class="@PreviewStyles["content"]">
@@ -97,7 +98,7 @@
 
     private IReadOnlyList<SemanticDomNode> Nodes => NodesOverride ?? SemanticDomCatalog.Get(Component, EffectiveLanguage);
 
-    private CssStyleSheet PreviewStyles { get; set; } = null!;
+    private StyleSheetResult PreviewStyles { get; set; } = null!;
     private string GlobalHighlightStyles { get; set; } = string.Empty;
 
     protected override void OnParametersSet()
@@ -108,146 +109,151 @@
         GlobalHighlightStyles = CreateGlobalHighlightStyles();
     }
 
-    private CssStyleSheet CreatePreviewStyles()
+    private StyleSheetResult CreatePreviewStyles()
     {
-        var content = new System.Collections.Generic.Dictionary<string, object>
-        {
-            ["position"] = "relative",
-            ["zIndex"] = 0,
-            ["display"] = "flex",
-            ["minWidth"] = 0,
-            ["alignItems"] = "center",
-            ["justifyContent"] = "center",
-            ["padding"] = "var(--ant-padding-md, 16px)",
-            ["borderInlineEnd"] = "1px solid var(--ant-color-border-secondary, #f0f0f0)",
-            ["overflow"] = "hidden"
-        };
+        var contentRules = new List<CssStyleRule>();
+        var alignItems = "center";
+        var padding = "var(--ant-padding-md, 16px)";
+        object minHeight = null;
+        object lineHeight = null;
 
         // Masonry children are absolutely positioned, so a horizontal flex item
         // cannot infer its width from content and collapses to zero in the preview.
         if (Component.Equals("masonry", StringComparison.OrdinalIgnoreCase))
         {
-            content["flexDirection"] = "column";
-            content["alignItems"] = "stretch";
+            contentRules.Add(CssStyleRule.Selector("&", new { flexDirection = "column", alignItems = "stretch" }));
         }
 
-        var root = new System.Collections.Generic.Dictionary<string, object>
-        {
-            ["position"] = "relative",
-            ["zIndex"] = 0,
-            ["width"] = "100%"
-        };
+        var rootRules = new List<CssStyleRule>();
+        object rootMinHeight = null;
+        object rootBorder = null;
 
         if (Component.ToLowerInvariant() is "select" or "tree-select" or "auto-complete" or "cascader" or "date-picker" or "time-picker")
         {
             // React aligns selectors and pickers at the top of
             // the semantic preview column, whose list gives the row a 600px
             // height. Match that preview geometry for popup placement.
-            content["alignItems"] = "flex-start";
-            root["minHeight"] = 600;
-            root["& > .ant-row"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["flexGrow"] = 0,
-                ["minHeight"] = 0
-            };
-            root["& > .ant-row > .ant-col-16"] = new System.Collections.Generic.Dictionary<string, object>
-            {
-                ["minWidth"] = "auto"
-            };
+            alignItems = "flex-start";
+            rootMinHeight = 600;
+            rootRules.Add(CssStyleRule.Selector("& > .ant-row", new { flexGrow = 0, minHeight = 0 }));
+            rootRules.Add(CssStyleRule.Selector("& > .ant-row > .ant-col-16", new { minWidth = "auto" }));
         }
 
 
         if (Component.ToLowerInvariant() is "drawer" or "modal" or "spin")
         {
-            content["minHeight"] = 320;
-            content["lineHeight"] = "1.5";
-            content["& p"] = new System.Collections.Generic.Dictionary<string, object> { ["margin"] = 0 };
+            minHeight = 320;
+            lineHeight = "1.5";
+            contentRules.Add(CssStyleRule.Selector("& p", new { margin = 0 }));
         }
 
         if (Component.ToLowerInvariant() is "image" or "spin")
-            content["padding"] = 0;
+            padding = "0";
 
         if (Component.Equals("splitter", StringComparison.OrdinalIgnoreCase))
         {
             // Keep the Markdown heading reset outside the panel's secondary Typography title.
-            content["& .ant-splitter .ant-splitter-panel h5.ant-typography.ant-typography-secondary"] = new System.Collections.Generic.Dictionary<string, object>
+            contentRules.Add(CssStyleRule.Selector("& .ant-splitter .ant-splitter-panel h5.ant-typography.ant-typography-secondary", new
             {
-                ["fontSize"] = "var(--ant-font-size-heading-5)",
-                ["lineHeight"] = "var(--ant-line-height-heading-5)",
-                ["fontWeight"] = "var(--ant-font-weight-strong)",
-                ["marginBlockEnd"] = "var(--ant-typography-title-margin-bottom)",
-                ["color"] = "var(--ant-color-text-description)"
-            };
+                fontSize = "var(--ant-font-size-heading-5)",
+                lineHeight = "var(--ant-line-height-heading-5)",
+                fontWeight = "var(--ant-font-weight-strong)",
+                marginBlockEnd = "var(--ant-typography-title-margin-bottom)",
+                color = "var(--ant-color-text-description)"
+            }));
         }
 
         if (Component.Equals("collapse", StringComparison.OrdinalIgnoreCase))
         {
             // React mounts this preview inside a bordered code box, outside
             // Markdown's paragraph margins. Match that real preview frame.
-            root["border"] = "1px solid var(--ant-color-border-secondary,#f0f0f0)";
-            content["minHeight"] = 600;
-            content["& .ant-collapse-body p"] = new System.Collections.Generic.Dictionary<string, object> { ["margin"] = 0 };
+            rootBorder = "1px solid var(--ant-color-border-secondary,#f0f0f0)";
+            minHeight = 600;
+            contentRules.Add(CssStyleRule.Selector("& .ant-collapse-body p", new { margin = 0 }));
         }
 
+        var highlightRules = new List<CssStyleRule>();
         foreach (var node in Nodes)
         {
             foreach (var selector in GetHighlightSelectors(node))
             {
                 var activeNode = $"&[data-active-semantic=\"{NodeKey(node)}\"] > .ant-row > .ant-col-16 {selector}";
-                root[activeNode] = CreateHighlightRule(node);
+                highlightRules.Add(CssStyleRule.Selector(activeNode, CreateHighlightRule(node)));
             }
 
             if (Component.Equals("table", StringComparison.OrdinalIgnoreCase) && node.Name == "body.cell")
             {
-                root[$"&[data-active-semantic=\"{NodeKey(node)}\"] .ant-table-tbody > tr:last-child > .ant-table-cell"] = CreateTableBodyCellRule(bottom: true);
-                root[$"&[data-active-semantic=\"{NodeKey(node)}\"] .ant-table-tbody > tr:last-child > .ant-table-cell:last-child"] = CreateTableBodyCellRule(bottom: true, right: true);
+                highlightRules.Add(CssStyleRule.Selector($"&[data-active-semantic=\"{NodeKey(node)}\"] .ant-table-tbody > tr:last-child > .ant-table-cell", CreateTableBodyCellRule(bottom: true)));
+                highlightRules.Add(CssStyleRule.Selector($"&[data-active-semantic=\"{NodeKey(node)}\"] .ant-table-tbody > tr:last-child > .ant-table-cell:last-child", CreateTableBodyCellRule(bottom: true, right: true)));
             }
         }
 
-        return CssInJs.CreateStyles("semantic-preview", new System.Collections.Generic.Dictionary<string, object>
+        return new StyleFactory().CreateStyles("semantic-preview", new ThemeContext(new ThemeConfig()), _ => new
         {
-            ["root"] = root,
-            ["content"] = content,
-            ["list"] = new System.Collections.Generic.Dictionary<string, object>
+            root = new
             {
-                ["display"] = "flex",
-                ["maxHeight"] = 600,
-                ["flexDirection"] = "column",
-                ["margin"] = 0,
-                ["padding"] = 0,
-                ["overflow"] = "auto",
-                ["listStyle"] = "none"
+                position = "relative",
+                zIndex = 0,
+                width = "100%",
+                minHeight = rootMinHeight,
+                border = rootBorder,
+                dynamicRules = CssStyleRule.Group(rootRules.Concat(highlightRules))
             },
-            ["item"] = new System.Collections.Generic.Dictionary<string, object>
+            content = new
             {
-                ["padding"] = "var(--ant-padding-sm, 12px)",
-                ["cursor"] = "pointer",
-                ["transition"] = "background-color var(--ant-motion-duration-fast, 0.1s) ease",
-                ["& + &"] = new System.Collections.Generic.Dictionary<string, object> { ["borderTop"] = "1px solid var(--ant-color-border-secondary, #f0f0f0)" },
-                ["&:hover"] = new System.Collections.Generic.Dictionary<string, object> { ["backgroundColor"] = "var(--ant-control-item-bg-hover, #f5f5f5)" }
+                position = "relative",
+                zIndex = 0,
+                display = "flex",
+                minWidth = 0,
+                alignItems,
+                justifyContent = "center",
+                padding,
+                minHeight,
+                lineHeight,
+                borderInlineEnd = "1px solid var(--ant-color-border-secondary, #f0f0f0)",
+                overflow = "hidden",
+                dynamicRules = CssStyleRule.Group(contentRules)
             },
-            ["active"] = new System.Collections.Generic.Dictionary<string, object>
+            list = new
             {
-                ["backgroundColor"] = "var(--ant-color-primary-bg, #e6f4ff)"
+                display = "flex",
+                maxHeight = 600,
+                flexDirection = "column",
+                margin = 0,
+                padding = 0,
+                overflow = "auto",
+                listStyle = "none"
+            },
+            item = new
+            {
+                padding = "var(--ant-padding-sm, 12px)",
+                cursor = "pointer",
+                transition = "background-color var(--ant-motion-duration-fast, 0.1s) ease",
+                adjacent = CssStyleRule.Selector("& + &", new { borderTop = "1px solid var(--ant-color-border-secondary, #f0f0f0)" }),
+                hover = CssStyleRule.Selector("&:hover", new { backgroundColor = "var(--ant-control-item-bg-hover, #f5f5f5)" })
+            },
+            active = new
+            {
+                backgroundColor = "var(--ant-color-primary-bg, #e6f4ff)"
             }
         });
     }
 
     private string CreateGlobalHighlightStyles()
     {
-        var rules = new System.Collections.Generic.List<System.Collections.Generic.KeyValuePair<string, object>>();
+        var rules = new List<CssStyleRule>();
         // The semantic preview appears inside the documentation's Markdown
         // container, whose `ul li` rules add margins, bullets and asymmetric
         // padding. React renders this preview outside Markdown, so reset those
         // inherited styles with a scoped, higher-specificity rule.
-        rules.Add(new System.Collections.Generic.KeyValuePair<string, object>(
+        rules.Add(CssStyleRule.Global(
             $".markdown .{PreviewStyles["root"]} ul > .{PreviewStyles["item"]}",
-            new System.Collections.Generic.Dictionary<string, object>
+            new
             {
-                ["boxSizing"] = "border-box",
-                ["margin"] = 0,
-                ["padding"] = "var(--ant-padding-sm, 12px)",
-                ["listStyle"] = "none"
+                boxSizing = "border-box",
+                margin = 0,
+                padding = "var(--ant-padding-sm, 12px)",
+                listStyle = "none"
             }));
         foreach (var node in Nodes)
         {
@@ -255,10 +261,13 @@
             var activePreview = $"body:has(.{PreviewStyles["root"]}[data-active-semantic=\"{NodeKey(node)}\"])";
             foreach (var selector in GetHighlightSelectors(node))
             {
-                rules.Add(new System.Collections.Generic.KeyValuePair<string, object>($"{activePreview} {selector}", CreateHighlightRule(node)));
+                rules.Add(CssStyleRule.Global($"{activePreview} {selector}", CreateHighlightRule(node)));
             }
         }
-        return CssInJs.CreateGlobalStyles(rules);
+        return new StyleFactory().CreateStyles("semantic-preview-global", new ThemeContext(new ThemeConfig()), _ => new
+        {
+            rules = CssStyleRule.Group(rules)
+        }).Css;
     }
 
     private IEnumerable<string> GetHighlightSelectors(SemanticDomNode node)
@@ -279,7 +288,7 @@
         return false;
     }
 
-    private System.Collections.Generic.Dictionary<string, object> CreateHighlightRule(SemanticDomNode node)
+    private object CreateHighlightRule(SemanticDomNode node)
     {
         var color = "var(--ant-color-warning, #faad14)";
 
@@ -287,63 +296,61 @@
         var clippedSlide = Component.Equals("carousel", StringComparison.OrdinalIgnoreCase) && node.Name is "slide" or "track";
         if ((Component.ToLowerInvariant() is "drawer" or "modal" or "spin") || clippedSlide || (Component.ToLowerInvariant() is "qrcode" or "qr-code" && node.Name == "cover"))
         {
-            return new System.Collections.Generic.Dictionary<string, object>
+            return new
             {
-                ["outline"] = clippedSlide ? $"2px solid {color} !important" : $"2px solid {color}",
-                ["outlineOffset"] = "-2px",
-                ["boxShadow"] = $"inset 0 0 0 2px {color}"
+                outline = clippedSlide ? $"2px solid {color} !important" : $"2px solid {color}",
+                outlineOffset = "-2px",
+                boxShadow = $"inset 0 0 0 2px {color}"
             };
         }
 
         if (Component.Equals("table", StringComparison.OrdinalIgnoreCase) && node.Name == "body.row")
         {
-            return new System.Collections.Generic.Dictionary<string, object>
+            return new
             {
-                ["outline"] = "none",
-                ["boxShadow"] = "none",
-                ["& > .ant-table-cell"] = CreateTableBodyCellRule(),
-                ["& > .ant-table-cell:last-child"] = CreateTableBodyCellRule(right: true),
-                ["&:last-child > .ant-table-cell"] = CreateTableBodyCellRule(bottom: true),
-                ["&:last-child > .ant-table-cell:last-child"] = CreateTableBodyCellRule(bottom: true, right: true)
+                outline = "none",
+                boxShadow = "none",
+                firstCell = CssStyleRule.Selector("& > .ant-table-cell", CreateTableBodyCellRule()),
+                lastCell = CssStyleRule.Selector("& > .ant-table-cell:last-child", CreateTableBodyCellRule(right: true)),
+                lastRow = CssStyleRule.Selector("&:last-child > .ant-table-cell", CreateTableBodyCellRule(bottom: true)),
+                lastRowLastCell = CssStyleRule.Selector("&:last-child > .ant-table-cell:last-child", CreateTableBodyCellRule(bottom: true, right: true))
             };
         }
 
         if (Component.Equals("table", StringComparison.OrdinalIgnoreCase) && node.Name == "body.cell")
         {
-            var cellRule = CreateTableBodyCellRule();
-            return new System.Collections.Generic.Dictionary<string, object>
+            var cellRule = CreateTableBodyCellShadow();
+            return new
             {
-                ["outline"] = "none",
-                ["outlineOffset"] = "0",
-                ["boxShadow"] = cellRule["boxShadow"],
-                ["&:last-child"] = CreateTableBodyCellRule(right: true)
+                outline = "none",
+                outlineOffset = "0",
+                boxShadow = cellRule,
+                lastChild = CssStyleRule.Selector("&:last-child", CreateTableBodyCellRule(right: true))
             };
         }
 
-        var rule = new System.Collections.Generic.Dictionary<string, object>
-        {
-            ["outline"] = $"2px solid {color}",
-            ["outlineOffset"] = "2px",
-            ["boxShadow"] = $"0 0 0 4px color-mix(in srgb, {color} 20%, transparent)"
-        };
         // Reveal a boundary arrow only while its slot is highlighted. It stays disabled.
-        if (Component.Equals("carousel", StringComparison.OrdinalIgnoreCase) && node.Name is "prevArrow" or "nextArrow")
-            rule["opacity"] = 1;
-        if (Component.Equals("image", StringComparison.OrdinalIgnoreCase))
+        var showImage = Component.Equals("image", StringComparison.OrdinalIgnoreCase) && node.Name == "cover";
+        var showArrow = Component.Equals("carousel", StringComparison.OrdinalIgnoreCase) && node.Name is "prevArrow" or "nextArrow";
+        var imagePopup = Component.Equals("image", StringComparison.OrdinalIgnoreCase) && node.Name.StartsWith("popup.", StringComparison.Ordinal);
+        return new
         {
-            if (node.Name == "cover") rule["opacity"] = 1;
-            if (node.Name.StartsWith("popup.", StringComparison.Ordinal)) rule["outlineOffset"] = "-2px";
-        }
-        return rule;
+            outline = $"2px solid {color}",
+            outlineOffset = imagePopup ? "-2px" : "2px",
+            boxShadow = $"0 0 0 4px color-mix(in srgb, {color} 20%, transparent)",
+            opacity = showImage || showArrow ? 1 : (int?)null
+        };
     }
 
-    private static System.Collections.Generic.Dictionary<string, object> CreateTableBodyCellRule(bool bottom = false, bool right = false)
+    private static object CreateTableBodyCellRule(bool bottom = false, bool right = false) => new { boxShadow = CreateTableBodyCellShadow(bottom, right) };
+
+    private static string CreateTableBodyCellShadow(bool bottom = false, bool right = false)
     {
         var color = "var(--ant-color-warning, #faad14)";
         var shadows = new System.Collections.Generic.List<string> { $"inset 2px 0 {color}", $"inset 0 2px {color}" };
         if (bottom) shadows.Add($"inset 0 -2px {color}");
         if (right) shadows.Add($"inset -2px 0 {color}");
-        return new System.Collections.Generic.Dictionary<string, object> { ["boxShadow"] = string.Join(", ", shadows) };
+        return string.Join(", ", shadows);
     }
 
     private string NodeKey(SemanticDomNode node) => $"{Component}-{node.Name}";

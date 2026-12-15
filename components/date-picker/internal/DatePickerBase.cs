@@ -105,6 +105,11 @@ namespace AntDesign
         [Parameter]
         public bool Multiple { get; set; }
 
+        /// <summary>Automatically sort selected dates when using multiple or range selection.</summary>
+        [Parameter]
+        [PublicApi("5.14.0")]
+        public bool Order { get; set; } = true;
+
         private OneOf<int, ResponsiveTag> _maxTagCount = 0;
 
         /// <summary>
@@ -170,6 +175,11 @@ namespace AntDesign
         /// <default value="false"/>
         [Parameter]
         public bool InputReadOnly { get; set; } = false;
+
+        /// <summary>Keep invalid text in the input after it loses focus.</summary>
+        [Parameter]
+        [PublicApi("5.14.0")]
+        public bool PreserveInvalidOnBlur { get; set; }
 
         /// <summary>
         /// Whether to show the Today button which selects Today from any date
@@ -376,7 +386,7 @@ namespace AntDesign
         public TValue DefaultValue
         {
             get => _defaultValue;
-            set => _defaultValue = SortValue(value);
+            set => _defaultValue = value;
         }
 
         protected bool[] UseDefaultPickerValue { get; } = new bool[2];
@@ -389,7 +399,7 @@ namespace AntDesign
         public TValue DefaultPickerValue
         {
             get => _defaultPickerValue;
-            set => _defaultPickerValue = SortValue(value);
+            set => _defaultPickerValue = value;
         }
 
         /// <summary>
@@ -544,6 +554,9 @@ namespace AntDesign
         protected DatePickerInput _inputEnd;
         protected OverlayTrigger _dropDown;
         protected string[] _previewValues = new string[2];
+        protected readonly string[] _manualInputValues = new string[2];
+        protected readonly string[] _preservedInvalidInputValues = new string[2];
+        protected readonly bool[] _manualInputIsValid = new bool[2];
 
         protected string _activeBarStyle = "";
         protected string _rangeArrowStyle = "";
@@ -655,7 +668,7 @@ namespace AntDesign
 
         protected void SetClass()
         {
-            var effectiveVariant = Variant ?? (Bordered ? InputVariant.Outlined : InputVariant.Borderless);
+            var effectiveVariant = Variant ?? (Bordered ? FormVariant ?? InputVariant.Outlined : InputVariant.Borderless);
             this.ClassMapper.Clear()
                 .Add(PrefixCls)
                 .Add($"{PrefixCls}-css-var")
@@ -864,9 +877,14 @@ namespace AntDesign
 
             var inputValue = index == 0 ? _inputStart?.Value : _inputEnd?.Value;
 
-            if (_duringManualInput && !string.IsNullOrEmpty(Mask))
+            if (_duringManualInput && (!string.IsNullOrEmpty(Mask) || PreserveInvalidOnBlur))
             {
-                return inputValue;
+                return !string.IsNullOrEmpty(Mask) ? inputValue : _manualInputValues[index];
+            }
+
+            if (PreserveInvalidOnBlur && _preservedInvalidInputValues[index] is string invalidInput)
+            {
+                return invalidInput;
             }
 
             var tryGetValue = GetIndexValue(index);
@@ -912,6 +930,9 @@ namespace AntDesign
             }
 
             var newValue = args.Value.ToString();
+            _preservedInvalidInputValues[index] = null;
+            _manualInputValues[index] = newValue;
+            _manualInputIsValid[index] = false;
             var hasMask = !string.IsNullOrEmpty(Mask);
 
             if (hasMask)
@@ -930,6 +951,7 @@ namespace AntDesign
 
             if (FormatAnalyzer.TryPickerStringConvert(newValue, out DateTime parsedValue, Mask))
             {
+                _manualInputIsValid[index] = true;
                 if (IsDisabledDate(parsedValue))
                 {
                     return;
@@ -945,6 +967,7 @@ namespace AntDesign
             }
             else if (hasMask && TryParseDateWithDefaultTime(newValue, Mask, out DateTime dateWithDefaultTime))
             {
+                _manualInputIsValid[index] = true;
                 // The user typed a value that matches only the date portion of the mask
                 // (e.g. "01.01.2024" against "dd.MM.yyyy HH:mm"). Fill the time with
                 // DefaultTime (00:00:00 by default) and treat the input as a full pick.
@@ -1038,6 +1061,9 @@ namespace AntDesign
         protected virtual async Task OnSelect(DateTime date, int index)
         {
             _duringManualInput = false;
+            _manualInputValues[index] = null;
+            _preservedInvalidInputValues[index] = null;
+            _manualInputIsValid[index] = false;
 
             var isInitialPickerType = _picker == _pickerStatus[index].InitPicker;
 
@@ -1179,6 +1205,11 @@ namespace AntDesign
                 if (converted.HasValue) values.Add(converted.Value);
             }
 
+            if (Order)
+            {
+                values.Sort();
+            }
+
             return values;
         }
 
@@ -1258,6 +1289,17 @@ namespace AntDesign
                     ChangeValue(_pickerStatus[index].SelectedValue.Value);
                 }
             }
+
+            CompleteManualInput(index);
+        }
+
+        protected void CompleteManualInput(int index)
+        {
+            _preservedInvalidInputValues[index] = PreserveInvalidOnBlur && !_manualInputIsValid[index]
+                ? _manualInputValues[index]
+                : null;
+            _manualInputValues[index] = null;
+            _manualInputIsValid[index] = false;
         }
 
         protected void InitPicker(DatePickerType picker)
@@ -1609,12 +1651,20 @@ namespace AntDesign
                 return value;
             }
 
-            if (!IsRange)
+            if (!Order || (!IsRange && !Multiple))
             {
                 return value;
             }
 
             if (value is not Array valueArray)
+            {
+                return value;
+            }
+
+            // A partially selected range has semantic start/end positions. Sorting
+            // null into the first slot would swap those endpoints (for example,
+            // AllowEmpty=[false,true] would turn a selected start into an empty start).
+            if (IsRange && valueArray.Length == 2 && (valueArray.GetValue(0) is null || valueArray.GetValue(1) is null))
             {
                 return value;
             }

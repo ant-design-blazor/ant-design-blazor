@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "source": {
     "repository": "ant-design-blazor",
-    "root": "/Volumes/Data/GitHub/ant-design-blazor"
+    "root": "/Users/jamesyeung/.codex/worktrees/v6-sync/ant-design-blazor"
   },
   "summary": {
-    "components": 76,
-    "parameters": 2965,
-    "callbacks": 372
+    "components": 77,
+    "parameters": 3192,
+    "callbacks": 404
   },
   "components": [
     {
@@ -448,14 +448,50 @@
       "component": "auto-complete",
       "parameters": [
         {
+          "name": "Disabled",
+          "type": "override bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "Placeholder",
           "type": "string",
           "optional": true,
           "releaseVersion": null
         },
         {
-          "name": "Disabled",
-          "type": "bool",
+          "name": "Prefix",
+          "type": "RenderFragment",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "OnClear",
+          "type": "EventCallback",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "OnSearch",
+          "type": "EventCallback<string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "OnFocus",
+          "type": "EventCallback<FocusEventArgs>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "OnBlur",
+          "type": "EventCallback<FocusEventArgs>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "OnInputKeyDown",
+          "type": "EventCallback<KeyboardEventArgs>",
           "optional": true,
           "releaseVersion": null
         },
@@ -464,6 +500,12 @@
           "type": "bool",
           "optional": true,
           "releaseVersion": null
+        },
+        {
+          "name": "AllowClearOptions",
+          "type": "AllowClearConfig",
+          "optional": true,
+          "releaseVersion": "6.7.0"
         },
         {
           "name": "ClearIconTemplate",
@@ -628,6 +670,18 @@
           "releaseVersion": null
         },
         {
+          "name": "GetPopupContainer",
+          "type": "Func<ElementReference, ElementReference>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "PopupMatchSelectWidth",
+          "type": "OneOf<bool, double, string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "SelectedItem",
           "type": "AutoCompleteOption",
           "optional": true,
@@ -666,6 +720,18 @@
         {
           "name": "Active",
           "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "ClearIcon",
+          "type": "RenderFragment",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "TabIndex",
+          "type": "int?",
           "optional": true,
           "releaseVersion": null
         },
@@ -1969,6 +2035,24 @@
           "releaseVersion": null
         },
         {
+          "name": "Fade",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "ClassNames",
+          "type": "IReadOnlyDictionary<string, string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Styles",
+          "type": "IReadOnlyDictionary<string, string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "Vertical",
           "type": "bool?",
           "optional": true,
@@ -2119,7 +2203,7 @@
         },
         {
           "name": "Variant",
-          "type": "InputVariant",
+          "type": "InputVariant?",
           "optional": true,
           "releaseVersion": null
         },
@@ -2152,6 +2236,12 @@
           "type": "RenderFragment",
           "optional": true,
           "releaseVersion": "1.2.0"
+        },
+        {
+          "name": "Disabled",
+          "type": "override bool",
+          "optional": true,
+          "releaseVersion": null
         },
         {
           "name": "RootClassName",
@@ -2292,12 +2382,6 @@
           "releaseVersion": null
         },
         {
-          "name": "Disabled",
-          "type": "bool",
-          "optional": true,
-          "releaseVersion": null
-        },
-        {
           "name": "Mode",
           "type": "SelectMode",
           "optional": true,
@@ -2334,8 +2418,14 @@
           "releaseVersion": null
         },
         {
+          "name": "ShowAction",
+          "type": "string[]",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "Open",
-          "type": "bool",
+          "type": "bool?",
           "optional": true,
           "releaseVersion": null
         },
@@ -2759,6 +2849,24 @@
           "releaseVersion": null
         },
         {
+          "name": "DefaultChecked",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "OnFocus",
+          "type": "EventCallback<FocusEventArgs>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "OnBlur",
+          "type": "EventCallback<FocusEventArgs>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "WrapperClass",
           "type": "string",
           "optional": true,
@@ -2783,6 +2891,12 @@
           "releaseVersion": null
         },
         {
+          "name": "Disabled",
+          "type": "override bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "Options",
           "type": "OneOf<CheckboxOption<TValue>[], TValue[]>",
           "optional": true,
@@ -2801,8 +2915,14 @@
           "releaseVersion": null
         },
         {
-          "name": "Disabled",
-          "type": "bool",
+          "name": "Name",
+          "type": "string",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "DefaultValue",
+          "type": "TValue[]",
           "optional": true,
           "releaseVersion": null
         },
@@ -2887,6 +3007,65 @@
         {
           "name": "RefBack",
           "type": "ForwardRef",
+          "optional": true,
+          "releaseVersion": null
+        }
+      ]
+    },
+    {
+      "component": "code-editor",
+      "parameters": [
+        {
+          "name": "Value",
+          "type": "string?",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "ValueChanged",
+          "type": "EventCallback<string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Language",
+          "type": "string",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Theme",
+          "type": "string",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "ReadOnly",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Height",
+          "type": "string",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Class",
+          "type": "string?",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Style",
+          "type": "string?",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "AriaLabel",
+          "type": "string",
           "optional": true,
           "releaseVersion": null
         }
@@ -3095,6 +3274,18 @@
         {
           "name": "ChildContent",
           "type": "RenderFragment",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "ClassNames",
+          "type": "IReadOnlyDictionary<string, string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Styles",
+          "type": "IReadOnlyDictionary<string, string>",
           "optional": true,
           "releaseVersion": null
         },
@@ -3373,6 +3564,12 @@
           "releaseVersion": null
         },
         {
+          "name": "ComponentDisabled",
+          "type": "bool?",
+          "optional": true,
+          "releaseVersion": "5.3.0"
+        },
+        {
           "name": "Theme",
           "type": "GlobalTheme",
           "optional": true,
@@ -3420,14 +3617,14 @@
       "component": "date-picker",
       "parameters": [
         {
-          "name": "OnChange",
-          "type": "EventCallback<DateTimeChangedEventArgs<TValue>>",
+          "name": "Disabled",
+          "type": "override bool",
           "optional": true,
           "releaseVersion": null
         },
         {
-          "name": "Disabled",
-          "type": "bool",
+          "name": "OnChange",
+          "type": "EventCallback<DateTimeChangedEventArgs<TValue>>",
           "optional": true,
           "releaseVersion": null
         },
@@ -3450,6 +3647,12 @@
           "releaseVersion": null
         },
         {
+          "name": "OnCalendarChange",
+          "type": "EventCallback<DateRangeCalendarChangedEventArgs>",
+          "optional": true,
+          "releaseVersion": "6.7.3"
+        },
+        {
           "name": "DisabledDate",
           "type": "override Func<DateTime, bool>",
           "optional": true,
@@ -3460,6 +3663,12 @@
           "type": "Func<DateTime, DatePickerDisabledDateInfo, bool>",
           "optional": true,
           "releaseVersion": null
+        },
+        {
+          "name": "AllowEmpty",
+          "type": "OneOf<bool, bool[]>",
+          "optional": true,
+          "releaseVersion": "6.7.3"
         },
         {
           "name": "ChangeOnClose",
@@ -3480,6 +3689,12 @@
           "releaseVersion": null
         },
         {
+          "name": "GetPopupContainer",
+          "type": "Func<ElementReference, ElementReference>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "BoundaryAdjustMode",
           "type": "TriggerBoundaryAdjustMode",
           "optional": true,
@@ -3496,6 +3711,12 @@
           "type": "bool",
           "optional": true,
           "releaseVersion": null
+        },
+        {
+          "name": "Order",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": "5.14.0"
         },
         {
           "name": "MaxTagCount",
@@ -3546,7 +3767,31 @@
           "releaseVersion": null
         },
         {
+          "name": "PreserveInvalidOnBlur",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": "5.14.0"
+        },
+        {
           "name": "ShowToday",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "MinDate",
+          "type": "DateTime?",
+          "optional": true,
+          "releaseVersion": "5.14.0"
+        },
+        {
+          "name": "MaxDate",
+          "type": "DateTime?",
+          "optional": true,
+          "releaseVersion": "5.14.0"
+        },
+        {
+          "name": "DefaultOpen",
           "type": "bool",
           "optional": true,
           "releaseVersion": null
@@ -4247,6 +4492,24 @@
           "releaseVersion": null
         },
         {
+          "name": "Extra",
+          "type": "RenderFragment",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "ClassNames",
+          "type": "IReadOnlyDictionary<string, string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Styles",
+          "type": "IReadOnlyDictionary<string, string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "Colon",
           "type": "bool",
           "optional": true,
@@ -4526,6 +4789,24 @@
           "releaseVersion": null
         },
         {
+          "name": "ClosePlacement",
+          "type": "DrawerClosePlacement",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "CloseIcon",
+          "type": "RenderFragment",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "CloseDisabled",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "MaskClosable",
           "type": "bool",
           "optional": true,
@@ -4702,6 +4983,54 @@
         {
           "name": "Handler",
           "type": "RenderFragment",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Size",
+          "type": "string",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "RootStyle",
+          "type": "string",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Inline",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "GetContainer",
+          "type": "ElementReference?",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "DrawerRender",
+          "type": "RenderFragment<RenderFragment>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "ForceRender",
+          "type": "bool?",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "DestroyOnHidden",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "AfterOpenChange",
+          "type": "EventCallback<bool>",
           "optional": true,
           "releaseVersion": null
         },
@@ -5387,14 +5716,14 @@
           "releaseVersion": null
         },
         {
-          "name": "RootClassName",
-          "type": "string",
+          "name": "FlexValue",
+          "type": "OneOf<string, double>?",
           "optional": true,
           "releaseVersion": "6.0.0"
         },
         {
-          "name": "FlexValue",
-          "type": "OneOf<string, double>?",
+          "name": "RootClassName",
+          "type": "string",
           "optional": true,
           "releaseVersion": "6.0.0"
         },
@@ -5451,6 +5780,12 @@
     {
       "component": "float-button",
       "parameters": [
+        {
+          "name": "RootClassName",
+          "type": "string",
+          "optional": true,
+          "releaseVersion": null
+        },
         {
           "name": "Icon",
           "type": "string",
@@ -5685,6 +6020,30 @@
       "component": "form",
       "parameters": [
         {
+          "name": "ClassNames",
+          "type": "IReadOnlyDictionary<string, string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Styles",
+          "type": "IReadOnlyDictionary<string, string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Disabled",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": "4.21.0"
+        },
+        {
+          "name": "Variant",
+          "type": "InputVariant",
+          "optional": true,
+          "releaseVersion": "5.13.0"
+        },
+        {
           "name": "RequiredMark",
           "type": "FormRequiredMark",
           "optional": true,
@@ -5712,7 +6071,31 @@
           "name": "LabelAlign",
           "type": "AntLabelAlignType?",
           "optional": true,
-          "releaseVersion": null
+          "releaseVersion": "6.7.0"
+        },
+        {
+          "name": "Colon",
+          "type": "bool?",
+          "optional": true,
+          "releaseVersion": "4.18.0"
+        },
+        {
+          "name": "LabelWrap",
+          "type": "bool?",
+          "optional": true,
+          "releaseVersion": "4.18.0"
+        },
+        {
+          "name": "TooltipConfig",
+          "type": "FormTooltipConfig",
+          "optional": true,
+          "releaseVersion": "6.3.0"
+        },
+        {
+          "name": "ScrollToFirstError",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": "5.2.0"
         },
         {
           "name": "LabelColSpan",
@@ -5841,6 +6224,12 @@
           "releaseVersion": null
         },
         {
+          "name": "ValidateMessages",
+          "type": "FormValidateErrorMessages",
+          "optional": true,
+          "releaseVersion": "4.0.0"
+        },
+        {
           "name": "Label",
           "type": "string",
           "optional": true,
@@ -5857,6 +6246,12 @@
           "type": "bool",
           "optional": true,
           "releaseVersion": null
+        },
+        {
+          "name": "Hidden",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": "6.7.3"
         },
         {
           "name": "Required",
@@ -6485,6 +6880,24 @@
       "component": "input",
       "parameters": [
         {
+          "name": "Disabled",
+          "type": "override bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "ClassNames",
+          "type": "IReadOnlyDictionary<string, string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Styles",
+          "type": "IReadOnlyDictionary<string, string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "AddOnBefore",
           "type": "RenderFragment",
           "optional": true,
@@ -6499,6 +6912,12 @@
         {
           "name": "AllowClear",
           "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "AllowClearOptions",
+          "type": "AllowClearConfig",
           "optional": true,
           "releaseVersion": null
         },
@@ -6565,12 +6984,6 @@
         {
           "name": "DefaultValue",
           "type": "TValue",
-          "optional": true,
-          "releaseVersion": null
-        },
-        {
-          "name": "Disabled",
-          "type": "bool",
           "optional": true,
           "releaseVersion": null
         },
@@ -6773,18 +7186,6 @@
           "releaseVersion": null
         },
         {
-          "name": "ClassNames",
-          "type": "IReadOnlyDictionary<string, string>",
-          "optional": true,
-          "releaseVersion": null
-        },
-        {
-          "name": "Styles",
-          "type": "IReadOnlyDictionary<string, string>",
-          "optional": true,
-          "releaseVersion": null
-        },
-        {
           "name": "IconRender",
           "type": "RenderFragment",
           "optional": true,
@@ -6793,6 +7194,12 @@
         {
           "name": "ShowPassword",
           "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "ShowPasswordChanged",
+          "type": "EventCallback<bool>",
           "optional": true,
           "releaseVersion": null
         },
@@ -6857,6 +7264,24 @@
           "releaseVersion": null
         },
         {
+          "name": "ClearIcon",
+          "type": "RenderFragment",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Label",
+          "type": "string",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "TabIndex",
+          "type": "int?",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "ValueExpression",
           "type": "Expression<Func<TValue>>",
           "optional": true,
@@ -6909,6 +7334,12 @@
     {
       "component": "input-number",
       "parameters": [
+        {
+          "name": "Disabled",
+          "type": "override bool",
+          "optional": true,
+          "releaseVersion": null
+        },
         {
           "name": "Precision",
           "type": "int",
@@ -6964,12 +7395,6 @@
           "releaseVersion": null
         },
         {
-          "name": "Disabled",
-          "type": "bool",
-          "optional": true,
-          "releaseVersion": null
-        },
-        {
           "name": "Status",
           "type": "FormValidateStatus",
           "optional": true,
@@ -6990,6 +7415,72 @@
         {
           "name": "Controls",
           "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Mode",
+          "type": "string",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "ReadOnly",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "ChangeOnBlur",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "DecimalSeparator",
+          "type": "string",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "AllowClear",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "AllowClearOptions",
+          "type": "InputNumberAllowClearOptions",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "OnClear",
+          "type": "EventCallback",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "OnPressEnter",
+          "type": "EventCallback<KeyboardEventArgs>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "OnStep",
+          "type": "EventCallback<InputNumberStepEventArgs<TValue>>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "ClassNames",
+          "type": "IReadOnlyDictionary<string, string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Styles",
+          "type": "IReadOnlyDictionary<string, string>",
           "optional": true,
           "releaseVersion": null
         },
@@ -7050,6 +7541,24 @@
         {
           "name": "Width",
           "type": "string",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "ClearIcon",
+          "type": "RenderFragment",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Label",
+          "type": "string",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "TabIndex",
+          "type": "int?",
           "optional": true,
           "releaseVersion": null
         },
@@ -7424,13 +7933,7 @@
         },
         {
           "name": "GroupBy",
-          "type": "System.Func<TItem, string>",
-          "optional": true,
-          "releaseVersion": null
-        },
-        {
-          "name": "Height",
-          "type": "int",
+          "type": "Func<TItem, string>",
           "optional": true,
           "releaseVersion": null
         },
@@ -7589,6 +8092,48 @@
           "releaseVersion": null
         },
         {
+          "name": "Disabled",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "AllowClear",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "OnClear",
+          "type": "EventCallback",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Open",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "GetPopupContainer",
+          "type": "Func<ElementReference, ElementReference>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "ClassNames",
+          "type": "IReadOnlyDictionary<string, string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Styles",
+          "type": "IReadOnlyDictionary<string, string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "Rows",
           "type": "uint",
           "optional": true,
@@ -7655,6 +8200,30 @@
           "releaseVersion": null
         },
         {
+          "name": "OnChange",
+          "type": "EventCallback<string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "OnSelect",
+          "type": "EventCallback<(MentionsDynamicOption option, string prefix)>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "OnFocus",
+          "type": "EventCallback<FocusEventArgs>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "OnBlur",
+          "type": "EventCallback<FocusEventArgs>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "LoadOptions",
           "type": "Func<string, CancellationToken, Task<IEnumerable<MentionsDynamicOption>>>",
           "optional": true,
@@ -7677,6 +8246,24 @@
           "type": "EventCallback<(string searchValue, string prefix)>",
           "optional": true,
           "releaseVersion": "1.5.0"
+        },
+        {
+          "name": "ClearIcon",
+          "type": "RenderFragment",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Label",
+          "type": "string",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "TabIndex",
+          "type": "int?",
+          "optional": true,
+          "releaseVersion": null
         },
         {
           "name": "AdditionalAttributes",
@@ -7758,6 +8345,24 @@
         {
           "name": "OnMenuItemClicked",
           "type": "EventCallback<MenuItem>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "OnClick",
+          "type": "EventCallback<MenuSelectionEventArgs>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "OnSelect",
+          "type": "EventCallback<MenuSelectionEventArgs>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "OnDeselect",
+          "type": "EventCallback<MenuSelectionEventArgs>",
           "optional": true,
           "releaseVersion": null
         },
@@ -7864,6 +8469,36 @@
           "releaseVersion": null
         },
         {
+          "name": "SubMenuOpenDelay",
+          "type": "double",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "SubMenuCloseDelay",
+          "type": "double",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "ForceSubMenuRender",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "ExpandIcon",
+          "type": "RenderFragment<SubMenu>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "GetPopupContainer",
+          "type": "Func<ElementReference, ElementReference>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "ShowCollapsedTooltip",
           "type": "bool",
           "optional": true,
@@ -7914,12 +8549,6 @@
         {
           "name": "Danger",
           "type": "bool",
-          "optional": true,
-          "releaseVersion": null
-        },
-        {
-          "name": "OnClick",
-          "type": "EventCallback<MouseEventArgs>",
           "optional": true,
           "releaseVersion": null
         },
@@ -8002,6 +8631,12 @@
           "releaseVersion": null
         },
         {
+          "name": "PopupOffset",
+          "type": "(int X, int Y)",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "IsOpen",
           "type": "bool",
           "optional": true,
@@ -8061,6 +8696,30 @@
           "releaseVersion": null
         },
         {
+          "name": "GlobalClassNames",
+          "type": "Dictionary<string, string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "GlobalStyles",
+          "type": "Dictionary<string, string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "GlobalClassNamesFunc",
+          "type": "Func<MessageConfig, IReadOnlyDictionary<string, string>>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "GlobalStylesFunc",
+          "type": "Func<MessageConfig, IReadOnlyDictionary<string, string>>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "OnMouseEnter",
           "type": "EventCallback<MessageItem>",
           "optional": true,
@@ -8073,6 +8732,114 @@
           "releaseVersion": null
         },
         {
+          "name": "Content",
+          "type": "OneOf<string, RenderFragment>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Duration",
+          "type": "double?",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "PauseOnHover",
+          "type": "bool?",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "ClassName",
+          "type": "string",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Style",
+          "type": "string",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "ClassNames",
+          "type": "Dictionary<string, string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "ClassNamesFunc",
+          "type": "Func<MessageConfig, IReadOnlyDictionary<string, string>>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Styles",
+          "type": "Dictionary<string, string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "StylesFunc",
+          "type": "Func<MessageConfig, IReadOnlyDictionary<string, string>>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "OnClick",
+          "type": "Action<MouseEventArgs>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Icon",
+          "type": "RenderFragment",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Key",
+          "type": "string",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Type",
+          "type": "MessageType",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "WaitForAnimation",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "OnClose",
+          "type": "Action",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "MaxCount",
+          "type": "int",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Top",
+          "type": "double",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Rtl",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "AdditionalAttributes",
           "type": "IReadOnlyDictionary<string, object>",
           "optional": true,
@@ -8080,12 +8847,6 @@
         },
         {
           "name": "Class",
-          "type": "string",
-          "optional": true,
-          "releaseVersion": null
-        },
-        {
-          "name": "Style",
           "type": "string",
           "optional": true,
           "releaseVersion": null
@@ -8424,6 +9185,54 @@
           "type": "bool",
           "optional": true,
           "releaseVersion": null
+        },
+        {
+          "name": "ClassNames",
+          "type": "IReadOnlyDictionary<string, string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Styles",
+          "type": "IReadOnlyDictionary<string, string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Inline",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "ScrollLock",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "AutoFocus",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "FocusTrap",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "DestroyOnHidden",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "AfterOpenChange",
+          "type": "EventCallback<bool>",
+          "optional": true,
+          "releaseVersion": null
         }
       ]
     },
@@ -8443,6 +9252,24 @@
           "releaseVersion": null
         },
         {
+          "name": "StackEnabled",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "StackThreshold",
+          "type": "int",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "NotificationIndex",
+          "type": "int",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "OnClose",
           "type": "Func<NotificationConfig, Task>",
           "optional": true,
@@ -8457,6 +9284,168 @@
         {
           "name": "OnMouseLeave",
           "type": "EventCallback<NotificationItem>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Btn",
+          "type": "RenderFragment",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Actions",
+          "type": "RenderFragment",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "ClassName",
+          "type": "string",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "CloseIcon",
+          "type": "RenderFragment",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Message",
+          "type": "OneOf<string, RenderFragment>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Title",
+          "type": "OneOf<string, RenderFragment>?",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Description",
+          "type": "OneOf<string, RenderFragment>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Duration",
+          "type": "double?",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Icon",
+          "type": "RenderFragment",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Key",
+          "type": "string",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Style",
+          "type": "string",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Placement",
+          "type": "NotificationPlacement?",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "NotificationType",
+          "type": "NotificationType",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "ShowProgress",
+          "type": "bool?",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "PauseOnHover",
+          "type": "bool?",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Closable",
+          "type": "bool?",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Role",
+          "type": "string",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "ClassNames",
+          "type": "IReadOnlyDictionary<string, string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Styles",
+          "type": "IReadOnlyDictionary<string, string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Props",
+          "type": "IReadOnlyDictionary<string, object>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "OnClick",
+          "type": "Action",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "GetContainer",
+          "type": "ElementReference?",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Bottom",
+          "type": "double?",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Top",
+          "type": "double?",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Rtl",
+          "type": "bool?",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "MaxCount",
+          "type": "int?",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Stack",
+          "type": "OneOf<bool, NotificationStackOptions>?",
           "optional": true,
           "releaseVersion": null
         }
@@ -8534,6 +9523,60 @@
         {
           "name": "Styles",
           "type": "IReadOnlyDictionary<string, string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Value",
+          "type": "string?",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "ValueChanged",
+          "type": "EventCallback<string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Language",
+          "type": "string",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Theme",
+          "type": "string",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "ReadOnly",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Height",
+          "type": "string",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Class",
+          "type": "string?",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Style",
+          "type": "string?",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "AriaLabel",
+          "type": "string",
           "optional": true,
           "releaseVersion": null
         },
@@ -8622,12 +9665,6 @@
           "releaseVersion": null
         },
         {
-          "name": "Value",
-          "type": "string",
-          "optional": true,
-          "releaseVersion": null
-        },
-        {
           "name": "PreviewValue",
           "type": "string",
           "optional": true,
@@ -8636,12 +9673,6 @@
         {
           "name": "Placeholder",
           "type": "string",
-          "optional": true,
-          "releaseVersion": null
-        },
-        {
-          "name": "ReadOnly",
-          "type": "bool",
           "optional": true,
           "releaseVersion": null
         },
@@ -8892,6 +9923,48 @@
           "releaseVersion": null
         },
         {
+          "name": "ColumnDefinitions",
+          "type": "RenderFragment<TItem>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "RegistrationVersion",
+          "type": "int",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Model",
+          "type": "TItem",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "TableInstance",
+          "type": "ITable",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "ItemType",
+          "type": "Type",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Context",
+          "type": "ColumnContext",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "RelationCache",
+          "type": "ConcurrentDictionary<string, object>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "CellRender",
           "type": "virtual RenderFragment<CellData>",
           "optional": true,
@@ -8912,18 +9985,6 @@
         {
           "name": "Reuse",
           "type": "bool",
-          "optional": true,
-          "releaseVersion": null
-        },
-        {
-          "name": "Class",
-          "type": "string",
-          "optional": true,
-          "releaseVersion": null
-        },
-        {
-          "name": "Style",
-          "type": "string",
           "optional": true,
           "releaseVersion": null
         },
@@ -9044,6 +10105,30 @@
         {
           "name": "ShowSelectAll",
           "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "ShowRemove",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "OnRemove",
+          "type": "EventCallback<string[]>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "SelectionsIcon",
+          "type": "RenderFragment",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Locale",
+          "type": "TransferLocale",
           "optional": true,
           "releaseVersion": null
         },
@@ -9291,6 +10376,30 @@
     {
       "component": "pagination",
       "parameters": [
+        {
+          "name": "ClassNames",
+          "type": "IReadOnlyDictionary<string, string>",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
+          "name": "Styles",
+          "type": "IReadOnlyDictionary<string, string>",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
+          "name": "ClassNamesFunc",
+          "type": "Func<Pagination, IReadOnlyDictionary<string, string>>",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
+          "name": "StylesFunc",
+          "type": "Func<Pagination, IReadOnlyDictionary<string, string>>",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
         {
           "name": "Total",
           "type": "int",
@@ -10040,6 +11149,18 @@
           "releaseVersion": null
         },
         {
+          "name": "ClassNames",
+          "type": "IReadOnlyDictionary<string, string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Styles",
+          "type": "IReadOnlyDictionary<string, string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "PrefixCls",
           "type": "string",
           "optional": true,
@@ -10667,6 +11788,12 @@
           "releaseVersion": null
         },
         {
+          "name": "OnChange",
+          "type": "EventCallback<TValue>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "Title",
           "type": "string",
           "optional": true,
@@ -10745,6 +11872,18 @@
           "releaseVersion": null
         },
         {
+          "name": "Orientation",
+          "type": "RadioOrientation?",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "OptionType",
+          "type": "RadioOptionType?",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "Vertical",
           "type": "bool",
           "optional": true,
@@ -10765,12 +11904,6 @@
         {
           "name": "DefaultValue",
           "type": "TValue",
-          "optional": true,
-          "releaseVersion": null
-        },
-        {
-          "name": "OnChange",
-          "type": "EventCallback<TValue>",
           "optional": true,
           "releaseVersion": null
         },
@@ -11497,6 +12630,12 @@
           "releaseVersion": null
         },
         {
+          "name": "Disabled",
+          "type": "override bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "RootClassName",
           "type": "string",
           "optional": true,
@@ -11635,12 +12774,6 @@
           "releaseVersion": null
         },
         {
-          "name": "Disabled",
-          "type": "bool",
-          "optional": true,
-          "releaseVersion": null
-        },
-        {
           "name": "Mode",
           "type": "SelectMode",
           "optional": true,
@@ -11677,8 +12810,14 @@
           "releaseVersion": null
         },
         {
+          "name": "ShowAction",
+          "type": "string[]",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "Open",
-          "type": "bool",
+          "type": "bool?",
           "optional": true,
           "releaseVersion": null
         },
@@ -12222,6 +13361,12 @@
           "releaseVersion": null
         },
         {
+          "name": "Round",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "Type",
           "type": "SkeletonElementType",
           "optional": true,
@@ -12248,6 +13393,12 @@
         {
           "name": "SpanStyle",
           "type": "string",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Block",
+          "type": "bool",
           "optional": true,
           "releaseVersion": null
         },
@@ -12287,14 +13438,14 @@
       "component": "slider",
       "parameters": [
         {
-          "name": "DefaultValue",
-          "type": "TValue",
+          "name": "Disabled",
+          "type": "override bool",
           "optional": true,
           "releaseVersion": null
         },
         {
-          "name": "Disabled",
-          "type": "bool",
+          "name": "DefaultValue",
+          "type": "TValue",
           "optional": true,
           "releaseVersion": null
         },
@@ -12365,14 +13516,38 @@
           "releaseVersion": null
         },
         {
-          "name": "Step",
+          "name": "Keyboard",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "StartPoint",
           "type": "double?",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Orientation",
+          "type": "SliderOrientation?",
           "optional": true,
           "releaseVersion": null
         },
         {
           "name": "Vertical",
           "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "OnChangeComplete",
+          "type": "EventCallback<TValue>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Step",
+          "type": "double?",
           "optional": true,
           "releaseVersion": null
         },
@@ -12420,6 +13595,12 @@
         },
         {
           "name": "TooltipVisible",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "TooltipAutoAdjustOverflow",
           "type": "bool",
           "optional": true,
           "releaseVersion": null
@@ -12693,6 +13874,18 @@
           "releaseVersion": null
         },
         {
+          "name": "Fullscreen",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Percent",
+          "type": "OneOf<double, string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "AdditionalAttributes",
           "type": "IReadOnlyDictionary<string, object>",
           "optional": true,
@@ -12848,6 +14041,42 @@
           "releaseVersion": null
         },
         {
+          "name": "Orientation",
+          "type": "SplitterLayout?",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Vertical",
+          "type": "bool?",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Collapsible",
+          "type": "SplitterCollapsibleOptions",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "OnResizeStart",
+          "type": "EventCallback<string[]>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "OnResizeEnd",
+          "type": "EventCallback<string[]>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "OnCollapse",
+          "type": "EventCallback<SplitterCollapseEventArgs>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "DefaultSize",
           "type": "string",
           "optional": true,
@@ -12868,12 +14097,6 @@
         {
           "name": "Size",
           "type": "string",
-          "optional": true,
-          "releaseVersion": null
-        },
-        {
-          "name": "Collapsible",
-          "type": "bool",
           "optional": true,
           "releaseVersion": null
         },
@@ -13283,6 +14506,12 @@
           "releaseVersion": null
         },
         {
+          "name": "Disabled",
+          "type": "override bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "AutoFocus",
           "type": "bool",
           "optional": true,
@@ -13303,12 +14532,6 @@
         {
           "name": "CheckedChanged",
           "type": "virtual EventCallback<bool>",
-          "optional": true,
-          "releaseVersion": null
-        },
-        {
-          "name": "Disabled",
-          "type": "bool",
           "optional": true,
           "releaseVersion": null
         },
@@ -13880,6 +15103,12 @@
           "type": "Func<object, IDictionary<string, object>>",
           "optional": true,
           "releaseVersion": null
+        },
+        {
+          "name": "OnSelect",
+          "type": "EventCallback<TableRowSelectionEventArgs>",
+          "optional": true,
+          "releaseVersion": "6.7.3"
         },
         {
           "name": "Selections",
@@ -14553,6 +15782,24 @@
           "releaseVersion": null
         },
         {
+          "name": "Icon",
+          "type": "RenderFragment",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "CloseIcon",
+          "type": "RenderFragment",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "DestroyOnHidden",
+          "type": "bool?",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "OnClosing",
           "type": "EventCallback<CloseEventArgs<MouseEventArgs>>",
           "optional": true,
@@ -14651,6 +15898,30 @@
         {
           "name": "MorePopupRender",
           "type": "RenderFragment<TabsMoreContext>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "More",
+          "type": "TabsMore",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "AddIcon",
+          "type": "RenderFragment",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "RemoveIcon",
+          "type": "RenderFragment",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "GetPopupContainer",
+          "type": "Func<ElementReference, ElementReference>",
           "optional": true,
           "releaseVersion": null
         },
@@ -14940,6 +16211,18 @@
           "type": "RenderFragment",
           "optional": true,
           "releaseVersion": "1.5.2"
+        },
+        {
+          "name": "ClassNamesFunc",
+          "type": "Func<Tag, IReadOnlyDictionary<string, string>>",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
+          "name": "StylesFunc",
+          "type": "Func<Tag, IReadOnlyDictionary<string, string>>",
+          "optional": true,
+          "releaseVersion": "6.7.0"
         },
         {
           "name": "NoAnimation",
@@ -15677,6 +16960,30 @@
           "releaseVersion": null
         },
         {
+          "name": "Inline",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Arrow",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Placement",
+          "type": "Placement",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "CloseIcon",
+          "type": "RenderFragment",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "Total",
           "type": "int",
           "optional": true,
@@ -15790,6 +17097,36 @@
           "releaseVersion": null
         },
         {
+          "name": "Actions",
+          "type": "RenderFragment<TransferActionContext>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "SelectionsIcon",
+          "type": "RenderFragment",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "OneWay",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Pagination",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "PageSize",
+          "type": "int",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "Disabled",
           "type": "bool",
           "optional": true,
@@ -15828,6 +17165,12 @@
         {
           "name": "TargetKeys",
           "type": "IEnumerable<string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "TargetKeysChanged",
+          "type": "EventCallback<IEnumerable<string>>",
           "optional": true,
           "releaseVersion": null
         },
@@ -15934,6 +17277,18 @@
           "releaseVersion": null
         },
         {
+          "name": "ShowRemove",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "OnRemove",
+          "type": "EventCallback<string[]>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "ShowDropdown",
           "type": "bool",
           "optional": true,
@@ -16026,12 +17381,6 @@
         {
           "name": "ItemTemplate",
           "type": "RenderFragment<TItem>",
-          "optional": true,
-          "releaseVersion": null
-        },
-        {
-          "name": "PageSize",
-          "type": "int",
           "optional": true,
           "releaseVersion": null
         },
@@ -16940,6 +18289,12 @@
           "releaseVersion": null
         },
         {
+          "name": "Disabled",
+          "type": "override bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "RootClassName",
           "type": "string",
           "optional": true,
@@ -17078,12 +18433,6 @@
           "releaseVersion": null
         },
         {
-          "name": "Disabled",
-          "type": "bool",
-          "optional": true,
-          "releaseVersion": null
-        },
-        {
           "name": "Mode",
           "type": "SelectMode",
           "optional": true,
@@ -17120,8 +18469,14 @@
           "releaseVersion": null
         },
         {
+          "name": "ShowAction",
+          "type": "string[]",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "Open",
-          "type": "bool",
+          "type": "bool?",
           "optional": true,
           "releaseVersion": null
         },
@@ -17643,6 +18998,24 @@
         {
           "name": "ChildContent",
           "type": "RenderFragment",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "ClassNames",
+          "type": "IReadOnlyDictionary<string, string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "Styles",
+          "type": "IReadOnlyDictionary<string, string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "OnClick",
+          "type": "EventCallback<MouseEventArgs>",
           "optional": true,
           "releaseVersion": null
         },

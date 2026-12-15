@@ -166,7 +166,7 @@ namespace AntDesign
         [Parameter]
         public InputVariant? Variant { get; set; }
 
-        private InputVariant EffectiveVariant => Variant ?? (Bordered ? InputVariant.Outlined : InputVariant.Borderless);
+        private InputVariant EffectiveVariant => Variant ?? (Bordered ? FormVariant ?? InputVariant.Outlined : InputVariant.Borderless);
 
         /// <summary>
         /// Validation status of the selector. When omitted, the status is inherited from the containing FormItem.
@@ -1069,7 +1069,7 @@ namespace AntDesign
             // dismisses its OverlayTrigger. React treats `open` as authoritative;
             // when a parent accepts the close request it will render Open=false,
             // otherwise the next render restores the popup.
-            if (Open && _dropDown != null && !_dropDown.IsOverlayShow() && !_dropDown.IsOverlayOpening())
+            if (Open == true && _dropDown != null && !_dropDown.IsOverlayShow() && !_dropDown.IsOverlayOpening())
             {
                 await _dropDown.Show();
             }
@@ -1340,7 +1340,7 @@ namespace AntDesign
                 .If($"{ClassPrefix}-show-arrow", () => ShowArrowIcon)
                 .If($"{ClassPrefix}-disabled", () => Disabled)
                 .If($"{ClassPrefix}-loading", () => Loading)
-                .If($"{ClassPrefix}-open", () => _isDropdownVisible || (_dropDown?.IsOverlayShow() ?? false) || (_dropDown?.IsOverlayOpening() ?? false))
+                .If($"{ClassPrefix}-open", () => Open == true || _isDropdownVisible || (_dropDown?.IsOverlayShow() ?? false) || (_dropDown?.IsOverlayOpening() ?? false))
                 .If($"{ClassPrefix}-show-search", () => IsSearchEnabled)
                 .If($"{ClassPrefix}-rtl", () => IsRTLDirection)
                 .GetIf(() => $"{ClassPrefix}-status-{status}", () => status is not null)
@@ -1381,12 +1381,12 @@ namespace AntDesign
         {
             // A controlled open must not become the fallback visibility when
             // the owner sets Open back to false.
-            _isDropdownVisible = visible && !Open;
+            _isDropdownVisible = visible && Open is null;
 
             // Focus an interactively opened Select, but don't steal focus when
             // the popup is controlled open (for example, the Semantic DOM
             // preview). Its native focus event also drives the focused style.
-            if (visible && !Open && !Focused)
+            if (visible && Open != true && !Focused)
             {
                 // The pre-visible callback normally focuses before reveal;
                 // retain this fallback for visibility changes from custom triggers.
@@ -1417,7 +1417,7 @@ namespace AntDesign
                 // controlled-open semantic preview must leave focus on the
                 // control that changed its mode instead of focusing the new
                 // Select input after its first render.
-                if (!Open)
+                if (Open != true)
                 {
                     FocusIfInSearch();
                 }
@@ -1750,7 +1750,7 @@ namespace AntDesign
                 return;
             }
 
-            if (!_dropDown.IsOverlayShow())
+            if (!_dropDown.IsOverlayShow() && Open != false)
             {
                 await _dropDown.Show();
             }
@@ -2186,7 +2186,7 @@ namespace AntDesign
 
             if (key == "ARROWUP")
             {
-                if (!_dropDown.IsOverlayShow() && !Disabled)
+                if (!_dropDown.IsOverlayShow() && !Disabled && Open != false)
                 {
                     await _dropDown.Show();
                     overlayFirstOpen = true;
@@ -2288,7 +2288,7 @@ namespace AntDesign
 
             if (key == "ARROWDOWN")
             {
-                if (!_dropDown.IsOverlayShow() && !Disabled)
+                if (!_dropDown.IsOverlayShow() && !Disabled && Open != false)
                 {
                     await _dropDown.Show();
                     overlayFirstOpen = true;

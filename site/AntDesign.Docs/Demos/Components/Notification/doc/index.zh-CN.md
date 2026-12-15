@@ -65,6 +65,7 @@ config 参数如下：
 | :-------- | :----------------------------------------------------------- | :------------------------- | :-------------------------------- |
 | Bottom    | 消息从底部弹出时，距离底部的位置，单位像素。                 | double?                    | 24                                |
 | Top       | 消息从顶部弹出时，距离顶部的位置，单位像素。                 | double?                    | 24                                |
+| GetContainer | 接收通知列表的 DOM 元素。Blazor 使用 `ElementReference` 对应 React 的回调形式。 | ElementReference? | null |
 | CloseIcon | 自定义关闭图标                                               | RenderFragment             | -                                 |
 | Duration  | 默认自动关闭延时，单位秒。                                   | double?                    | 4.5                               |
 | Placement | 弹出位置，可选 `NotificationPlacement.TopLeft` `NotificationPlacement.TopRight` `NotificationPlacement.BottomLeft` `NotificationPlacement.BottomRight` | NotificationPlacement? | NotificationPlacement.TopRight |
@@ -72,6 +73,8 @@ config 参数如下：
 | PauseOnHover | 鼠标悬停时暂停自动关闭计时                                 | bool?                      | true                              |
 | ShowProgress | 自动关闭时显示进度条                                       | bool?                      | false                             |
 | Closable  | 是否显示关闭按钮                                             | bool?                      | true                              |
+| MaxCount  | 同时显示的通知数量上限；超出时关闭最早的通知                         | int?                       | 不限                              |
+| Stack     | 通知堆叠；`true` 使用默认阈值，也可通过 `OneOf<bool, NotificationStackOptions>` 设置 `Threshold`（默认 3） | `OneOf<bool, NotificationStackOptions>?` | 关闭 |
 | ClassNames| 通知列表与列表内容的语义 class                               | IReadOnlyDictionary        | null                              |
 | Styles    | 通知列表与列表内容的语义内联样式                             | IReadOnlyDictionary        | null                              |
 

@@ -84,6 +84,37 @@
         rangePicker.WaitForElement(".ant-picker-dropdown-range").Should().NotBeNull();
     }
 
+    [Fact]
+    public async Task Preserve_invalid_on_blur_keeps_manual_text_for_date_picker()
+    {
+        JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
+        var cut = Render<AntDesign.DatePicker<DateTime?>>(
+            @<DatePicker TValue="DateTime?" Format="yyyy-MM-dd" PreserveInvalidOnBlur AllowClear="false" />);
+        var input = cut.Find("input");
+
+        await input.InputAsync(new ChangeEventArgs { Value = "not a date" });
+        input.GetAttribute("value").Should().Be("not a date");
+
+        await input.BlurAsync(new FocusEventArgs());
+
+        cut.Find("input").GetAttribute("value").Should().Be("not a date");
+        cut.Instance.Value.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Invalid_manual_text_is_cleared_on_blur_by_default()
+    {
+        JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
+        var cut = Render<AntDesign.DatePicker<DateTime?>>(
+            @<DatePicker TValue="DateTime?" Format="yyyy-MM-dd" AllowClear="false" />);
+        var input = cut.Find("input");
+
+        await input.InputAsync(new ChangeEventArgs { Value = "not a date" });
+        await input.BlurAsync(new FocusEventArgs());
+
+        cut.Find("input").GetAttribute("value").Should().BeEmpty();
+    }
+
     [Theory]
     [MemberData(nameof(DatePickerTestData.Data), MemberType = typeof(DatePickerTestData))]
     public void DefaultValue_applied_to_value<T>(T defaultValue)

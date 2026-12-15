@@ -20,6 +20,15 @@ namespace AntDesign
         public bool PurePanel { get; set; }
 
         [Parameter]
+        public bool StackEnabled { get; set; }
+
+        [Parameter]
+        public int StackThreshold { get; set; } = 3;
+
+        [Parameter]
+        public int NotificationIndex { get; set; }
+
+        [Parameter]
         public Func<NotificationConfig, Task> OnClose { get; set; }
 
         [Parameter]
@@ -52,6 +61,8 @@ namespace AntDesign
 
         private IReadOnlyDictionary<string, object> GetRootAttributes() => GetAdditionalAttributes(Config?.Props);
 
+        protected string GetNotificationIndex() => StackEnabled ? NotificationIndex.ToString(System.Globalization.CultureInfo.InvariantCulture) : null;
+
         protected string GetRole()
         {
             if (!string.IsNullOrWhiteSpace(Config?.Role)) return Config.Role;
@@ -71,6 +82,14 @@ namespace AntDesign
         private string GetStyle()
         {
             if (PurePanel) return GetComponentStyle("Notification", "--notification-index: 0;");
+            if (StackEnabled)
+            {
+                var customStackStyle = Config.Style?.Trim().TrimEnd(';');
+                var stackStyle = $"--notification-index: {NotificationIndex}; --notification-y: 0px;";
+                if (!string.IsNullOrWhiteSpace(customStackStyle)) stackStyle += $" {customStackStyle};";
+                return GetComponentStyle("Notification", stackStyle);
+            }
+
             // React's rc-notification positions notices absolutely and calculates each
             // notice's coordinates at runtime. Blazor doesn't run that positioning
             // algorithm, so keep notices in the list's flex flow to prevent overlap.

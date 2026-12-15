@@ -10,6 +10,14 @@ namespace AntDesign
     {
         public FormValidateErrorMessages ValidateMessages { get; set; } = new();
 
+        /// <summary>Default value for whether Form item labels display a colon.</summary>
+        [PublicApi("4.18.0")]
+        public bool? Colon { get; set; }
+
+        /// <summary>Default value for whether Form item labels wrap.</summary>
+        [PublicApi("4.18.0")]
+        public bool? LabelWrap { get; set; }
+
         /// <summary>Default tooltip settings for Form and FormItem labels.</summary>
         [PublicApi("6.3.0")]
         public FormTooltipConfig Tooltip { get; set; }

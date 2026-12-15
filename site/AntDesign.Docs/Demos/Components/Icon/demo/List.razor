@@ -1,8 +1,9 @@
 ﻿
 @implements IAsyncDisposable
+@using AntDesign.Theming
 
 <h2 id="list-of-icons" @ref="heading" style="scroll-margin-top:80px">@(LocalizationService.CurrentCulture.Name == "zh-CN" ? "图标列表" : "List of icons")</h2>
-<style>@((MarkupString)galleryStyles.CssText)</style>
+<style>@((MarkupString)galleryStyles.Css)</style>
 <Affix OffsetTop="80" OnChange="OnToolbarAffixChanged">
     <div class="@galleryStyles["toolbar"]" style="@ToolbarStyle">
         <Segmented TValue="IconGalleryTheme" Value="@currentTheme" ValueChanged="OnThemeChanged" Size="SegmentedSize.Large" AriaLabel="segmented control" AriaOrientation="horizontal" Role="radiogroup" TabIndex="0">
@@ -114,133 +115,68 @@ else
         return InvokeAsync(StateHasChanged);
     }
 
-    private static readonly CssStyleSheet galleryStyles = CssInJs.CreateStyles("docs-icon-gallery", new Dictionary<string, object>
+    private static readonly StyleSheetResult galleryStyles = new StyleFactory().CreateStyles("docs-icon-gallery", new ThemeContext(new ThemeConfig()), _ => new
     {
-        ["toolbar"] = new Dictionary<string, object>
+        toolbar = new
         {
-            ["display"] = "flex",
-            ["gap"] = "16px",
-            ["justifyContent"] = "space-between",
-            ["transition"] = "all var(--ant-motion-duration-slow, 0.3s)",
-            ["& > *:first-child"] = new Dictionary<string, object> { ["flex"] = "0 1 auto", ["height"] = 40 },
-            ["& > *:last-child"] = new Dictionary<string, object>
+            display = "flex", gap = "16px", justifyContent = "space-between", transition = "all var(--ant-motion-duration-slow, 0.3s)",
+            firstChild = CssStyleRule.Selector("& > *:first-child", new { flex = "0 1 auto", height = 40 }),
+            lastChild = CssStyleRule.Selector("& > *:last-child", new
             {
-                ["flex"] = "1",
-                ["height"] = 40,
-                ["minHeight"] = 40,
-                ["boxSizing"] = "border-box",
-                ["overflow"] = "visible",
-                ["& .ant-btn.ant-input-search-btn"] = new Dictionary<string, object>
-                {
-                    ["width"] = "40px !important",
-                    ["minWidth"] = "40px !important",
-                    ["height"] = "40px !important",
-                    ["paddingInline"] = "0 !important"
-                }
-            },
-            ["@media only screen and (max-width: 992px)"] = new Dictionary<string, object>
+                flex = "1", height = 40, minHeight = 40, boxSizing = "border-box", overflow = "visible",
+                searchButton = CssStyleRule.Selector("& .ant-btn.ant-input-search-btn", new { width = "40px !important", minWidth = "40px !important", height = "40px !important", paddingInline = "0 !important" })
+            }),
+            tablet = CssStyleRule.Media("only screen and (max-width: 992px)", new
             {
-                ["& > *:last-child"] = new Dictionary<string, object>
+                lastChild = CssStyleRule.Selector("& > *:last-child", new
                 {
-                    ["flex"] = "1 1 79px",
-                    ["width"] = 79,
-                    ["minWidth"] = 79,
-                    ["maxWidth"] = 79,
-                    ["height"] = 40,
-                    ["& .ant-input"] = new Dictionary<string, object> { ["minWidth"] = 0 }
-                },
-                ["& > *:first-child"] = new Dictionary<string, object> { ["height"] = 40 }
-            }
+                    flex = "1 1 79px", width = 79, minWidth = 79, maxWidth = 79, height = 40,
+                    input = CssStyleRule.Selector("& .ant-input", new { minWidth = 0 })
+                }),
+                firstChild = CssStyleRule.Selector("& > *:first-child", new { height = 40 })
+            })
         },
-        ["iconList"] = new Dictionary<string, object>
+        iconList = new
         {
-            ["display"] = "grid",
-            ["gridGap"] = "var(--ant-margin, 16px)",
+            display = "grid", gridGap = "var(--ant-margin, 16px)",
             // Keep React's six-column icon grid at every viewport width.
-            ["gridTemplateColumns"] = "repeat(6, minmax(0, 1fr))",
-            ["margin"] = "var(--ant-margin, 16px) 0",
-            ["padding"] = 0,
-            ["direction"] = "ltr",
-            ["listStyle"] = "none",
-            ["overflow"] = "hidden"
+            gridTemplateColumns = "repeat(6, minmax(0, 1fr))", margin = "var(--ant-margin, 16px) 0", padding = 0, direction = "ltr", listStyle = "none", overflow = "hidden"
         },
-        ["iconItem"] = new Dictionary<string, object>
+        iconItem = new
         {
-            ["position"] = "relative",
-            ["display"] = "inline-flex",
-            ["flexDirection"] = "column",
-            ["justifyContent"] = "center",
-            ["alignItems"] = "center",
-            ["marginInlineStart"] = "0 !important",
-            ["marginInlineEnd"] = "0 !important",
-            ["paddingInlineStart"] = "0 !important",
-            ["paddingInlineEnd"] = "0 !important",
-            ["width"] = "100%",
-            ["height"] = 100,
-            ["overflow"] = "hidden",
-            ["color"] = "#555",
-            ["textAlign"] = "center",
-            ["listStyle"] = "none",
-            ["backgroundColor"] = "inherit",
-            ["borderRadius"] = "var(--ant-border-radius-sm, 4px)",
-            ["cursor"] = "pointer",
-            ["transition"] = "all var(--ant-motion-duration-slow, 0.3s) ease-in-out",
-            ["& .anticon"] = new Dictionary<string, object>
+            position = "relative", display = "inline-flex", flexDirection = "column", justifyContent = "center", alignItems = "center",
+            marginInlineStart = "0 !important", marginInlineEnd = "0 !important", paddingInlineStart = "0 !important", paddingInlineEnd = "0 !important",
+            width = "100%", height = 100, overflow = "hidden", color = "#555", textAlign = "center", listStyle = "none", backgroundColor = "inherit",
+            borderRadius = "var(--ant-border-radius-sm, 4px)", cursor = "pointer", transition = "all var(--ant-motion-duration-slow, 0.3s) ease-in-out",
+            icon = CssStyleRule.Selector("& .anticon", new
             {
-                ["margin"] = "8px 0",
-                ["fontSize"] = 36,
-                ["transition"] = "transform var(--ant-motion-duration-slow, 0.3s) ease-in-out",
-                ["willChange"] = "transform"
-            },
-            ["&:hover"] = new Dictionary<string, object>
+                margin = "8px 0", fontSize = 36, transition = "transform var(--ant-motion-duration-slow, 0.3s) ease-in-out", willChange = "transform"
+            }),
+            hover = CssStyleRule.Selector("&:hover", new
             {
-                ["color"] = "var(--ant-color-white, #fff)",
-                ["backgroundColor"] = "var(--ant-color-primary, #1677ff)"
-            },
-            ["&:hover .anticon"] = new Dictionary<string, object> { ["transform"] = "scale(1.3)" },
-            ["&.TwoTone:hover"] = new Dictionary<string, object> { ["backgroundColor"] = "#8ecafe" },
-            ["&.copied:hover"] = new Dictionary<string, object> { ["color"] = "rgba(255, 255, 255, 0.2)" },
-            ["&::after"] = new Dictionary<string, object>
+                color = "var(--ant-color-white, #fff)", backgroundColor = "var(--ant-color-primary, #1677ff)"
+            }),
+            iconHover = CssStyleRule.Selector("&:hover .anticon", new { transform = "scale(1.3)" }),
+            twoToneHover = CssStyleRule.Selector("&.TwoTone:hover", new { backgroundColor = "#8ecafe" }),
+            copiedHover = CssStyleRule.Selector("&.copied:hover", new { color = "rgba(255, 255, 255, 0.2)" }),
+            after = CssStyleRule.Selector("&::after", new
             {
-                ["position"] = "absolute",
-                ["top"] = 0,
-                ["insetInlineStart"] = 0,
-                ["width"] = "100%",
-                ["height"] = "100%",
-                ["lineHeight"] = "100px",
-                ["color"] = "var(--ant-color-text-light-solid, #fff)",
-                ["content"] = "'Copied!'",
-                ["textAlign"] = "center",
-                ["backgroundColor"] = "var(--ant-color-primary, #1677ff)",
-                ["opacity"] = 0,
-                ["transition"] = "all var(--ant-motion-duration-slow, 0.3s) cubic-bezier(0.18, 0.89, 0.32, 1.28)"
-            },
-            ["&.copied::after"] = new Dictionary<string, object> { ["opacity"] = 1 }
+                position = "absolute", top = 0, insetInlineStart = 0, width = "100%", height = "100%", lineHeight = "100px",
+                color = "var(--ant-color-text-light-solid, #fff)", content = "'Copied!'", textAlign = "center", backgroundColor = "var(--ant-color-primary, #1677ff)", opacity = 0,
+                transition = "all var(--ant-motion-duration-slow, 0.3s) cubic-bezier(0.18, 0.89, 0.32, 1.28)"
+            }),
+            copied = CssStyleRule.Selector("&.copied::after", new { opacity = 1 })
         },
-        ["iconName"] = new Dictionary<string, object>
+        iconName = new
         {
-            ["display"] = "block",
-            ["fontFamily"] = "'Lucida Console', Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace",
-            ["fontSize"] = 14,
-            ["lineHeight"] = 2,
-            ["whiteSpace"] = "nowrap",
-            ["overflowWrap"] = "normal",
-            ["transform"] = "scale(0.8)",
-            ["textAlign"] = "center"
+            display = "block", fontFamily = "'Lucida Console', Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace", fontSize = 14,
+            lineHeight = 2, whiteSpace = "nowrap", overflowWrap = "normal", transform = "scale(0.8)", textAlign = "center"
         },
-        ["newIconVersion"] = new Dictionary<string, object>
+        newIconVersion = new
         {
-            ["position"] = "absolute",
-            ["insetBlockStart"] = 0,
-            ["insetInlineEnd"] = 0,
-            ["zIndex"] = 1,
-            ["padding"] = "0 var(--ant-padding-xxs, 4px)",
-            ["color"] = "var(--ant-color-white, #fff)",
-            ["fontSize"] = "var(--ant-font-size-sm, 12px)",
-            ["lineHeight"] = "var(--ant-line-height-sm, 1.5)",
-            ["backgroundColor"] = "var(--ant-color-success, #52c41a)",
-            ["borderStartEndRadius"] = "var(--ant-border-radius-sm, 4px)",
-            ["borderEndStartRadius"] = "var(--ant-border-radius-sm, 4px)"
+            position = "absolute", insetBlockStart = 0, insetInlineEnd = 0, zIndex = 1, padding = "0 var(--ant-padding-xxs, 4px)",
+            color = "var(--ant-color-white, #fff)", fontSize = "var(--ant-font-size-sm, 12px)", lineHeight = "var(--ant-line-height-sm, 1.5)",
+            backgroundColor = "var(--ant-color-success, #52c41a)", borderStartEndRadius = "var(--ant-border-radius-sm, 4px)", borderEndStartRadius = "var(--ant-border-radius-sm, 4px)"
         }
     });
 

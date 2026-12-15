@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using OneOf;
 using AntDesign.Theming;
+using AntDesign.Core.Documentation;
 
 namespace AntDesign
 {
@@ -40,12 +41,46 @@ namespace AntDesign
                     attributes[name] = value;
                 }
             }
-            var style = GetComponentStyle("Pagination", Style);
+            var style = SemanticSlots.Style(_resolvedStyles, "root", GetComponentStyle("Pagination", Style));
             if (!string.IsNullOrWhiteSpace(style))
             {
                 attributes["style"] = style;
             }
             return attributes;
+        }
+
+        private IReadOnlyDictionary<string, string> _resolvedClassNames;
+        private IReadOnlyDictionary<string, string> _resolvedStyles;
+
+        /// <summary>Semantic classes for the root and page item nodes.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public IReadOnlyDictionary<string, string> ClassNames { get; set; }
+
+        /// <summary>Semantic inline styles for the root and page item nodes.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public IReadOnlyDictionary<string, string> Styles { get; set; }
+
+        /// <summary>Build semantic classes from the current Pagination parameters.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public Func<Pagination, IReadOnlyDictionary<string, string>> ClassNamesFunc { get; set; }
+
+        /// <summary>Build semantic styles from the current Pagination parameters.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public Func<Pagination, IReadOnlyDictionary<string, string>> StylesFunc { get; set; }
+
+        private string RootSlotClass => SemanticSlots.Class(_resolvedClassNames, "root", ClassMapper.Class);
+        private string ItemSlotClass(string initial) => SemanticSlots.Class(_resolvedClassNames, "item", initial);
+        private string ItemSlotStyle(string initial = null) => SemanticSlots.Style(_resolvedStyles, "item", initial ?? ItemStyle);
+
+        protected override void OnParametersSet()
+        {
+            base.OnParametersSet();
+            _resolvedClassNames = ClassNamesFunc?.Invoke(this) ?? ClassNames;
+            _resolvedStyles = StylesFunc?.Invoke(this) ?? Styles;
         }
 
         /// <summary>

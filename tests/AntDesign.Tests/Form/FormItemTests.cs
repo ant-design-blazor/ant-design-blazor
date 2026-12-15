@@ -58,6 +58,31 @@ namespace AntDesign.Tests.Form.Validation
         }
 
         [Fact]
+        public void Hidden_FormItem_uses_the_antd_hidden_class_and_keeps_its_field_rendered()
+        {
+            JSInterop.Setup<Window>("AntDesign.interop.domInfoHelper.getWindow", _ => true).SetResult(new Window
+            {
+                InnerHeight = 1000m,
+                InnerWidth = 1000m
+            });
+
+            RenderFragment<object> childContent = _ => builder =>
+            {
+                builder.OpenComponent<FormItem>(0);
+                builder.AddAttribute(1, nameof(FormItem.Hidden), true);
+                builder.AddAttribute(2, nameof(FormItem.ChildContent), (RenderFragment)(content => content.AddContent(0, "Retained field")));
+                builder.CloseComponent();
+            };
+
+            var cut = RenderComponent<Form<object>>(parameters => parameters
+                .Add(form => form.Model, new object())
+                .Add(form => form.ChildContent, childContent));
+
+            var item = cut.FindComponent<FormItem>();
+            item.Find(".ant-form-item-hidden").TextContent.Trim().Should().Be("Retained field");
+        }
+
+        [Fact]
         public void FormSemanticSlots_ShouldApplyClassesAndStylesToTheirNodes()
         {
             JSInterop.SetupVoid(JSInteropConstants.FormComponentHelper.AnimateHelp, _ => true).SetVoidResult();
@@ -147,6 +172,63 @@ namespace AntDesign.Tests.Form.Validation
 
             Assert.Equal(hasStartClass, label.ClassList.Contains("ant-form-item-label-start"));
             Assert.Equal(hasLegacyLeftClass, label.ClassList.Contains("ant-form-item-label-left"));
+        }
+
+        [Fact]
+        public void Form_colon_defaults_to_enabled_strips_duplicate_suffix_and_can_be_overridden_per_item()
+        {
+            JSInterop.Setup<Window>("AntDesign.interop.domInfoHelper.getWindow", _ => true).SetResult(new Window
+            {
+                InnerHeight = 1000m,
+                InnerWidth = 1000m
+            });
+            RenderFragment<object> childContent = _ => builder =>
+            {
+                builder.OpenComponent<FormItem>(0);
+                builder.AddAttribute(1, nameof(FormItem.Label), "Default:");
+                builder.AddAttribute(2, nameof(FormItem.ChildContent), (RenderFragment)(b => b.AddContent(0, "Field")));
+                builder.CloseComponent();
+                builder.OpenComponent<FormItem>(3);
+                builder.AddAttribute(4, nameof(FormItem.Label), "Override:");
+                builder.AddAttribute(5, nameof(FormItem.Colon), false);
+                builder.AddAttribute(6, nameof(FormItem.ChildContent), (RenderFragment)(b => b.AddContent(0, "Field")));
+                builder.CloseComponent();
+            };
+
+            var cut = RenderComponent<Form<object>>(parameters => parameters
+                .Add(form => form.Model, new object())
+                .Add(form => form.ChildContent, childContent));
+
+            var labels = cut.FindAll(".ant-form-item-label > label");
+            Assert.Equal("Default:", labels[0].GetAttribute("title"));
+            Assert.Equal("Default", labels[0].TextContent.Trim());
+            Assert.DoesNotContain("ant-form-item-no-colon", labels[0].ClassList);
+            Assert.Equal("Override:", labels[1].TextContent.Trim());
+            Assert.Contains("ant-form-item-no-colon", labels[1].ClassList);
+        }
+
+        [Fact]
+        public void Form_label_wrap_adds_the_label_column_class()
+        {
+            JSInterop.Setup<Window>("AntDesign.interop.domInfoHelper.getWindow", _ => true).SetResult(new Window
+            {
+                InnerHeight = 1000m,
+                InnerWidth = 1000m
+            });
+            RenderFragment<object> childContent = _ => builder =>
+            {
+                builder.OpenComponent<FormItem>(0);
+                builder.AddAttribute(1, nameof(FormItem.Label), "A long label");
+                builder.AddAttribute(2, nameof(FormItem.ChildContent), (RenderFragment)(b => b.AddContent(0, "Field")));
+                builder.CloseComponent();
+            };
+
+            var cut = RenderComponent<Form<object>>(parameters => parameters
+                .Add(form => form.Model, new object())
+                .Add(form => form.ChildContent, childContent)
+                .Add(form => form.LabelWrap, true));
+
+            Assert.Contains("ant-form-item-label-wrap", cut.Find(".ant-form-item-label").ClassList);
         }
 
         [Theory]

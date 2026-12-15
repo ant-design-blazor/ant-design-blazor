@@ -67,6 +67,20 @@ namespace AntDesign.Tests.Theming
         }
 
         [Fact]
+        public void DerivesButtonPrimaryShadowFromResolvedControlOutlineUnlessOverridden()
+        {
+            var config = new ThemeConfig();
+            config.Token["colorPrimary"] = "#7c3aed";
+
+            var values = config.GetResolvedComponentValues();
+
+            Assert.Equal($"0 {config.GetResolvedTokenValues()["controlOutlineWidth"]}px 0 {config.GetResolvedTokenValues()["controlOutline"]}", values["Button"]["primaryShadow"]);
+
+            config.Components["Button"] = new Dictionary<string, string> { ["primaryShadow"] = "none" };
+            Assert.Equal("none", config.GetResolvedComponentValues()["Button"]["primaryShadow"]);
+        }
+
+        [Fact]
         public void MergesDynamicAvatarTokensIntoComponentCssValues()
         {
             var config = new ThemeConfig();

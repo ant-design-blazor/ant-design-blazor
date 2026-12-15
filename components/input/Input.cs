@@ -34,6 +34,10 @@ namespace AntDesign
     [Documentation(DocumentationCategory.Components, DocumentationType.DataEntry, "https://gw.alipayobjects.com/zos/alicdn/xS9YEJhfe/Input.svg", Title = "Input", SubTitle = "输入框")]
     public class Input<TValue> : AntInputComponentBase<TValue>
     {
+        /// <summary>Whether the input is disabled.</summary>
+        [Parameter]
+        public override bool Disabled { get => base.Disabled; set => base.Disabled = value; }
+
         protected const string PrefixCls = "ant-input";
 
         [CascadingParameter]
@@ -80,6 +84,16 @@ namespace AntDesign
         /// </summary>
         [Parameter]
         public bool AllowClear { get; set; }
+
+        /// <summary>Options for the clear control, corresponding to the object form of React's allowClear.</summary>
+        [Parameter]
+        public AllowClearConfig AllowClearOptions { get; set; }
+
+        protected bool AllowClearEnabled => AllowClear || AllowClearOptions != null;
+        protected bool ClearControlDisabled => Disabled || AllowClearOptions?.Disabled == true;
+        protected string ClearControlLabel => AllowClearOptions?.Label ?? "clear";
+        protected int? ClearControlTabIndex => AllowClearOptions?.TabIndex;
+        protected RenderFragment EffectiveClearIcon => AllowClearOptions?.ClearIcon ?? ClearIconTemplate;
 
         /// <summary>
         /// Custom content for the clear control.
@@ -137,7 +151,7 @@ namespace AntDesign
         [Parameter]
         public InputVariant? Variant { get; set; }
 
-        protected InputVariant EffectiveVariant => Variant ?? (Bordered ? InputVariant.Outlined : InputVariant.Borderless);
+        protected InputVariant EffectiveVariant => Variant ?? (Bordered ? FormVariant ?? InputVariant.Outlined : InputVariant.Borderless);
 
         /// <summary>
         /// The validation status of the input. When omitted, the status is inherited from the containing FormItem.
@@ -173,11 +187,6 @@ namespace AntDesign
         public TValue DefaultValue { get; set; }
 
         /// <summary>
-        /// Whether the input is disabled.
-        /// </summary>
-        [Parameter]
-        public bool Disabled { get; set; }
-
         /// <summary>
         /// Css class that will be  added to input element class
         /// as the last class entry.
@@ -447,7 +456,7 @@ namespace AntDesign
         {
             var status = Status ?? FormItem?.ValidateStatus;
             var variantClass = $"{PrefixCls}-{EffectiveVariant.ToString().ToLowerInvariant()}";
-            var hasAffixWrapper = Prefix != null || Suffix != null || AllowClear || FormItem?.FeedbackIcon != null || ShouldShowCount;
+            var hasAffixWrapper = Prefix != null || Suffix != null || AllowClearEnabled || FormItem?.FeedbackIcon != null || ShouldShowCount;
             var effectiveSize = Size == InputSize.Default && CompactItemContext?.Size.HasValue == true
                 ? CompactItemContext.Size.Value
                 : Size;
@@ -466,7 +475,7 @@ namespace AntDesign
                 .If($"{InputElementSuffixClass}", () => !string.IsNullOrEmpty(InputElementSuffixClass))
                 ;
 
-            if (AllowClear)
+            if (AllowClearEnabled)
             {
                 AffixWrapperClass += $" {PrefixCls}-affix-wrapper-input-with-clear-btn";
             }
@@ -641,17 +650,20 @@ namespace AntDesign
             builder.OpenElement(31, "span");
             builder.AddAttribute(32, "class", SlotClass("clear", $"{PrefixCls}-clear-icon " +
                 (Suffix != null ? $"{PrefixCls}-clear-icon-has-suffix " : "") +
-                (!ShowClear ?? string.IsNullOrEmpty(_inputString) || Disabled ? $"{PrefixCls}-clear-icon-hidden " : "")));
+                (!ShowClear ?? string.IsNullOrEmpty(_inputString) || Disabled ? $"{PrefixCls}-clear-icon-hidden " : "") +
+                (ClearControlDisabled ? $" {PrefixCls}-clear-icon-disabled" : "")));
             builder.AddAttribute(32, "style", SlotStyle("clear"));
 
-            if (ClearIconTemplate != null)
+            builder.AddAttribute(33, "role", "button");
+            builder.AddAttribute(34, "aria-label", ClearControlLabel);
+            builder.AddAttribute(35, "aria-disabled", ClearControlDisabled ? "true" : null);
+            builder.AddAttribute(36, "tabindex", ClearControlTabIndex ?? 0);
+
+            if (EffectiveClearIcon != null)
             {
-                builder.AddAttribute(33, "role", "button");
-                builder.AddAttribute(34, "aria-label", "clear");
-                builder.AddAttribute(35, "tabindex", 0);
-                builder.AddAttribute(36, "onclick", CallbackFactory.Create<MouseEventArgs>(this, async _ => await Clear()));
+                builder.AddAttribute(37, "onclick", CallbackFactory.Create<MouseEventArgs>(this, async _ => await ClearIfEnabled()));
                 builder.AddAttribute(38, "onkeydown", CallbackFactory.Create<KeyboardEventArgs>(this, HandleClearKeyDown));
-                builder.AddContent(37, ClearIconTemplate);
+                builder.AddContent(39, EffectiveClearIcon);
                 builder.CloseElement();
                 return;
             }
@@ -663,7 +675,7 @@ namespace AntDesign
 
             builder.AddAttribute(36, "OnClick", CallbackFactory.Create<MouseEventArgs>(this, async (args) =>
             {
-                await Clear();
+                await ClearIfEnabled();
             }));
 
             builder.CloseComponent();
@@ -672,11 +684,13 @@ namespace AntDesign
 
         private async Task HandleClearKeyDown(KeyboardEventArgs args)
         {
-            if (args.Key is "Enter" or " ")
+            if (!ClearControlDisabled && args.Key is "Enter" or " ")
             {
                 await Clear();
             }
         }
+
+        private Task ClearIfEnabled() => ClearControlDisabled ? Task.CompletedTask : Clear();
 
         protected RenderFragment Counter => builder =>
         {
@@ -819,7 +833,7 @@ namespace AntDesign
             base.BuildRenderTree(builder);
 
             string container = "input";
-            var hasSuffix = Suffix != null || AllowClear || FormItem?.FeedbackIcon != null || ShouldShowCount;
+            var hasSuffix = Suffix != null || AllowClearEnabled || FormItem?.FeedbackIcon != null || ShouldShowCount;
 
             if (AddOnBefore != null || AddOnAfter != null)
             {
@@ -954,7 +968,7 @@ namespace AntDesign
                 builder.AddAttribute(92, "class", SlotClass("suffix", $"{PrefixCls}-suffix"));
                 builder.AddAttribute(92, "style", SlotStyle("suffix"));
 
-                if (AllowClear)
+                if (AllowClearEnabled)
                 {
                     builder.AddContent(93, ClearIcon);
                 }

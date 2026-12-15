@@ -38,16 +38,15 @@
         .token-inspector dt { font-weight: 600; }
         .token-inspector dd { margin: 0; overflow-wrap: anywhere; }
         .token-inspector code { display: block; margin-top: 2px; color: #667085; font-size: 12px; }
-        @@media (max-width: 720px) { .theme-preview-surface { grid-template-columns: 1fr; } }
         @((MarkupString)TokenCss)
         @((MarkupString)ComponentCss)
     </style>
 
-    <section class="theme-preview-surface @CurrentContext.Config.ThemeScope-@CurrentTheme.Key">
+    <section class="@(ComponentStyles.Cx("theme-preview-surface", "surface")) theme-preview" data-theme="@CurrentTheme.Key">
         <div class="theme-preview-card">
             <h2>组件预览</h2>
             <div class="theme-preview-row">
-                <Button Type="ButtonType.Primary">主要按钮</Button>
+                <Button Type="ButtonType.Primary" Class="@ComponentStyles.Cx("primaryButton")">主要按钮</Button>
                 <Button>默认按钮</Button>
                 <Button Type="ButtonType.Dashed">虚线按钮</Button>
             </div>
@@ -91,24 +90,23 @@
         Value = token.Value
     }));
 
-    private string ComponentCss => _styleFactory.Create("theme-preview", "components", CurrentContext, context => new StyleDefinition
+    private StyleSheetResult ComponentStyles => _styleFactory.CreateStyles("theme-preview", CurrentContext, context => new
     {
-        Selector = ".theme-preview-surface .ant-btn-primary",
-        Declarations =
+        surface = new
         {
-            new StyleDeclaration { Property = "background", Value = context.CssVar("colorPrimary") },
-            new StyleDeclaration { Property = "border-color", Value = context.CssVar("colorPrimary") }
-        }
-    }).Css + _styleFactory.Create("theme-preview", "surface", CurrentContext, context => new StyleDefinition
-    {
-        Selector = ".theme-preview-surface",
-        Declarations =
+            background = context.CssVar("colorBgContainer"),
+            color = context.CssVar("colorText"),
+            borderColor = context.CssVar("colorBorder"),
+            responsive = CssStyleRule.Media("(max-width: 720px)", new { gridTemplateColumns = "1fr" })
+        },
+        primaryButton = new
         {
-            new StyleDeclaration { Property = "background", Value = context.CssVar("colorBgContainer") },
-            new StyleDeclaration { Property = "color", Value = context.CssVar("colorText") },
-            new StyleDeclaration { Property = "border-color", Value = context.CssVar("colorBorder") }
+            background = context.CssVar("colorPrimary"),
+            borderColor = context.CssVar("colorPrimary")
         }
-    }).Css;
+    });
+
+    private string ComponentCss => ComponentStyles.Css;
 
     private void ChangeTheme(ChangeEventArgs args)
     {

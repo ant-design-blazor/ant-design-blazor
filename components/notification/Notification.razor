@@ -7,12 +7,15 @@
     var configs = configKv.Value;
     var className = GetClassName(placement);
     var style = GetStyle(placement);
-    <div @key="placement">
+    <div @key="placement" id="@GetContainerHostId(placement)">
         <div @key="placement" class="@GetSemanticClass("list", className)" style="@GetSemanticStyle("list", style)" @ref="Ref">
-            <div class="@GetSemanticClass("listContent", $"{ClassPrefix}-list-content")" style="@GetSemanticStyle("listContent")">
-                @foreach (var itemConfig in configs)
+            <div class="@GetSemanticClass("listContent", $"{ClassPrefix}-list-content")" style="@GetSemanticStyle("listContent")"
+                 @onmouseenter="(() => OnStackMouseEnter(placement))" @onmouseleave="(() => OnStackMouseLeave(placement))">
+                @for (var index = 0; index < configs.Count; index++)
                 {
-                    <NotificationItem @key="itemConfig" Config="itemConfig" OnClose="RemoveItem" OnMouseEnter="OnMouseEnter" OnMouseLeave="OnMouseLeave" />
+                    var itemConfig = configs[index];
+                    var notificationIndex = configs.Count - index - 1;
+                    <NotificationItem @key="itemConfig" Config="itemConfig" StackEnabled="_stackEnabled" StackThreshold="_stackThreshold" NotificationIndex="notificationIndex" OnClose="RemoveItem" OnMouseEnter="OnMouseEnter" OnMouseLeave="OnMouseLeave" />
                 }
             </div>
         </div>

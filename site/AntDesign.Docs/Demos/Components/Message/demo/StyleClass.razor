@@ -1,0 +1,23 @@
+@inject IMessageService Message
+
+<Button Type="ButtonType.Primary" OnClick="ShowSemanticMessage">Show a message with dynamic semantic styles</Button>
+
+@code {
+    private void ShowSemanticMessage()
+    {
+        Message.Info(new MessageConfig
+        {
+            Content = "The semantic slots depend on this message type.",
+            ClassNamesFunc = config => new Dictionary<string, string>
+            {
+                ["root"] = $"message-{config.Type.ToString().ToLowerInvariant()}",
+                ["title"] = "message-dynamic-title"
+            },
+            StylesFunc = config => new Dictionary<string, string>
+            {
+                ["root"] = config.Type == MessageType.Info ? "border-inline-start: 4px solid #1677ff" : "border-inline-start: 4px solid #ff4d4f",
+                ["title"] = "font-weight: 600"
+            }
+        });
+    }
+}

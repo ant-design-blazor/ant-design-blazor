@@ -1,10 +1,58 @@
 ﻿@using AntDesign.Internal
 @using AntDesign.Core.JsInterop.Modules.Components
 @using System.Threading;
+@using Microsoft.AspNetCore.Components
 @using static AntDesign.TextArea;
 @inherits AntDesignTestBase	
 
 @code {
+    [Fact]
+    public void AllowClear_options_customize_the_button_and_can_disable_it()
+    {
+        SetupJavascript();
+        RenderFragment icon = builder => builder.AddContent(0, "custom clear");
+        var options = new AllowClearConfig { ClearIcon = icon, Label = "Clear mention", TabIndex = -1 };
+        var cut = Render<AntDesign.Mentions>(@<AntDesign.Mentions Value="Ada" AllowClearOptions="options" />);
+
+        var clear = cut.Find("button.ant-mentions-clear-icon");
+        clear.TextContent.Should().Be("custom clear");
+        clear.GetAttribute("aria-label").Should().Be("Clear mention");
+        clear.GetAttribute("tabindex").Should().Be("-1");
+
+        cut.SetParametersAndRender(parameters => parameters.Add(x => x.AllowClearOptions, new AllowClearConfig { Disabled = true }));
+        cut.FindAll(".ant-mentions-clear-icon").Should().BeEmpty();
+    }
+
+    [Fact]
+    public void ConfigProvider_allow_clear_is_inherited_unless_component_overrides_it()
+    {
+        SetupJavascript();
+        var parentConfig = new ClearableComponentConfig
+        {
+            AllowClear = true,
+            AllowClearOptions = new AllowClearConfig { Label = "Inherited clear", TabIndex = 5 }
+        };
+        var childConfig = new ClearableComponentConfig
+        {
+            AllowClearOptions = new AllowClearConfig { ClearIcon = @<span>inherited provider icon</span>, Disabled = false }
+        };
+        var cut = Render<ConfigProvider>(@<ConfigProvider Mentions="parentConfig">
+            <ConfigProvider Mentions="childConfig">
+                <Mentions Value="Ada" />
+            </ConfigProvider>
+        </ConfigProvider>);
+
+        var clear = cut.Find("button.ant-mentions-clear-icon");
+        clear.GetAttribute("aria-label").Should().Be("Inherited clear");
+        clear.GetAttribute("tabindex").Should().Be("5");
+        clear.TextContent.Trim().Should().Be("inherited provider icon");
+
+        cut = Render<ConfigProvider>(@<ConfigProvider Mentions="parentConfig">
+            <Mentions Value="Ada" AllowClear="false" />
+        </ConfigProvider>);
+        cut.FindAll(".ant-mentions-clear-icon").Should().BeEmpty();
+    }
+
     private void SetupJavascript()
     {
         JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true)

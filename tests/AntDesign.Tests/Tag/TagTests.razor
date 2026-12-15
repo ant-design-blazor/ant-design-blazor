@@ -297,6 +297,30 @@
 	}
 
 	[Fact]
+	public void Semantic_callbacks_receive_current_tag_parameters()
+	{
+		var classCallbackReceivedDisabled = false;
+		var styleCallbackReceivedDisabled = false;
+		Func<Tag, IReadOnlyDictionary<string, string>> classes = tag =>
+		{
+			classCallbackReceivedDisabled = tag.Disabled;
+			return new Dictionary<string, string> { ["root"] = tag.Disabled ? "disabled-root" : "enabled-root" };
+		};
+		Func<Tag, IReadOnlyDictionary<string, string>> styles = tag =>
+		{
+			styleCallbackReceivedDisabled = tag.Disabled;
+			return new Dictionary<string, string> { ["root"] = tag.Disabled ? "opacity: .5" : "opacity: 1" };
+		};
+
+		var cut = Context.Render(@<AntDesign.Tag Disabled Closable ClassNamesFunc="classes" StylesFunc="styles">Stateful</AntDesign.Tag>);
+
+		classCallbackReceivedDisabled.Should().BeTrue();
+		styleCallbackReceivedDisabled.Should().BeTrue();
+		cut.Find(".ant-tag.disabled-root").GetAttribute("style").Should().Contain("opacity: .5");
+		cut.Find(".ant-tag-close-icon").Should().NotBeNull();
+	}
+
+	[Fact]
 	public void Renders_icon_when_icon_parameter_is_set_and_no_template()
 	{
 		var cut = Context.Render(@<AntDesign.Tag Icon="twitter">Twitter</AntDesign.Tag>);
@@ -319,5 +343,30 @@
 		cut.Find("[aria-checked=true]").TextContent.Trim().Should().Be("Music");
 		cut.Find("[aria-checked=true]").Click();
 		cut.FindAll("[aria-checked=true]").Should().BeEmpty();
+	}
+
+	[Fact]
+	public void Checkable_group_semantic_callbacks_receive_current_parameters()
+	{
+		var classCallbackReceivedDisabled = false;
+		var styleCallbackReceivedValue = false;
+		Func<CheckableTagGroup, IReadOnlyDictionary<string, string>> classes = group =>
+		{
+			classCallbackReceivedDisabled = group.Disabled;
+			return new Dictionary<string, string> { ["root"] = group.Disabled ? "disabled-group" : "enabled-group", ["item"] = "dynamic-item" };
+		};
+		Func<CheckableTagGroup, IReadOnlyDictionary<string, string>> styles = group =>
+		{
+			styleCallbackReceivedValue = group.Value == "Books";
+			return new Dictionary<string, string> { ["root"] = group.Disabled ? "opacity: .5" : "opacity: 1", ["item"] = "font-weight: 600" };
+		};
+		var options = new[] { new CheckableTagOption { Value = "Books" } };
+
+		var cut = Context.Render<CheckableTagGroup>(@<CheckableTagGroup Options="options" Value="Books" Disabled ClassNamesFunc="classes" StylesFunc="styles" />);
+
+		classCallbackReceivedDisabled.Should().BeTrue();
+		styleCallbackReceivedValue.Should().BeTrue();
+		cut.Find(".ant-tag-checkable-group.disabled-group").GetAttribute("style").Should().Contain("opacity: .5");
+		cut.Find(".ant-tag-checkable-group-item.dynamic-item").GetAttribute("style").Should().Contain("font-weight: 600");
 	}
 }

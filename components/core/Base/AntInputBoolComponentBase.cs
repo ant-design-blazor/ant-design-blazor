@@ -9,6 +9,10 @@ namespace AntDesign
 {
     public abstract class AntInputBoolComponentBase : AntInputComponentBase<bool>
     {
+        /// <summary>Whether the boolean input is disabled.</summary>
+        [Parameter]
+        public override bool Disabled { get => base.Disabled; set => base.Disabled = value; }
+
         /// <summary>
         /// Whether to autofocus on the input or not
         /// </summary>
@@ -48,12 +52,6 @@ namespace AntDesign
         [Parameter]
         public virtual EventCallback<bool> CheckedChanged { get; set; }
 
-        /// <summary>
-        /// Disable the input
-        /// </summary>
-        /// <default value="false"/>
-        [Parameter]
-        public bool Disabled { get; set; }
         protected override void OnValueChange(bool value)
         {
             base.OnValueChange(value);

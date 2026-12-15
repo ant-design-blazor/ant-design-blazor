@@ -53,9 +53,39 @@ namespace AntDesign.Theming
         public string CacheKey { get; internal set; } = string.Empty;
     }
 
+    /// <summary>The compiled styles returned by <see cref="IStyleFactory.CreateStyles"/>.</summary>
+    public sealed class StyleSheetResult
+    {
+        private readonly IDictionary<string, StyleResult> _styles;
+
+        public IReadOnlyDictionary<string, StyleResult> Styles => (IReadOnlyDictionary<string, StyleResult>)_styles;
+        public string Css { get; }
+        /// <summary>Compatibility alias for consumers that name the emitted text explicitly.</summary>
+        public string CssText => Css;
+        public string this[string name] => _styles[name].ClassName;
+
+        internal StyleSheetResult(IDictionary<string, StyleResult> styles)
+        {
+            _styles = styles;
+            Css = string.Join(string.Empty, styles.Values.Select(style => style.Css));
+        }
+
+        /// <summary>Combines ordinary classes and style keys from this sheet.</summary>
+        public string Cx(params string[] classNames)
+        {
+            return string.Join(" ", (classNames ?? Array.Empty<string>())
+                .Where(value => !string.IsNullOrWhiteSpace(value))
+                .SelectMany(value => value.Split(new[] { ' ', '\t', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+                .Select(value => _styles.TryGetValue(value, out var style) ? style.ClassName : value)
+                .Distinct(StringComparer.Ordinal));
+        }
+    }
+
     public interface IStyleFactory
     {
         StyleResult Create(string component, string name, IThemeContext theme, Func<StyleContext, StyleDefinition> definition);
+        /// <summary>Creates a theme-aware style sheet from a dynamic anonymous object.</summary>
+        StyleSheetResult CreateStyles(string component, IThemeContext theme, Func<StyleContext, object> styles);
         string Cx(params string[] classNames);
     }
 
@@ -82,6 +112,38 @@ namespace AntDesign.Theming
             };
             _cache[digest] = result;
             return result;
+        }
+
+        /// <summary>
+        /// Creates theme-aware CSS from an anonymous object, following the antd-style
+        /// <c>createStyles(({ token }) =&gt; ({ root: { ... } }))</c> programming model.
+        /// </summary>
+        public StyleSheetResult CreateStyles(string component, IThemeContext theme, Func<StyleContext, object> styles)
+        {
+            if (string.IsNullOrWhiteSpace(component)) throw new ArgumentException("Component is required.", nameof(component));
+            if (styles == null) throw new ArgumentNullException(nameof(styles));
+
+            var context = new StyleContext(theme ?? throw new ArgumentNullException(nameof(theme)));
+            var definitions = styles(context) ?? throw new InvalidOperationException("Style definitions cannot be null.");
+            var compiled = new Dictionary<string, StyleResult>(StringComparer.Ordinal);
+            foreach (var entry in CssStyleCompiler.ReadObject(definitions))
+            {
+                if (entry.Value == null) continue;
+                var styleInput = CssStyleCompiler.SerializeObject(entry.Value);
+                var digest = Sha256(string.Join("|", component, entry.Key, styleInput, theme.ScopeSelector));
+                var className = $"{CssStyleCompiler.ToCssIdentifier(component)}-{CssStyleCompiler.ToCssIdentifier(entry.Key)}-{digest.Substring(0, 8)}";
+                var css = CssStyleCompiler.Compile(entry.Value, $".{className}");
+                var cacheKey = $"{component}:{entry.Key}:{theme.Config.Key}:{digest}";
+                if (_cache.TryGetValue(digest, out var cached)) compiled[entry.Key] = cached;
+                else
+                {
+                    var result = new StyleResult { ClassName = className, Css = css, Digest = digest, CacheKey = cacheKey };
+                    _cache[digest] = result;
+                    compiled[entry.Key] = result;
+                }
+            }
+
+            return new StyleSheetResult(compiled);
         }
 
         public string Cx(params string[] classNames)

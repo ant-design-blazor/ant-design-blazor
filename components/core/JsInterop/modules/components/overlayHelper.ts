@@ -29,7 +29,11 @@ function getInheritedAntDesignTokenStyle(triggerSelector: string, overlay: HTMLE
   const trigger = domInfoHelper.get(triggerSelector) as HTMLElement;
   if (!trigger) return '';
 
-  const triggerStyle = window.getComputedStyle(trigger);
+  // With ChildContent triggers OverlayTrigger owns a wrapper element while the
+  // component token scope is applied to the first child. Read that same element
+  // so portaled popups inherit component-specific tokens as well as globals.
+  const tokenSource = wrapped ? trigger.firstElementChild as HTMLElement ?? trigger : trigger;
+  const triggerStyle = window.getComputedStyle(tokenSource);
   const bodyStyle = window.getComputedStyle(document.body);
   const declarations: string[] = [];
   const font = tooltipFont(overlay, trigger, wrapped);
@@ -52,7 +56,8 @@ function prepareOverlayInContainer(overlay: HTMLElement, trigger: HTMLElement, c
   // Select popup content can resolve different typography and sizing tokens
   // after it leaves a scoped ConfigProvider, so copy those tokens before the
   // measurement and keep the popup invisible while moving it.
-  const triggerStyle = window.getComputedStyle(trigger);
+  const tokenSource = wrapped ? trigger.firstElementChild as HTMLElement ?? trigger : trigger;
+  const triggerStyle = window.getComputedStyle(tokenSource);
   const bodyStyle = window.getComputedStyle(document.body);
   for (let index = 0; index < triggerStyle.length; index++) {
     const property = triggerStyle.item(index);

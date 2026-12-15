@@ -221,7 +221,7 @@ namespace AntDesign.Select.Internal
             }
 
             //force focus on cursor
-            if ((ParentSelect.IsDropdownShown() && !ParentSelect.Open) || forceInputFocus)
+            if ((ParentSelect.IsDropdownShown() && ParentSelect.Open != true) || forceInputFocus)
             {
                 var isFocused = await Js.InvokeAsync<bool>(JSInteropConstants.HasFocus, ParentSelect._inputRef);
                 if (!isFocused)

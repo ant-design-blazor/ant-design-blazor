@@ -7,8 +7,8 @@ title:
 
 ## zh-CN
 
-通过 `Class`、`Style`、`ItemClass` 和 `ItemStyle` 自定义分页器及分页项样式。
+通过 `ClassNames` 和 `Styles` 设置 `root`、`item` 语义节点样式，也可以使用回调根据 Pagination 参数动态生成样式。
 
 ## en-US
 
-Customize the pagination root and page items with `Class`, `Style`, `ItemClass`, and `ItemStyle`.
+Customize the `root` and `item` semantic slots with `ClassNames` and `Styles`, or use callbacks to derive them from the current Pagination parameters.

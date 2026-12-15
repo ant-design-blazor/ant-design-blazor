@@ -57,6 +57,14 @@ The properties of config are as follows:
 | OnClose | Specify a function that will be called when the message is closed | event Action  | - |
 | Icon | Customized Icon | RenderFragment | - |
 | Key | The unique identifier of the Message | string | - |
+| PauseOnHover | Whether to pause auto-dismiss while the pointer is over this message; null inherits the global setting | bool? | null |
+| ClassName | CSS class applied to the message root | string | - |
+| Style | Inline style applied to the message root | string | - |
+| ClassNames | CSS classes keyed by Semantic DOM slot | Dictionary&lt;string, string&gt; | - |
+| ClassNamesFunc | Build semantic classes from the message arguments | Func&lt;MessageConfig, IReadOnlyDictionary&lt;string, string&gt;&gt; | - |
+| Styles | Inline styles keyed by Semantic DOM slot | Dictionary&lt;string, string&gt; | - |
+| StylesFunc | Build semantic styles from the message arguments | Func&lt;MessageConfig, IReadOnlyDictionary&lt;string, string&gt;&gt; | - |
+| OnClick | Callback invoked when the message is clicked | Action&lt;MouseEventArgs&gt; | - |
 
 ### Global static methods
 
@@ -75,6 +83,7 @@ MessageService.Config(new MessageGlobalConfig{
   Duration: 2,
   MaxCount: 3,
   Rtl: true,
+  PauseOnHover: true,
 });
 ```
 
@@ -84,6 +93,11 @@ MessageService.Config(new MessageGlobalConfig{
 | MaxCount | max message show, drop oldest if exceed limit | int | - |
 | Top | distance from top | double | 24 |
 | Rtl | whether to enable RTL mode | bool | `false` |
+| PauseOnHover | whether to pause the dismissal timer while hovering a message | bool | `true` |
+| ClassNames | CSS classes keyed by Semantic DOM slot | Dictionary&lt;string, string&gt; | - |
+| ClassNamesFunc | Build semantic classes from the active message arguments | Func&lt;MessageConfig, IReadOnlyDictionary&lt;string, string&gt;&gt; | - |
+| Styles | Inline styles keyed by Semantic DOM slot | Dictionary&lt;string, string&gt; | - |
+| StylesFunc | Build semantic styles from the active message arguments | Func&lt;MessageConfig, IReadOnlyDictionary&lt;string, string&gt;&gt; | - |
 
 ### Extension Methods
 

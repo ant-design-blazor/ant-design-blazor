@@ -4,6 +4,33 @@
 
 @code {
     [Fact]
+    public void Date_range_reports_each_calendar_endpoint_change_before_confirmation()
+    {
+        JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
+        JSInterop.SetupVoid(JSInteropConstants.Focus, _ => true).SetVoidResult();
+        JSInterop.SetupVoid(JSInteropConstants.Blur, _ => true).SetVoidResult();
+        JSInterop.Setup<HtmlElement>(JSInteropConstants.GetDomInfo, _ => true).SetResult(new HtmlElement());
+        JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true)
+            .SetResult(new OverlayPosition());
+
+        DateRangeCalendarChangedEventArgs? calendarChange = null;
+        var range = new DateTime?[2];
+        var cut = Render<RangePicker<DateTime?[]>>(@<RangePicker TValue="DateTime?[]" Value="@range" Open NeedConfirm
+            OnCalendarChange="args => calendarChange = args" />);
+
+        cut.FindAll(".ant-picker-cell-in-view")[2].Click();
+
+        cut.WaitForAssertion(() =>
+        {
+            Assert.NotNull(calendarChange);
+            Assert.Equal("start", calendarChange.Range);
+            Assert.Equal(3, calendarChange.Dates[0]?.Day);
+            Assert.Null(calendarChange.Dates[1]);
+            Assert.Equal(2, calendarChange.DateStrings.Length);
+        });
+    }
+
+    [Fact]
     public void Date_range_waits_for_confirmation_before_notifying_the_binding()
     {
         JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
@@ -33,6 +60,20 @@
         });
     }
 
+    [Theory]
+    [InlineData(true, 2, 5)]
+    [InlineData(false, 5, 2)]
+    public void Date_range_order_controls_whether_bound_values_are_sorted(bool order, int firstDay, int secondDay)
+    {
+        JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
+        DateTime?[] values = [new DateTime(2026, 1, 5), new DateTime(2026, 1, 2)];
+        var cut = Render<RangePicker<DateTime?[]>>(@<RangePicker TValue="DateTime?[]" Order="@order" Value="@values" />);
+
+        var actual = Assert.IsType<DateTime?[]>(cut.Instance.Value);
+        Assert.Equal(firstDay, actual[0]?.Day);
+        Assert.Equal(secondDay, actual[1]?.Day);
+    }
+
     [Fact]
     public async Task Selecting_a_date_notifies_bound_value()
     {
@@ -47,6 +88,66 @@
         changeValue.Invoke(cut.Instance, new object[] { new DateTime(2026, 1, 2), 0, false });
 
         Assert.NotNull(changed);
+    }
+
+    [Fact]
+    public async Task AllowEmpty_commits_a_partial_range_when_the_popup_closes()
+    {
+        JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
+        JSInterop.SetupVoid(JSInteropConstants.Blur, _ => true).SetVoidResult();
+        var changes = new List<DateRangeChangedEventArgs<DateTime?[]>>();
+        var cut = Render<RangePicker<DateTime?[]>>(
+            @<RangePicker TValue="DateTime?[]" AllowEmpty="@(new bool[] { false, true })" />);
+        cut.SetParametersAndRender(parameters => parameters.Add(component => component.OnChange,
+            EventCallback.Factory.Create<DateRangeChangedEventArgs<DateTime?[]>>(this, changes.Add)));
+
+        var changeValue = typeof(RangePicker<DateTime?[]>).GetMethod("ChangeValue", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+        changeValue.Invoke(cut.Instance, new object[] { new DateTime(2026, 1, 2), 0, false });
+        cut.Instance._pickerStatus[0].SelectedValue = new DateTime(2026, 1, 2);
+
+        changes.Should().BeEmpty();
+
+        var onOverlayVisibilityChanged = typeof(RangePicker<DateTime?[]>).GetMethod("OverlayVisibleChange", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+        await (Task)onOverlayVisibilityChanged.Invoke(cut.Instance, new object[] { false })!;
+
+        changes.Should().ContainSingle();
+        changes[0].Dates[0].Should().Be(new DateTime(2026, 1, 2));
+        changes[0].Dates[1].Should().BeNull();
+    }
+
+    [Fact]
+    public void AllowEmpty_commits_a_partial_range_after_clearing_an_allowed_endpoint()
+    {
+        JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
+        var changes = new List<DateRangeChangedEventArgs<DateTime?[]>>();
+        var initialRange = new DateTime?[] { new DateTime(2026, 1, 2), new DateTime(2026, 1, 5) };
+        var cut = Render<RangePicker<DateTime?[]>>(
+            @<RangePicker TValue="DateTime?[]" AllowEmpty="@(new bool[] { false, true })" Value="@initialRange" />);
+        cut.SetParametersAndRender(parameters => parameters.Add(component => component.OnChange,
+            EventCallback.Factory.Create<DateRangeChangedEventArgs<DateTime?[]>>(this, changes.Add)));
+
+        cut.Instance.ClearValue(1, closeDropdown: false);
+
+        changes.Should().ContainSingle();
+        changes[0].Dates[0].Should().Be(new DateTime(2026, 1, 2));
+        changes[0].Dates[1].Should().BeNull();
+    }
+
+    [Fact]
+    public void AllowEmpty_does_not_commit_a_partial_range_when_endpoint_is_required()
+    {
+        JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
+        var changes = new List<DateRangeChangedEventArgs<DateTime?[]>>();
+        var cut = Render<RangePicker<DateTime?[]>>(@<RangePicker TValue="DateTime?[]" />);
+        cut.SetParametersAndRender(parameters => parameters.Add(component => component.OnChange,
+            EventCallback.Factory.Create<DateRangeChangedEventArgs<DateTime?[]>>(this, changes.Add)));
+
+        var changeValue = typeof(RangePicker<DateTime?[]>).GetMethod("ChangeValue", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+        changeValue.Invoke(cut.Instance, new object[] { new DateTime(2026, 1, 2), 0, false });
+        typeof(RangePicker<DateTime?[]>).GetMethod("CommitAllowedEmptyRange", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+            .Invoke(cut.Instance, null);
+
+        changes.Should().BeEmpty();
     }
 
     [Fact]
@@ -157,6 +258,36 @@
             
             cut.Instance.Value.Should().AllBeEquivalentTo(DateTime.ParseExact(expectedValue, "dd/MM/yyyy", CultureInfo.InvariantCulture));
         }
+    }
+
+    [Fact]
+    public async Task Preserve_invalid_on_blur_keeps_each_range_endpoint_text()
+    {
+        JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
+        var cut = Render<AntDesign.RangePicker<DateTime?[]>>(
+            @<RangePicker TValue="DateTime?[]" Format="yyyy-MM-dd" PreserveInvalidOnBlur AllowClear="false" />);
+        var inputs = cut.FindAll("input");
+
+        await inputs[1].InputAsync(new ChangeEventArgs { Value = "invalid end" });
+        await inputs[1].BlurAsync(new FocusEventArgs());
+
+        cut.FindAll("input")[1].GetAttribute("value").Should().Be("invalid end");
+        cut.Instance.Value.Should().BeEquivalentTo(new DateTime?[] { null, null });
+    }
+
+    [Fact]
+    public async Task Clearing_a_range_input_removes_its_preserved_invalid_text()
+    {
+        JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
+        var cut = Render<AntDesign.RangePicker<DateTime?[]>>(
+            @<RangePicker TValue="DateTime?[]" Format="yyyy-MM-dd" PreserveInvalidOnBlur AllowClear="false" />);
+        var endInput = cut.FindAll("input")[1];
+
+        await endInput.InputAsync(new ChangeEventArgs { Value = "invalid end" });
+        await endInput.BlurAsync(new FocusEventArgs());
+        cut.Instance.ClearValue(1);
+
+        cut.FindAll("input")[1].GetAttribute("value").Should().BeEmpty();
     }
     
     [Fact]

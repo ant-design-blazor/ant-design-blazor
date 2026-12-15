@@ -26,6 +26,7 @@ cover: https://gw.alipayobjects.com/zos/alicdn/cH1BOLfxC/Tag.svg
 | ChildContent | 标签内容。 | RenderFragment | - |
 | Class | 根节点 CSS 类名。 | string | - |
 | ClassNames | `root`、`icon`、`content`、`close` 语义节点的类名。 | IReadOnlyDictionary<string, string> | - |
+| ClassNamesFunc | 根据当前 Tag 参数生成语义节点类名（6.7.0）。 | Func<Tag, IReadOnlyDictionary<string, string>> | - |
 | CloseIcon | 自定义关闭图标内容；未设置 `Closable` 时，提供此参数会启用关闭控件。 | RenderFragment | - |
 | Closable | 是否显示关闭控件。显式设置为 `false` 时，即使设置了 `CloseIcon` 也不会显示。 | bool? | false |
 | Color | 预设色、状态色或 CSS 自定义颜色。 | OneOf<TagColor, string> | TagColor.Default |
@@ -40,6 +41,7 @@ cover: https://gw.alipayobjects.com/zos/alicdn/cH1BOLfxC/Tag.svg
 | OnClosing | Blazor 扩展回调，可通过 `CloseEventArgs.Cancel` 取消关闭。 | EventCallback<CloseEventArgs<MouseEventArgs>> | - |
 | RootClassName | 根节点附加类名，对应 React `rootClassName`。 | string | - |
 | Styles | `root`、`icon`、`content`、`close` 语义节点的内联样式。 | IReadOnlyDictionary<string, string> | - |
+| StylesFunc | 根据当前 Tag 参数生成语义节点样式（6.7.0）。 | Func<Tag, IReadOnlyDictionary<string, string>> | - |
 | Style | 根节点内联样式。 | string | - |
 | Target | 设置 `Href` 后使用的浏览上下文。 | string | - |
 | Variant | 外观：`Filled`、`Solid` 或 `Outlined`。 | TagVariant? | Filled |
@@ -63,6 +65,8 @@ React v6 还提供 `Disabled` 和 `Customize close` 示例；Blazor 中也补齐
 | Disabled | 禁用全部选项。 | bool | false |
 | RootClassName | 根节点附加类名。 | string | - |
 | ClassNames | `root` 和 `item` 语义节点的类名。 | IReadOnlyDictionary<string, string> | - |
+| ClassNamesFunc | 根据当前分组参数生成语义节点类名（6.7.0）。 | Func<CheckableTagGroup, IReadOnlyDictionary<string, string>> | - |
 | Styles | `root` 和 `item` 语义节点的样式。 | IReadOnlyDictionary<string, string> | - |
+| StylesFunc | 根据当前分组参数生成语义节点样式（6.7.0）。 | Func<CheckableTagGroup, IReadOnlyDictionary<string, string>> | - |
 
 `CheckableTagGroup` 是 Blazor 便捷组件。React v6 提供受控的 `CheckableTag`。此分组支持受控的 `Value` / `Values`，也支持非受控的 `DefaultValue`；仅支持字符串选项值是 Blazor 的扩展模型。

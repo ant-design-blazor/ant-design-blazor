@@ -59,11 +59,11 @@
                 }
                 @* The zero-width anchor moves with the prefix as the text wraps, including in local popup containers. *@
                 <div class="ant-mentions-measure" aria-hidden="true">@_measureText<span @ref="context.Current">&#8203;</span></div>
-                @if (AllowClear)
+                @if (ShowClear)
                 {
                     <span class="@SemanticSlots.Class(ClassNames, "suffix", "ant-mentions-suffix")" style="@SemanticSlots.Style(Styles, "suffix")">
-                        <button type="button" aria-label="Clear" disabled="@(!CanClear)" @onmousedown:preventDefault @onclick="ClearAsync"
-                                class="ant-mentions-clear-icon @(CanClear ? "" : "ant-mentions-clear-icon-hidden")"><Icon Type="@IconType.Fill.CloseCircle" Theme="IconThemeType.Fill" /></button>
+                        <button type="button" aria-label="@(EffectiveAllowClearOptions?.Label ?? "Clear")" tabindex="@EffectiveAllowClearOptions?.TabIndex" disabled="@(!CanClear)" @onmousedown:preventDefault @onclick="ClearAsync"
+                                class="ant-mentions-clear-icon @(CanClear ? "" : "ant-mentions-clear-icon-hidden")">@if (EffectiveClearIcon != null) { @EffectiveClearIcon } else { <Icon Type="@IconType.Fill.CloseCircle" Theme="IconThemeType.Fill" /> }</button>
                     </span>
                 }
             </div>

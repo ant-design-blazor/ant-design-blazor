@@ -23,6 +23,8 @@ namespace AntDesign
     [Documentation(DocumentationCategory.Components, DocumentationType.DataEntry, "https://gw.alipayobjects.com/zos/alicdn/8cYb5seNB/Radio.svg", Title = "Radio", SubTitle = "单选框")]
     public partial class Radio<TValue> : AntDomComponentBase
     {
+        private bool? _disabled;
+
         /// <summary>
         /// Display label content for the radio
         /// </summary>
@@ -100,7 +102,11 @@ namespace AntDesign
         /// Disable the radio buton
         /// </summary>
         [Parameter]
-        public bool Disabled { get; set; }
+        public bool Disabled
+        {
+            get => _disabled ?? FormDisabled;
+            set => _disabled = value;
+        }
 
         /// <summary>Semantic class names keyed by root, icon, and label.</summary>
         [Parameter]

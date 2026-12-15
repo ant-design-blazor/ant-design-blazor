@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
     <EnableAotAnalyzer>true</EnableAotAnalyzer>
-    <Version>1.6.3-v6.browser.1</Version>
+    <Version>1.6.3-v6.browser.3</Version>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <Authors>Ant Design Blazor</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>

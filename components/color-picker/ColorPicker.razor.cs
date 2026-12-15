@@ -43,7 +43,8 @@ public partial class ColorPicker : AntDomComponentBase
     [Parameter] public bool ShowText { get; set; }
     /// <summary>Custom trigger text derived from the current color. Takes precedence over <see cref="ShowText"/>.</summary>
     [Parameter] public Func<string, string> ShowTextFormatter { get; set; }
-    [Parameter] public bool Disabled { get; set; }
+    private bool? _disabled;
+    [Parameter] public bool Disabled { get => _disabled ?? FormDisabled; set => _disabled = value; }
     /// <summary>Whether to show controls that clear the selected color.</summary>
     [Parameter] public bool AllowClear { get; set; }
     /// <summary>Named preset groups displayed in the panel.</summary>

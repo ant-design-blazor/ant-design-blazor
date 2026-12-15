@@ -5,7 +5,14 @@
     "repository": "ant-design",
     "revision": "bf7ab6fd4f786344d96bc8b818e14bdb09150522",
     "version": "6.7.3",
-    "generator": "@ant-design-blazor/react-css-baseline"
+    "generator": {
+      "name": "ant-design-styles",
+      "version": "1.0.0",
+      "engine": "@ant-design/static-style-extract",
+      "cssInJs": "@ant-design/cssinjs",
+      "engineVersion": "2.1.0",
+      "cssInJsVersion": "2.1.2"
+    }
   },
   "themes": [
     {

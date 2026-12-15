@@ -1,5 +1,6 @@
 @inject ILocalizationService LocalizationService
 @inject IJSRuntime JS
+@using AntDesign.Theming
 @implements IAsyncDisposable
 
 <div class="@_styles["root"]" @ref="_host">
@@ -16,7 +17,7 @@
         }
     </Sider>
 </div>
-<style>@((MarkupString)_styles.CssText)</style>
+<style>@((MarkupString)_styles.Css)</style>
 
 @code {
     private bool _collapsed = true;
@@ -72,34 +73,29 @@
         ["body"] = "height:100%;overflow-y:auto;overscroll-behavior:contain;background:var(--ant-color-bg-container,#fff);"
     };
 
-    private static readonly CssStyleSheet _styles = CssInJs.CreateStyles("docs-mobile-navigation", new Dictionary<string, object>
+    private static readonly StyleSheetResult _styles = new StyleFactory().CreateStyles("docs-mobile-navigation", new ThemeContext(new ThemeConfig()), _ => new
     {
-        ["root"] = new Dictionary<string, object> { ["display"] = "contents" },
-        ["mask"] = new Dictionary<string, object>
+        root = new { display = "contents" },
+        mask = new
         {
-            ["position"] = "fixed", ["inset"] = 0, ["zIndex"] = 999,
-            ["background"] = "transparent", ["pointerEvents"] = "none",
-            ["@media (min-width: 768px)"] = new Dictionary<string, object> { ["display"] = "none" }
+            position = "fixed", inset = 0, zIndex = 999, background = "transparent", pointerEvents = "none",
+            desktop = CssStyleRule.Media("(min-width: 768px)", new { display = "none" })
         },
-        ["sider"] = new Dictionary<string, object>
+        sider = new
         {
-            ["position"] = "fixed", ["top"] = 0, ["bottom"] = 0, ["insetInlineStart"] = 0,
-            ["zIndex"] = 1000,
-            ["background"] = "var(--ant-color-bg-container,#fff)",
-            ["&.ant-layout-sider-collapsed"] = new Dictionary<string, object> { ["pointerEvents"] = "none" },
-            ["&:not(.ant-layout-sider-collapsed)"] = new Dictionary<string, object> { ["boxShadow"] = "var(--ant-box-shadow-secondary)" },
-            ["& .ant-layout-sider-zero-width-trigger"] = new Dictionary<string, object>
+            position = "fixed", top = 0, bottom = 0, insetInlineStart = 0, zIndex = 1000, background = "var(--ant-color-bg-container,#fff)",
+            collapsed = CssStyleRule.Selector("&.ant-layout-sider-collapsed", new { pointerEvents = "none" }),
+            expanded = CssStyleRule.Selector("&:not(.ant-layout-sider-collapsed)", new { boxShadow = "var(--ant-box-shadow-secondary)" }),
+            trigger = CssStyleRule.Selector("& .ant-layout-sider-zero-width-trigger", new
             {
                 // Keep the zero-width trigger aligned immediately below the
                 // 64px documentation header. A larger top offset makes its
                 // icon appear to drift down when the sider is collapsed.
-                ["top"] = 64, ["width"] = 40, ["height"] = 40, ["insetInlineEnd"] = -40,
-                ["display"] = "flex", ["alignItems"] = "center", ["justifyContent"] = "center", ["lineHeight"] = 1,
-                ["pointerEvents"] = "auto", ["color"] = "var(--ant-color-text,rgba(0,0,0,.88))",
-                ["background"] = "var(--ant-color-bg-container,#fff)", ["boxShadow"] = "var(--ant-box-shadow-secondary)"
-            },
-            ["& .ant-layout-sider-zero-width-trigger .anticon"] = new Dictionary<string, object> { ["display"] = "block", ["verticalAlign"] = 0, ["lineHeight"] = 1 },
-            ["@media (min-width: 768px)"] = new Dictionary<string, object> { ["display"] = "none" }
+                top = 64, width = 40, height = 40, insetInlineEnd = -40, display = "flex", alignItems = "center", justifyContent = "center", lineHeight = 1,
+                pointerEvents = "auto", color = "var(--ant-color-text,rgba(0,0,0,.88))", background = "var(--ant-color-bg-container,#fff)", boxShadow = "var(--ant-box-shadow-secondary)"
+            }),
+            triggerIcon = CssStyleRule.Selector("& .ant-layout-sider-zero-width-trigger .anticon", new { display = "block", verticalAlign = 0, lineHeight = 1 }),
+            desktop = CssStyleRule.Media("(min-width: 768px)", new { display = "none" })
         }
     });
 }

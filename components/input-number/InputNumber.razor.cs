@@ -36,6 +36,10 @@ namespace AntDesign
     [Documentation(DocumentationCategory.Components, DocumentationType.DataEntry, "https://gw.alipayobjects.com/zos/alicdn/XOS8qZ0kU/InputNumber.svg", Title = "InputNumber", SubTitle = "数字输入框")]
     public partial class InputNumber<TValue> : AntInputComponentBase<TValue>
     {
+        /// <summary>Whether the input number is disabled.</summary>
+        [Parameter]
+        public override bool Disabled { get => base.Disabled; set => base.Disabled = value; }
+
         /// <summary>
         /// Number of decimal places to use for number and display
         /// </summary>
@@ -123,11 +127,6 @@ namespace AntDesign
         public int? MaxLength { get; set; }
 
         /// <summary>
-        /// Disable the input or not
-        /// </summary>
-        [Parameter]
-        public bool Disabled { get; set; }
-
         /// <summary>
         /// Validation status of the input.
         /// </summary>
@@ -138,7 +137,7 @@ namespace AntDesign
         /// Visual variant of the input: outlined, filled, borderless, or underlined.
         /// </summary>
         [Parameter]
-        public string Variant { get; set; } = "outlined";
+        public string Variant { get; set; }
 
         /// <summary>
         /// Whether to enable keyboard interaction for incrementing and decrementing the value.
@@ -166,6 +165,7 @@ namespace AntDesign
         [Parameter] public IReadOnlyDictionary<string, string> Styles { get; set; }
 
         private bool Editable => !Disabled && !ReadOnly;
+        private string EffectiveVariant => string.IsNullOrWhiteSpace(Variant) ? (FormVariant ?? InputVariant.Outlined).ToString().ToLowerInvariant() : Variant.ToLowerInvariant();
         private bool ShowControls => Controls && Editable;
         private bool Spinner => Mode == "spinner";
         private bool ShowClear => AllowClearOptions != null ? !AllowClearOptions.Disabled : AllowClear;
@@ -471,14 +471,14 @@ namespace AntDesign
                 .If("ant-input-number-readonly", () => ReadOnly)
                 .Add("css-var-root")
                 .Add("ant-input-number-css-var")
-                .If("ant-input-number-outlined", () => Bordered && Variant == "outlined")
-                .If("ant-input-number-filled", () => Bordered && Variant == "filled")
-                .If("ant-input-number-underlined", () => Bordered && Variant == "underlined")
+                .If("ant-input-number-outlined", () => Bordered && EffectiveVariant == "outlined")
+                .If("ant-input-number-filled", () => Bordered && EffectiveVariant == "filled")
+                .If("ant-input-number-underlined", () => Bordered && EffectiveVariant == "underlined")
                 .If($"{PrefixCls}-lg", () => Size == InputSize.Large)
                 .If($"{PrefixCls}-sm", () => Size == InputSize.Small)
                 .If($"{PrefixCls}-focused", () => _focused)
                 .If($"{PrefixCls}-disabled", () => this.Disabled)
-                .If($"{PrefixCls}-borderless", () => !Bordered || Variant == "borderless")
+                .If($"{PrefixCls}-borderless", () => !Bordered || EffectiveVariant == "borderless")
                 .If($"{PrefixCls}-in-form-item", () => FormItem is not null)
                 .GetIf(() => $"{PrefixCls}-status-{(Status != FormValidateStatus.Default ? Status : FormItem?.ValidateStatus ?? FormValidateStatus.Default).ToString().ToLowerInvariant()}", () => Status != FormValidateStatus.Default || FormItem is { ValidateStatus: not FormValidateStatus.Default })
                 .If($"{PrefixCls}-rtl", () => RTL);

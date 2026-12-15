@@ -51,7 +51,7 @@ test('resolves component props inherited from an imported package declaration', 
   fs.mkdirSync(packageDir, { recursive: true });
   fs.mkdirSync(reactTypesDir, { recursive: true });
   fs.writeFileSync(path.join(root, 'tsconfig.json'), JSON.stringify({
-    compilerOptions: { target: 'es2020', module: 'esnext', moduleResolution: 'bundler', strict: true },
+    compilerOptions: { target: 'es2020', module: 'esnext', moduleResolution: 'node', strict: true },
   }));
   fs.writeFileSync(path.join(packageDir, 'package.json'), JSON.stringify({ types: 'index.d.ts' }));
   fs.writeFileSync(path.join(reactTypesDir, 'index.d.ts'), `

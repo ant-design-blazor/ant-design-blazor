@@ -22,7 +22,8 @@ public partial class InputOTP : AntDomComponentBase
     [Parameter] public InputSize Size { get; set; }
     [Parameter] public InputVariant? Variant { get; set; }
     [Parameter] public FormValidateStatus? Status { get; set; }
-    [Parameter] public bool Disabled { get; set; }
+    private bool? _disabled;
+    [Parameter] public bool Disabled { get => _disabled ?? FormDisabled; set => _disabled = value; }
     [Parameter] public bool AutoFocus { get; set; }
     [Parameter] public InputType Type { get; set; } = InputType.Text;
     [Parameter] public string AutoComplete { get; set; }

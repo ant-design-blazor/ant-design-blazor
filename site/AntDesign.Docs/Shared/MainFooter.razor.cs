@@ -5,6 +5,7 @@
 using System.Threading.Tasks;
 using System.Collections.Generic;
 using AntDesign.Docs.Services;
+using AntDesign.Theming;
 using AntDesign.Extensions.Localization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
@@ -14,76 +15,72 @@ namespace AntDesign.Docs.Shared
 {
     public partial class MainFooter
     {
-        private static readonly CssStyleSheet _footerStyles = CssInJs.CreateStyles("docs-footer", new Dictionary<string, object>
+        private static readonly StyleSheetResult _footerStyles = new StyleFactory().CreateStyles("docs-footer", new ThemeContext(new ThemeConfig()), _ => new
         {
-            ["root"] = new Dictionary<string, object>
+            root = new
             {
-                ["position"] = "relative", ["clear"] = "both", ["color"] = "rgba(255, 255, 255, 0.4)",
-                ["fontSize"] = 14, ["lineHeight"] = 1.5, ["backgroundColor"] = "#000",
-                ["& a"] = new Dictionary<string, object> { ["color"] = "rgba(255, 255, 255, 0.9)", ["textDecoration"] = "none", ["transition"] = "color 0.3s" },
-                ["& a:hover"] = new Dictionary<string, object> { ["color"] = "#40a9ff" },
-                ["&.rc-footer-light"] = new Dictionary<string, object> { ["color"] = "rgba(0, 0, 0, 0.85)", ["backgroundColor"] = "transparent" },
-                ["&.rc-footer-light h2, &.rc-footer-light a"] = new Dictionary<string, object> { ["color"] = "rgba(0, 0, 0, 0.85)" },
-                ["&.rc-footer-light .rc-footer-bottom-container"] = new Dictionary<string, object> { ["borderTopColor"] = "#e8e8e8" },
-                ["&.rc-footer-light .rc-footer-item-separator, &.rc-footer-light .rc-footer-item-description"] = new Dictionary<string, object> { ["color"] = "rgba(0, 0, 0, 0.45)" },
-                ["& .rc-footer-container"] = new Dictionary<string, object> { ["width"] = "100%", ["maxWidth"] = 1200, ["margin"] = "auto", ["padding"] = "80px 0 20px" },
-                ["& .rc-footer-columns"] = new Dictionary<string, object> { ["display"] = "flex", ["justifyContent"] = "space-around" },
-                ["& .rc-footer-column"] = new Dictionary<string, object> { ["marginBottom"] = 60 },
-                ["& .rc-footer-column h2"] = new Dictionary<string, object> { ["position"] = "relative", ["margin"] = "0 auto", ["color"] = "#fff", ["fontSize"] = 16, ["fontWeight"] = 500 },
-                ["& .rc-footer-column-icon, & .rc-footer-item-icon"] = new Dictionary<string, object> { ["position"] = "relative", ["top"] = -1, ["display"] = "inline-block", ["textAlign"] = "center", ["verticalAlign"] = "middle" },
-                ["& .rc-footer-column-icon"] = new Dictionary<string, object> { ["width"] = 22, ["marginInlineEnd"] = "0.5em" },
-                ["& .rc-footer-item-icon"] = new Dictionary<string, object> { ["width"] = 16, ["marginInlineEnd"] = "0.4em" },
-                ["& .rc-footer-column-icon > span, & .rc-footer-column-icon > svg, & .rc-footer-column-icon img, & .rc-footer-item-icon > span, & .rc-footer-item-icon > svg, & .rc-footer-item-icon img"] = new Dictionary<string, object> { ["display"] = "block", ["width"] = "100%" },
-                ["& .rc-footer-item"] = new Dictionary<string, object> { ["margin"] = "12px 0" },
-                ["& .rc-footer-item-separator"] = new Dictionary<string, object> { ["margin"] = "0 0.3em" },
-                ["& .rc-footer-bottom-container"] = new Dictionary<string, object> { ["width"] = "100%", ["maxWidth"] = 1200, ["margin"] = "0 auto", ["padding"] = "16px 0", ["borderTop"] = "1px solid rgba(255, 255, 255, 0.25)", ["fontSize"] = 16, ["lineHeight"] = "32px", ["textAlign"] = "center" },
-                ["@media only screen and (max-width: 767.99px)"] = new Dictionary<string, object>
+                position = "relative", clear = "both", color = "rgba(255, 255, 255, 0.4)", fontSize = 14, lineHeight = 1.5, backgroundColor = "#000",
+                links = CssStyleRule.Selector("& a", new { color = "rgba(255, 255, 255, 0.9)", textDecoration = "none", transition = "color 0.3s" }),
+                linkHover = CssStyleRule.Selector("& a:hover", new { color = "#40a9ff" }),
+                light = CssStyleRule.Selector("&.rc-footer-light", new { color = "rgba(0, 0, 0, 0.85)", backgroundColor = "transparent" }),
+                lightHeadingAndLinks = CssStyleRule.Selector("&.rc-footer-light h2, &.rc-footer-light a", new { color = "rgba(0, 0, 0, 0.85)" }),
+                lightBottom = CssStyleRule.Selector("&.rc-footer-light .rc-footer-bottom-container", new { borderTopColor = "#e8e8e8" }),
+                lightMuted = CssStyleRule.Selector("&.rc-footer-light .rc-footer-item-separator, &.rc-footer-light .rc-footer-item-description", new { color = "rgba(0, 0, 0, 0.45)" }),
+                footerContainer = CssStyleRule.Selector("& .rc-footer-container", new { width = "100%", maxWidth = 1200, margin = "auto", padding = "80px 0 20px" }),
+                footerColumns = CssStyleRule.Selector("& .rc-footer-columns", new { display = "flex", justifyContent = "space-around" }),
+                footerColumn = CssStyleRule.Selector("& .rc-footer-column", new { marginBottom = 60 }),
+                footerHeading = CssStyleRule.Selector("& .rc-footer-column h2", new { position = "relative", margin = "0 auto", color = "#fff", fontSize = 16, fontWeight = 500 }),
+                icons = CssStyleRule.Selector("& .rc-footer-column-icon, & .rc-footer-item-icon", new { position = "relative", top = -1, display = "inline-block", textAlign = "center", verticalAlign = "middle" }),
+                columnIcon = CssStyleRule.Selector("& .rc-footer-column-icon", new { width = 22, marginInlineEnd = "0.5em" }),
+                itemIcon = CssStyleRule.Selector("& .rc-footer-item-icon", new { width = 16, marginInlineEnd = "0.4em" }),
+                iconContent = CssStyleRule.Selector("& .rc-footer-column-icon > span, & .rc-footer-column-icon > svg, & .rc-footer-column-icon img, & .rc-footer-item-icon > span, & .rc-footer-item-icon > svg, & .rc-footer-item-icon img", new { display = "block", width = "100%" }),
+                footerItem = CssStyleRule.Selector("& .rc-footer-item", new { margin = "12px 0" }),
+                separator = CssStyleRule.Selector("& .rc-footer-item-separator", new { margin = "0 0.3em" }),
+                bottomContainer = CssStyleRule.Selector("& .rc-footer-bottom-container", new { width = "100%", maxWidth = 1200, margin = "0 auto", padding = "16px 0", borderTop = "1px solid rgba(255, 255, 255, 0.25)", fontSize = 16, lineHeight = "32px", textAlign = "center" }),
+                mobile = CssStyleRule.Media("only screen and (max-width: 767.99px)", new
                 {
-                    ["textAlign"] = "center",
-                    ["& .rc-footer-container"] = new Dictionary<string, object> { ["padding"] = "40px 0" },
-                    ["& .rc-footer-columns"] = new Dictionary<string, object> { ["display"] = "block" },
-                    ["& .rc-footer-column"] = new Dictionary<string, object> { ["display"] = "block", ["marginBottom"] = 40 },
-                    ["& .rc-footer-column:last-child"] = new Dictionary<string, object> { ["marginBottom"] = 0 }
-                }
+                    root = CssStyleRule.Selector("&", new { textAlign = "center" }),
+                    container = CssStyleRule.Selector("& .rc-footer-container", new { padding = "40px 0" }),
+                    columns = CssStyleRule.Selector("& .rc-footer-columns", new { display = "block" }),
+                    column = CssStyleRule.Selector("& .rc-footer-column", new { display = "block", marginBottom = 40 }),
+                    lastColumn = CssStyleRule.Selector("& .rc-footer-column:last-child", new { marginBottom = 0 })
+                })
             },
-            ["container"] = new Dictionary<string, object>
+            container = new
             {
-                ["width"] = "100%", ["maxWidth"] = 1200, ["margin"] = "auto", ["padding"] = "80px 0 20px",
-                ["@media only screen and (max-width: 767.99px)"] = new Dictionary<string, object> { ["padding"] = "40px 0" }
+                width = "100%", maxWidth = 1200, margin = "auto", padding = "80px 0 20px",
+                mobile = CssStyleRule.Media("only screen and (max-width: 767.99px)", new { padding = "40px 0" })
             },
-            ["columns"] = new Dictionary<string, object>
+            columns = new
             {
-                ["display"] = "flex", ["justifyContent"] = "space-around",
-                ["@media only screen and (max-width: 767.99px)"] = new Dictionary<string, object> { ["display"] = "block" }
+                display = "flex", justifyContent = "space-around",
+                mobile = CssStyleRule.Media("only screen and (max-width: 767.99px)", new { display = "block" })
             },
-            ["column"] = new Dictionary<string, object>
+            column = new
             {
-                ["marginBottom"] = 60,
-                ["@media only screen and (max-width: 767.99px)"] = new Dictionary<string, object> { ["display"] = "block", ["marginBottom"] = 40, ["&:last-child"] = new Dictionary<string, object> { ["marginBottom"] = 0 } }
+                marginBottom = 60,
+                mobile = CssStyleRule.Media("only screen and (max-width: 767.99px)", new { display = "block", marginBottom = 40, lastChild = CssStyleRule.Selector("&:last-child", new { marginBottom = 0 }) })
             },
-            ["columnHeading"] = new Dictionary<string, object> { ["position"] = "relative", ["margin"] = "0 auto", ["color"] = "#fff", ["fontSize"] = 16, ["fontWeight"] = 500 },
-            ["columnIcon"] = new Dictionary<string, object>
+            columnHeading = new { position = "relative", margin = "0 auto", color = "#fff", fontSize = 16, fontWeight = 500 },
+            columnIcon = new
             {
-                ["position"] = "relative", ["top"] = -1, ["display"] = "inline-block", ["width"] = 22,
-                ["textAlign"] = "center", ["verticalAlign"] = "middle", ["marginInlineEnd"] = "0.5em",
-                ["& > span, & > svg, & img"] = new Dictionary<string, object> { ["display"] = "block", ["width"] = "100%" }
+                position = "relative", top = -1, display = "inline-block", width = 22, textAlign = "center", verticalAlign = "middle", marginInlineEnd = "0.5em",
+                content = CssStyleRule.Selector("& > span, & > svg, & img", new { display = "block", width = "100%" })
             },
-            ["itemIcon"] = new Dictionary<string, object>
+            itemIcon = new
             {
-                ["position"] = "relative", ["top"] = -1, ["display"] = "inline-block", ["width"] = 16,
-                ["textAlign"] = "center", ["verticalAlign"] = "middle", ["marginInlineEnd"] = "0.4em",
-                ["& > span, & > svg, & img"] = new Dictionary<string, object> { ["display"] = "block", ["width"] = "100%" }
+                position = "relative", top = -1, display = "inline-block", width = 16, textAlign = "center", verticalAlign = "middle", marginInlineEnd = "0.4em",
+                content = CssStyleRule.Selector("& > span, & > svg, & img", new { display = "block", width = "100%" })
             },
-            ["item"] = new Dictionary<string, object> { ["margin"] = "12px 0" },
-            ["separator"] = new Dictionary<string, object> { ["margin"] = "0 0.3em" },
-            ["bottomContainer"] = new Dictionary<string, object>
+            item = new { margin = "12px 0" },
+            separator = new { margin = "0 0.3em" },
+            bottomContainer = new
             {
-                ["width"] = "100%", ["maxWidth"] = 1200, ["margin"] = "0 auto", ["padding"] = "16px 0",
-                ["borderTop"] = "1px solid rgba(255, 255, 255, 0.25)", ["fontSize"] = 16, ["lineHeight"] = "32px", ["textAlign"] = "center"
+                width = "100%", maxWidth = 1200, margin = "0 auto", padding = "16px 0", borderTop = "1px solid rgba(255, 255, 255, 0.25)", fontSize = 16, lineHeight = "32px", textAlign = "center"
             },
-            ["colorPickerItem"] = new Dictionary<string, object> { ["marginTop"] = 20 },
-            ["colorPicker"] = new Dictionary<string, object> { ["width"] = "100%" },
-            ["footerHeart"] = new Dictionary<string, object> { ["color"] = "rgb(255, 255, 255)" }
+            colorPickerItem = new { marginTop = 20 },
+            colorPicker = new { width = "100%" },
+            footerHeart = new { color = "rgb(255, 255, 255)" }
         });
 
         private string FooterClass(string key, string existingClass) => $"{existingClass} {_footerStyles[key]}";

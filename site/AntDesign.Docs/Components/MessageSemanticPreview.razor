@@ -1,7 +1,7 @@
 @namespace AntDesign.Docs.Components
-@using AntDesign.Docs.Services
+@using AntDesign.Theming
 
-<style>@((MarkupString)PreviewStyles.CssText)</style>
+<style>@((MarkupString)PreviewStyles.Css)</style>
 <div class="@PreviewStyles["root"] ant-message ant-message-list ant-message-top ant-message-css-var" style="position:relative;inset:auto;width:100%;max-width:100%;height:auto;padding:24px;overflow:visible;transform:none">
     <div class="ant-message-list-content ant-message-list-content-increase">
         <MessageItem Config="SuccessMessage" />
@@ -10,21 +10,19 @@
 </div>
 
 @code {
-    private static readonly CssStyleSheet PreviewStyles = CssInJs.CreateStyles("message-semantic-preview", new Dictionary<string, object>
+    private static readonly StyleSheetResult PreviewStyles = new StyleFactory().CreateStyles("message-semantic-preview", new ThemeContext(new ThemeConfig()), _ => new
     {
-        ["root"] = new Dictionary<string, object>
+        root = new
         {
-            ["& .ant-message-list-content"] = new Dictionary<string, object>
+            content = CssStyleRule.Selector("& .ant-message-list-content", new
             {
-                ["gap"] = "var(--ant-margin)",
-            },
-            ["& .ant-message-notice"] = new Dictionary<string, object>
+                gap = "var(--ant-margin)"
+            }),
+            notice = CssStyleRule.Selector("& .ant-message-notice", new
             {
-                ["position"] = "relative",
-                ["inset"] = "auto",
-                ["transform"] = "none",
-            },
-        },
+                position = "relative", inset = "auto", transform = "none"
+            })
+        }
     });
 
     private static readonly MessageConfig SuccessMessage = new()

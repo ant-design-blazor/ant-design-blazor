@@ -679,6 +679,38 @@ describe('Overlay configuration reuse', () => {
   });
 });
 
+describe('Overlay inherited token scope for wrapped triggers', () => {
+  it('reads component tokens from the child trigger inside the overlay wrapper', () => {
+    const wrapper = document.createElement('div');
+    wrapper.id = 'wrapped-cascader-trigger';
+    const child = document.createElement('div');
+    child.style.setProperty('--ant-cascader-control-item-width', '111px');
+    wrapper.appendChild(child);
+    document.body.appendChild(wrapper);
+
+    try {
+      const inherited = overlayHelper.getInheritedAntDesignTokenStyle(`#${wrapper.id}`, document.createElement('div'), true);
+      expect(inherited).to.contain('--ant-cascader-control-item-width:111px');
+    } finally {
+      wrapper.remove();
+    }
+  });
+
+  it('keeps direct trigger token lookup unchanged', () => {
+    const trigger = document.createElement('div');
+    trigger.id = 'direct-cascader-trigger';
+    trigger.style.setProperty('--ant-cascader-control-item-width', '111px');
+    document.body.appendChild(trigger);
+
+    try {
+      const inherited = overlayHelper.getInheritedAntDesignTokenStyle(`#${trigger.id}`, document.createElement('div'), false);
+      expect(inherited).to.contain('--ant-cascader-control-item-width:111px');
+    } finally {
+      trigger.remove();
+    }
+  });
+});
+
 type positionCalculationTheory = {  
   coversPlacementScenarios: string,
   placement: Placement,

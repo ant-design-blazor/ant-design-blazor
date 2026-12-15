@@ -150,8 +150,10 @@ namespace AntDesign
         /// Whether the component is disabled or not
         /// </summary>
         /// <default value="false"/>
+        private bool? _disabled;
+
         [Parameter]
-        public bool Disabled { get; set; } = false;
+        public bool Disabled { get => _disabled ?? FormDisabled; set => _disabled = value; }
 
         /// <summary>
         /// Set the validation status of the transfer lists.

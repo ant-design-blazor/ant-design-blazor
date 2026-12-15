@@ -1,22 +1,16 @@
 type HelpAnimationState = {
   animations: Animation[];
-  height: string;
-  opacity: string;
-  overflow: string;
 };
 
 const helpAnimations = new WeakMap<HTMLElement, HelpAnimationState>();
 
 export class formHelper {
-  static async animateHelp(root: HTMLElement, entering: boolean): Promise<void> {
+  static async animateHelp(root: HTMLElement, entering: boolean, updating = false): Promise<void> {
     if (!root?.isConnected) return;
 
     const previous = helpAnimations.get(root);
     if (previous) {
       previous.animations.forEach(animation => animation.cancel());
-      root.style.height = previous.height;
-      root.style.opacity = previous.opacity;
-      root.style.overflow = previous.overflow;
       helpAnimations.delete(root);
     }
 
@@ -27,27 +21,30 @@ export class formHelper {
     const duration = parsedDuration > 0
       ? parsedDuration * (durationValue.endsWith('ms') ? 1 : 1000)
       : 100;
-    const height = root.getBoundingClientRect().height;
-    const state: HelpAnimationState = {
-      animations: [],
-      height: root.style.height,
-      opacity: root.style.opacity,
-      overflow: root.style.overflow,
-    };
-    root.style.overflow = 'hidden';
+    const state: HelpAnimationState = { animations: [] };
 
-    const animations: Animation[] = [root.animate(
+    // React's CSSMotion animates the help holder's opacity while CSSMotionList
+    // independently collapses and moves each message. Animating the holder's
+    // height as well causes the entire FormItem to jump during validation.
+    const animations: Animation[] = updating ? [] : [root.animate(
       entering
-        ? [{ height: '0px', opacity: 0 }, { height: `${height}px`, opacity: 1 }]
-        : [{ height: `${height}px`, opacity: 1 }, { height: '0px', opacity: 0 }],
+        ? [{ opacity: 0 }, { opacity: 1 }]
+        : [{ opacity: 1 }, { opacity: 0 }],
       { duration, easing: 'ease-in-out', fill: 'both' },
     )];
 
     for (const item of Array.from(root.querySelectorAll<HTMLElement>('.ant-form-show-help-item'))) {
+      const height = item.getBoundingClientRect().height;
       animations.push(item.animate(
-        entering
-          ? [{ transform: 'translateY(-5px)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }]
-          : [{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-5px)', opacity: 0 }],
+        entering || updating
+          ? [
+              { height: '0px', transform: 'translateY(-5px)', opacity: 0 },
+              { height: `${height}px`, transform: 'translateY(0)', opacity: 1 },
+            ]
+          : [
+              { height: `${height}px`, transform: 'translateY(0)', opacity: 1 },
+              { height: '0px', transform: 'translateY(-5px)', opacity: 0 },
+            ],
         { duration, easing: 'ease-in-out', fill: 'both' },
       ));
     }
@@ -62,9 +59,6 @@ export class formHelper {
       if (helpAnimations.get(root) === state) {
         animations.forEach(animation => animation.cancel());
         helpAnimations.delete(root);
-        root.style.height = entering ? state.height : '0px';
-        root.style.opacity = entering ? state.opacity : '0';
-        root.style.overflow = state.overflow;
       }
     }
   }

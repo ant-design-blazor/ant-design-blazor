@@ -39,6 +39,8 @@ else
         {
             <DataAnnotationsValidator />
         }
+        <CascadingValue Value="Disabled" Name="FormDisabled">
+        <CascadingValue Value="Variant" Name="FormVariant">
         <CascadingValue Value="ClassNames" Name="FormClassNames" TValue="IReadOnlyDictionary<string, string>">
         <CascadingValue Value="Styles" Name="FormStyles" TValue="IReadOnlyDictionary<string, string>">
         <CascadingValue Value="this" Name="Form" TValue="IForm" IsFixed="@true">
@@ -52,6 +54,8 @@ else
             {
                 @ChildContent(Model)
             }
+        </CascadingValue>
+        </CascadingValue>
         </CascadingValue>
         </CascadingValue>
         </CascadingValue>

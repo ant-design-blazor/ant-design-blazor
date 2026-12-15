@@ -30,11 +30,21 @@ namespace AntDesign
 #endif
     public abstract partial class SelectBase<TItemValue, TItem> : AntInputComponentBase<TItemValue>, IEqualityComparer<TItem>
     {
+        /// <summary>Whether the select control is disabled.</summary>
+        [Parameter]
+        public override bool Disabled { get => base.Disabled; set => base.Disabled = value; }
+
         protected virtual string DefaultWidth => string.Empty;
         protected virtual string ImmediatePopupWidthMode => string.Empty;
         protected virtual string ImmediatePopupWidth => string.Empty;
         protected virtual string ImmediatePopupMaxWidth => string.Empty;
         protected virtual bool UseChildContentAsTrigger => true;
+
+        /// <summary>
+        /// CSS scope classes applied to a custom trigger so its component tokens
+        /// are available to portaled overlays.
+        /// </summary>
+        protected virtual string TriggerClassName => string.Empty;
         protected bool TypeDefaultExistsAsSelectOption { get; set; } = false; //this is to indicate that value was set outside - basically to monitor for scenario when Value is set to default(Value)
         private SelectOptionItem<TItemValue, TItem> _selectOptionEqualToTypeDefault;
         private SelectOptionItem<TItemValue, TItem> _activeOption;
@@ -255,12 +265,12 @@ namespace AntDesign
         [Parameter]
         public object AllowClear { get; set; }
 
-        private SelectAllowClearOptions AllowClearOptions => AllowClear as SelectAllowClearOptions;
+        private AllowClearConfig AllowClearOptions => AllowClear as AllowClearConfig;
 
         internal bool IsAllowClearEnabled => AllowClear switch
         {
             bool enabled => enabled,
-            SelectAllowClearOptions options => options.Disabled != true,
+            AllowClearConfig options => options.Disabled != true,
             _ => false
         };
 
@@ -297,11 +307,6 @@ namespace AntDesign
         public EventCallback<string> SearchValueChanged { get; set; }
 
         /// <summary>
-        /// Whether the Select component is disabled.
-        /// </summary>
-        [Parameter]
-        public bool Disabled { get; set; }
-
         /// <summary>
         /// Set mode of Select - default | multiple | tags
         /// </summary>
@@ -341,17 +346,52 @@ namespace AntDesign
         public bool DefaultOpen { get; set; }
 
         /// <summary>
+        /// Actions that open the dropdown. Supported values are <c>click</c> and <c>focus</c>;
+        /// defaults to click when no action is specified.
+        /// </summary>
+        [Parameter]
+        public string[] ShowAction { get; set; } = new[] { "click" };
+
+        protected Trigger[] ShowActionTriggers
+        {
+            get
+            {
+                // A controlled closed Select must not respond to its native
+                // trigger actions. Consumers such as Suggestion own the popup.
+                if (Open == false)
+                {
+                    return new[] { Trigger.None };
+                }
+
+                var actions = (ShowAction ?? Array.Empty<string>())
+                    .Where(action => !string.IsNullOrWhiteSpace(action))
+                    .Select(action => action.Trim().ToLowerInvariant())
+                    .Distinct(StringComparer.Ordinal)
+                    .Select(action => action switch
+                    {
+                        "click" => Trigger.Click,
+                        "focus" => Trigger.Focus,
+                        _ => (Trigger?)null
+                    })
+                    .Where(trigger => trigger.HasValue)
+                    .Select(trigger => trigger.Value)
+                    .ToArray();
+                return actions.Length == 0 ? new[] { Trigger.None } : actions;
+            }
+        }
+
+        /// <summary>
         /// Controlled open state of dropdown.
         /// </summary>
         [Parameter]
-        public bool Open { get; set; }
+        public bool? Open { get; set; }
 
         protected bool _isDropdownVisible;
 
-        protected bool DropdownVisible => Open || (!OpenChanged.HasDelegate && _isDropdownVisible);
+        protected bool DropdownVisible => Open ?? (!OpenChanged.HasDelegate && _isDropdownVisible);
         // A read-only Open=true has no owner to accept a close request.
         // DefaultOpen and two-way bindings still respond to outside clicks.
-        protected bool KeepDropdownOpen => Open && !OpenChanged.HasDelegate && !OnOpenChange.HasDelegate;
+        protected bool KeepDropdownOpen => Open == true && !OpenChanged.HasDelegate && !OnOpenChange.HasDelegate;
 
         /// <summary>
         /// Callback function that is called when open state changes.
@@ -1188,7 +1228,7 @@ namespace AntDesign
             // Commit the open/focus state after the popup has its final
             // placement but before the browser reveals it. This keeps the
             // selected text and search input from changing in a visible frame.
-            if (!Open && !Focused)
+            if (Open != true && !Focused)
             {
                 await SetInputFocusAsync(refreshState: false);
             }
@@ -1205,7 +1245,7 @@ namespace AntDesign
         {
             SetClassMap();
 
-            if (!OpenChanged.HasDelegate)
+            if (!Open.HasValue && !OpenChanged.HasDelegate)
             {
                 _isDropdownVisible = DefaultOpen;
             }
@@ -1714,7 +1754,10 @@ namespace AntDesign
 
         protected async Task OpenAsync()
         {
-            await _dropDown.Show();
+            if (Open != false)
+            {
+                await _dropDown.Show();
+            }
         }
 
         /// <summary>
@@ -1878,6 +1921,14 @@ namespace AntDesign
         [Parameter]
         [PublicApi("1.2.0")]
         public Placement Placement { get; set; } = Placement.BottomLeft;
+
+        /// <summary>
+        /// Keys whose browser default action is prevented while this component's
+        /// overlay is visible. Useful when the trigger content implements its own
+        /// keyboard navigation.
+        /// </summary>
+        [Parameter]
+        public IReadOnlyCollection<string> PreventDefaultKeysWhenVisible { get; set; }
 
         /// <summary>
         /// When newly set Value is not found in SelectOptionItems, it is reset to

@@ -1,5 +1,6 @@
 <RangePicker TValue="DateTime?[]"
              Placeholder='@(new[] { "Start Date", "Till Now" })'
+             AllowEmpty="new bool[] { false, true }"
              OnChange="OnRangeChange" />
 
 @code {

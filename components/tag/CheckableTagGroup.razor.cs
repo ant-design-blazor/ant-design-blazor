@@ -7,6 +7,8 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using OneOf;
+using System;
+using AntDesign.Core.Documentation;
 
 namespace AntDesign
 {
@@ -43,8 +45,17 @@ namespace AntDesign
         /// <summary>Semantic classes keyed by root and item.</summary>
         [Parameter] public IReadOnlyDictionary<string, string> ClassNames { get; set; }
 
+        /// <summary>Computes semantic classes from the current group parameters.</summary>
+        [Parameter, PublicApi("6.7.0")] public Func<CheckableTagGroup, IReadOnlyDictionary<string, string>> ClassNamesFunc { get; set; }
+
         /// <summary>Semantic inline styles keyed by root and item.</summary>
         [Parameter] public IReadOnlyDictionary<string, string> Styles { get; set; }
+
+        /// <summary>Computes semantic inline styles from the current group parameters.</summary>
+        [Parameter, PublicApi("6.7.0")] public Func<CheckableTagGroup, IReadOnlyDictionary<string, string>> StylesFunc { get; set; }
+
+        private IReadOnlyDictionary<string, string> _resolvedClassNames;
+        private IReadOnlyDictionary<string, string> _resolvedStyles;
 
         private string _uncontrolledValue;
         private IReadOnlyList<string> _uncontrolledValues = new List<string>();
@@ -53,6 +64,13 @@ namespace AntDesign
 
         private string CurrentValue => _valueIsControlled ? Value : _uncontrolledValue;
         private IReadOnlyList<string> CurrentValues => _valuesAreControlled ? Values : _uncontrolledValues;
+
+        protected override void OnParametersSet()
+        {
+            _resolvedClassNames = ClassNamesFunc?.Invoke(this) ?? ClassNames;
+            _resolvedStyles = StylesFunc?.Invoke(this) ?? Styles;
+            base.OnParametersSet();
+        }
 
         public override Task SetParametersAsync(ParameterView parameters)
         {
@@ -75,7 +93,7 @@ namespace AntDesign
 
         private string SemanticClass(string slot, string baseClass)
         {
-            var customClass = ClassNames != null && ClassNames.TryGetValue(slot, out var value) ? value : null;
+            var customClass = _resolvedClassNames != null && _resolvedClassNames.TryGetValue(slot, out var value) ? value : null;
             var classes = string.Join(" ", new[]
             {
                 baseClass,
@@ -90,19 +108,19 @@ namespace AntDesign
 
         private string SemanticStyle(string slot, string baseStyle = null)
         {
-            var customStyle = Styles != null && Styles.TryGetValue(slot, out var value) ? value : null;
+            var customStyle = _resolvedStyles != null && _resolvedStyles.TryGetValue(slot, out var value) ? value : null;
             return JoinStyles(baseStyle, customStyle);
         }
 
         private string GetItemClass(CheckableTagOption option)
         {
-            var customClass = ClassNames != null && ClassNames.TryGetValue("item", out var value) ? value : null;
+            var customClass = _resolvedClassNames != null && _resolvedClassNames.TryGetValue("item", out var value) ? value : null;
             return string.Join(" ", new[] { "ant-tag-checkable-group-item", customClass, option.Class }.Where(x => !string.IsNullOrWhiteSpace(x)));
         }
 
         private string GetItemStyle(CheckableTagOption option)
         {
-            var semanticStyle = Styles != null && Styles.TryGetValue("item", out var value) ? value : null;
+            var semanticStyle = _resolvedStyles != null && _resolvedStyles.TryGetValue("item", out var value) ? value : null;
             return JoinStyles(semanticStyle, option.Style);
         }
 

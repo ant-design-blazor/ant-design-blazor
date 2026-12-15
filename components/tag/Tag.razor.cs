@@ -157,9 +157,19 @@ namespace AntDesign
         [Parameter]
         public IReadOnlyDictionary<string, string> ClassNames { get; set; }
 
+        /// <summary>Computes semantic classes from the current Tag parameters.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public Func<Tag, IReadOnlyDictionary<string, string>> ClassNamesFunc { get; set; }
+
         /// <summary>Semantic inline styles keyed by root, icon, content, and close.</summary>
         [Parameter]
         public IReadOnlyDictionary<string, string> Styles { get; set; }
+
+        /// <summary>Computes semantic inline styles from the current Tag parameters.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public Func<Tag, IReadOnlyDictionary<string, string>> StylesFunc { get; set; }
 
         [Parameter]
         [Obsolete("Parameter is not used and does not affect functionality")]
@@ -200,9 +210,13 @@ namespace AntDesign
         private TagColor _presetColor = TagColor.Default;
         private string _customColor = "";
         private string _style;
+        private IReadOnlyDictionary<string, string> _resolvedClassNames;
+        private IReadOnlyDictionary<string, string> _resolvedStyles;
 
         protected override void OnParametersSet()
         {
+            _resolvedClassNames = ClassNamesFunc?.Invoke(this) ?? ClassNames;
+            _resolvedStyles = StylesFunc?.Invoke(this) ?? Styles;
             this._style = GetStyle();
             base.OnParametersSet();
         }
@@ -289,7 +303,7 @@ namespace AntDesign
         {
             this.ClassMapper.Add(StylePrefix)
                 .GetIf(() => $"{StylePrefix}-{ResolvedVariant.ToString().ToLowerInvariant()}", () => !Checkable || Variant.HasValue)
-                .Get(() => GetSemanticValue(ClassNames, "root"))
+                .Get(() => GetSemanticValue(_resolvedClassNames, "root"))
                 .Get(() => RootClassName)
                 .If($"{StylePrefix}-has-color", () => !_isPresetColor)
                 .If($"{StylePrefix}-hidden", () => !Visible || _closed)
@@ -306,13 +320,13 @@ namespace AntDesign
 
         internal string SemanticClass(string slot, string baseClass)
         {
-            var customClass = GetSemanticValue(ClassNames, slot);
+            var customClass = GetSemanticValue(_resolvedClassNames, slot);
             return string.IsNullOrWhiteSpace(customClass) ? baseClass : $"{baseClass} {customClass}";
         }
 
         internal string SemanticStyle(string slot, string baseStyle = null)
         {
-            var customStyle = GetSemanticValue(Styles, slot);
+            var customStyle = GetSemanticValue(_resolvedStyles, slot);
             if (string.IsNullOrWhiteSpace(customStyle))
             {
                 return baseStyle;

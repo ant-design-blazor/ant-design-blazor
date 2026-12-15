@@ -31,6 +31,10 @@ namespace AntDesign
     [Documentation(DocumentationCategory.Components, DocumentationType.DataEntry, "https://gw.alipayobjects.com/zos/alicdn/RT_USzA48/DatePicker.svg", Title = "DatePicker", SubTitle = "日期选择框")]
     public partial class DatePicker<TValue> : DatePickerBase<TValue>
     {
+        /// <summary>Whether the date picker is disabled.</summary>
+        [Parameter]
+        public override bool Disabled { get => base.Disabled; set => base.Disabled = value; }
+
         /// <summary>
         /// Callback executed when the selected value changes
         /// </summary>
@@ -38,11 +42,6 @@ namespace AntDesign
         public EventCallback<DateTimeChangedEventArgs<TValue>> OnChange { get; set; }
 
         /// <summary>
-        /// Disable the date picker. 
-        /// </summary>
-        [Parameter]
-        public bool Disabled { get; set; }
-
         private DateTime _pickerValuesAfterInit;
 
         protected override void OnInitialized()
@@ -340,6 +339,9 @@ namespace AntDesign
         internal override void ClearValue(int index = 0, bool closeDropdown = true)
         {
             _isSetPicker = false;
+            _manualInputValues[index] = null;
+            _preservedInvalidInputValues[index] = null;
+            _manualInputIsValid[index] = false;
 
             if (!IsNullable && DefaultValue != null)
                 CurrentValue = DefaultValue;

@@ -2,24 +2,24 @@
 
 React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs 读取两端源码并访问本地中英文文档生成。
 
-类型扫描得到 3067 个候选，其中 1361 个尚未匹配。该扫描还包含内部接口。下表独立统计英文文档从 API 标题到 Semantic DOM、Design Token 或 FAQ 前的 Property、Name 和 Shape 表格，包括通过 embed 引用的共享表格，保留子表同名行，覆盖 Icon 等外部包。
+类型扫描得到 1907 个候选，其中 754 个尚未匹配。该扫描还包含内部接口。下表独立统计英文文档从 API 标题到 Semantic DOM、Design Token 或 FAQ 前的 Property、Name 和 Shape 表格，包括通过 embed 引用的共享表格，保留子表同名行，覆盖 Icon 等外部包。
 
-共 2121 行有效 Property，其中 444 行未找到同名参数或登记的别名（含 35 行 onXxx 事件候选），238 行已找到参数但带有类型或语义差异标记。另有 54 行 Name 或 Shape 和 183 行弃用项需分别复核。匹配只代表候选，目录内不同子组件可能同名，仍需验证归属、默认值、事件和实际行为。
+共 2121 行有效 Property，其中 391 行未找到同名参数或登记的别名（含 28 行 onXxx 事件候选），223 行已找到参数但带有类型或语义差异标记。另有 54 行 Name 或 Shape 和 183 行弃用项需分别复核。匹配只代表候选，目录内不同子组件可能同名，仍需验证归属、默认值、事件和实际行为。
 
 ## 共用能力的复核顺序
 
 按未匹配属性涉及的不同组件数降序，前十项如下。
 
-- `classNames` 涉及 11 个组件
-- `styles` 涉及 11 个组件
-- `label` 涉及 8 个组件
-- `key` 涉及 6 个组件
-- `defaultOpen` 涉及 5 个组件
+- `classNames` 涉及 9 个组件
+- `styles` 涉及 9 个组件
+- `label` 涉及 6 个组件
 - `virtual` 涉及 5 个组件
-- `clearIcon` 涉及 5 个组件
-- `tabIndex` 涉及 5 个组件
 - `items` 涉及 5 个组件
-- `disabled` 涉及 4 个组件
+- `key` 涉及 5 个组件
+- `defaultOpen` 涉及 4 个组件
+- `defaultValue` 涉及 4 个组件
+- `title` 涉及 4 个组件
+- `align` 涉及 4 个组件
 
 ## 各组件
 
@@ -27,27 +27,25 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 
 | 组件 | Property | 待定位 | 已标差异 | Name / Shape | 弃用 | 首屏待查 |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| Form | 91 | 58 | 0 | 15 | 0 | — |
-| DatePicker | 111 | 32 | 0 | 2 | 8 | — |
-| Upload | 53 | 22 | 3 | 0 | 0 | — |
-| Table | 112 | 21 | 17 | 0 | 3 | — |
-| Message | 21 | 19 | 0 | 0 | 0 | — |
-| ConfigProvider | 21 | 18 | 0 | 0 | 2 | — |
+| Form | 91 | 50 | 2 | 15 | 0 | — |
+| DatePicker | 111 | 25 | 0 | 2 | 8 | — |
+| Upload | 53 | 22 | 2 | 0 | 0 | — |
+| Table | 112 | 19 | 4 | 0 | 3 | — |
 | Tree | 54 | 18 | 0 | 1 | 1 | — |
-| TreeSelect | 69 | 18 | 12 | 2 | 14 | — |
-| Mentions | 37 | 16 | 0 | 2 | 0 | — |
+| TreeSelect | 69 | 18 | 4 | 2 | 14 | — |
+| ConfigProvider | 21 | 16 | 0 | 0 | 2 | — |
 | List | 32 | 14 | 0 | 0 | 0 | — |
 | Listy | 14 | 14 | 0 | 5 | 0 | — |
-| AutoComplete | 37 | 13 | 0 | 2 | 10 | — |
 | Cascader | 51 | 12 | 0 | 2 | 14 | — |
+| Mentions | 37 | 12 | 0 | 2 | 0 | — |
 | Popconfirm | 30 | 12 | 0 | 0 | 4 | — |
-| ColorPicker | 33 | 11 | 7 | 0 | 1 | — |
+| AutoComplete | 37 | 11 | 0 | 2 | 10 | — |
+| ColorPicker | 33 | 11 | 5 | 0 | 1 | — |
 | Modal | 60 | 10 | 17 | 0 | 5 | — |
 | Steps | 22 | 10 | 0 | 0 | 4 | — |
-| TimePicker | 40 | 10 | 0 | 2 | 4 | — |
 | Breadcrumb | 16 | 9 | 0 | 0 | 0 | — |
+| TimePicker | 40 | 8 | 0 | 2 | 4 | — |
 | Collapse | 29 | 7 | 0 | 0 | 2 | — |
-| Input | 56 | 7 | 0 | 2 | 3 | — |
 | Segmented | 19 | 7 | 0 | 0 | 0 | — |
 | Statistic | 28 | 7 | 0 | 0 | 1 | — |
 | Watermark | 19 | 7 | 0 | 0 | 0 | — |
@@ -56,12 +54,12 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 | Tour | 33 | 6 | 7 | 0 | 0 | — |
 | Alert | 22 | 5 | 0 | 0 | 6 | — |
 | Masonry | 13 | 5 | 0 | 0 | 0 | — |
-| Notification | 41 | 5 | 0 | 0 | 2 | — |
 | Switch | 13 | 4 | 0 | 2 | 0 | — |
 | Timeline | 14 | 4 | 0 | 0 | 6 | — |
 | Tooltip | 21 | 4 | 0 | 0 | 4 | — |
+| Input | 56 | 3 | 0 | 2 | 3 | — |
 | Layout | 15 | 3 | 0 | 0 | 0 | — |
-| Pagination | 24 | 3 | 0 | 0 | 0 | — |
+| Message | 21 | 3 | 6 | 0 | 0 | — |
 | Typography | 79 | 3 | 25 | 0 | 0 | — |
 | Avatar | 13 | 2 | 2 | 0 | 4 | — |
 | BorderBeam | 12 | 2 | 0 | 0 | 0 | — |
@@ -70,10 +68,12 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 | Drawer | 29 | 2 | 11 | 0 | 10 | — |
 | Rate | 15 | 2 | 0 | 2 | 0 | — |
 | Affix | 4 | 1 | 0 | 0 | 0 | — |
-| Button | 20 | 1 | 2 | 0 | 1 | — |
+| Button | 20 | 1 | 0 | 0 | 1 | — |
 | InputNumber | 34 | 1 | 13 | 3 | 3 | — |
+| Notification | 41 | 1 | 7 | 0 | 2 | — |
+| Pagination | 24 | 1 | 0 | 0 | 0 | — |
 | QRCode | 15 | 1 | 0 | 0 | 0 | — |
-| Select | 70 | 1 | 4 | 2 | 15 | — |
+| Select | 70 | 1 | 0 | 2 | 15 | — |
 | Tabs | 36 | 1 | 8 | 0 | 6 | — |
 | Anchor | 25 | 0 | 0 | 0 | 0 | — |
 | App | 3 | 0 | 0 | 0 | 0 | — |
@@ -106,7 +106,7 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 
 - **Affix**　target
 - **Alert**　errorIcon、infoIcon、successIcon、warningIcon、disabled
-- **AutoComplete**　defaultOpen、defaultValue、popupRender、notFoundContent、showSearch、suffix、virtual、onChange、onSelect、onPopupScroll、clearIcon、tabIndex、filterOption
+- **AutoComplete**　defaultOpen、defaultValue、popupRender、notFoundContent、showSearch、suffix、virtual、onChange、onSelect、onPopupScroll、filterOption
 - **Avatar**　draggable、crossOrigin
 - **BorderBeam**　children、items
 - **Breadcrumb**　classNames、dropdownIcon、itemRender、styles、dropdownProps、path、menu、title、type
@@ -115,22 +115,22 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 - **Cascader**　displayRender、expandIcon、fieldNames、optionRender、label、filter、limit、matchInputWidth、render、sort、onSearch、searchIcon
 - **Collapse**　activeKey、destroyOnHidden、expandIconPlacement、items、forceRender、label
 - **ColorPicker**　defaultFormat、mode、panelRender、onChangeComplete、toCssString、toHex、toHexString、toHsb、toHsbString、toRgb、toRgbString
-- **ConfigProvider**　componentDisabled、componentSize、csp、getPopupContainer、getTargetContainer、iconPrefixCls、locale、popupMatchSelectWidth、popupOverflow、prefixCls、renderEmpty、virtual、warning、disabled、showEffect、triggerType
-- **DatePicker**　cellRender、defaultOpen、order、preserveInvalidOnBlur、minDate、maxDate、mode、nextIcon、panelRender、prevIcon、suffix、superNextIcon、superPrevIcon、clearIcon、nowButton、okButton、label、tabIndex、pickerValue、showNow、showTime.defaultOpenValue、tagRender、allowEmpty、separator、onCalendarChange
+- **ConfigProvider**　componentSize、csp、getPopupContainer、getTargetContainer、iconPrefixCls、locale、popupMatchSelectWidth、popupOverflow、prefixCls、renderEmpty、virtual、warning、disabled、showEffect、triggerType
+- **DatePicker**　cellRender、mode、nextIcon、panelRender、prevIcon、suffix、superNextIcon、superPrevIcon、clearIcon、nowButton、okButton、label、tabIndex、pickerValue、showNow、showTime.defaultOpenValue、tagRender、separator
 - **Descriptions**　items、label
 - **Drawer**　focusable、push
-- **Form**　colon、disabled、component、fields、form、feedbackIcons、initialValues、labelWrap、preserve、scrollToFirstError、validateMessages、validateTrigger、variant、onFieldsChange、onValuesChange、clearOnDestroy、dependencies、getValueFromEvent、getValueProps、hidden、htmlFor、initialValue、messageVariables、normalize、shouldUpdate、trigger、validateDebounce、validateFirst、valuePropName、add、move、remove、errors、onFormChange、warnings、touched、validating、value、defaultField、enum、len、max、message、min、pattern、transform、type、warningOnly、whitespace
-- **Input**　clearIcon、label、tabIndex、searchIcon、visible、onVisibleChange
+- **Form**　component、fields、form、feedbackIcons、initialValues、preserve、validateTrigger、onFieldsChange、onValuesChange、clearOnDestroy、dependencies、getValueFromEvent、getValueProps、htmlFor、initialValue、messageVariables、normalize、shouldUpdate、trigger、validateDebounce、validateFirst、valuePropName、add、move、remove、errors、onFormChange、warnings、touched、validating、value、defaultField、enum、len、max、message、min、pattern、transform、type、warningOnly、whitespace
+- **Input**　searchIcon、visible、onVisibleChange
 - **InputNumber**　stringMode
 - **Layout**　hasSider、reverseArrow、zeroWidthTriggerStyle
 - **List**　locale、renderItem、rowKey、position、align、column、gutter、xs、sm、md、lg、xl、xxl、xxxl
 - **Listy**　classNames、group、height、itemRender、items、rowHoverable、rowKey、scrollWidth、sticky、styles、virtual、onScroll、key、title
 - **Masonry**　children、column、data、height、key
-- **Mentions**　autoSize、defaultValue、filterOption、notFoundContent、popupRender、split、size、validateSearch、onResize、onPopupScroll、options、clearIcon、label、tabIndex、key
-- **Message**　content、duration、onClose、classNames、icon、pauseOnHover、key、styles、onClick、getContainer、maxCount、prefixCls、rtl、stack、top
+- **Mentions**　autoSize、defaultValue、filterOption、notFoundContent、popupRender、split、size、validateSearch、onResize、onPopupScroll、options、key
+- **Message**　getContainer、prefixCls、stack
 - **Modal**　focusable、afterClose、closable、closeIcon、footer、wrapClassName、disabled、onClose
-- **Notification**　getContainer、stack、maxCount
-- **Pagination**　classNames、components、styles
+- **Notification**　className
+- **Pagination**　components
 - **Popconfirm**　showCancel、description、onPopupClick、align、arrow、autoAdjustOverflow、color、classNames、defaultOpen、fresh、styles、zIndex
 - **Popover**　align、autoAdjustOverflow、color、defaultOpen、fresh、zIndex
 - **Progress**　classNames、styles、success、rounding、percentPosition、gapPlacement
@@ -141,9 +141,9 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 - **Statistic**　classNames、formatter、loading、styles、onChange、type
 - **Steps**　classNames、iconRender、initial、maxCount、orientation、styles、titlePlacement、variant、items、content
 - **Switch**　classNames、defaultChecked、defaultValue、styles
-- **Table**　columns、components、expandable、pagination、rowSelection、scroll、nativeElement、scrollTo、sorter、placement、columnWidth、showExpandColumn、renderCell、selectedRowKeys、defaultSelectedRowKeys、onSelect、x、y、text
+- **Table**　columns、components、expandable、pagination、rowSelection、scroll、nativeElement、scrollTo、sorter、placement、columnWidth、showExpandColumn、renderCell、selectedRowKeys、defaultSelectedRowKeys、x、y、text
 - **Tabs**　DropdownProps
-- **TimePicker**　cellRender、changeOnScroll、hideDisabledOptions、showNow、suffix、onCalendarChange、clearIcon、label、tabIndex、order
+- **TimePicker**　cellRender、changeOnScroll、hideDisabledOptions、showNow、suffix、clearIcon、label、tabIndex
 - **Timeline**　content、icon、loading、title
 - **Tooltip**　align、defaultOpen、fresh、zIndex
 - **Tour**　gap、scrollIntoViewOptions、getPopupContainer、nextButtonProps、prevButtonProps

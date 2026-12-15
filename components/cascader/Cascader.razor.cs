@@ -81,7 +81,7 @@ namespace AntDesign
         /// Visual style of the selector.
         /// </summary>
         [Parameter]
-        public InputVariant Variant { get; set; } = InputVariant.Outlined;
+        public InputVariant? Variant { get; set; }
 
         /// <summary>
         /// Callback executed when the selected value changes
@@ -127,6 +127,12 @@ namespace AntDesign
         }
 
         /// <summary>
+        /// Customizes the content of each option in the cascading menu, matching React Cascader's <c>optionRender</c>.
+        /// </summary>
+        [Parameter]
+        public RenderFragment<CascaderNode> OptionRender { get; set; }
+
+        /// <summary>
         /// Child content to be rendered inside the <see cref="Cascader"/>.
         /// </summary>
         [Parameter]
@@ -158,6 +164,8 @@ namespace AntDesign
         private bool _initialized;
 
         protected override string OverlayClassName => GetSemanticClass("popup.root", "ant-cascader-dropdown ant-select-css-var ant-cascader-css-var");
+
+        protected override string TriggerClassName => "ant-cascader-css-var";
 
         protected override string DefaultWidth => "";
         protected override string ImmediatePopupWidthMode => "content-only";
@@ -728,7 +736,7 @@ namespace AntDesign
 
             ClassMapper.Clear()
                 .Add("ant-select ant-cascader ant-select-show-arrow")
-                .Add($"{selectCls}-{Variant.ToString().ToLowerInvariant()}")
+                .Add($"{selectCls}-{(Variant ?? FormVariant ?? InputVariant.Outlined).ToString().ToLowerInvariant()}")
                 .GetIf(() => "ant-select-multiple", () => Multiple)
                 .GetIf(() => "ant-select-single", () => !Multiple)
                 .Add("ant-select-css-var ant-cascader-css-var")

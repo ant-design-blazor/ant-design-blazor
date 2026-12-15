@@ -727,8 +727,8 @@ test('maps Card rootClassName and records semantic callback shape differences', 
 
   const props = Object.fromEntries(result.components[0].props.map(prop => [prop.reactProp, prop]));
   assert.equal(props.rootClassName.blazorParameter, 'RootClassName');
-  assert.match(props.classNames.shapeNote, /dictionary only/);
-  assert.match(props.styles.shapeNote, /dictionary only/);
+  assert.match(props.classNames.shapeNote, /callbacks receiving the Card instance/);
+  assert.match(props.styles.shapeNote, /callbacks receiving the Card instance/);
   assert.equal(props.tabList.blazorParameter, 'TabList');
   assert.equal(props.tabList.status, 'shape-difference');
   assert.equal(props.tabBarExtraContent.blazorParameter, 'TabBarExtraContent');

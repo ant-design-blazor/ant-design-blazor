@@ -76,7 +76,14 @@
                 @cascader.RenderCheckbox(node, checkedNode, indeterminateNode)
               }
               <div class="ant-cascader-menu-item-content">
-                @node.Label
+                @if (cascader.OptionRender is { } optionRender)
+                {
+                  @optionRender(node)
+                }
+                else
+                {
+                  @node.Label
+                }
               </div>
               @if (node.IsLoading)
               {
@@ -122,7 +129,14 @@
               {
                 @cascader.RenderCheckbox(node, checkedNode, indeterminateNode)
               }
+            @if (cascader.OptionRender is { } optionRender)
+            {
+              @optionRender(node)
+            }
+            else
+            {
               @((MarkupString)label)
+            }
             </li>
           }
         </Template>;

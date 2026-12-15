@@ -40,18 +40,7 @@ namespace AntDesign
         /// If the group is disabled or not
         /// </summary>
         [Parameter]
-        public bool Disabled
-        {
-            get => _disabled;
-            set
-            {
-                if (_disabled != value)
-                {
-                    _disabled = value;
-                    OnDisabledValueChanged?.Invoke(_disabled);
-                }
-            }
-        }
+        public override bool Disabled { get => base.Disabled; set => base.Disabled = value; }
 
         /// <summary>Make each radio fill an equal share of the group width.</summary>
         [Parameter]
@@ -110,7 +99,7 @@ namespace AntDesign
 
         private bool IsButton => OptionType.HasValue ? OptionType == RadioOptionType.Button : ButtonStyle.HasValue;
 
-        private bool _disabled;
+        private bool _lastEffectiveDisabled;
         private Action<bool> OnDisabledValueChanged { get; set; }
 
         private TValue _defaultValue;
@@ -159,6 +148,16 @@ namespace AntDesign
             }
         }
 
+        protected override void OnParametersSet()
+        {
+            base.OnParametersSet();
+            if (_lastEffectiveDisabled != Disabled)
+            {
+                _lastEffectiveDisabled = Disabled;
+                OnDisabledValueChanged?.Invoke(Disabled);
+            }
+        }
+
         internal async Task AddRadio(Radio<TValue> radio)
         {
             if (this.Name != null)
@@ -170,7 +169,7 @@ namespace AntDesign
             // If the current radio has been already disabled, this radio group won't sync the value of `Disabled`.
             if (!radio.Disabled)
             {
-                radio.SetDisabledValue(_disabled);
+                radio.SetDisabledValue(Disabled);
                 OnDisabledValueChanged += radio.SetDisabledValue;
             }
             if (EqualsValue(this.CurrentValue, radio.Value))

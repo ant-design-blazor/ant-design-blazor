@@ -58,6 +58,14 @@ cover: https://gw.alipayobjects.com/zos/alicdn/hAkKTIW0K/Message.svg
 | OnClose  | 关闭时触发的回调函数                          | event Action       | -      |
 | Icon     | 自定义图标                                    | RenderFragment      | -      |
 | Key      | 当前提示的唯一标志                            | string | -      |
+| PauseOnHover | 鼠标悬停时是否暂停自动关闭；null 时继承全局设置 | bool? | null |
+| ClassName | 应用到消息根节点的 CSS 类 | string | - |
+| Style | 应用到消息根节点的内联样式 | string | - |
+| ClassNames | 按语义 DOM 节点设置 CSS 类 | Dictionary&lt;string, string&gt; | - |
+| ClassNamesFunc | 根据当前消息参数动态生成语义 DOM 类 | Func&lt;MessageConfig, IReadOnlyDictionary&lt;string, string&gt;&gt; | - |
+| Styles | 按语义 DOM 节点设置内联样式 | Dictionary&lt;string, string&gt; | - |
+| StylesFunc | 根据当前消息参数动态生成语义 DOM 样式 | Func&lt;MessageConfig, IReadOnlyDictionary&lt;string, string&gt;&gt; | - |
+| OnClick | 点击消息时触发的回调 | Action&lt;MouseEventArgs&gt; | - |
 
 ### 全局方法
 
@@ -76,6 +84,7 @@ MessageService.Config(new MessageGlobalConfig{
   Duration: 2,
   MaxCount: 3,
   Rtl: true,
+  PauseOnHover: true,
 });
 ```
 
@@ -85,6 +94,11 @@ MessageService.Config(new MessageGlobalConfig{
 | MaxCount | 最大显示数, 超过限制时，最早的消息会被自动关闭 | int | 0 |
 | Top | 消息距离顶部的位置 | double | 24 |
 | Rtl | 是否开启 RTL 模式 | bool | `false` |
+| PauseOnHover | 鼠标悬停时是否暂停关闭计时器 | bool | `true` |
+| ClassNames | 按语义 DOM 节点设置 CSS 类 | Dictionary&lt;string, string&gt; | - |
+| ClassNamesFunc | 根据当前消息参数动态生成语义 DOM 类 | Func&lt;MessageConfig, IReadOnlyDictionary&lt;string, string&gt;&gt; | - |
+| Styles | 按语义 DOM 节点设置内联样式 | Dictionary&lt;string, string&gt; | - |
+| StylesFunc | 根据当前消息参数动态生成语义 DOM 样式 | Func&lt;MessageConfig, IReadOnlyDictionary&lt;string, string&gt;&gt; | - |
 
 ### 扩展方法
 

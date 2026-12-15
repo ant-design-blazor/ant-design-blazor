@@ -19,6 +19,7 @@ A long list can be divided into several pages using `Pagination`, and only one p
 | Property | Description | Type | Default | Version |
 | --- | --- | --- | --- | --- |
 | Current | Current page number | int | - |  |
+| ClassNames | Semantic CSS classes for `root` and `item`; accepts a dictionary or a callback receiving the current `Pagination` instance | `IReadOnlyDictionary<string, string>` | `Func<Pagination, IReadOnlyDictionary<string, string>>` | - | 6.7.0 |
 | DefaultCurrent | Default initial page number | int | 1 |  |
 | DefaultPageSize | Default number of data items per page | int | 10 |  |
 | Disabled | Disable pagination | bool | - |  |
@@ -31,6 +32,7 @@ A long list can be divided into several pages using `Pagination`, and only one p
 | GoButton | Quick jumper confirm button, this is for react version `ShowQuickJumper: { goButton: ReactNode }` | RenderFragment? | null |  |
 | ShowSizeChanger | Determine whether to show `PageSize` select, it will be `true` when `Total >= TotalBoundaryShowSizeChanger` | boolean | - |  |
 | ShowTitle | Show page item's title | bool | true |  |
+| Styles | Semantic inline styles for `root` and `item`; accepts a dictionary or a callback receiving the current `Pagination` instance | `IReadOnlyDictionary<string, string>` | `Func<Pagination, IReadOnlyDictionary<string, string>>` | - | 6.7.0 |
 | ShowTotal | To display the total number and range | Func<PaginationTotalContext, string>, RenderFragment<PaginationTotalContext> | - |  |
 | Simple | Whether to use simple mode | bool | - |  |
 | Size | Specify the size of `Pagination`, can be set to `small`. | "default" \| "small". | "" |  |

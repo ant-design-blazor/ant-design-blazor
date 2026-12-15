@@ -46,7 +46,7 @@ namespace AntDesign
                     return;
                 }
 
-                TValue orderedValue = SortValue(value);
+                TValue orderedValue = _isInitialized ? SortValue(value) : value;
 
                 var hasChanged = _lastValue is null || !EqualityComparer<TValue>.Default.Equals(orderedValue, _lastValue);
 
@@ -76,6 +76,11 @@ namespace AntDesign
         /// </summary>
         [Parameter]
         public EventCallback<DateRangeChangedEventArgs<TValue>> OnChange { get; set; }
+
+        /// <summary>Callback invoked whenever the start or end date changes, including before the range is complete.</summary>
+        [Parameter]
+        [PublicApi("6.7.3")]
+        public EventCallback<DateRangeCalendarChangedEventArgs> OnCalendarChange { get; set; }
 
         /// <summary>
         /// Add focus to picker input
@@ -146,12 +151,23 @@ namespace AntDesign
 
         protected override async Task OnSelect(DateTime date, int index)
         {
+            var previousSelectedValue = _pickerStatus[index].SelectedValue;
             if (index == 0)
             {
                 _rangeStartForDisabledDate = date;
             }
 
             await base.OnSelect(date, index);
+
+            if (previousSelectedValue != date && _pickerStatus[index].SelectedValue == date)
+            {
+                await OnCalendarChange.InvokeAsync(new DateRangeCalendarChangedEventArgs
+                {
+                    Dates = new[] { GetIndexValue(0), GetIndexValue(1) },
+                    DateStrings = new[] { GetInputValue(0), GetInputValue(1) },
+                    Range = index == 0 ? "start" : "end",
+                });
+            }
         }
 
         /// <summary>
@@ -161,6 +177,54 @@ namespace AntDesign
         /// </summary>
         [Parameter]
         public OneOf<bool, bool[]> Disabled { get; set; } = new bool[] { false, false };
+
+        /// <summary>
+        /// Allows the start and/or end value to remain empty. A single boolean applies to both endpoints.
+        /// </summary>
+        [Parameter]
+        [PublicApi("6.7.3")]
+        public OneOf<bool, bool[]> AllowEmpty { get; set; } = new bool[] { false, false };
+
+        private bool IsEmptyAllowed(int index)
+        {
+            if (AllowEmpty.IsT0)
+            {
+                return AllowEmpty.AsT0;
+            }
+
+            var allowEmpty = AllowEmpty.AsT1;
+            return allowEmpty != null && index >= 0 && index < allowEmpty.Length && allowEmpty[index];
+        }
+
+        private bool HasAllowedEmptyEndpoint(Array values)
+        {
+            return values.GetValue(0) is null && IsEmptyAllowed(0)
+                || values.GetValue(1) is null && IsEmptyAllowed(1);
+        }
+
+        private bool HasRangeChanged(Array values, Array previousValues)
+        {
+            return !Equals(values.GetValue(0), previousValues.GetValue(0))
+                || !Equals(values.GetValue(1), previousValues.GetValue(1));
+        }
+
+        private void CommitAllowedEmptyRange()
+        {
+            if (Value is not Array values || _lastValue is not Array lastValue || !HasAllowedEmptyEndpoint(values))
+            {
+                return;
+            }
+
+            if (!HasRangeChanged(values, lastValue))
+            {
+                return;
+            }
+
+            // Commit the selected endpoint only when the popup interaction ends.
+            // Keep the existing behavior of waiting for a complete range otherwise.
+            CurrentValue = (TValue)values.Clone();
+            InvokeOnChange();
+        }
 
         public RangePicker()
         {
@@ -410,6 +474,8 @@ namespace AntDesign
                 }
             }
 
+            CompleteManualInput(index);
+
             // if (_openingOverlay || _dropDown.IsOverlayShow())
             // {
             //     return;
@@ -424,7 +490,12 @@ namespace AntDesign
         protected override void OnInitialized()
         {
             base.OnInitialized();
-            RangePickerDefaults.ProcessDefaults(Value, DefaultValue, DefaultPickerValue, PickerValues, UseDefaultPickerValue);
+            if (Order && _value is Array rangeValue)
+            {
+                Array.Sort(rangeValue);
+            }
+
+            RangePickerDefaults.ProcessDefaults(Value, SortValue(DefaultValue), SortValue(DefaultPickerValue), PickerValues, UseDefaultPickerValue);
             _pickerValuesAfterInit[0] = PickerValues[0];
             _pickerValuesAfterInit[1] = PickerValues[1];
             if (_value == null)
@@ -624,6 +695,15 @@ namespace AntDesign
         {
             _isSetPicker = false;
 
+            var firstInputToClear = index == -1 ? 0 : index;
+            var lastInputToClear = index == -1 ? 1 : index;
+            for (var inputIndex = firstInputToClear; inputIndex <= lastInputToClear; inputIndex++)
+            {
+                _manualInputValues[inputIndex] = null;
+                _preservedInvalidInputValues[inputIndex] = null;
+                _manualInputIsValid[inputIndex] = false;
+            }
+
             if (index is -1 or 0)
             {
                 _rangeStartForDisabledDate = null;
@@ -667,8 +747,10 @@ namespace AntDesign
                 Close();
             }
 
-            // Only update CurrentValue and trigger validation when both range values are null
-            if (array.GetValue(0) is null && array.GetValue(1) is null)
+            // Clearing the whole range always commits. Clearing one endpoint
+            // commits a partial range only when that endpoint allows emptiness.
+            if ((array.GetValue(0) is null && array.GetValue(1) is null || HasAllowedEmptyEndpoint(array))
+                && (_lastValue is not Array previousValues || HasRangeChanged(array, previousValues)))
             {
                 // Use a cloned instance so assignment changes reference and triggers CurrentValue change detection
                 var newValue = (TValue)array.Clone();
@@ -807,6 +889,10 @@ namespace AntDesign
         private async Task OverlayVisibleChange(bool isVisible)
         {
             _openingOverlay = isVisible;
+            if (!isVisible)
+            {
+                CommitAllowedEmptyRange();
+            }
             await OnOpenChange.InvokeAsync(isVisible);
             InvokeInternalOverlayVisibleChanged(isVisible);
             if (!isVisible)
@@ -835,6 +921,11 @@ namespace AntDesign
 
         protected override bool IsDisabled(int? index = null)
         {
+            if (FormDisabled)
+            {
+                return true;
+            }
+
             bool disabled = false;
 
             Disabled.Switch(single =>

@@ -246,6 +246,7 @@ React 的 `prefixCls` 和 `dropdownPrefixCls` 在 Blazor 中没有公开的对�
 | ColumnTitleTemplate | 自定义选择列标题，并可使用默认的全选复选框片段。 | RenderFragment&lt;RenderFragment&gt; | - | 6.7.0 |
 | GetTitleCheckboxProps | 返回表头复选框的附加属性。选中状态由表格控制；可用 `onChange` 或 `CheckedChange` 委托接收状态变化。 | Func&lt;IDictionary&lt;string, object&gt;&gt; | - | 6.7.0 |
 | GetCheckboxProps | 根据行记录返回该行复选框的附加属性。`disabled` 会与行和列的禁用状态合并；选中状态和变更处理仍由表格控制。 | Func&lt;object, IDictionary&lt;string, object&gt;&gt; | - | - |
+| OnSelect | 行选择变化时触发，提供行记录、变化后的选中状态和当前所有已选记录。Blazor 不提供浏览器原生事件详情。 | EventCallback&lt;TableRowSelectionEventArgs&gt; | - | 6.7.3 |
 | Align | 设置选择列的对齐方式，继承自 `ColumnBase`。 | ColumnAlign | Left | - |
 | Width | 设置选择列宽度，使用 `32px` 等 CSS 尺寸字符串，继承自 `ColumnBase`。 | string | - | - |
 | Fixed | 将选择列固定在左侧或右侧，继承自 `ColumnBase`。 | ColumnFixPlacement? | - | - |

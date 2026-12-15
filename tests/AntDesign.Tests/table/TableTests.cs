@@ -110,6 +110,29 @@ namespace AntDesign.Tests.Table
         }
 
         [Fact]
+        public async Task Selection_on_select_reports_changed_record_and_current_selection()
+        {
+            JSInterop.SetupVoid(JSInteropConstants.TableComponentHelper.BindTableRowHover, _ => true).SetVoidResult();
+            var people = new[]
+            {
+                new Person { Id = 1, Name = "Ada", Surname = "Lovelace" },
+                new Person { Id = 2, Name = "Grace", Surname = "Hopper" },
+            };
+            TableRowSelectionEventArgs selectionChange = null;
+            var table = CreatePersonsTable(
+                people,
+                enableSelection: true,
+                selectionCallback: selection => selection.Add(parameter => parameter.OnSelect, args => selectionChange = args));
+
+            await table.FindAll("tbody tr input.ant-checkbox-input")[0].ChangeAsync(new ChangeEventArgs { Value = true });
+
+            Assert.NotNull(selectionChange);
+            Assert.Same(people[0], selectionChange.Record);
+            Assert.True(selectionChange.Selected);
+            Assert.Equal(new object[] { people[0] }, selectionChange.SelectedRows);
+        }
+
+        [Fact]
         public void Selection_column_title_receives_default_checkbox_and_title_props()
         {
             JSInterop.SetupVoid(JSInteropConstants.TableComponentHelper.BindTableRowHover, _ => true).SetVoidResult();

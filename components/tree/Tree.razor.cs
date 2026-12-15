@@ -144,8 +144,10 @@ namespace AntDesign
         /// <summary>
         /// The tree is disabled
         /// </summary>
+        private bool? _disabled;
+
         [Parameter]
-        public bool Disabled { get; set; }
+        public bool Disabled { get => _disabled ?? FormDisabled; set => _disabled = value; }
 
         /// <summary>
         /// Displays the cotyledon icon

@@ -64,6 +64,7 @@ The properties of config are as follows:
 | :-------- | :----------------------------------------------------------- | :------------------------- | :-------------------------------- |
 | Bottom    | Distance from the bottom of the viewport, when `placement` is `NotificationPlacement.BottomLeft` or `NotificationPlacement.BottomRight` (unit: pixels).                 | double?                    | 24                                |
 | Top       | Distance from the top of the viewport, when `placement` is `NotificationPlacement.TopLeft` or `NotificationPlacement.TopRight` (unit: pixels).                  | double?                    | 24                                |
+| GetContainer | DOM element that receives notification lists. Blazor uses an `ElementReference` instead of React's callback. | ElementReference? | null |
 | CloseIcon | custom close icon                                              | RenderFragment             | -                                 |
 | Duration  |  Time in seconds before Notification is closed. When set to 0 or null, it will never be closed automatically                        | double?                    | 4.5                               |
 | Placement | Position of Notification, can be one of  `NotificationPlacement.TopLeft` `NotificationPlacement.TopRight` `NotificationPlacement.BottomLeft` `NotificationPlacement.BottomRight` | NotificationPlacement? | NotificationPlacement.TopRight |
@@ -71,6 +72,8 @@ The properties of config are as follows:
 | PauseOnHover | Pause auto-close timers while hovered                            | bool?                      | true                              |
 | ShowProgress | Show progress bars for auto-closing notices                      | bool?                      | false                             |
 | Closable  | Whether notifications display a close button                       | bool?                      | true                              |
+| MaxCount  | Maximum visible notifications; the oldest is dismissed when exceeded | int?                       | unlimited                         |
+| Stack     | Stack overlapping notifications; `true` uses the default threshold, or pass `OneOf<bool, NotificationStackOptions>` to set `Threshold` (default 3) | `OneOf<bool, NotificationStackOptions>?` | disabled |
 | ClassNames| Semantic classes for the notification list and list content        | IReadOnlyDictionary        | null                              |
 | Styles    | Semantic inline styles for the notification list and list content   | IReadOnlyDictionary        | null                              |
 

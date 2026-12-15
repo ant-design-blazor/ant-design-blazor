@@ -86,7 +86,13 @@ export function extractBlazorApi(repoRoot) {
   // their owning component so the API inventory doesn't report every config
   // field as absent merely because it isn't decorated with [Parameter].
   const configTypesByComponent = new Map([
+    ['auto-complete', ['AllowClearConfig']],
+    ['input', ['AllowClearConfig']],
+    ['input-number', ['InputNumberAllowClearOptions']],
+    ['mentions', ['AllowClearConfig']],
+    ['message', ['MessageConfig', 'MessageGlobalConfig']],
     ['notification', ['NotificationConfig', 'NotificationGlobalConfig']],
+    ['select', ['AllowClearConfig']],
   ]);
   for (const [component, typeNames] of configTypesByComponent) {
     const parameters = byComponent.get(component);

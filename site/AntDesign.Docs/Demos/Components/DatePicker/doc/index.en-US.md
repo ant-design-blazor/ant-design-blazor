@@ -54,6 +54,7 @@ The following APIs are shared by DatePicker, YearPicker, MonthPicker, RangePicke
 | mode（TODO） | picker panel mode（[Cannot select year or month anymore?](/docs/react/faq#When-set-mode-to-DatePicker/RangePicker,-cannot-select-year-or-month-anymore?) | `time` \| `date` \| `month` \| `year` \| `decade` | - |  |
 | open | open state of picker | boolean | - |  |
 | NeedConfirm | Require clicking OK to apply the selected date | boolean | false |  |
+| Order | Automatically sort selected values for multiple and range pickers (5.14.0). | `bool` | true | 5.14.0 |
 | picker | Set picker type | `date` \| `week` \| `month` \| `quarter` (4.1.0) \| `year` | `date` |  |
 | placeholder | placeholder of date input | string\|RangePicker\[] | - |  |
 | Placement | The position where the selection box pops up | `bottomLeft` `bottomRight` `topLeft` `topRight` | bottomLeft |  |
@@ -67,6 +68,7 @@ The following APIs are shared by DatePicker, YearPicker, MonthPicker, RangePicke
 | onPanelChange | callback when picker panel mode is changed | function(value, mode) | - |  |
 | OnClearClick | callback when clear button is clicked | Action | - |  |
 | inputReadOnly | Set the `readonly` attribute of the input tag (avoids virtual keyboard on touch devices) | boolean | false |  |
+| PreserveInvalidOnBlur | Keep manually entered invalid text in the input after it loses focus. | boolean | false | 5.14.0 |
 | mask | input value by mask     | string  | - | |
 
 ### Common Methods
@@ -146,7 +148,7 @@ Added in `4.1.0`.
 
 | Property | Description | Type | Default | Version |
 | --- | --- | --- | --- | --- |
-| allowEmpty（TODO） | Allow start or end input leave empty | \[boolean, boolean] | \[false, false] |  |
+| AllowEmpty | Allow the start or end value to remain empty. A boolean applies to both endpoints. | `bool` \| `bool[]` | `[false, false]` | 6.7.3 |
 | defaultValue | to set default date | \[[moment](http://momentjs.com/), [moment](http://momentjs.com/)] | - |  |
 | defaultPickerValue | to set default picker date | \[[moment](http://momentjs.com/), [moment](http://momentjs.com/)\] | - |  |
 | disabled | disable start or end | `[boolean, boolean]` | - |  |
@@ -158,7 +160,7 @@ Added in `4.1.0`.
 | showTime | to provide an additional time selection | object\|boolean | [TimePicker Options](/components/time-picker/#API) |  |
 | showTime.defaultValue | to set default time of selected date, [demo](#components-date-picker-demo-disabled-date) | [moment](http://momentjs.com/)\[] | \[moment(), moment()] |  |
 | value | to set date | \[[moment](http://momentjs.com/), [moment](http://momentjs.com/)] | - |  |
-| onCalendarChange（TODO） | a callback function, can be executed when the start time or the end time of the range is changing | function(dates: \[moment, moment], dateStrings: \[string, string]) | - |  |
+| OnCalendarChange | Callback invoked when either endpoint changes, including while the range is incomplete. The event includes the selected start/end dates, formatted strings, and the changed endpoint (`start` or `end`). | `EventCallback<DateRangeCalendarChangedEventArgs>` | - |  |
 | onChange | a callback function, can be executed when the selected time is changing | function(dates: \[moment, moment], dateStrings: \[string, string]) | - |  |
 
 <style>

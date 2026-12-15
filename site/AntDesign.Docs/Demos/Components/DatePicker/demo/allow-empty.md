@@ -7,8 +7,8 @@ title:
 
 ## zh-CN
 
-日期范围值允许一端为空。选择开始日期后，可以保留结束日期为空，表示“至今”。与 React 的 `allowEmpty` 元组不同，Blazor 通过可空范围值表达这一状态。
+通过 `AllowEmpty` 配置可保持为空的范围端点。示例允许结束日期为空：选择开始日期后关闭面板，即可提交“至今”的范围值。该参数接受一个布尔值（同时应用于两端）或 `[start, end]` 布尔数组。
 
 ## en-US
 
-A range value can have an empty endpoint. Select a start date and leave the end date empty to represent an open-ended range. Blazor expresses this with nullable range values rather than React's `allowEmpty` tuple.
+Use `AllowEmpty` to configure which range endpoints may remain empty. This example allows an empty end date: select a start date and close the panel to submit an open-ended range. The parameter accepts one boolean for both endpoints or a `[start, end]` boolean array.

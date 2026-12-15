@@ -20,7 +20,12 @@ cover: https://gw.alipayobjects.com/zos/alicdn/ORmcdeaoO/Form.svg
 | --- | --- | --- | --- |
 | Autocomplete | 默认情况下，浏览器是否可以自动完成输入元素的值 | string | on \| off | off |
 | Layout | 表单布局 | [FormLayout](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/form/types/FormLayout.cs) | FormLayout.Horizontal |
+| Disabled | 禁用表单内的 Ant Design 控件（4.21.0）。 | `bool` | `false` |
+| Variant | 设置表单内输入控件的视觉变体，并向子控件级联（5.13.0）。 | `InputVariant` | `InputVariant.Outlined` |
+| ValidateMessages | 当前表单的校验消息模板，优先于 `Locale` 和 `ConfigProvider.Form.ValidateMessages`（4.0.0）。 | `FormValidateErrorMessages` | - |
 | LabelAlign | 表单标签的逻辑对齐方式（6.7.0）。`Left`、`Right` 作为 `Start`、`End` 的兼容别名保留。 | `AntLabelAlignType.Start` \| `End` \| `Left` \| `Right` | End |
+| Colon | 是否默认在标签后显示冒号（4.18.0）；FormItem 可覆盖此设置。 | `bool?` | true |
+| LabelWrap | 标签是否允许换行（4.18.0）。 | `bool?` | false |
 | ScrollToFirstError | 提交失败后滚动到第一个校验错误字段（5.2.0）。 | `bool` | `false` |
 | TooltipConfig | 表单标签的默认提示设置，FormItem 可继承并覆盖。 | `FormTooltipConfig` | - |
 | LabelCol | label 标签布局，同 \<Col\> 组件，设置 span offset 值 | [ColLayoutParam](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/form/ColLayoutParam.cs) | - |
@@ -69,6 +74,7 @@ var isValid = await form.ValidateAsync(cts.Token);
 | 名称 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
 | Label | **label** 标签的文本 | string | input组件的Display或者DisplayName特性 |
+| Colon | 是否在此标签后显示冒号（4.18.0），优先级高于 Form.Colon。 | `bool?` | 继承 Form，否则为 true |
 | LabelTemplate | **label**模板 | RenderFragment  | - |
 | TooltipConfig | **label** 提示内容、图标、方向、箭头和颜色设置；FormItem 优先，其次继承 Form 或 ConfigProvider。 | `FormTooltipConfig` | 继承 |
 | ToolTip | **label** 旧版纯文本提示内容。 | string | - |
@@ -80,9 +86,11 @@ var isValid = await form.ValidateAsync(cts.Token);
 | WrapperColSpan | 同WrapperCol.Span | int | - |
 | WrapperColOffset | 同WrapperCol.Offset | int | - |
 | NoStyle | 为 true 时不带样式，作为纯字段控件使用 | bool | false |
+| Hidden | 隐藏表单项，但字段仍保留并参与校验 | bool | false |
 | Required | 是否为必填项,true会在label后面生成 * 号 | bool | input绑定属性的Required特性 |
 | LabelStyle | **Label**标签的Style | string | - |
 | Rules | 校验规则,设置字段的校验逻辑 | [FormValidationRule[]](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/form/Validate/Rule/FormValidationRule.cs) | - |
+| ValidateDebounce | 输入变化触发字段规则校验前等待的毫秒数；提交时校验不会延迟（5.9.0）。 | `int?` | - |
 | HasFeedback | 配合 **validateStatus** 属性使用，展示校验状态图标，建议只配合 Input 组件使用 | bool | false |
 | ValidateStatus | 校验状态，如不设置，则会根据校验规则自动生成 | [FormValidateStatus](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/form/FormValidateStatus.cs) | FormValidateStatus.Default |
 | Help | 提示信息 | string | 根据校验规则自动生成 |

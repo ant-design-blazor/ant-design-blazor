@@ -31,6 +31,7 @@ The differences with Select are:
 | Placeholder | Hint when the field is empty. | `string` | - |
 | Disabled | Disable input. | `bool` | false |
 | AllowClear | Show the clear button. | `bool` | false |
+| AllowClearOptions | Configure the clear icon, accessible label, tab order, and disabled state (6.7.0). | `AllowClearConfig` | - |
 | ClearIconTemplate | Custom clear icon. | `RenderFragment` | - |
 | Open | Control panel visibility. Empty suggestions keep the default panel closed. | `bool?` | null |
 | DefaultActiveFirstOption | Highlight the first option initially. | `bool` | true |

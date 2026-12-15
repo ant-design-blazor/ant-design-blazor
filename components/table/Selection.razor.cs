@@ -84,6 +84,15 @@ namespace AntDesign
         [Parameter]
         public Func<object, IDictionary<string, object>> GetCheckboxProps { get; set; }
 
+        /// <summary>
+        /// Runs when a row selection changes. The event includes the changed record,
+        /// its new selected state, and all currently selected records. Browser-native
+        /// event details are not exposed by Blazor's checkbox callback.
+        /// </summary>
+        [PublicApi("6.7.3")]
+        [Parameter]
+        public EventCallback<TableRowSelectionEventArgs> OnSelect { get; set; }
+
         /// <summary>Show the built-in select-all, invert, and clear actions, or provide custom selection actions.</summary>
         [PublicApi("6.7.0")]
         [Parameter]
@@ -328,7 +337,7 @@ namespace AntDesign
         private const string DefaultSelectInvertKey = "__selection_invert";
         private const string DefaultSelectNoneKey = "__selection_none";
 
-        private void OnCheckedChange(bool selected)
+        private async Task OnCheckedChange(bool selected)
         {
             if (IsHeader)
             {
@@ -351,7 +360,26 @@ namespace AntDesign
                 {
                     RowData.SetSelected(selected, CheckStrictly);
                 }
+
+                await NotifyRowSelectionChanged(RowData, selected);
             }
+        }
+
+        private Task NotifyRowSelectionChanged(RowData rowData, bool selected)
+        {
+            if (!OnSelect.HasDelegate || rowData?.Record == null)
+            {
+                return Task.CompletedTask;
+            }
+
+            return OnSelect.InvokeAsync(new TableRowSelectionEventArgs(rowData.Record, selected, Table.GetSelectedRows()));
+        }
+
+        private async Task OnQuickRowCheckedChange(RowData rowData, bool selected)
+        {
+            rowData.SetSelected(selected, CheckStrictly);
+            Table.Refresh();
+            await NotifyRowSelectionChanged(rowData, selected);
         }
 
         void IQuickRenderColumn.RenderQuickBody(RenderTreeBuilder builder, RowData rowData)
@@ -387,11 +415,7 @@ namespace AntDesign
                 }
                 builder.AddAttribute(10, nameof(Checkbox.Checked), rowData.Selected);
                 builder.AddAttribute(11, nameof(Checkbox.Disabled), disabled);
-                builder.AddAttribute(12, nameof(Checkbox.CheckedChange), EventCallback.Factory.Create<bool>(this, selected =>
-                {
-                    rowData.SetSelected(selected, CheckStrictly);
-                    Table.Refresh();
-                }));
+                builder.AddAttribute(12, nameof(Checkbox.CheckedChange), EventCallback.Factory.Create<bool>(this, selected => OnQuickRowCheckedChange(rowData, selected)));
                 builder.AddAttribute(13, nameof(Checkbox.HideEmptyLabel), true);
                 builder.CloseComponent();
             }
@@ -400,12 +424,13 @@ namespace AntDesign
                 builder.OpenComponent<Radio<bool>>(7);
                 builder.AddAttribute(8, nameof(Radio<bool>.Checked), rowData.Selected);
                 builder.AddAttribute(9, nameof(Radio<bool>.Disabled), Disabled || rowData.TableDataItem.Disabled);
-                builder.AddAttribute(10, nameof(Radio<bool>.CheckedChanged), EventCallback.Factory.Create<bool>(this, selected =>
+                builder.AddAttribute(10, nameof(Radio<bool>.CheckedChanged), EventCallback.Factory.Create<bool>(this, async selected =>
                 {
                     if (selected)
                     {
                         Table.SetSelection(this, rowData);
                         Table.Refresh();
+                        await NotifyRowSelectionChanged(rowData, true);
                     }
                 }));
                 builder.CloseComponent();

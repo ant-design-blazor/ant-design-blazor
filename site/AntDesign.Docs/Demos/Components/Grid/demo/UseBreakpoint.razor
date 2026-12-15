@@ -1,14 +1,16 @@
-﻿<GridRow OnBreakpoint="HandleBreakpoint" Style="display: contents;">
+﻿@using AntDesign.Theming
+
+<GridRow OnBreakpoint="HandleBreakpoint" Style="display: contents;">
     Current break point: 
     @foreach (var type in types)
     {
         if (IsScreenActive(type))
         {
-            <span class="ant-tag ant-tag-filled ant-tag-blue">@type.ToString().ToLowerInvariant()</span>
+            <span class="ant-tag ant-tag-filled ant-tag-blue @breakpointStyles["tag"]">@type.ToString().ToLowerInvariant()</span>
         }
     }
 </GridRow>
-<style>@((MarkupString)breakpointStyles)</style>
+<style>@((MarkupString)breakpointStyles.Css)</style>
 
 @code{
 
@@ -29,13 +31,9 @@
         ? current == BreakpointType.Xs
         : current >= type;
 
-    private static readonly string breakpointStyles = AntDesign.Docs.Services.CssInJs.CreateGlobalStyles(new Dictionary<string, object>
+    private static readonly StyleSheetResult breakpointStyles = new StyleFactory().CreateStyles("grid-use-breakpoint-demo", new ThemeContext(new ThemeConfig()), _ => new
     {
-        ["#components-grid-demo-usebreakpoint .ant-tag"] = new Dictionary<string, object>
-        {
-            ["display"] = "inline-block !important",
-            ["minHeight"] = 0
-        }
+        tag = new { display = "inline-block !important", minHeight = 0 }
     });
 
     void HandleBreakpoint(BreakpointType breakpoint)
