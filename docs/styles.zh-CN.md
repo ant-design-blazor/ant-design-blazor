@@ -5,8 +5,10 @@ title: AntDesign Styles
 
 `AntDesign.Theming` 提供一组基于对象的 C# 样式 API，编程模型参考
 [antd-style](https://github.com/ant-design/antd-style) 的 `createStyles`。
-它适合编写需要读取主题 token 并生成 class 的应用或文档样式。Ant Design
-组件自身的样式仍由组件库样式表提供。
+它适合编写需要读取主题 token 并生成 class 的应用或文档样式。React 6.7.3
+的组件样式使用 `@ant-design/cssinjs` style hooks，dumi 文档和许多 demo 则使用
+`antd-style` 的运行时 `createStyles`。此 Blazor API 对应应用和文档样式的编写场景。
+Ant Design 组件自身的样式仍由组件库样式表提供。
 
 ## 创建主题感知的样式表
 

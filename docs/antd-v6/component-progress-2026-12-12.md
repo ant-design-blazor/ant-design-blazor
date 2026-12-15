@@ -343,6 +343,7 @@
 - FormItem 新增 `ValidateDebounce`（React 5.9.0），字段变更时延迟规则校验，并取消同字段过期任务；表单提交仍立即校验。中英文 API 文档与 demo 已补齐。
 - 新增中英文 AntDesign Styles 文档，覆盖 `IStyleFactory.CreateStyles`、`StyleContext`、`CssStyleRule`、`StyleDeclaration`、`StyleSheetResult` 和 `Cx`，并从主题定制页加入链接。
 - 文档明确记录当前边界：`CreateStyles` 仍在方法调用时编译匿名对象，StyleGen 尚未将这些 C# 定义提取为构建阶段 CSS 静态文件。此项与用户要求的静态文件生成能力不等价，需在生成器侧继续实现；不能把 `<style>` 运行时注入称作已完成。
+- 对固定 React 6.7.3 源码复核后确认，104 个 dumi 页面/主题/demo 源文件使用 `antd-style` 的 `createStyles`，73 个组件样式源文件使用 `genStyleHooks`。Blazor `CreateStyles` 对应文档和应用样式编写场景；组件自身样式仍按 React 的静态组件样式生成机制同步。React 的 `createStyles` 也是运行时 API，构建期生成 C# 定义的 CSS 文件属于单独的 Blazor 能力。
 
 ## Tag Semantic DOM 回调
 

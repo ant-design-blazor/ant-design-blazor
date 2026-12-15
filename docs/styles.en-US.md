@@ -7,7 +7,10 @@ title: AntDesign Styles
 `createStyles` model in [antd-style](https://github.com/ant-design/antd-style).
 Use it for application and documentation styles that need theme tokens and
 generated class names. Ant Design component styles remain supplied by the
-library's stylesheet.
+library's stylesheet. In React 6.7.3, component styles use `@ant-design/cssinjs`
+style hooks, while the dumi documentation and many demos use `antd-style`'s
+runtime `createStyles` API. This Blazor API targets that application and docs
+authoring use case.
 
 ## Create a theme-aware style sheet
 

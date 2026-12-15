@@ -4,7 +4,7 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 
 类型扫描得到 1907 个候选，其中 754 个尚未匹配。该扫描还包含内部接口。下表独立统计英文文档从 API 标题到 Semantic DOM、Design Token 或 FAQ 前的 Property、Name 和 Shape 表格，包括通过 embed 引用的共享表格，保留子表同名行，覆盖 Icon 等外部包。
 
-共 2121 行有效 Property，其中 391 行未找到同名参数或登记的别名（含 28 行 onXxx 事件候选），223 行已找到参数但带有类型或语义差异标记。另有 54 行 Name 或 Shape 和 183 行弃用项需分别复核。匹配只代表候选，目录内不同子组件可能同名，仍需验证归属、默认值、事件和实际行为。
+共 2121 行有效 Property，其中 389 行未找到同名参数或登记的别名（含 28 行 onXxx 事件候选），223 行已找到参数但带有类型或语义差异标记。另有 54 行 Name 或 Shape 和 183 行弃用项需分别复核。匹配只代表候选，目录内不同子组件可能同名，仍需验证归属、默认值、事件和实际行为。
 
 ## 共用能力的复核顺序
 
@@ -27,7 +27,7 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 
 | 组件 | Property | 待定位 | 已标差异 | Name / Shape | 弃用 | 首屏待查 |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| Form | 91 | 50 | 2 | 15 | 0 | — |
+| Form | 91 | 49 | 2 | 15 | 0 | — |
 | DatePicker | 111 | 25 | 0 | 2 | 8 | — |
 | Upload | 53 | 22 | 2 | 0 | 0 | — |
 | Table | 112 | 19 | 4 | 0 | 3 | — |
@@ -36,10 +36,10 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 | ConfigProvider | 21 | 16 | 0 | 0 | 2 | — |
 | List | 32 | 14 | 0 | 0 | 0 | — |
 | Listy | 14 | 14 | 0 | 5 | 0 | — |
-| Cascader | 51 | 12 | 0 | 2 | 14 | — |
 | Mentions | 37 | 12 | 0 | 2 | 0 | — |
 | Popconfirm | 30 | 12 | 0 | 0 | 4 | — |
 | AutoComplete | 37 | 11 | 0 | 2 | 10 | — |
+| Cascader | 51 | 11 | 0 | 2 | 14 | — |
 | ColorPicker | 33 | 11 | 5 | 0 | 1 | — |
 | Modal | 60 | 10 | 17 | 0 | 5 | — |
 | Steps | 22 | 10 | 0 | 0 | 4 | — |
@@ -112,14 +112,14 @@ React 6.7.3（bf7ab6fd4f），72 个公开组件页。由 phase1-worklist.mjs �
 - **Breadcrumb**　classNames、dropdownIcon、itemRender、styles、dropdownProps、path、menu、title、type
 - **Button**　autoInsertSpace
 - **Calendar**　cellRender、fullCellRender
-- **Cascader**　displayRender、expandIcon、fieldNames、optionRender、label、filter、limit、matchInputWidth、render、sort、onSearch、searchIcon
+- **Cascader**　displayRender、expandIcon、fieldNames、label、filter、limit、matchInputWidth、render、sort、onSearch、searchIcon
 - **Collapse**　activeKey、destroyOnHidden、expandIconPlacement、items、forceRender、label
 - **ColorPicker**　defaultFormat、mode、panelRender、onChangeComplete、toCssString、toHex、toHexString、toHsb、toHsbString、toRgb、toRgbString
 - **ConfigProvider**　componentSize、csp、getPopupContainer、getTargetContainer、iconPrefixCls、locale、popupMatchSelectWidth、popupOverflow、prefixCls、renderEmpty、virtual、warning、disabled、showEffect、triggerType
 - **DatePicker**　cellRender、mode、nextIcon、panelRender、prevIcon、suffix、superNextIcon、superPrevIcon、clearIcon、nowButton、okButton、label、tabIndex、pickerValue、showNow、showTime.defaultOpenValue、tagRender、separator
 - **Descriptions**　items、label
 - **Drawer**　focusable、push
-- **Form**　component、fields、form、feedbackIcons、initialValues、preserve、validateTrigger、onFieldsChange、onValuesChange、clearOnDestroy、dependencies、getValueFromEvent、getValueProps、htmlFor、initialValue、messageVariables、normalize、shouldUpdate、trigger、validateDebounce、validateFirst、valuePropName、add、move、remove、errors、onFormChange、warnings、touched、validating、value、defaultField、enum、len、max、message、min、pattern、transform、type、warningOnly、whitespace
+- **Form**　component、fields、form、feedbackIcons、initialValues、preserve、validateTrigger、onFieldsChange、onValuesChange、clearOnDestroy、dependencies、getValueFromEvent、getValueProps、htmlFor、initialValue、messageVariables、normalize、shouldUpdate、trigger、validateFirst、valuePropName、add、move、remove、errors、onFormChange、warnings、touched、validating、value、defaultField、enum、len、max、message、min、pattern、transform、type、warningOnly、whitespace
 - **Input**　searchIcon、visible、onVisibleChange
 - **InputNumber**　stringMode
 - **Layout**　hasSider、reverseArrow、zeroWidthTriggerStyle
