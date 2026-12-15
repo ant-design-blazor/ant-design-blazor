@@ -6,7 +6,7 @@
   },
   "summary": {
     "components": 77,
-    "parameters": 3192,
+    "parameters": 3201,
     "callbacks": 404
   },
   "components": [
@@ -2232,6 +2232,12 @@
           "releaseVersion": null
         },
         {
+          "name": "OptionRender",
+          "type": "RenderFragment<CascaderNode>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "ChildContent",
           "type": "RenderFragment",
           "optional": true,
@@ -2752,6 +2758,12 @@
           "type": "Placement",
           "optional": true,
           "releaseVersion": "1.2.0"
+        },
+        {
+          "name": "PreventDefaultKeysWhenVisible",
+          "type": "IReadOnlyCollection<string>",
+          "optional": true,
+          "releaseVersion": null
         },
         {
           "name": "Value",
@@ -5514,6 +5526,12 @@
           "releaseVersion": null
         },
         {
+          "name": "PreventDefaultKeysWhenVisible",
+          "type": "IReadOnlyCollection<string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "Open",
           "type": "bool",
           "optional": true,
@@ -6270,6 +6288,12 @@
           "type": "FormValidationRule[]",
           "optional": true,
           "releaseVersion": null
+        },
+        {
+          "name": "ValidateDebounce",
+          "type": "int?",
+          "optional": true,
+          "releaseVersion": "5.9.0"
         },
         {
           "name": "HasFeedback",
@@ -11054,6 +11078,12 @@
           "releaseVersion": null
         },
         {
+          "name": "PreventDefaultKeysWhenVisible",
+          "type": "IReadOnlyCollection<string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "Open",
           "type": "bool",
           "optional": true,
@@ -11439,6 +11469,12 @@
         {
           "name": "Visible",
           "type": "bool",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
+          "name": "PreventDefaultKeysWhenVisible",
+          "type": "IReadOnlyCollection<string>",
           "optional": true,
           "releaseVersion": null
         },
@@ -13126,6 +13162,12 @@
           "type": "Placement",
           "optional": true,
           "releaseVersion": "1.2.0"
+        },
+        {
+          "name": "PreventDefaultKeysWhenVisible",
+          "type": "IReadOnlyCollection<string>",
+          "optional": true,
+          "releaseVersion": null
         },
         {
           "name": "Label",
@@ -16757,6 +16799,12 @@
           "releaseVersion": null
         },
         {
+          "name": "PreventDefaultKeysWhenVisible",
+          "type": "IReadOnlyCollection<string>",
+          "optional": true,
+          "releaseVersion": null
+        },
+        {
           "name": "Open",
           "type": "bool",
           "optional": true,
@@ -18797,6 +18845,12 @@
           "type": "Placement",
           "optional": true,
           "releaseVersion": "1.2.0"
+        },
+        {
+          "name": "PreventDefaultKeysWhenVisible",
+          "type": "IReadOnlyCollection<string>",
+          "optional": true,
+          "releaseVersion": null
         },
         {
           "name": "ValueExpression",

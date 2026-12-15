@@ -10,10 +10,10 @@
     "reactProps": 3039,
     "mappedComponents": 72,
     "missingComponents": 3,
-    "exact": 1608,
+    "exact": 1610,
     "alias": 133,
     "shapeDifferences": 103,
-    "missing": 1290,
+    "missing": 1288,
     "callbacks": 562
   },
   "aliases": {
@@ -5653,11 +5653,11 @@
           "reactType": "((option: DefaultOptionType) => ReactNode) | undefined",
           "kind": "callback",
           "blazorComponent": "cascader",
-          "blazorParameter": null,
-          "blazorType": null,
+          "blazorParameter": "OptionRender",
+          "blazorType": "RenderFragment<CascaderNode>",
           "blazorReleaseVersion": null,
-          "status": "missing",
-          "reason": "no-explicit-mapping",
+          "status": "exact",
+          "reason": "case-insensitive-name-match",
           "shapeNote": null
         },
         {
@@ -13809,11 +13809,11 @@
           "reactType": "number | undefined",
           "kind": "value",
           "blazorComponent": "form",
-          "blazorParameter": null,
-          "blazorType": null,
-          "blazorReleaseVersion": null,
-          "status": "missing",
-          "reason": "no-explicit-mapping",
+          "blazorParameter": "ValidateDebounce",
+          "blazorType": "int?",
+          "blazorReleaseVersion": "5.9.0",
+          "status": "exact",
+          "reason": "case-insensitive-name-match",
           "shapeNote": null
         },
         {

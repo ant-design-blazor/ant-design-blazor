@@ -177,6 +177,8 @@ React v6 的 `zeroRuntime` 会关闭运行时 CSS-in-JS 样式生成，并要求
 
 在 C# 代码中，`ThemeConfig.GetResolvedTokenValues()` 返回解析后的全局 token 字典。`IThemeContext.Token.Get(name)` 可读取 token 并提供回退值；定义组件样式时，`IThemeContext.Token.CssVar(name)` 会返回对应的 CSS 变量表达式。
 
+关于基于对象、可读取主题 token 的 C# 样式，请参见 [AntDesign Styles API](/docs/styles)，其中介绍了 `CreateStyles`、嵌套选择器、生成的 class 名和 `StyleSheetResult`。
+
 ### 静态渲染时导出 token
 
 `IStaticStyleExporter` 服务可导出作用域 token 和组件 token CSS，并可选生成 `<style>` 标签。需要一起输出应用自己的静态样式时，可设置 `StaticCss`：

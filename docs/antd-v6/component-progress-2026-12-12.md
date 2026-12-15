@@ -338,6 +338,12 @@
 - 对齐 React 6.7.3 Form `variant`（5.13.0）：Form 默认 outlined，并将变体级联给 Input、InputNumber、Select、TreeSelect、Cascader、DatePicker、Mentions、AutoComplete 与 OTP；控件显式 Variant 优先，旧 Bordered=false 仍映射为 borderless。Form 文档 demo 改为实际设置 Form.Variant，移除原先用于模拟变体的 CSS。
 - Form 定向回归 136/136，CreateStyles 定向测试 7/7，Docs WebApp net11 Debug 构建成功。API 映射将 Form `variant → Variant` 记为 exact。重启实际运行的 5945 WebApp 后用 Chrome 检查 Variant demo：默认 filled 下 Input、InputNumber、Select、DatePicker 均含 filled 类，显式 underlined 的 Input 保持 underlined。
 
+## FormItem ValidateDebounce 与 AntDesign Styles API 文档
+
+- FormItem 新增 `ValidateDebounce`（React 5.9.0），字段变更时延迟规则校验，并取消同字段过期任务；表单提交仍立即校验。中英文 API 文档与 demo 已补齐。
+- 新增中英文 AntDesign Styles 文档，覆盖 `IStyleFactory.CreateStyles`、`StyleContext`、`CssStyleRule`、`StyleDeclaration`、`StyleSheetResult` 和 `Cx`，并从主题定制页加入链接。
+- 文档明确记录当前边界：`CreateStyles` 仍在方法调用时编译匿名对象，StyleGen 尚未将这些 C# 定义提取为构建阶段 CSS 静态文件。此项与用户要求的静态文件生成能力不等价，需在生成器侧继续实现；不能把 `<style>` 运行时注入称作已完成。
+
 ## Tag Semantic DOM 回调
 
 - 按 React 6.7.3 `TagProps` 与 `CheckableTagGroupProps` 类型补齐 `ClassNamesFunc`、`StylesFunc`。回调接收当前 Blazor 组件实例，返回值覆盖对应静态字典；Tag 的 `root/icon/content/close` 和分组的 `root/item` 均读取回调结果。Card 的同类回调已存在，本次修正映射说明，避免清单误报为静态字典独有。

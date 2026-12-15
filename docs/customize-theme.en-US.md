@@ -177,6 +177,8 @@ For values used by your own CSS, read the scoped CSS variable so nested themes c
 
 For C# code, `ThemeConfig.GetResolvedTokenValues()` returns the resolved global token dictionary. `IThemeContext.Token.Get(name)` reads a token with a fallback, and `IThemeContext.Token.CssVar(name)` returns its CSS-variable expression when defining component styles.
 
+For object-based, theme-aware CSS in C#, see the [AntDesign Styles API](/docs/styles), including `CreateStyles`, nested selectors, generated class names, and `StyleSheetResult`.
+
 ### Export tokens for static rendering
 
 The `IStaticStyleExporter` service exports scoped token and component-token CSS, with an optional `<style>` tag. Pass application-owned static styles in `StaticCss` when they should be emitted together:
