@@ -28,6 +28,7 @@
   "app.demo.code.show": "Show code",
   "app.demo.code.hide": "Hide code",
   "app.demo.compiling": "Loading compiler and compiling demo...",
+  "app.demo.editor-loading": "Loading code editor...",
   "app.demo.codepen": "Open in CodePen",
   "app.demo.codesandbox": "Open in CodeSandbox",
   "app.demo.stackblitz": "Open in Stackblitz",

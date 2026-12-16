@@ -11,15 +11,22 @@
     </Alert>
 }
 
-@if (!_loaded)
-{
-    <div class="highlight">
-        <HighlightedCode Code="@Value" CanLoad Language="html"></HighlightedCode>
-    </div>
-}
-
 <Spin Spinning="@_loading" Tip="@Localizer["app.demo.compiling"]">
-    <Monaco Value=@_source Language="@_language" ValueChanged=@OnValueChanged @ref="@_monaco" OnLoaded="OnLoaded" />
+    <div class="code-view-editor" style="position: relative; min-height: 500px;">
+        @if (!_loaded)
+        {
+            <div class="code-view-loading" role="status" aria-live="polite" style="display: flex; align-items: center; gap: 8px; padding: 6px 12px; color: #8c8c8c; font-size: 12px;">
+                <Icon Type="@IconType.Outline.Loading" Spin />
+                <span>@Localizer["app.demo.editor-loading"]</span>
+            </div>
+            <div class="highlight code-view-source" style="min-height: 460px; overflow: auto;">
+                <HighlightedCode Code="@Value" CanLoad Language="html"></HighlightedCode>
+            </div>
+        }
+        <div class="code-view-monaco" style="position: absolute; inset: 0; visibility: @(_loaded ? "visible" : "hidden");">
+            <Monaco Value=@_source Language="@_language" ValueChanged=@OnValueChanged @ref="@_monaco" OnLoaded="OnLoaded" />
+        </div>
+    </div>
 </Spin>
 
 @code {
