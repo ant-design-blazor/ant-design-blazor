@@ -60,6 +60,9 @@
 #if ANTDESIGN_WASM_AOT
         if (!isHome)
         {
+            // Pages has chart demo component references. Load its dependency before the
+            // Router reflects over the page assembly to build the route table.
+            Assembly.Load("AntDesign.Charts");
             pagesAssembly ??= Assembly.Load("AntDesign.Docs.Pages");
             var chartAssembly = AppDomain.CurrentDomain.GetAssemblies()
                 .FirstOrDefault(assembly => assembly.GetName().Name == "AntDesign.Charts");
@@ -80,17 +83,7 @@
             var assemblyNames = new List<string>
             {
                 "AntDesign.Docs.Pages.dll",
-                "System.Runtime.Numerics.dll", "System.ComponentModel.Annotations.dll",
-                "Microsoft.AspNetCore.Components.Forms.dll", "System.Drawing.Primitives.dll",
-                "System.IO.Compression.dll", "System.IO.MemoryMappedFiles.dll",
-                "System.Linq.Queryable.dll", "System.Threading.Tasks.Parallel.dll",
-                "System.Diagnostics.TraceSource.dll", "System.Security.Claims.dll",
-                "System.Web.HttpUtility.dll", "System.Runtime.Serialization.Formatters.dll",
-                "System.Runtime.Serialization.Primitives.dll", "System.Transactions.Local.dll",
-                "System.Xml.XPath.XDocument.dll", "System.Xml.ReaderWriter.dll",
-                "System.Xml.XDocument.dll", "System.Xml.Linq.dll",
-                "System.Diagnostics.Tracing.dll", "System.Diagnostics.StackTrace.dll",
-                "Microsoft.Extensions.Validation.dll"
+                "AntDesign.Charts.dll"
             };
             var loadedAssemblyNames = AppDomain.CurrentDomain.GetAssemblies()
                 .Select(assembly => assembly.GetName().Name + ".dll")

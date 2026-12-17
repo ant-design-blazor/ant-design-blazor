@@ -69,9 +69,24 @@ namespace AntDesign.TableModels.JsonConverters
             {
                 return new QueryModelConverterInner<object>();
             }
-            throw new NotSupportedException($"Register the closed query model type '{typeToConvert}' with {nameof(Register)} for trimming and Native AOT.");
+#if NET8_0_OR_GREATER
+            if (!JsonSerializer.IsReflectionEnabledByDefault)
+            {
+                throw new NotSupportedException($"Register the closed query model type '{typeToConvert}' with {nameof(Register)} for trimming and Native AOT.");
+            }
 #endif
-#if !NET6_0_OR_GREATER
+#endif
+            return CreateReflectionConverter(typeToConvert);
+        }
+
+#if NET6_0_OR_GREATER
+        [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The reflection converter factory preserves the legacy JIT behavior. Native AOT callers register closed query model converters.")]
+        [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2055", Justification = "The reflection converter factory preserves the legacy JIT behavior. Native AOT callers register closed query model converters.")]
+        [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2067", Justification = "The reflection converter factory preserves the legacy JIT behavior. Native AOT callers register closed query model converters.")]
+        [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Aot", "IL3050", Justification = "The reflection converter factory preserves the legacy JIT behavior. Native AOT callers register closed query model converters.")]
+#endif
+        private static JsonConverter CreateReflectionConverter(Type typeToConvert)
+        {
             Type converterType;
             if (typeToConvert.IsGenericType)
             {
@@ -84,12 +99,14 @@ namespace AntDesign.TableModels.JsonConverters
             }
             
             return (JsonConverter)Activator.CreateInstance(converterType);
-#endif
         }
 
         private class QueryModelConverterInner<T> : JsonConverter<QueryModel>
         {
-#if !NET6_0_OR_GREATER
+#if NET6_0_OR_GREATER
+            [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Assembly-qualified type resolution remains for JIT compatibility. Trimmed and Native AOT callers register each closed sort and filter model with generated metadata.")]
+            [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2057", Justification = "Assembly-qualified type resolution remains for JIT compatibility. Trimmed and Native AOT callers register each closed sort and filter model with generated metadata.")]
+#endif
             private Type ResolveType(string typeFullName)
             {
                 try
@@ -125,7 +142,6 @@ namespace AntDesign.TableModels.JsonConverters
                     return null;
                 }
             }
-#endif
 
             public override QueryModel Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
             {
@@ -287,6 +303,8 @@ namespace AntDesign.TableModels.JsonConverters
                 writer.WriteEndObject();
             }
 
+            [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The reflection fallback preserves JIT compatibility when reflection JSON is enabled. AOT callers register closed sort models with generated metadata.")]
+            [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Aot", "IL3050", Justification = "The reflection fallback preserves JIT compatibility when reflection JSON is enabled. AOT callers register closed sort models with generated metadata.")]
             private ITableSortModel DeserializeSortModel(string typeFullName, string json, JsonSerializerOptions options)
             {
 #if NET6_0_OR_GREATER || NETSTANDARD2_1
@@ -295,17 +313,21 @@ namespace AntDesign.TableModels.JsonConverters
                     return registeredReader(json);
                 }
 #endif
-#if NET6_0_OR_GREATER
-                throw new NotSupportedException($"Register sort model '{typeFullName}' with {nameof(RegisterSortModel)} and generated JSON metadata for trimming and Native AOT.");
-#else
+#if NET8_0_OR_GREATER
+                if (!JsonSerializer.IsReflectionEnabledByDefault)
+                {
+                    throw new NotSupportedException($"Register sort model '{typeFullName}' with {nameof(RegisterSortModel)} and generated JSON metadata for trimming and Native AOT.");
+                }
+#endif
                 var type = string.IsNullOrEmpty(typeFullName) ? null : ResolveType(typeFullName);
                 var modelType = type == null
                     ? typeof(SortModel<T>)
                     : type.IsGenericTypeDefinition ? type.MakeGenericType(typeof(T)) : type;
                 return (ITableSortModel)JsonSerializer.Deserialize(json, modelType, options);
-#endif
             }
 
+            [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The reflection fallback preserves JIT compatibility when reflection JSON is enabled. AOT callers register closed filter models with generated metadata.")]
+            [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Aot", "IL3050", Justification = "The reflection fallback preserves JIT compatibility when reflection JSON is enabled. AOT callers register closed filter models with generated metadata.")]
             private ITableFilterModel DeserializeFilterModel(string typeFullName, string json, JsonSerializerOptions options)
             {
 #if NET6_0_OR_GREATER || NETSTANDARD2_1
@@ -314,17 +336,21 @@ namespace AntDesign.TableModels.JsonConverters
                     return registeredReader(json);
                 }
 #endif
-#if NET6_0_OR_GREATER
-                throw new NotSupportedException($"Register filter model '{typeFullName}' with {nameof(RegisterFilterModel)} and generated JSON metadata for trimming and Native AOT.");
-#else
+#if NET8_0_OR_GREATER
+                if (!JsonSerializer.IsReflectionEnabledByDefault)
+                {
+                    throw new NotSupportedException($"Register filter model '{typeFullName}' with {nameof(RegisterFilterModel)} and generated JSON metadata for trimming and Native AOT.");
+                }
+#endif
                 var type = string.IsNullOrEmpty(typeFullName) ? null : ResolveType(typeFullName);
                 var modelType = type == null
                     ? typeof(FilterModel<T>)
                     : type.IsGenericTypeDefinition ? type.MakeGenericType(typeof(T)) : type;
                 return (ITableFilterModel)JsonSerializer.Deserialize(json, modelType, options);
-#endif
             }
 
+            [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The reflection fallback preserves JIT compatibility when reflection JSON is enabled. AOT callers register closed sort models with generated metadata.")]
+            [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Aot", "IL3050", Justification = "The reflection fallback preserves JIT compatibility when reflection JSON is enabled. AOT callers register closed sort models with generated metadata.")]
             private string SerializeSortModel(ITableSortModel model, string typeFullName, JsonSerializerOptions options)
             {
 #if NET6_0_OR_GREATER || NETSTANDARD2_1
@@ -333,13 +359,17 @@ namespace AntDesign.TableModels.JsonConverters
                     return registeredWriter(model);
                 }
 #endif
-#if NET6_0_OR_GREATER
-                throw new NotSupportedException($"Register sort model '{typeFullName}' with {nameof(RegisterSortModel)} and generated JSON metadata for trimming and Native AOT.");
-#else
-                return JsonSerializer.Serialize(model, model.GetType(), options);
+#if NET8_0_OR_GREATER
+                if (!JsonSerializer.IsReflectionEnabledByDefault)
+                {
+                    throw new NotSupportedException($"Register sort model '{typeFullName}' with {nameof(RegisterSortModel)} and generated JSON metadata for trimming and Native AOT.");
+                }
 #endif
+                return JsonSerializer.Serialize(model, model.GetType(), options);
             }
 
+            [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The reflection fallback preserves JIT compatibility when reflection JSON is enabled. AOT callers register closed filter models with generated metadata.")]
+            [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Aot", "IL3050", Justification = "The reflection fallback preserves JIT compatibility when reflection JSON is enabled. AOT callers register closed filter models with generated metadata.")]
             private string SerializeFilterModel(ITableFilterModel model, string typeFullName, JsonSerializerOptions options)
             {
 #if NET6_0_OR_GREATER || NETSTANDARD2_1
@@ -348,11 +378,13 @@ namespace AntDesign.TableModels.JsonConverters
                     return registeredWriter(model);
                 }
 #endif
-#if NET6_0_OR_GREATER
-                throw new NotSupportedException($"Register filter model '{typeFullName}' with {nameof(RegisterFilterModel)} and generated JSON metadata for trimming and Native AOT.");
-#else
-                return JsonSerializer.Serialize(model, model.GetType(), options);
+#if NET8_0_OR_GREATER
+                if (!JsonSerializer.IsReflectionEnabledByDefault)
+                {
+                    throw new NotSupportedException($"Register filter model '{typeFullName}' with {nameof(RegisterFilterModel)} and generated JSON metadata for trimming and Native AOT.");
+                }
 #endif
+                return JsonSerializer.Serialize(model, model.GetType(), options);
             }
         }
     }

@@ -30,7 +30,6 @@
     <BlazorWebAssemblyLazyLoad Include="Microsoft.CodeAnalysis.Razor.dll" />
     <BlazorWebAssemblyLazyLoad Include="AntDesign.Docs.Pages.dll" Condition="'$(EnableAOT)' != 'true'" />
     <BlazorWebAssemblyLazyLoad Include="AntDesign.Charts.dll" Condition="'$(EnableAOT)' != 'true'" />
-    <BlazorWebAssemblyLazyLoad Include="System.ComponentModel.Annotations.dll" Condition="'$(EnableAOT)' != 'true'" />
   </ItemGroup>
 
   <ItemGroup>
@@ -45,6 +44,30 @@
     <TrimmerRootAssembly Include="System.Collections.Immutable" />
     <TrimmerRootAssembly Include="System.Memory" />
     <TrimmerRootAssembly Include="AntDesign.Docs.Compiler" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(EnableAOT)' != 'true'">
+    <!-- These framework assemblies are loaded with the component pages by Routes.razor. -->
+    <TrimmerRootAssembly Include="System.Runtime.Numerics" />
+    <TrimmerRootAssembly Include="Microsoft.AspNetCore.Components.Forms" />
+    <TrimmerRootAssembly Include="System.Drawing.Primitives" />
+    <TrimmerRootAssembly Include="System.IO.Compression" />
+    <TrimmerRootAssembly Include="System.IO.MemoryMappedFiles" />
+    <TrimmerRootAssembly Include="System.Linq.Queryable" />
+    <TrimmerRootAssembly Include="System.Threading.Tasks.Parallel" />
+    <TrimmerRootAssembly Include="System.Diagnostics.TraceSource" />
+    <TrimmerRootAssembly Include="System.Security.Claims" />
+    <TrimmerRootAssembly Include="System.Web.HttpUtility" />
+    <TrimmerRootAssembly Include="System.Runtime.Serialization.Formatters" />
+    <TrimmerRootAssembly Include="System.Runtime.Serialization.Primitives" />
+    <TrimmerRootAssembly Include="System.Transactions.Local" />
+    <TrimmerRootAssembly Include="System.Xml.XPath.XDocument" />
+    <TrimmerRootAssembly Include="System.Xml.ReaderWriter" />
+    <TrimmerRootAssembly Include="System.Xml.XDocument" />
+    <TrimmerRootAssembly Include="System.Xml.Linq" />
+    <TrimmerRootAssembly Include="System.Diagnostics.Tracing" />
+    <TrimmerRootAssembly Include="System.Diagnostics.StackTrace" />
+    <TrimmerRootAssembly Include="Microsoft.Extensions.Validation" />
   </ItemGroup>
 
   <ItemGroup>
