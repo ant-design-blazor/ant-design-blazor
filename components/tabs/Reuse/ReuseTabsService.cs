@@ -7,6 +7,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+#if NET6_0_OR_GREATER
+using System.Diagnostics.CodeAnalysis;
+#endif
 using Microsoft.AspNetCore.Components;
 
 namespace AntDesign
@@ -326,7 +329,7 @@ namespace AntDesign
 
             if (ReuseTabsPageRegistry.TryGet(pageType, out var options))
             {
-                pageItem.Title ??= options.Title?.ToRenderFragment();
+                pageItem.Title ??= (options.TitleFactory?.Invoke() ?? options.Title)?.ToRenderFragment();
                 pageItem.Ignore = options.Ignore;
                 pageItem.Closable = options.Closable;
                 pageItem.Pin = options.Pin;
@@ -446,6 +449,10 @@ namespace AntDesign
             AddPinnedPageItem(pageType, url);
         }
 
+#if NET6_0_OR_GREATER
+        [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Legacy pinned-page title discovery creates a registered page instance to preserve IReuseTabsPage titles. ReuseTabsPageRegistry.Register<TPage> roots registered page members for trimmed applications.")]
+        [UnconditionalSuppressMessage("Trimming", "IL2067", Justification = "Legacy pinned-page title discovery creates a registered page instance to preserve IReuseTabsPage titles. ReuseTabsPageRegistry.Register<TPage> roots registered page members for trimmed applications.")]
+#endif
         private void AddPinnedPageItem(Type pageType, string url)
         {
             if (_pages.Any(p => p.Url == url || (p.Singleton && p.TypeName == pageType.FullName)))
@@ -459,7 +466,8 @@ namespace AntDesign
                 CreatedAt = DateTime.MinValue,
                 TypeName = pageType.FullName
             };
-            GetPageInfo(reuseTabsPageItem, pageType, url, page: null);
+            var page = Activator.CreateInstance(pageType);
+            GetPageInfo(reuseTabsPageItem, pageType, url, page);
             AddPage(reuseTabsPageItem);
         }
 

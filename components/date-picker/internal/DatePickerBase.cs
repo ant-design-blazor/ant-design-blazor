@@ -369,11 +369,14 @@ namespace AntDesign
         /// Function to determine if a provided date should be disabled
         /// </summary>
         [Parameter]
-        public virtual Func<DateTime, DatePickerDisabledDateInfo, bool> DisabledDate { get; set; }
+        public virtual Func<DateTime, bool> DisabledDate { get; set; }
 
-        /// <summary>Legacy single-argument disabled-date callback.</summary>
+        /// <summary>
+        /// Function to determine if a provided date should be disabled, with information about
+        /// the current range selection and picker type.
+        /// </summary>
         [Parameter]
-        public Func<DateTime, bool> DisabledDateLegacy { get; set; }
+        public Func<DateTime, DatePickerDisabledDateInfo, bool> DisabledDateWithInfo { get; set; }
 
         /// <summary>
         /// Function to determine if a hours in a date should be disabled
@@ -1441,8 +1444,8 @@ namespace AntDesign
 
         internal virtual bool IsDisabledDate(DateTime input)
         {
-            var disabledCurrentDate = (DisabledDate?.Invoke(input, new DatePickerDisabledDateInfo(null, Picker)) ?? false)
-                || (DisabledDateLegacy?.Invoke(input) ?? false);
+            var disabledCurrentDate = (DisabledDate?.Invoke(input) ?? false)
+                || (DisabledDateWithInfo?.Invoke(input, new DatePickerDisabledDateInfo(null, Picker)) ?? false);
             if (!disabledCurrentDate)
             {
                 return false;

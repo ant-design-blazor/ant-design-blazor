@@ -25,9 +25,6 @@ namespace AntDesign
         [Parameter]
         public string TypeName
         {
-#if NET6_0_OR_GREATER
-            [RequiresUnreferencedCode("Use ComponentTypeRegistry.Register<TComponent> for trimming and Native AOT compatibility.")]
-#endif
             set
             {
                 if (Type != null) return;
@@ -37,17 +34,26 @@ namespace AntDesign
                     return;
                 }
 
-                _antAssembly ??= Assembly.GetExecutingAssembly();
-                Type componentType =
-                    _antAssembly.GetType($"AntDesign.{value}") ??
-                    _antAssembly.GetType(value) ??
-                    Type.GetType(value);
-                if (componentType == null)
-                {
-                    throw new ArgumentException($"Not found the component with the name \"{value}\"", nameof(TypeName));
-                }
-                Type = componentType;
+                Type = ResolveLegacyType(value);
             }
+        }
+
+#if NET6_0_OR_GREATER
+        [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The legacy name-based resolver is retained for compatibility. Trimmed and Native AOT applications should register component types with ComponentTypeRegistry.")]
+        [UnconditionalSuppressMessage("Trimming", "IL2057", Justification = "The legacy name-based resolver is retained for compatibility. Trimmed and Native AOT applications should register component types with ComponentTypeRegistry.")]
+#endif
+        private static Type ResolveLegacyType(string value)
+        {
+            _antAssembly ??= Assembly.GetExecutingAssembly();
+            Type componentType =
+                _antAssembly.GetType($"AntDesign.{value}") ??
+                _antAssembly.GetType(value) ??
+                Type.GetType(value);
+            if (componentType == null)
+            {
+                throw new ArgumentException($"Not found the component with the name \"{value}\"", nameof(TypeName));
+            }
+            return componentType;
         }
 
         [Parameter(CaptureUnmatchedValues = true)]

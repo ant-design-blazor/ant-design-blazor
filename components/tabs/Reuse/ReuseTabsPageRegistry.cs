@@ -23,9 +23,9 @@ public static class ReuseTabsPageRegistry
     public static void Register<TPage>(string title = null, bool ignore = false, bool closable = true,
 #endif
         bool pin = false, string pinUrl = null, bool keepAlive = true, int order = 999,
-        bool singleton = false, string routeTemplate = null) where TPage : IComponent
+        bool singleton = false, string routeTemplate = null, Func<string> titleFactory = null) where TPage : IComponent
     {
-        Pages[typeof(TPage)] = new PageOptions(title, ignore, closable, pin, pinUrl, keepAlive, order, singleton, routeTemplate);
+        Pages[typeof(TPage)] = new PageOptions(title, ignore, closable, pin, pinUrl, keepAlive, order, singleton, routeTemplate, titleFactory);
         RouteFactories[(typeof(TPage).FullName, typeof(TPage).Assembly.FullName)] = routeValues => new RouteData(typeof(TPage), routeValues);
     }
 
@@ -55,7 +55,7 @@ public static class ReuseTabsPageRegistry
     internal sealed class PageOptions
     {
         internal PageOptions(string title, bool ignore, bool closable, bool pin, string pinUrl,
-            bool keepAlive, int order, bool singleton, string routeTemplate)
+            bool keepAlive, int order, bool singleton, string routeTemplate, Func<string> titleFactory)
         {
             Title = title;
             Ignore = ignore;
@@ -66,6 +66,7 @@ public static class ReuseTabsPageRegistry
             Order = order;
             Singleton = singleton;
             RouteTemplate = routeTemplate;
+            TitleFactory = titleFactory;
         }
 
         internal string Title { get; }
@@ -77,5 +78,6 @@ public static class ReuseTabsPageRegistry
         internal int Order { get; }
         internal bool Singleton { get; }
         internal string RouteTemplate { get; }
+        internal Func<string> TitleFactory { get; }
     }
 }

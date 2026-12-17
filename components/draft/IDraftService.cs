@@ -72,11 +72,11 @@ namespace AntDesign
     /// </summary>
     public interface IDraftServiceJsonMetadata
     {
-        Task SaveDraftAsync<T>(string key, T data, JsonTypeInfo<T> jsonTypeInfo, DraftOptions options = null);
+        Task SaveDraftWithJsonTypeInfoAsync<T>(string key, T data, JsonTypeInfo<T> jsonTypeInfo, DraftOptions options = null);
 
-        Task SaveDraftImmediateAsync<T>(string key, T data, JsonTypeInfo<T> jsonTypeInfo, DraftOptions options = null);
+        Task SaveDraftImmediateWithJsonTypeInfoAsync<T>(string key, T data, JsonTypeInfo<T> jsonTypeInfo, DraftOptions options = null);
 
-        Task<DraftData<T>> LoadDraftAsync<T>(string key, JsonTypeInfo<T> jsonTypeInfo, DraftOptions options = null);
+        Task<DraftData<T>> LoadDraftWithJsonTypeInfoAsync<T>(string key, JsonTypeInfo<T> jsonTypeInfo, DraftOptions options = null);
     }
 
     /// <summary>
@@ -86,17 +86,17 @@ namespace AntDesign
     {
         public static Task SaveDraftAsync<T>(this IDraftService service, string key, T data, JsonTypeInfo<T> jsonTypeInfo, DraftOptions options = null)
         {
-            return GetMetadataService(service).SaveDraftAsync(key, data, jsonTypeInfo, options);
+            return GetMetadataService(service).SaveDraftWithJsonTypeInfoAsync(key, data, jsonTypeInfo, options);
         }
 
         public static Task SaveDraftImmediateAsync<T>(this IDraftService service, string key, T data, JsonTypeInfo<T> jsonTypeInfo, DraftOptions options = null)
         {
-            return GetMetadataService(service).SaveDraftImmediateAsync(key, data, jsonTypeInfo, options);
+            return GetMetadataService(service).SaveDraftImmediateWithJsonTypeInfoAsync(key, data, jsonTypeInfo, options);
         }
 
         public static Task<DraftData<T>> LoadDraftAsync<T>(this IDraftService service, string key, JsonTypeInfo<T> jsonTypeInfo, DraftOptions options = null)
         {
-            return GetMetadataService(service).LoadDraftAsync(key, jsonTypeInfo, options);
+            return GetMetadataService(service).LoadDraftWithJsonTypeInfoAsync(key, jsonTypeInfo, options);
         }
 
         private static IDraftServiceJsonMetadata GetMetadataService(IDraftService service)

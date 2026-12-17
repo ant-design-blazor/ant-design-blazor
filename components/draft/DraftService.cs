@@ -77,7 +77,7 @@ namespace AntDesign
         }
 
 #if NET6_0_OR_GREATER || NETSTANDARD2_1
-        public async Task SaveDraftAsync<T>(string key, T data, JsonTypeInfo<T> jsonTypeInfo, DraftOptions options = null)
+        public async Task SaveDraftWithJsonTypeInfoAsync<T>(string key, T data, JsonTypeInfo<T> jsonTypeInfo, DraftOptions options = null)
         {
             options ??= new DraftOptions { Key = key };
             if (!options.Enabled) return;
@@ -92,7 +92,7 @@ namespace AntDesign
             try
             {
                 await Task.Delay(options.DelayMilliseconds, cts.Token);
-                await SaveDraftImmediateAsync(key, data, jsonTypeInfo, options);
+                await SaveDraftImmediateWithJsonTypeInfoAsync(key, data, jsonTypeInfo, options);
             }
             catch (TaskCanceledException)
             {
@@ -147,7 +147,7 @@ namespace AntDesign
         }
 
 #if NET6_0_OR_GREATER || NETSTANDARD2_1
-        public async Task SaveDraftImmediateAsync<T>(string key, T data, JsonTypeInfo<T> jsonTypeInfo, DraftOptions options = null)
+        public async Task SaveDraftImmediateWithJsonTypeInfoAsync<T>(string key, T data, JsonTypeInfo<T> jsonTypeInfo, DraftOptions options = null)
         {
             options ??= new DraftOptions { Key = key };
             if (!options.Enabled) return;
@@ -212,7 +212,7 @@ namespace AntDesign
         }
 
 #if NET6_0_OR_GREATER || NETSTANDARD2_1
-        public async Task<DraftData<T>> LoadDraftAsync<T>(string key, JsonTypeInfo<T> jsonTypeInfo, DraftOptions options = null)
+        public async Task<DraftData<T>> LoadDraftWithJsonTypeInfoAsync<T>(string key, JsonTypeInfo<T> jsonTypeInfo, DraftOptions options = null)
         {
             options ??= new DraftOptions { Key = key };
             if (!options.Enabled) return null;

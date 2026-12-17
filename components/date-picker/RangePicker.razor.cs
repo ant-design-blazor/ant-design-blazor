@@ -119,9 +119,9 @@ namespace AntDesign
 
         internal override bool IsDisabledDate(DateTime input)
         {
-            return (base.DisabledDateLegacy?.Invoke(input) ?? false)
-                || DisabledDate?.Invoke(input, new DatePickerDisabledDateInfo(GetRangeStartForDisabledDate(), Picker)) == true
-                || (DisabledDate is null && _defaultDisabledDateCheck(input));
+            return DisabledDate?.Invoke(input) == true
+                || DisabledDateWithInfo?.Invoke(input, new DatePickerDisabledDateInfo(GetRangeStartForDisabledDate(), Picker)) == true
+                || _defaultDisabledDateCheck(input);
         }
 
         internal void ResetRangeSelectionContext()

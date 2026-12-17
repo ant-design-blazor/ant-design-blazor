@@ -441,17 +441,34 @@ public class DomEventListener(IJSRuntime jsRuntime, DomEventSubscriptionStore do
         });
     }
 
-#if NET7_0_OR_GREATER
-    [RequiresUnreferencedCode("The event argument type must be preserved for JSON deserialization. Use the overload that accepts JsonTypeInfo<T>.")]
-    [RequiresDynamicCode("JSON deserialization may require runtime code generation. Use the overload that accepts JsonTypeInfo<T>.")]
-#endif
     public void AddEventListenerToFirstChild<T>(object dom, string eventName, Action<T> callback, bool preventDefault = false)
     {
         AddEventListenerToFirstChildInternal<string>(dom, eventName, preventDefault, (e) =>
         {
-            T obj = JsonSerializer.Deserialize<T>(e);
-            callback(obj);
+            callback(DeserializeEventPayload<T>(e));
         });
+    }
+
+#if NET7_0_OR_GREATER
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "This legacy overload uses registered JSON metadata when available and keeps its reflection fallback for source compatibility. AOT callers can register metadata or use the JsonTypeInfo overload.")]
+    [UnconditionalSuppressMessage("Aot", "IL3050", Justification = "This legacy overload uses registered JSON metadata when available and keeps its reflection fallback for source compatibility. AOT callers can register metadata or use the JsonTypeInfo overload.")]
+#endif
+    private static T DeserializeEventPayload<T>(string json)
+    {
+#if NET6_0_OR_GREATER || NETSTANDARD2_1
+        var jsonTypeInfo = DomEventJsonContext.GetTypeInfo<T>();
+        if (jsonTypeInfo != null)
+        {
+            return JsonSerializer.Deserialize(json, jsonTypeInfo);
+        }
+#endif
+#if NET8_0_OR_GREATER
+        if (!JsonSerializer.IsReflectionEnabledByDefault)
+        {
+            throw new NotSupportedException($"No source-generated JSON metadata is registered for DOM event type '{typeof(T)}'. Register it with DomEventJsonTypeInfoRegistry or use the overload that accepts JsonTypeInfo<T>.");
+        }
+#endif
+        return JsonSerializer.Deserialize<T>(json);
     }
 
 #if NET6_0_OR_GREATER || NETSTANDARD2_1

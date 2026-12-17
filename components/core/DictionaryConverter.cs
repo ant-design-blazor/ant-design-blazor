@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -126,9 +127,119 @@ public class DictionaryConverter : JsonConverter<Dictionary<string, object>>
         }
 
 #if NET8_0_OR_GREATER
+        if (value is not IEnumerable)
+        {
+            JsonTypeInfo typeInfo = null;
+            try
+            {
+                typeInfo = options.GetTypeInfo(value.GetType());
+            }
+            catch (NotSupportedException)
+            {
+                // Source-generated options may not contain metadata for this value type.
+            }
+            catch (InvalidOperationException)
+            {
+                // Options without a resolver can still use the primitive and collection fallbacks below.
+            }
+
+            if (typeInfo != null)
+            {
+                JsonSerializer.Serialize(writer, value, typeInfo);
+                return;
+            }
+        }
+#endif
+
+        switch (value)
+        {
+            case string stringValue:
+                writer.WriteStringValue(stringValue);
+                return;
+            case char charValue:
+                writer.WriteStringValue(charValue.ToString());
+                return;
+            case bool boolValue:
+                writer.WriteBooleanValue(boolValue);
+                return;
+            case byte byteValue:
+                writer.WriteNumberValue(byteValue);
+                return;
+            case sbyte sbyteValue:
+                writer.WriteNumberValue(sbyteValue);
+                return;
+            case short shortValue:
+                writer.WriteNumberValue(shortValue);
+                return;
+            case ushort ushortValue:
+                writer.WriteNumberValue(ushortValue);
+                return;
+            case int intValue:
+                writer.WriteNumberValue(intValue);
+                return;
+            case uint uintValue:
+                writer.WriteNumberValue(uintValue);
+                return;
+            case long longValue:
+                writer.WriteNumberValue(longValue);
+                return;
+            case ulong ulongValue:
+                writer.WriteNumberValue(ulongValue);
+                return;
+            case float floatValue:
+                writer.WriteNumberValue(floatValue);
+                return;
+            case double doubleValue:
+                writer.WriteNumberValue(doubleValue);
+                return;
+            case decimal decimalValue:
+                writer.WriteNumberValue(decimalValue);
+                return;
+            case DateTime dateTimeValue:
+                writer.WriteStringValue(dateTimeValue);
+                return;
+            case DateTimeOffset dateTimeOffsetValue:
+                writer.WriteStringValue(dateTimeOffsetValue);
+                return;
+            case Guid guidValue:
+                writer.WriteStringValue(guidValue);
+                return;
+            case byte[] bytes:
+                writer.WriteBase64StringValue(bytes);
+                return;
+            case IDictionary dictionaryValue:
+                WriteDictionary(writer, dictionaryValue, options);
+                return;
+            case IEnumerable enumerableValue:
+                writer.WriteStartArray();
+                foreach (var item in enumerableValue)
+                {
+                    WriteValue(writer, item, options);
+                }
+                writer.WriteEndArray();
+                return;
+        }
+
+#if NET8_0_OR_GREATER
         JsonSerializer.Serialize(writer, value, options.GetTypeInfo(value.GetType()));
 #else
         JsonSerializer.Serialize(writer, value, value.GetType(), options);
 #endif
+    }
+
+    private static void WriteDictionary(Utf8JsonWriter writer, IDictionary value, JsonSerializerOptions options)
+    {
+        writer.WriteStartObject();
+        foreach (DictionaryEntry entry in value)
+        {
+            if (entry.Key is not string key)
+            {
+                throw new JsonException("Dictionary keys must be strings to be written as JSON objects.");
+            }
+
+            writer.WritePropertyName(key);
+            WriteValue(writer, entry.Value, options);
+        }
+        writer.WriteEndObject();
     }
 }
