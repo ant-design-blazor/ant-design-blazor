@@ -5,9 +5,6 @@
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
-#if NET7_0_OR_GREATER
-using System.Runtime.CompilerServices;
-#endif
 #if NET6_0_OR_GREATER || NETSTANDARD2_1
 using System.Text.Json.Serialization.Metadata;
 #endif
@@ -116,12 +113,7 @@ public class DomEventListener(IJSRuntime jsRuntime, DomEventSubscriptionStore do
     private void AddSharedReflection<T>(object dom, string eventName, Action<T> callback, bool preventDefault)
     {
 #if NET8_0_OR_GREATER
-        if (!RuntimeFeature.IsDynamicCodeSupported || !JsonSerializer.IsReflectionEnabledByDefault)
-        {
-            throw new NotSupportedException($"No source-generated JSON metadata is registered for DOM event type '{typeof(T)}'. Register it with DomEventJsonTypeInfoRegistry before calling AddShared.");
-        }
-#elif NET7_0_OR_GREATER
-        if (!RuntimeFeature.IsDynamicCodeSupported)
+        if (!JsonSerializer.IsReflectionEnabledByDefault)
         {
             throw new NotSupportedException($"No source-generated JSON metadata is registered for DOM event type '{typeof(T)}'. Register it with DomEventJsonTypeInfoRegistry before calling AddShared.");
         }
@@ -154,12 +146,7 @@ public class DomEventListener(IJSRuntime jsRuntime, DomEventSubscriptionStore do
     private void AddSharedReflection<T>(object dom, string eventName, Func<T, Task> callback, bool preventDefault)
     {
 #if NET8_0_OR_GREATER
-        if (!RuntimeFeature.IsDynamicCodeSupported || !JsonSerializer.IsReflectionEnabledByDefault)
-        {
-            throw new NotSupportedException($"No source-generated JSON metadata is registered for DOM event type '{typeof(T)}'. Register it with DomEventJsonTypeInfoRegistry before calling AddShared.");
-        }
-#elif NET7_0_OR_GREATER
-        if (!RuntimeFeature.IsDynamicCodeSupported)
+        if (!JsonSerializer.IsReflectionEnabledByDefault)
         {
             throw new NotSupportedException($"No source-generated JSON metadata is registered for DOM event type '{typeof(T)}'. Register it with DomEventJsonTypeInfoRegistry before calling AddShared.");
         }

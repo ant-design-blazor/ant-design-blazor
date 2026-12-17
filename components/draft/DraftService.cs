@@ -6,9 +6,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
-#if NET8_0_OR_GREATER
-using System.Runtime.CompilerServices;
-#endif
 using System.Text;
 using System.Text.Json;
 #if NET6_0_OR_GREATER || NETSTANDARD2_1
@@ -134,7 +131,7 @@ namespace AntDesign
             };
 
 #if NET8_0_OR_GREATER
-            if (!RuntimeFeature.IsDynamicCodeSupported || !JsonSerializer.IsReflectionEnabledByDefault)
+            if (!JsonSerializer.IsReflectionEnabledByDefault)
             {
                 throw new NotSupportedException(
                     $"Draft serialization for '{typeof(T)}' requires source-generated JSON metadata. " +
@@ -188,7 +185,7 @@ namespace AntDesign
             try
             {
 #if NET8_0_OR_GREATER
-                if (!RuntimeFeature.IsDynamicCodeSupported || !JsonSerializer.IsReflectionEnabledByDefault)
+                if (!JsonSerializer.IsReflectionEnabledByDefault)
                 {
                     throw new NotSupportedException(
                         $"Draft deserialization for '{typeof(T)}' requires source-generated JSON metadata. " +

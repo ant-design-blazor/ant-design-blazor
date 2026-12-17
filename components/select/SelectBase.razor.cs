@@ -9,9 +9,6 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
-#if NET8_0_OR_GREATER
-using System.Runtime.CompilerServices;
-#endif
 using System.Linq;
 using System.Text.Json;
 #if NET6_0_OR_GREATER || NETSTANDARD2_1
@@ -982,7 +979,7 @@ namespace AntDesign
             }
 #endif
 #if NET8_0_OR_GREATER
-            if (!RuntimeFeature.IsDynamicCodeSupported || !JsonSerializer.IsReflectionEnabledByDefault)
+            if (!JsonSerializer.IsReflectionEnabledByDefault)
             {
                 throw new InvalidOperationException(
                     $"LabelInValue serialization for '{typeof(TItemValue)}' requires source-generated JSON metadata. " +
@@ -1339,22 +1336,16 @@ namespace AntDesign
                     return (TItemValue)Convert.ChangeType(label, valueType, CultureInfo.InvariantCulture);
             }
 
-#if NET5_0_OR_GREATER
-            if (!System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported)
-            {
-                throw new InvalidOperationException($"Register {nameof(CustomTagLabelToValue)} to convert tag labels for '{valueType}' when using trimming or Native AOT.");
-            }
-#endif
             return (TItemValue)ConvertTagLabelWithTypeDescriptor(typeof(TItemValue), label);
         }
 
 #if NET5_0_OR_GREATER
 #if NET6_0_OR_GREATER
-        [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "This compatibility fallback is reached only when runtime dynamic code is supported; trimmed and Native AOT apps use the built-in conversions or provide CustomTagLabelToValue.")]
+        [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "This reflection fallback is retained for compatibility with custom value types. Native AOT callers can provide CustomTagLabelToValue and must preserve converter members if they use this fallback.")]
 #endif
 #endif
 #if NET6_0_OR_GREATER
-        [UnconditionalSuppressMessage("Trimming", "IL2067", Justification = "The helper is called with typeof(TItemValue), whose SelectBase generic parameter carries DynamicallyAccessedMembers(All); the compatibility path is guarded from Native AOT.")]
+        [UnconditionalSuppressMessage("Trimming", "IL2067", Justification = "The helper is called with typeof(TItemValue), whose SelectBase generic parameter carries DynamicallyAccessedMembers(All). Native AOT callers can use CustomTagLabelToValue instead.")]
 #endif
         private static object ConvertTagLabelWithTypeDescriptor(Type valueType, string label)
             => TypeDescriptor.GetConverter(valueType).ConvertFromInvariantString(label);

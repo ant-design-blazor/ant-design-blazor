@@ -127,6 +127,12 @@ public class DictionaryConverter : JsonConverter<Dictionary<string, object>>
         }
 
 #if NET8_0_OR_GREATER
+        if (JsonSerializer.IsReflectionEnabledByDefault)
+        {
+            JsonSerializer.Serialize(writer, value, options.GetTypeInfo(value.GetType()));
+            return;
+        }
+
         if (value is not IEnumerable)
         {
             JsonTypeInfo typeInfo = null;
@@ -149,6 +155,9 @@ public class DictionaryConverter : JsonConverter<Dictionary<string, object>>
                 return;
             }
         }
+#else
+        JsonSerializer.Serialize(writer, value, value.GetType(), options);
+        return;
 #endif
 
         switch (value)

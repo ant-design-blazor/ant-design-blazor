@@ -134,7 +134,6 @@ namespace AntDesign
 #endif
         {
             var enumName = Enum.GetName(enumType, enumValue);
-            if (enumName == null) return null;
             var fieldInfo = enumType.GetField(enumName);
             return fieldInfo.GetCustomAttribute<DisplayAttribute>(true)?.GetName() ?? enumName;
         }

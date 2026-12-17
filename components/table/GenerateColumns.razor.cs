@@ -88,12 +88,6 @@ namespace AntDesign
             }
             else
             {
-#if NET6_0_OR_GREATER
-                if (!System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported)
-                {
-                    throw new NotSupportedException($"Register the generated column type for '{typeof(TItem)}.{propertyName}' with {nameof(TableColumnTypeRegistry)} before using GenerateColumns with trimming or Native AOT.");
-                }
-#endif
                 var underlyingType = propertyType.GetUnderlyingType();
                 columnType = typeof(Column<>).MakeGenericType(underlyingType);
                 var constructor = columnType.GetConstructor(Type.EmptyTypes);

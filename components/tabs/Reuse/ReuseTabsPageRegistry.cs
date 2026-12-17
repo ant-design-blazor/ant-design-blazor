@@ -23,10 +23,35 @@ public static class ReuseTabsPageRegistry
     public static void Register<TPage>(string title = null, bool ignore = false, bool closable = true,
 #endif
         bool pin = false, string pinUrl = null, bool keepAlive = true, int order = 999,
-        bool singleton = false, string routeTemplate = null, Func<string> titleFactory = null) where TPage : IComponent
+        bool singleton = false, string routeTemplate = null) where TPage : IComponent
     {
-        Pages[typeof(TPage)] = new PageOptions(title, ignore, closable, pin, pinUrl, keepAlive, order, singleton, routeTemplate, titleFactory);
-        RouteFactories[(typeof(TPage).FullName, typeof(TPage).Assembly.FullName)] = routeValues => new RouteData(typeof(TPage), routeValues);
+        RegisterPage(typeof(TPage), title, ignore, closable, pin, pinUrl, keepAlive, order, singleton, routeTemplate, titleFactory: null);
+    }
+
+    /// <summary>
+    /// Registers a page with a title factory for trimmed applications where the title is provided by the page instance.
+    /// </summary>
+#if NETCOREAPP3_1_OR_GREATER
+    public static void RegisterWithTitleFactory<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] TPage>(Func<string> titleFactory,
+#else
+    public static void RegisterWithTitleFactory<TPage>(Func<string> titleFactory,
+#endif
+        string title = null, bool ignore = false, bool closable = true, bool pin = false, string pinUrl = null,
+        bool keepAlive = true, int order = 999, bool singleton = false, string routeTemplate = null) where TPage : IComponent
+    {
+        if (titleFactory == null)
+        {
+            throw new ArgumentNullException(nameof(titleFactory));
+        }
+
+        RegisterPage(typeof(TPage), title, ignore, closable, pin, pinUrl, keepAlive, order, singleton, routeTemplate, titleFactory);
+    }
+
+    private static void RegisterPage(Type pageType, string title, bool ignore, bool closable, bool pin, string pinUrl,
+        bool keepAlive, int order, bool singleton, string routeTemplate, Func<string> titleFactory)
+    {
+        Pages[pageType] = new PageOptions(title, ignore, closable, pin, pinUrl, keepAlive, order, singleton, routeTemplate, titleFactory);
+        RouteFactories[(pageType.FullName, pageType.Assembly.FullName)] = routeValues => new RouteData(pageType, routeValues);
     }
 
     internal static bool TryGet(Type pageType, out PageOptions options) => Pages.TryGetValue(pageType, out options);

@@ -4,6 +4,8 @@
 
 using System;
 using System.Globalization;
+using System.Reflection;
+using System.Runtime.ExceptionServices;
 using System.Text.RegularExpressions;
 
 namespace AntDesign.Core.Helpers;
@@ -36,7 +38,31 @@ internal static class Formatter<T>
             return formattable.ToString(format, CurrentCulture);
         }
 
-        return source.ToString();
+        return FormatUsingLegacyOverload(source, format);
+    }
+
+#if NET6_0_OR_GREATER
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The legacy custom ToString(string) fallback preserves existing formatting behavior. Applications using that fallback in trimmed builds must preserve the method; IFormattable values use the statically analyzable path.")]
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2075", Justification = "The generic source type is caller-defined. The legacy custom ToString(string) fallback preserves existing formatting behavior; IFormattable values use the statically analyzable path.")]
+#endif
+    private static string FormatUsingLegacyOverload(T source, string format)
+    {
+        var sourceType = Nullable.GetUnderlyingType(typeof(T)) ?? typeof(T);
+        var formatMethod = sourceType.GetMethod(nameof(ToString), new[] { typeof(string) });
+        if (formatMethod == null)
+        {
+            return source.ToString();
+        }
+
+        try
+        {
+            return (string)formatMethod.Invoke(source, new object[] { format });
+        }
+        catch (TargetInvocationException exception) when (exception.InnerException != null)
+        {
+            ExceptionDispatchInfo.Capture(exception.InnerException).Throw();
+            throw;
+        }
     }
 }
 

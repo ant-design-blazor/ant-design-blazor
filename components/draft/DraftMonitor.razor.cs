@@ -9,7 +9,6 @@ using System.Text.Json.Serialization.Metadata;
 #endif
 #if NET8_0_OR_GREATER
 using System.Diagnostics.CodeAnalysis;
-using System.Runtime.CompilerServices;
 #endif
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
@@ -352,7 +351,7 @@ namespace AntDesign
             }
 
 #if NET8_0_OR_GREATER
-            if (!RuntimeFeature.IsDynamicCodeSupported || !JsonSerializer.IsReflectionEnabledByDefault)
+            if (!JsonSerializer.IsReflectionEnabledByDefault)
             {
                 throw new InvalidOperationException(
                     $"Draft serialization for '{typeof(TData)}' requires source-generated JSON metadata. " +
