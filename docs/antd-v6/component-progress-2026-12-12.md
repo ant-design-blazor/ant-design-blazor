@@ -1,4 +1,12 @@
-# Blazor v6 组件文档检查进度（更新至 2026-12-13）
+# Blazor v6 组件文档检查进度（更新至 2026-12-17）
+
+## 组件静态 CSS 的实现映射与 Form 字段保留
+
+- 对照 React 6.7.3 的 `zeroRuntime` / `@ant-design/static-style-extract` 文档后确认，目前是 React 官方提取器在构建期从 React 源码生成 CSS，Blazor 包加载这些静态产物；这属于产物和行为层面的映射，不是 Blazor 原生 extractor。Theme Preview 清单记录 React revision `bf7ab6fd4f786344d96bc8b818e14bdb09150522`、提取器 2.1.0 和 CSS-in-JS 2.1.2。Blazor 组件本身不在浏览器运行时生成组件 CSS，因此没有单独的 `ZeroRuntime` 开关。C# `CreateStyles` 仍按调用即时编译，按用户要求不需要每个定义单独输出文件。中英文文档已改为明确区分这些路径。
+- Form 和 FormItem 新增 React `preserve` 对应项，Form 默认为 true，FormItem 可继承或单独覆盖；`Preserve=false` 时字段卸载恢复字段挂载时捕获的值（包括 null 初值），`ClearOnDestroy` 则清空值。新增真实条件卸载 bUnit 回归覆盖修改后恢复初值；FormItem/EditContext 定向回归 27/27 通过。只读或索引路径仍需扩展验证。
+- Form 与 FormItem 新增 React `feedbackIcons` 对应回调。支持表单级继承、字段级覆盖、通过 `FormFeedbackContext` 读取状态/错误/警告，以及用 `FormFeedbackIcon.Hidden` 隐藏内置图标。更新了双语 API 文档和可交互示例，FormItem 定向测试 21/21 通过，文档项目 net11 构建 0 错误。
+- 文档 demo 加载占位已覆盖 `DocDemoView`，常规代码盒继续使用可见区域触发的 Skeleton 懒加载。Notification 按 React 6.7.3 顺序补齐堆叠折叠、自动关闭进度条、自定义进度颜色、语义节点 class/style 示例。堆叠能力之前已在组件中实现，此次补充可交互 demo。Docs net11 Debug/Release 构建均 0 错误，Notification 定向测试 11/11 通过，5945 页面返回 200 且菜单已包含新增示例。
+- 尚待浏览器验证切换主题时实际静态 CSS 文件及 ConfigProvider 作用域变量是否始终一致；Form `preserve=false` 对复杂只读/索引路径的行为也需扩展回归。
 
 ## Segmented 切换
 
@@ -238,7 +246,7 @@
 | Empty | 7 | 有 | 4/4 | 1/1 | 0 | 8 | 已补 API 表 |
 | Flex | 6 | 有 | — | — | 0 | 3 | 逐例核对交互和样式 |
 | FloatButton | 16 | 有 | 11/11 | 2/2 | 0 | 21 | 单体 3/3，分组 8/8。已测点击、悬停与拖拽，待核 RTL、多方向动画及 BackTop 进度环 |
-| Form | 58 | 有 | 6/6 | 1/1 | 10 | 六个语义节点的 class/style 与亮暗高亮已测；labelAlign、scrollToFirstError、Disabled、FormItem 消息动画、Colon/LabelWrap 已定向验证；浏览器动态反转/主题矩阵、字段/规则/实例 API 仍待逐项核对 |
+| Form | 62 | 有 | 6/6 | 1/1 | 10 | 六个语义节点的 class/style 与亮暗高亮已测；Preserve=false、ValidateTrigger、ValidateDebounce、ValidateFirst、OnValuesChange、HtmlFor、MessageVariables、InitialValue/InitialValues 优先级及卸载恢复通过定向测试；仍需核对主题矩阵及字段/规则/实例 API |
 | Grid | 13 | 有 | — | — | 0 | 0 | 逐例核对交互和样式 |
 | Icon | 5 | 有 | — | — | 0 | 0 | 842 项 DOM 已逐一核对，待核暗色对比度及清空性能 |
 | Image | 15 | 有 | 13/13 | 1/1 | 6 | 20 | 已验证本地与全屏相册、切图、缩放、关闭重开。待核事件参数、键盘焦点和 RTL |
@@ -252,7 +260,7 @@
 | Menu | 17 | 有 | 10/10 | 1/1 | 55 | 29 | 横向 10、纵向 12、内嵌 11 个节点均已复测。popup.root 与 popup 同节点。待查受控选中和 RTL |
 | Message | 8 | 有 | 6/6 | 1/1 | 3 | 28 | pauseOnHover 与语义样式、自定义 Icon 已实现并通过定向测试；仍需核对 getContainer、prefixCls、stack 和浏览器动画表现 |
 | Modal | 35 | 有 | 9/9 | 1/1 | 6 | 38 | 复测本地遮罩、关闭重开和滚动锁。待查服务方法与关闭配置 |
-| Notification | 9 | 有 | 11/11 | 1/1 | 7 | 33 | 已实现 maxCount、getContainer、stack 阈值折叠/悬停展开及 showProgress 倒计时；定向测试 17/17、.NET 11 组件构建通过。浏览器堆叠视觉、showProgress 节奏仍待验证 |
+| Notification | 9 | 有 | 11/11 | 1/1 | 7 | 33 | 已实现 maxCount、getContainer、stack 阈值折叠/悬停展开及 showProgress 倒计时；定向测试 17/17、.NET 11 组件构建通过。5945 浏览器确认 6 条通知超阈值后折叠，悬停时 6 条全部展开；展开/收起期间六条通知间距均保持 16px；Show progress 可打开通知且渲染 progress 节点。倒计时节奏与悬停暂停时序仍待量化 |
 | Pagination | 18 | 有 | 2/2 | 1/1 | 12 | 37 | 逐例核对交互和样式 |
 | Popconfirm | 7 | 有 | 6/6 | 1/1 | 1 | 7 | 逐例核对交互和样式 |
 | Popover | 7 | 有 | 5/5 | 1/1 | 2 | 13 | 已验证五处语义覆盖，待核嵌套主题和边界翻转 |
@@ -261,7 +269,7 @@
 | Radio | 29 | 有 | 3/3 | 1/1 | 14 | 29 | 组预览已补，独立项与分组 7/7 语义节点已测；逐例核对其他 API 行为 |
 | Rate | 9 | 有 | — | — | 6 | 6 | 逐例核对交互和样式 |
 | Result | 12 | 有 | 6/6 | 1/1 | 4 | 14 | 逐例核对交互和样式 |
-| Segmented | 10 | 有 | 4/4 | 1/1 | 8 | 24 | 切换与语义高亮已实测 |
+| Segmented | 10 | 有 | 4/4 | 1/1 | 8 | 24 | 切换已测；classNames/styles root、item、label、icon 四节点及回调已测 |
 | Select | 28 | 有 | 10/10 | 1/1 | 24 | 62 | 多选另测 13/13，浅色初始展开已对照。待核其他主题、字体和其余回调 |
 | Skeleton | 10 | 有 | 8/8 | 2/2 | 6 | 7 | 主预览及五类占位元素已测 |
 | Slider | 17 | 有 | 5/5 | 1/1 | 18 | 13 | 复测多段轨道、键盘、拖动和点击。待核嵌套主题和提示配置 |
@@ -365,3 +373,27 @@
 
 - 对照 React Message `ArgsProps` 和全局 `ConfigOptions` 的语义样式函数，在 `MessageConfig` 与 `MessageGlobalConfig` 增加 `ClassNamesFunc` / `StylesFunc`。回调按每条消息的类型与参数生成 `root/wrapper/icon/title` 等 slot；全局结果与消息局部结果合并，局部结果后应用。更新同 key 消息时也替换语义回调。
 - 新增全局+局部回调优先级测试；该测试 1/1、Message/Notification SemanticDomStructure 测试组 10/10 通过。双语 API 表和函数式 demo 已补齐，Docs net11 Release 构建 0 错误。API 抽取将 MessageConfig/MessageGlobalConfig 归属到 Message 后，72 个目标页的 React 映射统计为 exact 1608、alias 133、shape difference 103、missing 1290；源码候选 1907 项中有 754 项尚未匹配，文档 Property 仍有 391 行待定位。尚未取得新 demo 的实际浏览器运行证据。
+
+## 2026-12-18 Form 值变化回调
+
+- Form 增加 `OnValuesChange` 和泛型 `FormValuesChangeEventArgs<TModel>`，返回变更字段与更新后的模型；Form 保留既有 `OnFieldChanged`，Reset 时抑制值变化通知，并忽略值未实际变化的字段通知。参数与事件数据属性按 PublicApi 标记为 6.7.0。双语 API 说明与 Values change demo 已补齐。
+- EditContext 测试覆盖字段值、当前模型、原有 `OnFieldChanged` 同时触发、忽略未变化通知和 Reset；定向测试 2/2 通过。Docs Server net11 Release 构建 0 错误。5945 Development 文档站实际加载 Form 页面；首轮直接跳转时示例仍处于视口外 Skeleton，滚动进入范围后完成懒加载。通过真实输入事件修改 Username，浏览器显示 `Changed: Username = Browser test` 且当前模型更新为 `Browser test / antd@example.com`。仅验证单字段路径，嵌套字段路径和快速连续变更仍需覆盖。
+- 按 React 6.7.3 `FormItemProps`（继承的 `FormItemLabelProps.htmlFor`）增加 `FormItem.HtmlFor`，显式目标优先于从子控件取得的 id；显式 null 可取消关联，省略参数则保留自动推导。API 清单映射为 exact，版本标记 6.7.3。新增双语文档和真实 Input demo。FormItem 定向回归 26/26 通过，Docs Server net11 Release 构建 0 错误。5945 浏览器验证自定义关联 `label[for="account-email"]` 指向 `input#account-email`，第二个显式 null 的 label 没有 `for` 属性。
+- 用当前 C# 源码重抽 API 清单并重生成 React-first 映射：72 个目标组件有映射，React 3039 个候选属性，Blazor 侧 3207 个参数/回调；映射状态为 exact 1616、alias 133、shape difference 103、missing 1282。映射统计包含内部声明，不等同于 72 页文档缺口计数。React baseline 仍固定于 6.7.3；本轮未以不同工作副本重写组件级 worklist。
+
+## 文档站、Form 校验及 Notification 动画浏览器回归
+
+- 5945 曾以 Release 环境直接运行未发布的 WebApp，缺少开发静态资源清单，导致 CSS、Blazor 脚本等请求失败并呈现无样式页面。改用 `ASPNETCORE_ENVIRONMENT=Development` 运行 Release 构建后，`antd-v6/light.css`、`component-parity.css`、`docs-layout.css` 和 `_framework/blazor.web.js` 均返回正确资源类型；首页渐变 Hero、标题、按钮和 Notification 页面卡片、导航样式在浏览器恢复。5945 保持运行并留有文档页供人工检查。
+- 5945 必须在 Development 环境加载 RCL 静态资源清单；Release 直接启动会漏掉文档静态资源。用 Chrome 验证修正后的启动命令后，文档 CSS、组件 JS 均返回成功，Blazor Server circuit 正常连接。
+- Form 的 `ValidateTrigger` 浏览器演示已进入交互态：Field A 输入超长值后未即时提示，失焦后显示错误；Field B 输入后立即检查仍无新错误，等待 1.2 秒后显示 debounce 错误。对应 FormItem/EditContext 定向回归 27/27 通过。
+- Notification 浏览器检查实际打开 6 条持久通知，DOM 显示阈值以上条目的透明度为 0，悬停后根节点出现 `ant-notification-stack-expanded` 与 `ant-notification-list-hovered`，全部 6 条透明度变为 1。展开/收起 transform 动画期间按当前可视高度逐帧重算 stack offset；在 0、50、100、180、260、340 ms 采样，六条 notice 的相邻间距始终为 16 px。Show progress 示例弹出通知并渲染 `.ant-notification-notice-progress`。倒计时进度变化速率及暂停/继续时序仍待量化。
+- Drawer 关闭时保留面板和遮罩直到 `AfterOpenChange(false)`，DrawerService 不再用与组件过渡不同步的固定 300ms 定时器提前移除节点；中断关闭并重新打开时，容器也会检查最新 Visible 状态，避免清理新打开的实例。关闭过渡期间 overlay 根节点裁切视口外的滑动内容以阻止水平滚动条，遮罩同步淡出。Drawer net11 定向回归 60/60；5945 Chrome 实测右侧面板在 45–270ms 连续滑出、约 315ms 到位，遮罩透明度同步从 0.89 降至 0，过渡期间 document 宽度始终等于 viewport（1291px）。
+- Modal 点击原点动画对照 React 6.7.3：在 JS 文档捕获阶段记录短期 pageX/pageY；每个 Dialog 实例在开启时独立读取并保存到自己的字段，显式 `MousePosition` 优先，离场期间沿用同一原点。考虑 Blazor Server 事件与渲染往返，将可用窗口设为 1 秒（React 客户端原版为 100ms）。modalHelper 的坐标/过期 JS 测试 2/2 通过，Modal 定向 net11 测试 15/15 通过，组件 net11 Release 构建 0 错误。5945 Chrome 实测打开变换矩阵从 0.2 逐步到 0.997；收起从 0.993 逐步到 0.278，原点始终为点击坐标 `399px 636px`，约 240ms 后隐藏。连续打开三个 Modal 时，三个实例各自保留 `399px 636px`、`812px 935px`、`454px 878px`，确认同屏实例不会覆盖对方的动画原点；另加双实例 MousePosition 回归测试。浏览器页面留在 Modal 文档，所有示例弹窗已关闭。
+- FormItem 新增 React `messageVariables`（4.7.0）：自定义占位符用于 `FormValidateErrorMessages` 与规则消息，`label` 变量可覆盖 FormItem 标签；数组默认字段和对象子字段校验继承同一变量映射。测试覆盖 Form 全局 Required 模板中的自定义占位符及 label 覆盖，定向 net11 测试 1/1；Docs Server net11 Release 构建和组件 net8 Release 构建成功。5945 浏览器实际点击新 demo 的 Validate，显示 `Account name is required`。API 映射 exact 增至 1617，missing 降至 1281。netstandard2.1 全组件构建当前因既有 Table OneOf、EditorRequired、IReadOnlySet 与 IJSObjectReference 编译错误失败，错误不涉及本次 Form 改动；需要作为独立兼容性问题跟进。
+- FormItem 补齐 React `initialValue`（4.2.0）：当绑定模型字段为空/默认值时采用项级值，模型中已有值优先；初始化值同时成为 `Preserve=false` 移除时的恢复值。测试覆盖空字符串回退、现有模型值优先以及移除恢复，FormItem 定向 net11 测试 33/33；双语 API 行、版本标记与真实绑定 demo 已补。Docs Server net11 Release 构建成功。5945 Chrome 实测 demo 输入分别为 `Initial value from FormItem` 与 `antd@example.com`，确认 fallback 与模型优先级；API 映射 exact 增至 1618，missing 降至 1280。
+- Form 增加 React `initialValues` 对应参数（4.0.0）：仅在未传 `Model` 时作为实际绑定模型；两者同时传入则 `Model` 优先，延续 Blazor 的模型编辑语义。回归同时检查表单模型引用与 Input 实际值；定向 net11 测试 1/1 通过。补双语 API 行及 demo，5945 浏览器确认 InitialValues-only 表单值为 `Initial value`，Model+InitialValues 表单值为 `Model value`。从源码重抽并重生成映射后，initialValues 标记 alias；整体映射 exact 1619、alias 133、shape difference 103、missing 1279。Docs Server net11 Release 构建 0 错误。
+- FormItem 增加 `ValidateFirst`：true 在首条失败规则后停止执行；`parallel` 会执行全部同步规则，再按声明顺序仅显示第一条错误。React 并行异步校验在 Blazor `FormValidationRule.Validator` 上没有一对一异步语义，已在 API 映射和双语文档明确记录。回归分别验证默认收集全部、true 只执行首条、parallel 执行全部且只返回首错；net11 定向测试通过 1/1。新增真实表单 demo。StyleGen 重抽后映射为 1620 exact、133 alias、104 shape difference、1278 missing；有效文档 API 未定位从 375 降至 374。Docs Server net11 Release 构建 0 错误。5945 浏览器点击两个 Validate 按钮复验：默认模式呈现两条规则错误，true 模式只呈现第一条。
+- Modal 多实例状态补充组件入口回归：同时渲染两个 `<Modal>`，分别传入不同 `MousePosition`，检查各自 `.ant-modal` 的 `transform-origin` 仍为对应坐标；net11 定向测试 1/1 通过。动画状态保存在每个 Dialog 实例，不使用共享静态字段；先前 5945 浏览器也验证过三个同时打开的 Modal 保留不同点击原点，开合动画使用各自捕获的原点。
+- ModalService 并行实例回归：同时创建两个服务 Modal，关闭第一个后检查第二个的 wrap 仍显示且 DOM 未被移除。定向 net11 测试 1/1 通过，覆盖多个同事/服务调用同时打开 Modal 的隔离行为。
+- Segmented 补齐 React 6.7.3 `classNames` 与 `styles`：映射至 root、item、label、icon 四个实际节点，并增加接收当前 Segmented 实例的 `ClassNamesFunc` / `StylesFunc`。中英文 API 行和 Semantic Styles 示例已补，API worklist 两条同名缺口结清；净待定位行由 374 降到 372。重新抽取映射后为 1622 exact、133 alias、106 shape difference、1276 missing。Segmented net11 定向测试 6/6，文档 Server net11 Release 构建成功；5945 浏览器确认四节点 class/style 输出正确，并通过点击交互切换到 Stable。
+- 浏览器回归通过实际本地文档站验证；没有提交代码。本次不将样式资源修复视为组件主题或 72 页视觉验收的替代。

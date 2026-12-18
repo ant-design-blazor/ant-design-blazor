@@ -1,4 +1,19 @@
 /* Component rules kept outside the generated theme snapshots so their behavior stays token-driven. */
+
+/* Keep translated drawers inside their overlay root while the leave motion runs. */
+.ant-drawer {
+  overflow: clip;
+}
+
+.ant-drawer .ant-drawer-mask {
+  opacity: 1;
+  transition: opacity var(--ant-motion-duration-slow);
+}
+
+.ant-drawer .ant-drawer-mask-leave {
+  opacity: 0;
+  pointer-events: none;
+}
 /* Empty SVG layout is explicit because the documentation shell does not load
    legacy CSS; the Simple illustration also needs fallback fill/stroke colors. */
 .ant-empty-image > svg {

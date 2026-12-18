@@ -13,4 +13,40 @@
         // Decorative SVGs may be hidden, but focusable nodes must remain exposed.
         Assert.Empty(cut.FindAll("[aria-hidden='true']:not(svg)"));
     }
+
+    [Fact]
+    public void Dialogs_KeepTheirOwnAnimationOrigin()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var firstOrigin = new ModalMousePosition { X = 120, Y = 240 };
+        var secondOrigin = new ModalMousePosition { X = 640, Y = 480 };
+
+        var cut = Render(@<div>
+            <Dialog Visible="true" Config="@(new DialogOptions { MousePosition = firstOrigin })" />
+            <Dialog Visible="true" Config="@(new DialogOptions { MousePosition = secondOrigin })" />
+        </div>);
+
+        var dialogs = cut.FindAll(".ant-modal");
+        Assert.Equal(2, dialogs.Count);
+        Assert.Contains("transform-origin: 120px 240px", dialogs[0].GetAttribute("style"));
+        Assert.Contains("transform-origin: 640px 480px", dialogs[1].GetAttribute("style"));
+    }
+
+    [Fact]
+    public void ModalInstances_KeepTheirOwnAnimationOrigin()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var firstOrigin = new ModalMousePosition { X = 120, Y = 240 };
+        var secondOrigin = new ModalMousePosition { X = 640, Y = 480 };
+
+        var cut = Render(@<div>
+            <Modal Visible="true" MousePosition="@firstOrigin" Title="First modal" />
+            <Modal Visible="true" MousePosition="@secondOrigin" Title="Second modal" />
+        </div>);
+
+        var dialogs = cut.FindAll(".ant-modal");
+        Assert.Equal(2, dialogs.Count);
+        Assert.Contains("transform-origin: 120px 240px", dialogs[0].GetAttribute("style"));
+        Assert.Contains("transform-origin: 640px 480px", dialogs[1].GetAttribute("style"));
+    }
 }

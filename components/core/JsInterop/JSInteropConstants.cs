@@ -129,6 +129,7 @@ namespace AntDesign
 
         public static string FocusDialog => ModalComponentHelper.FocusDialog;
         public static string DestroyAllDialog => ModalComponentHelper.DestroyAllDialog;
+        public static string GetRecentClickPosition => ModalComponentHelper.GetRecentClickPosition;
         public static string EnableDraggable => $"{FUNC_PREFIX}enableDraggable";
         public static string DisableDraggable => $"{FUNC_PREFIX}disableDraggable";
         public static string ResetModalPosition => $"{FUNC_PREFIX}resetModalPosition";
@@ -273,6 +274,7 @@ namespace AntDesign
         public static class NotificationComponentHelper
         {
             private const string FUNC_PREFIX = JSInteropConstants.FUNC_PREFIX + "notificationHelper.";
+            public static string StartEnterAnimation => $"{FUNC_PREFIX}startEnterAnimation";
             public static string UpdateStackPosition => $"{FUNC_PREFIX}updateStackPosition";
         }
 
@@ -309,6 +311,7 @@ namespace AntDesign
             private const string FUNC_PREFIX = JSInteropConstants.FUNC_PREFIX + "modalHelper.";
             public static string FocusDialog => $"{FUNC_PREFIX}focusDialog";
             public static string DestroyAllDialog => $"{FUNC_PREFIX}destroyAllDialog";
+            public static string GetRecentClickPosition => $"{FUNC_PREFIX}getRecentClickPosition";
             public static string EnableDraggable => $"{FUNC_PREFIX}enableDraggable";
             public static string DisableDraggable => $"{FUNC_PREFIX}disableDraggable";
             public static string ResetModalPosition => $"{FUNC_PREFIX}resetModalPosition";

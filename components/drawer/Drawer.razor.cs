@@ -267,10 +267,12 @@ namespace AntDesign
                 if (_isOpen && !value)
                 {
                     _status = ComponentStatus.Closing;
+                    _leaving = true;
                 }
                 else if (!_isOpen && value)
                 {
                     _status = ComponentStatus.Opening;
+                    _leaving = false;
                 }
                 _isOpen = value;
             }

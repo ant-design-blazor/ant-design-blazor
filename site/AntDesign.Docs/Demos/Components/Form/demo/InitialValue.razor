@@ -1,0 +1,20 @@
+<Form TModel="AccountModel" Model="@_model" Layout="FormLayout.Vertical">
+    <FormItem Name="Username" Label="Item fallback" InitialValue="@_itemInitial">
+        <Input @bind-Value="context.Username" />
+    </FormItem>
+    <FormItem Name="Email" Label="Model value wins" InitialValue="@_ignoredInitial">
+        <Input @bind-Value="context.Email" />
+    </FormItem>
+</Form>
+
+@code {
+    private readonly AccountModel _model = new() { Email = "antd@example.com" };
+    private readonly string _itemInitial = "Initial value from FormItem";
+    private readonly string _ignoredInitial = "This value is ignored";
+
+    private sealed class AccountModel
+    {
+        public string Username { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+    }
+}

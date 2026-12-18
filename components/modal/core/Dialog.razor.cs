@@ -9,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.JSInterop;
 
 namespace AntDesign
 {
@@ -70,6 +71,7 @@ namespace AntDesign
 
         private bool _resizing;
         private bool _afterFirstRender;
+        private ModalMousePosition _animationMousePosition;
 
 #pragma warning disable 649
 
@@ -125,9 +127,10 @@ namespace AntDesign
                 style = "margin: 0; padding: 0 ; top: 0;";
             }
 
-            if (Config.MousePosition != null)
+            var mousePosition = Config.MousePosition ?? _animationMousePosition;
+            if (mousePosition != null)
             {
-                style += $"transform-origin: {Config.MousePosition.X}px {Config.MousePosition.Y}px;";
+                style += $"transform-origin: {mousePosition.X}px {mousePosition.Y}px;";
             }
 
             if (string.IsNullOrWhiteSpace(Style))
@@ -518,6 +521,21 @@ namespace AntDesign
             //Reduce one rendering when showing and not destroyed
             if (Visible)
             {
+                if (!_hasShow && Config.MousePosition == null)
+                {
+                    try
+                    {
+                        _animationMousePosition = await JsInvokeAsync<ModalMousePosition>(JSInteropConstants.GetRecentClickPosition);
+                    }
+                    catch (InvalidOperationException)
+                    {
+                        // JS interop is unavailable during static prerendering.
+                    }
+                    catch (JSException)
+                    {
+                        // Keep the default center-origin animation if interop isn't available.
+                    }
+                }
                 if (!_hasRendered && Config.DefaultMaximized)
                 {
                     _hasRendered = true;

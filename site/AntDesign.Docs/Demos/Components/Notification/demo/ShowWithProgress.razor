@@ -1,0 +1,17 @@
+@inject INotificationService NotificationService
+
+<Space>
+    <Button Type="ButtonType.Primary" OnClick="() => Open(true)">Pause on hover</Button>
+    <Button OnClick="() => Open(false)">Keep counting on hover</Button>
+</Space>
+
+@code {
+    private Task Open(bool pauseOnHover) => NotificationService.Open(new NotificationConfig
+    {
+        Message = "Notification with progress",
+        Description = "The progress bar follows the automatic close timer.",
+        Duration = 8,
+        ShowProgress = true,
+        PauseOnHover = pauseOnHover
+    });
+}

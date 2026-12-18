@@ -4,8 +4,11 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq.Expressions;
 using System.Reflection;
+using AntDesign;
 using AntDesign.JsInterop;
+using AntDesign.Core.Reflection;
 using Bunit;
 using FluentAssertions;
 using Microsoft.AspNetCore.Components;
@@ -17,6 +20,31 @@ namespace AntDesign.Tests.Form.Validation
     {
         public FormItemTests() : base()
         {
+        }
+
+        [Fact]
+        public void FormItem_HtmlFor_overrides_the_child_control_label_association()
+        {
+            JSInterop.Setup<Window>("AntDesign.interop.domInfoHelper.getWindow", _ => true).SetResult(new Window
+            {
+                InnerHeight = 1000m,
+                InnerWidth = 1000m
+            });
+
+            RenderFragment<object> childContent = _ => builder =>
+            {
+                builder.OpenComponent<FormItem>(0);
+                builder.AddAttribute(1, nameof(FormItem.Label), "Email");
+                builder.AddAttribute(2, nameof(FormItem.HtmlFor), "external-email");
+                builder.AddAttribute(3, nameof(FormItem.ChildContent), (RenderFragment)(content => content.AddContent(0, "Email input")));
+                builder.CloseComponent();
+            };
+
+            var cut = RenderComponent<Form<object>>(parameters => parameters
+                .Add(form => form.Model, new object())
+                .Add(form => form.ChildContent, childContent));
+
+            Assert.Equal("external-email", cut.Find(".ant-form-item-label label").GetAttribute("for"));
         }
 
         [Fact]
@@ -32,6 +60,142 @@ namespace AntDesign.Tests.Form.Validation
             item.Name = "field";
 
             Assert.Equal(1, notifications);
+        }
+
+        [Fact]
+        public void Removing_FormItem_preserves_value_by_default_and_clears_it_when_disabled()
+        {
+            var preservedModel = new PreserveModel { Value = "kept" };
+            DisposeFormItem(preservedModel, itemPreserve: null, formPreserve: true);
+            preservedModel.Value.Should().Be("kept");
+
+            var clearedModel = new PreserveModel { Value = "removed" };
+            DisposeFormItem(clearedModel, itemPreserve: null, formPreserve: false);
+            clearedModel.Value.Should().BeNull();
+
+            var itemOverrideModel = new PreserveModel { Value = "item override" };
+            DisposeFormItem(itemOverrideModel, itemPreserve: true, formPreserve: false);
+            itemOverrideModel.Value.Should().Be("item override");
+
+            var clearOnDestroyModel = new PreserveModel { Value = "cleared on destroy" };
+            DisposeFormItem(clearOnDestroyModel, itemPreserve: true, formPreserve: true, clearOnDestroy: true);
+            clearOnDestroyModel.Value.Should().BeNull();
+        }
+
+        [Theory]
+        [InlineData("initial")]
+        [InlineData(null)]
+        public void Removing_FormItem_with_preserve_disabled_restores_the_value_from_mount(string? initialValue)
+        {
+            var model = new PreserveModel { Value = initialValue };
+            var showField = true;
+            RenderFragment<PreserveModel> childContent = context => builder =>
+            {
+                if (!showField)
+                {
+                    return;
+                }
+
+                builder.OpenComponent<FormItem>(0);
+                builder.AddAttribute(1, nameof(FormItem.Name), nameof(PreserveModel.Value));
+                builder.AddAttribute(2, nameof(FormItem.Preserve), false);
+                builder.AddAttribute(3, nameof(FormItem.ChildContent), (RenderFragment)(content =>
+                {
+                    content.OpenComponent<Input<string>>(0);
+                    content.AddAttribute(1, nameof(Input<string>.Value), context.Value);
+                    content.AddAttribute(2, nameof(Input<string>.ValueChanged), EventCallback.Factory.Create<string>(this, value => context.Value = value));
+                    content.AddAttribute(3, nameof(Input<string>.ValueExpression), (Expression<Func<string>>)(() => context.Value));
+                    content.CloseComponent();
+                }));
+                builder.CloseComponent();
+            };
+
+            var cut = RenderComponent<Form<PreserveModel>>(parameters => parameters
+                .Add(form => form.Model, model)
+                .Add(form => form.ChildContent, childContent));
+
+            model.Value = "changed";
+            showField = false;
+            cut.SetParametersAndRender(parameters => parameters.Add(form => form.ChildContent, childContent));
+
+            model.Value.Should().Be(initialValue);
+        }
+
+        [Fact]
+        public void FeedbackIcons_are_inherited_from_Form_and_can_be_overridden_by_FormItem()
+        {
+            FormFeedbackContext? receivedContext = null;
+            FormFeedbackIconProvider formIcons = context =>
+            {
+                receivedContext = context;
+                return new Dictionary<FormValidateStatus, FormFeedbackIcon>
+                {
+                    [FormValidateStatus.Success] = FormFeedbackIcon.Create(builder => builder.AddContent(0, "form icon"))
+                };
+            };
+            FormFeedbackIconProvider itemIcons = _ => new Dictionary<FormValidateStatus, FormFeedbackIcon>
+            {
+                [FormValidateStatus.Success] = FormFeedbackIcon.Create(builder => builder.AddContent(0, "item icon"))
+            };
+
+            var inherited = RenderFeedbackForm(formIcons, null);
+            inherited.Find(".ant-form-item-feedback-icon").TextContent.Should().Be("form icon");
+            receivedContext.Should().NotBeNull();
+            receivedContext!.Status.Should().Be(FormValidateStatus.Success);
+
+            var overridden = RenderFeedbackForm(formIcons, itemIcons);
+            overridden.Find(".ant-form-item-feedback-icon").TextContent.Should().Be("item icon");
+
+            var hidden = RenderFeedbackForm(_ => new Dictionary<FormValidateStatus, FormFeedbackIcon>
+            {
+                [FormValidateStatus.Success] = FormFeedbackIcon.Hidden
+            }, null);
+            hidden.FindAll(".ant-form-item-feedback-icon").Should().BeEmpty();
+        }
+
+        private IRenderedComponent<Form<PreserveModel>> RenderFeedbackForm(
+            FormFeedbackIconProvider formIcons,
+            FormFeedbackIconProvider itemIcons)
+        {
+            RenderFragment<PreserveModel> childContent = _ => builder =>
+            {
+                builder.OpenComponent<FormItem>(0);
+                builder.AddAttribute(1, nameof(FormItem.Label), "Status");
+                builder.AddAttribute(2, nameof(FormItem.HasFeedback), true);
+                builder.AddAttribute(3, nameof(FormItem.ValidateStatus), FormValidateStatus.Success);
+                builder.AddAttribute(4, nameof(FormItem.FeedbackIcons), itemIcons);
+                builder.AddAttribute(5, nameof(FormItem.ChildContent), (RenderFragment)(content =>
+                {
+                    content.OpenComponent<Input<string>>(0);
+                    content.AddAttribute(1, "Value", "");
+                    content.AddAttribute(2, "ValueChanged", EventCallback.Factory.Create<string>(this, _ => { }));
+                    content.CloseComponent();
+                }));
+                builder.CloseComponent();
+            };
+
+            return RenderComponent<Form<PreserveModel>>(parameters => parameters
+                .Add(form => form.Model, new PreserveModel())
+                .Add(form => form.FeedbackIcons, formIcons)
+                .Add(form => form.ChildContent, childContent));
+        }
+
+        private static void DisposeFormItem(PreserveModel model, bool? itemPreserve, bool formPreserve, bool clearOnDestroy = false)
+        {
+            var form = new Form<PreserveModel> { Preserve = formPreserve, ClearOnDestroy = clearOnDestroy };
+            var item = new FormItem { Preserve = itemPreserve };
+            var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            typeof(FormItem).GetProperty("Form", flags)!.SetValue(item, form);
+            typeof(FormItem).GetField("_fieldIdentifier", flags)!
+                .SetValue(item, new Microsoft.AspNetCore.Components.Forms.FieldIdentifier(model, nameof(PreserveModel.Value)));
+            typeof(FormItem).GetField("_propertyReflector", flags)!
+                .SetValue(item, new PropertyReflector(typeof(PreserveModel).GetProperty(nameof(PreserveModel.Value))));
+            typeof(FormItem).GetMethod("Dispose", flags)!.Invoke(item, new object[] { true });
+        }
+
+        private sealed class PreserveModel
+        {
+            public string? Value { get; set; }
         }
 
         [Fact]

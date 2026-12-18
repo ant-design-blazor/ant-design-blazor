@@ -1,0 +1,24 @@
+﻿@using System.Collections.Generic
+
+<Segmented TValue="string" DefaultValue=@("growth") ClassNames="@ClassNames" Styles="@Styles">
+    <SegmentedItem Value=@("growth") Label="Growth" Icon="@IconType.Outline.Rise" />
+    <SegmentedItem Value=@("stable") Label="Stable" Icon="@IconType.Outline.Minus" />
+</Segmented>
+
+@code {
+    private static readonly IReadOnlyDictionary<string, string> ClassNames = new Dictionary<string, string>
+    {
+        ["root"] = "semantic-segmented-root",
+        ["item"] = "semantic-segmented-item",
+        ["label"] = "semantic-segmented-label",
+        ["icon"] = "semantic-segmented-icon"
+    };
+
+    private static readonly IReadOnlyDictionary<string, string> Styles = new Dictionary<string, string>
+    {
+        ["root"] = "background-color: #e6f4ff",
+        ["item"] = "padding-inline: 16px",
+        ["label"] = "font-weight: 600",
+        ["icon"] = "color: #1677ff"
+    };
+}

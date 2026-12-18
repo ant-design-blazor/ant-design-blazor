@@ -146,7 +146,18 @@ Prefer `ThemeConfig` for tokens that participate in derivation (for example `col
 
 ### Zero-runtime styles
 
-React v6's `zeroRuntime` option disables runtime CSS-in-JS generation and requires importing `antd/dist/antd.css`. Blazor does not expose that switch: component styles are shipped as CSS, while `ConfigProvider` emits scoped token variables when `ThemeConfig.CssVar` is enabled. `CssVar = false` only disables those theme variables; it is not a zero-runtime mode and does not replace the component stylesheet.
+Ant Design Blazor uses prebuilt component styles by default, so component CSS is already in zero-runtime mode. The package ships theme-specific CSS generated from React v6.7.3 with `@ant-design/static-style-extract`; the files and their source revision are listed in `components/wwwroot/css/antd-v6/manifest.json`. The application loads the selected stylesheet, while `ConfigProvider` emits scoped token variables when `ThemeConfig.CssVar` is enabled. Theme switching updates those variables and selects the corresponding prebuilt theme CSS. There is no separate `ZeroRuntime` switch because Blazor does not generate component CSS at runtime.
+
+To regenerate all component and theme styles from the pinned React checkout:
+
+```bash
+npm run styles --prefix tools/AntDesign.StyleGen -- \
+  --antd-path /path/to/ant-design \
+  --output /tmp/antd-v6-ant-design-styles \
+  --docs-theme-output components/wwwroot/css/antd-v6
+```
+
+The extractor supports full component styles and per-component artifacts, and can apply React theme configurations before writing CSS. `StyleFactory.CreateStyles` is a separate application-level API. Its anonymous C# style objects are compiled when called and can be rendered inline; they do not need to be emitted as individual static CSS files.
 
 ### Switch themes dynamically
 

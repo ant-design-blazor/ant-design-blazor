@@ -2,9 +2,9 @@
 @inherits AntDomComponentBase
 <CascadingValue Value="@($"#ant-drawer-wrap_{Id} .ant-drawer-section")" Name="PopupContainerSelector">
     <div class="@GetSemanticClass("root", ClassMapper.Class)" @ref="@Ref" style="@GetSemanticStyle("root", _drawerStyle, $"{InnerZIndexStyle} {Style};{RootStyle}")" id="@Id" inert="@(!_isOpen && Handler == null)" tabindex="-1" @onkeydown="HandleKeyDown">
-        @if (Mask && _isOpen)
+        @if (Mask && (_isOpen || _leaving))
         {
-            <div class="@GetSemanticClass("mask", $"ant-drawer-mask {(MaskBlur ? "ant-drawer-mask-blur" : null)}")" @onclick="MaskClick" style="@GetSemanticStyle("mask", null, MaskStyle)"></div>
+            <div class="@GetSemanticClass("mask", $"ant-drawer-mask {(!_isOpen ? "ant-drawer-mask-leave" : null)} {(MaskBlur ? "ant-drawer-mask-blur" : null)}")" @onclick="MaskClick" style="@GetSemanticStyle("mask", null, MaskStyle)"></div>
         }
         <div class="@GetSemanticClass("wrapper", $"ant-drawer-content-wrapper {(_isResizing ? "ant-drawer-content-wrapper-dragging" : null)} {WrapClassName}")" style="@GetSemanticStyle("wrapper", null, WrapperStyle)" id="@($"ant-drawer-wrap_{Id}")" @ref="_wrapperRef">
             @if (Resizable)

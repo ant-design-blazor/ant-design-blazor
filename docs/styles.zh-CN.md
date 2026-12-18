@@ -51,12 +51,11 @@ private StyleSheetResult Styles => _styleFactory.CreateStyles(
 </section>
 ```
 
-当前 `CreateStyles` 会在方法调用时把样式对象编译成 CSS 字符串。调用方可以将
-字符串渲染到 `<style>`，但这不会生成构建阶段的 `.css` 静态资源。现有 StyleGen
-静态 CSS 流程生成的是 React 组件样式和主题文件，尚未读取 C# `CreateStyles`
-定义。将这些定义在构建阶段提取为 CSS 静态文件是另一项能力，目前还未实现。
-通过 `CssVar` 引用的主题值适合写入静态 CSS，因为生成规则可引用当前主题作用域
-解析的变量。
+当前 `CreateStyles` 会在调用时把样式对象编译成 CSS 字符串，调用方可以将字符串
+渲染到 `<style>`。应用自定义的 `CreateStyles` 规则不属于组件 `zeroRuntime` / 静态提取
+流程，也无需为每个定义单独生成 CSS 文件。Ant Design 组件样式本身已经通过 React 的
+`@ant-design/static-style-extract` 预构建，并随包提供主题 CSS。使用 `CssVar` 的规则也可
+在嵌套主题作用域中复用，因为浏览器会从最近的 Provider 解析变量。
 
 尺寸类数字会转换为像素值（例如 `borderRadius = 8` 会生成 `8px`）。零、CSS
 自定义属性以及 `opacity`、`zIndex`、`lineHeight` 等无单位属性不会附加单位。

@@ -31,6 +31,62 @@
     }
 
     [Fact]
+    public void Applies_semantic_classes_and_styles_to_segmented_nodes()
+    {
+        var classes = new Dictionary<string, string>
+        {
+            ["root"] = "semantic-root",
+            ["item"] = "semantic-item",
+            ["label"] = "semantic-label",
+            ["icon"] = "semantic-icon"
+        };
+        var styles = new Dictionary<string, string>
+        {
+            ["root"] = "background-color: rgb(230, 247, 255)",
+            ["item"] = "padding-inline: 24px",
+            ["label"] = "font-weight: 600",
+            ["icon"] = "color: rgb(24, 144, 255)"
+        };
+        var cut = Context.Render(@<Segmented TValue="string" DefaultValue=@("list") ClassNames="@classes" Styles="@styles">
+            <SegmentedItem Value=@("list") Label="List" Icon="@IconType.Outline.Bars" />
+        </Segmented>);
+
+        Assert.Contains("semantic-root", cut.Find(".ant-segmented").GetAttribute("class"));
+        Assert.Contains("background-color: rgb(230, 247, 255)", cut.Find(".ant-segmented").GetAttribute("style"));
+        Assert.Contains("semantic-item", cut.Find(".ant-segmented-item").GetAttribute("class"));
+        Assert.Contains("padding-inline: 24px", cut.Find(".ant-segmented-item").GetAttribute("style"));
+        Assert.Contains("semantic-label", cut.Find(".ant-segmented-item-label").GetAttribute("class"));
+        Assert.Contains("font-weight: 600", cut.Find(".ant-segmented-item-label").GetAttribute("style"));
+        Assert.Contains("semantic-icon", cut.Find(".ant-segmented-item-icon").GetAttribute("class"));
+        Assert.Contains("color: rgb(24, 144, 255)", cut.Find(".ant-segmented-item-icon").GetAttribute("style"));
+    }
+
+    [Fact]
+    public void Semantic_callbacks_receive_the_current_segmented_instance()
+    {
+        JSInterop.SetupVoid(JSInteropConstants.SegmentedHelper.MoveThumb, _ => true).SetVoidResult();
+        var cut = Context.RenderComponent<AntDesign.Segmented<string>>(p => p
+            .Add(x => x.Labels, new[] { "growth", "stable" })
+            .Add(x => x.DefaultValue, "growth")
+            .Add(x => x.ClassNamesFunc, component => new Dictionary<string, string>
+            {
+                ["root"] = $"selected-{component.Value}"
+            })
+            .Add(x => x.StylesFunc, component => new Dictionary<string, string>
+            {
+                ["root"] = $"--selected-value: {component.Value}"
+            }));
+
+        Assert.Contains("selected-growth", cut.Find(".ant-segmented").GetAttribute("class"));
+        Assert.Contains("--selected-value: growth", cut.Find(".ant-segmented").GetAttribute("style"));
+
+        cut.SetParametersAndRender(parameters => parameters.Add(component => component.Value, "stable"));
+
+        Assert.Contains("selected-stable", cut.Find(".ant-segmented").GetAttribute("class"));
+        Assert.Contains("--selected-value: stable", cut.Find(".ant-segmented").GetAttribute("style"));
+    }
+
+    [Fact]
     public void Rapid_changes_start_at_previous_selection_and_only_commit_the_latest_motion()
     {
         var motion = JSInterop.SetupVoid(JSInteropConstants.SegmentedHelper.MoveThumb, _ => true);

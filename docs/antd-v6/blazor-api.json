@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "source": {
     "repository": "ant-design-blazor",
-    "root": "/Users/jamesyeung/.codex/worktrees/v6-sync/ant-design-blazor"
+    "root": "."
   },
   "summary": {
     "components": 77,
-    "parameters": 3201,
-    "callbacks": 404
+    "parameters": 3215,
+    "callbacks": 405
   },
   "components": [
     {
@@ -6098,6 +6098,24 @@
           "releaseVersion": "4.18.0"
         },
         {
+          "name": "Preserve",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": "4.4.0"
+        },
+        {
+          "name": "ClearOnDestroy",
+          "type": "bool",
+          "optional": true,
+          "releaseVersion": "5.18.0"
+        },
+        {
+          "name": "FeedbackIcons",
+          "type": "FormFeedbackIconProvider",
+          "optional": true,
+          "releaseVersion": "5.9.0"
+        },
+        {
           "name": "LabelWrap",
           "type": "bool?",
           "optional": true,
@@ -6170,6 +6188,12 @@
           "releaseVersion": null
         },
         {
+          "name": "InitialValues",
+          "type": "TModel",
+          "optional": true,
+          "releaseVersion": "4.0.0"
+        },
+        {
           "name": "Loading",
           "type": "bool",
           "optional": true,
@@ -6194,6 +6218,12 @@
           "releaseVersion": null
         },
         {
+          "name": "OnValuesChange",
+          "type": "EventCallback<FormValuesChangeEventArgs<TModel>>",
+          "optional": true,
+          "releaseVersion": "6.7.0"
+        },
+        {
           "name": "OnValidationRequested",
           "type": "EventCallback<ValidationRequestedEventArgs>",
           "optional": true,
@@ -6216,6 +6246,12 @@
           "type": "bool",
           "optional": true,
           "releaseVersion": null
+        },
+        {
+          "name": "ValidateTrigger",
+          "type": "OneOf<string, string[]>",
+          "optional": true,
+          "releaseVersion": "4.3.0"
         },
         {
           "name": "ValidateMode",
@@ -6254,6 +6290,24 @@
           "releaseVersion": null
         },
         {
+          "name": "MessageVariables",
+          "type": "Dictionary<string, string>",
+          "optional": true,
+          "releaseVersion": "4.7.0"
+        },
+        {
+          "name": "HtmlFor",
+          "type": "string",
+          "optional": true,
+          "releaseVersion": "6.7.3"
+        },
+        {
+          "name": "InitialValue",
+          "type": "object",
+          "optional": true,
+          "releaseVersion": "4.2.0"
+        },
+        {
           "name": "LabelTemplate",
           "type": "RenderFragment",
           "optional": true,
@@ -6288,6 +6342,12 @@
           "type": "FormValidationRule[]",
           "optional": true,
           "releaseVersion": null
+        },
+        {
+          "name": "ValidateFirst",
+          "type": "OneOf<bool, string>?",
+          "optional": true,
+          "releaseVersion": "4.5.0"
         },
         {
           "name": "ValidateDebounce",
@@ -12341,6 +12401,30 @@
           "type": "int?",
           "optional": true,
           "releaseVersion": null
+        },
+        {
+          "name": "ClassNames",
+          "type": "IReadOnlyDictionary<string, string>",
+          "optional": true,
+          "releaseVersion": "6.0.0"
+        },
+        {
+          "name": "Styles",
+          "type": "IReadOnlyDictionary<string, string>",
+          "optional": true,
+          "releaseVersion": "6.0.0"
+        },
+        {
+          "name": "ClassNamesFunc",
+          "type": "Func<Segmented<TValue>, IReadOnlyDictionary<string, string>>",
+          "optional": true,
+          "releaseVersion": "6.0.0"
+        },
+        {
+          "name": "StylesFunc",
+          "type": "Func<Segmented<TValue>, IReadOnlyDictionary<string, string>>",
+          "optional": true,
+          "releaseVersion": "6.0.0"
         },
         {
           "name": "Label",

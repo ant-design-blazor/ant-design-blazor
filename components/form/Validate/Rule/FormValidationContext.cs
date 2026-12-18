@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using System;
+using System.Collections.Generic;
 
 namespace AntDesign
 {
@@ -13,6 +14,7 @@ namespace AntDesign
         public object Value { get; set; }
         public string FieldName { get; set; }
         public string DisplayName { get; set; }
+        public IReadOnlyDictionary<string, string> MessageVariables { get; set; }
         public Type FieldType { get; set; }
 
         public object Model { get; set; }

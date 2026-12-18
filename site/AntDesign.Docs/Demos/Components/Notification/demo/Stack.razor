@@ -1,0 +1,61 @@
+@inject INotificationService NotificationService
+@implements IDisposable
+
+<Space Size="SpaceSize.Large">
+    <Space>
+        Enabled
+        <Switch Checked="_enabled" OnChange="OnEnabledChanged" />
+    </Space>
+    <Space>
+        Threshold
+        <AntDesign.InputNumber TValue="int" Min="1" Max="10" Disabled="@(!_enabled)" @bind-Value="_threshold" @bind-Value:after="ApplyStackOptions" />
+    </Space>
+</Space>
+<Divider />
+<Button Type="ButtonType.Primary" OnClick="OpenNotifications">Open the notification box</Button>
+
+@code {
+    private bool _enabled = true;
+    private int _threshold = 3;
+
+    protected override void OnInitialized() => ApplyStackOptions();
+
+    private void OnEnabledChanged(bool enabled)
+    {
+        _enabled = enabled;
+        ApplyStackOptions();
+    }
+
+    private void ApplyStackOptions()
+    {
+        var config = new NotificationGlobalConfig();
+        if (_enabled)
+        {
+            config.Stack = new NotificationStackOptions { Threshold = _threshold };
+        }
+        else
+        {
+            config.Stack = false;
+        }
+        NotificationService.Config(config);
+    }
+
+    private async Task OpenNotifications()
+    {
+        for (var index = 1; index <= 6; index++)
+        {
+            await NotificationService.Open(new NotificationConfig
+            {
+                Message = $"Notification {index}",
+                Description = "This is the content of the notification.",
+                Duration = 0
+            });
+        }
+    }
+
+    public void Dispose()
+    {
+        NotificationService.Destroy();
+        NotificationService.Config(new NotificationGlobalConfig { Stack = false });
+    }
+}

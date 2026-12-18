@@ -1,5 +1,5 @@
 ---
-order: 8
+order: 12
 title:
   zh-CN: Blazor 错误处理
   en-US: ErrorBoundary

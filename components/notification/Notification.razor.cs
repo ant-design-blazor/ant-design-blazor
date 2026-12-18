@@ -107,6 +107,17 @@ namespace AntDesign
             await base.OnAfterRenderAsync(firstRender);
             foreach (var placement in _configDict.Keys)
             {
+                var entering = _configDict[placement].Where(config => config.AnimationClass == AnimationType.EnterPrepare).ToArray();
+                if (entering.Length > 0)
+                {
+                    await JsInvokeAsync(JSInteropConstants.NotificationComponentHelper.StartEnterAnimation,
+                        $"#{GetContainerHostId(placement)} .ant-notification-fade-enter-prepare");
+                    foreach (var config in entering)
+                    {
+                        config.AnimationClass = AnimationType.Enter;
+                    }
+                }
+
                 if (_getContainer is ElementReference container
                     && (!_mountedContainers.TryGetValue(placement, out var mounted) || !mounted.Equals(container)))
                 {
@@ -323,7 +334,7 @@ namespace AntDesign
 
             Debug.Assert(option.Placement != null, "option.Placement != null");
             var placement = option.Placement.Value;
-            option.AnimationClass = AnimationType.Enter;
+            option.AnimationClass = AnimationType.EnterPrepare;
             bool canAdd = true;
             if (!_configDict.ContainsKey(placement))
             {

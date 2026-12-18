@@ -1,0 +1,33 @@
+<Form Model="@_allErrors" ValidateMode="FormValidateMode.Rules" Layout="FormLayout.Vertical" @ref="_allErrorsForm">
+    <FormItem Name="Name" Label="Display all failed rules" Rules="@_rules">
+        <Input @bind-Value="context.Name" />
+    </FormItem>
+    <Button OnClick="ValidateAll">Validate</Button>
+</Form>
+
+<Form Model="@_firstError" ValidateMode="FormValidateMode.Rules" Layout="FormLayout.Vertical" @ref="_firstErrorForm">
+    <FormItem Name="Name" Label="Stop after the first failed rule" ValidateFirst="@true" Rules="@_rules">
+        <Input @bind-Value="context.Name" />
+    </FormItem>
+    <Button OnClick="ValidateFirstRules">Validate</Button>
+</Form>
+
+@code {
+    private readonly AccountModel _allErrors = new() { Name = "a" };
+    private readonly AccountModel _firstError = new() { Name = "a" };
+    private readonly FormValidationRule[] _rules =
+    [
+        new() { Min = 3, Message = "Use at least 3 characters." },
+        new() { Pattern = "^[A-Z]+$", Message = "Use uppercase letters only." }
+    ];
+    private Form<AccountModel> _allErrorsForm;
+    private Form<AccountModel> _firstErrorForm;
+
+    private void ValidateAll() => _allErrorsForm.Validate();
+    private void ValidateFirstRules() => _firstErrorForm.Validate();
+
+    private sealed class AccountModel
+    {
+        public string Name { get; set; } = string.Empty;
+    }
+}

@@ -2,16 +2,16 @@
 @inherits AntDomComponentBase
 @typeparam TValue
 
-<label class="@ClassMapper.Class" style="@Style" id="@(HasGeneratedId ? null : Id)" @ref="Ref">
+<label class="@ItemClass" style="@ItemStyle" id="@(HasGeneratedId ? null : Id)" @ref="Ref">
   <input class="ant-segmented-item-input" type="radio" name="@Parent.InputName" checked="@_selected" disabled="@(Disabled || Parent.Disabled)" @onchange="OnChange" />
-  <div class="ant-segmented-item-label" title="@Label">
+  <div class="@LabelClass" style="@Parent.SemanticStyle("label")" title="@Label">
     @if (ChildContent != null)
     {
       @ChildContent
     }
     else if (Icon != null)
     {
-      <span class="ant-segmented-item-icon"><Icon Type="@Icon" /></span>
+      <span class="@IconClass" style="@Parent.SemanticStyle("icon")"><Icon Type="@Icon" /></span>
       if (Label != null)
       {
         <span>@Label</span>

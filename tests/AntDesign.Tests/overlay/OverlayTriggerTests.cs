@@ -10,6 +10,17 @@ namespace AntDesign.Tests.Overlay
     public class OverlayTriggerTests : AntDesignTestBase
     {
         [Fact]
+        public void Popover_forwards_hidden_mode_to_render_content_for_static_hosts()
+        {
+            var cut = Context.RenderComponent<Popover>(parameters => parameters
+                .Add(x => x.HiddenMode, true)
+                .Add(x => x.ContentTemplate, (Microsoft.AspNetCore.Components.RenderFragment)(builder =>
+                    builder.AddContent(0, "static popover content"))));
+
+            Assert.Contains("static popover content", cut.Markup);
+        }
+
+        [Fact]
         public void Renders_a_base_overlay_trigger()
         {
             var cut = Context.RenderComponent<AntDesign.Internal.OverlayTrigger>();

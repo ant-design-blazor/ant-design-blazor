@@ -52,6 +52,8 @@ namespace AntDesign.Tests
             JSInterop.SetupVoid(JSInteropConstants.AddPreventEnterOnOverlayVisible, _ => true);
             JSInterop.SetupVoid(JSInteropConstants.SetDomAttribute, _ => true);
             JSInterop.SetupVoid("AntDesign.interop.tableHelper.bindTableScroll", _ => true);
+            JSInterop.SetupVoid(JSInteropConstants.FormComponentHelper.AnimateHelp, _ => true).SetVoidResult();
+            JSInterop.SetupVoid(JSInteropConstants.NotificationComponentHelper.StartEnterAnimation, _ => true).SetVoidResult();
             JSInterop.SetupVoid(JSInteropConstants.Blur, _ => true).SetVoidResult();
             JSInterop.SetupVoid("AntDesign.interop.domManipulationHelper.smoothScrollTo", _ => true);
 

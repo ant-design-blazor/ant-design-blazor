@@ -1,0 +1,33 @@
+<Form TModel="AccountModel" Model="@_model" Layout="FormLayout.Vertical" OnValuesChange="@(args => HandleValuesChange(args))">
+    <FormItem Name="Username" Label="Username">
+        <Input @bind-Value="context.Username" />
+    </FormItem>
+    <FormItem Name="Email" Label="Email">
+        <Input @bind-Value="context.Email" />
+    </FormItem>
+</Form>
+
+<div class="ant-form-text" aria-live="polite">
+    @if (_lastChange != null)
+    {
+        <p>Changed: @_lastChange</p>
+    }
+    <p>Current model: @_model.Username / @_model.Email</p>
+</div>
+
+@code {
+    private readonly AccountModel _model = new() { Username = "Ant Design", Email = "antd@example.com" };
+    private string _lastChange;
+
+    private void HandleValuesChange(FormValuesChangeEventArgs<AccountModel> args)
+    {
+        var changed = args.ChangedValues.First();
+        _lastChange = $"{changed.Key} = {changed.Value}";
+    }
+
+    private sealed class AccountModel
+    {
+        public string Username { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+    }
+}

@@ -18,6 +18,11 @@
         Message = "This field cannot be longer than 3 characters." 
     };
 
+    private readonly AntDesign.Form.Locale.FormLocale _validationLocale = new()
+    {
+        DefaultValidateMessages = new FormValidateErrorMessages()
+    };
+
 
 #if NET6_0_OR_GREATER
     [Fact]
@@ -68,6 +73,101 @@
 
         Assert.Equal("12", model.First.Name);
         Assert.Empty(form!.EditContext.GetValidationMessages(() => model.First.Name));
+    }
+
+    [Fact]
+    public void Form_validate_trigger_inherited_by_form_item_runs_rules_on_blur()
+    {
+        var model = new CompositeModel();
+        var rules = new[] { _validateStringValueMaxThreeCharacters };
+        Form<CompositeModel>? form = null;
+        var cut = Render<Form<CompositeModel>>(
+            @<AntDesign.Form @ref="@form" Model="@model" Locale="@_validationLocale" ValidateMode="@FormValidateMode.Rules" ValidateTrigger="@("onBlur")">
+                <AntDesign.FormItem Label="Name" Rules="@rules">
+                    <AntDesign.Input Id="validateOnBlurInput" @bind-Value="@context.First.Name" DebounceMilliseconds="0" />
+                </AntDesign.FormItem>
+            </AntDesign.Form>);
+
+        var input = cut.Find("#validateOnBlurInput");
+        Assert.NotNull(cut.FindComponent<AntDesign.Internal.FormRulesValidator>().Instance);
+        Assert.True(((AntDesign.Internal.IFormItem)cut.FindComponent<FormItem>().Instance).ShouldValidateOn("onBlur"));
+        input.Input("1234");
+        Assert.Equal("1234", model.First.Name);
+        Assert.Empty(form!.EditContext.GetValidationMessages(() => model.First.Name));
+
+        input.Blur();
+        var formItem = (AntDesign.Internal.IFormItem)cut.FindComponent<FormItem>().Instance;
+        Assert.Contains(_validateStringValueMaxThreeCharacters.Message, formItem.ValidateFieldWithRules(null).Select(result => result.ErrorMessage));
+        ((AntDesign.IForm)form).ValidateFieldFromTrigger(formItem, "onBlur");
+
+        Assert.Contains(_validateStringValueMaxThreeCharacters.Message, form.EditContext.GetValidationMessages(() => model.First.Name));
+    }
+
+    [Fact]
+    public void FormValidationRule_validate_trigger_filters_rules_for_field_events()
+    {
+        var model = new CompositeModel();
+        var blurRule = new FormValidationRule
+        {
+            Type = FormFieldType.String,
+            Max = 6,
+            Message = "Blur rule",
+            ValidateTrigger = "onBlur"
+        };
+        var rules = new[] { blurRule };
+        Form<CompositeModel>? form = null;
+        var cut = Render<Form<CompositeModel>>(
+            @<AntDesign.Form @ref="@form" Model="@model" Locale="@_validationLocale" ValidateMode="@FormValidateMode.Rules">
+                <AntDesign.FormItem Label="Name" ValidateTrigger="@(new[] { "onChange", "onBlur" })" Rules="@rules">
+                    <AntDesign.Input Id="ruleValidateOnBlurInput" @bind-Value="@context.First.Name" DebounceMilliseconds="0" />
+                </AntDesign.FormItem>
+            </AntDesign.Form>);
+
+        var input = cut.Find("#ruleValidateOnBlurInput");
+        input.Input("1234567");
+        Assert.Empty(form!.EditContext.GetValidationMessages(() => model.First.Name));
+
+        input.Blur();
+
+        Assert.Contains("Blur rule", form.EditContext.GetValidationMessages(() => model.First.Name));
+    }
+
+    [Fact]
+    public void FormItem_validate_first_short_circuits_or_keeps_only_the_first_parallel_error()
+    {
+        (System.ComponentModel.DataAnnotations.ValidationResult[] errors, int evaluatedRules) Run(OneOf<bool, string>? mode)
+        {
+            var evaluated = 0;
+            var model = new Model { Name = "value" };
+            var rules = new[]
+            {
+                new FormValidationRule { Validator = _ => { evaluated++; return new System.ComponentModel.DataAnnotations.ValidationResult("first failure"); } },
+                new FormValidationRule { Validator = _ => { evaluated++; return new System.ComponentModel.DataAnnotations.ValidationResult("second failure"); } }
+            };
+            var cut = Render<Form<Model>>(
+                @<AntDesign.Form Model="@model" ValidateMode="@FormValidateMode.Rules">
+                    <AntDesign.FormItem Name="Name" ValidateFirst="@mode" Rules="@rules">
+                        <AntDesign.Input @bind-Value="context.Name" />
+                    </AntDesign.FormItem>
+                </AntDesign.Form>);
+
+            var errors = ((AntDesign.Internal.IFormItem)cut.FindComponent<FormItem>().Instance)
+                .ValidateFieldWithRules(null).ToArray();
+            return (errors, evaluated);
+        }
+
+        var collectAll = Run(null);
+        Assert.Equal(2, collectAll.errors.Length);
+        Assert.Equal(2, collectAll.evaluatedRules);
+
+        var shortCircuit = Run((OneOf<bool, string>)true);
+        Assert.Single(shortCircuit.errors);
+        Assert.Equal(1, shortCircuit.evaluatedRules);
+
+        var parallel = Run((OneOf<bool, string>)"parallel");
+        Assert.Single(parallel.errors);
+        Assert.Equal("first failure", parallel.errors[0].ErrorMessage);
+        Assert.Equal(2, parallel.evaluatedRules);
     }
 
     [Fact]
@@ -122,6 +222,29 @@
         //Assert
         firstInputValidationMessages.Should().BeEmpty();
         secondInputValidationMessages.Should().HaveCount(1).And.Contain(_validateStringValueMaxThreeCharacters.Message);
+    }
+
+    [Fact]
+    public void FormItem_message_variables_format_rule_messages()
+    {
+        var model = new CompositeModel();
+        var rules = new[] { new FormValidationRule { Required = true } };
+        var messageVariables = new System.Collections.Generic.Dictionary<string, string>
+        {
+            ["label"] = "Bamboo",
+            ["qualifier"] = "primary"
+        };
+        var cut = Render<Form<CompositeModel>>(
+            @<AntDesign.Form Model="@model" ValidateMode="@FormValidateMode.Rules" ValidateMessages="@(new FormValidateErrorMessages { Required = "${qualifier} ${label} is required" })">
+                <AntDesign.FormItem Name="First.Name" Label="Original label" MessageVariables="@messageVariables" Rules="@rules">
+                    <AntDesign.Input Id="messageVariablesInput" @bind-Value="context.First.Name" DebounceMilliseconds="0" />
+                </AntDesign.FormItem>
+            </AntDesign.Form>);
+
+        var item = (AntDesign.Internal.IFormItem)cut.FindComponent<FormItem>().Instance;
+        var error = item.ValidateFieldWithRules(null).Single();
+
+        Assert.Equal("primary Bamboo is required", error.ErrorMessage);
     }
 #endif
 }

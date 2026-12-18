@@ -1,0 +1,25 @@
+@inject INotificationService NotificationService
+
+<Space>
+    <Button Type="ButtonType.Primary" OnClick="OpenBlue">Blue</Button>
+    <Button Danger OnClick="OpenRed">Red</Button>
+    <Button OnClick="OpenGradient">Gradient</Button>
+</Space>
+
+@code {
+    private Task OpenBlue() => Open("#1677ff");
+    private Task OpenRed() => Open("#ff4d4f");
+    private Task OpenGradient() => Open("linear-gradient(90deg, #13c2c2, #722ed1)");
+
+    private Task Open(string color) => NotificationService.Open(new NotificationConfig
+    {
+        Message = "Custom progress color",
+        Description = $"The progress color is {color}.",
+        Duration = 10,
+        ShowProgress = true,
+        Styles = new Dictionary<string, string>
+        {
+            ["progress"] = $"--ant-notification-progress-bg: {color}"
+        }
+    });
+}

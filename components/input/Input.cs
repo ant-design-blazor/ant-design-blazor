@@ -615,6 +615,8 @@ namespace AntDesign
 
             ChangeValue(true);
 
+            Form?.ValidateFieldFromTrigger(FormItem, "onBlur");
+
             if (OnBlur.HasDelegate)
             {
                 await OnBlur.InvokeAsync(e);

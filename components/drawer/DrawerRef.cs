@@ -4,6 +4,7 @@
 
 using System;
 using System.ComponentModel;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components.Web;
 
@@ -26,11 +27,35 @@ namespace AntDesign
         private bool _closing;
         private bool _closed;
         private bool _canceling;
+        private TaskCompletionSource<bool> _closeAnimationCompleted;
 
         internal DrawerRef(DrawerOptions options, DrawerService service)
         {
             Config = options;
             _service = service;
+        }
+
+        internal void BeginCloseAnimation()
+        {
+            _closeAnimationCompleted = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        }
+
+        internal async Task WaitForCloseAnimationAsync()
+        {
+            var completion = _closeAnimationCompleted;
+            if (completion == null)
+                return;
+
+            // Keep service-created drawers alive through the CSS leave motion. The
+            // timeout guards against a component disposed before it can notify.
+            await Task.WhenAny(completion.Task, Task.Delay(1000));
+            _closeAnimationCompleted = null;
+        }
+
+        internal Task OnAfterOpenChange(bool open)
+        {
+            _closeAnimationCompleted?.TrySetResult(open);
+            return Task.CompletedTask;
         }
 
         /// <summary>

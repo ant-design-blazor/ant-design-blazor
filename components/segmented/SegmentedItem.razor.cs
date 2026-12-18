@@ -47,6 +47,11 @@ namespace AntDesign
 
         private bool _selected;
 
+        private string ItemClass => Parent?.SemanticClass("item", ClassMapper.Class) ?? ClassMapper.Class;
+        private string ItemStyle => Parent?.SemanticStyle("item", Style) ?? Style;
+        private string LabelClass => Parent?.SemanticClass("label", "ant-segmented-item-label") ?? "ant-segmented-item-label";
+        private string IconClass => Parent?.SemanticClass("icon", "ant-segmented-item-icon") ?? "ant-segmented-item-icon";
+
         protected override void OnInitialized()
         {
             base.OnInitialized();

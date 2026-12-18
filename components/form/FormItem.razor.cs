@@ -61,6 +61,20 @@ namespace AntDesign
             }
         }
 
+        /// <summary>
+        /// Keep the field value when this form item is removed.
+        /// </summary>
+        [Parameter]
+        [PublicApi("4.4.0")]
+        public bool? Preserve { get; set; }
+
+        private bool EffectivePreserve => Preserve ?? Form?.Preserve ?? true;
+
+        /// <summary>Overrides Form feedback icons for this item.</summary>
+        [Parameter]
+        [PublicApi("5.9.0")]
+        public FormFeedbackIconProvider FeedbackIcons { get; set; }
+
         [CascadingParameter]
         private EditContext CurrentEditContext { get; set; }
 
@@ -75,6 +89,31 @@ namespace AntDesign
         /// </summary>
         [Parameter]
         public string Label { get; set; }
+
+        /// <summary>Custom variables used to format validation messages. The values override the default label variable.</summary>
+        [Parameter]
+        [PublicApi("4.7.0")]
+        public Dictionary<string, string> MessageVariables { get; set; }
+
+        /// <summary>Explicitly associates the label with an input element id. When omitted, the id is inferred from the child control.</summary>
+        [Parameter]
+        [PublicApi("6.7.3")]
+        public string HtmlFor { get; set; }
+
+        private bool _hasHtmlForParameter;
+        private bool _hasInitialValueParameter;
+
+        public override Task SetParametersAsync(ParameterView parameters)
+        {
+            _hasHtmlForParameter = parameters.TryGetValue<string>(nameof(HtmlFor), out _);
+            _hasInitialValueParameter = parameters.TryGetValue<object>(nameof(InitialValue), out _);
+            return base.SetParametersAsync(parameters);
+        }
+
+        /// <summary>Initial value for this field when its bound model value is unset. A value already present in the model takes precedence.</summary>
+        [Parameter]
+        [PublicApi("4.2.0")]
+        public object InitialValue { get; set; }
 
         /// <summary>Whether to display a colon after this item's label.</summary>
         [Parameter]
@@ -200,12 +239,31 @@ namespace AntDesign
         [Parameter]
         public FormValidationRule[] Rules { get; set; }
 
+        /// <summary>Stops validation after the first failing rule. The <c>parallel</c> value evaluates all synchronous rules and returns only the first error.</summary>
+        [Parameter]
+        [PublicApi("4.5.0")]
+        public OneOf<bool, string>? ValidateFirst { get; set; }
+
         /// <summary>Delays validation triggered by field changes by this many milliseconds.</summary>
         [Parameter]
         [PublicApi("5.9.0")]
         public int? ValidateDebounce { get; set; }
 
+        /// <summary>Events that trigger validation for this item.</summary>
+        [Parameter]
+        [PublicApi("4.3.0")]
+        public OneOf<string, string[]>? ValidateTrigger { get; set; }
+
         int IFormItem.ValidateDebounce => Math.Max(0, ValidateDebounce ?? 0);
+
+        bool IFormItem.ShouldValidateOn(string trigger)
+        {
+            var configuredTriggers = ValidateTrigger ?? Form?.ValidateTrigger ?? (OneOf<string, string[]>)"onChange";
+
+            return configuredTriggers.Match(
+                single => string.Equals(single, trigger, StringComparison.OrdinalIgnoreCase),
+                multiple => multiple?.Any(item => string.Equals(item, trigger, StringComparison.OrdinalIgnoreCase)) == true);
+        }
 
         /// <summary>
         /// Used in conjunction with <see cref="ValidateStatus"/> to display the verification status icon. It is recommended to use it only with the Input component
@@ -317,9 +375,11 @@ namespace AntDesign
             ? System.Text.RegularExpressions.Regex.Replace(label, "[:：]\\s*$", string.Empty)
             : DisplayName;
 
-        private string LabelFor => _control is not null && !string.IsNullOrWhiteSpace(_controlId)
-            ? _controlId
-            : null;
+        private string LabelFor => _hasHtmlForParameter
+            ? HtmlFor
+            : _control is not null && !string.IsNullOrWhiteSpace(_controlId)
+                ? _controlId
+                : null;
 
         private string _controlId;
 
@@ -365,6 +425,9 @@ namespace AntDesign
 
         private FieldIdentifier _fieldIdentifier;
         private Func<object, object> _fieldValueGetter;
+        private FieldIdentifier _initialFieldIdentifier;
+        private object _initialFieldValue;
+        private bool _hasInitialFieldValue;
 
         private EventHandler<ValidationStateChangedEventArgs> _validationStateChangedHandler;
         private EventHandler<ValidationRequestedEventArgs> _validationRequestedHandler;
@@ -376,18 +439,51 @@ namespace AntDesign
 
         private IEnumerable<FormValidationRule> _rules;
 
-        RenderFragment IFormItem.FeedbackIcon => IsShowIcon ? builder =>
-        {
-            builder.OpenElement(1, "span");
-            builder.AddAttribute(2, "class", $"ant-form-item-feedback-icon ant-form-item-feedback-icon-{_validateStatus.ToString().ToLowerInvariant()}");
+        RenderFragment IFormItem.FeedbackIcon => CreateFeedbackIcon();
 
-            builder.OpenComponent<Icon>(11);
-            builder.AddAttribute(12, nameof(Icon.Type), _iconMap[_validateStatus].type);
-            builder.AddAttribute(13, nameof(Icon.Theme), _iconMap[_validateStatus].theme);
-            builder.CloseComponent();
-            builder.CloseElement();
+        private RenderFragment CreateFeedbackIcon()
+        {
+            if (!IsShowIcon)
+            {
+                return null;
+            }
+
+            var context = new FormFeedbackContext
+            {
+                Status = _validateStatus,
+                Errors = _validationMessages,
+                Warnings = Array.Empty<string>()
+            };
+            var customIcons = (FeedbackIcons ?? Form?.FeedbackIcons)?.Invoke(context);
+            FormFeedbackIcon customIcon = null;
+            if (customIcons != null)
+            {
+                customIcons.TryGetValue(_validateStatus, out customIcon);
+            }
+
+            if (customIcon?.SuppressDefault == true)
+            {
+                return null;
+            }
+
+            return builder =>
+            {
+                builder.OpenElement(0, "span");
+                builder.AddAttribute(1, "class", $"ant-form-item-feedback-icon ant-form-item-feedback-icon-{_validateStatus.ToString().ToLowerInvariant()}");
+                if (customIcon?.Content != null)
+                {
+                    builder.AddContent(2, customIcon.Content);
+                }
+                else
+                {
+                    builder.OpenComponent<Icon>(3);
+                    builder.AddAttribute(4, nameof(Icon.Type), _iconMap[_validateStatus].type);
+                    builder.AddAttribute(5, nameof(Icon.Theme), _iconMap[_validateStatus].theme);
+                    builder.CloseComponent();
+                }
+                builder.CloseElement();
+            };
         }
-        : null;
 
         protected override void OnInitialized()
         {
@@ -666,7 +762,54 @@ namespace AntDesign
 
             Form?.RemoveFormItem(this);
 
+            if (!EffectivePreserve || Form?.ClearOnDestroy == true)
+            {
+                ClearFieldValue(clearOnDestroy: Form?.ClearOnDestroy == true);
+            }
+
             base.Dispose(disposing);
+        }
+
+        private void ClearFieldValue(bool clearOnDestroy)
+        {
+            var model = _fieldIdentifier.Model;
+            var fieldName = _fieldIdentifier.FieldName;
+            if (model == null || string.IsNullOrWhiteSpace(fieldName))
+            {
+                return;
+            }
+
+            object value;
+            if (!clearOnDestroy && _hasInitialFieldValue)
+            {
+                value = _initialFieldValue;
+            }
+            else
+            {
+                var fieldType = _propertyReflector?.PropertyInfo?.PropertyType;
+                if (fieldType == null)
+                {
+                    try
+                    {
+                        fieldType = _fieldValueGetter?.Invoke(model)?.GetType();
+                    }
+                    catch
+                    {
+                        // A field without a readable property cannot be safely reset.
+                        return;
+                    }
+                }
+
+                if (fieldType == null)
+                {
+                    return;
+                }
+
+                value = fieldType.IsValueType ? Activator.CreateInstance(fieldType) : null;
+            }
+
+            PathHelper.SetDelegate(fieldName, model.GetType()).DynamicInvoke(model, value);
+            CurrentEditContext?.NotifyFieldChanged(_fieldIdentifier);
         }
 
         private void UpdateValidateMessage()
@@ -738,6 +881,11 @@ namespace AntDesign
             }
 
             _fieldValueGetter = _propertyReflector?.GetValueDelegate;
+            if (ApplyInitialValue(typeof(TValue)))
+            {
+                control.Value = InitialValue is null ? default : (TValue)InitialValue;
+            }
+            CaptureInitialFieldValue();
 
             SetInternalIsRequired();
             SetRules();
@@ -783,10 +931,77 @@ namespace AntDesign
             _fieldValueGetter = _propertyReflector?.GetValueDelegate;
             _valueUnderlyingType = THelper.GetUnderlyingType(_propertyReflector.PropertyInfo.PropertyType);
             _fieldIdentifier = new FieldIdentifier(Form.Model, Name);
+            ApplyInitialValue(_propertyReflector.PropertyInfo?.PropertyType ?? InitialValue?.GetType());
+            CaptureInitialFieldValue();
             SetRules();
         }
 
-        IEnumerable<ValidationResult> IFormItem.ValidateFieldWithRules()
+        private bool ApplyInitialValue(Type targetType)
+        {
+            if (!_hasInitialValueParameter || _fieldValueGetter == null || _fieldIdentifier.Model == null
+                || (_hasInitialFieldValue && _initialFieldIdentifier.Equals(_fieldIdentifier)))
+            {
+                return false;
+            }
+
+            var model = _fieldIdentifier.Model;
+            var currentValue = _fieldValueGetter(model);
+            targetType ??= currentValue?.GetType();
+
+            if (!IsUnsetValue(currentValue, targetType))
+            {
+                return false;
+            }
+
+            if (InitialValue == null)
+            {
+                if (targetType?.IsValueType == true && Nullable.GetUnderlyingType(targetType) == null)
+                {
+                    throw new InvalidOperationException($"FormItem InitialValue cannot be null for non-nullable field '{_fieldIdentifier.FieldName}'.");
+                }
+            }
+            else if (targetType != null
+                && !targetType.IsInstanceOfType(InitialValue)
+                && !(Nullable.GetUnderlyingType(targetType)?.IsInstanceOfType(InitialValue) ?? false))
+            {
+                throw new InvalidOperationException($"FormItem InitialValue type '{InitialValue.GetType()}' is incompatible with field '{_fieldIdentifier.FieldName}' of type '{targetType}'.");
+            }
+
+            PathHelper.SetDelegate(_fieldIdentifier.FieldName, model.GetType()).Invoke(model, InitialValue);
+            return true;
+        }
+
+        private static bool IsUnsetValue(object value, Type targetType)
+        {
+            if (value == null)
+            {
+                return true;
+            }
+
+            if (value is string text)
+            {
+                return text.Length == 0;
+            }
+
+            var valueType = targetType ?? value.GetType();
+            var underlyingType = Nullable.GetUnderlyingType(valueType) ?? valueType;
+            return underlyingType.IsValueType && Equals(value, Activator.CreateInstance(underlyingType));
+        }
+
+        private void CaptureInitialFieldValue()
+        {
+            if (_fieldValueGetter == null || _fieldIdentifier.Model == null
+                || (_hasInitialFieldValue && _initialFieldIdentifier.Equals(_fieldIdentifier)))
+            {
+                return;
+            }
+
+            _initialFieldValue = _fieldValueGetter(_fieldIdentifier.Model);
+            _initialFieldIdentifier = _fieldIdentifier;
+            _hasInitialFieldValue = true;
+        }
+
+        IEnumerable<ValidationResult> IFormItem.ValidateFieldWithRules(string trigger)
         {
             if (_propertyReflector is null)
             {
@@ -813,12 +1028,20 @@ namespace AntDesign
 
             List<ValidationResult> results = [];
 
+            var stopOnFirstError = ValidateFirst?.Match(stop => stop, mode => false) == true;
+            var parallelMode = ValidateFirst?.Match(_ => false, mode => string.Equals(mode, "parallel", StringComparison.OrdinalIgnoreCase)) == true;
+
             var propertyValue = _fieldValueGetter.Invoke(_fieldIdentifier.Model);
 
             var validateMessages = Form?.ValidateMessages ?? Form?.Locale.DefaultValidateMessages ?? ConfigProvider?.Form?.ValidateMessages ?? new FormValidateErrorMessages();
 
             foreach (var rule in _rules)
             {
+                if (!RuleShouldValidateOn(rule, trigger))
+                {
+                    continue;
+                }
+
 #if NET11_0_OR_GREATER
                 if (rule.ValidationAttribute is AsyncValidationAttribute)
                 {
@@ -831,12 +1054,14 @@ namespace AntDesign
                     continue;
                 }
 
+                var messageVariables = GetMessageVariables();
                 var validationContext = new FormValidationContext()
                 {
                     Rule = rule,
                     Value = propertyValue,
                     FieldName = _fieldIdentifier.FieldName,
-                    DisplayName = DisplayName ?? _propertyReflector.PropertyName,
+                    DisplayName = messageVariables["label"],
+                    MessageVariables = messageVariables,
                     FieldType = _valueUnderlyingType,
                     ValidateMessages = validateMessages,
                     Model = Form.Model
@@ -847,13 +1072,60 @@ namespace AntDesign
                 if (result != null)
                 {
                     results.Add(result);
+                    if (stopOnFirstError)
+                    {
+                        break;
+                    }
                 }
+            }
+
+            // FormValidationRule validators are synchronous; in parallel mode all are evaluated,
+            // then the first error in declaration order is the only one displayed.
+            if (parallelMode && results.Count > 1)
+            {
+                results.RemoveRange(1, results.Count - 1);
             }
 
             return results;
         }
 
+        private IReadOnlyDictionary<string, string> GetMessageVariables()
+        {
+            var variables = new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["label"] = Label ?? Name ?? _propertyReflector?.DisplayName ?? _propertyReflector?.PropertyName ?? string.Empty
+            };
+
+            if (MessageVariables != null)
+            {
+                foreach (var (key, value) in MessageVariables)
+                {
+                    variables[key] = value;
+                }
+            }
+
+            return variables;
+        }
+
+        private bool RuleShouldValidateOn(FormValidationRule rule, string trigger)
+        {
+            if (string.IsNullOrWhiteSpace(trigger) || rule.ValidateTrigger == null)
+            {
+                return true;
+            }
+
+            return rule.ValidateTrigger.Value.Match(
+                single => string.Equals(single, trigger, StringComparison.OrdinalIgnoreCase),
+                multiple => multiple?.Any(item => string.Equals(item, trigger, StringComparison.OrdinalIgnoreCase)) == true);
+        }
+
         FieldIdentifier IFormItem.GetFieldIdentifier() => _fieldIdentifier;
+
+        object IFormItem.GetFieldValue() => _fieldValueGetter?.Invoke(_fieldIdentifier.Model);
+
+        object IFormItem.GetInitialFieldValue() => _initialFieldValue;
+
+        bool IFormItem.HasInitialFieldValue => _hasInitialFieldValue;
 
         void IFormItem.SetValidationMessage(string[] errorMessages)
         {

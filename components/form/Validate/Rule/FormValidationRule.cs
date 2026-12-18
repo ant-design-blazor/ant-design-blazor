@@ -5,6 +5,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using OneOf;
 
 namespace AntDesign
 {
@@ -84,5 +85,8 @@ namespace AntDesign
         /// Validate the value using the specified attribute.
         /// </summary>
         public ValidationAttribute ValidationAttribute { get; set; }
+
+        /// <summary>Events that trigger this rule. Must be included in the FormItem trigger.</summary>
+        public OneOf<string, string[]>? ValidateTrigger { get; set; }
     }
 }

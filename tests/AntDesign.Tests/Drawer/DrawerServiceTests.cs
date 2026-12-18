@@ -17,6 +17,25 @@ namespace AntDesign.Tests.Drawer
             JSInterop.Mode = JSRuntimeMode.Loose;
         }
 
+        [Fact]
+        public async Task ItKeepsServiceDrawerMountedUntilCloseMotionCompletes()
+        {
+            var cut = RenderComponent<DrawerContainer>();
+            var service = Services.GetRequiredService<DrawerService>();
+            var drawer = await cut.InvokeAsync(() => service.CreateAsync(new DrawerOptions()));
+
+            var closeTask = cut.InvokeAsync(() => drawer.CloseAsync());
+
+            cut.WaitForAssertion(() =>
+            {
+                drawer.Config.Visible.Should().BeFalse();
+                cut.FindAll(".ant-drawer").Should().ContainSingle();
+            });
+
+            await closeTask;
+            cut.FindAll(".ant-drawer").Should().BeEmpty();
+        }
+
         [Theory]
         [InlineData(".ant-drawer-close", false)]
         [InlineData(".ant-drawer-mask", false)]

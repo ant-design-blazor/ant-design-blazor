@@ -1,12 +1,12 @@
-﻿@using System.ComponentModel.DataAnnotations
+﻿@using System.Collections.Generic
+@using System.ComponentModel.DataAnnotations
 
-<Alert Type="AlertType.Info" ShowIcon Message="Blazor Form currently renders its built-in feedback icons; this example exercises the same error/success states and exposes validation messages inline." />
-<Form Model="@_model" OnFinishFailed="OnFinishFailed" Style="max-width:600px;">
+<Form Model="@_model" OnFinishFailed="OnFinishFailed" FeedbackIcons="@FormIcons" Style="max-width:600px;">
     <FormItem Name="Email" Label="Email" HasFeedback
               Rules="@(new[] { new FormValidationRule { Required = true, Type = FormFieldType.Email, Message = "Enter a valid email address." } })">
         <Input @bind-Value="context.Email" />
     </FormItem>
-    <FormItem Name="BackupEmail" Label="Backup email" HasFeedback
+    <FormItem Name="BackupEmail" Label="Backup email" HasFeedback FeedbackIcons="@ItemIcons"
               Rules="@(new[] { new FormValidationRule { Required = true, Type = FormFieldType.Email, Message = "Enter a valid email address." } })">
         <Input @bind-Value="context.BackupEmail" />
     </FormItem>
@@ -23,6 +23,35 @@
     private readonly FeedbackModel _model = new() { Mention = "@mention1" };
     private FormValidateStatus _mentionStatus = FormValidateStatus.Success;
     private string _result;
+
+    private static readonly FormFeedbackIconProvider FormIcons = context => new Dictionary<FormValidateStatus, FormFeedbackIcon>
+    {
+        [FormValidateStatus.Success] = FormFeedbackIcon.Create(builder =>
+        {
+            builder.OpenElement(0, "span");
+            builder.AddAttribute(1, "style", "color:#52c41a;font-weight:700");
+            builder.AddContent(2, "✓");
+            builder.CloseElement();
+        }),
+        [FormValidateStatus.Error] = FormFeedbackIcon.Create(builder =>
+        {
+            builder.OpenElement(0, "span");
+            builder.AddAttribute(1, "style", "color:#ff4d4f;font-weight:700");
+            builder.AddContent(2, context.Errors.Count > 0 ? "!" : "×");
+            builder.CloseElement();
+        })
+    };
+
+    private static readonly FormFeedbackIconProvider ItemIcons = _ => new Dictionary<FormValidateStatus, FormFeedbackIcon>
+    {
+        [FormValidateStatus.Success] = FormFeedbackIcon.Create(builder =>
+        {
+            builder.OpenElement(0, "span");
+            builder.AddAttribute(1, "style", "color:#1677ff;font-weight:700");
+            builder.AddContent(2, "✓");
+            builder.CloseElement();
+        })
+    };
 
     private void OnFinishFailed(EditContext _) => _result = "Fix the email fields and submit again.";
 

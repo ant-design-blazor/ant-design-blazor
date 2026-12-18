@@ -81,10 +81,11 @@ namespace AntDesign
         {
             if (drawerRef.Config.Visible)
             {
+                drawerRef.BeginCloseAnimation();
                 drawerRef.Config.Visible = false;
                 await InvokeAsync(StateHasChanged);
-                await Task.Delay(300);
-                if (_drawerRefs.Contains(drawerRef))
+                await drawerRef.WaitForCloseAnimationAsync();
+                if (!drawerRef.Config.Visible && _drawerRefs.Contains(drawerRef))
                 {
                     _drawerRefs.Remove(drawerRef);
                 }

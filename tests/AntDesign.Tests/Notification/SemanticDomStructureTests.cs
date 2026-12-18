@@ -281,6 +281,9 @@ public sealed class SemanticDomStructureTests : AntDesignTestBase
         cut.WaitForAssertion(() =>
         {
             var list = cut.Find(".ant-notification-list");
+            Assert.Contains(JSInterop.Invocations, call =>
+                call.Identifier == JSInteropConstants.NotificationComponentHelper.StartEnterAnimation
+                && call.Arguments.OfType<string>().Any(argument => argument.Contains("ant-notification-fade-enter-prepare", StringComparison.Ordinal)));
             Assert.Contains("ant-notification-stack", list.ClassName);
             Assert.DoesNotContain("ant-notification-stack-expanded", list.ClassName);
             Assert.Equal(new[] { "2", "1", "0" }, cut.FindAll(".ant-notification-notice").Select(item => item.GetAttribute("data-notification-index")));

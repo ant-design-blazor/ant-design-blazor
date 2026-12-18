@@ -146,7 +146,18 @@ var ReducedMotionTheme = new ThemeConfig
 
 ### 零运行时样式
 
-React v6 的 `zeroRuntime` 会关闭运行时 CSS-in-JS 样式生成，并要求引入 `antd/dist/antd.css`。Blazor 没有对应开关：组件样式以 CSS 随包提供，`ConfigProvider` 在 `ThemeConfig.CssVar` 启用时输出作用域 token 变量。`CssVar = false` 只会关闭这些主题变量，不代表零运行时模式，也不会替代组件样式表。
+Ant Design Blazor 默认使用预构建组件样式，因此组件 CSS 已处于零运行时模式。随包提供的主题 CSS 由 React v6.7.3 的 `@ant-design/static-style-extract` 生成，源版本记录在 `components/wwwroot/css/antd-v6/manifest.json`。应用加载所选样式表，`ConfigProvider` 则在启用 `ThemeConfig.CssVar` 时输出作用域 token 变量。切换主题时更新这些变量并选择对应的预构建主题 CSS。Blazor 不提供单独的 `ZeroRuntime` 开关，因为组件样式不会在运行时生成。
+
+从固定的 React 检出重新生成组件和主题样式：
+
+```bash
+npm run styles --prefix tools/AntDesign.StyleGen -- \
+  --antd-path /path/to/ant-design \
+  --output /tmp/antd-v6-ant-design-styles \
+  --docs-theme-output components/wwwroot/css/antd-v6
+```
+
+提取器可生成全量组件样式和按组件拆分的产物，并在写出 CSS 前应用 React 主题配置。`StyleFactory.CreateStyles` 是独立的应用级 API，调用时编译 C# 匿名样式对象并可内联渲染，无需为每个定义单独生成静态 CSS 文件。
 
 ### 动态切换主题
 

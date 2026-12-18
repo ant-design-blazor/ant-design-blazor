@@ -14,20 +14,60 @@ namespace AntDesign.Internal.Form.Validate
         {
             validationContext.Value = validationContext.Rule.Transform(validationContext.Value);
 
-            if (!AttributeIsValid(validationContext, out var result)) return result;
-            if (!RequiredIsValid(validationContext, out result)) return result;
-            if (!TypeIsValid(validationContext, out result)) return result;
-            if (!LenIsValid(validationContext, out result)) return result;
-            if (!MinIsValid(validationContext, out result)) return result;
-            if (!MaxIsValid(validationContext, out result)) return result;
-            if (!RangeIsValid(validationContext, out result)) return result;
-            if (!PatternIsValid(validationContext, out result)) return result;
-            if (!ValidatorIsValid(validationContext, out result)) return result;
-            if (!DefaultFieldIsValid(validationContext, out result)) return result;
-            if (!FieldsIsValid(validationContext, out result)) return result;
-            if (!OneOfIsValid(validationContext, out result)) return result;
+            if (!AttributeIsValid(validationContext, out var result)) return ApplyMessageVariables(result, validationContext);
+            if (!RequiredIsValid(validationContext, out result)) return ApplyMessageVariables(result, validationContext);
+            if (!TypeIsValid(validationContext, out result)) return ApplyMessageVariables(result, validationContext);
+            if (!LenIsValid(validationContext, out result)) return ApplyMessageVariables(result, validationContext);
+            if (!MinIsValid(validationContext, out result)) return ApplyMessageVariables(result, validationContext);
+            if (!MaxIsValid(validationContext, out result)) return ApplyMessageVariables(result, validationContext);
+            if (!RangeIsValid(validationContext, out result)) return ApplyMessageVariables(result, validationContext);
+            if (!PatternIsValid(validationContext, out result)) return ApplyMessageVariables(result, validationContext);
+            if (!ValidatorIsValid(validationContext, out result)) return ApplyMessageVariables(result, validationContext);
+            if (!DefaultFieldIsValid(validationContext, out result)) return ApplyMessageVariables(result, validationContext);
+            if (!FieldsIsValid(validationContext, out result)) return ApplyMessageVariables(result, validationContext);
+            if (!OneOfIsValid(validationContext, out result)) return ApplyMessageVariables(result, validationContext);
 
             return null;
+        }
+
+        private static ValidationResult ApplyMessageVariables(ValidationResult result, FormValidationContext context)
+        {
+            if (result?.ErrorMessage == null || context.MessageVariables == null || context.MessageVariables.Count == 0)
+            {
+                return result;
+            }
+
+            var message = result.ErrorMessage;
+            foreach (var (key, value) in context.MessageVariables)
+            {
+                if (!string.IsNullOrEmpty(key) && value != null)
+                {
+                    message = message.Replace("${" + key + "}", value, StringComparison.Ordinal);
+                }
+            }
+
+            return string.Equals(message, result.ErrorMessage, StringComparison.Ordinal)
+                ? result
+                : new ValidationResult(message, result.MemberNames);
+        }
+
+        private static string ApplyMessageVariablesToTemplate(string template, FormValidationContext context)
+        {
+            if (template == null || context.MessageVariables == null)
+            {
+                return template;
+            }
+
+            foreach (var (key, value) in context.MessageVariables)
+            {
+                if (!string.IsNullOrEmpty(key) && value != null)
+                {
+                    var formatSafeValue = value.Replace("{", "{{").Replace("}", "}}");
+                    template = template.Replace("${" + key + "}", formatSafeValue, StringComparison.Ordinal);
+                }
+            }
+
+            return template;
         }
 
         #region Validations
@@ -357,6 +397,7 @@ namespace AntDesign.Internal.Form.Validate
                 var context = new FormValidationContext()
                 {
                     ValidateMessages = validationContext.ValidateMessages,
+                    MessageVariables = validationContext.MessageVariables,
                     Rule = validationContext.Rule.DefaultField,
                     FieldName = validationContext.FieldName,
                     FieldType = validationContext.FieldType,
@@ -398,6 +439,7 @@ namespace AntDesign.Internal.Form.Validate
             var context = new FormValidationContext()
             {
                 ValidateMessages = validationContext.ValidateMessages,
+                MessageVariables = validationContext.MessageVariables,
                 DisplayName = validationContext.DisplayName,
                 FieldName = validationContext.FieldName,
                 FieldType = validationContext.FieldType,
@@ -513,22 +555,36 @@ namespace AntDesign.Internal.Form.Validate
                 validationContext.Value = null;
             }
 
-            result = validationAttribute?.GetValidationResult(validationContext.Value, new ValidationContext(validationContext.Model));
-            if (result == null)
+            var originalErrorMessage = validationAttribute.ErrorMessage;
+            try
             {
-                return true;
-            }
+                if (validationContext.Rule.Message != null)
+                {
+                    validationAttribute.ErrorMessage = validationContext.Rule.Message;
+                }
 
-            if (validationContext.Rule.Message != null)
+                validationAttribute.ErrorMessage = ApplyMessageVariablesToTemplate(validationAttribute.ErrorMessage, validationContext);
+
+                var dataAnnotationsContext = new ValidationContext(validationContext.Model)
+                {
+                    DisplayName = validationContext.DisplayName
+                };
+                result = validationAttribute?.GetValidationResult(validationContext.Value, dataAnnotationsContext);
+                if (result == null)
+                {
+                    return true;
+                }
+
+                var errorMessage = validationAttribute.FormatErrorMessage(validationContext.DisplayName);
+
+                result = new ValidationResult(errorMessage, [validationContext.FieldName]);
+
+                return false;
+            }
+            finally
             {
-                validationAttribute.ErrorMessage = validationContext.Rule.Message;
+                validationAttribute.ErrorMessage = originalErrorMessage;
             }
-
-            var errorMessage = validationAttribute.FormatErrorMessage(validationContext.DisplayName);
-
-            result = new ValidationResult(errorMessage, [validationContext.FieldName]);
-
-            return false;
         }
 
         #region message replacement

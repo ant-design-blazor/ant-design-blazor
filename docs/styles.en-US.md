@@ -54,15 +54,13 @@ Render the generated CSS and attach the generated class to elements:
 </section>
 ```
 
-`CreateStyles` currently compiles the object into a CSS string when the method
-is called. The caller can render that string in a `<style>` element, but this
-does not produce a build-time `.css` asset. The StyleGen static CSS pipeline
-currently generates React component styles and theme files; it does not yet
-consume C# `CreateStyles` declarations. Build-time extraction of these
-definitions into static CSS files is a separate capability and remains to be
-implemented. Theme values expressed with `CssVar` are suitable for static CSS
-because the generated rules can refer to variables resolved by the active
-theme scope.
+`CreateStyles` compiles the object into a CSS string when called. The caller
+can render it in a `<style>` element. Application-defined `CreateStyles` rules
+are outside the component `zeroRuntime` / static extraction pipeline and do
+not need to be emitted as separate CSS files. Ant Design component styles are
+prebuilt from React with `@ant-design/static-style-extract` and shipped as
+theme CSS assets. Rules that use `CssVar` can be reused under nested theme
+scopes because the browser resolves variables from the nearest provider.
 
 Numeric values are emitted in pixels for dimensional properties (for example,
 `borderRadius = 8` becomes `8px`). Zero, CSS custom properties, and unitless

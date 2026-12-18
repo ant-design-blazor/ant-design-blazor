@@ -2,7 +2,7 @@
 @inherits AntDomComponentBase
 @typeparam TValue
 
-<div @attributes="AdditionalAttributes" class="@ClassMapper.Class" style="@GetComponentStyle("Segmented", Style)" @ref="@Ref" id="@(HasGeneratedId ? null : Id)" aria-label="@AriaLabel" aria-orientation="@AriaOrientation" role="@Role" tabindex="@(TabIndex ?? (Disabled ? (int?)null : 0))">
+<div @attributes="AdditionalAttributes" class="@SemanticClass("root", ClassMapper.Class)" style="@SemanticStyle("root", GetComponentStyle("Segmented", Style))" @ref="@Ref" id="@(HasGeneratedId ? null : Id)" aria-label="@AriaLabel" aria-orientation="@AriaOrientation" role="@Role" tabindex="@(TabIndex ?? (Disabled ? (int?)null : 0))">
   <div class="ant-segmented-group">
     @if (IsSliding)
     {

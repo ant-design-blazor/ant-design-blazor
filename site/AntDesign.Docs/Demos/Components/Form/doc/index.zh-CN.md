@@ -28,6 +28,9 @@ cover: https://gw.alipayobjects.com/zos/alicdn/ORmcdeaoO/Form.svg
 | LabelWrap | 标签是否允许换行（4.18.0）。 | `bool?` | false |
 | ScrollToFirstError | 提交失败后滚动到第一个校验错误字段（5.2.0）。 | `bool` | `false` |
 | TooltipConfig | 表单标签的默认提示设置，FormItem 可继承并覆盖。 | `FormTooltipConfig` | - |
+| Preserve | FormItem 卸载后是否保留字段值（4.4.0）。 | `bool` | `true` |
+| ClearOnDestroy | Form 卸载时清空已注册字段值（5.18.0）。 | `bool` | `false` |
+| FeedbackIcons | 按 `FormValidateStatus` 返回自定义反馈图标；回调可读取当前状态、错误和警告（5.9.0）。使用 `FormFeedbackIcon.Hidden` 可隐藏内置图标。 | `FormFeedbackIconProvider` | 内置图标 |
 | LabelCol | label 标签布局，同 \<Col\> 组件，设置 span offset 值 | [ColLayoutParam](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/form/ColLayoutParam.cs) | - |
 | LabelColSpan | 等同于LabelCol.Span | int | - |
 | LabelColOffset | 等同于LabelCol.Offset | int | - |
@@ -37,12 +40,15 @@ cover: https://gw.alipayobjects.com/zos/alicdn/ORmcdeaoO/Form.svg
 | Size | 设置字段组件的尺寸（仅限 antd 组件）|  small \| middle \| large | middle |
 | Name | 表单名称，会作为表单字段 id 前缀使用。在静态渲染模式中，还作为 [EditForm](https://github.com/dotnet/aspnetcore/blob/main/src/Components/Web/src/Forms/EditForm.cs#L96) 的 `FromName` 属性，指定 Form Handler。 | string | - |
 | Model | 操作的泛型对象 | T | - |
+| InitialValues | 未提供 `Model` 时使用的初始模型；两者同时提供时以 `Model` 为准（4.0.0）。 | `TModel` | - |
 | Method | 提交表单的 Http 方法 | string | get |
 | Loading | 表单是否处于加载中 | bool | false |
 | Locale | 语言设置 | FormLocale | - |
 | OnFinish | 提交事件 | EventCallback\<EditContext\> | - |
 | OnFinishFailed | 提交失败(校验失败)回调事件 | EventCallback\<EditContext\> | - |
+| OnValuesChange | FormItem 字段值变化时触发。`ChangedValues` 以字段名为键，`Values` 为当前模型；重置和未实际改变的通知不会触发。 | EventCallback\<FormValuesChangeEventArgs\<TModel\>\> | - |
 | ValidateOnChange | 是否在更改时校验 | bool | false |
+| ValidateTrigger | FormItem 的默认校验触发事件，支持单个事件名或事件名数组。 | `OneOf<string, string[]>` | `onChange` |
 | RequiredMark | 更改必填/可选字段标签在表单上的显示方式。 | FormRequiredMark | FormRequiredMark.Required |
 
 
@@ -74,6 +80,9 @@ var isValid = await form.ValidateAsync(cts.Token);
 | 名称 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
 | Label | **label** 标签的文本 | string | input组件的Display或者DisplayName特性 |
+| InitialValue | 绑定模型字段未设置时采用的初始值；模型中已有值时优先保留模型值（4.2.0）。 | `object` | - |
+| MessageVariables | 校验消息模板变量，例如 `${label}`；自定义值会覆盖自动生成的 `label`（4.7.0）。 | `Dictionary<string, string>` | 根据 Label 或 Name 生成 |
+| HtmlFor | 显式指定标签关联的控件 id，并覆盖从子控件推导出的 id；显式传 null 可取消关联（6.7.3）。 | `string?` | 从子控件推导 |
 | Colon | 是否在此标签后显示冒号（4.18.0），优先级高于 Form.Colon。 | `bool?` | 继承 Form，否则为 true |
 | LabelTemplate | **label**模板 | RenderFragment  | - |
 | TooltipConfig | **label** 提示内容、图标、方向、箭头和颜色设置；FormItem 优先，其次继承 Form 或 ConfigProvider。 | `FormTooltipConfig` | 继承 |
@@ -87,10 +96,14 @@ var isValid = await form.ValidateAsync(cts.Token);
 | WrapperColOffset | 同WrapperCol.Offset | int | - |
 | NoStyle | 为 true 时不带样式，作为纯字段控件使用 | bool | false |
 | Hidden | 隐藏表单项，但字段仍保留并参与校验 | bool | false |
+| Preserve | FormItem 卸载后是否保留此字段值（4.4.0）。设为 `false` 时恢复字段挂载时的值；优先级高于 Form.Preserve。 | `bool?` | 继承 Form，否则为 `true` |
+| FeedbackIcons | 为此项覆盖 Form 反馈图标（5.9.0），仅在 `HasFeedback` 启用时使用。使用 `FormFeedbackIcon.Hidden` 可隐藏内置图标。 | `FormFeedbackIconProvider` | 继承 Form |
 | Required | 是否为必填项,true会在label后面生成 * 号 | bool | input绑定属性的Required特性 |
 | LabelStyle | **Label**标签的Style | string | - |
 | Rules | 校验规则,设置字段的校验逻辑 | [FormValidationRule[]](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/form/Validate/Rule/FormValidationRule.cs) | - |
 | ValidateDebounce | 输入变化触发字段规则校验前等待的毫秒数；提交时校验不会延迟（5.9.0）。 | `int?` | - |
+| ValidateFirst | 首条规则失败后停止校验。`true` 会短路；`"parallel"` 会执行所有同步规则，但只显示首条错误（React 的 parallel 模式自 4.5.0 提供）。 | `OneOf<bool, string>?` | `false` |
+| ValidateTrigger | 触发当前表单项校验的事件，默认继承 Form.ValidateTrigger。 | `OneOf<string, string[]>?` | 继承 Form，否则为 `onChange` |
 | HasFeedback | 配合 **validateStatus** 属性使用，展示校验状态图标，建议只配合 Input 组件使用 | bool | false |
 | ValidateStatus | 校验状态，如不设置，则会根据校验规则自动生成 | [FormValidateStatus](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/form/FormValidateStatus.cs) | FormValidateStatus.Default |
 | Help | 提示信息 | string | 根据校验规则自动生成 |
@@ -113,7 +126,7 @@ Rules 支持接收 FormValidationRule[] 进行配置
 | Required | 是否为必选字段 | bool |
 | Transform | 将字段值转换成目标值后进行校验 | Func&lt;object,object> |
 | Type | 验证值类型，常见有 `String` \|`Number` \|`Boolean` \|`Url` \| `Email`。 | RuleFieldType |
-| ValidateTrigger | TODO | string \| string\[] |
+| ValidateTrigger | 触发此校验规则的事件，必须属于 FormItem 的 ValidateTrigger。 | `OneOf<string, string[]>?` |
 | Validator | 自定义校验，接收 ValidationResult 作为返回值。[示例](zh-CN/components/form#components-form-demo-dynamic-rule)参考 | Func&lt;FormValidationContext,ValidationResult> |
 
 ### FormValidateErrorMessages

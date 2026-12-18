@@ -1,0 +1,21 @@
+<Form TModel="AccountModel" InitialValues="@_initialValues" Layout="FormLayout.Vertical">
+    <FormItem Name="Username" Label="InitialValues" >
+        <Input @bind-Value="context.Username" />
+    </FormItem>
+</Form>
+
+<Form TModel="AccountModel" Model="@_model" InitialValues="@_initialValues" Layout="FormLayout.Vertical">
+    <FormItem Name="Username" Label="Model takes precedence">
+        <Input @bind-Value="context.Username" />
+    </FormItem>
+</Form>
+
+@code {
+    private readonly AccountModel _initialValues = new() { Username = "Initial value" };
+    private readonly AccountModel _model = new() { Username = "Model value" };
+
+    private sealed class AccountModel
+    {
+        public string Username { get; set; } = string.Empty;
+    }
+}

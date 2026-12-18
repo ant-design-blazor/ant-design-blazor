@@ -1,0 +1,19 @@
+<Form Model="@_model" Layout="FormLayout.Vertical" Style="max-width: 360px;">
+    <FormItem Name="Email" Label="Email address" HtmlFor="account-email">
+        <Input Id="account-email" @bind-Value="context.Email" />
+    </FormItem>
+    <FormItem Name="Phone" Label="Phone without association" HtmlFor="@_disableLabelAssociation">
+        <Input @bind-Value="context.Phone" />
+    </FormItem>
+</Form>
+
+@code {
+    private readonly ModelData _model = new();
+    private string? _disableLabelAssociation;
+
+    private sealed class ModelData
+    {
+        public string Email { get; set; } = string.Empty;
+        public string Phone { get; set; } = string.Empty;
+    }
+}

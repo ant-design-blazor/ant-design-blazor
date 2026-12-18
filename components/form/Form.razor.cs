@@ -46,6 +46,15 @@ namespace AntDesign
     {
         private readonly string _prefixCls = "ant-form";
         private bool? _disabled;
+        private bool _hasModelParameter;
+        private bool _hasInitialValuesParameter;
+
+        public override Task SetParametersAsync(ParameterView parameters)
+        {
+            _hasModelParameter = parameters.TryGetValue<TModel>(nameof(Model), out _);
+            _hasInitialValuesParameter = parameters.TryGetValue<TModel>(nameof(InitialValues), out _);
+            return base.SetParametersAsync(parameters);
+        }
 
         /// <summary>Classes for the form root and its semantic form item elements.</summary>
         [Parameter]
@@ -116,6 +125,21 @@ namespace AntDesign
         [Parameter]
         [PublicApi("4.18.0")]
         public bool? Colon { get; set; }
+
+        /// <summary>Keep field values when their form items are removed.</summary>
+        [Parameter]
+        [PublicApi("4.4.0")]
+        public bool Preserve { get; set; } = true;
+
+        /// <summary>Clear registered field values when this form is removed.</summary>
+        [Parameter]
+        [PublicApi("5.18.0")]
+        public bool ClearOnDestroy { get; set; }
+
+        /// <summary>Provides custom status icons for FormItems with feedback enabled.</summary>
+        [Parameter]
+        [PublicApi("5.9.0")]
+        public FormFeedbackIconProvider FeedbackIcons { get; set; }
 
         /// <summary>Whether form item labels may wrap onto multiple lines.</summary>
         [Parameter]
@@ -224,6 +248,11 @@ namespace AntDesign
             }
         }
 
+        /// <summary>Initial model values used when <see cref="Model"/> is omitted. Model takes precedence when both are supplied.</summary>
+        [Parameter]
+        [PublicApi("4.0.0")]
+        public TModel InitialValues { get; set; }
+
         /// <summary>
         /// If the form is loading or not
         /// </summary>
@@ -249,6 +278,11 @@ namespace AntDesign
         [Parameter]
         public EventCallback<FieldChangedEventArgs> OnFieldChanged { get; set; }
 
+        /// <summary>Triggered when a FormItem value changes. ChangedValues is keyed by the field name; Values is the current model.</summary>
+        [Parameter]
+        [PublicApi("6.7.0")]
+        public EventCallback<FormValuesChangeEventArgs<TModel>> OnValuesChange { get; set; }
+
         /// <summary>
         /// Callback executed when validation is requested
         /// </summary>
@@ -272,6 +306,11 @@ namespace AntDesign
         /// </summary>
         [Parameter]
         public bool ValidateOnChange { get; set; }
+
+        /// <summary>Default event that triggers FormItem rule validation.</summary>
+        [Parameter]
+        [PublicApi("4.3.0")]
+        public OneOf<string, string[]> ValidateTrigger { get; set; } = "onChange";
 
         /// <summary>
         /// Which mode of validation the form should use
@@ -327,6 +366,8 @@ namespace AntDesign
         private TModel _model;
         private FormRulesValidator _rulesValidator;
         private bool _isModelBuildFromNull;
+        private bool _suppressValuesChange;
+        private readonly Dictionary<FieldIdentifier, object> _lastFieldValues = new();
 
         ColLayoutParam IForm.WrapperCol => WrapperCol;
 
@@ -336,12 +377,18 @@ namespace AntDesign
 
         AntLabelAlignType? IForm.LabelAlign => LabelAlign;
         bool IForm.Colon => Colon ?? ConfigProvider?.Form?.Colon ?? true;
+        bool IForm.Preserve => Preserve;
+        bool IForm.ClearOnDestroy => ClearOnDestroy;
+        FormFeedbackIconProvider IForm.FeedbackIcons => FeedbackIcons;
         bool IForm.LabelWrap => LabelWrap ?? ConfigProvider?.Form?.LabelWrap ?? false;
         FormTooltipConfig IForm.TooltipConfig => TooltipConfig;
         FormSize IForm.Size => Size.GetValueOrDefault();
         string IForm.Name => Name;
         object IForm.Model => Model;
         bool IForm.ValidateOnChange => ValidateOnChange;
+        OneOf<string, string[]> IForm.ValidateTrigger => ValidateTrigger;
+
+        void IForm.ValidateFieldFromTrigger(IFormItem formItem, string trigger) => ValidateFieldFromTrigger(formItem, trigger);
 
         bool IForm.IsModified => _editContext.IsModified();
 
@@ -368,14 +415,18 @@ namespace AntDesign
         {
             base.OnInitialized();
 
+            if ((!_hasModelParameter || Model is null) && _hasInitialValuesParameter)
+            {
+                Model = InitialValues;
+            }
+
             Model ??= (TModel)Expression.New(typeof(TModel)).Constructor.Invoke(new object[] { });
 
             _editContext = new EditContext(Model);
 
             FormProvider?.AddForm(this);
 
-            if (OnFieldChanged.HasDelegate)
-                _editContext.OnFieldChanged += OnFieldChangedHandler;
+            _editContext.OnFieldChanged += OnFieldChangedHandler;
             if (OnValidationRequested.HasDelegate)
                 _editContext.OnValidationRequested += OnValidationRequestedHandler;
             if (OnValidationStateChanged.HasDelegate)
@@ -396,7 +447,44 @@ namespace AntDesign
             _previousValidateOnChange = ValidateOnChange;
         }
 
-        private void OnFieldChangedHandler(object sender, FieldChangedEventArgs e) => InvokeAsync(() => OnFieldChanged.InvokeAsync(e));
+        private void OnFieldChangedHandler(object sender, FieldChangedEventArgs e)
+        {
+            _ = InvokeAsync(async () =>
+            {
+                if (OnFieldChanged.HasDelegate)
+                {
+                    await OnFieldChanged.InvokeAsync(e);
+                }
+
+                if (_suppressValuesChange || !OnValuesChange.HasDelegate)
+                {
+                    return;
+                }
+
+                var item = _formItems.FirstOrDefault(formItem => formItem.GetFieldIdentifier().Equals(e.FieldIdentifier));
+                if (item == null || string.IsNullOrWhiteSpace(item.Name))
+                {
+                    return;
+                }
+
+                var currentValue = item.GetFieldValue();
+                object previousValue;
+                if (!_lastFieldValues.TryGetValue(e.FieldIdentifier, out previousValue))
+                {
+                    previousValue = item.HasInitialFieldValue ? item.GetInitialFieldValue() : null;
+                }
+                _lastFieldValues[e.FieldIdentifier] = currentValue;
+
+                if (Equals(previousValue, currentValue))
+                {
+                    return;
+                }
+
+                await OnValuesChange.InvokeAsync(new FormValuesChangeEventArgs<TModel>(
+                    new Dictionary<string, object> { [item.Name] = currentValue },
+                    Model));
+            });
+        }
 
         private void OnValidationRequestedHandler(object sender, ValidationRequestedEventArgs e) => InvokeAsync(() => OnValidationRequested.InvokeAsync(e));
 
@@ -418,8 +506,7 @@ namespace AntDesign
 
             if (_editContext != null)
             {
-                if (OnFieldChanged.HasDelegate)
-                    _editContext.OnFieldChanged -= OnFieldChangedHandler;
+                _editContext.OnFieldChanged -= OnFieldChangedHandler;
                 if (OnValidationRequested.HasDelegate)
                     _editContext.OnValidationRequested -= OnValidationRequestedHandler;
                 if (OnValidationStateChanged.HasDelegate)
@@ -494,9 +581,6 @@ namespace AntDesign
 
         private void RulesModeOnFieldChanged(object sender, FieldChangedEventArgs args)
         {
-
-            _rulesValidator.ClearError(args.FieldIdentifier);
-
             var formItem = _formItems
                 .FirstOrDefault(t => t.GetFieldIdentifier().Equals(args.FieldIdentifier));
 
@@ -505,30 +589,43 @@ namespace AntDesign
                 return;
             }
 
+            ValidateFieldFromTrigger(formItem, "onChange");
+        }
+
+        private void ValidateFieldFromTrigger(IFormItem formItem, string trigger)
+        {
+            if (_rulesValidator == null || formItem?.ShouldValidateOn(trigger) != true)
+            {
+                return;
+            }
+
+            var fieldIdentifier = formItem.GetFieldIdentifier();
+            _rulesValidator.ClearError(fieldIdentifier);
+
             if (formItem.ValidateDebounce > 0)
             {
                 var cancellationTokenSource = new CancellationTokenSource();
                 lock (_pendingRuleValidationLock)
                 {
-                    if (_pendingRuleValidations.TryGetValue(args.FieldIdentifier, out var previous))
+                    if (_pendingRuleValidations.TryGetValue(fieldIdentifier, out var previous))
                     {
                         previous.Cancel();
                     }
-                    _pendingRuleValidations[args.FieldIdentifier] = cancellationTokenSource;
+                    _pendingRuleValidations[fieldIdentifier] = cancellationTokenSource;
                 }
 
-                _ = ValidateFieldWithRulesDebouncedAsync(formItem, args.FieldIdentifier, cancellationTokenSource);
+                _ = ValidateFieldWithRulesDebouncedAsync(formItem, fieldIdentifier, trigger, cancellationTokenSource);
                 return;
             }
 
-            ValidateFieldWithRules(formItem, args.FieldIdentifier);
+            ValidateFieldWithRules(formItem, fieldIdentifier, trigger);
         }
 
-        private void ValidateFieldWithRules(IFormItem formItem, FieldIdentifier fieldIdentifier)
+        private void ValidateFieldWithRules(IFormItem formItem, FieldIdentifier fieldIdentifier, string trigger = null)
         {
             _rulesValidator.ClearError(fieldIdentifier);
 
-            var result = formItem.ValidateFieldWithRules();
+            var result = formItem.ValidateFieldWithRules(trigger);
 
             if (result.Any())
             {
@@ -544,7 +641,7 @@ namespace AntDesign
             InvokeAsync(StateHasChanged);
         }
 
-        private async Task ValidateFieldWithRulesDebouncedAsync(IFormItem formItem, FieldIdentifier fieldIdentifier, CancellationTokenSource cancellationTokenSource)
+        private async Task ValidateFieldWithRulesDebouncedAsync(IFormItem formItem, FieldIdentifier fieldIdentifier, string trigger, CancellationTokenSource cancellationTokenSource)
         {
             try
             {
@@ -553,7 +650,7 @@ namespace AntDesign
                 {
                     if (!cancellationTokenSource.IsCancellationRequested && _editContext != null && _formItems.Contains(formItem))
                     {
-                        ValidateFieldWithRules(formItem, fieldIdentifier);
+                        ValidateFieldWithRules(formItem, fieldIdentifier, trigger);
                     }
                 });
             }
@@ -587,7 +684,7 @@ namespace AntDesign
 
             foreach (var formItem in _formItems)
             {
-                var result = formItem.ValidateFieldWithRules();
+                var result = formItem.ValidateFieldWithRules(null);
                 if (result.Any())
                 {
                     errors[formItem.GetFieldIdentifier()] = [.. result.Select(r => r.ErrorMessage)];
@@ -661,8 +758,16 @@ namespace AntDesign
         /// </summary>
         public void Reset()
         {
-            _controls.ForEach(item => item.Reset());
-            BuildEditContext();
+            _suppressValuesChange = true;
+            try
+            {
+                _controls.ForEach(item => item.Reset());
+                BuildEditContext();
+            }
+            finally
+            {
+                _suppressValuesChange = false;
+            }
         }
 
         void IForm.AddFormItem(IFormItem formItem)
@@ -798,6 +903,7 @@ namespace AntDesign
             }
 
             var newContext = new EditContext(Model);
+            _lastFieldValues.Clear();
             foreach (var kv in GetEventInfos())
             {
                 FieldInfo fieldInfo = kv.Value.fi;

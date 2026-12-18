@@ -5,6 +5,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using AntDesign.Core.Documentation;
 using Microsoft.AspNetCore.Components;
 
 namespace AntDesign
@@ -123,6 +124,26 @@ namespace AntDesign
         [Parameter]
         public int? TabIndex { get; set; }
 
+        /// <summary>Classes for the root, item, label, and icon semantic nodes.</summary>
+        [Parameter]
+        [PublicApi("6.0.0")]
+        public IReadOnlyDictionary<string, string> ClassNames { get; set; }
+
+        /// <summary>Inline styles for the root, item, label, and icon semantic nodes.</summary>
+        [Parameter]
+        [PublicApi("6.0.0")]
+        public IReadOnlyDictionary<string, string> Styles { get; set; }
+
+        /// <summary>Build semantic classes from the current Segmented parameters.</summary>
+        [Parameter]
+        [PublicApi("6.0.0")]
+        public Func<Segmented<TValue>, IReadOnlyDictionary<string, string>> ClassNamesFunc { get; set; }
+
+        /// <summary>Build semantic styles from the current Segmented parameters.</summary>
+        [Parameter]
+        [PublicApi("6.0.0")]
+        public Func<Segmented<TValue>, IReadOnlyDictionary<string, string>> StylesFunc { get; set; }
+
         protected string PrefixCls => "ant-segmented";
 
         internal string InputName { get; private set; }
@@ -132,6 +153,8 @@ namespace AntDesign
         private bool _valueSet;
         private TValue _defaultValue;
         private bool _defaultValueSet;
+        private IReadOnlyDictionary<string, string> _resolvedClassNames;
+        private IReadOnlyDictionary<string, string> _resolvedStyles;
         private SegmentedItem<TValue> _selectedItem;
         private ElementReference? _from;
         private ElementReference _thumb;
@@ -155,6 +178,19 @@ namespace AntDesign
             if (!_valueSet && _defaultValueSet)
                 SetValue(DefaultValue);
         }
+
+        protected override void OnParametersSet()
+        {
+            base.OnParametersSet();
+            _resolvedClassNames = ClassNamesFunc?.Invoke(this) ?? ClassNames;
+            _resolvedStyles = StylesFunc?.Invoke(this) ?? Styles;
+        }
+
+        internal string SemanticClass(string slot, string initial = null) =>
+            SemanticSlots.Class(_resolvedClassNames, slot, initial);
+
+        internal string SemanticStyle(string slot, string initial = null) =>
+            SemanticSlots.Style(_resolvedStyles, slot, initial);
 
         private void SetValue(TValue value)
         {

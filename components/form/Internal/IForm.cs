@@ -7,6 +7,7 @@ using AntDesign.Form.Locale;
 using AntDesign.Forms;
 using AntDesign.Internal;
 using Microsoft.AspNetCore.Components.Forms;
+using OneOf;
 
 namespace AntDesign
 {
@@ -19,6 +20,12 @@ namespace AntDesign
         internal AntLabelAlignType? LabelAlign { get; }
 
         internal bool Colon { get; }
+
+        internal bool Preserve { get; }
+
+        internal bool ClearOnDestroy { get; }
+
+        internal FormFeedbackIconProvider FeedbackIcons { get; }
 
         internal bool LabelWrap { get; }
 
@@ -41,6 +48,10 @@ namespace AntDesign
         internal void RemoveControl(IControlValueAccessor valueAccessor);
 
         internal bool ValidateOnChange { get; }
+
+        internal OneOf<string, string[]> ValidateTrigger { get; }
+
+        internal void ValidateFieldFromTrigger(IFormItem formItem, string trigger);
 
         internal FormLocale Locale { get; }
 

@@ -27,6 +27,9 @@ High performance Form component with data scope management. Including data colle
 | LabelWrap | Whether labels may wrap onto multiple lines (4.18.0). | `bool?` | false |
 | ScrollToFirstError | Scroll to the first invalid field after submission (5.2.0). | `bool` | `false` |
 | TooltipConfig | Default label tooltip settings inherited by FormItem; an item-level setting overrides it. | `FormTooltipConfig` | - |
+| Preserve | Keep field values when their FormItems are removed (4.4.0). | `bool` | `true` |
+| ClearOnDestroy | Clear registered field values when the Form is removed (5.18.0). | `bool` | `false` |
+| FeedbackIcons | Return custom feedback icons keyed by `FormValidateStatus`; the provider receives the status and current errors/warnings (5.9.0). Return `FormFeedbackIcon.Hidden` to suppress the built-in icon. | `FormFeedbackIconProvider` | Built-in icons |
 | LabelCol | label label layout, same as \<Col\> component, set span offset value | [ColLayoutParam](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/form/ColLayoutParam.cs) |-|
 | LabelColSpan | Same as LabelCol.Span | int |-|
 | LabelColOffset | Same as LabelCol.Offset | int |-|
@@ -37,11 +40,14 @@ High performance Form component with data scope management. Including data colle
 | Name | The name of the form, which will be used as the prefix of the form field id. In static render mode, also as `FromName` parameter of [EditForm](https://github.com/dotnet/aspnetcore/blob/main/src/Components/Web/src/Forms/EditForm.cs#L96), specifying the Form Handler. | string |-|
 | Method | Http method used to submit form | string | get |
 | Model | Generic Object of Operation | T |-|
+| InitialValues | Initial model when `Model` is omitted; `Model` takes precedence if both are provided (4.0.0). | `TModel` | - |
 | Loading | Is the form loading | bool | false |
 | Locale | Localization object | FormLocale | - |
 | OnFinish | Submit Event | EventCallback\<EditContext\> |-|
 | OnFinishFailed | Submission failure (verification failure) callback event | EventCallback\<EditContext\> |-|
+| OnValuesChange | Trigger when a FormItem value changes. `ChangedValues` is keyed by the field name and `Values` is the current model; reset and unchanged notifications are ignored. | EventCallback\<FormValuesChangeEventArgs\<TModel\>\> | - |
 | ValidateOnChange | Whether to verify when changing | bool | false |
+| ValidateTrigger | Default event that triggers FormItem validation. | `OneOf<string, string[]>` | `onChange` |
 | RequiredMark | Change how required/optional field labels are displayed on the form. | FormRequiredMark | FormRequiredMark.Required |
 
 ### Asynchronous validation (.NET 11+)
@@ -72,6 +78,9 @@ var isValid = await form.ValidateAsync(cts.Token);
 | Name | Description | Type | Default Value |
 | --- | --- | --- | --- |
 | Label | **label** Label text | string | Display or DisplayName characteristics of the input component |
+| InitialValue | Field value used when the bound model member is unset. A value already present in the model takes priority (4.2.0). | `object` | - |
+| MessageVariables | Variables used to format rule validation messages such as `${label}`; custom values override the generated `label`. (4.7.0) | `Dictionary<string, string>` | Generated from Label or Name |
+| HtmlFor | Explicit label target id. Overrides the id inferred from the child control; pass null explicitly to disable the association (6.7.3). | `string?` | Inferred from child control |
 | Colon | Whether this label displays a trailing colon (4.18.0). Overrides Form.Colon. | `bool?` | Inherit from Form, otherwise true |
 | LabelTemplate | **label** Template | RenderFragment |-|
 | TooltipConfig | **label** Tooltip content, icon, placement, arrow and color settings. Overrides Form and ConfigProvider defaults. | `FormTooltipConfig` | Inherit |
@@ -85,10 +94,14 @@ var isValid = await form.ValidateAsync(cts.Token);
 | WrapperColOffset | Same as WrapperCol.Offset | int |-|
 | NoStyle | No style when true, it is used as a pure field control | bool | false |
 | Hidden | Hides the item while keeping its field registered and validated | bool | false |
+| Preserve | Keep this field's value when the FormItem is removed (4.4.0). When `false`, restore the value captured when the field mounted. Overrides Form.Preserve. | `bool?` | Inherit from Form, otherwise `true` |
+| FeedbackIcons | Override Form feedback icons for this item (5.9.0). Only used when `HasFeedback` is true. Return `FormFeedbackIcon.Hidden` to suppress the built-in icon. | `FormFeedbackIconProvider` | Inherit from Form |
 | Required | Whether it is required or not, true will generate * sign after label | bool | Required feature of input binding attribute |
 | LabelStyle | **Label** Label Style | string |-|
 | Rules | Validation rules, set the validation logic of the field | [FormValidationRule[]](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/form/Validate/Rule/FormValidationRule.cs) |-|
 | ValidateDebounce | Delay field-change rule validation by this many milliseconds. Submit-time validation is not delayed (5.9.0). | `int?` | - |
+| ValidateFirst | Stop after the first failed rule. `true` short-circuits; `"parallel"` evaluates all synchronous rules and displays only the first error (the React parallel mode was added in 4.5.0). | `OneOf<bool, string>?` | `false` |
+| ValidateTrigger | Events that trigger validation for this item. Inherits Form.ValidateTrigger. | `OneOf<string, string[]>?` | Inherit from Form, otherwise `onChange` |
 | HasFeedback | Used in conjunction with the **validateStatus** property to display the verification status icon. It is recommended to use it only with the Input component | bool | false |
 | ValidateStatus | Validation status, if not set, it will be automatically generated according to validation rules | [FormValidateStatus](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/form/FormValidateStatus.cs) | FormValidateStatus.Default |
 | Help | Prompt information | string | Automatically generated according to verification rules |
@@ -111,7 +124,7 @@ Rules supports a config FormValidationRule[]
 | Required | Required field | bool |
 | Transform | Transform value to the rule before validation | Func&lt;object,object> |
 | Type | Normally `String` \|`Number` \|`Boolean` \|`Url` \| `Email`. | RuleFieldType |
-| ValidateTrigger | TODO | string \| string\[] |
+| ValidateTrigger | Events that trigger this rule. Must be included in FormItem.ValidateTrigger. | `OneOf<string, string[]>?` |
 | Validator |Customize validation rule. Accept ValidationResult as return see [example](en-US/components/form#components-form-demo-dynamic-rule) | Func&lt;FormValidationContext,ValidationResult> |
 
 

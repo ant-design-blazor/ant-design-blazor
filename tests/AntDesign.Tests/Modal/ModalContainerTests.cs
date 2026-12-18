@@ -2,6 +2,8 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
+using System.Linq;
+using System.Threading.Tasks;
 using Bunit;
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
@@ -47,6 +49,37 @@ namespace AntDesign.Tests.Modal
             cut.WaitForAssertion(() => cut.FindAll(".ant-modal").Should().HaveCount(1));
             NavigationManager.NavigateTo("http://localhost/next");
             cut.WaitForAssertion(() => cut.FindAll(".ant-modal").Should().HaveCount(1));
+        }
+
+        [Fact]
+        public async Task ClosingOneServiceModalShouldNotChangeAnotherModalInstance()
+        {
+            var cut = RenderComponent<AntDesign.ModalContainer>();
+            var modalService = Services.GetRequiredService<AntDesign.ModalService>();
+
+            var firstModal = modalService.CreateModal(new AntDesign.ModalOptions
+            {
+                Title = "First modal",
+                Content = builder => builder.AddContent(0, "First modal content")
+            });
+            var secondModal = modalService.CreateModal(new AntDesign.ModalOptions
+            {
+                Title = "Second modal",
+                Content = builder => builder.AddContent(0, "Second modal content")
+            });
+
+            cut.WaitForAssertion(() => cut.FindAll(".ant-modal").Should().HaveCount(2));
+
+            await firstModal.CloseAsync();
+
+            cut.WaitForAssertion(() =>
+            {
+                var secondDialog = cut.FindAll(".ant-modal-wrap")
+                    .Single(element => element.TextContent.Contains("Second modal content"));
+
+                secondDialog.GetAttribute("style").Should().NotContain("display: none");
+                cut.FindAll(".ant-modal").Should().HaveCount(2);
+            });
         }
 
         [Fact]

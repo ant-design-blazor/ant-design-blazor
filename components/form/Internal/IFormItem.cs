@@ -20,7 +20,11 @@ namespace AntDesign.Internal
 
         public string Name { get; }
 
+        internal bool? Preserve { get; }
+
         internal int ValidateDebounce { get; }
+
+        internal bool ShouldValidateOn(string trigger);
 
         public string AriaDescribedBy { get; }
 
@@ -30,9 +34,15 @@ namespace AntDesign.Internal
 
         internal void AddControl<TValue>(AntInputComponentBase<TValue> control);
 
-        internal IEnumerable<ValidationResult> ValidateFieldWithRules();
+        internal IEnumerable<ValidationResult> ValidateFieldWithRules(string trigger);
 
         internal FieldIdentifier GetFieldIdentifier();
+
+        internal object GetFieldValue();
+
+        internal object GetInitialFieldValue();
+
+        internal bool HasInitialFieldValue { get; }
 
         internal void SetValidationMessage(string[] errorMessages);
 

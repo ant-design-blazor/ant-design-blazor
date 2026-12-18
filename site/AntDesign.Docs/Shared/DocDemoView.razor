@@ -5,6 +5,23 @@
 {
     @Demo.Component
 }
+else
+{
+    <div class="docs-demo-loading" role="status" aria-busy="true">
+        <Skeleton Avatar AvatarSize="SkeletonElementSize.Large" Title="false" ParagraphRows="4" Active />
+    </div>
+}
+
+<style>
+    .docs-demo-loading {
+        min-height: 240px;
+        margin-block: 24px;
+        padding: 24px;
+        border: 1px solid var(--ant-color-border-secondary);
+        border-radius: var(--ant-border-radius-lg);
+        background: var(--ant-color-bg-container);
+    }
+</style>
 
 @code {
 

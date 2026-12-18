@@ -1,0 +1,33 @@
+@inject INotificationService NotificationService
+
+<Space>
+    <Button Type="ButtonType.Primary" OnClick="OpenDefault">Default style</Button>
+    <Button Danger OnClick="OpenCustom">Custom semantic styles</Button>
+</Space>
+
+@code {
+    private Task OpenDefault() => Open(false);
+    private Task OpenCustom() => Open(true);
+
+    private Task Open(bool customized) => NotificationService.Open(new NotificationConfig
+    {
+        Message = customized ? "Custom semantic styles" : "Default notification",
+        Description = "Customize the root, title, description, icon, and progress semantic nodes.",
+        Duration = 10,
+        ShowProgress = true,
+        NotificationType = customized ? NotificationType.Error : NotificationType.Info,
+        ClassNames = customized
+            ? new Dictionary<string, string> { ["root"] = "notification-semantic-custom", ["title"] = "notification-semantic-title" }
+            : null,
+        Styles = customized
+            ? new Dictionary<string, string>
+            {
+                ["root"] = "border-inline-start: 4px solid #ff4d4f",
+                ["title"] = "color: #cf1322",
+                ["description"] = "color: #595959",
+                ["icon"] = "color: #ff4d4f",
+                ["progress"] = "--ant-notification-progress-bg: #ff4d4f"
+            }
+            : null
+    });
+}

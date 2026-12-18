@@ -1,0 +1,20 @@
+<Form TModel="AccountModel" Model="@_model" ValidateMode="FormValidateMode.Rules" @ref="_form">
+    <FormItem Name="Username" Label="Username" MessageVariables="@_messageVariables" Rules="@_rules">
+        <Input @bind-Value="context.Username" />
+    </FormItem>
+    <Button Type="ButtonType.Primary" OnClick="Validate">Validate</Button>
+</Form>
+
+@code {
+    private readonly AccountModel _model = new();
+    private readonly FormValidationRule[] _rules = [new() { Required = true, Message = "${field} is required" }];
+    private readonly Dictionary<string, string> _messageVariables = new() { ["field"] = "Account name" };
+    private Form<AccountModel> _form;
+
+    private void Validate() => _form.Validate();
+
+    private sealed class AccountModel
+    {
+        public string Username { get; set; } = string.Empty;
+    }
+}

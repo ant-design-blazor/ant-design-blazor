@@ -1,4 +1,7 @@
-﻿@using System.ComponentModel.DataAnnotations
+﻿@using System.Collections.Generic
+@using System.ComponentModel.DataAnnotations
+@using System.Linq.Expressions
+@using Microsoft.AspNetCore.Components
 @inherits AntDesignTestBase
 @code {
 
@@ -37,6 +40,149 @@
 		input.Find("input").KeyUp(String.Empty);
 		//Assert				
 		handlerExecuted.Should().BeTrue();
+	}
+#endif
+
+#if NET6_0_OR_GREATER
+	[Fact]
+	public void Form_OnValuesChange_reports_changed_value_and_model_but_ignores_unchanged_notifications_and_reset()
+	{
+		JSInterop.Setup<AntDesign.JsInterop.Window>(JSInteropConstants.GetWindow)
+			.SetResult(new AntDesign.JsInterop.Window());
+
+		var model = new Model { Name = "initial" };
+		var changes = new List<FormValuesChangeEventArgs<Model>>();
+		var fieldChangedCount = 0;
+		var cut = Render<AntDesign.Form<Model>>(
+			@<AntDesign.Form TModel="Model" @ref="@_form" Model="@model"
+				OnFieldChanged="@(args => fieldChangedCount++)"
+				OnValuesChange="@(args => changes.Add(args))">
+				<AntDesign.FormItem Name="Name" Label="Name">
+					<AntDesign.Input @bind-Value="@context.Name" DebounceMilliseconds="0" />
+				</AntDesign.FormItem>
+			</AntDesign.Form>);
+
+		var input = cut.Find("input");
+		input.Input("changed");
+		input.KeyUp(string.Empty);
+
+		cut.WaitForAssertion(() =>
+		{
+			changes.Should().ContainSingle();
+			changes[0].ChangedValues.Should().ContainKey("Name").WhoseValue.Should().Be("changed");
+			changes[0].Values.Should().BeSameAs(model);
+			model.Name.Should().Be("changed");
+			fieldChangedCount.Should().Be(1);
+		});
+
+		_form!.Reset();
+		cut.WaitForAssertion(() =>
+		{
+			changes.Should().ContainSingle();
+			model.Name.Should().Be("initial");
+		});
+	}
+#endif
+
+#if NET6_0_OR_GREATER
+	[Fact]
+	public void FormItem_HtmlFor_can_override_or_disable_the_inferred_label_association()
+	{
+		JSInterop.Setup<AntDesign.JsInterop.Window>(JSInteropConstants.GetWindow)
+			.SetResult(new AntDesign.JsInterop.Window());
+
+		var model = new Model();
+		string noLabelAssociation = null;
+		var cut = Render<AntDesign.Form<Model>>(
+			@<AntDesign.Form TModel="Model" Model="@model">
+				<AntDesign.FormItem Name="Name" Label="Inferred label">
+					<AntDesign.Input @bind-Value="@context.Name" />
+				</AntDesign.FormItem>
+				<AntDesign.FormItem Name="RequiredField" Label="Unassociated label" HtmlFor="@noLabelAssociation">
+					<AntDesign.Input @bind-Value="@context.RequiredField" />
+				</AntDesign.FormItem>
+			</AntDesign.Form>);
+
+		var labels = cut.FindAll(".ant-form-item-label label");
+		var inputs = cut.FindAll("input");
+		Assert.Equal(inputs[0].Id, labels[0].GetAttribute("for"));
+		Assert.Null(labels[1].GetAttribute("for"));
+	}
+#endif
+
+#if NET6_0_OR_GREATER
+	[Theory]
+	[InlineData("", "item default", "item default")]
+	[InlineData("form value", "item default", "form value")]
+	public void FormItem_initial_value_is_used_only_when_the_model_field_is_unset(string modelValue, string itemValue, string expected)
+	{
+		var model = new Model { Name = modelValue };
+		var cut = Render<AntDesign.Form<Model>>(
+			@<AntDesign.Form Model="@model">
+				<AntDesign.FormItem Name="Name" InitialValue="@itemValue">
+					<AntDesign.Input @bind-Value="context.Name" DebounceMilliseconds="0" />
+				</AntDesign.FormItem>
+			</AntDesign.Form>);
+
+		model.Name.Should().Be(expected);
+		cut.FindComponent<AntDesign.Input<string>>().Instance.Value.Should().Be(expected);
+	}
+
+	[Fact]
+	public void FormItem_initial_value_is_the_restore_value_when_preserve_is_disabled()
+	{
+		var model = new Model { Name = "" };
+		var showField = true;
+		RenderFragment<Model> childContent = context => builder =>
+		{
+			if (!showField) return;
+
+			builder.OpenComponent<AntDesign.FormItem>(0);
+			builder.AddAttribute(1, nameof(AntDesign.FormItem.Name), nameof(Model.Name));
+			builder.AddAttribute(2, nameof(AntDesign.FormItem.InitialValue), "initial value");
+			builder.AddAttribute(3, nameof(AntDesign.FormItem.Preserve), false);
+			builder.AddAttribute(4, nameof(AntDesign.FormItem.ChildContent), (RenderFragment)(content =>
+			{
+				content.OpenComponent<AntDesign.Input<string>>(0);
+				content.AddAttribute(1, nameof(AntDesign.Input<string>.Value), context.Name);
+				content.AddAttribute(2, nameof(AntDesign.Input<string>.ValueChanged), EventCallback.Factory.Create<string>(this, value => context.Name = value));
+				content.AddAttribute(3, nameof(AntDesign.Input<string>.ValueExpression), (Expression<Func<string>>)(() => context.Name));
+				content.CloseComponent();
+			}));
+			builder.CloseComponent();
+		};
+
+		var cut = Render<AntDesign.Form<Model>>(@<AntDesign.Form Model="@model" ChildContent="@childContent" />);
+		model.Name.Should().Be("initial value");
+
+		model.Name = "edited value";
+		showField = false;
+		cut.SetParametersAndRender(parameters => parameters.Add(form => form.ChildContent, childContent));
+
+		model.Name.Should().Be("initial value");
+	}
+
+	[Fact]
+	public void Form_InitialValues_are_used_when_Model_is_omitted_and_Model_wins_when_both_are_supplied()
+	{
+		JSInterop.Mode = JSRuntimeMode.Loose;
+		var initialValues = new Model { Name = "initial values" };
+		var initialOnly = Render<AntDesign.Form<Model>>(
+			@<AntDesign.Form TModel="Model" InitialValues="@initialValues">
+				<AntDesign.FormItem Name="Name"><AntDesign.Input @bind-Value="context.Name" /></AntDesign.FormItem>
+			</AntDesign.Form>);
+
+		initialOnly.Instance.Model.Should().BeSameAs(initialValues);
+		initialOnly.Find("input").GetAttribute("value").Should().Be("initial values");
+
+		var model = new Model { Name = "model wins" };
+		var both = Render<AntDesign.Form<Model>>(
+			@<AntDesign.Form TModel="Model" Model="@model" InitialValues="@initialValues">
+				<AntDesign.FormItem Name="Name"><AntDesign.Input @bind-Value="context.Name" /></AntDesign.FormItem>
+			</AntDesign.Form>);
+
+		both.Instance.Model.Should().BeSameAs(model);
+		both.Find("input").GetAttribute("value").Should().Be("model wins");
 	}
 #endif
 
