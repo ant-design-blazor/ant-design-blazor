@@ -59,6 +59,15 @@
             _value = Value;
 
             await _monaco.InvokeVoidAsync("setValue", _value);
+
+            if (!_loaded)
+            {
+                _loaded = true;
+                if (OnLoaded.HasDelegate)
+                {
+                    await OnLoaded.InvokeAsync();
+                }
+            }
         }
     }
 

@@ -5,6 +5,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq.Expressions;
 using System.Reflection;
@@ -23,7 +24,11 @@ namespace AntDesign
     /// reference:https://github.com/dotnet/aspnetcore/blob/master/src/Components/Web/src/Forms/InputBase.cs
     /// </summary>
     /// <typeparam name="TValue">the natural type of the input's value</typeparam>
+#if NETCOREAPP3_1_OR_GREATER
+    public abstract class AntInputComponentBase<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TValue> : AntDomComponentBase, IControlValueAccessor
+#else
     public abstract class AntInputComponentBase<TValue> : AntDomComponentBase, IControlValueAccessor
+#endif
     {
         private readonly EventHandler<ValidationStateChangedEventArgs> _validationStateChangedHandler;
         private bool _previousParsingAttemptFailed;

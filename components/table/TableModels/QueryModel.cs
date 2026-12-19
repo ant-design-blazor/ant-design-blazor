@@ -121,6 +121,21 @@ namespace AntDesign.TableModels
             return query;
         }
 
+        internal IEnumerable<TItem> ExecuteEnumerable(IEnumerable<TItem> source)
+        {
+            foreach (var sort in SortModel.OrderBy(x => x.Priority))
+            {
+                source = sort.SortList(source);
+            }
+
+            foreach (var filter in FilterModel)
+            {
+                source = filter.FilterList(source);
+            }
+
+            return source;
+        }
+
         /// <summary>
         /// Get current filters' expression for ORMs like Entity Framework.
         /// And you can get the filtered data by executing the expression with the data source.
@@ -137,6 +152,8 @@ namespace AntDesign.TableModels
         }
 
         public IQueryable<TItem> CurrentPagedRecords(IQueryable<TItem> query) => query.Skip(StartIndex).Take(PageSize);
+
+        internal IEnumerable<TItem> CurrentPagedRecords(IEnumerable<TItem> source) => source.Skip(StartIndex).Take(PageSize);
 
         public object Clone()
         {

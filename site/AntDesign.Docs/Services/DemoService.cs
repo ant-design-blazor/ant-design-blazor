@@ -81,7 +81,12 @@ namespace AntDesign.Docs.Services
             _showCaseCache ??= new();
             return _showCaseCache.GetOrAdd(type, t =>
             {
-                var showCase = Type.GetType($"{Assembly.GetExecutingAssembly().GetName().Name}.{t}") ?? typeof(Template);
+                var fullTypeName = $"{Assembly.GetExecutingAssembly().GetName().Name}.{t}";
+                var showCase = Type.GetType($"{fullTypeName}, {Assembly.GetExecutingAssembly().GetName().Name}")
+                    ?? AppDomain.CurrentDomain.GetAssemblies()
+                        .Select(assembly => assembly.GetType(fullTypeName, throwOnError: false))
+                        .FirstOrDefault(candidate => candidate is not null)
+                    ?? typeof(Template);
                 return showCase;
             });
         }

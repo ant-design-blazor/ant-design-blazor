@@ -19,7 +19,7 @@
     {
         if (fileinfo.File.State == UploadState.Success)
         {
-            var result = fileinfo.File.GetResponse<ResponseModel>();
+            var result = fileinfo.File.GetResponseWithJsonTypeInfo(global::AntDesign.Docs.Demos.Components.Upload.UploadDemoJsonContext.Default.UploadDemoResponse);
             fileinfo.File.Url = result.url;
         }
     }

@@ -4,6 +4,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using OneOf;
@@ -17,7 +18,11 @@ namespace AntDesign
     /// A group of radio buttons
     /// </summary>
     /// <typeparam name="TValue"> The type of <see cref="Radio{TValue}.Value" />, should have the same type with <see cref="Radio{TValue}" />s'. </typeparam>
+#if NETCOREAPP3_1_OR_GREATER
+    public partial class RadioGroup<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TValue> : AntInputComponentBase<TValue>
+#else
     public partial class RadioGroup<TValue> : AntInputComponentBase<TValue>
+#endif
     {
         [Inject]
         private IComponentIdGenerator ComponentIdGenerator { get; set; }

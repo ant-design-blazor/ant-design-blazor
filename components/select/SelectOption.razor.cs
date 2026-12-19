@@ -13,7 +13,11 @@ using Microsoft.AspNetCore.Components;
 
 namespace AntDesign
 {
+#if NETCOREAPP3_1_OR_GREATER
+    public partial class SelectOption<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] TItemValue, TItem>
+#else
     public partial class SelectOption<TItemValue, TItem>
+#endif
     {
         private System.Reflection.MethodInfo _previousChildContentMethod;
         private const string ClassPrefix = "ant-select-item-option";

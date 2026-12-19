@@ -129,7 +129,7 @@
 
         var cut = Render<RangePicker<DateTime?[]>>(
             @<RangePicker TValue="DateTime?[]"
-                          DisabledDate="@disabledDate" />);
+                          DisabledDateWithInfo="@disabledDate" />);
 
         var changeValue = typeof(RangePicker<DateTime?[]>).GetMethod("ChangeValue", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
         changeValue.Invoke(cut.Instance, new object[] { start, 0, false });
@@ -153,7 +153,7 @@
         };
         var cut = Render<RangePicker<DateTime?[]>>(
             @<RangePicker TValue="DateTime?[]"
-                          DisabledDate="@disabledDate" />);
+                          DisabledDateWithInfo="@disabledDate" />);
 
         var firstSelection = new DateTime(2026, 11, 18);
         await cut.InvokeAsync(() => cut.Instance.ResetRangeSelectionContext());
@@ -193,7 +193,7 @@
                     || current.Year * 12 + current.Month > maxDate.Year * 12 + maxDate.Month;
         };
         var cut = Render<RangePicker<DateTime?[]>>(
-            @<RangePicker TValue="DateTime?[]" Picker="@picker" DisabledDate="@disabledDate" />);
+            @<RangePicker TValue="DateTime?[]" Picker="@picker" DisabledDateWithInfo="@disabledDate" />);
 
         var changeValue = typeof(RangePicker<DateTime?[]>).GetMethod("ChangeValue", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
         changeValue.Invoke(cut.Instance, new object[] { start, 0, false });
@@ -215,7 +215,7 @@
         var cut = Render<RangePicker<DateTime?[]>>(
             @<RangePicker TValue="DateTime?[]"
                           Value="@(new DateTime?[] { start, start.AddDays(2) })"
-                          DisabledDate="@disabledDate" />);
+                          DisabledDateWithInfo="@disabledDate" />);
 
         var previewValues = (string?[])typeof(DatePickerBase<DateTime?[]>)
             .GetField("_previewValues", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!

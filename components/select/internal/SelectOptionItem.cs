@@ -12,7 +12,11 @@ namespace AntDesign.Select.Internal
     /// </summary>
     /// <typeparam name="TItemValue"></typeparam>
     /// <typeparam name="TItem"></typeparam>
+#if NETCOREAPP3_1_OR_GREATER
+    public class SelectOptionItem<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] TItemValue, TItem>
+#else
     public class SelectOptionItem<TItemValue, TItem>
+#endif
     {
         internal ElementReference Ref { get => ChildComponent?.Ref ?? default; }
         //public ForwardRef SelectedTagRefBack { get; set; } = new ForwardRef();

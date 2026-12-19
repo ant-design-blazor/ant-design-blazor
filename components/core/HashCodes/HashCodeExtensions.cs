@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Components;
 
 namespace AntDesign.Core.HashCodes
@@ -18,7 +19,11 @@ namespace AntDesign.Core.HashCodes
         /// <typeparam name="TComponent"></typeparam>
         /// <param name="component">Component</param>
         /// <returns></returns>
+#if NETCOREAPP3_1_OR_GREATER
+        public static int GetParametersHashCode<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] TComponent>(this TComponent component) where TComponent : ComponentBase
+#else
         public static int GetParametersHashCode<TComponent>(this TComponent component) where TComponent : ComponentBase
+#endif
         {
             var hashCode = 0;
             var descriptors = ParameterDescriptor<TComponent>.Descriptors;

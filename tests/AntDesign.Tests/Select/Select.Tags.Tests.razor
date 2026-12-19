@@ -209,6 +209,19 @@
 
     private static int ConvertTagValue(string label) => int.Parse(label);
 
+    [Fact]
+    public void GetItemValueFromLabel_converts_builtin_scalars()
+    {
+        var select = new ExposedSelect<int>();
+
+        select.ConvertTagLabel("42").Should().Be(42);
+    }
+
+    private sealed class ExposedSelect<TValue> : Select<TValue, string>
+    {
+        public TValue ConvertTagLabel(string label) => GetItemValueFromLabel(label);
+    }
+
     private record Person(int Id, string Name);
 }
 }

@@ -31,7 +31,11 @@ namespace AntDesign.Tests.Select
 #endif
         }
 
+#if NET11_0
+        [Theory(Skip = "bUnit 1.x does not support the .NET 11 Virtualize callback signature.")]
+#else
         [Theory]
+#endif
         [InlineData(SelectMode.Default, "Material 1998")]
         [InlineData(SelectMode.Multiple, "Material 1998")]
         [InlineData(SelectMode.Default, "中文材料")]

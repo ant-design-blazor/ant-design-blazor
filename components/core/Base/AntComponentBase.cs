@@ -4,6 +4,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Threading.Tasks;
 using AntDesign.Core.Extensions;
 using Microsoft.AspNetCore.Components;
@@ -102,7 +103,11 @@ namespace AntDesign
         [Inject]
         protected IJSRuntime Js { get; set; }
 
+#if NETCOREAPP3_1_OR_GREATER
+        protected async Task<T> JsInvokeAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors | DynamicallyAccessedMemberTypes.PublicFields | DynamicallyAccessedMemberTypes.PublicProperties)] T>(string code, params object[] args)
+#else
         protected async Task<T> JsInvokeAsync<T>(string code, params object[] args)
+#endif
         {
             try
             {

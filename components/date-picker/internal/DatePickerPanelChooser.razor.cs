@@ -7,7 +7,11 @@ using Microsoft.AspNetCore.Components;
 
 namespace AntDesign.Internal
 {
+#if NETCOREAPP3_1_OR_GREATER
+    public partial class DatePickerPanelChooser<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] TValue> : AntDomComponentBase
+#else
     public partial class DatePickerPanelChooser<TValue> : AntDomComponentBase
+#endif
     {
         [Parameter]
         public DatePickerBase<TValue> DatePicker { get; set; }

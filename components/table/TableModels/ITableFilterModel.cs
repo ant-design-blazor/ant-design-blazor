@@ -21,6 +21,8 @@ namespace AntDesign.TableModels
 
         public IQueryable<TItem> FilterList<TItem>(IQueryable<TItem> source);
 
+        internal IEnumerable<TItem> FilterList<TItem>(IEnumerable<TItem> source);
+
         public Expression<Func<TItem, bool>> FilterExpression<TItem>();
 
         internal void BuildGetFieldExpression<TItem>();

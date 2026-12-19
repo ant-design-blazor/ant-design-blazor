@@ -65,7 +65,7 @@
     <PackageReference Include="Microsoft.Extensions.Localization" Version="11.0.0" />
   </ItemGroup>
 
-  <ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.1' or '$(TargetFramework)' == 'net5.0' or '$(TargetFramework)' == 'net6.0' or '$(TargetFramework)' == 'net7.0'">
     <PackageReference Include="System.Text.Json" Version="8.0.3" />
   </ItemGroup>
 

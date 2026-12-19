@@ -1,8 +1,11 @@
+@using AntDesign.Docs.Demos.Components.Select
+
 <Select @bind-Value="@_selectedValue"
         DefaultValue="@("jack")"
 		TItemValue="string"
         TItem="string"
         LabelInValue="true"
+        LabelInValueValueJsonTypeInfo="SelectDemoJsonContext.Default.String"
         OnSelectedItemChanged="@(item => _selectedItem = item)"
 		Style="width: 120px;">
 		<SelectOptions>

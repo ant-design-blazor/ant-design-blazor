@@ -9,9 +9,10 @@
     </MessageTemplate>
 </Alert>
 
-<DraftMonitor TData="DocumentFormData"
+<DraftMonitor TData="DraftDocumentFormData"
               @ref="monitorRef"
               Data="@formData"
+              DataJsonTypeInfo="@DraftDemoJsonContext.Default.DraftDocumentFormData"
               DataChanged="@(v => formData = v)"
               Options="@draftOptions"
               OnRecovered="@OnDraftRecovered"
@@ -70,18 +71,10 @@
 </Card>
 
 @code {
-    private DocumentFormData formData = new DocumentFormData();
-    private DraftMonitor<DocumentFormData> monitorRef;
+    private DraftDocumentFormData formData = new DraftDocumentFormData();
+    private DraftMonitor<DraftDocumentFormData> monitorRef;
     private string message;
     private AlertType messageType = AlertType.Success;
-
-    public class DocumentFormData
-    {
-        public string Title { get; set; }
-        public string Content { get; set; }
-        public string Tags { get; set; }
-        public int Version { get; set; } = 1;
-    }
 
     private DraftOptions draftOptions => new DraftOptions
     {
@@ -123,7 +116,7 @@
         StateHasChanged();
     }
 
-    private void OnDraftRecovered(DocumentFormData data)
+    private void OnDraftRecovered(DraftDocumentFormData data)
     {
         message = $"✅ Draft recovered successfully! Version: {data.Version}";
         messageType = AlertType.Success;
@@ -144,7 +137,7 @@
 
     private void Reset()
     {
-        formData = new DocumentFormData { Version = formData.Version };
+        formData = new DraftDocumentFormData { Version = formData.Version };
         message = "";
     }
 }

@@ -5,6 +5,7 @@
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
+using System.Linq;
 using System.Text.Json;
 
 namespace AntDesign.Internal.Form.Validate;
@@ -17,8 +18,17 @@ internal sealed class OneOfAttribute(object[] values, string[] enumOptions = nul
 
     public override string FormatErrorMessage(string name)
     {
-        var options = EnumOptions ?? JsonSerializer.Serialize(Values).Trim('[', ']');
+        var options = EnumOptions ?? string.Join(',', Values.Select(FormatOption));
         return string.Format(CultureInfo.CurrentCulture, ErrorMessageString, name, options);
+    }
+
+    private static string FormatOption(object value)
+    {
+        if (value == null) return "null";
+        if (value is string text) return $"\"{JsonEncodedText.Encode(text)}\"";
+        if (value is bool boolean) return boolean ? "true" : "false";
+        if (value is IFormattable formattable) return formattable.ToString(null, CultureInfo.InvariantCulture);
+        return value.ToString();
     }
 
     public override bool IsValid(object value)

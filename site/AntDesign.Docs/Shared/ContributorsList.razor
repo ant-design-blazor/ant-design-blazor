@@ -5,9 +5,16 @@
         {
             <Tooltip Title="@($"{Localizer["app.content.contributors"]}:{item.Username}")">
                 <Unbound>
-                    <a @ref="context.Current" target="_blank" href="@item.ProfileUrl">
+                    @if (!string.IsNullOrEmpty(item.ProfileUrl))
+                    {
+                        <a @ref="context.Current" target="_blank" rel="noopener noreferrer" href="@item.ProfileUrl">
+                            <Avatar Text="@item.Username" Src="@item.Url" />
+                        </a>
+                    }
+                    else
+                    {
                         <Avatar Text="@item.Username" Src="@item.Url" />
-                    </a>
+                    }
                 </Unbound>
             </Tooltip>
         }

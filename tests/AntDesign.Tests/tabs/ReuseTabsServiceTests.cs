@@ -83,6 +83,26 @@ namespace AntDesign.Tests.Tabs
         }
 
         [Fact]
+        public void ReuseTabsRouteData_ResolvesPageFromStaticRegistry()
+        {
+            ReuseTabsPageRegistry.Register<RegisteredReuseTabsPage>(routeTemplate: "/registered-route");
+
+            var routeData = new ReuseTabsRouteData(new Dictionary<string, object>(),
+                typeof(RegisteredReuseTabsPage).FullName, typeof(RegisteredReuseTabsPage).Assembly.FullName);
+
+            routeData.RouteData.PageType.Should().Be(typeof(RegisteredReuseTabsPage));
+        }
+
+        [Fact]
+        public void ReuseTabsRouteData_RequiresRegistrationWhenRestoringSnapshot()
+        {
+            var act = () => new ReuseTabsRouteData(new Dictionary<string, object>(),
+                typeof(UnregisteredReuseTabsPage).FullName, typeof(UnregisteredReuseTabsPage).Assembly.FullName);
+
+            act.Should().Throw<NotSupportedException>().WithMessage("*Register route page*");
+        }
+
+        [Fact]
         public void Init_WithSpecifiedScanAssemblies_UsesProvidedAssemblyList()
         {
             var service = CreateService();
@@ -121,6 +141,14 @@ namespace AntDesign.Tests.Tabs
                 throw new FileNotFoundException("Could not load file or assembly 'SkiaSharp'.", "SkiaSharp, Version=3.119.0.0, Culture=neutral, PublicKeyToken=0738eb9f132ed756");
             }
         }
+    }
+
+    public class RegisteredReuseTabsPage : ComponentBase
+    {
+    }
+
+    public class UnregisteredReuseTabsPage : ComponentBase
+    {
     }
 
     [Route("/fake-pinned")]

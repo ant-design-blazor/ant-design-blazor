@@ -18,7 +18,16 @@ namespace AntDesign
         {
             var isNullable = InternalConvert.IsNullable<TValue>();
 
-            var defaultElementValue = Activator.CreateInstance(typeof(TValue).GetElementType());
+            var elementType = typeof(TValue).GetElementType();
+            var defaultElementValue = Nullable.GetUnderlyingType(elementType) != null
+                ? null
+                : elementType == typeof(DateTime) ? (object)default(DateTime)
+                : elementType == typeof(DateTimeOffset) ? default(DateTimeOffset)
+#if NET6_0_OR_GREATER
+                : elementType == typeof(DateOnly) ? default(DateOnly)
+                : elementType == typeof(TimeOnly) ? default(TimeOnly)
+#endif
+                : throw new NotSupportedException($"{elementType} is not supported");
 
             DateTime?[] evaluatedPickerValue = new DateTime?[2];
 

@@ -4,6 +4,7 @@
 
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 
@@ -23,7 +24,11 @@ namespace AntDesign.Internal
 
         internal bool IsRequired { get; }
 
+#if NETCOREAPP3_1_OR_GREATER
+        internal void AddControl<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TValue>(AntInputComponentBase<TValue> control);
+#else
         internal void AddControl<TValue>(AntInputComponentBase<TValue> control);
+#endif
 
         internal IEnumerable<ValidationResult> ValidateFieldWithRules();
 

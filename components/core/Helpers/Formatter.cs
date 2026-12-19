@@ -4,18 +4,13 @@
 
 using System;
 using System.Globalization;
-using System.Linq.Expressions;
 using System.Reflection;
+using System.Runtime.ExceptionServices;
 using System.Text.RegularExpressions;
-using AntDesign.Core.Reflection;
 
 namespace AntDesign.Core.Helpers;
 
-#if NET5_0 || NET6_0
-internal static partial class Formatter<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] T>
-#else
-internal static partial class Formatter<T>
-#endif
+internal static class Formatter<T>
 {
     // For run tests with another culture. Need to refactor this
 #pragma warning disable IDE1006 // 命名样式
@@ -26,54 +21,53 @@ internal static partial class Formatter<T>
 #endif
 #pragma warning restore IDE1006 // 命名样式
 
-    private static readonly Lazy<Func<T, string, string>> _formatFunc = new(GetFormatLambda, isThreadSafe: true);
-
     public static string Format(T source, string format)
     {
-        return _formatFunc.Value.Invoke(source, format);
+        if (source is null)
+        {
+            return string.Empty;
+        }
+
+        if (source is TimeSpan)
+        {
+            format = FormatterRegexes.ParseSpanTimeFormatString(format);
+        }
+
+        if (source is IFormattable formattable)
+        {
+            return formattable.ToString(format, CurrentCulture);
+        }
+
+        return FormatUsingLegacyOverload(source, format);
     }
 
-    private static Func<T, string, string> GetFormatLambda()
+#if NET6_0_OR_GREATER
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The legacy custom ToString(string) fallback preserves existing formatting behavior. Applications using that fallback in trimmed builds must preserve the method; IFormattable values use the statically analyzable path.")]
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2075", Justification = "The generic source type is caller-defined. The legacy custom ToString(string) fallback preserves existing formatting behavior; IFormattable values use the statically analyzable path.")]
+#endif
+    private static string FormatUsingLegacyOverload(T source, string format)
     {
-        var sourceType = typeof(T);
-        var sourceProperty = Expression.Parameter(typeof(T));
-        var formatString = Expression.Parameter(typeof(string));
-
-        Expression variable = sourceProperty;
-        Expression body = Expression.Call(sourceProperty, typeof(object).GetMethod(nameof(ToString)));
-        Expression hasValueExpression = sourceType.IsValueType ? Expression.Constant(true) : Expression.NotEqual(sourceProperty, Expression.Default(sourceType));
-        Expression parsedFormatString = formatString;
-
-        if (sourceType == typeof(TimeSpan))
+        var sourceType = Nullable.GetUnderlyingType(typeof(T)) ?? typeof(T);
+        var formatMethod = sourceType.GetMethod(nameof(ToString), new[] { typeof(string) });
+        if (formatMethod == null)
         {
-            parsedFormatString = Expression.Call(typeof(Formatter<TimeSpan>).GetMethod(nameof(ParseSpanTimeFormatString), BindingFlags.NonPublic | BindingFlags.Static), formatString);
+            return source.ToString();
         }
 
-        if (TypeDefined<T>.IsNullable)
+        try
         {
-            sourceType = TypeDefined<T>.NullableType;
-            hasValueExpression = Expression.Equal(Expression.Property(sourceProperty, "HasValue"), Expression.Constant(true));
-            variable = Expression.Condition(hasValueExpression, Expression.Property(sourceProperty, "Value"), Expression.Default(sourceType));
+            return (string)formatMethod.Invoke(source, new object[] { format });
         }
-
-        if (typeof(IFormattable).IsAssignableFrom(sourceType))
+        catch (TargetInvocationException exception) when (exception.InnerException != null)
         {
-            var method = typeof(IFormattable).GetMethod(nameof(ToString), [typeof(string), typeof(IFormatProvider)]);
-            body = Expression.Call(Expression.Convert(variable, sourceType), method, parsedFormatString, Expression.Constant(CurrentCulture));
+            ExceptionDispatchInfo.Capture(exception.InnerException).Throw();
+            throw;
         }
-        else
-        {
-            var method = sourceType.GetMethod(nameof(ToString), [typeof(string)]);
-            if (method != null)
-            {
-                body = Expression.Call(Expression.Convert(variable, sourceType), method, parsedFormatString);
-            }
-        }
-
-        var condition = Expression.Condition(hasValueExpression, body, Expression.Constant(string.Empty));
-        return Expression.Lambda<Func<T, string, string>>(condition, sourceProperty, formatString).Compile();
     }
+}
 
+internal static partial class FormatterRegexes
+{
 #if NET7_0_OR_GREATER
     [GeneratedRegex("[^d|^h|^m|^s|^f|^F]+")]
     private static partial Regex ParseSpanTimeFormatStringRegex();
@@ -82,12 +76,9 @@ internal static partial class Formatter<T>
 #endif
 
     /// <summary>
-    /// parse other characters in format string.
+    /// Parse the non-format characters in a TimeSpan format string.
     /// </summary>
-    /// <remarks>refer to https://docs.microsoft.com/en-us/dotnet/standard/base-types/custom-timespan-format-strings#other-characters</remarks>
-    /// <param name="format"></param>
-    /// <returns></returns>
-    private static string ParseSpanTimeFormatString(string format)
+    internal static string ParseSpanTimeFormatString(string format)
     {
         if (string.IsNullOrWhiteSpace(format))
         {

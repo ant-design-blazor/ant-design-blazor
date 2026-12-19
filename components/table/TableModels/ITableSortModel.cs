@@ -23,6 +23,8 @@ namespace AntDesign.TableModels
 
         internal IQueryable<TItem> SortList<TItem>(IQueryable<TItem> source);
 
+        internal System.Collections.Generic.IEnumerable<TItem> SortList<TItem>(System.Collections.Generic.IEnumerable<TItem> source);
+
         internal void BuildGetFieldExpression<TItem>();
     }
 }

@@ -5,6 +5,7 @@
 using System;
 using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using AntDesign.Core.Helpers;
 using AntDesign.JsInterop;
@@ -359,13 +360,27 @@ namespace AntDesign.Internal
 
         protected async Task OnUnboundClick(JsonElement jsonElement)
         {
+            if (!IsButton)
+            {
+                await OnTriggerClick();
+                return;
+            }
+
+#if NET7_0_OR_GREATER
+            var eventArgs = JsonSerializer.Deserialize(jsonElement, MouseEventArgsJsonContext.WebDefault.MouseEventArgs);
+#else
             var eventArgs = JsonSerializer.Deserialize<MouseEventArgs>(jsonElement.ToString(), JsonSerializerHelper.DefaultOptions);
+#endif
             await OnClickDiv(eventArgs);
         }
 
         protected async Task OnContextMenu(JsonElement jsonElement)
         {
+#if NET7_0_OR_GREATER
+            var eventArgs = JsonSerializer.Deserialize(jsonElement, MouseEventArgsJsonContext.WebDefault.MouseEventArgs);
+#else
             var eventArgs = JsonSerializer.Deserialize<MouseEventArgs>(jsonElement.ToString(), JsonSerializerHelper.DefaultOptions);
+#endif
 
             await OnTriggerContextmenu(eventArgs);
         }
@@ -696,4 +711,13 @@ namespace AntDesign.Internal
         /// <param name="visible">boolean: visibility true/false</param>
         internal void SetVisible(bool visible) => Visible = visible;
     }
+
+#if NET7_0_OR_GREATER
+    [JsonSourceGenerationOptions]
+    [JsonSerializable(typeof(MouseEventArgs))]
+    internal partial class MouseEventArgsJsonContext : JsonSerializerContext
+    {
+        internal static MouseEventArgsJsonContext WebDefault { get; } = new(new JsonSerializerOptions(JsonSerializerHelper.DefaultOptions));
+    }
+#endif
 }

@@ -3,9 +3,10 @@
 
 <Alert Type="@AlertType.Info" Message="Fill in the form and refresh the page. The system will prompt you to recover the draft." ShowIcon="true" style="margin-bottom: 16px;" />
 
-<DraftMonitor TData="FormModel"
+<DraftMonitor TData="DraftFormIntegrationModel"
               @ref="draftMonitor"
               Data="@model"
+              DataJsonTypeInfo="@DraftDemoJsonContext.Default.DraftFormIntegrationModel"
               DataChanged="@OnModelChanged"
               Options="@draftOptions"
               OnRecovered="@OnDraftRecovered"
@@ -59,26 +60,9 @@
 
 @code
 {
-    public class FormModel
-    {
-        [Required(ErrorMessage = "Please enter username")]
-        public string Username { get; set; }
-
-        [Required(ErrorMessage = "Please enter email")]
-        [EmailAddress(ErrorMessage = "Please enter a valid email address")]
-        public string Email { get; set; }
-
-        [Required(ErrorMessage = "Please enter password")]
-        [MinLength(6, ErrorMessage = "Password must be at least 6 characters")]
-        public string Password { get; set; }
-
-        public string Bio { get; set; }
-        public bool RememberMe { get; set; }
-    }
-
-    private FormModel model = new FormModel();
+    private DraftFormIntegrationModel model = new DraftFormIntegrationModel();
     private string message;
-    private DraftMonitor<FormModel> draftMonitor;
+    private DraftMonitor<DraftFormIntegrationModel> draftMonitor;
 
     private DraftOptions draftOptions = new DraftOptions
     {
@@ -88,7 +72,7 @@
         Version = "1.0.0"
     };
 
-    private void OnModelChanged(FormModel newModel)
+    private void OnModelChanged(DraftFormIntegrationModel newModel)
     {
         model = newModel;
         StateHasChanged();
@@ -109,7 +93,7 @@
         Console.WriteLine(message);
     }
 
-    private void OnDraftRecovered(FormModel recovered)
+    private void OnDraftRecovered(DraftFormIntegrationModel recovered)
     {
         message = "Draft recovered!";
         Console.WriteLine($"Draft recovered: {JsonSerializer.Serialize(recovered)}");
@@ -132,7 +116,7 @@
 
     private void Reset()
     {
-        model = new FormModel();
+        model = new DraftFormIntegrationModel();
         message = "Form reset!";
     }
 }
