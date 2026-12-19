@@ -68,12 +68,16 @@ namespace AntDesign.Tests.Table
         }
 
         [Fact]
-        public void Serialize_RequiresClosedQueryTypeRegistration()
+        public void Serialize_UsesReflectionFallbackWhenRegistrationIsMissing()
         {
             var query = new QueryModel<UnregisteredQueryItem>(
                 1, 10, 0, new List<ITableSortModel>(), new List<ITableFilterModel>());
 
-            Assert.Throws<System.NotSupportedException>(() => JsonSerializer.Serialize(query));
+            var json = JsonSerializer.Serialize(query);
+            var restored = JsonSerializer.Deserialize<QueryModel<UnregisteredQueryItem>>(json);
+
+            Assert.Equal(query.PageIndex, restored.PageIndex);
+            Assert.Equal(query.PageSize, restored.PageSize);
         }
 
         private sealed class QueryItem

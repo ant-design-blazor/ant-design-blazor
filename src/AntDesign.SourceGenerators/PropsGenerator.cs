@@ -106,7 +106,20 @@ public sealed class PropsGenerator : ISourceGenerator
         {
             var type = property.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
             var field = "_" + char.ToLowerInvariant(property.Name[0]) + property.Name.Substring(1);
-            source.Append("        private ").Append(type).Append(' ').Append(field).AppendLine(";");
+            var initializerSyntax = property.DeclaringSyntaxReferences
+                .Select(reference => reference.GetSyntax())
+                .OfType<PropertyDeclarationSyntax>()
+                .Select(declaration => declaration.Initializer?.Value)
+                .FirstOrDefault(value => value is not null);
+            var initializer = property.Type.TypeKind == TypeKind.Enum && initializerSyntax is MemberAccessExpressionSyntax memberAccess
+                ? property.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat) + "." + memberAccess.Name
+                : null;
+            source.Append("        private ").Append(type).Append(' ').Append(field);
+            if (initializer is not null)
+            {
+                source.Append(" = ").Append(initializer);
+            }
+            source.AppendLine(";");
             source.Append("        public ").Append(type).Append(' ').Append(property.Name)
                 .Append(" { get => ").Append(field).Append("; set => SetProperty(ref ").Append(field)
                 .Append(", value, nameof(").Append(property.Name).AppendLine(")); }");
