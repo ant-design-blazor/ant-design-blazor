@@ -303,8 +303,10 @@ namespace AntDesign.TableModels.JsonConverters
                 writer.WriteEndObject();
             }
 
+#if NET6_0_OR_GREATER
             [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The reflection fallback preserves JIT compatibility when reflection JSON is enabled. AOT callers register closed sort models with generated metadata.")]
             [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Aot", "IL3050", Justification = "The reflection fallback preserves JIT compatibility when reflection JSON is enabled. AOT callers register closed sort models with generated metadata.")]
+#endif
             private ITableSortModel DeserializeSortModel(string typeFullName, string json, JsonSerializerOptions options)
             {
 #if NET6_0_OR_GREATER || NETSTANDARD2_1
@@ -326,8 +328,10 @@ namespace AntDesign.TableModels.JsonConverters
                 return (ITableSortModel)JsonSerializer.Deserialize(json, modelType, options);
             }
 
+#if NET6_0_OR_GREATER
             [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The reflection fallback preserves JIT compatibility when reflection JSON is enabled. AOT callers register closed filter models with generated metadata.")]
             [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Aot", "IL3050", Justification = "The reflection fallback preserves JIT compatibility when reflection JSON is enabled. AOT callers register closed filter models with generated metadata.")]
+#endif
             private ITableFilterModel DeserializeFilterModel(string typeFullName, string json, JsonSerializerOptions options)
             {
 #if NET6_0_OR_GREATER || NETSTANDARD2_1
@@ -349,8 +353,10 @@ namespace AntDesign.TableModels.JsonConverters
                 return (ITableFilterModel)JsonSerializer.Deserialize(json, modelType, options);
             }
 
+#if NET6_0_OR_GREATER
             [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The reflection fallback preserves JIT compatibility when reflection JSON is enabled. AOT callers register closed sort models with generated metadata.")]
             [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Aot", "IL3050", Justification = "The reflection fallback preserves JIT compatibility when reflection JSON is enabled. AOT callers register closed sort models with generated metadata.")]
+#endif
             private string SerializeSortModel(ITableSortModel model, string typeFullName, JsonSerializerOptions options)
             {
 #if NET6_0_OR_GREATER || NETSTANDARD2_1
@@ -368,8 +374,10 @@ namespace AntDesign.TableModels.JsonConverters
                 return JsonSerializer.Serialize(model, model.GetType(), options);
             }
 
+#if NET6_0_OR_GREATER
             [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The reflection fallback preserves JIT compatibility when reflection JSON is enabled. AOT callers register closed filter models with generated metadata.")]
             [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Aot", "IL3050", Justification = "The reflection fallback preserves JIT compatibility when reflection JSON is enabled. AOT callers register closed filter models with generated metadata.")]
+#endif
             private string SerializeFilterModel(ITableFilterModel model, string typeFullName, JsonSerializerOptions options)
             {
 #if NET6_0_OR_GREATER || NETSTANDARD2_1
