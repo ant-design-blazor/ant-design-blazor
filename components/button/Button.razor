@@ -21,12 +21,12 @@
         </button>;
 
     private RenderFragment ButtonContent => @<text>
-        @if (Loading)
+        @if (IsLoading)
         {
-            <span class="@SemanticClass("icon", LoadingIcon == null ? "ant-btn-icon ant-btn-loading-icon" : "ant-btn-icon")" style="@SemanticStyle("icon")">
-                @if (LoadingIcon != null)
+            <span class="@SemanticClass("icon", (LoadingOptions?.Icon ?? LoadingIcon) == null ? "ant-btn-icon ant-btn-loading-icon" : "ant-btn-icon")" style="@SemanticStyle("icon")">
+                @if ((LoadingOptions?.Icon ?? LoadingIcon) is { } customLoadingIcon)
                 {
-                    @LoadingIcon
+                    @customLoadingIcon
                 }
                 else
                 {

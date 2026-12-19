@@ -4,6 +4,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
@@ -43,6 +44,10 @@ namespace AntDesign
         private FormSize? _formSize;
         private bool _hasExplicitSizeParameter;
         private ButtonSize _size = ButtonSize.Default;
+        private CancellationTokenSource _loadingDelayCancellation;
+        private ButtonLoadingOptions _previousLoadingOptions;
+        private bool _previousLoading;
+        private bool _delayedLoading;
 
         [CascadingParameter]
         internal SpaceCompactItemContext CompactItemContext { get; set; }
@@ -212,6 +217,12 @@ namespace AntDesign
         [Parameter]
         public bool Loading { get; set; }
 
+        /// <summary>Configure a loading indicator with an optional delay and custom icon.</summary>
+        [Parameter]
+        public ButtonLoadingOptions LoadingOptions { get; set; }
+
+        private bool IsLoading => Loading || _delayedLoading;
+
         /// <summary>
         /// Set a custom icon to display while the button is loading.
         /// </summary>
@@ -360,7 +371,7 @@ namespace AntDesign
                 .If($"{prefixName}-sm", () => Size == ButtonSize.Small || CompactItemContext?.Size == InputSize.Small)
                 .Add(CompactItemContext?.ClassFor(prefixName))
                 .If($"{prefixName}-icon-only", () => (IconContent != null || !string.IsNullOrEmpty(this.Icon)) && this.ChildContent == null)
-                .If($"{prefixName}-loading", () => Loading)
+                .If($"{prefixName}-loading", () => IsLoading)
                 .If($"{prefixName}-icon-end", () => IconPlacement == ButtonIconPlacement.End)
                 .If($"{prefixName}-background-ghost", () => Ghost && variant is not "text" and not "link")
                 .If($"{prefixName}-block", () => this.Block)
@@ -378,6 +389,26 @@ namespace AntDesign
         protected override void OnParametersSet()
         {
             base.OnParametersSet();
+
+            if (_previousLoading != Loading || !Equals(_previousLoadingOptions, LoadingOptions))
+            {
+                _previousLoading = Loading;
+                _previousLoadingOptions = LoadingOptions;
+                _loadingDelayCancellation?.Cancel();
+                _loadingDelayCancellation?.Dispose();
+                _loadingDelayCancellation = null;
+                _delayedLoading = false;
+                if (!Loading && LoadingOptions != null)
+                {
+                    var delay = LoadingOptions.Delay.GetValueOrDefault();
+                    if (delay <= 0) _delayedLoading = true;
+                    else
+                    {
+                        _loadingDelayCancellation = new CancellationTokenSource();
+                        _ = ShowDelayedLoadingAsync(delay, _loadingDelayCancellation.Token);
+                    }
+                }
+            }
 
             if (!_hasExplicitSizeParameter)
             {
@@ -400,9 +431,37 @@ namespace AntDesign
             return base.SetParametersAsync(parameters);
         }
 
+        private async Task ShowDelayedLoadingAsync(double delay, CancellationToken cancellationToken)
+        {
+            try
+            {
+                await Task.Delay(TimeSpan.FromMilliseconds(Math.Min(delay, int.MaxValue)), cancellationToken);
+                if (!cancellationToken.IsCancellationRequested && !IsDisposed)
+                {
+                    _delayedLoading = true;
+                    await InvokeAsync(StateHasChanged);
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                // Parameter changes and disposal cancel a pending loading delay.
+            }
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                _loadingDelayCancellation?.Cancel();
+                _loadingDelayCancellation?.Dispose();
+                _loadingDelayCancellation = null;
+            }
+            base.Dispose(disposing);
+        }
+
         private async Task HandleOnClick(MouseEventArgs args)
         {
-            if (Disabled || Loading)
+            if (Disabled || IsLoading)
                 return;
 
             if (OnClick.HasDelegate)
