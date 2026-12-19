@@ -34,9 +34,9 @@ namespace AntDesign
     */
     [Documentation(DocumentationCategory.Components, DocumentationType.DataEntry, "https://gw.alipayobjects.com/zos/alicdn/xS9YEJhfe/Input.svg", Title = "Input", SubTitle = "输入框")]
 #if NETCOREAPP3_1_OR_GREATER
-    public class Input<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TValue> : AntInputComponentBase<TValue>
+    public partial class Input<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TValue> : AntInputComponentBase<TValue>
 #else
-    public class Input<TValue> : AntInputComponentBase<TValue>
+    public partial class Input<TValue> : AntInputComponentBase<TValue>
 #endif
     {
         protected const string PrefixCls = "ant-input";
