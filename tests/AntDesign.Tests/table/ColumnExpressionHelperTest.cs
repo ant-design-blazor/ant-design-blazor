@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
 using System.Linq;
+using AntDesign.Core.Helpers;
 using AntDesign.Internal;
 using Xunit;
 
@@ -29,7 +30,8 @@ namespace AntDesign.Tests.Table
                 }
             };
 
-            Expression<Func<T1, int>> exp = item => item.T2.Arr[2];
+            var exp = typeof(T1).BuildAccessPropertyLambdaExpression("T2.Arr[2]");
+            Assert.Equal(typeof(int), exp.ReturnType);
 
             var memberInfo = ColumnExpressionHelper.GetReturnMemberInfo(exp);
             Assert.Equal(nameof(T2.Arr), memberInfo!.Name);
@@ -48,7 +50,7 @@ namespace AntDesign.Tests.Table
         [Fact]
         public void NoMember()
         {
-            Expression<Func<List<Dictionary<string, string>>, string>> exp = item => item[1]["K2"];
+            var exp = typeof(List<Dictionary<string, string>>).BuildAccessPropertyLambdaExpression("[1][\"K2\"]");
             var memberInfo = ColumnExpressionHelper.GetReturnMemberInfo(exp);
             Assert.Null(memberInfo);
         }
