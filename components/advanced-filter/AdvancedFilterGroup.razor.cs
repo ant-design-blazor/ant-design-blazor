@@ -48,19 +48,19 @@ namespace AntDesign
         private void AddCondition()
         {
             Node.Children.Add(FilterConditionNode.CreateCondition());
-            OnChanged.InvokeAsync();
+            _ = OnChanged.InvokeAsync(null);
         }
 
         private void RemoveChild(FilterConditionNode child)
         {
             Node.Children.Remove(child);
-            OnChanged.InvokeAsync();
+            _ = OnChanged.InvokeAsync(null);
         }
 
         private void OnLogicalOperatorChanged(TableFilterCondition value)
         {
             Node.LogicalOperator = value;
-            OnChanged.InvokeAsync();
+            _ = OnChanged.InvokeAsync(null);
         }
     }
 }
