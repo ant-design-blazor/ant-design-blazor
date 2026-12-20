@@ -1,4 +1,5 @@
-﻿@inject IMessageService _message
+﻿@using global::AntDesign.Docs.Demos.Components.Upload
+@inject IMessageService _message
 
 <Upload @attributes="attrs"
         OnSingleCompleted="OnSingleCompleted">
@@ -40,20 +41,9 @@
     {
         if (fileinfo.File.State == UploadState.Success)
         {
-            var result = fileinfo.File.GetResponse<ResponseModel>();
+            var result = fileinfo.File.GetResponse<ResponseModel>(global::AntDesign.Docs.Demos.Components.Upload.UploadDemoJsonContext.Default.ResponseModel);
             fileinfo.File.Url = result.url;
         }
-    }
-
-    public class ResponseModel
-    {
-        public string name { get; set; }
-
-        public string status { get; set; }
-
-        public string url { get; set; }
-
-        public string thumbUrl { get; set; }
     }
 
 }

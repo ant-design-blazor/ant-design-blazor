@@ -58,7 +58,11 @@ namespace AntDesign
         /// <param name="options">The modal options</param>
         /// <param name="componentOptions">Set options for template compoennt</param>
         /// <returns></returns>
+#if NETCOREAPP3_1_OR_GREATER
+        public ModalRef CreateModal<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] TComponent, TComponentOptions>(ModalOptions options, TComponentOptions componentOptions)
+#else
         public ModalRef CreateModal<TComponent, TComponentOptions>(ModalOptions options, TComponentOptions componentOptions)
+#endif
             where TComponent : FeedbackComponent<TComponentOptions>
         {
             if (options == null)
@@ -89,7 +93,11 @@ namespace AntDesign
         /// <param name="options">The modal options</param>
         /// <param name="componentOptions">Set options for template compoennt</param>
         /// <returns></returns>
+#if NETCOREAPP3_1_OR_GREATER
+        public ModalRef<TResult> CreateModal<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] TComponent, TComponentOptions, TResult>(ModalOptions options, TComponentOptions componentOptions)
+#else
         public ModalRef<TResult> CreateModal<TComponent, TComponentOptions, TResult>(ModalOptions options, TComponentOptions componentOptions)
+#endif
             where TComponent : FeedbackComponent<TComponentOptions, TResult>
         {
             if (options == null)
@@ -140,7 +148,11 @@ namespace AntDesign
         /// <param name="componentOptions"></param>
         /// <returns></returns>
         [Obsolete("Use the CreateModal instead.")]
+#if NETCOREAPP3_1_OR_GREATER
+        public Task<ModalRef> CreateModalAsync<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] TComponent, TComponentOptions>(ModalOptions options, TComponentOptions componentOptions)
+#else
         public Task<ModalRef> CreateModalAsync<TComponent, TComponentOptions>(ModalOptions options, TComponentOptions componentOptions)
+#endif
             where TComponent : FeedbackComponent<TComponentOptions>
         {
             return Task.FromResult(CreateModal<TComponent, TComponentOptions>(options, componentOptions));
@@ -156,7 +168,11 @@ namespace AntDesign
         /// <param name="componentOptions"></param>
         /// <returns></returns>
         [Obsolete("Use the CreateModal instead.")]
+#if NETCOREAPP3_1_OR_GREATER
+        public Task<ModalRef<TResult>> CreateModalAsync<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] TComponent, TComponentOptions, TResult>(ModalOptions options, TComponentOptions componentOptions)
+#else
         public Task<ModalRef<TResult>> CreateModalAsync<TComponent, TComponentOptions, TResult>(ModalOptions options, TComponentOptions componentOptions)
+#endif
             where TComponent : FeedbackComponent<TComponentOptions, TResult>
         {
             return Task.FromResult(CreateModal<TComponent, TComponentOptions, TResult>(options, componentOptions));

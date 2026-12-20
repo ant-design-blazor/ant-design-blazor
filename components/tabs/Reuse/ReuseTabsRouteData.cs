@@ -2,6 +2,7 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
+using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Text.Json.Serialization;
@@ -47,8 +48,19 @@ namespace AntDesign
             RouteValues = routeValues;
             PageType = pageType;
             PageAssembly = pageAssembly;
-            var type = Assembly.Load(pageAssembly).GetType(pageType);
-            _routeData = new RouteData(type, routeValues);
+            if (ReuseTabsPageRegistry.TryCreateRouteData(pageType, pageAssembly, routeValues, out var registeredRouteData))
+            {
+                _routeData = registeredRouteData;
+            }
+            else
+            {
+#if NET6_0_OR_GREATER
+                throw new NotSupportedException($"Register route page '{pageType}, {pageAssembly}' with {nameof(ReuseTabsPageRegistry)} before restoring a ReuseTabs route snapshot.");
+#else
+                var type = Assembly.Load(pageAssembly).GetType(pageType);
+                _routeData = new RouteData(type, routeValues);
+#endif
+            }
         }
 
         [JsonIgnore]

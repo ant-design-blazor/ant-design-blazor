@@ -4,7 +4,6 @@
 
 using System.Reflection;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using Microsoft.Extensions.Localization;
 
 namespace AntDesign.Extensions.Localization
@@ -23,11 +22,25 @@ namespace AntDesign.Extensions.Localization
         {
             Dictionary<string, IDictionary<string, string>> cache = new();
             resourceAssembly ??= Assembly.GetCallingAssembly();
-            var availableResources = resourceAssembly
-               .GetManifestResourceNames()
-               .Select(x => Regex.Match(x, $@"^.*{resourcesPath}\.(.+)\.json"))
-               .Where(x => x.Success)
-               .ToDictionary(x => x.Groups[1].Value, x => x.Value);
+            var availableResources = new Dictionary<string, string>();
+            var resourcePrefix = $"{resourcesPath}.";
+            foreach (var resourceName in resourceAssembly.GetManifestResourceNames())
+            {
+                var prefixIndex = resourceName.LastIndexOf(resourcePrefix, StringComparison.Ordinal);
+                if (prefixIndex < 0)
+                {
+                    continue;
+                }
+
+                var cultureStart = prefixIndex + resourcePrefix.Length;
+                var jsonIndex = resourceName.LastIndexOf(".json", StringComparison.Ordinal);
+                if (jsonIndex <= cultureStart)
+                {
+                    continue;
+                }
+
+                availableResources.Add(resourceName.Substring(cultureStart, jsonIndex - cultureStart), resourceName);
+            }
 
             foreach (var resource in availableResources)
             {

@@ -47,4 +47,5 @@ namespace AntDesign.JsInterop
 
         void DisposeShared();
     }
+
 }

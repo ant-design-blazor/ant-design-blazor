@@ -5,6 +5,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Microsoft.AspNetCore.Components;
 
@@ -76,6 +77,9 @@ namespace AntDesign
         /// This type must implement <see cref="IRelationComponent"/> interface,
         /// typically by inheriting from <see cref="RelationComponentBase{TItem, TData}"/>.
         /// </remarks>
+#if NETCOREAPP3_1_OR_GREATER
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)]
+#endif
         public Type ComponentType { get; }
 
         /// <summary>
@@ -100,7 +104,11 @@ namespace AntDesign
         /// <param name="componentType">The type of the relation data rendering component</param>
         /// <exception cref="ArgumentNullException">Thrown when componentType is null</exception>
         /// <exception cref="ArgumentException">Thrown when componentType does not implement IRelationComponent interface</exception>
-        public RelationColumnAttribute(Type componentType)
+        public RelationColumnAttribute(
+#if NETCOREAPP3_1_OR_GREATER
+            [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)]
+#endif
+            Type componentType)
         {
             if (componentType == null)
             {

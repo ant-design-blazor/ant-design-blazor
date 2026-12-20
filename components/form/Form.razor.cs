@@ -41,7 +41,11 @@ namespace AntDesign
 #if NET6_0_OR_GREATER
     [CascadingTypeParameter(nameof(TModel))]
 #endif
+#if NETCOREAPP3_1_OR_GREATER
+    public partial class Form<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicParameterlessConstructor | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicProperties)] TModel> : AntDomComponentBase, IForm
+#else
     public partial class Form<TModel> : AntDomComponentBase, IForm
+#endif
     {
         private readonly string _prefixCls = "ant-form";
 
@@ -672,8 +676,7 @@ namespace AntDesign
                 Type contextType = typeof(EditContext);
                 foreach (EventInfo eventInfo in contextType.GetEvents(AllBindings))
                 {
-                    Type declaringType = eventInfo.DeclaringType;
-                    FieldInfo fieldInfo = declaringType.GetField(eventInfo.Name, AllBindings);
+                    FieldInfo fieldInfo = contextType.GetField(eventInfo.Name, AllBindings);
                     if (fieldInfo is not null)
                     {
                         _eventInfos.Add(eventInfo.Name, (fieldInfo, eventInfo));

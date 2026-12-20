@@ -51,7 +51,7 @@ internal static class DynamicGroupByHelper
         foreach (var group in groupedData)
         {
             var groupKey = group.Key;
-            var children = DynamicGroupByInternal(group.AsQueryable(), keySelectors, level + 1);
+            var children = DynamicGroupByInternal(group, keySelectors, level + 1);
 
             result.Add(new GroupResult<TEntity>
             {

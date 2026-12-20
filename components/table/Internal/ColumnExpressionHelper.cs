@@ -11,7 +11,11 @@ namespace AntDesign.Internal
     {
         internal static MemberInfo? GetReturnMemberInfo(LambdaExpression expression)
         {
-            var accessorBody = expression.Body;
+            return GetReturnMemberInfo(expression.Body);
+        }
+
+        private static MemberInfo? GetReturnMemberInfo(Expression accessorBody)
+        {
             while (true)
             {
                 if (accessorBody is UnaryExpression unaryExpression)
@@ -24,7 +28,23 @@ namespace AntDesign.Internal
                 }
                 else if (accessorBody is MethodCallExpression methodCallExpression)
                 {
-                    accessorBody = methodCallExpression.Object;
+                    if (methodCallExpression.Object is not null)
+                    {
+                        accessorBody = methodCallExpression.Object;
+                    }
+                    else
+                    {
+                        foreach (var argument in methodCallExpression.Arguments)
+                        {
+                            var memberInfo = GetReturnMemberInfo(argument);
+                            if (memberInfo is not null)
+                            {
+                                return memberInfo;
+                            }
+                        }
+
+                        break;
+                    }
                 }
                 else if (accessorBody is BinaryExpression binaryExpression)
                 {

@@ -4,11 +4,19 @@
 
 using System;
 using System.Collections.Generic;
+#if NET7_0_OR_GREATER
+using System.Diagnostics.CodeAnalysis;
+#endif
 using System.Text.Json;
+#if NET6_0_OR_GREATER || NETSTANDARD2_1
+using System.Text.Json.Serialization.Metadata;
+#endif
 using AntDesign.Core.Helpers;
+using AntDesign.Core.Helpers.MemberPath;
 
 namespace AntDesign
 {
+    [GeneratePathAccessors]
     public class UploadFileItem
     {
         /// <summary>
@@ -61,10 +69,57 @@ namespace AntDesign
         /// </summary>
         public string Type { get; set; }
 
-        public TResponseModel GetResponse<TResponseModel>(JsonSerializerOptions options = null)
+        public TResponseModel GetResponse<TResponseModel>()
         {
-            return JsonSerializer.Deserialize<TResponseModel>(this.Response, options: options ?? JsonSerializerHelper.DefaultOptions);
+            return GetResponse<TResponseModel>(JsonSerializerHelper.DefaultOptions);
         }
+
+        public TResponseModel GetResponse<TResponseModel>(JsonSerializerOptions options)
+        {
+#if NET7_0_OR_GREATER
+            return DeserializeResponse<TResponseModel>(options ?? JsonSerializerHelper.DefaultOptions);
+#else
+            return JsonSerializer.Deserialize<TResponseModel>(this.Response, options: options ?? JsonSerializerHelper.DefaultOptions);
+#endif
+        }
+
+#if NET7_0_OR_GREATER
+        [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The reflection-based overload remains for compatibility. AOT callers can supply generated metadata through options or use the JsonTypeInfo overload.")]
+        [UnconditionalSuppressMessage("Aot", "IL3050", Justification = "The reflection-based overload remains for compatibility. AOT callers can supply generated metadata through options or use the JsonTypeInfo overload.")]
+        private TResponseModel DeserializeResponse<TResponseModel>(JsonSerializerOptions options)
+        {
+#if NET8_0_OR_GREATER
+            if (!JsonSerializer.IsReflectionEnabledByDefault)
+            {
+                try
+                {
+                    return (TResponseModel)JsonSerializer.Deserialize(this.Response, options.GetTypeInfo(typeof(TResponseModel)));
+                }
+                catch (NotSupportedException exception)
+                {
+                    throw new NotSupportedException(
+                        $"No source-generated JSON metadata is configured for '{typeof(TResponseModel)}'. Call {nameof(GetResponse)} with generated metadata.", exception);
+                }
+            }
+#endif
+            return JsonSerializer.Deserialize<TResponseModel>(this.Response, options: options);
+        }
+#endif
+
+#if NET6_0_OR_GREATER || NETSTANDARD2_1
+        /// <summary>
+        /// Deserialize the upload response with statically generated JSON metadata.
+        /// </summary>
+        public TResponseModel GetResponse<TResponseModel>(JsonTypeInfo<TResponseModel> jsonTypeInfo = null)
+        {
+            if (jsonTypeInfo == null)
+            {
+                return GetResponse<TResponseModel>();
+            }
+
+            return JsonSerializer.Deserialize(this.Response, jsonTypeInfo);
+        }
+#endif
 
         /// <summary>
         /// File extensions that are considered images

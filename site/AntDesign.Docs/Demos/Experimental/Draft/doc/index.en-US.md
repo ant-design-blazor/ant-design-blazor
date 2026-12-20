@@ -9,6 +9,16 @@ cover: https://gw.alipayobjects.com/zos/alicdn/3StSdUlSH/Modal.svg
 
 Automatic draft saving to prevent data loss from accidental page closures.
 
+For trimmed or Native AOT applications, provide source-generated JSON metadata through `DataJsonTypeInfo`:
+
+```razor
+<DraftMonitor TData="Profile"
+              Data="@profile"
+              DataJsonTypeInfo="@AppJsonContext.Default.Profile" />
+```
+
+Generate the metadata with `[JsonSerializable(typeof(Profile))]` on a `JsonSerializerContext`. The original service and component overloads remain available for applications that use reflection-based JSON serialization.
+
 ## When To Use
 
 - Long forms with risk of data loss
@@ -22,6 +32,7 @@ Automatic draft saving to prevent data loss from accidental page closures.
 | Property | Description | Type | Default |
 | --- | --- | --- | --- |
 | Data | Data to monitor | TData | - |
+| DataJsonTypeInfo | Source-generated JSON metadata for AOT and trimming | JsonTypeInfo&lt;TData&gt; | null |
 | DataChanged | Change callback | EventCallback&lt;TData&gt; | - |
 | Options | Draft options | DraftOptions | - |
 | Enabled | Enable draft | bool | true |

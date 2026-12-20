@@ -6,12 +6,15 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Reflection;
 using Microsoft.AspNetCore.Components;
 
 namespace AntDesign.Filters
 {
     public abstract class DateFieldFilterType : BaseFieldFilterType
     {
+        protected static readonly PropertyInfo _dateProperty = typeof(DateTime).GetProperty(nameof(DateTime.Date));
+
         private static IEnumerable<TableFilterCompareOperator> _supportedCompareOperators = new[]
         {
             TableFilterCompareOperator.Equals,
@@ -37,12 +40,12 @@ namespace AntDesign.Filters
 
                 if (THelper.IsTypeNullable(range0.Type))
                 {
-                    range0 = Expression.Property(range0, nameof(Nullable<DateTime>.Value));
+                    range0 = GetNullableValue(range0);
                 }
 
                 if (THelper.IsTypeNullable(range1.Type))
                 {
-                    range1 = Expression.Property(range1, nameof(Nullable<DateTime>.Value));
+                    range1 = GetNullableValue(range1);
                 }
 
                 return Expression.AndAlso(
@@ -70,14 +73,14 @@ namespace AntDesign.Filters
 
             if (THelper.IsTypeNullable(rightExpr.Type))
             {
-                rightExpr = Expression.Property(rightExpr, nameof(Nullable<DateTime>.Value));
+                rightExpr = GetNullableValue(rightExpr);
             }
 
             if (THelper.IsTypeNullable(leftExpr.Type))
             {
                 Expression notNull = Expression.NotEqual(leftExpr, Expression.Constant(null));
                 Expression isNull = Expression.Equal(leftExpr, Expression.Constant(null));
-                leftExpr = Expression.Property(leftExpr, nameof(Nullable<DateTime>.Value));
+                leftExpr = GetNullableValue(leftExpr);
 
                 return compareOperator switch
                 {
@@ -87,6 +90,11 @@ namespace AntDesign.Filters
             }
 
             return GetNonNullFilterExpression(compareOperator, leftExpr, rightExpr);
+        }
+
+        private static Expression GetNullableValue(Expression expression)
+        {
+            return Expression.Convert(expression, Nullable.GetUnderlyingType(expression.Type));
         }
     }
 
@@ -114,8 +122,8 @@ namespace AntDesign.Filters
             return compareOperator switch
             {
                 TableFilterCompareOperator.TheSameDateWith => Expression.Equal(
-                    Expression.Property(leftExpr, nameof(DateTime.Date)),
-                    Expression.Property(rightExpr, nameof(DateTime.Date))),
+                    Expression.MakeMemberAccess(leftExpr, _dateProperty),
+                    Expression.MakeMemberAccess(rightExpr, _dateProperty)),
                 _ => base.GetNonNullFilterExpression(compareOperator, leftExpr, rightExpr)
             };
         }
@@ -130,12 +138,20 @@ namespace AntDesign.Filters
         }
     }
 
+#if NETCOREAPP3_1_OR_GREATER
+    public class DateTimeFieldFilterType<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] TData> : DateFieldFilterType
+#else
     public class DateTimeFieldFilterType<TData> : DateFieldFilterType
+#endif
     {
         public override RenderFragment<TableFilterInputRenderOptions> FilterInput => FilterInputs.Instance.GetDatePicker<TData>();
     }
 
+#if NETCOREAPP3_1_OR_GREATER
+    public class TimeOnlyFieldFilterType<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] TData> : DateFieldFilterType
+#else
     public class TimeOnlyFieldFilterType<TData> : DateFieldFilterType
+#endif
     {
         public override RenderFragment<TableFilterInputRenderOptions> FilterInput => FilterInputs.Instance.GetDatePicker<TData>();
 

@@ -28,7 +28,11 @@ namespace AntDesign
     <seealso cref="TriggerBoundaryAdjustMode"/>
     */
     [Documentation(DocumentationCategory.Components, DocumentationType.DataEntry, "https://gw.alipayobjects.com/zos/alicdn/RT_USzA48/DatePicker.svg", Title = "DatePicker", SubTitle = "日期选择框")]
+#if NETCOREAPP3_1_OR_GREATER
+    public partial class DatePicker<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] TValue> : DatePickerBase<TValue>
+#else
     public partial class DatePicker<TValue> : DatePickerBase<TValue>
+#endif
     {
         /// <summary>
         /// Callback executed when the selected value changes

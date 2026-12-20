@@ -6,7 +6,11 @@ using Microsoft.AspNetCore.Components;
 
 namespace AntDesign.Select.Internal
 {
+#if NETCOREAPP3_1_OR_GREATER
+    public partial class SelectOptionGroup<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] TItemValue, TItem>
+#else
     public partial class SelectOptionGroup<TItemValue, TItem>
+#endif
     {
         private const string ClassNamePrefix = "ant-select-item-group";
         [CascadingParameter] internal SelectBase<TItemValue, TItem> SelectParent { get; set; }

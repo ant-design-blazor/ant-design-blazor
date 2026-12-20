@@ -1,4 +1,4 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
+// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
@@ -14,6 +14,11 @@ namespace Microsoft.Extensions.DependencyInjection
     public static class ServiceCollectionExtensions
     {
         public static IServiceCollection AddAntDesignDocs(this IServiceCollection services)
+        {
+            return AddAntDesignDocs(services, registerDemoCompiler: true);
+        }
+
+        public static IServiceCollection AddAntDesignDocs(this IServiceCollection services, bool registerDemoCompiler)
         {
             services.AddAntDesign();
             services.AddScoped(sp => new HtmlRenderer(sp, sp.GetRequiredService<ILoggerFactory>()));
@@ -42,7 +47,6 @@ namespace Microsoft.Extensions.DependencyInjection
             //}, ServiceLifetime.Singleton);
             //services.AddLocalization(options => options.ResourcesPath = "Resources");
 
-            services.AddScoped<CompilerService>();
             return services;
         }
     }

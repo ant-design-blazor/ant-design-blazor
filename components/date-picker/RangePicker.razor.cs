@@ -7,7 +7,6 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using AntDesign.Core.Extensions;
 using AntDesign.Core.Documentation;
-using AntDesign.Core.Extensions;
 using AntDesign.Internal;
 using AntDesign.JsInterop;
 using Microsoft.AspNetCore.Components;
@@ -16,7 +15,11 @@ using OneOf;
 
 namespace AntDesign
 {
+#if NETCOREAPP3_1_OR_GREATER
+    public partial class RangePicker<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] TValue> : DatePickerBase<TValue>
+#else
     public partial class RangePicker<TValue> : DatePickerBase<TValue>
+#endif
     {
         private TValue _value;
         private TValue _lastValue;
@@ -116,9 +119,9 @@ namespace AntDesign
 
         internal override bool IsDisabledDate(DateTime input)
         {
-            return (base.DisabledDateLegacy?.Invoke(input) ?? false)
-                || DisabledDate?.Invoke(input, new DatePickerDisabledDateInfo(GetRangeStartForDisabledDate(), Picker)) == true
-                || (DisabledDate is null && _defaultDisabledDateCheck(input));
+            return DisabledDate?.Invoke(input) == true
+                || DisabledDateWithInfo?.Invoke(input, new DatePickerDisabledDateInfo(GetRangeStartForDisabledDate(), Picker)) == true
+                || _defaultDisabledDateCheck(input);
         }
 
         internal void ResetRangeSelectionContext()

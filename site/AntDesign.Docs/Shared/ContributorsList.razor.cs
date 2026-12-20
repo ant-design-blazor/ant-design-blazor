@@ -76,11 +76,40 @@ namespace AntDesign.Docs.Shared
         private async Task GetContributors()
         {
             if (FilePaths?.Any() != true)
+            {
+                _avatarList = Array.Empty<AvatarInfo>();
                 return;
+            }
 
-            var taskList = FilePaths.Select(filePath => HttpClient.GetFromJsonAsync<AvatarInfo[]>($"https://proapi.azurewebsites.net/doc/getAvatarList?filename={filePath}&owner=ant-design-blazor&repo=ant-design-blazor")).ToArray();
-            await Task.WhenAll(taskList);
-            _avatarList = taskList.SelectMany(x => x.Result).Distinct().ToArray();
+            try
+            {
+                const string componentsPrefix = "site/AntDesign.Docs/Demos/Components/";
+                var componentPath = FilePaths.FirstOrDefault(path =>
+                    path.StartsWith(componentsPrefix, StringComparison.OrdinalIgnoreCase));
+                if (componentPath == null)
+                {
+                    _avatarList = Array.Empty<AvatarInfo>();
+                    StateHasChanged();
+                    return;
+                }
+
+                var component = componentPath[componentsPrefix.Length..].Split('/')[0];
+                var usernames = await HttpClient.GetFromJsonAsync<string[]>(
+                    $"https://ant.design/contributors/components/{component.ToLowerInvariant()}.json");
+                _avatarList = (usernames ?? Array.Empty<string>())
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .Select(username => new AvatarInfo
+                    {
+                        Username = username,
+                        Url = $"https://github.com/{username}.png?size=80",
+                        ProfileUrl = $"https://github.com/{username}"
+                    })
+                    .ToArray();
+            }
+            catch (HttpRequestException)
+            {
+                _avatarList = Array.Empty<AvatarInfo>();
+            }
             StateHasChanged();
         }
 
@@ -89,11 +118,11 @@ namespace AntDesign.Docs.Shared
             Navigation.LocationChanged -= OnLocationChanged;
         }
 
-        public struct AvatarInfo
+        public sealed class AvatarInfo
         {
             public string Username { get; set; }
             public string Url { get; set; }
-            public string ProfileUrl => $"https://github.com/{Username}";
+            public string ProfileUrl { get; set; }
         }
     }
 }

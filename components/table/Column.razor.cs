@@ -1,4 +1,4 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
+// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
@@ -34,10 +34,15 @@ namespace AntDesign
     /// </typeparam>
     public partial class Column<TData> : ColumnBase, IFieldColumn, IColumnInternal<TData>, IQuickRenderColumn
     {
+        private static readonly FieldInfo _filterInputRefField = typeof(Column<TData>).GetField(nameof(_filterInputRef), BindingFlags.Instance | BindingFlags.NonPublic)!;
+
         [CascadingParameter(Name = "AntDesign.Column.Blocked")]
         internal bool Blocked { get; set; }
 
         [CascadingParameter(Name = "ItemType")]
+#if NETCOREAPP3_1_OR_GREATER
+        [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)]
+#endif
         internal Type ItemType { get; set; }
 
         /// <summary>
@@ -294,7 +299,6 @@ namespace AntDesign
         protected LambdaExpression GetFieldExpression { get; set; }
 
         private Func<object, TData> _quickValueGetter;
-        private Func<RowData, object> _quickItemGetter;
         private Type _quickRuntimeFilterType;
 
         void IQuickRenderColumn.RenderQuickBody(RenderTreeBuilder __builder, RowData rowData)
@@ -368,6 +372,14 @@ namespace AntDesign
             RenderQuickColGroup(builder);
         }
 
+#if NETCOREAPP3_1_OR_GREATER
+#if NET6_0_OR_GREATER
+        [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("AOT", "IL3050", Justification = "Legacy Column.Field expressions are rebound to the runtime ItemType supplied by Table. PropertyColumn or registered path accessors provide statically typed alternatives; arbitrary runtime model types cannot guarantee native delegate code.")]
+#endif
+#if NET6_0_OR_GREATER
+        [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2091", Justification = "The legacy enum-filter path reads enum names and display attributes through EnumHelper<TData>. Applications using unregistered enum columns must preserve the enum's public fields; a typed column/filter registration is the static alternative.")]
+#endif
+#endif
         private void InitializeQuickHeaderState()
         {
             if (_quickHeaderStateInitialized)
@@ -484,18 +496,7 @@ namespace AntDesign
 
         private object GetQuickItem(RowData rowData)
         {
-            if (_quickItemGetter == null)
-            {
-                var rowType = typeof(RowData<>).MakeGenericType(ItemType);
-                var rowParameter = Expression.Parameter(typeof(RowData), "row");
-                var typedRow = Expression.Convert(rowParameter, rowType);
-                var dataProperty = rowType.GetProperty(nameof(RowData<int>.Data));
-                _quickItemGetter = Expression.Lambda<Func<RowData, object>>(
-                    Expression.Convert(Expression.Property(typedRow, dataProperty), typeof(object)),
-                    rowParameter).Compile();
-            }
-
-            return _quickItemGetter(rowData);
+            return rowData.TableDataItem.UntypedData;
         }
 
         private TData GetQuickValue(object item)
@@ -509,7 +510,7 @@ namespace AntDesign
             {
                 var itemParameter = Expression.Parameter(typeof(object), "item");
                 var fieldValue = Expression.Invoke(GetFieldExpression, Expression.Convert(itemParameter, ItemType));
-                _quickValueGetter = Expression.Lambda<Func<object, TData>>(fieldValue, itemParameter).Compile();
+                _quickValueGetter = Expression.Lambda<Func<object, TData>>(fieldValue, itemParameter).Compile(preferInterpretation: true);
             }
 
             return _quickValueGetter(item);
@@ -554,6 +555,14 @@ namespace AntDesign
 
         private bool _preventClose = false;
 
+#if NETCOREAPP3_1_OR_GREATER
+#if NET6_0_OR_GREATER
+        [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("AOT", "IL3050", Justification = "Legacy Column.Field expressions are rebound to the runtime ItemType supplied by Table. PropertyColumn or registered path accessors provide statically typed alternatives; arbitrary runtime model types cannot guarantee native delegate code.")]
+#endif
+#if NET6_0_OR_GREATER
+        [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2091", Justification = "The legacy enum-filter path reads enum names and display attributes through EnumHelper<TData>. Applications using unregistered enum columns must preserve the enum's public fields; a typed column/filter registration is the static alternative.")]
+#endif
+#endif
         protected override void OnInitialized()
         {
             base.OnInitialized();
@@ -821,7 +830,7 @@ namespace AntDesign
             var body = Expression.Convert(field, typeof(TData));
             var lambda = Expression.Lambda<Func<TItem, TData>>(body, param);
 
-            return lambda.Compile();
+            return lambda.Compile(preferInterpretation: true);
         }
 
         private void SetSorter(SortDirection sortDirection)

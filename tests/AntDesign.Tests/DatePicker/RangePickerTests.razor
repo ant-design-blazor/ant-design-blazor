@@ -116,7 +116,7 @@
     }
 
     [Fact]
-    public void DisabledDate_receives_range_start_and_limits_selection_to_seven_days()
+    public void DisabledDateWithInfo_receives_range_start_and_limits_selection_to_seven_days()
     {
         JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
         var start = new DateTime(2026, 11, 24);
@@ -129,7 +129,7 @@
 
         var cut = Render<RangePicker<DateTime?[]>>(
             @<RangePicker TValue="DateTime?[]"
-                          DisabledDate="@disabledDate" />);
+                          DisabledDateWithInfo="@disabledDate" />);
 
         var changeValue = typeof(RangePicker<DateTime?[]>).GetMethod("ChangeValue", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
         changeValue.Invoke(cut.Instance, new object[] { start, 0, false });
@@ -137,6 +137,21 @@
         cut.Instance.IsDisabledDate(start.AddDays(6)).Should().BeFalse();
         receivedInfo!.From.Should().Be(start);
         receivedInfo.Type.Should().Be(DatePickerType.Date);
+        cut.Instance.IsDisabledDate(start.AddDays(7)).Should().BeTrue();
+        cut.Instance.IsDisabledDate(start.AddDays(-7)).Should().BeTrue();
+    }
+
+    [Fact]
+    public void DisabledDate_limits_selection_to_seven_days()
+    {
+        JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
+        var start = new DateTime(2026, 11, 24);
+        Func<DateTime, bool> disabledDate = date => Math.Abs((date.Date - start.Date).TotalDays) >= 7;
+
+        var cut = Render<RangePicker<DateTime?[]>>(
+            @<RangePicker TValue="DateTime?[]" DisabledDate="@disabledDate" />);
+
+        cut.Instance.IsDisabledDate(start.AddDays(6)).Should().BeFalse();
         cut.Instance.IsDisabledDate(start.AddDays(7)).Should().BeTrue();
         cut.Instance.IsDisabledDate(start.AddDays(-7)).Should().BeTrue();
     }
@@ -153,7 +168,7 @@
         };
         var cut = Render<RangePicker<DateTime?[]>>(
             @<RangePicker TValue="DateTime?[]"
-                          DisabledDate="@disabledDate" />);
+                          DisabledDateWithInfo="@disabledDate" />);
 
         var firstSelection = new DateTime(2026, 11, 18);
         await cut.InvokeAsync(() => cut.Instance.ResetRangeSelectionContext());
@@ -193,7 +208,7 @@
                     || current.Year * 12 + current.Month > maxDate.Year * 12 + maxDate.Month;
         };
         var cut = Render<RangePicker<DateTime?[]>>(
-            @<RangePicker TValue="DateTime?[]" Picker="@picker" DisabledDate="@disabledDate" />);
+            @<RangePicker TValue="DateTime?[]" Picker="@picker" DisabledDateWithInfo="@disabledDate" />);
 
         var changeValue = typeof(RangePicker<DateTime?[]>).GetMethod("ChangeValue", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
         changeValue.Invoke(cut.Instance, new object[] { start, 0, false });
@@ -215,7 +230,7 @@
         var cut = Render<RangePicker<DateTime?[]>>(
             @<RangePicker TValue="DateTime?[]"
                           Value="@(new DateTime?[] { start, start.AddDays(2) })"
-                          DisabledDate="@disabledDate" />);
+                          DisabledDateWithInfo="@disabledDate" />);
 
         var previewValues = (string?[])typeof(DatePickerBase<DateTime?[]>)
             .GetField("_previewValues", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!

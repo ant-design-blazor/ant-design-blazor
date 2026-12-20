@@ -34,6 +34,8 @@ builder.Services.AddSingleton(sp =>
 });
 
 builder.Services.AddAntDesignDocs();
+builder.Services.AddScoped<AntDesign.Docs.Services.CompilerService>();
+builder.Services.AddScoped<AntDesign.Docs.Services.IDemoCompiler>(serviceProvider => serviceProvider.GetRequiredService<AntDesign.Docs.Services.CompilerService>());
 
 #if NET5_0_OR_GREATER
 builder.Services.AddBlazorPolyfill();

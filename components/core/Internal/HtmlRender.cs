@@ -61,7 +61,11 @@ namespace AntDesign.Core
             return new ComponentRenderedText(componentId, context.Result);
         }
 
-        public async Task<ComponentRenderedText> RenderComponentAsync(Type componentType, ParameterView initialParameters)
+        public async Task<ComponentRenderedText> RenderComponentAsync(
+#if NETCOREAPP3_1_OR_GREATER
+            [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)]
+#endif
+            Type componentType, ParameterView initialParameters)
         {
             var (componentId, frames) = await CreateInitialRenderAsync(componentType, initialParameters);
 
@@ -71,7 +75,11 @@ namespace AntDesign.Core
             return new ComponentRenderedText(componentId, context.Result);
         }
 
-        public Task<ComponentRenderedText> RenderComponentAsync<TComponent>(ParameterView initialParameters) where TComponent : IComponent
+        public Task<ComponentRenderedText> RenderComponentAsync<
+#if NETCOREAPP3_1_OR_GREATER
+            [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)]
+#endif
+            TComponent>(ParameterView initialParameters) where TComponent : IComponent
         {
             return RenderComponentAsync(typeof(TComponent), initialParameters);
         }
@@ -270,7 +278,11 @@ namespace AntDesign.Core
             return position + maxElements;
         }
 
-        private async Task<(int, ArrayRange<RenderTreeFrame>)> CreateInitialRenderAsync(Type componentType, ParameterView initialParameters)
+        private async Task<(int, ArrayRange<RenderTreeFrame>)> CreateInitialRenderAsync(
+#if NETCOREAPP3_1_OR_GREATER
+            [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)]
+#endif
+            Type componentType, ParameterView initialParameters)
         {
             var component = InstantiateComponent(componentType);
             var componentId = AssignRootComponentId(component);
