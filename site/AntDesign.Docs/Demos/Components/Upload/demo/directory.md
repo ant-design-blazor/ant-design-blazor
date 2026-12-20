@@ -1,7 +1,5 @@
 ---
 order: 6
-additionalFiles:
-  - ../UploadDemoJsonContext.cs
 title:
   zh-CN: 文件夹上传
   en-US: Upload directory

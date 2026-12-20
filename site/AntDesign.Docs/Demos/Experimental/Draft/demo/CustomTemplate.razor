@@ -1,8 +1,7 @@
 @using System.Text.Json
 
-<DraftMonitor TData="DraftCustomTemplateModel"
-              Data="@_model"
-              DataJsonTypeInfo="@DraftDemoJsonContext.Default.DraftCustomTemplateModel"
+<DraftMonitor TData="FormModel" 
+              Data="@_model" 
               DataChanged="@((v) => _model = v)"
               Options="@(new DraftOptions { Key = "demo-custom-template" })"
               RecoveryContentTemplate="@RecoveryTemplate" />
@@ -20,9 +19,9 @@
 </Form>
 
 @code {
-    private DraftCustomTemplateModel _model = new DraftCustomTemplateModel();
+    private FormModel _model = new FormModel();
 
-    private RenderFragment<DraftData<DraftCustomTemplateModel>> RecoveryTemplate => draft => @<div>
+    private RenderFragment<DraftData<FormModel>> RecoveryTemplate => draft => @<div>
         <Alert Type="@AlertType.Info" Message="Unfinished draft detected" Description="@GetDraftSummary(draft)" ShowIcon="true" />
         <Divider />
         <Descriptions Title="Draft Details" Bordered Size="@DescriptionsSize.Small">
@@ -36,7 +35,7 @@
         <p><Text Type="@TextElementType.Secondary">Click "OK" to restore the draft, or "Cancel" to delete it</Text></p>
     </div>;
 
-    private string GetDraftSummary(DraftData<DraftCustomTemplateModel> draft)
+    private string GetDraftSummary(DraftData<FormModel> draft)
     {
         var time = DateTime.Now - draft.SavedAt.ToLocalTime();
         var timeDesc = time.TotalDays >= 1 ? $"{(int)time.TotalDays} days ago" :
@@ -46,7 +45,7 @@
         return $"Found draft saved {timeDesc}, containing {GetFieldCount(draft.Data)} filled field(s).";
     }
 
-    private int GetFieldCount(DraftCustomTemplateModel model)
+    private int GetFieldCount(FormModel model)
     {
         int count = 0;
         if (!string.IsNullOrEmpty(model.Username)) count++;
@@ -55,4 +54,10 @@
         return count;
     }
 
+    public class FormModel
+    {
+        public string Username { get; set; }
+        public string Email { get; set; }
+        public string Remarks { get; set; }
+    }
 }

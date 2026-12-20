@@ -1,4 +1,3 @@
-@using global::AntDesign.Docs.Demos.Components.Upload
 <Upload @ref="_upload"
         Action="https://www.mocky.io/v2/5cc8019d300000980a055e76"
         Name="files"
@@ -23,7 +22,7 @@
     {
         if (fileinfo.File.State == UploadState.Success)
         {
-            var result = fileinfo.File.GetResponse<ResponseModel>(global::AntDesign.Docs.Demos.Components.Upload.UploadDemoJsonContext.Default.ResponseModel);
+            var result = fileinfo.File.GetResponse<ResponseModel>();
             fileinfo.File.Url = result.url;
         }
     }
@@ -39,6 +38,17 @@
     async Task HandleUpload()
     {
         await _upload.StartUpload();
+    }
+
+    public class ResponseModel
+    {
+        public string name { get; set; }
+
+        public string status { get; set; }
+
+        public string url { get; set; }
+
+        public string thumbUrl { get; set; }
     }
 
 }

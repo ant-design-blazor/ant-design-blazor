@@ -1,7 +1,5 @@
 ---
 order: 10
-additionalFiles:
-  - ../UploadDemoJsonContext.cs
 title:
   zh-CN: 手动上传
   en-US: Upload by Manually
