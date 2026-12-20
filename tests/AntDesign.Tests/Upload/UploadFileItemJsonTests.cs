@@ -8,6 +8,16 @@ namespace AntDesign.Tests.Upload;
 public class UploadFileItemJsonTests
 {
     [Fact]
+    public void GetResponse_WithoutJsonTypeInfoUsesReflectionCompatibleOverload()
+    {
+        var file = new UploadFileItem { Response = "{\"name\":\"report.csv\"}" };
+
+        var response = file.GetResponse<UploadResponse>();
+
+        Assert.Equal("report.csv", response.Name);
+    }
+
+    [Fact]
     public void GetResponse_UsesSuppliedJsonMetadata()
     {
         var file = new UploadFileItem { Response = "{\"name\":\"report.csv\"}" };

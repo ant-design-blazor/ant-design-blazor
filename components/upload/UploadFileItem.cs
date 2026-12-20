@@ -69,7 +69,12 @@ namespace AntDesign
         /// </summary>
         public string Type { get; set; }
 
-        public TResponseModel GetResponse<TResponseModel>(JsonSerializerOptions options = null)
+        public TResponseModel GetResponse<TResponseModel>()
+        {
+            return GetResponse<TResponseModel>(JsonSerializerHelper.DefaultOptions);
+        }
+
+        public TResponseModel GetResponse<TResponseModel>(JsonSerializerOptions options)
         {
 #if NET7_0_OR_GREATER
             return DeserializeResponse<TResponseModel>(options ?? JsonSerializerHelper.DefaultOptions);
@@ -105,11 +110,11 @@ namespace AntDesign
         /// <summary>
         /// Deserialize the upload response with statically generated JSON metadata.
         /// </summary>
-        public TResponseModel GetResponse<TResponseModel>(JsonTypeInfo<TResponseModel> jsonTypeInfo)
+        public TResponseModel GetResponse<TResponseModel>(JsonTypeInfo<TResponseModel> jsonTypeInfo = null)
         {
             if (jsonTypeInfo == null)
             {
-                throw new ArgumentNullException(nameof(jsonTypeInfo));
+                return GetResponse<TResponseModel>();
             }
 
             return JsonSerializer.Deserialize(this.Response, jsonTypeInfo);
