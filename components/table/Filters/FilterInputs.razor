@@ -53,7 +53,7 @@
         OnPressEnter="()=> filter.Confirm()" @attributes="filter.Attributes" />;
 
     public RenderFragment<TableFilterInputRenderOptions> GetBoolInput() => filter =>
-        @<Switch Value="filter.Value is true" ValueChanged="@(value => filter.Value = (object)value)"    @attributes="filter.Attributes" />;
+        @<Switch Value="filter.Value is true" ValueChanged="value => filter.Value = (object)value" TValue="bool" @attributes="filter.Attributes" />;
 
     // https://github.com/dotnet/aspnetcore/issues/24655
     Task IHandleEvent.HandleEventAsync(EventCallbackWorkItem callback, object arg) => callback.InvokeAsync(arg);

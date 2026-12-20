@@ -71,7 +71,8 @@ namespace AntDesign
             if (value == null)
                 return null;
 
-            return JsonSerializer.SerializeToElement(value, value.GetType(), _jsonSerializerOptions);
+            using (var document = JsonDocument.Parse(JsonSerializer.Serialize(value, value.GetType(), _jsonSerializerOptions)))
+                return document.RootElement.Clone();
         }
 
         private static FilterConditionNode FromModel(AdvancedFilterConditionModel model, IReadOnlyDictionary<string, FilterFieldDescriptor> fields)

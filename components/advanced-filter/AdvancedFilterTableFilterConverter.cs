@@ -21,7 +21,7 @@ namespace AntDesign
             if (filterModels == null)
                 return root;
 
-            foreach (var filterModel in filterModels.Where(model => model?.Filters?.Any() == true))
+            foreach (var filterModel in filterModels.Where(model => model?.Filters?.Any() ?? false))
             {
                 var node = ToNode(filterModel);
                 if (node != null)
@@ -59,7 +59,7 @@ namespace AntDesign
             var conditionsAfterFirst = filters.Skip(1).Select(filter => filter.FilterCondition).Distinct().ToList();
             if (conditionsAfterFirst.Count <= 1)
             {
-                var group = FilterConditionNode.CreateGroup(conditionsAfterFirst.FirstOrDefault(TableFilterCondition.And));
+                var group = FilterConditionNode.CreateGroup(conditionsAfterFirst.FirstOrDefault());
                 group.Children = conditions;
                 return group;
             }
