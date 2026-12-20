@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -41,20 +42,34 @@ public sealed class PropsGenerator : ISourceGenerator
                 continue;
             }
 
-            var properties = component.GetMembers()
-                .OfType<IPropertySymbol>()
-                .Where(property => property.DeclaredAccessibility == Accessibility.Public &&
-                                   !property.IsStatic &&
-                                   property.SetMethod is not null &&
-                                   property.GetAttributes().Any(attribute =>
-                                       attribute.AttributeClass?.ToDisplayString() == "Microsoft.AspNetCore.Components.ParameterAttribute"))
-                .ToArray();
+            var properties = new List<IPropertySymbol>();
+            var visitedMemberNames = new HashSet<string>(StringComparer.Ordinal);
+            for (var current = component; current is not null; current = current.BaseType)
+            {
+                foreach (var member in current.GetMembers())
+                {
+                    if (!visitedMemberNames.Add(member.Name) || member is not IPropertySymbol property)
+                    {
+                        continue;
+                    }
+
+                    if (property.DeclaredAccessibility == Accessibility.Public &&
+                        !property.IsStatic &&
+                        property.SetMethod is not null &&
+                        property.SetMethod.DeclaredAccessibility == Accessibility.Public &&
+                        property.GetAttributes().Any(attribute =>
+                            attribute.AttributeClass?.ToDisplayString() == "Microsoft.AspNetCore.Components.ParameterAttribute"))
+                    {
+                        properties.Add(property);
+                    }
+                }
+            }
 
             var propsName = component.Name + "Props";
             var propsMetadataName = component.ContainingNamespace.IsGlobalNamespace
                 ? propsName
                 : component.ContainingNamespace.ToDisplayString() + "." + propsName;
-            if (properties.Length == 0 || context.Compilation.GetTypeByMetadataName(propsMetadataName) is not null)
+            if (properties.Count == 0 || context.Compilation.GetTypeByMetadataName(propsMetadataName) is not null)
             {
                 continue;
             }

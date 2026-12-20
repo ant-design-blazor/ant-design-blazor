@@ -6,7 +6,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
-using System.Text.Json.Serialization.Metadata;
 using System.Threading.Tasks;
 using AntDesign.JsInterop;
 using Bunit;
@@ -358,7 +357,6 @@ namespace AntDesign.Tests.Slider
             return Task.CompletedTask;
         }
 
-#if NET8_0_OR_GREATER
         [Fact]
         public async Task ItShouldDragWithTouchPointer()
         {
@@ -420,8 +418,6 @@ namespace AntDesign.Tests.Slider
             committedValue.Should().Be(60);
             commitCount.Should().Be(1);
         }
-#endif
-
         private static PointerEventArgs CreateTouchPointerEvent(long pointerId, double position)
         {
             return new PointerEventArgs

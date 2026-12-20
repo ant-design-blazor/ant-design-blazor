@@ -1,4 +1,3 @@
-#if NET8_0_OR_GREATER
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
@@ -6,11 +5,13 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text.Json;
+using AntDesign.TableModels;
+using Xunit;
+#if NET6_0_OR_GREATER
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
-using AntDesign.TableModels;
 using AntDesign.TableModels.JsonConverters;
-using Xunit;
+#endif
 
 namespace AntDesign.Tests.Table
 {
@@ -23,7 +24,6 @@ namespace AntDesign.Tests.Table
 
             try
             {
-            RegisterAotMetadata();
                 CultureInfo.CurrentCulture = new CultureInfo("tr-TR");
 
                 var json = JsonSerializer.Serialize(
@@ -41,6 +41,7 @@ namespace AntDesign.Tests.Table
             }
         }
 
+#if NET6_0_OR_GREATER
         [Fact]
         public void Deserialize_ReadsTypedSortAndFilterModels()
         {
@@ -96,14 +97,15 @@ namespace AntDesign.Tests.Table
             QueryModelJsonConverter.RegisterSortModel((JsonTypeInfo<SortModel<int>>)QueryModelTestJsonContext.Default.GetTypeInfo(typeof(SortModel<int>)));
             QueryModelJsonConverter.RegisterFilterModel((JsonTypeInfo<FilterModel<int>>)QueryModelTestJsonContext.Default.GetTypeInfo(typeof(FilterModel<int>)));
         }
+#endif
     }
 
+#if NET6_0_OR_GREATER
     [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
     [JsonSerializable(typeof(SortModel<int>))]
     [JsonSerializable(typeof(FilterModel<int>))]
     internal partial class QueryModelTestJsonContext : JsonSerializerContext
     {
     }
-}
-
 #endif
+}

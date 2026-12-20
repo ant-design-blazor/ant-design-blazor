@@ -5,6 +5,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
+using System.Linq;
 using AntDesign.Internal;
 using Xunit;
 
@@ -31,6 +32,16 @@ namespace AntDesign.Tests.Table
             Expression<Func<T1, int>> exp = item => item.T2.Arr[2];
 
             var memberInfo = ColumnExpressionHelper.GetReturnMemberInfo(exp);
+            Assert.Equal(nameof(T2.Arr), memberInfo!.Name);
+        }
+
+        [Fact]
+        public void DataIndexExpressionEndingWithAnExtensionMethodReturnsItsSourceMember()
+        {
+            Expression<Func<T1, int>> exp = item => item.T2.Arr.Count();
+
+            var memberInfo = ColumnExpressionHelper.GetReturnMemberInfo(exp);
+
             Assert.Equal(nameof(T2.Arr), memberInfo!.Name);
         }
 
