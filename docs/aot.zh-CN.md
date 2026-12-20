@@ -36,7 +36,7 @@ Docs WASM 站点会等到用户打开可编辑示例时才加载 Roslyn 程序�
 
 | 功能 | 需要应用元数据或注册的情况 |
 | --- | --- |
-| Upload 响应解析 | `UploadFileItem.GetResponse<T>()` 解析自定义响应模型时，调用 `GetResponseWithJsonTypeInfo<T>(jsonTypeInfo)`，或使用已配置该模型元数据的选项。 |
+| Upload 响应解析 | `UploadFileItem.GetResponse<T>()` 解析自定义响应模型时，调用 `GetResponse<T>(jsonTypeInfo)` 重载，或使用已配置该模型元数据的选项。 |
 | Select `LabelInValue` | 启用 `LabelInValue` 时，为 `TItemValue` 设置 `LabelInValueValueJsonTypeInfo`；内置的 `string` 等值类型和自定义模型都适用。 |
 | Draft 保存与恢复 | 为应用自定义草稿类型设置 `DraftMonitor.DataJsonTypeInfo`，或使用接受 `JsonTypeInfo<T>` 的 `IDraftService` 扩展方法。 |
 | Table 查询状态 JSON | 使用 `QueryModelJsonConverter.Register<TItem>()` 注册闭合的 `QueryModel<TItem>`，然后为用到的 `SortModel<TField>` 和 `FilterModel<TField>` 注册生成的 JSON 元数据。这只影响查询状态的序列化和恢复，不影响表格在内存中的常规排序与筛选。 |
@@ -70,7 +70,7 @@ Docs WASM service worker 会等到组件详情页请求时才加载较大的组�
 - 现有 `IDomEventListener.AddShared<T>` 和泛型 `AddEventListenerToFirstChild<T>` 重载会为内置事件类型（`JsonElement`、`object`、`Window` 和 `KeyboardEventArgs`）使用源生成 JSON 元数据。调用这些 API 处理自定义负载前，请用 `DomEventJsonTypeInfoRegistry.Register<T>` 注册元数据；也可以向 `AddEventListenerToFirstChild<T>` 重载直接传入元数据。
 - Draft 序列化提供 `DraftMonitor.DataJsonTypeInfo` 和接受 `JsonTypeInfo<T>` 的 `IDraftService` 扩展方法。裁剪或 AOT 应用应使用这些 API 和生成元数据。原有重载在运行时启用 JSON 反射时仍保留基于反射的行为；Native AOT 或关闭反射的运行时会抛出明确异常，提示调用元数据重载。其 IL2026 兼容回退抑制仅限于受保护的序列化调用。
 - `FormValidationRule.Fields` 会先查询 `PathAccessorRegistry` 中强类型注册的 getter 和声明值类型。可在模型上添加 `[GeneratePathAccessors]` 为公共属性生成访问器；其他成员可手动调用 `RegisterGet<TModel,TValue>`。旧回退接受任意字符串成员名，并使用运行时公共属性/字段反射。该回退带有 DAM 要求和范围受限的 IL2075/IL2072 抑制；裁剪应用应注册访问器或保留模型的公共成员。
-- Select 值标签序列化可通过 `LabelInValueValueJsonTypeInfo` 接收调用方提供的 JSON 元数据。关闭 JSON 反射且未提供元数据时会抛出配置异常。JSON 反射开启时仍保留带有窄范围 IL2026 抑制的兼容回退。`SelectBase.GetItemValueFromLabel` 对内置标量、枚举、`Guid`、`DateOnly` 和 `TimeOnly` 使用静态转换；AOT 代码使用自定义值类型时应设置 `CustomTagLabelToValue`。Dictionary 叶子值仍需调用方提供 JSON 元数据。`UploadFileItem.GetResponse<T>(JsonSerializerOptions)` 在 JSON 反射开启时仍保留反射兼容行为；裁剪和 AOT 应用请使用 `GetResponseWithJsonTypeInfo<T>` 或已配置元数据的选项。Docs 上传示例使用共享的源生成响应 context。`FormValidateHelper` 会读取应用模型中的 DataAnnotations、显示特性、枚举名称和属性（`IL2075`）；请保留验证使用的元数据。
+- Select 值标签序列化可通过 `LabelInValueValueJsonTypeInfo` 接收调用方提供的 JSON 元数据。关闭 JSON 反射且未提供元数据时会抛出配置异常。JSON 反射开启时仍保留带有窄范围 IL2026 抑制的兼容回退。`SelectBase.GetItemValueFromLabel` 对内置标量、枚举、`Guid`、`DateOnly` 和 `TimeOnly` 使用静态转换；AOT 代码使用自定义值类型时应设置 `CustomTagLabelToValue`。Dictionary 叶子值仍需调用方提供 JSON 元数据。`UploadFileItem.GetResponse<T>(JsonSerializerOptions)` 在 JSON 反射开启时仍保留反射兼容行为；裁剪和 AOT 应用请使用 `GetResponse<T>(JsonTypeInfo<T>)` 重载或已配置元数据的选项。Docs 上传示例使用共享的源生成响应 context。`FormValidateHelper` 会读取应用模型中的 DataAnnotations、显示特性、枚举名称和属性（`IL2075`）；请保留验证使用的元数据。
 - `HtmlRenderer` 接收运行时组件类型，并在传给 Blazor renderer 前用 `DynamicallyAccessedMembers(All)` 标注该类型。调用方仍需保留运行时选择的组件类型。
 - 当前 Docs 部署使用 WebAssembly AOT 并可成功发布。由于引用了 `browser-wasm` 项目，`AntDesign.Docs.WebApp` 不支持 NativeAOT 发布（`NETSDK1203`）。对独立的 `AntDesign.Docs.Server` 设置 `PublishAot=true` 时，会在传递依赖的 `netstandard2.0`/`netstandard2.1` 项目中遇到 `NETSDK1207`。因此仓库当前没有经过验证的 NativeAOT Docs 服务端配置。要验证服务端 NativeAOT，需要隔离主机的 AOT 属性与非 AOT 项目引用，或使用只针对受支持框架的主机依赖图。
 

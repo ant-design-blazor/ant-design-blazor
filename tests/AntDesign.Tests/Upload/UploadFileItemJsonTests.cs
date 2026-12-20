@@ -12,7 +12,7 @@ public class UploadFileItemJsonTests
     {
         var file = new UploadFileItem { Response = "{\"name\":\"report.csv\"}" };
 
-        var response = file.GetResponseWithJsonTypeInfo(UploadResponseJsonContext.Default.UploadResponse);
+        var response = file.GetResponse<UploadResponse>(UploadResponseJsonContext.Default.UploadResponse);
 
         Assert.Equal("report.csv", response.Name);
     }

@@ -1,4 +1,5 @@
-﻿@inject IMessageService _message
+﻿@using global::AntDesign.Docs.Demos.Components.Upload
+@inject IMessageService _message
 
 <Upload @attributes="attrs"
         FileList="fileList"
@@ -38,22 +39,9 @@
             fileList.RemoveRange(0, fileList.Count - 2);
         }
         fileList.Where(file => file.State == UploadState.Success && !string.IsNullOrWhiteSpace(file.Response)).ForEach(file => {
-            var result = file.GetResponseWithJsonTypeInfo(global::AntDesign.Docs.Demos.Components.Upload.UploadDemoJsonContext.Default.UploadDemoResponse);
+            var result = file.GetResponse<ResponseModel>(global::AntDesign.Docs.Demos.Components.Upload.UploadDemoJsonContext.Default.ResponseModel);
             file.Url = result.url;
         });
-    }
-
-
-
-    public class ResponseModel
-    {
-        public string name { get; set; }
-
-        public string status { get; set; }
-
-        public string url { get; set; }
-
-        public string thumbUrl { get; set; }
     }
 
 }

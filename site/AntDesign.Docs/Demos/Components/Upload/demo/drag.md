@@ -1,5 +1,7 @@
 ---
 order: 5
+additionalFiles:
+  - ../UploadDemoJsonContext.cs
 title:
   zh-CN: 拖拽上传
   en-US: Drag and Drop

@@ -93,7 +93,7 @@ namespace AntDesign
                 catch (NotSupportedException exception)
                 {
                     throw new NotSupportedException(
-                        $"No source-generated JSON metadata is configured for '{typeof(TResponseModel)}'. Call {nameof(GetResponseWithJsonTypeInfo)} with generated metadata.", exception);
+                        $"No source-generated JSON metadata is configured for '{typeof(TResponseModel)}'. Call {nameof(GetResponse)} with generated metadata.", exception);
                 }
             }
 #endif
@@ -105,7 +105,7 @@ namespace AntDesign
         /// <summary>
         /// Deserialize the upload response with statically generated JSON metadata.
         /// </summary>
-        public TResponseModel GetResponseWithJsonTypeInfo<TResponseModel>(JsonTypeInfo<TResponseModel> jsonTypeInfo)
+        public TResponseModel GetResponse<TResponseModel>(JsonTypeInfo<TResponseModel> jsonTypeInfo)
         {
             if (jsonTypeInfo == null)
             {

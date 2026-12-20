@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace AntDesign.Docs.Demos.Components.Upload;
 
-public sealed class UploadDemoResponse
+public sealed class ResponseModel
 {
     public string name { get; set; }
     public string status { get; set; }
@@ -12,7 +12,7 @@ public sealed class UploadDemoResponse
 }
 
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
-[JsonSerializable(typeof(UploadDemoResponse))]
+[JsonSerializable(typeof(ResponseModel))]
 public partial class UploadDemoJsonContext : JsonSerializerContext
 {
 }
