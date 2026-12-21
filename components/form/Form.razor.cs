@@ -590,11 +590,23 @@ namespace AntDesign
             }
 
             ValidateFieldFromTrigger(formItem, "onChange");
+
+            if (string.IsNullOrEmpty(formItem.Name))
+            {
+                return;
+            }
+
+            foreach (var dependentItem in _formItems.Where(item =>
+                         !ReferenceEquals(item, formItem)
+                         && item.Dependencies?.Contains(formItem.Name, StringComparer.Ordinal) == true))
+            {
+                ValidateFieldFromTrigger(dependentItem, null, force: true);
+            }
         }
 
-        private void ValidateFieldFromTrigger(IFormItem formItem, string trigger)
+        private void ValidateFieldFromTrigger(IFormItem formItem, string trigger, bool force = false)
         {
-            if (_rulesValidator == null || formItem?.ShouldValidateOn(trigger) != true)
+            if (_rulesValidator == null || (!force && formItem?.ShouldValidateOn(trigger) != true))
             {
                 return;
             }

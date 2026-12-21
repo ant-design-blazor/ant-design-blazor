@@ -61,6 +61,13 @@ namespace AntDesign
             }
         }
 
+        /// <summary>Fields whose user changes should revalidate this item.</summary>
+        [Parameter]
+        [PublicApi("4.5.0")]
+        public string[]? Dependencies { get; set; }
+
+        string[]? IFormItem.Dependencies => Dependencies;
+
         /// <summary>
         /// Keep the field value when this form item is removed.
         /// </summary>

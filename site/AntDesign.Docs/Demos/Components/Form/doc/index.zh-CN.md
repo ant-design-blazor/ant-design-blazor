@@ -97,6 +97,7 @@ var isValid = await form.ValidateAsync(cts.Token);
 | NoStyle | 为 true 时不带样式，作为纯字段控件使用 | bool | false |
 | Hidden | 隐藏表单项，但字段仍保留并参与校验 | bool | false |
 | Preserve | FormItem 卸载后是否保留此字段值（4.4.0）。设为 `false` 时恢复字段挂载时的值；优先级高于 Form.Preserve。 | `bool?` | 继承 Form，否则为 `true` |
+| Dependencies | 任一依赖字段变化时重新校验此项（4.5.0）。填写表单模型中的字段名。 | `string[]` | - |
 | FeedbackIcons | 为此项覆盖 Form 反馈图标（5.9.0），仅在 `HasFeedback` 启用时使用。使用 `FormFeedbackIcon.Hidden` 可隐藏内置图标。 | `FormFeedbackIconProvider` | 继承 Form |
 | Required | 是否为必填项,true会在label后面生成 * 号 | bool | input绑定属性的Required特性 |
 | LabelStyle | **Label**标签的Style | string | - |

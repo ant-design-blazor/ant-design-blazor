@@ -20,6 +20,8 @@ namespace AntDesign.Internal
 
         public string Name { get; }
 
+        internal string[]? Dependencies { get; }
+
         internal bool? Preserve { get; }
 
         internal int ValidateDebounce { get; }

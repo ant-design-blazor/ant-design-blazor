@@ -95,6 +95,7 @@ var isValid = await form.ValidateAsync(cts.Token);
 | NoStyle | No style when true, it is used as a pure field control | bool | false |
 | Hidden | Hides the item while keeping its field registered and validated | bool | false |
 | Preserve | Keep this field's value when the FormItem is removed (4.4.0). When `false`, restore the value captured when the field mounted. Overrides Form.Preserve. | `bool?` | Inherit from Form, otherwise `true` |
+| Dependencies | Revalidate this item when any listed field changes (4.5.0). Use field names from the form model. | `string[]` | - |
 | FeedbackIcons | Override Form feedback icons for this item (5.9.0). Only used when `HasFeedback` is true. Return `FormFeedbackIcon.Hidden` to suppress the built-in icon. | `FormFeedbackIconProvider` | Inherit from Form |
 | Required | Whether it is required or not, true will generate * sign after label | bool | Required feature of input binding attribute |
 | LabelStyle | **Label** Label Style | string |-|

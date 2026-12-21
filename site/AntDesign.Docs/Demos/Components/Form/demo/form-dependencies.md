@@ -7,8 +7,8 @@ title:
 
 ## zh-CN
 
-确认密码依赖密码字段：修改密码后会重新校验确认值；JSON 预览只在确认密码变化时更新。
+确认密码依赖密码字段：输入确认密码后修改密码，会自动重新校验确认值。
 
 ## en-US
 
-The confirmation field depends on the password: changing the password rechecks the confirmation. The JSON preview updates only when the confirmation changes.
+The confirmation field depends on the password. After entering a confirmation, changing the password automatically revalidates it.
