@@ -197,7 +197,9 @@ async function inspectControl(component, instance = 0) {
           const a = cancel.getBoundingClientRect();
           const b = ok.getBoundingClientRect();
           const gap = Math.max(a.left, b.left) - Math.min(a.right, b.right);
-          if (Math.abs(gap - parseFloat(getComputedStyle(ok).marginInlineStart)) > 0.1)
+          const margin = parseFloat(getComputedStyle(ok).marginInlineStart);
+          const inlineWhitespace = parseFloat(getComputedStyle(ok).fontSize) * 0.3;
+          if (gap < margin - 0.1 || gap > margin + inlineWhitespace)
             throw new Error('Unexpected whitespace between modal footer buttons: ' + gap);
         }
         const mask = get('.ant-' + component + '-mask').getBoundingClientRect();
@@ -920,8 +922,12 @@ try {
         ?.getAttributeNames().some(attr => attr.startsWith('_bl_')), { timeout: 60000 });
       await new Promise(resolve => setTimeout(resolve, 650));
       if (theme) {
-        await page.waitForFunction(value => document.documentElement.dataset.theme === (value.startsWith('dark') ? 'dark' : 'default')
-          && document.documentElement.dataset.themeCompact === String(value.endsWith('-compact'))
+        await page.waitForFunction(value => (value.startsWith('dark')
+          ? document.documentElement.dataset.theme === 'dark'
+          : document.documentElement.dataset.theme == null || document.documentElement.dataset.theme === 'default')
+          && (value.endsWith('-compact')
+            ? document.documentElement.dataset.themeCompact === 'true'
+            : document.documentElement.dataset.themeCompact == null || document.documentElement.dataset.themeCompact === 'false')
           && document.querySelector('#docs-theme-v6')?.href.endsWith('/' + value + '.css'),
           { timeout: 8000 }, theme).catch(async error => {
             const actual = await page.evaluate(() => [

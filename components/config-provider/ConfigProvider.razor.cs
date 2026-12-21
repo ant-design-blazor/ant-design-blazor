@@ -105,6 +105,11 @@ namespace AntDesign
             ?? ParentConfigProvider?.ResolvedPopupMatchSelectWidth
             ?? true;
 
+        /// <summary>Resolves an explicitly configured popup width through nested providers without applying a component default.</summary>
+        public bool? ResolvedPopupMatchSelectWidthOverride => PopupMatchSelectWidth
+            ?? DropdownMatchSelectWidth
+            ?? ParentConfigProvider?.ResolvedPopupMatchSelectWidthOverride;
+
         /// <summary>Sets whether descendant option lists use virtual rendering by default.</summary>
         [Parameter]
         [PublicApi("6.7.3")]

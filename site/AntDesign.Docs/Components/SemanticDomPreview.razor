@@ -6,7 +6,7 @@
 <style>@((MarkupString)(PreviewStyles.Css + GlobalHighlightStyles))</style>
 <div class="@PreviewStyles["root"]" data-semantic-component="@Component" data-active-semantic="@ActiveKey">
     <Row>
-        <Col Span="16" Xs="24" Md="16" Class="@PreviewStyles["content"]">
+        <Col Span="16" Xs="24" Md="16" Class="@ContentClass">
             @if (ActiveContent != null)
             {
                 @ActiveContent(ActiveKey?[(Component.Length + 1)..])
@@ -22,7 +22,7 @@
                 {
                     var key = NodeKey(node);
                     <li data-semantic-node="@node.Name" data-selector="@node.Selector"
-                        class="@PreviewStyles["item"] @(ActiveKey == key ? PreviewStyles["active"] : null)"
+                        class="@GetItemClass(key)"
                         @onfocusin="() => SetHovered(key)"
                         @onfocusout="() => ClearHovered(key)"
                         @onmouseenter="() => SetHovered(key)"
@@ -67,6 +67,15 @@
 </div>
 
 @code {
+    private string ContentClass => $"adb-semantic-preview-content {PreviewStyles["content"]}";
+
+    private string GetItemClass(string key) => string.Join(" ", new[]
+    {
+        "adb-semantic-preview-item",
+        PreviewStyles["item"],
+        ActiveKey == key ? PreviewStyles["active"] : null
+    }.Where(className => !string.IsNullOrWhiteSpace(className)));
+
     [Parameter, EditorRequired]
     public string Component { get; set; } = string.Empty;
 

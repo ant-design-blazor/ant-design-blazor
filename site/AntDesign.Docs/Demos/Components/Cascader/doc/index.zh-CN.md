@@ -33,6 +33,7 @@ Cascader
 | Options	           |  可选项数据源                                      |  IList<AntCheckbox> |  -	          |
 | Placeholder          |  输入框占位文本                                    |  string             |  '请选择'	  |
 | Placement            |  浮层预设位置                                      | `BottomLeft` \| `BottomRight` \| `TopLeft` \| `TopRight` |  -  |
+| PopupMatchSelectWidth |  浮层宽度；`false` 会适配所有可见列并至少与触发器同宽，`true` 与触发器同宽，数字设置最小宽度，CSS 字符串设置明确宽度 | `bool` \| `double` \| `string` |  `false` |
 | Size                 |  输入框大小，可选 'large','middle' 'small'         |  string           |  无	          |
 | OnChange             |  选择完成后的回调 (List<CascaderNode>, string, string) => void  |   -   |  -            |
 

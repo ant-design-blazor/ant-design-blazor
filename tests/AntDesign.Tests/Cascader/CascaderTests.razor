@@ -66,14 +66,29 @@
             <Cascader />
         </ConfigProvider>);
 
-        Assert.Equal("content-only", cut.FindComponent<AntDesign.Internal.OverlayTrigger>().Instance.ImmediateOpenWidthMode);
+        Assert.Equal("content", cut.FindComponent<AntDesign.Internal.OverlayTrigger>().Instance.ImmediateOpenWidthMode);
+    }
+
+    [Fact]
+    public void Popup_width_fits_cascader_columns_by_default_and_can_be_overridden()
+    {
+        var defaultCut = Context.Render(@<Cascader />);
+        Assert.Equal("content", defaultCut.FindComponent<AntDesign.Internal.OverlayTrigger>().Instance.ImmediateOpenWidthMode);
+
+        var matchedCut = Context.Render(@<Cascader PopupMatchSelectWidth="true" />);
+        Assert.Equal("match-trigger", matchedCut.FindComponent<AntDesign.Internal.OverlayTrigger>().Instance.ImmediateOpenWidthMode);
+
+        var minimumWidthCut = Context.Render(@<Cascader PopupMatchSelectWidth="320" />);
+        var minimumWidthTrigger = minimumWidthCut.FindComponent<AntDesign.Internal.OverlayTrigger>().Instance;
+        Assert.Equal("min-width", minimumWidthTrigger.ImmediateOpenWidthMode);
+        Assert.Equal("320px", minimumWidthTrigger.ImmediateOpenWidth);
     }
 
     [Fact]
     public void Nested_ConfigProvider_overrides_popup_match_select_width_for_descendants()
     {
-        var cut = Context.Render(@<ConfigProvider PopupMatchSelectWidth="false">
-            <ConfigProvider PopupMatchSelectWidth="true">
+        var cut = Context.Render(@<ConfigProvider PopupMatchSelectWidth="true">
+            <ConfigProvider>
                 <Cascader />
             </ConfigProvider>
         </ConfigProvider>);

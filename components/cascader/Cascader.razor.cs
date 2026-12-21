@@ -10,6 +10,7 @@ using AntDesign.Core.Documentation;
 using AntDesign.Select.Internal;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
+using OneOf;
 
 namespace AntDesign
 {
@@ -31,7 +32,26 @@ namespace AntDesign
     [Documentation(DocumentationCategory.Components, DocumentationType.DataEntry, "https://gw.alipayobjects.com/zos/alicdn/UdS8y8xyZ/Cascader.svg", Title = "Cascader", SubTitle = "级联选择")]
     public partial class Cascader : SelectBase<string, string>
     {
-        protected override string ImmediatePopupWidthMode => ResolvedPopupMatchSelectWidth ? "match-trigger" : "content-only";
+        protected override string ImmediatePopupWidthMode => SelectPopupWidth.Mode(EffectivePopupMatchSelectWidth);
+        protected override string ImmediatePopupWidth => SelectPopupWidth.Value(EffectivePopupMatchSelectWidth);
+
+        private OneOf<bool, double, string> EffectivePopupMatchSelectWidth =>
+            _popupMatchSelectWidth ?? ParentConfigProvider?.ResolvedPopupMatchSelectWidthOverride ?? false;
+
+        private OneOf<bool, double, string>? _popupMatchSelectWidth;
+
+        /// <summary>
+        /// Controls the popup width. The default fits all visible Cascader columns and keeps the trigger width as a minimum.
+        /// Set to <c>true</c> to match the trigger width, a number for a minimum width in pixels, or a CSS width string.
+        /// </summary>
+        /// <default value="false" />
+        [Parameter]
+        [PublicApi("6.7.3")]
+        public OneOf<bool, double, string> PopupMatchSelectWidth
+        {
+            get => EffectivePopupMatchSelectWidth;
+            set => _popupMatchSelectWidth = value;
+        }
 
         /// <summary>Whether to enable checkbox-based multiple selection.</summary>
         [Parameter]

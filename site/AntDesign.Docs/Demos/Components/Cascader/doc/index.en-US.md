@@ -32,6 +32,7 @@ Cascader
 | Options	           |  data options of cascade                                    |  IList<AntCheckbox> |  -	          |
 | Placeholder          |  input placeholder                                   |  string             |  'Please Select'	  |
 | Placement            |  Use preset popup align config from builtinPlacements.    | `BottomLeft` \| `BottomRight` \| `TopLeft` \| `TopRight` |  -  |
+| PopupMatchSelectWidth |  popup width; `false` fits all visible columns and keeps the trigger width as a minimum, `true` matches the trigger, a number sets a minimum width, and a CSS string sets an explicit width | `bool` \| `double` \| `string` |  `false` |
 | Size                 |  input size, one of 'large','middle' 'small'             |  string           |  无	          |
 | OnChange             |  callback when finishing cascader select (List<CascaderNode>, string, string) => void  |   -   |  -            |
 
