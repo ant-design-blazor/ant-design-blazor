@@ -16,6 +16,7 @@ ConfigProvider 用于为组件树提供统一的方向、主题和表单配置�
 | 参数 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
 | Direction | 文字方向 | string | -- |
+| IconPrefixCls | 向下传递给 `Icon` 子孙组件的 CSS 类名前缀 | string | `anticon` |
 | Size | 向下传递给支持该配置的组件的默认尺寸 | FormSize?（`Small`、`Default`、`Large`） | `Default` |
 | ComponentDisabled | 向下传递给支持该配置的组件的默认禁用状态；内层 Form 或组件参数可覆盖 | bool? | -- |
 | Variant | 向下传递给支持该配置的数据录入组件的默认外观 | `outlined` \| `filled` \| `borderless` \| `underlined` | `outlined` |

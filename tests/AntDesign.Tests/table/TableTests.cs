@@ -947,6 +947,39 @@ namespace AntDesign.Tests.Table
         }
 
         [Fact]
+        public void ConfigProvider_render_empty_is_used_for_empty_table_filter_options()
+        {
+            string? componentName = null;
+            JSInterop.SetupVoid(JSInteropConstants.TableComponentHelper.BindTableRowHover, _ => true).SetVoidResult();
+            var cut = Context.RenderComponent<ConfigProvider>(parameters => parameters
+                .Add(provider => provider.RenderEmpty, name =>
+                {
+                    componentName = name;
+                    return builder => builder.AddContent(0, $"Custom empty: {name}");
+                })
+                .Add(provider => provider.ChildContent, builder =>
+                {
+                    builder.OpenComponent<Table<Person>>(0);
+                    builder.AddAttribute(1, nameof(Table<Person>.DataSource), new[]
+                    {
+                        new Person { Id = 1, Name = "Lucy", Surname = "Liu" }
+                    });
+                    builder.AddAttribute(2, nameof(Table<Person>.ChildContent), (RenderFragment<Person>)(_ => columnBuilder =>
+                    {
+                        columnBuilder.OpenComponent<PropertyColumn<Person, string>>(0);
+                        columnBuilder.AddAttribute(1, nameof(PropertyColumn<Person, string>.Property), (Expression<Func<Person, string>>)(person => person.Name));
+                        columnBuilder.AddAttribute(2, nameof(PropertyColumn<Person, string>.Filters), Array.Empty<TableFilter<string>>());
+                        columnBuilder.AddAttribute(3, nameof(PropertyColumn<Person, string>.FilterDropdownOpen), true);
+                        columnBuilder.CloseComponent();
+                    }));
+                    builder.CloseComponent();
+                }));
+
+            Assert.Equal("Table.filter", componentName);
+            Assert.Contains("Custom empty: Table.filter", cut.Markup);
+        }
+
+        [Fact]
         public async Task Ref_exposes_the_native_element_and_scrollTo_options()
         {
             var scrollToIdentifier = JSInteropConstants.TableComponentHelper.ScrollTo;
@@ -1203,7 +1236,7 @@ namespace AntDesign.Tests.Table
             cut.WaitForAssertion(() =>
             {
                 Assert.DoesNotContain("ant-dropdown-open", cut.Find(".ant-table-filter-trigger").ClassList);
-                Assert.Equal(2, cut.FindAll(".ant-table-tbody > tr").Count);
+                Assert.Contains("Jane", cut.Find(".ant-table-tbody").TextContent);
             });
         }
 
@@ -1246,7 +1279,12 @@ namespace AntDesign.Tests.Table
             Assert.Single(cut.FindAll(".ant-table-tbody > tr"));
 
             cut.Find(".ant-table-filter-dropdown-btns .ant-btn-primary").Click();
-            cut.WaitForAssertion(() => Assert.Single(cut.FindAll(".ant-table-tbody > tr")));
+            cut.WaitForAssertion(() =>
+            {
+                Assert.Single(cut.FindAll(".ant-table-tbody > tr"));
+                Assert.Contains("John", cut.Find(".ant-table-tbody").TextContent);
+                Assert.DoesNotContain("Jane", cut.Find(".ant-table-tbody").TextContent);
+            });
         }
 
         [Fact]

@@ -59,6 +59,28 @@
         Assert.Equal("ant-cascader-css-var", overlayTrigger.Instance.TriggerCls);
     }
 
+    [Fact]
+    public void ConfigProvider_popup_match_select_width_is_inherited_by_cascader()
+    {
+        var cut = Context.Render(@<ConfigProvider PopupMatchSelectWidth="false">
+            <Cascader />
+        </ConfigProvider>);
+
+        Assert.Equal("content-only", cut.FindComponent<AntDesign.Internal.OverlayTrigger>().Instance.ImmediateOpenWidthMode);
+    }
+
+    [Fact]
+    public void Nested_ConfigProvider_overrides_popup_match_select_width_for_descendants()
+    {
+        var cut = Context.Render(@<ConfigProvider PopupMatchSelectWidth="false">
+            <ConfigProvider PopupMatchSelectWidth="true">
+                <Cascader />
+            </ConfigProvider>
+        </ConfigProvider>);
+
+        Assert.Equal("match-trigger", cut.FindComponent<AntDesign.Internal.OverlayTrigger>().Instance.ImmediateOpenWidthMode);
+    }
+
     [Theory]
     [InlineData(InputVariant.Outlined, "ant-select-outlined")]
     [InlineData(InputVariant.Filled, "ant-select-filled")]

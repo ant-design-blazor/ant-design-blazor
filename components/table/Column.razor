@@ -691,9 +691,26 @@ else if (IsBody && (Table.IsVirtual || (RowSpan != 0 && ColSpan != 0 && IsCellVi
         }
         else if (_filters.Any() == true && _columnFilterType == TableFilterType.List)
         {
-            <Menu AutoCloseDropdown="false" SelectedKeys="_selectedFilterValues">
-                @FilterMenuItems(_filters, false)
-            </Menu>
+            @if (FilterSearch && !_filters.Any(FilterMatchesSearch))
+            {
+                @FilterEmptyContent()
+            }
+            else
+            {
+                <Menu AutoCloseDropdown="false" SelectedKeys="_selectedFilterValues">
+                    @FilterMenuItems(_filters, false)
+                </Menu>
+            }
+        }
+        else if (_columnFilterType == TableFilterType.List)
+        {
+            @if (FilterSearch)
+            {
+                <div class="ant-table-filter-dropdown-search">
+                    <Input TValue="string" Value="_filterSearchValue" ValueChanged="value => _filterSearchValue = value" BindOnInput Prefix="@SearchIcon" Placeholder="Search in filters" Class="ant-table-filter-dropdown-search-input" />
+                </div>
+            }
+            @FilterEmptyContent()
         }
         else if (_fieldFilterType !=null)
         {
@@ -771,6 +788,14 @@ else if (IsBody && (Table.IsVirtual || (RowSpan != 0 && ColSpan != 0 && IsCellVi
     }
 
     private RenderFragment SearchIcon => @<Icon Type="@IconType.Outline.Search" />;
+
+    private RenderFragment FilterEmptyContent() => ConfigProvider?.ResolvedRenderEmpty?.Invoke("Table.filter") ?? (builder =>
+    {
+        builder.OpenComponent<Empty>(0);
+        builder.AddAttribute(1, nameof(Empty.Simple), true);
+        builder.AddAttribute(2, nameof(Empty.Description), string.IsNullOrWhiteSpace(Table?.Locale.FilterEmptyText) ? "No filters" : Table.Locale.FilterEmptyText);
+        builder.CloseComponent();
+    });
 
     private RenderFragment FilterMenuItems(IEnumerable<TableFilter> filters, bool parentMatchesSearch) => @<text>
         @foreach (var filter in filters ?? Enumerable.Empty<TableFilter>())

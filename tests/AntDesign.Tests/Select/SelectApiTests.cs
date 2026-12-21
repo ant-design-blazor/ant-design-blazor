@@ -1,3 +1,4 @@
+using System;
 using AntDesign.JsInterop;
 using AntDesign.Core.JsInterop.Modules.Components;
 using AntDesign;
@@ -25,6 +26,116 @@ public class SelectApiTests : AntDesignTestBase
     }
 
     [Fact]
+    public void ConfigProvider_render_empty_supplies_select_empty_content()
+    {
+        var componentNames = new System.Collections.Generic.List<string>();
+        var provider = RenderComponent<ConfigProvider>(parameters => parameters
+            .Add(config => config.RenderEmpty, componentName =>
+            {
+                componentNames.Add(componentName);
+                return builder => builder.AddContent(0, $"No {componentName} options");
+            })
+            .AddChildContent<AntDesign.Select<string, string>>(select => select
+                .Add(component => component.DefaultOpen, true)
+                .Add(component => component.DataSource, Array.Empty<string>())));
+
+        Assert.Contains("No Select options", provider.Markup);
+        Assert.Contains("Select", componentNames);
+    }
+
+    [Fact]
+    public void ConfigProvider_popup_overflow_sets_select_boundary_and_component_value_wins()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var inherited = RenderComponent<ConfigProvider>(parameters => parameters
+            .Add(config => config.PopupOverflow, "scroll")
+            .AddChildContent<AntDesign.Select<string, string>>(select => select
+                .Add(component => component.DefaultOpen, true)
+                .Add(component => component.DataSource, new[] { "option" })));
+
+        Assert.Equal(TriggerBoundaryAdjustMode.InScroll,
+            inherited.FindComponent<AntDesign.Internal.OverlayTrigger>().Instance.BoundaryAdjustMode);
+
+        var local = RenderComponent<ConfigProvider>(parameters => parameters
+            .Add(config => config.PopupOverflow, "scroll")
+            .AddChildContent<AntDesign.Select<string, string>>(select => select
+                .Add(component => component.DefaultOpen, true)
+                .Add(component => component.BoundaryAdjustMode, TriggerBoundaryAdjustMode.InView)
+                .Add(component => component.DataSource, new[] { "option" })));
+
+        Assert.Equal(TriggerBoundaryAdjustMode.InView,
+            local.FindComponent<AntDesign.Internal.OverlayTrigger>().Instance.BoundaryAdjustMode);
+
+        var nested = RenderComponent<ConfigProvider>(parameters => parameters
+            .Add(config => config.PopupOverflow, "scroll")
+            .AddChildContent<ConfigProvider>(inner => inner
+                .AddChildContent<AntDesign.Select<string, string>>(select => select
+                    .Add(component => component.DefaultOpen, true)
+                    .Add(component => component.DataSource, new[] { "option" }))));
+
+        Assert.Equal(TriggerBoundaryAdjustMode.InScroll,
+            nested.FindComponent<AntDesign.Internal.OverlayTrigger>().Instance.BoundaryAdjustMode);
+    }
+
+    [Fact]
+    public void ConfigProvider_render_empty_supplies_tree_select_empty_content()
+    {
+        var provider = RenderComponent<ConfigProvider>(parameters => parameters
+            .Add(config => config.RenderEmpty, componentName => builder => builder.AddContent(0, $"No {componentName} entries"))
+            .AddChildContent<AntDesign.TreeSelect<string, string>>(treeSelect => treeSelect
+                .Add(component => component.DefaultOpen, true)
+                .Add(component => component.DataSource, Array.Empty<string>())));
+
+        Assert.Contains("No TreeSelect entries", provider.Markup);
+    }
+
+    [Fact]
+    public void ConfigProvider_render_empty_supplies_table_and_transfer_empty_content()
+    {
+        var tableProvider = RenderComponent<ConfigProvider>(parameters => parameters
+            .Add(config => config.RenderEmpty, componentName => builder => builder.AddContent(0, $"No {componentName} entries"))
+            .AddChildContent<AntDesign.Table<int>>(table => table
+                .Add(component => component.DataSource, Array.Empty<int>())));
+        var transferProvider = RenderComponent<ConfigProvider>(parameters => parameters
+            .Add(config => config.RenderEmpty, componentName => builder => builder.AddContent(0, $"No {componentName} entries"))
+            .AddChildContent<AntDesign.Transfer>(transfer => transfer
+                .Add(component => component.DataSource, Array.Empty<TransferItem>())));
+
+        Assert.Contains("No Table entries", tableProvider.Markup);
+        Assert.Contains("No Transfer entries", transferProvider.Markup);
+    }
+
+    [Fact]
+    public void ConfigProvider_get_popup_container_cascades_to_overlays_and_local_value_wins()
+    {
+        var providerContainer = new ElementReference("provider-popup-container");
+        var localContainer = new ElementReference("local-popup-container");
+        Func<ElementReference, ElementReference> providerCallback = _ => providerContainer;
+        Func<ElementReference, ElementReference> localCallback = _ => localContainer;
+
+        var inherited = RenderComponent<ConfigProvider>(parameters => parameters
+            .Add(config => config.GetPopupContainer, providerCallback)
+            .AddChildContent<AntDesign.Select<string, string>>(select => select
+                .Add(component => component.DefaultOpen, true)
+                .Add(component => component.DataSource, new[] { "one" })));
+        var inheritedOverlay = inherited.FindComponent<AntDesign.Internal.OverlayTrigger>().Instance;
+
+        Assert.Same(providerCallback, inheritedOverlay.EffectiveGetPopupContainer);
+        Assert.Equal(providerContainer.Id, ((ElementReference)inheritedOverlay.EffectivePopupContainer).Id);
+
+        var overridden = RenderComponent<ConfigProvider>(parameters => parameters
+            .Add(config => config.GetPopupContainer, providerCallback)
+            .AddChildContent<AntDesign.Select<string, string>>(select => select
+                .Add(component => component.DefaultOpen, true)
+                .Add(component => component.DataSource, new[] { "one" })
+                .Add(component => component.GetPopupContainer, localCallback)));
+        var overriddenOverlay = overridden.FindComponent<AntDesign.Internal.OverlayTrigger>().Instance;
+
+        Assert.Same(localCallback, overriddenOverlay.EffectiveGetPopupContainer);
+        Assert.Equal(localContainer.Id, ((ElementReference)overriddenOverlay.EffectivePopupContainer).Id);
+    }
+
+    [Fact]
     public void Select_forwards_search_input_attributes_and_root_mouse_events()
     {
         var mouseDownCount = 0;
@@ -43,6 +154,22 @@ public class SelectApiTests : AntDesignTestBase
         component.Find(".ant-select").TriggerEvent("onclick", new MouseEventArgs());
         Assert.Equal(1, mouseDownCount);
         Assert.Equal(1, clickCount);
+    }
+
+    [Fact]
+    public void Cascader_autofocus_targets_the_custom_trigger_content()
+    {
+        var cut = RenderComponent<AntDesign.Cascader>(parameters => parameters
+            .Add(cascader => cascader.AutoFocus, true)
+            .AddChildContent(builder =>
+            {
+                builder.OpenElement(0, "button");
+                builder.AddContent(1, "Custom trigger");
+                builder.CloseElement();
+            }));
+
+        Assert.Contains("Custom trigger", cut.Markup);
+        Assert.Contains(JSInterop.Invocations, call => call.Identifier == JSInteropConstants.FocusFirstFocusable);
     }
 
     [Theory]

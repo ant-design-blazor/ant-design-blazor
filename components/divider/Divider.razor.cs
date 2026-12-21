@@ -96,6 +96,12 @@ namespace AntDesign
         public string Size { get; set; }
 
         /// <summary>
+        /// CSS class prefix for this divider. Defaults to <c>ant-divider</c>.
+        /// </summary>
+        [Parameter]
+        public string PrefixCls { get; set; }
+
+        /// <summary>
         /// Semantic class names keyed by root, rail, and content.
         /// </summary>
         [Parameter]
@@ -122,21 +128,24 @@ namespace AntDesign
         private IReadOnlyDictionary<string, string> _resolvedClassNames;
         private IReadOnlyDictionary<string, string> _resolvedStyles;
 
+        private string GetPrefixCls() => string.IsNullOrWhiteSpace(PrefixCls) ? "ant-divider" : PrefixCls.Trim();
+        private string GetPrefixedClass(string suffix) => $"{GetPrefixCls()}-{suffix}";
+
         private void SetClass()
         {
             var dividerType = GetDividerType();
             ClassMapper.Clear()
-                .Add("ant-divider")
-                .If("ant-divider", () => RTL)
-                .Get(() => $"ant-divider-{dividerType.ToString().ToLowerInvariant()}")
-                .If("ant-divider-with-text", () => Text != null || ChildContent != null)
-                .GetIf(() => $"ant-divider-with-text-{GetTitlePlacement()}", () => Text != null || ChildContent != null)
-                .If($"ant-divider-plain", () => Plain && (Text != null || ChildContent != null))
-                .If("ant-divider-dashed", () => Dashed || string.Equals(Variant, "dashed", StringComparison.OrdinalIgnoreCase))
-                .If("ant-divider-dotted", () => string.Equals(Variant, "dotted", StringComparison.OrdinalIgnoreCase))
-                .If("ant-divider-sm", () => string.Equals(Size, "small", StringComparison.OrdinalIgnoreCase))
-                .If("ant-divider-md", () => string.Equals(Size, "middle", StringComparison.OrdinalIgnoreCase) || string.Equals(Size, "medium", StringComparison.OrdinalIgnoreCase))
-                .If("ant-divider-rail", () => Text == null && ChildContent == null)
+                .Add(GetPrefixCls())
+                .If(GetPrefixCls(), () => RTL)
+                .Get(() => GetPrefixedClass(dividerType.ToString().ToLowerInvariant()))
+                .If(GetPrefixedClass("with-text"), () => Text != null || ChildContent != null)
+                .GetIf(() => GetPrefixedClass($"with-text-{GetTitlePlacement()}"), () => Text != null || ChildContent != null)
+                .If(GetPrefixedClass("plain"), () => Plain && (Text != null || ChildContent != null))
+                .If(GetPrefixedClass("dashed"), () => Dashed || string.Equals(Variant, "dashed", StringComparison.OrdinalIgnoreCase))
+                .If(GetPrefixedClass("dotted"), () => string.Equals(Variant, "dotted", StringComparison.OrdinalIgnoreCase))
+                .If(GetPrefixedClass("sm"), () => string.Equals(Size, "small", StringComparison.OrdinalIgnoreCase))
+                .If(GetPrefixedClass("md"), () => string.Equals(Size, "middle", StringComparison.OrdinalIgnoreCase) || string.Equals(Size, "medium", StringComparison.OrdinalIgnoreCase))
+                .If(GetPrefixedClass("rail"), () => Text == null && ChildContent == null)
                 ;
         }
 

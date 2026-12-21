@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
+using AntDesign.Theming;
 
 namespace AntDesign
 {
@@ -41,6 +42,12 @@ namespace AntDesign
     [Documentation(DocumentationCategory.Components, DocumentationType.General, "https://gw.alipayobjects.com/zos/alicdn/fNUKzY1sk/Button.svg", Title = "Button", SubTitle = "按钮")]
     public partial class Button : AntDomComponentBase
     {
+        private static readonly StyleSheetResult AutoSpaceStyles = new StyleFactory().CreateStyles(
+            "antd-button-auto-space", new ThemeContext(new ThemeConfig()), _ => new
+            {
+                label = new { letterSpacing = "0.34em", marginInlineEnd = "-0.34em" }
+            });
+
         private FormSize? _formSize;
         private bool _hasExplicitSizeParameter;
         private ButtonSize _size = ButtonSize.Default;
@@ -48,6 +55,23 @@ namespace AntDesign
         private ButtonLoadingOptions _previousLoadingOptions;
         private bool _previousLoading;
         private bool _delayedLoading;
+
+        [CascadingParameter]
+        private ConfigProvider ParentConfigProvider { get; set; }
+
+        /// <summary>Explicit text content used for text-sensitive button formatting.</summary>
+        [Parameter]
+        public string Text { get; set; }
+
+        /// <summary>Overrides the inherited legacy auto-space setting for this button.</summary>
+        [Parameter]
+        public bool? AutoInsertSpaceInButton { get; set; }
+
+        private bool HasTwoChineseTextCharacters => (AutoInsertSpaceInButton
+            ?? ParentConfigProvider?.ResolvedAutoInsertSpaceInButton
+            ?? true) && ChildContent == null && Text is { Length: 2 } && IsChinese(Text[0]) && IsChinese(Text[1]);
+
+        private static bool IsChinese(char value) => value is >= '\u4e00' and <= '\u9fff';
 
         [CascadingParameter]
         internal SpaceCompactItemContext CompactItemContext { get; set; }
@@ -371,6 +395,7 @@ namespace AntDesign
                 .If($"{prefixName}-sm", () => Size == ButtonSize.Small || CompactItemContext?.Size == InputSize.Small)
                 .Add(CompactItemContext?.ClassFor(prefixName))
                 .If($"{prefixName}-icon-only", () => (IconContent != null || !string.IsNullOrEmpty(this.Icon)) && this.ChildContent == null)
+                .If($"{prefixName}-two-chinese-chars", () => HasTwoChineseTextCharacters)
                 .If($"{prefixName}-loading", () => IsLoading)
                 .If($"{prefixName}-icon-end", () => IconPlacement == ButtonIconPlacement.End)
                 .If($"{prefixName}-background-ghost", () => Ghost && variant is not "text" and not "link")

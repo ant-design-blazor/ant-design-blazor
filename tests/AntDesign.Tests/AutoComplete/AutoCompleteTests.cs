@@ -102,6 +102,25 @@ namespace AntDesign.Tests.AutoComplete
         }
 
         [Fact]
+        public void ConfigProvider_popup_overflow_flows_to_autocomplete_and_local_value_wins()
+        {
+            var inherited = RenderComponent<ConfigProvider>(parameters => parameters
+                .Add(config => config.PopupOverflow, "scroll")
+                .AddChildContent<AutoComplete<string>>());
+
+            inherited.FindComponent<AntDesign.Internal.OverlayTrigger>().Instance.BoundaryAdjustMode
+                .Should().Be(TriggerBoundaryAdjustMode.InScroll);
+
+            var local = RenderComponent<ConfigProvider>(parameters => parameters
+                .Add(config => config.PopupOverflow, "scroll")
+                .AddChildContent<AutoComplete<string>>(child => child
+                    .Add(component => component.BoundaryAdjustMode, TriggerBoundaryAdjustMode.InView)));
+
+            local.FindComponent<AntDesign.Internal.OverlayTrigger>().Instance.BoundaryAdjustMode
+                .Should().Be(TriggerBoundaryAdjustMode.InView);
+        }
+
+        [Fact]
         public async Task Controlled_empty_suggestions_stay_closed_and_input_events_are_forwarded()
         {
             JSInterop.Setup<HtmlElement>("AntDesign.interop.domInfoHelper.getInfo", _ => true);

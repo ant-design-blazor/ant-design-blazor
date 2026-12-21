@@ -82,7 +82,10 @@
         }
         else if (DataItems.Count == 0)
         {
-            <div class="ant-transfer-list-body-not-found"><Empty Simple Small /></div>
+            <div class="ant-transfer-list-body-not-found">
+                @if (RenderEmpty is { } renderEmpty) { @renderEmpty }
+                else { <Empty Simple Small /> }
+            </div>
         }
         else
         {
@@ -142,6 +145,7 @@
     [Parameter] public EventCallback<EventArgs> OnScroll { get; set; }
     [Parameter] public string Footer { get; set; }
     [Parameter] public RenderFragment FooterTemplate { get; set; }
+    [Parameter] public RenderFragment RenderEmpty { get; set; }
     [Parameter] public string SearchValue { get; set; } = string.Empty;
     [Parameter] public EventCallback<string> SearchValueChanged { get; set; }
     [Parameter] public EventCallback<TransferSideSelection> OnItemSelect { get; set; }

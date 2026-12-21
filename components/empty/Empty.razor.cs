@@ -53,8 +53,15 @@ namespace AntDesign
         /// Locale configuration for the empty view
         /// </summary>
         /// <default value="No Data (in current locale)" />
+        private OneOf<string, bool?> _description;
+        private bool _descriptionSet;
+
         [Parameter]
-        public OneOf<string, bool?> Description { get; set; } = LocaleProvider.CurrentLocale.Empty.Description;
+        public OneOf<string, bool?> Description
+        {
+            get => _descriptionSet ? _description : CurrentLocale.Empty.Description;
+            set { _description = value; _descriptionSet = true; }
+        }
 
         /// <summary>
         /// Description content for the view. Takes priority over <see cref="Description"/>

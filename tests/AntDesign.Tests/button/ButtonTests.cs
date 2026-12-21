@@ -31,6 +31,27 @@ namespace AntDesign.Tests.Button
                 <button class=""ant-btn ant-btn-default ant-btn-color-default ant-btn-variant-outlined"" id:ignore type=""button""><span>Save</span></button>
             ");
         }
+
+        [Fact]
+        public void ConfigProvider_auto_insert_space_formats_two_chinese_text_characters()
+        {
+            var cut = Context.RenderComponent<ConfigProvider>(p => p
+                .Add(x => x.AutoInsertSpaceInButton, true)
+                .AddChildContent<AntDesign.Button>(p => p.Add(x => x.Text, "确定")));
+
+            Assert.Contains("ant-btn-two-chinese-chars", cut.Find("button").ClassList);
+            Assert.Equal("确定", cut.Find("button span").TextContent);
+        }
+
+        [Fact]
+        public void ConfigProvider_can_disable_auto_insert_space_for_two_chinese_text_characters()
+        {
+            var cut = Context.RenderComponent<ConfigProvider>(p => p
+                .Add(x => x.AutoInsertSpaceInButton, false)
+                .AddChildContent<AntDesign.Button>(p => p.Add(x => x.Text, "确定")));
+
+            Assert.DoesNotContain("ant-btn-two-chinese-chars", cut.Find("button").ClassList);
+        }
         [Fact]
         public void Renders_a_button_with_contents_with_arialabel()
         {

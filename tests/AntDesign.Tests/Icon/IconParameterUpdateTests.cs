@@ -26,6 +26,21 @@ public sealed class IconParameterUpdateTests : AntDesignTestBase
     }
 
     [Fact]
+    public void ConfigProvider_icon_prefix_is_inherited_and_nested_provider_overrides_it()
+    {
+        var cut = RenderComponent<ConfigProvider>(p => p.Add(x => x.IconPrefixCls, "custom-icon")
+            .AddChildContent<AntDesign.Icon>(icon => icon.Add(x => x.Type, "home").Add(x => x.Spin, true)));
+
+        Assert.Equal("custom-icon custom-icon-home custom-icon-spin", cut.Find("span").GetAttribute("class"));
+
+        var nested = RenderComponent<ConfigProvider>(p => p.Add(x => x.IconPrefixCls, "outer-icon")
+            .AddChildContent<ConfigProvider>(inner => inner.Add(x => x.IconPrefixCls, "inner-icon")
+                .AddChildContent<AntDesign.Icon>(icon => icon.Add(x => x.Type, "home"))));
+
+        Assert.Equal("inner-icon inner-icon-home", nested.Find("span").GetAttribute("class"));
+    }
+
+    [Fact]
     public void Svg_root_overrides_preserve_other_attributes_and_nested_fills()
     {
         const string svg = """<svg data-width="42" WIDTH='10' fill="red"><path fill="none" /></svg>""";

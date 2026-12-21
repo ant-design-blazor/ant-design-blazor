@@ -9,7 +9,7 @@
         }
         else if (string.IsNullOrEmpty(Image) == false)
         {
-            string alt = Description.TryPickT0(out string des, out _) ? des : LocaleProvider.CurrentLocale.Empty.Description;
+            string alt = Description.TryPickT0(out string des, out _) ? des : CurrentLocale.Empty.Description;
 
             <img alt="@alt" src="@Image" />
         }

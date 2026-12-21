@@ -20,6 +20,12 @@ namespace AntDesign
         [CascadingParameter]
         public ComponentPropsCollection CascadingPropsCollection { get; set; }
 
+        /// <summary>Locale selected by the nearest ConfigProvider, or the circuit locale when no provider overrides it.</summary>
+        [CascadingParameter(Name = "AntDesignLocale")]
+        protected AntDesign.Locales.Locale ScopedLocale { get; set; }
+
+        protected AntDesign.Locales.Locale CurrentLocale => ScopedLocale ?? LocaleProvider.CurrentLocale;
+
         /// <summary>
         /// A <see cref="ForwardRef" /> instance. You can get a reference to the internal DOM by using <see cref="ForwardRef.Current" />.
         /// </summary>

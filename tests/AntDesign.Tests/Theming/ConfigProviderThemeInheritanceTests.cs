@@ -85,4 +85,21 @@ public sealed class ConfigProviderThemeInheritanceTests : AntDesignTestBase
         Assert.NotNull(cut.Find(".ant-theme-wireframe"));
         Assert.Contains("pagination-wireframe.css", cut.FindAll("link").Last().GetAttribute("href"));
     }
+
+    [Fact]
+    public void Zero_runtime_is_inherited_by_nested_providers_and_can_be_explicitly_disabled()
+    {
+        var inherited = RenderComponent<ConfigProvider>(parameters => parameters
+            .Add(x => x.ThemeConfig, new ThemeConfig { ZeroRuntime = true })
+            .AddChildContent<ConfigProvider>());
+
+        Assert.True(inherited.Instance.ResolvedZeroRuntime);
+        Assert.True(inherited.FindComponents<ConfigProvider>().Single().Instance.ResolvedZeroRuntime);
+
+        var overridden = RenderComponent<ConfigProvider>(parameters => parameters
+            .Add(x => x.ThemeConfig, new ThemeConfig { ZeroRuntime = true })
+            .AddChildContent<ConfigProvider>(child => child.Add(x => x.ThemeConfig, new ThemeConfig { ZeroRuntime = false })));
+        Assert.True(overridden.Instance.ResolvedZeroRuntime);
+        Assert.False(overridden.FindComponents<ConfigProvider>().Single().Instance.ResolvedZeroRuntime);
+    }
 }

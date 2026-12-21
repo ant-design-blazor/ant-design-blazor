@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
+using AntDesign.Core.Documentation;
 
 namespace AntDesign.Theming
 {
@@ -34,6 +35,9 @@ namespace AntDesign.Theming
         public string Algorithm { get => _algorithm ?? "default"; set => _algorithm = value; }
         internal bool HasExplicitAlgorithm => _algorithm != null;
         public bool Inherit { get; set; } = true;
+        /// <summary>Disables runtime style emission for this provider subtree. Pair with build-time static style extraction.</summary>
+        [PublicApi("6.7.3")]
+        public bool? ZeroRuntime { get; set; }
         public bool CssVar { get; set; } = true;
         public string ThemeScope { get; set; } = "ant-theme";
         public ThemeToken Token { get; set; } = new ThemeToken();

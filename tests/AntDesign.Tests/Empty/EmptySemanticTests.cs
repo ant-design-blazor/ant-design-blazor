@@ -7,6 +7,21 @@ namespace AntDesign.Tests.Empty;
 public sealed class EmptySemanticTests : AntDesignTestBase
 {
     [Fact]
+    public void Config_provider_locale_is_scoped_to_empty_descendants()
+    {
+        var locale = AntDesign.LocaleProvider.GetLocale("en-US") with
+        {
+            Empty = new EmptyLocale { Description = "Scoped empty locale" }
+        };
+
+        var cut = Context.RenderComponent<ConfigProvider>(parameters => parameters
+            .Add(component => component.Locale, locale)
+            .AddChildContent<AntDesign.Empty>());
+
+        Assert.Equal("Scoped empty locale", cut.Find(".ant-empty-description").TextContent.Trim());
+    }
+
+    [Fact]
     public void Applies_semantic_classes_and_styles_to_all_documented_slots()
     {
         IReadOnlyDictionary<string, string> classNames = new Dictionary<string, string>

@@ -60,6 +60,23 @@
 	}
 
 	[Fact]
+	public void Renders_custom_prefix_on_root_and_semantic_slots()
+	{
+		var cut = Context.RenderComponent<AntDesign.Divider>(parameters => parameters
+			.Add(component => component.PrefixCls, "custom-divider")
+			.Add(component => component.Size, "small")
+			.AddChildContent("Section"));
+
+		var root = cut.Find("[role=separator]");
+		Assert.Contains("custom-divider", root.ClassList);
+		Assert.Contains("custom-divider-horizontal", root.ClassList);
+		Assert.Contains("custom-divider-with-text-center", root.ClassList);
+		Assert.Contains("custom-divider-sm", root.ClassList);
+		Assert.Contains("custom-divider-rail-start", cut.Find("[role=separator] div").ClassList);
+		Assert.Contains("custom-divider-inner-text", cut.Find("[role=separator] span").ClassList);
+	}
+
+	[Fact]
 	public void Renders_divider_with_title()
 	{
 		var style = "font-weight:bold";

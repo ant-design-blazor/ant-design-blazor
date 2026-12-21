@@ -1,7 +1,13 @@
 @namespace AntDesign
 @inherits AntDomComponentBase
 
-<CascadingValue Value="this" IsFixed="@true" ChildContent="@(string.IsNullOrEmpty(Href) ? NativeButton : LinkButton)" />
+<CascadingValue Value="this" IsFixed="@true">
+    @if (HasTwoChineseTextCharacters)
+    {
+        <style>@((Microsoft.AspNetCore.Components.MarkupString)AutoSpaceStyles.Css)</style>
+    }
+    @(string.IsNullOrEmpty(Href) ? NativeButton : LinkButton)
+</CascadingValue>
 
 @code {
     private RenderFragment LinkButton => @<a class="@SemanticClass("root", Disabled ? $"{ClassMapper.Class} ant-btn-disabled" : ClassMapper.Class)" style="@SemanticStyle("root", GetComponentStyle("Button", Style))" id="@Id"
@@ -63,6 +69,10 @@
             {
                 <span class="@SemanticClass("content", null)" style="@SemanticStyle("content")">@ChildContent</span>
             }
+        }
+        else if (Text != null)
+        {
+            <span class="@SemanticClass("content", HasTwoChineseTextCharacters ? AutoSpaceStyles["label"] : null)" style="@SemanticStyle("content")">@Text</span>
         }
     </text>;
 }

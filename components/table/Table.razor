@@ -347,13 +347,17 @@
                         @if (_tableWidth>0)
                         {
                             <div class="ant-table-expanded-row-fixed" style="width: @(_tableWidth)px; position: sticky; left: 0px; overflow: hidden;">
-                               @if (EmptyTemplate!=null) { @EmptyTemplate } else { <Empty Simple /> }
+                               @if (EmptyTemplate!=null) { @EmptyTemplate }
+                               else if (ConfigProvider?.ResolvedRenderEmpty?.Invoke("Table") is { } renderEmpty) { @renderEmpty }
+                               else { <Empty Simple /> }
                             </div>
                         }
                      }
                      else
                      {
-                          @if (EmptyTemplate!=null) { @EmptyTemplate } else { <Empty Simple /> }
+                          @if (EmptyTemplate!=null) { @EmptyTemplate }
+                          else if (ConfigProvider?.ResolvedRenderEmpty?.Invoke("Table") is { } renderEmpty) { @renderEmpty }
+                          else { <Empty Simple /> }
                      }
                  </td>
              </tr>

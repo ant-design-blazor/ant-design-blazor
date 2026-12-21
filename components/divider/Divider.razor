@@ -3,8 +3,8 @@
 
 <div class="@SemanticClass("root", ClassMapper.Class)" style="@GetRootStyle()" id="@Id" @ref="Ref" role="separator">@if (Text != null || ChildContent != null)
     {
-        <div class="@SemanticClass("rail", "ant-divider-rail ant-divider-rail-start")" style="@SemanticStyle("rail")"></div>
-        <span class="@SemanticClass("content", "ant-divider-inner-text")" style="@SemanticStyle("content")">
+        <div class="@SemanticClass("rail", $"{GetPrefixCls()}-rail {GetPrefixCls()}-rail-start")" style="@SemanticStyle("rail")"></div>
+        <span class="@SemanticClass("content", $"{GetPrefixCls()}-inner-text")" style="@SemanticStyle("content")">
             @if (Text != null)
             {
                 @Text
@@ -14,5 +14,5 @@
                 @ChildContent
             }
         </span>
-        <div class="@SemanticClass("rail", "ant-divider-rail ant-divider-rail-end")" style="@SemanticStyle("rail")"></div>
+        <div class="@SemanticClass("rail", $"{GetPrefixCls()}-rail {GetPrefixCls()}-rail-end")" style="@SemanticStyle("rail")"></div>
     }</div>

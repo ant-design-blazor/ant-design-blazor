@@ -49,6 +49,7 @@ namespace AntDesign
         [Obsolete("It will be removed in the future, because Blazor already has a native implementation.")]
 #endif
         public static string Focus => DomMainpulationHelper.Focus;
+        public static string FocusFirstFocusable => DomMainpulationHelper.FocusFirstFocusable;
         public static string Blur => DomMainpulationHelper.Blur;
         public static string ScrollTo => DomMainpulationHelper.ScrollTo;
         public static string ScrollIntoView => DomMainpulationHelper.ScrollIntoView;
@@ -197,6 +198,7 @@ namespace AntDesign
             [Obsolete("It will be removed in the future, because Blazor already has a native implementation.")]
 #endif
             public static string Focus => $"{FUNC_PREFIX}focus";
+            public static string FocusFirstFocusable => $"{FUNC_PREFIX}focusFirstFocusable";
             public static string Blur => $"{FUNC_PREFIX}blur";
             public static string ScrollTo => $"{FUNC_PREFIX}scrollTo";
             public static string ScrollIntoView => $"{FUNC_PREFIX}scrollIntoView";

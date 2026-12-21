@@ -102,6 +102,66 @@
     }
 
     [Fact]
+    public void ConfigProvider_popup_match_select_width_is_inherited_by_select()
+    {
+        var cut = Render(@<ConfigProvider PopupMatchSelectWidth="false">
+            <Select TItemValue="string" TItem="string" />
+        </ConfigProvider>);
+
+        Assert.Equal("content", cut.FindComponent<AntDesign.Internal.OverlayTrigger>().Instance.ImmediateOpenWidthMode);
+    }
+
+    [Fact]
+    public void ConfigProvider_legacy_dropdown_match_select_width_is_inherited_by_select()
+    {
+        var cut = Render(@<ConfigProvider DropdownMatchSelectWidth="false">
+            <Select TItemValue="string" TItem="string" />
+        </ConfigProvider>);
+
+        Assert.Equal("content", cut.FindComponent<AntDesign.Internal.OverlayTrigger>().Instance.ImmediateOpenWidthMode);
+    }
+
+    [Fact]
+    public void ConfigProvider_popup_match_select_width_takes_precedence_over_legacy_alias()
+    {
+        var cut = Render(@<ConfigProvider DropdownMatchSelectWidth="false" PopupMatchSelectWidth="true">
+            <Select TItemValue="string" TItem="string" />
+        </ConfigProvider>);
+
+        Assert.Equal("match-trigger", cut.FindComponent<AntDesign.Internal.OverlayTrigger>().Instance.ImmediateOpenWidthMode);
+    }
+
+    [Fact]
+    public void Explicit_select_popup_match_width_overrides_config_provider()
+    {
+        var cut = Render(@<ConfigProvider PopupMatchSelectWidth="false">
+            <Select TItemValue="string" TItem="string" PopupMatchSelectWidth="true" />
+        </ConfigProvider>);
+
+        Assert.Equal("match-trigger", cut.FindComponent<AntDesign.Internal.OverlayTrigger>().Instance.ImmediateOpenWidthMode);
+    }
+
+    [Fact]
+    public void ConfigProvider_virtual_is_inherited_by_select()
+    {
+        var cut = Render(@<ConfigProvider Virtual="false">
+            <Select TItemValue="string" TItem="string" />
+        </ConfigProvider>);
+
+        Assert.False(cut.FindComponent<Select<string, string>>().Instance.UsesVirtualAccessibility);
+    }
+
+    [Fact]
+    public void Explicit_select_virtual_overrides_config_provider()
+    {
+        var cut = Render(@<ConfigProvider Virtual="false">
+            <Select TItemValue="string" TItem="string" Virtual="true" />
+        </ConfigProvider>);
+
+        Assert.True(cut.FindComponent<Select<string, string>>().Instance.UsesVirtualAccessibility);
+    }
+
+    [Fact]
     public void OptionRender_receives_the_option_and_visible_sorted_index()
     {
         var options = new[]

@@ -31,6 +31,8 @@ namespace AntDesign
     [Documentation(DocumentationCategory.Components, DocumentationType.DataEntry, "https://gw.alipayobjects.com/zos/alicdn/UdS8y8xyZ/Cascader.svg", Title = "Cascader", SubTitle = "级联选择")]
     public partial class Cascader : SelectBase<string, string>
     {
+        protected override string ImmediatePopupWidthMode => ResolvedPopupMatchSelectWidth ? "match-trigger" : "content-only";
+
         /// <summary>Whether to enable checkbox-based multiple selection.</summary>
         [Parameter]
         public bool Multiple { get; set; }
@@ -62,8 +64,21 @@ namespace AntDesign
         /// Empty description for when not found
         /// </summary>
         /// <default value="No Data (in current locale)" />
+        private string _notFoundContent = LocaleProvider.CurrentLocale.Empty.Description;
+        private bool _notFoundContentExplicit;
+
         [Parameter]
-        public string NotFoundContent { get; set; } = LocaleProvider.CurrentLocale.Empty.Description;
+        public string NotFoundContent
+        {
+            get => _notFoundContent;
+            set
+            {
+                _notFoundContent = value;
+                _notFoundContentExplicit = true;
+            }
+        }
+
+        internal bool HasExplicitNotFoundContent => _notFoundContentExplicit;
 
         /// <summary>
         /// Allow searching or not
@@ -168,7 +183,6 @@ namespace AntDesign
         protected override string TriggerClassName => "ant-cascader-css-var";
 
         protected override string DefaultWidth => "";
-        protected override string ImmediatePopupWidthMode => "content-only";
 
         private Trigger[] OpenTriggers => ExpandTrigger switch
         {

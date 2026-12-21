@@ -40,6 +40,21 @@ namespace AntDesign
         protected virtual string ImmediatePopupMaxWidth => string.Empty;
         protected virtual bool UseChildContentAsTrigger => true;
 
+        [CascadingParameter]
+        protected ConfigProvider ParentConfigProvider { get; set; }
+
+        protected bool ResolvedPopupMatchSelectWidth => ParentConfigProvider?.ResolvedPopupMatchSelectWidth ?? true;
+
+        private TriggerBoundaryAdjustMode _boundaryAdjustMode = TriggerBoundaryAdjustMode.InView;
+        private bool _hasBoundaryAdjustMode;
+        protected TriggerBoundaryAdjustMode ResolvedBoundaryAdjustMode => _hasBoundaryAdjustMode
+            ? _boundaryAdjustMode
+            : ParentConfigProvider?.ResolvedPopupOverflowBoundaryAdjustMode ?? _boundaryAdjustMode;
+
+        protected virtual string RenderEmptyComponentName => "Select";
+
+        protected RenderFragment GetRenderEmpty(string componentName = null) => ParentConfigProvider?.ResolvedRenderEmpty?.Invoke(componentName ?? RenderEmptyComponentName);
+
         /// <summary>
         /// CSS scope classes applied to a custom trigger so its component tokens
         /// are available to portaled overlays.
@@ -248,7 +263,11 @@ namespace AntDesign
         /// Overlay adjustment strategy (when for example browser resize is happening)
         /// </summary>
         [Parameter]
-        public TriggerBoundaryAdjustMode BoundaryAdjustMode { get; set; } = TriggerBoundaryAdjustMode.InView;
+        public TriggerBoundaryAdjustMode BoundaryAdjustMode
+        {
+            get => _boundaryAdjustMode;
+            set { _boundaryAdjustMode = value; _hasBoundaryAdjustMode = true; }
+        }
 
         /// <summary>
         /// The autocomplete attribute applied to the Select input.
@@ -1714,7 +1733,16 @@ namespace AntDesign
                 // while the Blazor Server focus event is still in flight.
                 // Re-applying focus must not scroll the trigger after the
                 // overlay has measured its position.
-                await FocusAsync(_inputRef, preventScroll: true);
+                if (UseChildContentAsTrigger && TriggerContent is not null)
+                {
+                    // A custom trigger replaces the Select input, so _inputRef
+                    // is intentionally unset. Focus its first interactive child.
+                    await Js.FocusFirstFocusableAsync(RefBack.Current, preventScroll: true);
+                }
+                else
+                {
+                    await FocusAsync(_inputRef, preventScroll: true);
+                }
 
             }
         }
@@ -1723,7 +1751,17 @@ namespace AntDesign
         /// Sets focus to the Select input. Use a component reference to call this method,
         /// corresponding to React Select's <c>focus()</c> method.
         /// </summary>
-        public virtual Task Focus() => FocusAsync(_inputRef);
+        public virtual async Task Focus()
+        {
+            if (UseChildContentAsTrigger && TriggerContent is not null)
+            {
+                await Js.FocusFirstFocusableAsync(RefBack.Current);
+            }
+            else
+            {
+                await FocusAsync(_inputRef);
+            }
+        }
 
         /// <summary>
         /// Removes focus from the Select input. Use a component reference to call this method,

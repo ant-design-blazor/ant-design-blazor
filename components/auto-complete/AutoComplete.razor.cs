@@ -29,6 +29,16 @@ namespace AntDesign
     [Documentation(DocumentationCategory.Components, DocumentationType.DataEntry, "https://gw.alipayobjects.com/zos/alicdn/qtJm4yt45/AutoComplete.svg", Title = "AutoComplete", SubTitle = "自动完成")]
     public partial class AutoComplete<TOption> : AntInputComponentBase<string>, IAutoCompleteRef
     {
+        private TriggerBoundaryAdjustMode _boundaryAdjustMode = TriggerBoundaryAdjustMode.InView;
+        private bool _hasBoundaryAdjustMode;
+
+        [CascadingParameter]
+        private ConfigProvider ParentConfigProvider { get; set; }
+
+        private TriggerBoundaryAdjustMode ResolvedBoundaryAdjustMode => _hasBoundaryAdjustMode
+            ? _boundaryAdjustMode
+            : ParentConfigProvider?.ResolvedPopupOverflowBoundaryAdjustMode ?? _boundaryAdjustMode;
+
         /// <summary>Whether the autocomplete is disabled.</summary>
         [Parameter]
         public override bool Disabled { get => base.Disabled; set => base.Disabled = value; }
@@ -308,7 +318,11 @@ namespace AntDesign
         /// </summary>
         /// <default value="TriggerBoundaryAdjustMode.InView"/>
         [Parameter]
-        public TriggerBoundaryAdjustMode BoundaryAdjustMode { get; set; } = TriggerBoundaryAdjustMode.InView;
+        public TriggerBoundaryAdjustMode BoundaryAdjustMode
+        {
+            get => _boundaryAdjustMode;
+            set { _boundaryAdjustMode = value; _hasBoundaryAdjustMode = true; }
+        }
 
         /// <summary>
         /// Display options dropdown

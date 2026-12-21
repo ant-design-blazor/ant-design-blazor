@@ -43,6 +43,10 @@ namespace AntDesign.Core.Extensions
 #endif
         }
 
+        /// <summary>Focuses the first enabled focusable descendant of an element reference.</summary>
+        public static ValueTask FocusFirstFocusableAsync(this IJSRuntime jSRuntime, ElementReference container, bool preventScroll = false)
+            => jSRuntime.InvokeVoidAsync(JSInteropConstants.FocusFirstFocusable, container, preventScroll);
+
         public static async Task FocusAsync(this IJSRuntime jSRuntime, ElementReference target, FocusBehavior behavior, bool preventScroll = false)
         {
             try

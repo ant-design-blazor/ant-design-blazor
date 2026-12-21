@@ -37,6 +37,10 @@ namespace AntDesign
 
     public partial class TreeSelect<TItemValue, TItem> : SelectBase<TItemValue, TItem>, ITreeSelect
     {
+        protected override string RenderEmptyComponentName => "TreeSelect";
+
+        private bool HasNoTreeSelectOptions => !IsTemplatedNodes && (DataSource == null || !DataSource.Any());
+
         protected override string ImmediatePopupWidthMode => DropdownMatchSelectWidth.IsT0
             ? (DropdownMatchSelectWidth.AsT0 ? "match-trigger" : "content")
             : "custom";

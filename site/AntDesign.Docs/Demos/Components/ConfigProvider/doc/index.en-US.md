@@ -16,6 +16,7 @@ Use it when an application needs consistent Ant Design theme, direction, or glob
 | Parameter | Description | Type | Default |
 | --- | --- | --- | --- |
 | Direction | Text direction | string | -- |
+| IconPrefixCls | CSS class prefix inherited by descendant `Icon` components | string | `anticon` |
 | Size | Default size inherited by supported components in this subtree | FormSize? (`Small`, `Default`, `Large`) | `Default` |
 | ComponentDisabled | Default disabled state inherited by supported components; nested Form or component values can override it | bool? | -- |
 | Variant | Default data-entry appearance inherited by supported components | `outlined` \| `filled` \| `borderless` \| `underlined` | `outlined` |

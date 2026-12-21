@@ -223,15 +223,16 @@ namespace AntDesign
         {
             get
             {
-                var classes = new List<string> { "anticon" };
+                var iconPrefix = ParentConfigProvider?.ResolvedIconPrefixCls ?? "anticon";
+                var classes = new List<string> { iconPrefix };
                 if (!string.IsNullOrWhiteSpace(Type) && string.IsNullOrEmpty(IconFont))
                 {
-                    classes.Add($"anticon-{Type}");
+                    classes.Add($"{iconPrefix}-{Type}");
                 }
                 // IconFont already applies its spin class to the inner SVG.
                 if (string.IsNullOrEmpty(IconFont) && (Spin || Type == "loading"))
                 {
-                    classes.Add("anticon-spin");
+                    classes.Add($"{iconPrefix}-spin");
                 }
                 if (!string.IsNullOrWhiteSpace(Class))
                 {
@@ -240,6 +241,9 @@ namespace AntDesign
                 return string.Join(" ", classes);
             }
         }
+
+        [CascadingParameter]
+        private ConfigProvider ParentConfigProvider { get; set; }
 
         protected override void OnInitialized()
         {

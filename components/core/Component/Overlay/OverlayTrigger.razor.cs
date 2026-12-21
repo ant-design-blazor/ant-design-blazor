@@ -325,6 +325,8 @@ namespace AntDesign.Internal
         [Parameter]
         public Func<ElementReference, ElementReference> GetPopupContainer { get; set; }
 
+        internal Func<ElementReference, ElementReference> EffectiveGetPopupContainer => GetPopupContainer ?? ConfigProvider?.ResolvedGetPopupContainer;
+
         private ElementReference? _popupContainerElement;
         internal object EffectivePopupContainer => _popupContainerElement.HasValue
             ? _popupContainerElement.Value
@@ -558,9 +560,9 @@ namespace AntDesign.Internal
 
             await base.OnAfterRenderAsync(firstRender);
 
-            if (firstRender && GetPopupContainer != null)
+            if (firstRender && EffectiveGetPopupContainer is { } getPopupContainer)
             {
-                var container = GetPopupContainer(Ref);
+                var container = getPopupContainer(Ref);
                 if (container.Id != null)
                 {
                     _popupContainerElement = container;

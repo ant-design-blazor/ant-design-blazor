@@ -9,9 +9,46 @@ using AntDesign.Core.Documentation;
 
 namespace AntDesign
 {
+    /// <summary>Content Security Policy settings inherited by descendant components.</summary>
+    public sealed record CspConfig(string Nonce);
+
     [Documentation(DocumentationCategory.Components, DocumentationType.Other, "", Title = "ConfigProvider", SubTitle = "全局化配置")]
     public partial class ConfigProvider : AntComponentBase
     {
+        /// <summary>Sets a nonce on generated inline style elements for Content Security Policy.</summary>
+        [Parameter]
+        [PublicApi("6.7.3")]
+        public CspConfig Csp { get; set; }
+
+        /// <summary>Sets the Ant Design locale for components in this provider subtree.</summary>
+        [Parameter]
+        [PublicApi("6.7.3")]
+        public AntDesign.Locales.Locale Locale { get; set; }
+
+        [CascadingParameter(Name = "AntDesignLocale")]
+        private AntDesign.Locales.Locale ParentLocale { get; set; }
+
+        /// <summary>Resolves the locale through nested ConfigProvider instances and the current circuit culture.</summary>
+        public AntDesign.Locales.Locale ResolvedLocale => Locale ?? ParentLocale ?? LocaleProvider.CurrentLocale;
+
+        /// <summary>Sets the CSS class prefix used by descendant icons.</summary>
+        [Parameter]
+        [PublicApi("6.7.3")]
+        public string IconPrefixCls { get; set; }
+
+        /// <summary>Resolves the icon class prefix through nested providers.</summary>
+        public string ResolvedIconPrefixCls => IconPrefixCls ?? ParentConfigProvider?.ResolvedIconPrefixCls ?? "anticon";
+
+        /// <summary>Resolves the CSP nonce through nested providers.</summary>
+        public string ResolvedCspNonce => Csp?.Nonce ?? ParentConfigProvider?.ResolvedCspNonce;
+
+        /// <summary>Controls automatic spacing for two Chinese characters in text-labeled buttons.</summary>
+        [Parameter]
+        public bool? AutoInsertSpaceInButton { get; set; }
+
+        /// <summary>Resolves the legacy Chinese button spacing setting through nested providers.</summary>
+        public bool ResolvedAutoInsertSpaceInButton => AutoInsertSpaceInButton ?? ParentConfigProvider?.ResolvedAutoInsertSpaceInButton ?? true;
+
         [Parameter]
         public string Direction
         {
@@ -25,6 +62,70 @@ namespace AntDesign
                 }
             }
         }
+
+        /// <summary>Sets the default popup width behavior for Select and Cascader descendants.</summary>
+        [Parameter]
+        [PublicApi("6.7.3")]
+        public bool? PopupMatchSelectWidth { get; set; }
+
+        /// <summary>Sets the overflow boundary for Select-like popups. Supported values are viewport and scroll.</summary>
+        [Parameter]
+        [PublicApi("6.7.3")]
+        public string PopupOverflow { get; set; }
+
+        /// <summary>Resolves the inherited popup overflow strategy to the core overlay boundary mode.</summary>
+        public TriggerBoundaryAdjustMode ResolvedPopupOverflowBoundaryAdjustMode
+        {
+            get
+            {
+                if (PopupOverflow == null)
+                    return ParentConfigProvider?.ResolvedPopupOverflowBoundaryAdjustMode ?? TriggerBoundaryAdjustMode.InView;
+
+                var value = PopupOverflow;
+                return value.ToLowerInvariant() switch
+                {
+                    null or "viewport" => TriggerBoundaryAdjustMode.InView,
+                    "scroll" => TriggerBoundaryAdjustMode.InScroll,
+                    _ => throw new System.ArgumentOutOfRangeException(nameof(PopupOverflow), value, "PopupOverflow must be viewport or scroll.")
+                };
+            }
+        }
+
+        /// <summary>Legacy alias for <see cref="PopupMatchSelectWidth"/>.</summary>
+        [Parameter]
+        [PublicApi("6.7.3")]
+        [System.Obsolete("Use PopupMatchSelectWidth instead.", false)]
+        public bool? DropdownMatchSelectWidth { get; set; }
+
+        /// <summary>Resolves this provider's popup width behavior through its parent providers.</summary>
+        public bool ResolvedPopupMatchSelectWidth => PopupMatchSelectWidth
+            ?? DropdownMatchSelectWidth
+            ?? ParentConfigProvider?.ResolvedPopupMatchSelectWidth
+            ?? true;
+
+        /// <summary>Sets whether descendant option lists use virtual rendering by default.</summary>
+        [Parameter]
+        [PublicApi("6.7.3")]
+        public bool? Virtual { get; set; }
+
+        /// <summary>Resolves the virtual rendering default through nested providers.</summary>
+        public bool ResolvedVirtual => Virtual ?? ParentConfigProvider?.ResolvedVirtual ?? true;
+
+        /// <summary>Creates the empty-state content for a descendant component by component name.</summary>
+        [Parameter]
+        [PublicApi("6.7.3")]
+        public System.Func<string, RenderFragment> RenderEmpty { get; set; }
+
+        /// <summary>Resolves the empty-state renderer through nested providers.</summary>
+        public System.Func<string, RenderFragment> ResolvedRenderEmpty => RenderEmpty ?? ParentConfigProvider?.ResolvedRenderEmpty;
+
+        /// <summary>Sets the default DOM element used to host descendant popups.</summary>
+        [Parameter]
+        [PublicApi("6.7.3")]
+        public System.Func<ElementReference, ElementReference> GetPopupContainer { get; set; }
+
+        /// <summary>Resolves the popup container callback through nested providers.</summary>
+        public System.Func<ElementReference, ElementReference> ResolvedGetPopupContainer => GetPopupContainer ?? ParentConfigProvider?.ResolvedGetPopupContainer;
 
         /// <summary>
         /// Sets the default size of supported components in this subtree.
@@ -64,6 +165,12 @@ namespace AntDesign
 
         [Parameter]
         public ThemeConfig ThemeConfig { get; set; } = new ThemeConfig();
+
+        [CascadingParameter(Name = "AntDesignZeroRuntime")]
+        private bool ParentZeroRuntime { get; set; }
+
+        /// <summary>Resolves the zero-runtime style mode through nested theme providers.</summary>
+        public bool ResolvedZeroRuntime => ThemeConfig?.ZeroRuntime ?? ParentZeroRuntime;
 
         /// <summary>
         /// Input appearance variant inherited by components such as Pagination.

@@ -146,6 +146,10 @@
                 {
                     @NotFoundContent
                 }
+                else if (GetRenderEmpty("Select") is { } renderEmpty)
+                {
+                    @renderEmpty
+                }
                 else
                 {
                     <Empty Simple Small />

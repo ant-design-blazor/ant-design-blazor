@@ -23,7 +23,8 @@
                        PanelClass="@SemanticClass("section", PanelClass, TransferDirection.Left)"
                        PanelStyle="@SemanticStyle("section", ListStyle(TransferDirection.Left), TransferDirection.Left)"
                        ClassResolver="ResolvePanelClass" StyleResolver="ResolvePanelStyle"
-                       Footer="@Footer" FooterTemplate="@FooterTemplate" />
+                       Footer="@Footer" FooterTemplate="@FooterTemplate"
+                       RenderEmpty="@(ConfigProvider?.ResolvedRenderEmpty?.Invoke("Transfer"))" />
 
     <div class="@SemanticClass("actions", "ant-transfer-actions")" style="@SemanticStyle("actions")">
         @ActionButton(TransferDirection.Right, _rightButtonDisabled, Operations?.ElementAtOrDefault(0))
@@ -52,7 +53,8 @@
                        PanelClass="@SemanticClass("section", PanelClass, TransferDirection.Right)"
                        PanelStyle="@SemanticStyle("section", ListStyle(TransferDirection.Right), TransferDirection.Right)"
                        ClassResolver="ResolvePanelClass" StyleResolver="ResolvePanelStyle"
-                       Footer="@Footer" FooterTemplate="@FooterTemplate" />
+                       Footer="@Footer" FooterTemplate="@FooterTemplate"
+                       RenderEmpty="@(ConfigProvider?.ResolvedRenderEmpty?.Invoke("Transfer"))" />
 </div>
 
 @code {

@@ -1,0 +1,18 @@
+<ConfigProvider IconPrefixCls="@_iconPrefix">
+    <Space Vertical>
+        <Icon Type="home" Spin="@_spinning" />
+        <Button OnClick="TogglePrefix">Toggle icon prefix</Button>
+        <Text Code>@_iconPrefix</Text>
+    </Space>
+</ConfigProvider>
+
+@code {
+    private string _iconPrefix = "anticon";
+    private bool _spinning;
+
+    private void TogglePrefix()
+    {
+        _iconPrefix = _iconPrefix == "anticon" ? "custom-icon" : "anticon";
+        _spinning = !_spinning;
+    }
+}

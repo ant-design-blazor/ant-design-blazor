@@ -294,6 +294,14 @@ export class manipulationHelper {
     }
   }
 
+  static focusFirstFocusable(container: HTMLElement, noScroll: boolean = false) {
+    const root = domInfoHelper.get(container);
+    if (!(root instanceof HTMLElement)) return;
+    const selector = "input:not([type='hidden']):not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex='-1'])";
+    const target = root.matches(selector) ? root : root.querySelector<HTMLElement>(selector);
+    target?.focus({ preventScroll: noScroll });
+  }
+
   static blur(selector) {
     const dom = domInfoHelper.get(selector);
     if (dom) {

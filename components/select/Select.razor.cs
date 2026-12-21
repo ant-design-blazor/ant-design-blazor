@@ -62,8 +62,11 @@ namespace AntDesign
         internal override IReadOnlyDictionary<string, string> ResolvedClassNames => _resolvedClassNames;
         internal override IReadOnlyDictionary<string, string> ResolvedStyles => _resolvedStyles;
 
-        protected override string ImmediatePopupWidthMode => SelectPopupWidth.Mode(PopupMatchSelectWidth);
-        protected override string ImmediatePopupWidth => SelectPopupWidth.Value(PopupMatchSelectWidth);
+        protected override string ImmediatePopupWidthMode => SelectPopupWidth.Mode(EffectivePopupMatchSelectWidth);
+        protected override string ImmediatePopupWidth => SelectPopupWidth.Value(EffectivePopupMatchSelectWidth);
+        private OneOf<bool, double, string>? _dropdownMatchSelectWidth;
+        private OneOf<bool, double, string> EffectivePopupMatchSelectWidth => _dropdownMatchSelectWidth
+            ?? (ParentConfigProvider is null ? true : ParentConfigProvider.ResolvedPopupMatchSelectWidth);
         protected override string ImmediatePopupMaxWidth => DropdownMaxWidth;
 
         #region Parameters
@@ -184,10 +187,18 @@ namespace AntDesign
         public bool EnableVirtualization
         {
             get => _enableVirtualization;
-            set => _enableVirtualization = value;
+            set
+            {
+                _enableVirtualization = value;
+                _virtualizationExplicitlySet = true;
+            }
         }
 
         private bool _enableVirtualization = true;
+        private bool _virtualizationExplicitlySet;
+        private bool EffectiveVirtualization => _virtualizationExplicitlySet
+            ? _enableVirtualization
+            : ParentConfigProvider?.ResolvedVirtual ?? _enableVirtualization;
 #endif
 
         private bool _dataSourceHasChanged = false;
@@ -298,7 +309,11 @@ namespace AntDesign
         /// </summary>
         /// <default value="true"/>
         [Parameter]
-        public OneOf<bool, double, string> DropdownMatchSelectWidth { get; set; } = true;
+        public OneOf<bool, double, string> DropdownMatchSelectWidth
+        {
+            get => _dropdownMatchSelectWidth ?? true;
+            set => _dropdownMatchSelectWidth = value;
+        }
 
         /// <summary>
         /// Controls whether the popup matches the Select width. React-compatible name for <see cref="DropdownMatchSelectWidth"/>.
@@ -623,8 +638,8 @@ namespace AntDesign
                 // React Select uses the accessibility listbox/proxy whenever
                 // virtualization is enabled, even for short option lists.
                 // The visual list only needs a recycled window for larger sets.
-                return EnableVirtualization
-                       && !(DropdownMatchSelectWidth.IsT0 && !DropdownMatchSelectWidth.AsT0)
+                return EffectiveVirtualization
+                       && !(EffectivePopupMatchSelectWidth.IsT0 && !EffectivePopupMatchSelectWidth.AsT0)
                        && !IsGroupingEnabled;
 #else
                 return false;
