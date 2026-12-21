@@ -891,7 +891,7 @@ namespace AntDesign.Internal
 
                 if (OnMaskClick.HasDelegate)
                 {
-                    _ = OnMaskClick.InvokeAsync(null);
+                    await OnMaskClick.InvokeAsync(null);
                 }
                 _overlay?.PreventHide(false);
                 _ = Hide();

@@ -1226,16 +1226,19 @@ namespace AntDesign.Tests.Table
         [Fact]
         public async Task Filter_dropdown_does_not_apply_selected_values_when_filterOnClose_is_false()
         {
-            var cut = CreateFilterableTable(filterOnClose: false);
-            cut.Find(".ant-table-filter-trigger").Click();
+            var openStates = new List<bool>();
+            var cut = CreateFilterableTable(filterOnClose: false, onFilterDropdownOpenChange: openStates.Add);
+            await cut.Find(".ant-table-filter-trigger").ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
+            cut.WaitForElement(".ant-dropdown-menu-item");
             cut.Find(".ant-dropdown-menu-item").Click();
             cut.WaitForAssertion(() => Assert.Contains(GetFilterableHeaderColumn(cut).Filters, filter => filter.Selected));
 
             await cut.InvokeAsync(() => cut.FindComponent<AntDesign.Dropdown>().Instance.OnMaskClick.InvokeAsync());
 
+            Assert.Equal(new[] { true, false }, openStates);
             cut.WaitForAssertion(() =>
             {
-                Assert.DoesNotContain("ant-dropdown-open", cut.Find(".ant-table-filter-trigger").ClassList);
+                Assert.False(cut.FindComponent<AntDesign.Dropdown>().Instance.Visible);
                 Assert.Contains("Jane", cut.Find(".ant-table-tbody").TextContent);
             });
         }
@@ -1244,7 +1247,8 @@ namespace AntDesign.Tests.Table
         public async Task Filter_dropdown_applies_selected_values_when_filterOnClose_is_true()
         {
             var cut = CreateFilterableTable();
-            cut.Find(".ant-table-filter-trigger").Click();
+            await cut.Find(".ant-table-filter-trigger").ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
+            cut.WaitForElement(".ant-dropdown-menu-item");
             cut.Find(".ant-dropdown-menu-item").Click();
             cut.WaitForAssertion(() => Assert.Contains(GetFilterableHeaderColumn(cut).Filters, filter => filter.Selected));
 
@@ -1310,14 +1314,15 @@ namespace AntDesign.Tests.Table
         }
 
         [Fact]
-        public void FilteredValue_notifies_binding_and_restores_value_when_owner_does_not_update()
+        public async Task FilteredValue_notifies_binding_and_restores_value_when_owner_does_not_update()
         {
             IEnumerable? requestedValues = null;
             var cut = CreateFilterableTable(
                 filteredValue: new[] { "John" },
                 filteredValueChanged: values => requestedValues = values);
 
-            cut.Find(".ant-table-filter-trigger").Click();
+            await cut.Find(".ant-table-filter-trigger").ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
+            cut.WaitForElement(".ant-dropdown-menu-item");
             cut.FindAll(".ant-dropdown-menu-item").Single(item => item.TextContent.Contains("John")).Click();
             cut.Find(".ant-table-filter-dropdown-btns .ant-btn-primary").Click();
 

@@ -734,6 +734,7 @@ namespace AntDesign
         private string[] _selectedFilterValues;
 
         private bool _defaultFilteredValuesInitialized;
+        private bool _defaultFilteredValuesReloadPending;
 
         private bool _hasAppliedControlledFilteredValue;
 
@@ -915,6 +916,13 @@ namespace AntDesign
                     }
                 }
 
+                InitializeDefaultFilteredValues();
+                if (_filterable && GetFilterOptions().Any(filter => filter.Selected))
+                {
+                    FilterModel = new FilterModel<TData>(this, GetFieldExpression, FieldName, OnFilter,
+                        GetFilterOptions().Where(filter => filter.Selected).ToList(), _columnFilterType, _fieldFilterType);
+                }
+
                 Context.HeaderColumnInitialized(this);
 
                 _renderDefaultFilterDropdown = RenderDefaultFilterDropdown;
@@ -969,6 +977,8 @@ namespace AntDesign
                 _filterOpened = FilterDropdownOpen.Value;
             }
 
+            InitializeDefaultFilteredValues();
+
             if (IsHeader || _quickHeaderStateInitialized)
             {
                 if (_columnFilterType == TableFilterType.FieldType && _fieldFilterType == null && Filterable)
@@ -983,20 +993,7 @@ namespace AntDesign
                     }
                 }
 
-                var initializeDefaultFilteredValues = !_defaultFilteredValuesInitialized;
-                if (initializeDefaultFilteredValues)
-                {
-                    if (DefaultFilteredValue != null)
-                    {
-                        var defaultValues = DefaultFilteredValue.Select(value => value?.ToString()).ToHashSet(StringComparer.Ordinal);
-                        foreach (var filter in GetFilterOptions())
-                        {
-                            filter.Selected = defaultValues.Contains(filter.Value?.ToString());
-                        }
-                    }
-
-                    _defaultFilteredValuesInitialized = true;
-                }
+                var filterOptions = GetFilterOptions().ToArray();
 
                 var controlledFilterStateChanged = _filteredValueParameterSupplied && ApplyControlledFilteredValue();
                 if (!_filteredValueParameterSupplied)
@@ -1004,21 +1001,14 @@ namespace AntDesign
                     _hasAppliedControlledFilteredValue = false;
                 }
 
-                FilterModel = _filterable && GetFilterOptions().Any(x => x.Selected) ?
-                    new FilterModel<TData>(this, GetFieldExpression, FieldName, OnFilter, GetFilterOptions().Where(x => x.Selected).ToList(), _columnFilterType, _fieldFilterType) :
+                FilterModel = _filterable && filterOptions.Any(x => x.Selected) ?
+                    new FilterModel<TData>(this, GetFieldExpression, FieldName, OnFilter, filterOptions.Where(x => x.Selected).ToList(), _columnFilterType, _fieldFilterType) :
                     null;
 
                 if (controlledFilterStateChanged)
                 {
                     ScheduleControlledFilterReload();
                 }
-                else if (!_filteredValueParameterSupplied && initializeDefaultFilteredValues && DefaultFilteredValue != null)
-                {
-                    _selectedFilterValues = GetSelectedFilterValues();
-                    _hasFilterSelected = _selectedFilterValues.Length > 0;
-                    Table?.ColumnFilterChange();
-                }
-
                 if (_sortOrderParameterSupplied && SortModel != null)
                 {
                     SetSorter(SortOrder ?? SortDirection.None);
@@ -1081,6 +1071,12 @@ namespace AntDesign
         protected override Task OnAfterRenderAsync(bool firstRender)
         {
             _hasRendered = true;
+            if (_defaultFilteredValuesReloadPending && IsHeader)
+            {
+                _defaultFilteredValuesReloadPending = false;
+                Table?.ColumnFilterChange();
+            }
+
             if (_controlledFilterReloadPending)
             {
                 _controlledFilterReloadPending = false;
@@ -1231,6 +1227,32 @@ namespace AntDesign
 
         private string FilterKey(TreeNode<TableFilter> node) => node.DataItem.Value?.ToString() ?? node.DataItem.Text;
 
+        private bool InitializeDefaultFilteredValues()
+        {
+            if (_defaultFilteredValuesInitialized || DefaultFilteredValue == null)
+            {
+                return false;
+            }
+
+            var filterOptions = GetFilterOptions().ToArray();
+            if (filterOptions.Length == 0)
+            {
+                return false;
+            }
+
+            var defaultValues = DefaultFilteredValue.Select(value => value?.ToString()).ToHashSet(StringComparer.Ordinal);
+            foreach (var filter in filterOptions)
+            {
+                filter.Selected = defaultValues.Contains(filter.Value?.ToString());
+            }
+
+            _defaultFilteredValuesInitialized = true;
+            _defaultFilteredValuesReloadPending = true;
+            _selectedFilterValues = GetSelectedFilterValues();
+            _hasFilterSelected = _selectedFilterValues.Length > 0;
+            return true;
+        }
+
         private string[] GetSelectedFilterValues() => GetFilterOptions()
             .Where(x => x.Selected)
             .Select(x => x.Value?.ToString() ?? x.Text)
@@ -1337,7 +1359,7 @@ namespace AntDesign
             Table?.ColumnFilterChange();
         }
 
-        private void CloseFilterDropdown()
+        private async Task CloseFilterDropdown()
         {
             if (!_filterOpened)
             {
@@ -1346,11 +1368,12 @@ namespace AntDesign
 
             if (FilterOnClose && FilterDropdown is null)
             {
-                FilterConfirm();
+                await FilterConfirmAsync();
                 return;
             }
 
             SetFilterDropdownOpen(false);
+            RefreshQuickHeader();
         }
 
         private void SetFilterDropdownOpen(bool open)
@@ -1365,6 +1388,8 @@ namespace AntDesign
             {
                 _ = OnFilterDropdownOpenChange.InvokeAsync(open);
             }
+
+            StateHasChanged();
         }
 
         private void ResetFilters()
@@ -1503,11 +1528,11 @@ namespace AntDesign
 
         protected object _filterInputRef;
 
-        private void OnFilterTriggerClick()
+        private async Task OnFilterTriggerClick()
         {
             if (_filterOpened)
             {
-                CloseFilterDropdown();
+                await CloseFilterDropdown();
             }
             else
             {
@@ -1517,11 +1542,11 @@ namespace AntDesign
             RefreshQuickHeader();
         }
 
-        private void FilterDropdownOnVisibleChange(bool visible)
+        private async Task FilterDropdownOnVisibleChange(bool visible)
         {
             if (!visible)
             {
-                CloseFilterDropdown();
+                await CloseFilterDropdown();
                 return;
             }
 
