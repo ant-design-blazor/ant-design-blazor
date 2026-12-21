@@ -397,6 +397,7 @@ namespace AntDesign
         FormValidateErrorMessages IForm.ValidateMessages => ValidateMessages;
 
         private event Action<IForm> OnFinishEvent;
+        private event Func<IForm, FormProviderFieldData, object, Task> OnValuesChangeEvent;
 
         event Action<IForm> IForm.OnFinishEvent
         {
@@ -409,6 +410,12 @@ namespace AntDesign
             {
                 OnFinishEvent -= value;
             }
+        }
+
+        event Func<IForm, FormProviderFieldData, object, Task> IForm.OnValuesChangeEvent
+        {
+            add => OnValuesChangeEvent += value;
+            remove => OnValuesChangeEvent -= value;
         }
 
         protected override void OnInitialized()
@@ -456,7 +463,7 @@ namespace AntDesign
                     await OnFieldChanged.InvokeAsync(e);
                 }
 
-                if (_suppressValuesChange || !OnValuesChange.HasDelegate)
+                if (_suppressValuesChange || (!OnValuesChange.HasDelegate && OnValuesChangeEvent == null))
                 {
                     return;
                 }
@@ -480,9 +487,24 @@ namespace AntDesign
                     return;
                 }
 
-                await OnValuesChange.InvokeAsync(new FormValuesChangeEventArgs<TModel>(
-                    new Dictionary<string, object> { [item.Name] = currentValue },
-                    Model));
+                var changedValues = new Dictionary<string, object> { [item.Name] = currentValue };
+                if (OnValuesChangeEvent != null)
+                {
+                    var changedField = new FormProviderFieldData
+                    {
+                        Name = item.Name,
+                        Value = currentValue,
+                        Errors = _editContext.GetValidationMessages(e.FieldIdentifier).ToArray(),
+                        Warnings = Array.Empty<string>(),
+                        Touched = _editContext.IsModified(e.FieldIdentifier),
+                        Validating = item.ValidateStatus == FormValidateStatus.Validating
+                    };
+                    await OnValuesChangeEvent.Invoke(this, changedField, Model);
+                }
+                if (OnValuesChange.HasDelegate)
+                {
+                    await OnValuesChange.InvokeAsync(new FormValuesChangeEventArgs<TModel>(changedValues, Model));
+                }
             });
         }
 
@@ -523,6 +545,8 @@ namespace AntDesign
                     _editContext.OnFieldChanged -= ValidateOnChangeOnFieldChanged;
                 }
             }
+
+            FormProvider?.RemoveForm(this);
 
             base.Dispose(disposing);
         }

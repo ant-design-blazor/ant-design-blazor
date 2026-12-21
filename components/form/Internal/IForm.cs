@@ -3,6 +3,8 @@
 // See the LICENSE file in the project root for more information.
 
 using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using AntDesign.Form.Locale;
 using AntDesign.Forms;
 using AntDesign.Internal;
@@ -58,6 +60,8 @@ namespace AntDesign
         internal FormValidateErrorMessages ValidateMessages { get; }
 
         internal event Action<IForm> OnFinishEvent;
+
+        internal event Func<IForm, FormProviderFieldData, object, Task> OnValuesChangeEvent;
 
 
         internal FormRequiredMark RequiredMark { get; set; }

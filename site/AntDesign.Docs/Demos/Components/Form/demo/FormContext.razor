@@ -1,13 +1,14 @@
 ﻿@using System.Text.Json;
 @using System.ComponentModel.DataAnnotations;
 
-<FormProvider OnFormFinish="OnFormFinish">
+<FormProvider OnFormFinish="OnFormFinish" OnFormChange="OnFormChange">
+    <Alert Type="AlertType.Info" Message="@_lastChange" />
     <Form Model="@_baseFormModel"
           Name="basicForm"
           OnFinish="OnBasicFinish"
       LabelColSpan="8"
       WrapperColSpan="16">
-        <FormItem Label="Group Name">
+        <FormItem Name="GroupName" Label="Group Name">
             <Input @bind-Value="context.GroupName" />
         </FormItem>
         <FormItem Label="User List">
@@ -47,10 +48,10 @@
            OnOk="@HandleOk"
            OnCancel="@HideUserModal">
         <Form @ref="@_userForm" Model="@_userFormModel" Layout="FormLayout.Vertical" Name="userForm">
-            <FormItem Label="User Name">
+            <FormItem Name="Name" Label="User Name">
                 <Input @bind-Value="@context.Name" />
             </FormItem>
-            <FormItem Label="User Age">
+            <FormItem Name="Age" Label="User Age">
                 <AntDesign.InputNumber @bind-Value="@context.Age" />
             </FormItem>
         </Form>
@@ -79,6 +80,13 @@
     private User _userFormModel = new User();
     private UserGroup _baseFormModel = new UserGroup();
     private bool _modelVisible = false;
+    private string _lastChange = "Change a field to see FormProvider.OnFormChange.";
+
+    private void OnFormChange(FormProviderChangeEventArgs args)
+    {
+        var changed = string.Join(", ", args.ChangedFields.Select(field => $"{field.Name}: {field.Value}"));
+        _lastChange = $"{args.FormName}: {changed}";
+    }
 
     private void OnFormFinish(FormProviderFinishEventArgs args)
     {

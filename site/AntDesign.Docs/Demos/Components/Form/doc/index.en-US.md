@@ -50,6 +50,15 @@ High performance Form component with data scope management. Including data colle
 | ValidateTrigger | Default event that triggers FormItem validation. | `OneOf<string, string[]>` | `onChange` |
 | RequiredMark | Change how required/optional field labels are displayed on the form. | FormRequiredMark | FormRequiredMark.Required |
 
+### FormProvider
+
+| Name | Description | Type | Default Value |
+| --- | --- | --- | --- |
+| OnFormChange | Triggered when a named form field value changes. The event includes the changed form, `ChangedFields`, current model, and registered forms. | `EventCallback<FormProviderChangeEventArgs>` | - |
+| OnFormFinish | Triggered after a registered form passes validation and finishes. | `EventCallback<FormProviderFinishEventArgs>` | - |
+
+`ChangedFields` contains `FormProviderFieldData` items with `Name`, `Value`, `Errors`, `Warnings`, `Touched`, and `Validating`. Blazor validation currently supplies errors; `Warnings` is empty.
+
 ### Asynchronous validation (.NET 11+)
 
 When targeting `net11.0`, Form supports model validation with `AsyncValidationAttribute` and `IAsyncValidatableObject`. The default validation path automatically includes `DataAnnotationsValidator`, and form submission waits for asynchronous validation to finish. When validating or submitting a form from code, use `ValidateAsync()` or `SubmitAsync()`; the synchronous `Validate()` and `Submit()` methods don't support asynchronous validation.

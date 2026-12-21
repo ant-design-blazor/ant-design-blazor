@@ -11,7 +11,7 @@
 | 版本与组件范围 | 72 个公开组件页与 72 个样式目录的成员不同。Grid 涉及 Row、Col，TimePicker 复用 DatePicker，Icon 来自独立包，BackTop 归入 FloatButton | 以公开组件页为入口，保留源目录、子组件、配置对象和依赖的对应关系 |
 | 全局主题 | 12 个 C# 算法场景共 6432 个值。浏览器对 14 个首页预设逐个检查 7505 个全局值，V4 预设修复前有 21 处差异，修复后为 0 | 保留自动回归，下一步比组件局部覆盖、嵌套和浮层。该检查只验证固定预设的全局变量 |
 | 文档 | 中英文 144 个路由的首屏结构待查组件从 34 降至 0。更新 Checkbox.Group、Radio.Group 独立语义预览后，英文浅色和中文暗色紧凑各检查 332 次节点状态。两种模式的组选择、ClassNames、Styles、高亮和恢复均通过 | 首轮未命中的 86 项均已复核，包含别名、重复项和条件节点。仍需按组件逐项验证其余 ClassNames、Styles 与高亮作用范围 |
-| 公开 API | 最新清单为 2121 行非弃用 Property，352 行待定位，其中 26 行为事件候选；229 行找到参数但带有类型或语义差异标记。Form.Item.hidden、Form.Colon/LabelWrap、FormItem.Colon、FormItem.Dependencies、DatePicker.Order、RangePicker.allowEmpty 和 DatePicker.preserveInvalidOnBlur 已实现；React-first 映射已识别这些新增属性 | 按所有者确认映射，保留方法、嵌套配置、弃用项和类型提取独有项。Checkbox/Radio 分组新增默认选择、Name、Orientation、OptionType 及选项事件映射；Form 的 classNames/styles 已接入六个实际节点；匹配名称仍不能证明行为一致 |
+| 公开 API | 最新清单为 2121 行非弃用 Property，351 行待定位，其中 25 行为事件候选；229 行找到参数但带有类型或语义差异标记。Form.Item.hidden、Form.Colon/LabelWrap、FormItem.Colon/Dependencies、FormProvider.OnFormChange、DatePicker.Order、RangePicker.allowEmpty 和 DatePicker.preserveInvalidOnBlur 已实现；React-first 映射已识别这些新增属性 | 按所有者确认映射，保留方法、嵌套配置、弃用项和类型提取独有项。Checkbox/Radio 分组新增默认选择、Name、Orientation、OptionType 及选项事件映射；Form 的 classNames/styles 已接入六个实际节点；匹配名称仍不能证明行为一致 |
 | 统计偏差实例 | Notification 显示 39 行待定位，实际 NotificationConfig 已有 Duration、Description 等成员。Select 仅剩的未匹配行是 OptGroup.key | 先查参数、配置类、服务、泛型基类、模板和事件绑定，再决定是否新增组件 API |
 
 ## 实施顺序
@@ -22,7 +22,7 @@
 | --- | --- | --- | --- |
 | 1 | 用 Select 和 Icon 校准浏览器、字体、视口、滚动位置和示例加载。对照首页 Components / Dashboard 与复制配置结果 | 用 Select 验证受控值、多选、清空、搜索、键盘、翻转、关闭与回调参数。用 Icon 验证主题筛选、搜索、复制与双色 | 每个差异有同条件 React / Blazor 记录。先确定来自文档、主题或组件哪一层 |
 | 2 | 已统一预览注册、补齐中英文入口。26 个组件每种语言覆盖 332 次节点状态检查，含 Checkbox.Group 和 Radio.Group 预览。其他覆盖日期与时间的两种模式、输入框、浮层、图片预览、悬浮按钮、走马灯、标签、新手引导、穿梭框、菜单、页签、滑块、抽屉、对话框、加载指示器、数字输入框、骨架屏、分隔面板和排版。继续核对主题变体及剩余条件节点 | 仍需按组件复核 classNames、styles、配置和回调。先查 slot、字典、回调和样式合并顺序，再集中验证 ConfigProvider 和 Tour 的 getPopupContainer | 每个公开 slot 的 class 和 style 实际到达目标节点。弹层打开时切换主题仍继承正确，关闭无残留 |
-| 3 | 校验 light、dark、light-compact、dark-compact 下的表单和弹层，覆盖局部主题与全局主题切换 | 先核对 Form、Notification 和 DatePicker 的 22、1 和 25 个待定位候选，连同 TimePicker、Input、AutoComplete 和 Message、Modal、Drawer 验证共用行为。Overlay 相关共用 Dropdown、Tooltip、Popover、Popconfirm 回归 | 先验证受控变更、校验、事件顺序、焦点及挂载容器，再验证禁用、空数据、滚动、RTL 和减少动态效果 |
+| 3 | 校验 light、dark、light-compact、dark-compact 下的表单和弹层，覆盖局部主题与全局主题切换 | 先核对 Form、Notification 和 DatePicker 的 21、1 和 25 个待定位候选，连同 TimePicker、Input、AutoComplete 和 Message、Modal、Drawer 验证共用行为。Overlay 相关共用 Dropdown、Tooltip、Popover、Popconfirm 回归 | 先验证受控变更、校验、事件顺序、焦点及挂载容器，再验证禁用、空数据、滚动、RTL 和减少动态效果 |
 | 4 | 依赖前述共用组件的复杂示例与首页整体验收 | 按复核后真实缺口从多到少处理 Upload、Table、Tree / TreeSelect、Mentions、Image、Typography，其余按清单逐项结清 | 每项有验证过的 Blazor 用法、行为断言、双语说明和必要的迁移示例。无证据的项继续待查 |
 | 5 | 在干净构建上重新生成样式和文档，跑全量 DOM、计算样式、视觉、性能和可访问性检查。复查主题偏好、刷新恢复和增强导航 | 检查所有公开属性、方法和回调。单独验证 54 行 Name / Shape、183 行弃用项以及只出现在源码中的公开接口 | 逐项记录 React 证据、实现、测试、余差。所有未解释或未验证项清零再提交第一阶段合并请求 |
 

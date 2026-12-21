@@ -3,6 +3,8 @@
 // See the LICENSE file in the project root for more information.
 
 using System.Collections.Generic;
+using System.Threading.Tasks;
+using AntDesign.Core.Documentation;
 using AntDesign.Internal;
 using Microsoft.AspNetCore.Components;
 
@@ -13,6 +15,11 @@ namespace AntDesign
         [Parameter]
         public EventCallback<FormProviderFinishEventArgs> OnFormFinish { get; set; }
 
+        /// <summary>Invoked when a named form field changes.</summary>
+        [Parameter]
+        [PublicApi("4.6.0")]
+        public EventCallback<FormProviderChangeEventArgs> OnFormChange { get; set; }
+
         [Parameter]
         public RenderFragment ChildContent { get; set; }
 
@@ -20,16 +27,49 @@ namespace AntDesign
 
         void IFormProvider.AddForm(IForm form)
         {
-            _forms.Add(form.Name, form);
+            if (string.IsNullOrWhiteSpace(form.Name))
+            {
+                return;
+            }
+
+            if (_forms.TryGetValue(form.Name, out var existingForm))
+            {
+                existingForm.OnFinishEvent -= OnFinish;
+                existingForm.OnValuesChangeEvent -= OnChange;
+            }
+
+            _forms[form.Name] = form;
 
             form.OnFinishEvent += OnFinish;
+            form.OnValuesChangeEvent += OnChange;
         }
 
         void IFormProvider.RemoveForm(IForm form)
         {
-            _forms.Remove(form.Name);
+            if (string.IsNullOrWhiteSpace(form.Name))
+            {
+                return;
+            }
 
-            form.OnFinishEvent += OnFinish;
+            if (_forms.TryGetValue(form.Name, out var registeredForm) && ReferenceEquals(registeredForm, form))
+            {
+                _forms.Remove(form.Name);
+            }
+
+            form.OnFinishEvent -= OnFinish;
+            form.OnValuesChangeEvent -= OnChange;
+        }
+
+        private Task OnChange(IForm form, FormProviderFieldData changedField, object values)
+        {
+            return OnFormChange.InvokeAsync(new FormProviderChangeEventArgs
+            {
+                Forms = _forms,
+                ChangedForm = form,
+                ChangedFields = new[] { changedField },
+                ChangedValues = new Dictionary<string, object> { [changedField.Name] = changedField.Value },
+                Values = values
+            });
         }
 
         private void OnFinish(IForm form)
@@ -50,6 +90,7 @@ namespace AntDesign
             _forms.Values.ForEach(form =>
             {
                 form.OnFinishEvent -= OnFinish;
+                form.OnValuesChangeEvent -= OnChange;
             });
         }
 

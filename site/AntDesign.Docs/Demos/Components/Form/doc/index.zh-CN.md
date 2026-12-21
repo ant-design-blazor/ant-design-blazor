@@ -51,6 +51,15 @@ cover: https://gw.alipayobjects.com/zos/alicdn/ORmcdeaoO/Form.svg
 | ValidateTrigger | FormItem 的默认校验触发事件，支持单个事件名或事件名数组。 | `OneOf<string, string[]>` | `onChange` |
 | RequiredMark | 更改必填/可选字段标签在表单上的显示方式。 | FormRequiredMark | FormRequiredMark.Required |
 
+### FormProvider
+
+| Name | Description | Type | Default Value |
+| --- | --- | --- | --- |
+| OnFormChange | 命名表单中的字段值变化时触发，事件包含变更表单、`ChangedFields`、当前模型和已注册表单。 | `EventCallback<FormProviderChangeEventArgs>` | - |
+| OnFormFinish | 已注册表单通过校验并完成提交后触发。 | `EventCallback<FormProviderFinishEventArgs>` | - |
+
+`ChangedFields` 包含 `FormProviderFieldData`，提供 `Name`、`Value`、`Errors`、`Warnings`、`Touched` 和 `Validating`。Blazor 校验当前提供错误信息，`Warnings` 为空。
+
 
 ### 异步校验（.NET 11+）
 
