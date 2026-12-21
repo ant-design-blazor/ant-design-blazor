@@ -7,8 +7,8 @@ title:
 
 ## zh-CN
 
-URL 字段为空时仍会阻止提交；输入格式不正确的 URL 时显示警告，但警告本身不会阻止提交。点击 Fill 可填入有效示例。
+通过 `FormValidationRule.WarningOnly` 把 URL 格式校验标记为警告。字段为空仍由必填规则阻止提交；格式不正确时显示警告，但不阻止提交。点击 Fill 可填入有效示例。
 
 ## en-US
 
-An empty URL still blocks submission, while a malformed URL shows a warning that does not block submit. Use Fill to insert a valid example.
+`FormValidationRule.WarningOnly` renders the URL format rule as a warning. The required rule still blocks an empty value, while an invalid format remains submittable. Use Fill to insert a valid example.

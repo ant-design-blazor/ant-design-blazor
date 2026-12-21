@@ -1,8 +1,5 @@
-@using System.ComponentModel.DataAnnotations
-
-<Form Model="@model" Layout="FormLayout.Vertical" OnFinish="OnFinish" OnFinishFailed="OnFinishFailed" AutoComplete="off">
-    <FormItem Label="URL" Name="Url" Rules="@(new[] { new FormValidationRule { Required = true, Message = "Please enter a URL." } })"
-              ValidateStatus="@WarningStatus" Help="@WarningHelp">
+<Form @ref="form" Model="@model" Layout="FormLayout.Vertical" ValidateMode="@FormValidateMode.Rules" OnFinish="OnFinish" OnFinishFailed="OnFinishFailed" AutoComplete="off">
+    <FormItem Label="URL" Name="Url" Rules="@rules">
         <Input @bind-Value="context.Url" Placeholder="input placeholder" />
     </FormItem>
     <FormItem>
@@ -19,19 +16,20 @@
 
 @code {
     private readonly FormModel model = new();
+    private Form<FormModel>? form;
     private string result;
 
-    private FormValidateStatus WarningStatus => string.IsNullOrWhiteSpace(model.Url)
-        ? FormValidateStatus.Default
-        : Uri.IsWellFormedUriString(model.Url, UriKind.Absolute) ? FormValidateStatus.Default : FormValidateStatus.Warning;
-    private string WarningHelp => WarningStatus == FormValidateStatus.Warning
-        ? "This value is not a valid URL, but warning-only rules do not prevent submission."
-        : null;
+    private readonly FormValidationRule[] rules =
+    [
+        new() { Required = true, Message = "Please enter a URL." },
+        new() { Type = FormFieldType.Url, WarningOnly = true, Message = "Please enter a valid URL format." }
+    ];
 
     private void Fill()
     {
         model.Url = "https://taobao.com/";
         result = null;
+        form?.Validate();
     }
 
     private void OnFinish(EditContext editContext) => result = "Submit success!";
@@ -39,7 +37,6 @@
 
     private sealed class FormModel
     {
-        [Required]
         public string Url { get; set; } = string.Empty;
     }
 }

@@ -5,6 +5,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using AntDesign.Core.Documentation;
 using OneOf;
 
 namespace AntDesign
@@ -30,6 +31,10 @@ namespace AntDesign
         /// Make a field required
         /// </summary>
         public bool? Required { get; set; }
+
+        /// <summary>Whether a failed validation is displayed as a warning without making the form invalid.</summary>
+        [PublicApi("6.7.3")]
+        public bool WarningOnly { get; set; }
 
         /// <summary>
         /// Validate the value passes a regular expression pattern

@@ -30,6 +30,10 @@ namespace AntDesign.Internal
 
         public string AriaDescribedBy { get; }
 
+        internal IReadOnlyList<string> Warnings { get; }
+
+        internal void ClearWarnings();
+
         internal IForm Form { get; }
 
         internal bool IsRequired { get; }

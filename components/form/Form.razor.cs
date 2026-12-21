@@ -495,7 +495,7 @@ namespace AntDesign
                         Name = item.Name,
                         Value = currentValue,
                         Errors = _editContext.GetValidationMessages(e.FieldIdentifier).ToArray(),
-                        Warnings = Array.Empty<string>(),
+                        Warnings = item.Warnings,
                         Touched = _editContext.IsModified(e.FieldIdentifier),
                         Validating = item.ValidateStatus == FormValidateStatus.Validating
                     };
@@ -797,6 +797,7 @@ namespace AntDesign
             _suppressValuesChange = true;
             try
             {
+                _formItems.ForEach(item => item.ClearWarnings());
                 _controls.ForEach(item => item.Reset());
                 BuildEditContext();
             }

@@ -61,7 +61,7 @@
                         <div @ref="_helpElement" class="@SemanticClass("helpItem", SemanticClass("help", "ant-form-css-var ant-form-item-explain ant-form-item-explain-connected ant-form-show-help"))" style="@SemanticStyle("helpItem", SemanticStyle("help"))" id="@HelpElementId">
                             @foreach (var message in _displayedValidationMessages)
                             {
-                                <div class=@($"ant-form-show-help-item {_prefixCls}-explain-{ValidateStatus.ToString().ToLowerInvariant()}")>
+                                <div class=@($"ant-form-show-help-item {_prefixCls}-explain-{GetHelpMessageStatus(message).ToString().ToLowerInvariant()}")>
                                     @message
                                 </div>
                             }

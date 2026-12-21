@@ -24,6 +24,27 @@
     };
 
 
+    [Fact]
+    public void warning_only_rules_are_displayed_but_do_not_fail_form_validation()
+    {
+        var model = new CompositeModel { First = new Model { Name = "too long" } };
+        var rules = new[] { new FormValidationRule { Type = FormFieldType.String, Max = 3, WarningOnly = true, Message = "Use at most three characters." } };
+        Form<CompositeModel>? form = null;
+        var cut = Render<Form<CompositeModel>>(
+            @<AntDesign.Form @ref="@form" Model="@model" ValidateMode="@FormValidateMode.Rules">
+                <AntDesign.FormItem Label="Name" Name="First.Name" Rules="@rules">
+                    <AntDesign.Input Id="warningOnlyInput" @bind-Value="@context.First.Name" DebounceMilliseconds="0" />
+                </AntDesign.FormItem>
+            </AntDesign.Form>);
+
+        Assert.True(form!.Validate());
+        Assert.Empty(form.EditContext.GetValidationMessages(() => model.First.Name));
+        Assert.Equal(FormValidateStatus.Warning, cut.FindComponent<FormItem>().Instance.ValidateStatus);
+        Assert.Contains("Use at most three characters.", cut.Find(".ant-form-item-explain-warning").TextContent);
+        form.Reset();
+        Assert.Empty(((AntDesign.Internal.IFormItem)cut.FindComponent<FormItem>().Instance).Warnings);
+    }
+
 #if NET6_0_OR_GREATER
     [Fact]
     public async Task FormItem_validate_debounce_delays_field_rule_validation()

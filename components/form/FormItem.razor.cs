@@ -340,6 +340,18 @@ namespace AntDesign
 
         private string[] _validationMessages = [];
 
+        private string[] _warningMessages = [];
+
+        IReadOnlyList<string> IFormItem.Warnings => _warningMessages;
+
+        void IFormItem.ClearWarnings()
+        {
+            _warningMessages = [];
+            SyncDisplayedValidationMessages(ValidationMessages);
+            _validateStatus = _validationMessages.Length > 0 ? FormValidateStatus.Error : _originalValidateStatus ?? FormValidateStatus.Default;
+            InvokeAsync(StateHasChanged);
+        }
+
         private string[] _displayedValidationMessages = [];
 
         private bool _helpIsMounted;
@@ -398,22 +410,32 @@ namespace AntDesign
 
         private string ExtraElementId => string.IsNullOrWhiteSpace(_controlId) ? null : $"{_controlId}_extra";
 
-        private string[] ValidationMessages => _validationMessages.Length > 0
-            ? _validationMessages
+        private string[] ValidationMessages => _validationMessages.Length > 0 || _warningMessages.Length > 0
+            ? [.. _validationMessages, .. _warningMessages]
             : string.IsNullOrEmpty(Help) ? [] : [Help];
+
+        private FormValidateStatus GetHelpMessageStatus(string message)
+        {
+            if (_validationMessages.Contains(message))
+            {
+                return FormValidateStatus.Error;
+            }
+
+            return _warningMessages.Contains(message) ? FormValidateStatus.Warning : ValidateStatus;
+        }
 
         string IFormItem.AriaDescribedBy
         {
             get
             {
                 if (string.IsNullOrWhiteSpace(_controlId)
-                    || (_validationMessages.Length == 0 && string.IsNullOrEmpty(Help) && Extra == null))
+                    || (_validationMessages.Length == 0 && _warningMessages.Length == 0 && string.IsNullOrEmpty(Help) && Extra == null))
                 {
                     return null;
                 }
 
                 var ids = new List<string>();
-                if (_validationMessages.Length > 0 || !string.IsNullOrEmpty(Help))
+                if (_validationMessages.Length > 0 || _warningMessages.Length > 0 || !string.IsNullOrEmpty(Help))
                 {
                     ids.Add($"{_controlId}_help");
                 }
@@ -459,7 +481,7 @@ namespace AntDesign
             {
                 Status = _validateStatus,
                 Errors = _validationMessages,
-                Warnings = Array.Empty<string>()
+                Warnings = _warningMessages
             };
             var customIcons = (FeedbackIcons ?? Form?.FeedbackIcons)?.Invoke(context);
             FormFeedbackIcon customIcon = null;
@@ -840,7 +862,9 @@ namespace AntDesign
             }
             else
 #endif
-            _validateStatus = _isValid ? _originalValidateStatus ?? FormValidateStatus.Default : FormValidateStatus.Error;
+            _validateStatus = _isValid
+                ? _warningMessages.Length > 0 ? FormValidateStatus.Warning : _originalValidateStatus ?? FormValidateStatus.Default
+                : FormValidateStatus.Error;
 
             _onValidated(_validationMessages);
 
@@ -1010,6 +1034,7 @@ namespace AntDesign
 
         IEnumerable<ValidationResult> IFormItem.ValidateFieldWithRules(string trigger)
         {
+            _warningMessages = [];
             if (_propertyReflector is null)
             {
                 if (!string.IsNullOrWhiteSpace(Name))
@@ -1034,6 +1059,7 @@ namespace AntDesign
             }
 
             List<ValidationResult> results = [];
+            List<string> warnings = [];
 
             var stopOnFirstError = ValidateFirst?.Match(stop => stop, mode => false) == true;
             var parallelMode = ValidateFirst?.Match(_ => false, mode => string.Equals(mode, "parallel", StringComparison.OrdinalIgnoreCase)) == true;
@@ -1078,13 +1104,22 @@ namespace AntDesign
 
                 if (result != null)
                 {
-                    results.Add(result);
-                    if (stopOnFirstError)
+                    if (rule.WarningOnly)
                     {
-                        break;
+                        warnings.Add(result.ErrorMessage);
+                    }
+                    else
+                    {
+                        results.Add(result);
+                        if (stopOnFirstError)
+                        {
+                            break;
+                        }
                     }
                 }
             }
+
+            _warningMessages = warnings.ToArray();
 
             // FormValidationRule validators are synchronous; in parallel mode all are evaluated,
             // then the first error in declaration order is the only one displayed.
@@ -1139,7 +1174,9 @@ namespace AntDesign
             _validationMessages = errorMessages;
             SyncDisplayedValidationMessages(ValidationMessages);
             _isValid = errorMessages.Length == 0;
-            _validateStatus = _isValid ? FormValidateStatus.Default : FormValidateStatus.Error;
+            _validateStatus = _isValid
+                ? _warningMessages.Length > 0 ? FormValidateStatus.Warning : FormValidateStatus.Default
+                : FormValidateStatus.Error;
 
             _onValidated(_validationMessages);
 
