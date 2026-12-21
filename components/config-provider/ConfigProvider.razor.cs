@@ -2,6 +2,8 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
+using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using AntDesign.Theming;
@@ -172,6 +174,26 @@ namespace AntDesign
         /// <summary>Resolves the zero-runtime style mode through nested theme providers.</summary>
         public bool ResolvedZeroRuntime => ThemeConfig?.ZeroRuntime ?? ParentZeroRuntime;
 
+        [CascadingParameter(Name = "AntDesignThemeHashed")]
+        private bool? ParentThemeHashed { get; set; }
+
+        /// <summary>Resolves whether theme hash identifiers are enabled, inheriting across providers even when token inheritance is disabled.</summary>
+        [PublicApi("5.0.0")]
+        public bool ResolvedHashed => ThemeConfig?.Hashed ?? ParentThemeHashed ?? true;
+
+        /// <summary>Stable non-empty theme identity when <see cref="ResolvedHashed"/> is enabled.</summary>
+        public string ResolvedHashId
+        {
+            get
+            {
+                if (!ResolvedHashed) return string.Empty;
+                var values = ThemeConfig.GetResolvedTokenValues(ParentExplicitThemeTokens, ResolvedAlgorithmSelection);
+                using var hash = System.Security.Cryptography.SHA256.Create();
+                var source = string.Join(";", values.OrderBy(item => item.Key, StringComparer.Ordinal).Select(item => $"{item.Key}:{item.Value}"));
+                return "ant-" + BitConverter.ToString(hash.ComputeHash(System.Text.Encoding.UTF8.GetBytes(source))).Replace("-", string.Empty).Substring(0, 8).ToLowerInvariant();
+            }
+        }
+
         /// <summary>
         /// Input appearance variant inherited by components such as Pagination.
         /// Supported values are outlined, filled, borderless, and underlined.
@@ -195,8 +217,18 @@ namespace AntDesign
         [CascadingParameter(Name = "AntDesignThemeAlgorithm")]
         private string ParentThemeAlgorithm { get; set; }
 
-        public string ResolvedAlgorithm => ThemeConfig?.HasExplicitAlgorithm == true
-            ? ThemeConfig.Algorithm : (ThemeConfig?.Inherit == false ? "default" : ParentThemeAlgorithm ?? ThemeConfig?.Algorithm ?? "default");
+        [CascadingParameter(Name = "AntDesignThemeAlgorithmSelection")]
+        private ThemeAlgorithmSelection ParentThemeAlgorithmSelection { get; set; }
+
+        public ThemeAlgorithmSelection ResolvedAlgorithmSelection => ThemeConfig?.HasExplicitAlgorithm == true
+            ? ThemeConfig.Algorithm
+            : ThemeConfig?.Inherit == false
+                ? new ThemeAlgorithmSelection("default")
+                : ParentThemeAlgorithmSelection ?? (ParentThemeAlgorithm == null
+                    ? ThemeConfig?.Algorithm ?? new ThemeAlgorithmSelection("default")
+                    : new ThemeAlgorithmSelection(ParentThemeAlgorithm));
+
+        public string ResolvedAlgorithm => ResolvedAlgorithmSelection?.Name ?? "default";
 
         public System.Collections.Generic.IReadOnlyDictionary<string, string> ExplicitThemeTokens
         {
@@ -212,7 +244,7 @@ namespace AntDesign
         }
 
         public System.Collections.Generic.IReadOnlyDictionary<string, System.Collections.Generic.IDictionary<string, string>> ResolvedComponentValues =>
-            ThemeConfig.GetResolvedComponentValues(ParentThemeComponents, ParentExplicitThemeTokens, ResolvedAlgorithm);
+            ThemeConfig.GetResolvedComponentValues(ParentThemeComponents, ParentExplicitThemeTokens, ResolvedAlgorithmSelection);
 
         [CascadingParameter(Name = "AntDesignThemeComponents")]
         private System.Collections.Generic.IReadOnlyDictionary<string, System.Collections.Generic.IDictionary<string, string>> ParentThemeComponents { get; set; }
@@ -220,6 +252,10 @@ namespace AntDesign
         public string ThemeScopeClass => string.IsNullOrWhiteSpace(ThemeConfig?.ThemeScope)
             ? "ant-theme"
             : ThemeConfig.ThemeScope;
+
+        public string EffectiveThemeKey => ThemeConfig?.Key;
+
+        public string ThemeVariableScopeClass => ThemeConfig?.CssVariableScopeClass;
 
         public string ThemeStyle
         {
@@ -230,16 +266,16 @@ namespace AntDesign
                 // Inherit explicit config, never the parent's resolved palette:
                 // a light parent's derived white background must not become a
                 // seed override when this provider selects the dark algorithm.
-                foreach (var token in ThemeConfig.GetResolvedTokenValues(ParentExplicitThemeTokens, ResolvedAlgorithm))
-                    AddCssVariable(declarations, token.Key, token.Value);
+                foreach (var token in ThemeConfig.GetResolvedTokenValues(ParentExplicitThemeTokens, ResolvedAlgorithmSelection))
+                    AddCssVariable(declarations, token.Key, token.Value, ThemeConfig.CssVar.Prefix);
                 foreach (var component in ResolvedComponentValues)
                     foreach (var token in component.Value)
-                        AddCssVariable(declarations, $"{component.Key}-{token.Key}", token.Value);
+                        AddCssVariable(declarations, $"{component.Key}-{token.Key}", token.Value, ThemeConfig.CssVar.Prefix);
                 return string.Join(";", declarations);
             }
         }
 
-        private static void AddCssVariable(System.Collections.Generic.ICollection<string> declarations, string name, string value)
+        private static void AddCssVariable(System.Collections.Generic.ICollection<string> declarations, string name, string value, string prefix)
         {
             // Default generated component tokens can contain an unset OneOf value
             // (serialized as "System.String:") or an empty derived token. Emitting
@@ -249,7 +285,8 @@ namespace AntDesign
                 return;
 
             var formattedValue = CssVariableValueFormatter.Format(name, value);
-            declarations.Add($"--ant-{TokenView.ToKebabCase(name)}:{formattedValue}");
+            var normalizedPrefix = string.IsNullOrWhiteSpace(prefix) ? "ant" : TokenView.ToKebabCase(prefix);
+            declarations.Add($"--{normalizedPrefix}-{TokenView.ToKebabCase(name)}:{formattedValue}");
         }
 
         [Parameter]

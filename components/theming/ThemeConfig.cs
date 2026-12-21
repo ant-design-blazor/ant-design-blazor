@@ -7,6 +7,17 @@ using AntDesign.Core.Documentation;
 
 namespace AntDesign.Theming
 {
+    /// <summary>Controls CSS custom property emission for a theme. A boolean assignment remains supported.</summary>
+    public sealed class ThemeCssVarOptions
+    {
+        public bool Enabled { get; set; } = true;
+        public string Prefix { get; set; } = "ant";
+        public string Key { get; set; }
+
+        public static implicit operator ThemeCssVarOptions(bool enabled) => new ThemeCssVarOptions { Enabled = enabled };
+        public static implicit operator bool(ThemeCssVarOptions options) => options?.Enabled ?? false;
+    }
+
     public sealed partial class ThemeToken
     {
         private readonly IDictionary<string, string> _values = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -31,14 +42,20 @@ namespace AntDesign.Theming
     public sealed class ThemeConfig
     {
         public string Key { get; set; } = "default";
-        private string _algorithm;
-        public string Algorithm { get => _algorithm ?? "default"; set => _algorithm = value; }
+        /// <summary>Controls whether consumers receive a theme hash identifier. Omitted values inherit from the parent provider, then default to enabled.</summary>
+        [PublicApi("5.0.0")]
+        public bool? Hashed { get; set; }
+        private ThemeAlgorithmSelection _algorithm;
+        public ThemeAlgorithmSelection Algorithm { get => _algorithm ?? new ThemeAlgorithmSelection("default"); set => _algorithm = value; }
         internal bool HasExplicitAlgorithm => _algorithm != null;
         public bool Inherit { get; set; } = true;
         /// <summary>Disables runtime style emission for this provider subtree. Pair with build-time static style extraction.</summary>
         [PublicApi("6.7.3")]
         public bool? ZeroRuntime { get; set; }
-        public bool CssVar { get; set; } = true;
+        public ThemeCssVarOptions CssVar { get; set; } = new ThemeCssVarOptions();
+        public string CssVariableScopeClass => string.IsNullOrWhiteSpace(CssVar?.Key)
+            ? string.Empty
+            : $"css-var-{TokenView.ToKebabCase(CssVar.Key)}";
         public string ThemeScope { get; set; } = "ant-theme";
         public ThemeToken Token { get; set; } = new ThemeToken();
         public GeneratedSeedToken Seed { get; set; } = new GeneratedSeedToken();
@@ -84,13 +101,13 @@ namespace AntDesign.Theming
             return values;
         }
 
-        public IReadOnlyDictionary<string, string> GetResolvedTokenValues(IReadOnlyDictionary<string, string> inherited = null, string inheritedAlgorithm = null)
+        public IReadOnlyDictionary<string, string> GetResolvedTokenValues(IReadOnlyDictionary<string, string> inherited = null, ThemeAlgorithmSelection inheritedAlgorithm = null)
         {
             var seed = !Inherit || inherited == null
                 ? new Dictionary<string, string>(StringComparer.Ordinal)
                 : new Dictionary<string, string>(inherited, StringComparer.Ordinal);
             foreach (var pair in GetExplicitTokenValues()) seed[pair.Key] = pair.Value;
-            var algorithm = ThemeAlgorithmFactory.Create(HasExplicitAlgorithm ? Algorithm : (Inherit ? inheritedAlgorithm : null) ?? Algorithm);
+            var algorithm = HasExplicitAlgorithm ? Algorithm : (Inherit ? inheritedAlgorithm : null) ?? Algorithm;
             var resolved = algorithm.Resolve(seed.Select(item => new SeedToken { Name = item.Key, Value = item.Value }));
             var values = resolved.ToDictionary(item => item.Name, item => item.Value, StringComparer.Ordinal);
             var overrides = seed.Where(pair => !GeneratedSeedTokenDefaults.All.ContainsKey(pair.Key)).ToArray();
@@ -108,7 +125,7 @@ namespace AntDesign.Theming
         }
 
         public IReadOnlyDictionary<string, IDictionary<string, string>> GetResolvedComponentValues(IReadOnlyDictionary<string, IDictionary<string, string>> inherited = null,
-            IReadOnlyDictionary<string, string> inheritedTokens = null, string inheritedAlgorithm = null)
+            IReadOnlyDictionary<string, string> inheritedTokens = null, ThemeAlgorithmSelection inheritedAlgorithm = null)
         {
             var result = new Dictionary<string, IDictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
             if (Inherit && inherited != null)
@@ -238,10 +255,12 @@ namespace AntDesign.Theming
     public sealed class TokenView
     {
         private readonly IReadOnlyDictionary<string, string> _values;
+        private readonly string _prefix;
 
-        internal TokenView(IReadOnlyDictionary<string, string> values)
+        internal TokenView(IReadOnlyDictionary<string, string> values, string prefix = "ant")
         {
             _values = values;
+            _prefix = string.IsNullOrWhiteSpace(prefix) ? "ant" : ToKebabCase(prefix);
         }
 
         public IReadOnlyDictionary<string, string> Values => _values;
@@ -253,7 +272,7 @@ namespace AntDesign.Theming
 
         public string CssVar(string name)
         {
-            return $"var(--ant-{ToKebabCase(name)})";
+            return $"var(--{_prefix}-{ToKebabCase(name)})";
         }
 
         public static string ToKebabCase(string value)

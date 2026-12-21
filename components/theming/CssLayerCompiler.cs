@@ -104,7 +104,7 @@ namespace AntDesign.Theming
                 {
                     throw new ArgumentException($"Entry '{entry.Component}' does not belong to the {layer} layer.", nameof(entries));
                 }
-                if (layer == CssStyleLayer.Static && entry.Declarations.Any(x => x.Property.StartsWith("--ant-", StringComparison.Ordinal)))
+                if (layer == CssStyleLayer.Static && entry.Declarations.Any(x => x.Property.StartsWith("--", StringComparison.Ordinal)))
                 {
                     throw new ArgumentException("Static CSS cannot contain Design Token variable declarations.", nameof(entries));
                 }

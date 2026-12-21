@@ -2,8 +2,9 @@
 @inherits AntComponentBase
 
 <CascadingValue Name="AntDesignZeroRuntime" Value="ResolvedZeroRuntime">
+<CascadingValue Name="AntDesignThemeHashed" Value="ResolvedHashed">
 <CascadingValue Name="AntDesignLocale" Value="ResolvedLocale">
-<div class="@ThemeScopeClass @ThemeCssClass" data-theme="@ThemeConfig?.Key" style="@ThemeStyle">
+<div class="@ThemeScopeClass @ThemeVariableScopeClass @ThemeCssClass" data-theme="@EffectiveThemeKey" style="@ThemeStyle">
     <link rel="stylesheet" href="_content/AntDesign/css/antd-v6/component-parity.css" />
     @if (IsWireframe)
     {
@@ -13,6 +14,7 @@
     <CascadingValue Name="AntDesignThemeStyle" Value="ThemeStyle">
         <CascadingValue Name="AntDesignExplicitThemeTokens" Value="ExplicitThemeTokens">
             <CascadingValue Name="AntDesignThemeAlgorithm" Value="ResolvedAlgorithm">
+            <CascadingValue Name="AntDesignThemeAlgorithmSelection" Value="ResolvedAlgorithmSelection">
                 <CascadingValue Value="this">
                     <CascadingValue Value="ThemeConfig">
                         <CascadingValue Name="AntDesignThemeConfig" Value="ThemeConfig">
@@ -29,9 +31,11 @@
                     </CascadingValue>
                 </CascadingValue>
             </CascadingValue>
+            </CascadingValue>
         </CascadingValue>
     </CascadingValue>
     </CascadingValue>
 </div>
+</CascadingValue>
 </CascadingValue>
 </CascadingValue>

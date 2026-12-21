@@ -401,8 +401,8 @@ test('v6 theme parity restores the React icon flex box after legacy docs CSS', a
 
 test('documentation demos inherit the active Ant Design v6 text token instead of a v5 color literal', async () => {
   const source = await readFile(new URL('../../../site/AntDesign.Docs/Shared/CodeBox.razor', import.meta.url), 'utf8');
-  const demoRule = source.match(/\["& \.code-box-demo"\]\s*=\s*new System\.Collections\.Generic\.Dictionary<string, object>\s*\{([^}]*)\}/)?.[1] ?? '';
-  assert.match(demoRule, /\["color"\]\s*=\s*"var\(--ant-color-text\)"/);
+  const demoRule = source.match(/CssStyleRule\.Selector\("& \.code-box-demo",\s*new \{([\s\S]*?)\}\)/)?.[1] ?? '';
+  assert.match(demoRule, /\bcolor\s*=\s*"var\(--ant-color-text\)"/);
   assert.doesNotMatch(demoRule, /rgba\(0,\s*0,\s*0,\s*0\.85\)/);
 });
 

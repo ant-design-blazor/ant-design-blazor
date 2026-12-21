@@ -102,4 +102,67 @@ public sealed class ConfigProviderThemeInheritanceTests : AntDesignTestBase
         Assert.True(overridden.Instance.ResolvedZeroRuntime);
         Assert.False(overridden.FindComponents<ConfigProvider>().Single().Instance.ResolvedZeroRuntime);
     }
+
+    [Fact]
+    public void Theme_hash_id_defaults_on_and_inherits_even_when_token_inheritance_is_disabled()
+    {
+        var defaults = RenderComponent<ConfigProvider>();
+        Assert.True(defaults.Instance.ResolvedHashed);
+        Assert.False(string.IsNullOrWhiteSpace(defaults.Instance.ResolvedHashId));
+
+        var disabled = RenderComponent<ConfigProvider>(parameters => parameters
+            .Add(x => x.ThemeConfig, new ThemeConfig { Hashed = false })
+            .AddChildContent<ConfigProvider>(child => child
+                .Add(x => x.ThemeConfig, new ThemeConfig { Inherit = false })));
+        var nested = disabled.FindComponents<ConfigProvider>().Single();
+        Assert.False(nested.Instance.ResolvedHashed);
+        Assert.Equal(string.Empty, nested.Instance.ResolvedHashId);
+
+        var enabled = RenderComponent<ConfigProvider>(parameters => parameters
+            .Add(x => x.ThemeConfig, new ThemeConfig { Hashed = false })
+            .AddChildContent<ConfigProvider>(child => child
+                .Add(x => x.ThemeConfig, new ThemeConfig { Hashed = true })));
+        var overridden = enabled.FindComponents<ConfigProvider>().Single();
+        Assert.True(overridden.Instance.ResolvedHashed);
+        Assert.False(string.IsNullOrWhiteSpace(overridden.Instance.ResolvedHashId));
+
+        var rootContext = new ThemeContext(new ThemeConfig { Hashed = false });
+        var middleContext = new ThemeContext(new ThemeConfig(), rootContext);
+        var leafContext = new ThemeContext(new ThemeConfig(), middleContext);
+        Assert.Equal(string.Empty, leafContext.HashId);
+    }
+
+    [Fact]
+    public void Css_variable_prefix_and_key_are_applied_to_provider_scope_and_tokens()
+    {
+        var theme = new ThemeConfig
+        {
+            CssVar = new ThemeCssVarOptions { Prefix = "brand", Key = "tenant-a" }
+        };
+        theme.Token["colorPrimary"] = "#123456";
+        var cut = RenderComponent<ConfigProvider>(parameters => parameters.Add(x => x.ThemeConfig, theme));
+
+        var root = cut.Find(".ant-theme");
+        Assert.Equal("default", root.GetAttribute("data-theme"));
+        Assert.Contains("css-var-tenant-a", root.GetAttribute("class"));
+        Assert.Contains("--brand-color-primary:#123456;", root.GetAttribute("style"));
+        Assert.DoesNotContain("--ant-color-primary:", root.GetAttribute("style"));
+    }
+
+    [Fact]
+    public void Composed_algorithm_selection_is_inherited_by_nested_providers()
+    {
+        var parentAlgorithm = new ThemeAlgorithmSelection(new IThemeAlgorithm[]
+        {
+            new DefaultThemeAlgorithm(),
+            new CompactThemeAlgorithm()
+        });
+        var cut = RenderComponent<ConfigProvider>(parameters => parameters
+            .Add(x => x.ThemeConfig, new ThemeConfig { Algorithm = parentAlgorithm })
+            .AddChildContent<ConfigProvider>());
+
+        var child = cut.FindComponents<ConfigProvider>().Single();
+        Assert.Equal("default+compact", child.Instance.ResolvedAlgorithm);
+        Assert.Contains("--ant-control-height:28px;", child.Find(".ant-theme").GetAttribute("style"));
+    }
 }

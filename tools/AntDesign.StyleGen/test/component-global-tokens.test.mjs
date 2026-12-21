@@ -18,7 +18,7 @@ test('the generated global usage catalog is up to date with the pinned React sou
   const metadata = JSON.parse(readFileSync(new URL('token-meta.json', upstream), 'utf8'));
   const generated = readFileSync(new URL('components/theming/GeneratedThemeTokens.cs', root), 'utf8');
   assert.ok(generated.includes(renderComponentGlobalTokenCatalog(data, metadata)), 'Regenerate C# theme tokens from React token.json');
-  assert.equal(collectComponentGlobalTokens(data, metadata).qrcode.length, 10);
+  assert.equal(collectComponentGlobalTokens(data, metadata).qrcode.length, 12);
 });
 
 test('generated ThemeToken shortcuts cover every React v6 global token', () => {

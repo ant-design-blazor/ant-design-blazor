@@ -38,6 +38,54 @@ namespace AntDesign.Tests.Theming
         }
 
         [Fact]
+        public void CssVariableOptions_support_boolean_compatibility_and_custom_prefix_and_key()
+        {
+            var enabled = new ThemeConfig { CssVar = true };
+            Assert.True(enabled.CssVar);
+
+            var custom = new ThemeConfig
+            {
+                Key = "application",
+                CssVar = new ThemeCssVarOptions { Prefix = "brand", Key = "tenant-a" }
+            };
+            custom.Token["colorPrimary"] = "#123456";
+            var exported = new StaticStyleExporter().Export(new StaticStyleRequest { Theme = custom, IncludeStyleTag = false });
+
+            Assert.Equal("css-var-tenant-a", custom.CssVariableScopeClass);
+            Assert.Contains("--brand-color-primary: #123456;", exported.Css);
+            Assert.Contains("[data-theme='application'].css-var-tenant-a", exported.Scope);
+            Assert.Contains("ssr:application:css-var-tenant-a:brand:", exported.CacheKey);
+
+            var disabled = new ThemeConfig { CssVar = false };
+            Assert.False(disabled.CssVar);
+            Assert.Empty(new StaticStyleExporter().Export(new StaticStyleRequest { Theme = disabled }).Css);
+        }
+
+        [Fact]
+        public void Algorithm_selection_supports_string_single_array_and_custom_transform()
+        {
+            var compact = new ThemeConfig { Algorithm = "compact" };
+            Assert.Equal("28", compact.GetResolvedTokenValues()["controlHeight"]);
+
+            var composed = new ThemeConfig
+            {
+                Algorithm = new IThemeAlgorithm[] { new DefaultThemeAlgorithm(), new CompactThemeAlgorithm() }
+            };
+            Assert.Equal("default+compact", composed.Algorithm.Name);
+            Assert.Equal("28", composed.GetResolvedTokenValues()["controlHeight"]);
+
+            var custom = new ThemeConfig
+            {
+                Algorithm = new ThemeAlgorithmSelection(tokens =>
+                {
+                    var values = new Dictionary<string, string>(tokens) { ["colorPrimary"] = "#123456" };
+                    return values;
+                })
+            };
+            Assert.Equal("#123456", custom.GetResolvedTokenValues()["colorPrimary"]);
+        }
+
+        [Fact]
         public void MergesTypedSeedAliasAndDynamicTokens()
         {
             var config = new ThemeConfig

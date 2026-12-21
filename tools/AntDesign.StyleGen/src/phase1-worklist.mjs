@@ -130,6 +130,7 @@ export function nestedTableResolver(tourStep, transferContext) {
 export function componentOwnerResolver(sources) {
   const owners = {
     'config-provider': { API: 'ConfigProvider' },
+    form: { Form: 'Form', 'Form.Item': 'FormItem', 'Form.Provider': 'FormProvider', Rule: 'FormValidationRule' },
     select: { API: 'Select' },
     notification: { API: 'NotificationConfig', 'notification.config': 'NotificationGlobalConfig' },
     menu: { Menu: 'Menu', MenuItemType: 'MenuItem', SubMenuType: 'SubMenu',
@@ -153,6 +154,8 @@ export function componentOwnerResolver(sources) {
   };
   const aliases = {
     'Menu.items': 'ChildContent', 'Menu.tooltip': 'ShowCollapsedTooltip',
+    'Form.component': 'ChildContent', 'Form.onFieldsChange': 'OnFieldChanged',
+    'Form.tooltip': 'TooltipConfig', 'Form.Item.tooltip': 'TooltipConfig',
     'MenuItemType.label': 'ChildContent', 'MenuItemType.icon': 'IconTemplate',
     'SubMenuType.children': 'ChildContent', 'MenuItemGroupType.children': 'ChildContent', 'TabItemType.children': 'ChildContent',
     'SubMenuType.label': 'TitleTemplate', 'SubMenuType.icon': 'IconTemplate',
@@ -166,6 +169,7 @@ export function componentOwnerResolver(sources) {
     'Modal.method().focusable.autoFocusButton': 'AutoFocusButton'
   };
   const shape = new Set(['Menu.items', 'Menu.tooltip', 'Menu.expandIcon', 'Menu.onClick', 'Menu.onSelect',
+    'Form.component', 'Form.onFieldsChange', 'Form.tooltip', 'Form.Item.tooltip',
     'Menu.onDeselect', 'SubMenuType.popupOffset', 'SubMenuType.onTitleClick', 'Tabs.items', 'Tabs.more',
     'Tabs.onEdit', 'Tabs.onTabClick', 'Tabs.animated', 'Tabs.tabBarExtraContent', 'API.range', 'API.tooltip',
     'tooltip.open', 'tooltip.formatter', 'tooltip.getPopupContainer', 'API.disabled', 'API.marks',
@@ -176,7 +180,7 @@ export function componentOwnerResolver(sources) {
     'Modal.method().width', 'Modal.method().focusable.autoFocusButton', 'Modal.method().onOk', 'Modal.method().onCancel']);
   const options = new Set(['RadioOption', 'CheckboxOption', 'TabsMore', 'ConfirmOptions', 'DialogOptionsBase', 'MessageConfig', 'MessageGlobalConfig', 'NotificationConfig', 'NotificationGlobalConfig', 'InputNumberAllowClearOptions',
     'TypographyActionsConfig', 'TypographyCopyableConfig', 'TypographyEditableConfig', 'TypographyEllipsisConfig',
-    'TypographyShimmerConfig']);
+    'TypographyShimmerConfig', 'FormValidationRule']);
   const inheritedTypes = {
     ConfirmOptions: 'DialogOptionsBase', InputNumber: 'AntInputComponentBase',
     Checkbox: 'AntInputBoolComponentBase', CheckboxGroup: 'AntInputComponentBase', RadioGroup: 'AntInputComponentBase',
@@ -267,6 +271,8 @@ async function collect(root, upstream, url) {
     MessageConfig: 'message/config/MessageConfig.cs', MessageGlobalConfig: 'message/config/MessageGlobalConfig.cs',
     NotificationConfig: 'notification/config/NotificationConfig.cs', NotificationGlobalConfig: 'notification/config/NotificationGlobalConfig.cs', NotificationStackOptions: 'notification/config/NotificationStackOptions.cs',
     DialogOptionsBase: 'modal/config/DialogOptionsBase.cs',
+    Form: 'form/Form.razor.cs', FormItem: 'form/FormItem.razor.cs', FormProvider: 'form/FormProvider.razor.cs',
+    FormValidationRule: 'form/Validate/Rule/FormValidationRule.cs',
     Menu: ['menu/Menu.razor.cs', 'menu/Menu.Overflow.cs'], MenuItem: 'menu/MenuItem.razor.cs', MenuItemGroup: 'menu/MenuItemGroup.razor.cs',
     SubMenu: 'menu/SubMenu.razor.cs', MenuDivider: 'menu/MenuDivider.razor', Tabs: 'tabs/Tabs.razor.cs',
     TabPane: 'tabs/TabPane.razor.cs', TabsMore: 'tabs/TabsMore.cs', Slider: 'slider/Slider.razor.cs'

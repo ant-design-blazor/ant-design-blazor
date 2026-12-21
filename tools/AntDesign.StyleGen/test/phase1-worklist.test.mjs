@@ -113,6 +113,25 @@ test('ConfigProvider API properties are resolved against ConfigProvider itself',
   assert.equal(resolve('config-provider', { heading: 'API', key: 'componentDisabled' }).target, 'ConfigProvider.ComponentDisabled');
 });
 
+test('Form API rows resolve to their actual Blazor component and validation-rule types', () => {
+  const resolve = componentOwnerResolver({
+    Form: 'public partial class Form<TModel> {\n    [Parameter] public RenderFragment<TModel> ChildContent { get; set; }\n    [Parameter] public EventCallback<FieldChangedEventArgs> OnFieldChanged { get; set; }\n    [Parameter] public FormTooltipConfig TooltipConfig { get; set; }\n}',
+    FormItem: 'public partial class FormItem {\n    [Parameter] public string Name { get; set; }\n    [Parameter] public FormTooltipConfig TooltipConfig { get; set; }\n}',
+    FormProvider: 'public partial class FormProvider { [Parameter] public EventCallback<FormProviderFinishEventArgs> OnFormFinish { get; set; } }',
+    FormValidationRule: 'public class FormValidationRule {\n    public FormValidationRule DefaultField { get; set; }\n    public decimal? Len { get; set; }\n    public Type Enum { get; set; }\n    public Dictionary<object, FormValidationRule> Fields { get; set; }\n}'
+  });
+  assert.deepEqual(resolve('form', { heading: 'Form', key: 'component' }), { target: 'Form.ChildContent', shape: true });
+  assert.deepEqual(resolve('form', { heading: 'Form', key: 'onFieldsChange' }), { target: 'Form.OnFieldChanged', shape: true });
+  assert.deepEqual(resolve('form', { heading: 'Form', key: 'tooltip' }), { target: 'Form.TooltipConfig', shape: true });
+  assert.equal(resolve('form', { heading: 'Form.Item', key: 'name' }).target, 'FormItem.Name');
+  assert.deepEqual(resolve('form', { heading: 'Form.Item', key: 'tooltip' }), { target: 'FormItem.TooltipConfig', shape: true });
+  assert.equal(resolve('form', { heading: 'Form.Provider', key: 'onFormFinish' }).target, 'FormProvider.OnFormFinish');
+  assert.equal(resolve('form', { heading: 'Rule', key: 'defaultField' }).target, 'FormValidationRule.DefaultField');
+  assert.equal(resolve('form', { heading: 'Rule', key: 'enum' }).target, 'FormValidationRule.Enum');
+  assert.equal(resolve('form', { heading: 'Rule', key: 'warningOnly' }).target, null);
+  assert.equal(resolve('form', { heading: 'Form', key: 'fields' }).target, null);
+});
+
 test('Feedback API tables distinguish Modal parameters, service options and inherited members', () => {
   const resolve = componentOwnerResolver({
     AntDomComponentBase: 'public abstract class AntDomComponentBase {\n    [Parameter] public string Class { get; set; }\n}',

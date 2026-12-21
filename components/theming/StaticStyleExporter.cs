@@ -37,25 +37,26 @@ namespace AntDesign.Theming
             if (request == null) throw new ArgumentNullException(nameof(request));
             var theme = request.Theme ?? new ThemeConfig();
             var selector = string.IsNullOrWhiteSpace(request.Selector)
-                ? $":where(.{theme.ThemeScope}[data-theme='{theme.Key}'])"
+                ? $":where(.{theme.ThemeScope}[data-theme='{theme.Key}']{(string.IsNullOrEmpty(theme.CssVariableScopeClass) ? string.Empty : "." + theme.CssVariableScopeClass)})"
                 : request.Selector;
             var tokens = theme.GetResolvedTokenValues();
-            var tokenCss = TokenCssSerializer.SerializeVariables(selector, tokens.Select(item => new DesignToken
+            var prefix = string.IsNullOrWhiteSpace(theme.CssVar?.Prefix) ? "ant" : TokenView.ToKebabCase(theme.CssVar.Prefix);
+            var tokenCss = theme.CssVar?.Enabled == false ? string.Empty : TokenCssSerializer.SerializeVariables(selector, tokens.Select(item => new DesignToken
             {
                 Name = item.Key,
                 Value = item.Value,
-                CssVariable = $"--ant-{TokenView.ToKebabCase(item.Key)}"
+                CssVariable = $"--{prefix}-{TokenView.ToKebabCase(item.Key)}"
             }));
-            var componentCss = SerializeComponentVariables(selector, theme.GetResolvedComponentValues());
+            var componentCss = theme.CssVar?.Enabled == false ? string.Empty : SerializeComponentVariables(selector, theme.GetResolvedComponentValues(), prefix);
             var css = Join(request.StaticCss, tokenCss, componentCss);
             var digest = Sha256(css);
             var result = new StaticStyleResult
             {
                 Css = css,
                 Digest = digest,
-                CacheKey = $"ssr:{theme.Key}:{theme.Algorithm}:{selector}:{digest}",
+                CacheKey = $"ssr:{theme.Key}:{theme.CssVariableScopeClass}:{prefix}:{theme.Algorithm.Name}:{selector}:{digest}",
                 Scope = selector,
-                Algorithm = theme.Algorithm ?? "default"
+                Algorithm = theme.Algorithm?.Name ?? "default"
             };
             if (request.IncludeStyleTag)
             {
@@ -65,7 +66,7 @@ namespace AntDesign.Theming
             return result;
         }
 
-        private static string SerializeComponentVariables(string selector, IReadOnlyDictionary<string, IDictionary<string, string>> components)
+        private static string SerializeComponentVariables(string selector, IReadOnlyDictionary<string, IDictionary<string, string>> components, string prefix)
         {
             var tokens = new List<DesignToken>();
             foreach (var component in components.OrderBy(item => item.Key, StringComparer.Ordinal))
@@ -74,7 +75,7 @@ namespace AntDesign.Theming
                     {
                         Name = $"{component.Key}-{token.Key}",
                         Value = token.Value,
-                        CssVariable = $"--ant-{TokenView.ToKebabCase(component.Key)}-{TokenView.ToKebabCase(token.Key)}"
+                        CssVariable = $"--{prefix}-{TokenView.ToKebabCase(component.Key)}-{TokenView.ToKebabCase(token.Key)}"
                     });
             return tokens.Count == 0 ? string.Empty : TokenCssSerializer.SerializeVariables(selector, tokens);
         }

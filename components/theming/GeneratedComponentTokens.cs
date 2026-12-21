@@ -1107,7 +1107,8 @@ namespace AntDesign.Theming
         public static IReadOnlyList<ComponentTokenDefinition> All { get; } = new ReadOnlyCollection<ComponentTokenDefinition>(new[]
         {
             new ComponentTokenDefinition("affix", "zIndexPopup", "--ant-affix-z-index-popup", "number", "double", "弹出层的 z-index", "z-index of popup", "10", false, false, false),
-            new ComponentTokenDefinition("alert", "containerBorderRadius", "--ant-alert-container-border-radius", "CSSProperties['borderRadius']", "OneOf<string, double>", "容器圆角", "Border radius of the container", "8", false, true, false),
+            new ComponentTokenDefinition("alert", "borderRadius", "--ant-alert-border-radius", "BorderRadius<string | number> | undefined", "OneOf<string, double>", "组件圆角", "Border radius of alert", "8", false, true, false),
+            new ComponentTokenDefinition("alert", "containerBorderRadius", "--ant-alert-container-border-radius", "CSSProperties['borderRadius']", "OneOf<string, double>", "容器圆角", "Border radius of the container", "", false, false, false),
             new ComponentTokenDefinition("alert", "defaultPadding", "--ant-alert-default-padding", "CSSProperties['padding']", "OneOf<string, double>", "默认内间距", "Default padding", "8px 12px", false, true, false),
             new ComponentTokenDefinition("alert", "withDescriptionIconSize", "--ant-alert-with-description-icon-size", "number | string", "OneOf<double, string>", "带有描述时的图标尺寸", "Icon size with description", "24", false, true, false),
             new ComponentTokenDefinition("alert", "withDescriptionPadding", "--ant-alert-with-description-padding", "CSSProperties['padding']", "OneOf<string, double>", "带有描述的内间距", "Padding with description", "20px 24px", false, true, false),

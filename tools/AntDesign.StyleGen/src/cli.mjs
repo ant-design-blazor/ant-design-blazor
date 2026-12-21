@@ -428,7 +428,9 @@ async function generateCsharpTokens(args) {
         '        [System.Obsolete("Use ContainerBorderRadius instead.")]',
         '        public OneOf<string, double> BorderRadius { get => ContainerBorderRadius; set => ContainerBorderRadius = value; }',
       ] : []),
-      ...componentTokens.map((token) => `        public ${csharpTokenType(token.sourceType ?? token.type)} ${pascal(token.name)} { get; set; }`),
+      ...componentTokens
+        .filter(token => !(component === 'alert' && token.name === 'borderRadius' && componentTokens.some(item => item.name === 'containerBorderRadius')))
+        .map((token) => `        public ${csharpTokenType(token.sourceType ?? token.type)} ${pascal(token.name)} { get; set; }`),
       '    }',
       '',
     ]),
@@ -721,7 +723,10 @@ async function writeLlmsTokenInputs({ ir: irPath, antdPath, defaults, output: ou
     schemaVersion: 1, componentTokens, globalTokens,
     globalUsage: collectComponentGlobalTokens(tokenData, metadata),
     // Preserve extra Blazor values while refreshing the public React tokens.
-    defaultValues: { ...existing.defaultValues, ...(defaults ?? globalTokenDefaults(metadata, await generateReactThemeReference(antdPath))) },
+    // The standalone token sync must be usable from the checked-in React
+    // metadata artifacts even when the React theme runtime dependencies are
+    // not installed. Full sync still supplies freshly computed defaults.
+    defaultValues: { ...existing.defaultValues, ...(defaults ?? {}) },
   };
   await mkdir(dirname(existingPath), { recursive: true });
   await writeFile(existingPath, `${JSON.stringify(data, null, 2)}\n`, 'utf8');

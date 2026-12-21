@@ -11,18 +11,29 @@ namespace AntDesign.Theming
         ThemeConfig Config { get; }
         TokenView Token { get; }
         string ScopeSelector { get; }
+        /// <summary>Theme identity exposed to style consumers; empty when hashing is disabled.</summary>
+        string HashId { get; }
     }
 
     public sealed class ThemeContext : IThemeContext
     {
         public ThemeConfig Config { get; }
         public TokenView Token { get; }
-        public string ScopeSelector => $":where(.{Config.ThemeScope}[data-theme='{Config.Key}'])";
+        public string ScopeSelector => $":where(.{Config.ThemeScope}[data-theme='{Config.Key}']{(string.IsNullOrEmpty(Config.CssVariableScopeClass) ? string.Empty : "." + Config.CssVariableScopeClass)})";
+        public string HashId { get; }
 
         public ThemeContext(ThemeConfig config, IThemeContext parent = null)
         {
             Config = config ?? new ThemeConfig();
-            Token = new TokenView(Config.GetResolvedTokenValues(parent?.Token.Values));
+            Token = new TokenView(Config.GetResolvedTokenValues(parent?.Token.Values), Config.CssVar?.Prefix);
+            var hashed = Config.Hashed ?? (parent == null || !string.IsNullOrEmpty(parent.HashId));
+            HashId = hashed ? "ant-" + Sha256(string.Join(";", Token.Values.OrderBy(item => item.Key, StringComparer.Ordinal).Select(item => $"{item.Key}:{item.Value}"))).Substring(0, 8) : string.Empty;
+        }
+
+        private static string Sha256(string value)
+        {
+            using var hash = SHA256.Create();
+            return BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(value))).Replace("-", string.Empty).ToLowerInvariant();
         }
     }
 
@@ -30,6 +41,7 @@ namespace AntDesign.Theming
     {
         public IThemeContext Theme { get; }
         public TokenView Token => Theme.Token;
+        public string HashId => Theme.HashId;
         public string CssVar(string name) => Token.CssVar(name);
 
         public StyleContext(IThemeContext theme)

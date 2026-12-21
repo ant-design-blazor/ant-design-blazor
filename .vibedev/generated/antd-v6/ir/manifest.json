@@ -10,7 +10,7 @@
     "version": "0.1.0"
   },
   "generatedAt": "bf7ab6fd4f786344d96bc8b818e14bdb09150522",
-  "sourcePath": "<antd-path>",
+  "sourcePath": "/Users/jamesyeung/.codex/worktrees/antd-v6-reference/ant-design",
   "artifacts": {
     "ir": "style-ir.json",
     "components": "components.json",

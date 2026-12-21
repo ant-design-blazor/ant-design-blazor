@@ -14,6 +14,61 @@ namespace AntDesign.Theming
         IEnumerable<ResolvedToken> Resolve(IEnumerable<DesignToken> tokens);
     }
 
+    /// <summary>Represents one or more token algorithms, or a custom token transformation.</summary>
+    public sealed class ThemeAlgorithmSelection
+    {
+        private readonly IReadOnlyList<IThemeAlgorithm> _algorithms;
+        private readonly Func<IReadOnlyDictionary<string, string>, IReadOnlyDictionary<string, string>> _custom;
+
+        public string Name { get; }
+
+        public ThemeAlgorithmSelection(string name)
+            : this(new[] { ThemeAlgorithmFactory.Create(name) }) { }
+
+        public ThemeAlgorithmSelection(IThemeAlgorithm algorithm)
+            : this(new[] { algorithm ?? throw new ArgumentNullException(nameof(algorithm)) }) { }
+
+        public ThemeAlgorithmSelection(IEnumerable<IThemeAlgorithm> algorithms)
+        {
+            if (algorithms == null) throw new ArgumentNullException(nameof(algorithms));
+            var list = algorithms.ToArray();
+            if (list.Length == 0 || list.Any(item => item == null)) throw new ArgumentException("At least one theme algorithm is required.", nameof(algorithms));
+            _algorithms = list;
+            Name = string.Join("+", list.Select(item => item.Name));
+        }
+
+        public ThemeAlgorithmSelection(Func<IReadOnlyDictionary<string, string>, IReadOnlyDictionary<string, string>> algorithm)
+        {
+            _custom = algorithm ?? throw new ArgumentNullException(nameof(algorithm));
+            _algorithms = Array.Empty<IThemeAlgorithm>();
+            Name = "custom";
+        }
+
+        public IEnumerable<ResolvedToken> Resolve(IEnumerable<DesignToken> tokens)
+        {
+            if (tokens == null) throw new ArgumentNullException(nameof(tokens));
+            var values = tokens.ToDictionary(item => item.Name, item => item.Value, StringComparer.Ordinal);
+            if (_custom != null)
+                values = new Dictionary<string, string>(_custom(new System.Collections.ObjectModel.ReadOnlyDictionary<string, string>(values)), StringComparer.Ordinal);
+            else
+                foreach (var algorithm in _algorithms)
+                {
+                    values = algorithm.Resolve(values.Select(item => new DesignToken { Name = item.Key, Value = item.Value }))
+                        .ToDictionary(item => item.Name, item => item.Value, StringComparer.Ordinal);
+                }
+            return values.Select(item => new ResolvedToken(item.Key, item.Value));
+        }
+
+        public static implicit operator ThemeAlgorithmSelection(string name) => name == null ? null : new ThemeAlgorithmSelection(name);
+        public static implicit operator ThemeAlgorithmSelection(DefaultThemeAlgorithm algorithm) => algorithm == null ? null : new ThemeAlgorithmSelection(algorithm);
+        public static implicit operator ThemeAlgorithmSelection(DarkThemeAlgorithm algorithm) => algorithm == null ? null : new ThemeAlgorithmSelection(algorithm);
+        public static implicit operator ThemeAlgorithmSelection(CompactThemeAlgorithm algorithm) => algorithm == null ? null : new ThemeAlgorithmSelection(algorithm);
+        public static implicit operator ThemeAlgorithmSelection(IThemeAlgorithm[] algorithms) => algorithms == null ? null : new ThemeAlgorithmSelection(algorithms);
+        public static implicit operator ThemeAlgorithmSelection(Func<IReadOnlyDictionary<string, string>, IReadOnlyDictionary<string, string>> algorithm) => algorithm == null ? null : new ThemeAlgorithmSelection(algorithm);
+        public static implicit operator string(ThemeAlgorithmSelection selection) => selection?.Name;
+        public override string ToString() => Name;
+    }
+
     public sealed class DefaultThemeAlgorithm : IThemeAlgorithm
     {
         public string Name => "default";
