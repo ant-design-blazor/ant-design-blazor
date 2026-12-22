@@ -12,17 +12,17 @@
     "frontend",
     "WebAssembly"
   ],
-  "homepage": "https://antd.blz.bit.cat",
+  "homepage": "https://antblazor.com",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ElderJames/ant-design-blazor"
+    "url": "https://github.com/ant-design-blazor/ant-design-blazor"
   },
   "bugs": {
-    "url": "https://github.com/ElderJames/ant-design-blazor/issues"
+    "url": "https://github.com/ant-design-blazor/ant-design-blazor/issues"
   },
   "scripts": {
-    "start": "dotnet watch -p ./site/AntDesign.Docs.Server run -f net10.0",
-    "start:wasm": "dotnet watch -p ./site/AntDesign.Docs.Wasm run -f net10.0",
+    "start": "dotnet watch --project ./site/AntDesign.Docs.Server run",
+    "start:wasm": "dotnet watch --project ./site/AntDesign.Docs.Wasm run",
     "build:lib": "gulp build:library",
     "build:doc": "gulp build:preview --max-old-space-size=81920",
     "preinstall": "if command -v dotnet >/dev/null 2>&1 && [ -f .config/dotnet-tools.json ]; then dotnet tool restore; fi",
