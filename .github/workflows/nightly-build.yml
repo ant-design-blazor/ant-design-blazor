@@ -113,9 +113,6 @@ jobs:
           path: publish/
           retention-days: 5
 
-      - name: Push to MyGet package registry
-        run: dotnet nuget push './publish/*.nupkg' --source https://www.myget.org/F/ant-design-blazor/api/v3/index.json --api-key ${{ secrets.MYGET_API_KEY }} --skip-duplicate
-
       - name: Publish Docs 🎉
         run: |
           npm install
