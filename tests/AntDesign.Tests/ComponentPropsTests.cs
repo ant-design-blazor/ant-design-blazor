@@ -48,8 +48,11 @@ namespace AntDesign.Tests
         [Fact]
         public void Component_props_provider_applies_an_inherited_parameter()
         {
+            var inputProps = new ComponentProps("AntDesign.Input`1");
+            inputProps.SetValue("Class", "inherited-class");
+
             var cut = RenderComponent<ComponentPropsProvider>(parameters => parameters
-                .Add(p => p.Props, new ComponentPropsCollection(new AntDesign.Generated.AntDesign.InputProps<string> { Class = "inherited-class" }))
+                .Add(p => p.Props, new ComponentPropsCollection(inputProps))
                 .Add(p => p.ChildContent, builder =>
                 {
                     builder.OpenComponent<AntDesign.Input<string>>(0);

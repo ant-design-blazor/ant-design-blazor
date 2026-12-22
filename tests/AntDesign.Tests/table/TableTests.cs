@@ -206,9 +206,9 @@ namespace AntDesign.Tests.Table
         [Fact]
         public void Cascaded_props_collection_targets_each_table_pagination_by_key()
         {
-            var props = new ComponentPropsCollection(new AntDesign.Generated.AntDesign.PaginationProps { ShowQuickJumper = true })
+            var props = new ComponentPropsCollection(CreatePaginationProps(showQuickJumper: true))
             {
-                [Table<Person>.BottomPaginationId] = new AntDesign.Generated.AntDesign.PaginationProps { ShowSizeChanger = true },
+                [Table<Person>.BottomPaginationId] = CreatePaginationProps(showSizeChanger: true),
             };
 
             JSInterop.Setup<DomRect>(JSInteropConstants.GetBoundingClientRect, _ => true)
@@ -240,11 +240,11 @@ namespace AntDesign.Tests.Table
                 .SetResult(new DomRect());
 
             var cut = Context.RenderComponent<ComponentPropsProvider>(parameters => parameters
-                .Add(p => p.Props, new ComponentPropsCollection(new AntDesign.Generated.AntDesign.PaginationProps { ShowQuickJumper = true }))
+                .Add(p => p.Props, new ComponentPropsCollection(CreatePaginationProps(showQuickJumper: true)))
                 .Add(p => p.ChildContent, builder =>
                 {
                     builder.OpenComponent<ComponentPropsProvider>(0);
-                    builder.AddAttribute(1, nameof(ComponentPropsProvider.Props), new ComponentPropsCollection { [Table<Person>.BottomPaginationId] = new AntDesign.Generated.AntDesign.PaginationProps { ShowSizeChanger = true } });
+                    builder.AddAttribute(1, nameof(ComponentPropsProvider.Props), new ComponentPropsCollection { [Table<Person>.BottomPaginationId] = CreatePaginationProps(showSizeChanger: true) });
                     builder.AddAttribute(2, nameof(ComponentPropsProvider.ChildContent), (RenderFragment)(childBuilder =>
                     {
                         childBuilder.OpenComponent<Table<Person>>(0);
@@ -261,6 +261,21 @@ namespace AntDesign.Tests.Table
             Assert.False(paginations[0].Instance.ShowSizeChanger);
             Assert.True(paginations[1].Instance.ShowQuickJumper);
             Assert.True(paginations[1].Instance.ShowSizeChanger);
+        }
+
+        private static ComponentProps CreatePaginationProps(bool showQuickJumper = false, bool showSizeChanger = false)
+        {
+            var props = new PaginationTestProps();
+            if (showQuickJumper) props.SetValue("ShowQuickJumper", true);
+            if (showSizeChanger) props.SetValue("ShowSizeChanger", true);
+            return props;
+        }
+
+        private sealed class PaginationTestProps : ComponentProps
+        {
+            public PaginationTestProps() : base("AntDesign.Pagination")
+            {
+            }
         }
 
         [Fact]
