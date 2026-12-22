@@ -2,14 +2,7 @@
   <PropertyGroup>
     <AntDesignNugetLibRoot>$(MSBuildThisFileDirectory)..\lib</AntDesignNugetLibRoot>
   </PropertyGroup>
-  <ItemGroup>
-    <CompilerVisibleProperty Include="AntDesignComponentProps" />
-  </ItemGroup>
-  <Target Name="_SetAntDesignComponentPropsSelection" BeforeTargets="GenerateMSBuildEditorConfigFileCore">
-    <PropertyGroup>
-      <AntDesignComponentProps>@(AntDesignComponentProps, ',')</AntDesignComponentProps>
-    </PropertyGroup>
-  </Target>
+  <Import Project="$(MSBuildThisFileDirectory)AntDesign.ComponentProps.targets" />
 
   <!--only copy at debug mode-->
   <Target Name="_CopyAntDesignLocalizedIntellisenseFiles"

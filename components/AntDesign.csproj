@@ -36,6 +36,7 @@
     <None Include="logo.png" Pack="true" PackagePath="" />
 
     <Content Include="AntDesign.targets" PackagePath="build\$(PackageId).targets" />
+    <Content Include="AntDesign.ComponentProps.targets" PackagePath="build\AntDesign.ComponentProps.targets" />
   </ItemGroup>
 
   <ItemGroup>
