@@ -146,6 +146,18 @@ namespace AntDesign
         [PublicApi("6.7.0")]
         public AntLabelAlignType? LabelAlign { get; set; }
 
+        /// <summary>Overrides the layout inherited from the parent Form for this item.</summary>
+        [Parameter]
+        [PublicApi("5.18.0")]
+        public FormItemLayout? Layout { get; set; }
+
+        private FormLayout? EffectiveLayout => Layout switch
+        {
+            FormItemLayout.Horizontal => FormLayout.Horizontal,
+            FormItemLayout.Vertical => FormLayout.Vertical,
+            _ => Form?.Layout
+        };
+
         /// <summary>
         /// Gets/sets the <c>Span</c> property on <see cref="LabelCol"/>.
         /// </summary>
@@ -388,7 +400,7 @@ namespace AntDesign
 
         private bool EffectiveColon => Colon ?? Form?.Colon ?? ConfigProvider?.Form?.Colon ?? true;
 
-        private bool HasColon => EffectiveColon && Form?.Layout != FormLayout.Vertical;
+        private bool HasColon => EffectiveColon && EffectiveLayout != FormLayout.Vertical;
 
         private string DisplayLabel => HasColon && DisplayName is { } label
             ? System.Text.RegularExpressions.Regex.Replace(label, "[:：]\\s*$", string.Empty)
@@ -624,8 +636,8 @@ namespace AntDesign
                 .Add(_prefixCls)
                 .Add("ant-form-css-var")
                 .If($"{_prefixCls}-hidden", () => Hidden)
-                .If($"{_prefixCls}-inline", () => Form?.Layout == FormLayout.Inline)
-                .If($"{_prefixCls}-{Form?.Layout.ToString().ToLowerInvariant()}", () => Form != null && Form.Layout != FormLayout.Inline)
+                .If($"{_prefixCls}-inline", () => EffectiveLayout == FormLayout.Inline)
+                .If($"{_prefixCls}-{EffectiveLayout?.ToString().ToLowerInvariant()}", () => EffectiveLayout.HasValue && EffectiveLayout != FormLayout.Inline)
                 .If($"{_prefixCls}-with-help", () => !_isValid)
                 .If($"{_prefixCls}-rtl", () => RTL)
                 .If($"{_prefixCls}-has-feedback", () => HasFeedback || IsShowFeedbackOnError)

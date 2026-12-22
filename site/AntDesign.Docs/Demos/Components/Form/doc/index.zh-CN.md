@@ -98,6 +98,7 @@ var isValid = await form.ValidateAsync(cts.Token);
 | ToolTip | **label** 旧版纯文本提示内容。 | string | - |
 | LabelCol | **label** 标签布局，同 \<Col\> 组件，设置 span offset 值 | [ColLayoutParam](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/form/ColLayoutParam.cs) | - |
 | LabelAlign | **label** 标签文本的逻辑对齐方式（6.7.0）。`Left`、`Right` 作为 `Start`、`End` 的兼容别名保留。 | `AntLabelAlignType.Start` \| `End` \| `Left` \| `Right` | 继承 Form，否则 End |
+| Layout | 覆盖当前 FormItem 继承的布局（5.18.0）。 | `FormItemLayout.Horizontal` \| `Vertical` | 继承 Form |
 | LabelColSpan | 同LabelCol.Span | int | - |
 | LabelColOffset | 同LabelCol.Offset | int | - |
 | WrapperCol |需要为输入控件设置布局样式时，使用该属性，用法同 labelCol | [ColLayoutParam](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/form/ColLayoutParam.cs) | - |

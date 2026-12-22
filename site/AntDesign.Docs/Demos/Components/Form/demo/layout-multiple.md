@@ -4,4 +4,4 @@ title:
   zh-CN: 混合表单项布局
 ---
 
-Compare horizontal and vertical form layouts and override grid columns for individual fields. Blazor currently applies the layout at Form level, so this adapts the React per-item layout example with field-level column and label styles.
+Defining a separate layout on a form item lets one form mix horizontal and vertical field layouts.

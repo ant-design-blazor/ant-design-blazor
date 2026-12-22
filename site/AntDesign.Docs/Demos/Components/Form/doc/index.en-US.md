@@ -96,6 +96,7 @@ var isValid = await form.ValidateAsync(cts.Token);
 | ToolTip | **label** Legacy text-only tooltip content. | string | - |
 | LabelCol | **label** label layout, same as \<Col\> component, set span offset value | [ColLayoutParam](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/form/ColLayoutParam.cs) |-|
 | LabelAlign | **label** Label text alignment (6.7.0). `Left` and `Right` remain supported as aliases for `Start` and `End`. | `AntLabelAlignType.Start` \| `End` \| `Left` \| `Right` | Inherit from Form, otherwise End |
+| Layout | Override the parent Form layout for this item (5.18.0). | `FormItemLayout.Horizontal` \| `Vertical` | Inherit from Form |
 | LabelColSpan | Same as LabelCol.Span | int |-|
 | LabelColOffset | Same as LabelCol.Offset | int |-|
 | WrapperCol | When you need to set the layout style for the input control, use this attribute, the usage is the same as labelCol | [ColLayoutParam](https://github.com/ant-design-blazor/ant-design-blazor/blob/master/components/form/ColLayoutParam.cs) |-|

@@ -48,6 +48,35 @@ namespace AntDesign.Tests.Form.Validation
         }
 
         [Fact]
+        public void Layout_can_be_overridden_per_item_in_both_directions()
+        {
+            static RenderFragment<object> OneItem(FormItemLayout layout, string label) => _ => builder =>
+            {
+                builder.OpenComponent<FormItem>(0);
+                builder.AddAttribute(1, nameof(FormItem.Layout), layout);
+                builder.AddAttribute(2, nameof(FormItem.Label), label);
+                builder.AddAttribute(3, nameof(FormItem.ChildContent), (RenderFragment)(content => content.AddContent(0, "Control")));
+                builder.CloseComponent();
+            };
+
+            var verticalItem = RenderComponent<Form<object>>(parameters => parameters
+                .Add(form => form.Model, new object())
+                .Add(form => form.Layout, FormLayout.Horizontal)
+                .Add(form => form.ChildContent, OneItem(FormItemLayout.Vertical, "Vertical:")));
+
+            verticalItem.Find(".ant-form-item").ClassList.Should().Contain("ant-form-item-vertical");
+            verticalItem.Find(".ant-form-item-label label").TextContent.Trim().Should().Be("Vertical:");
+
+            var horizontalItem = RenderComponent<Form<object>>(parameters => parameters
+                .Add(form => form.Model, new object())
+                .Add(form => form.Layout, FormLayout.Vertical)
+                .Add(form => form.ChildContent, OneItem(FormItemLayout.Horizontal, "Horizontal:")));
+
+            horizontalItem.Find(".ant-form-item").ClassList.Should().Contain("ant-form-item-horizontal");
+            horizontalItem.Find(".ant-form-item-label label").TextContent.Trim().Should().Be("Horizontal");
+        }
+
+        [Fact]
         public void NameSetter_ShouldNotifyOnlyWhenNameChanges()
         {
             var item = new FormItem();
