@@ -1,4 +1,5 @@
 const less = require('less');
+const LessPluginCleanCSS = require('less-plugin-clean-css');
 const path = require('path');
 const fs = require('fs-extra');
 const { darkPaletteLess } = require('../build/dark-vars');
@@ -14,6 +15,7 @@ function generateTheme(vars, fileName) {
 
   return less.render(themeContent, {
     javascriptEnabled: true,
+    plugins: [new LessPluginCleanCSS({ advanced: true })],
     modifyVars: {
       'hack': `true;@import '${colorPalettePath}';`,
       ...vars,
