@@ -65,10 +65,7 @@ namespace AntDesign
 
         protected override void OnParametersSet()
         {
-            if (this is IComponentPropsReceiver receiver)
-            {
-                receiver.ApplyCascadingProps();
-            }
+            CascadingPropsCollection?.ApplyTo(this, Id);
 
             base.OnParametersSet();
         }

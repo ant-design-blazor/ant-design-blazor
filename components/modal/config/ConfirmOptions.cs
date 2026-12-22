@@ -85,7 +85,7 @@ namespace AntDesign
             get
             {
                 Button1Props ??= new ButtonProps();
-                return Button1Props.Type ?? ButtonType.Default;
+                return Button1Props.Type;
             }
 
             set
@@ -262,7 +262,7 @@ namespace AntDesign
                             this.Button3Text ??= Locale.CancelText;
 
                             // config button2 default type
-                            if (!this.Button2Props.IsSet(nameof(ButtonProps.Danger))) this.Button2Props.Danger = true;
+                            if (!this.Button2Props.Danger.HasValue) this.Button2Props.Danger = true;
                         }
                         break;
                     }
@@ -280,7 +280,7 @@ namespace AntDesign
                         this.Button3Text ??= Locale.IgnoreText;
 
                         // config button2 default type
-                        if (!this.Button2Props.IsSet(nameof(ButtonProps.Danger))) this.Button2Props.Danger = true;
+                        if (!this.Button2Props.Danger.HasValue) this.Button2Props.Danger = true;
                         break;
                     }
                 default:
