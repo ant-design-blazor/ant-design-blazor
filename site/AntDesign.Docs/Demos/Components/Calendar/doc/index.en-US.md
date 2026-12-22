@@ -18,8 +18,7 @@ Calendar uses the current .NET culture for localized headers and date formatting
 
 ```razor
 <Calendar
-  dateCellRender={dateCellRender}
-  monthCellRender={monthCellRender}
+  cellRender={cellRender}
   onPanelChange={onPanelChange}
   onSelect={onSelect}
 />
@@ -27,11 +26,13 @@ Calendar uses the current .NET culture for localized headers and date formatting
 
 | Property | Description | Type | Default | Version |
 | --- | --- | --- | --- | --- |
+| cellRender | Customize date and month cell content. This takes precedence over `dateCellRender` and `monthCellRender`. | `Func<DatePickerCellRenderContext, RenderFragment>` | - | 5.4.0 |
 | dateCellRender | Customize the display of the date cell, the returned content will be appended to the cell | Func(DateTime) => RenderFragment | - |  |
 | dateFullCellRender | Customize the display of the date cell, the returned content will override the cell | Func(DateTime) => RenderFragment | - |  |
 | defaultValue | The date selected by default | DateTime | default date |  |
 | disabledDate | Function that specifies the dates that cannot be selected | (DateTime) => boolean | - |  |
 | fullscreen | Whether to display in full-screen | boolean | `true` |  |
+| fullCellRender | Customize the complete date or month cell. This takes precedence over the legacy full cell render callbacks. | `Func<DatePickerCellRenderContext, RenderFragment>` | - | 5.4.0 |
 | locale | Calendar locale configuration | `DatePickerLocale` | Current locale |  |
 | mode | The display mode of the calendar | `CalendarMode.Month` \| `CalendarMode.Year` | `CalendarMode.Month` |  |
 | monthCellRender | Customize the display of the month cell, the returned content will be appended to the cell | Func(DateTime) => RenderFragment | - |  |

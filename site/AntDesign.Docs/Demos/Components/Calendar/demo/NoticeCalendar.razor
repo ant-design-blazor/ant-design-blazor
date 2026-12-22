@@ -1,4 +1,4 @@
-﻿ <Calendar DateCellRender="DateCellRender" MonthCellRender="MonthCellRender" />
+﻿ <Calendar CellRender="CellRender" />
 
 @code
 {
@@ -53,6 +53,13 @@
                     </ul>
                 </Template>;
     }
+
+    private RenderFragment CellRender(DatePickerCellRenderContext context) => context.Type switch
+    {
+        DatePickerType.Date => DateCellRender(context.Current),
+        DatePickerType.Month => MonthCellRender(context.Current),
+        _ => context.OriginNode,
+    };
 
     private int? GetMonthData(DateTime value) {
         if (value.Month == 8) {

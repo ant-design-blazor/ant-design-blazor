@@ -1,4 +1,4 @@
-@using AntDesign.Core.JsInterop.Modules.Components
+﻿@using AntDesign.Core.JsInterop.Modules.Components
 @using System.Collections.Generic
 @inherits AntDesignTestBase
 
@@ -64,4 +64,68 @@
         await cut.InvokeAsync(() => cut.Instance.ChangeMode(CalendarMode.Year));
         _changedMode.Should().Be(CalendarMode.Year);
     }
+
+    [Fact]
+    public void CellRender_replaces_legacy_date_and_month_content_and_receives_context()
+    {
+        var contexts = new List<DatePickerCellRenderContext>();
+        var legacyCalls = 0;
+        var cut = RenderComponent<AntDesign.Calendar>(parameters => parameters
+            .Add(x => x.Value, new DateTime(2026, 12, 6))
+            .Add(x => x.DateCellRender, _ =>
+            {
+                legacyCalls++;
+                return @<span class="legacy-calendar-cell">legacy</span>;
+            })
+            .Add(x => x.CellRender, context =>
+            {
+                contexts.Add(context);
+                return @<span class="modern-calendar-cell">@context.Current.Day</span>;
+            }));
+
+        cut.FindAll(".modern-calendar-cell").Should().NotBeEmpty();
+        cut.FindAll(".legacy-calendar-cell").Should().BeEmpty();
+        legacyCalls.Should().Be(0);
+        contexts.Should().NotBeEmpty();
+        contexts.Should().OnlyContain(context => context.Type == DatePickerType.Date
+            && context.SubType == null
+            && context.PrefixCls == "ant-picker"
+            && context.OriginNode != null);
+    }
+
+    [Fact]
+    public void CellRender_receives_month_panel_context()
+    {
+        var contexts = new List<DatePickerCellRenderContext>();
+        var cut = RenderComponent<AntDesign.Calendar>(parameters => parameters
+            .Add(x => x.Mode, CalendarMode.Year)
+            .Add(x => x.Value, new DateTime(2026, 12, 6))
+            .Add(x => x.CellRender, context =>
+            {
+                contexts.Add(context);
+                return @<span class="modern-calendar-month">@context.Current.Month</span>;
+            }));
+
+        cut.FindAll(".modern-calendar-month").Should().HaveCount(12);
+        contexts.Should().OnlyContain(context => context.Type == DatePickerType.Month && context.OriginNode != null);
+    }
+
+    [Fact]
+    public void FullCellRender_replaces_the_complete_calendar_cell()
+    {
+        var contexts = new List<DatePickerCellRenderContext>();
+        var cut = RenderComponent<AntDesign.Calendar>(parameters => parameters
+            .Add(x => x.Value, new DateTime(2026, 12, 6))
+            .Add(x => x.FullCellRender, context =>
+            {
+                contexts.Add(context);
+                return @<span class="complete-calendar-cell">@context.Current.Day</span>;
+            }));
+
+        cut.FindAll(".complete-calendar-cell").Should().NotBeEmpty();
+        cut.FindAll(".ant-picker-cell-inner").Should().BeEmpty();
+        contexts.Should().NotBeEmpty();
+        contexts.Should().OnlyContain(context => context.Type == DatePickerType.Date && context.OriginNode != null);
+    }
+
 }

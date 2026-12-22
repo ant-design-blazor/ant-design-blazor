@@ -125,6 +125,16 @@ namespace AntDesign
         [Parameter]
         public Func<DateTime, RenderFragment> MonthFullCellRender { get; set; }
 
+        /// <summary>Customize date and month cell content, replacing the legacy date/month cell render callbacks.</summary>
+        [Parameter]
+        [PublicApi("5.4.0")]
+        public Func<DatePickerCellRenderContext, RenderFragment> CellRender { get; set; }
+
+        /// <summary>Customize the complete date or month cell.</summary>
+        [Parameter]
+        [PublicApi("5.4.0")]
+        public Func<DatePickerCellRenderContext, RenderFragment> FullCellRender { get; set; }
+
         /// <summary>
         /// Callback executed when the type of calendar being viewed changes
         /// </summary>

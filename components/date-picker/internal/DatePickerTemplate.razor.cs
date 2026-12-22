@@ -28,6 +28,14 @@ namespace AntDesign.Internal
         [Parameter]
         public RenderFragment<DateTime> RenderColValue { get; set; }
 
+        private RenderFragment RenderCellOriginNode(DateTime date) => builder =>
+        {
+            builder.OpenElement(0, "div");
+            builder.AddAttribute(1, "class", $"{PrefixCls}-cell-inner");
+            builder.AddContent(2, RenderColValue(date));
+            builder.CloseElement();
+        };
+
         [Parameter]
         public RenderFragment<DateTime> RenderLastCol { get; set; }
 

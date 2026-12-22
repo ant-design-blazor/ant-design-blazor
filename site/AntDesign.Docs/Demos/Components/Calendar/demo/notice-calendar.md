@@ -7,8 +7,8 @@ title:
 
 ## zh-CN
 
-一个复杂的应用示例，用 `dateCellRender` 和 `monthCellRender` 函数来自定义需要渲染的数据。
+一个复杂的应用示例，用 `CellRender` 根据日期或月份面板自定义需要渲染的数据。
 
 ## en-US
 
-This component can be rendered by using `dateCellRender` and `monthCellRender` with the data you need.
+Use `CellRender` and its panel type to customize date and month content while preserving the default cell for other panel types.

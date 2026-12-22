@@ -61,6 +61,16 @@
                                 @onmouseenter="e => DateOnMouseEnter(currentColDate)"
                                 @onmouseleave="e => DateOnMouseLeave(currentColDate)"
                                 @onclick="e=> OnValueSelect?.Invoke(currentColDate)" >
+                                @if (IsCalendar && FullCellRender != null)
+                                {
+                                    @RenderCalendarFullCell(currentColDate, RenderCellOriginNode(currentColDate))
+                                }
+                                else if (!IsCalendar && CellRender != null)
+                                {
+                                    @RenderPickerCell(currentColDate, RenderCellOriginNode(currentColDate))
+                                }
+                                else
+                                {
                                 <div class="@innerCellCls"
                                      @onmouseenter="e => DateOnMouseEnter(currentColDate)">
                                     @if (IsCalendar)
@@ -81,7 +91,11 @@
                                         </div>
                                 <div class="@(CalendarComponent?.SemanticClass("itemContent", $"{PrefixCls}-calendar-date-content") ?? $"{PrefixCls}-calendar-date-content")"
                                      style="@CalendarComponent?.SemanticStyle("itemContent")">
-                                            @if (Picker == DatePickerType.Date && CalendarDateRender != null)
+                                            @if (CellRender != null && (Picker is DatePickerType.Date or DatePickerType.Month))
+                                            {
+                                                @RenderPickerCell(currentColDate, RenderCellOriginNode(currentColDate))
+                                            }
+                                            else if (Picker == DatePickerType.Date && CalendarDateRender != null)
                                             {
                                                 @(CalendarDateRender(currentColDate))
                                             }
@@ -96,6 +110,7 @@
                                         @RenderPickerCell(currentColDate, RenderColValue(currentColDate))
                                     }
                                 </div>
+                                }
                             </td>
 
                             startDate = @GetNextColValue(currentColDate);

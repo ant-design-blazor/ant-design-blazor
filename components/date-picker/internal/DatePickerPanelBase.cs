@@ -96,6 +96,9 @@ namespace AntDesign
         [Parameter]
         public Func<DatePickerCellRenderContext, RenderFragment> CellRender { get; set; }
 
+        [Parameter]
+        public Func<DatePickerCellRenderContext, RenderFragment> FullCellRender { get; set; }
+
         /// <summary>
         /// for Calendar.MonthFullCellRender、DatePicker.MonthCellRender
         /// </summary>
@@ -165,7 +168,7 @@ namespace AntDesign
 
         protected RenderFragment RenderPickerCell(DateTime current, RenderFragment originNode, string subType = null)
         {
-            if (!IsCalendar && CellRender is not null)
+            if (CellRender is not null)
             {
                 return CellRender(new DatePickerCellRenderContext(
                     current,
@@ -174,15 +177,44 @@ namespace AntDesign
                     Picker,
                     Locale,
                     subType,
-                    originNode)) ?? originNode;
+                    originNode,
+                    PrefixCls)) ?? originNode;
             }
 
-            if (subType is null && Picker == DatePickerType.Date && DateRender is not null)
+            if (!IsCalendar && subType is null && Picker == DatePickerType.Date && DateRender is not null)
             {
                 return DateRender(current, DatePicker.CurrentDate);
             }
 
-            if (subType is null && Picker == DatePickerType.Month && MonthCellRender is not null)
+            if (!IsCalendar && subType is null && Picker == DatePickerType.Month && MonthCellRender is not null)
+            {
+                return MonthCellRender(current);
+            }
+
+            return originNode;
+        }
+
+        protected RenderFragment RenderCalendarFullCell(DateTime current, RenderFragment originNode)
+        {
+            if (FullCellRender is not null)
+            {
+                return FullCellRender(new DatePickerCellRenderContext(
+                    current,
+                    DatePicker?.CurrentDate ?? DateTime.Today,
+                    null,
+                    Picker,
+                    Locale,
+                    null,
+                    originNode,
+                    PrefixCls)) ?? originNode;
+            }
+
+            if (Picker == DatePickerType.Date && DateRender is not null)
+            {
+                return DateRender(current, DatePicker.CurrentDate);
+            }
+
+            if (Picker == DatePickerType.Month && MonthCellRender is not null)
             {
                 return MonthCellRender(current);
             }

@@ -19,8 +19,7 @@ Calendar 使用当前 .NET Culture 生成本地化表头和日期格式。可通
 
 ```razor
 <Calendar
-  dateCellRender={dateCellRender}
-  monthCellRender={monthCellRender}
+  cellRender={cellRender}
   onPanelChange={onPanelChange}
   onSelect={onSelect}
 />
@@ -28,11 +27,13 @@ Calendar 使用当前 .NET Culture 生成本地化表头和日期格式。可通
 
 | 参数 | 说明 | 类型 | 默认值 | 版本 |
 | --- | --- | --- | --- | --- |
+| cellRender | 自定义日期和月份单元格内容。优先于 `dateCellRender` 和 `monthCellRender`。 | `Func<DatePickerCellRenderContext, RenderFragment>` | 无 | 5.4.0 |
 | dateCellRender | 自定义渲染日期单元格，返回内容会被追加到单元格 | Func(DateTime) => RenderFragment | 无 |  |
 | dateFullCellRender | 自定义渲染日期单元格，返回内容覆盖单元格 | Func(DateTime) => RenderFragment | 无 |  |
 | defaultValue | 默认展示的日期 | DateTime | 默认日期 |  |
 | disabledDate | 不可选择的日期 | (DateTime) => boolean | 无 |  |
 | fullscreen | 是否全屏显示 | boolean | true |  |
+| fullCellRender | 自定义完整的日期或月份单元格。优先于旧版完整单元格渲染回调。 | `Func<DatePickerCellRenderContext, RenderFragment>` | 无 | 5.4.0 |
 | locale | Calendar 国际化配置 | `DatePickerLocale` | 当前 locale |  |
 | mode | 初始模式，`CalendarMode.Month/CalendarMode.Year` | `CalendarMode` | `CalendarMode.Month` |  |
 | monthCellRender | 自定义渲染月单元格，返回内容会被追加到单元格 | Func(DateTime) => RenderFragment | 无 |  |
