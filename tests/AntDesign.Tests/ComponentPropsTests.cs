@@ -12,7 +12,7 @@ namespace AntDesign.Tests
     public class ComponentPropsTests : AntDesignTestBase
     {
         [Fact]
-        public void Generated_button_props_preserve_the_component_default_shape()
+        public void Legacy_button_props_preserve_the_component_default_shape()
         {
             new ButtonProps().Shape.Should().Be(ButtonShape.Rectangle);
         }
@@ -30,8 +30,11 @@ namespace AntDesign.Tests
         [Fact]
         public void Component_props_provider_applies_an_explicit_button_shape()
         {
+            var buttonProps = new ComponentProps("AntDesign.Button");
+            buttonProps.SetValue("Shape", ButtonShape.Circle);
+
             var cut = RenderComponent<ComponentPropsProvider>(parameters => parameters
-                .Add(p => p.Props, new ComponentPropsCollection(new ButtonProps { Shape = ButtonShape.Circle }))
+                .Add(p => p.Props, new ComponentPropsCollection(buttonProps))
                 .Add(p => p.ChildContent, builder =>
                 {
                     builder.OpenComponent<AntDesign.Button>(0);
@@ -45,8 +48,11 @@ namespace AntDesign.Tests
         [Fact]
         public void Component_props_provider_applies_an_inherited_parameter()
         {
+            var inputProps = new ComponentProps("AntDesign.Input`1");
+            inputProps.SetValue("Class", "inherited-class");
+
             var cut = RenderComponent<ComponentPropsProvider>(parameters => parameters
-                .Add(p => p.Props, new ComponentPropsCollection(new InputProps<string> { Class = "inherited-class" }))
+                .Add(p => p.Props, new ComponentPropsCollection(inputProps))
                 .Add(p => p.ChildContent, builder =>
                 {
                     builder.OpenComponent<AntDesign.Input<string>>(0);

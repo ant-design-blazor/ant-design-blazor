@@ -2,6 +2,7 @@
   <PropertyGroup>
     <AntDesignNugetLibRoot>$(MSBuildThisFileDirectory)..\lib</AntDesignNugetLibRoot>
   </PropertyGroup>
+  <Import Project="$(MSBuildThisFileDirectory)AntDesign.ComponentProps.targets" />
 
   <!--only copy at debug mode-->
   <Target Name="_CopyAntDesignLocalizedIntellisenseFiles"

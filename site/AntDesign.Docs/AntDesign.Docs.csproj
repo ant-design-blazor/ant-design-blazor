@@ -6,6 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <AntDesignComponentProps Include="All" />
     <PackageReference Include="AntDesign.Charts" Version="0.5.5" />
     <PackageReference Include="System.Net.Http.Json" Version="9.0.0" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.11.0" />
@@ -69,5 +70,7 @@
       <LastGenOutput>App.Designer.cs</LastGenOutput>
     </EmbeddedResource>
   </ItemGroup>
+
+  <Import Project="../../components/AntDesign.ComponentProps.targets" />
 
 </Project>

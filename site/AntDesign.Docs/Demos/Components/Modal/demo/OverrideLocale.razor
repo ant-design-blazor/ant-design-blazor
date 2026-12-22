@@ -94,7 +94,7 @@
         {
             Button1Props = new AntDesign.ButtonProps()
             {
-                ChildContent = @<>@_okText</>
+                ChildContent = global::OneOf.OneOf<string, RenderFragment>.FromT1(@<>@_okText</>)
             }
         };
         var confirmResult = await 
