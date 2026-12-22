@@ -6,11 +6,19 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <AntDesignComponentProps Include="All" />
+    <CompilerVisibleProperty Include="AntDesignComponentProps" />
     <PackageReference Include="AntDesign.Charts" Version="0.5.5" />
     <PackageReference Include="System.Net.Http.Json" Version="9.0.0" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.11.0" />
     <PackageReference Include="Microsoft.CodeAnalysis.Razor" Version="6.0.33" />
   </ItemGroup>
+
+  <Target Name="_SetAntDesignComponentPropsSelection" BeforeTargets="GenerateMSBuildEditorConfigFileCore">
+    <PropertyGroup>
+      <AntDesignComponentProps>@(AntDesignComponentProps, ',')</AntDesignComponentProps>
+    </PropertyGroup>
+  </Target>
 
   <ItemGroup>
     <Content Include="$(SolutionDir)docs\**" LinkBase="docs" />

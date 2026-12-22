@@ -115,9 +115,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <CompilerVisibleProperty Include="AntDesignComponentProps" />
     <ProjectReference Include="..\src\AntDesign.SourceGenerators\AntDesign.SourceGenerators.csproj"
-                      OutputItemType="Analyzer"
                       ReferenceOutputAssembly="false" />
+    <Analyzer Include="..\src\AntDesign.SourceGenerators\bin\$(Configuration)\netstandard2.0\AntDesign.SourceGenerators.dll" />
     <None Include="..\src\AntDesign.SourceGenerators\bin\$(Configuration)\netstandard2.0\AntDesign.SourceGenerators.dll"
           Pack="true"
           PackagePath="analyzers/dotnet/cs"

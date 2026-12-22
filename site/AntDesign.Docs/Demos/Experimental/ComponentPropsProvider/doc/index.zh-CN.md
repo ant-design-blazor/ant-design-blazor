@@ -6,6 +6,28 @@ subtitle: 级联组件属性
 cols: 1
 ---
 
+## 启用 Props 生成
+
+Props 生成在使用 AntDesign 的项目中按需启用。在应用的 `.csproj` 中添加 `AntDesignComponentProps` 项：
+
+```xml
+<ItemGroup>
+  <!-- 为所有支持的 AntDesign 组件和应用组件生成 Props。 -->
+  <AntDesignComponentProps Include="All" />
+</ItemGroup>
+```
+
+也可以按组件筛选；每个组件名或完整类型名添加一个 item：
+
+```xml
+<ItemGroup>
+  <AntDesignComponentProps Include="Button" />
+  <AntDesignComponentProps Include="MyApp.Components.StatusCard" />
+</ItemGroup>
+```
+
+不添加 `AntDesignComponentProps` 时不会生成组件 Props。生成类型位于使用方项目的生成源代码中。例如，AntDesign 的 `Button` 对应 `AntDesign.Generated.AntDesign.ButtonProps`；命名空间为 `MyApp.Components` 的组件会生成 `AntDesign.Generated.MyApp.Components.StatusCardProps`。
+
 ## 何时使用
 
 当一个组件内部渲染多个子组件时，使用 `ComponentPropsProvider` 从外层统一设置由源生成器生成的 `XxxProps`，而不需要在父组件上重复暴露子组件的每个参数。

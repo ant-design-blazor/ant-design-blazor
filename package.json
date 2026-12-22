@@ -21,7 +21,8 @@
     "url": "https://github.com/ElderJames/ant-design-blazor/issues"
   },
   "scripts": {
-    "start": "dotnet watch -p ./site/AntDesign.Docs.Server run -f net10.0",
+    "prestart": "gulp library:scripts && node scripts/site/build-component-css.js && gulp library:copy-libs-js && gulp init:site",
+    "start": "dotnet watch --project ./site/AntDesign.Docs.Server run",
     "start:wasm": "dotnet watch -p ./site/AntDesign.Docs.Wasm run -f net10.0",
     "build:lib": "gulp build:library",
     "build:doc": "gulp build:preview --max-old-space-size=81920",
@@ -49,6 +50,7 @@
     "babelify": "^8.0.0",
     "browserify": "^16.5.2",
     "chalk": "^4.0.0",
+    "clean-css": "^4.2.3",
     "eslint": "^8.57.0",
     "eslint-config-semistandard": "^17.0.0",
     "eslint-config-standard": "^17.1.0",

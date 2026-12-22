@@ -6,6 +6,28 @@ subtitle: Cascaded component props
 cols: 1
 ---
 
+## Enable Props generation
+
+Props generation is opt-in in the consuming project. Add an `AntDesignComponentProps` item to the application's `.csproj`:
+
+```xml
+<ItemGroup>
+  <!-- Generate props for every supported AntDesign and application component. -->
+  <AntDesignComponentProps Include="All" />
+</ItemGroup>
+```
+
+To select components, add one item for each component name or fully qualified type name:
+
+```xml
+<ItemGroup>
+  <AntDesignComponentProps Include="Button" />
+  <AntDesignComponentProps Include="MyApp.Components.StatusCard" />
+</ItemGroup>
+```
+
+Without an `AntDesignComponentProps` item, the generator emits no component props. Generated types are written into the consuming project's generated source. For example, AntDesign's `Button` props are in `AntDesign.Generated.AntDesign.ButtonProps`; a component in `MyApp.Components` gets `AntDesign.Generated.MyApp.Components.StatusCardProps`.
+
 ## When To Use
 
 Use `ComponentPropsProvider` when a component renders child components internally and their source-generated `XxxProps` should be configured from outside, without exposing every child parameter on the parent component.
