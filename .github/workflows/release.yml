@@ -40,6 +40,7 @@ jobs:
 
           npm ci
           dotnet restore
+          dotnet build src/AntDesign.SourceGenerators/AntDesign.SourceGenerators.csproj -c Release --no-restore
           dotnet build -c Release --no-restore
 
           mkdir -p site/AntDesign.Docs.MCP/data site/AntDesign.Docs/wwwroot/docs
