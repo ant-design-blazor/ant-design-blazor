@@ -500,6 +500,11 @@ namespace AntDesign
         [Parameter]
         public Func<DateTime, DateTime, RenderFragment> DateRender { get; set; }
 
+        /// <summary>Custom rendering for date, calendar, and time picker cells.</summary>
+        [Parameter]
+        [PublicApi("5.4.0")]
+        public Func<DatePickerCellRenderContext, RenderFragment> CellRender { get; set; }
+
         /// <summary>
         /// Provides custom panel templates.
         /// </summary>

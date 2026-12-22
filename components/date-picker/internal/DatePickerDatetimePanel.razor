@@ -101,7 +101,7 @@
                         <li @ref="@_hours[hourValue]" class="@SemanticClass("popup.item", $"{PrefixCls}-time-panel-cell @isSelectedCls @disabledCls")" style="@SemanticStyle("popup.item")"
                             @onmouseenter="e => { if (!disabled) OnPreviewHour(viewTime.AddHours(hoursOffset)); }" @onmouseleave="ResetPreviewValue">
                                 <div class="@(PrefixCls)-time-panel-cell-inner" @onclick="e => { if (!disabled) OnSelectHour(viewTime.AddHours(hoursOffset)); }">
-                                @hourValue.ToString("D2", System.Globalization.CultureInfo.InvariantCulture)
+                                @RenderPickerCell(viewTime.AddHours(hoursOffset), RenderTimeCell(hourValue.ToString("D2", System.Globalization.CultureInfo.InvariantCulture)), "hour")
                             </div>
                         </li>
                          
@@ -126,7 +126,7 @@
                         <li @ref="@_minutes[viewTime.Minute]" class="@SemanticClass("popup.item", $"{PrefixCls}-time-panel-cell @isSelectedCls @disabledCls")" style="@SemanticStyle("popup.item")"
                             @onmouseenter="e => { if (!disabled) OnPreviewMinute(viewTime); }" @onmouseleave="ResetPreviewValue">
                             <div class="@(PrefixCls)-time-panel-cell-inner" @onclick="e => { if (!disabled) OnSelectMinute(viewTime); }">
-                                @minute.ToString("D2", System.Globalization.CultureInfo.InvariantCulture)
+                                @RenderPickerCell(viewTime, RenderTimeCell(minute.ToString("D2", System.Globalization.CultureInfo.InvariantCulture)), "minute")
                             </div>
                         </li>
                     }
@@ -145,7 +145,7 @@
                         <li @ref="@_seconds[viewTime.Second]" class="@SemanticClass("popup.item", $"{PrefixCls}-time-panel-cell @isSelectedCls @disabledCls")" style="@SemanticStyle("popup.item")"
                             @onmouseenter="e => { if (!disabled) OnPreviewSecond(viewTime); }" @onmouseleave="ResetPreviewValue">
                             <div class="@(PrefixCls)-time-panel-cell-inner" @onclick="e => { if (!disabled) OnSelectSecond(viewTime); }">
-                                @second.ToString("D2", System.Globalization.CultureInfo.InvariantCulture)
+                                @RenderPickerCell(viewTime, RenderTimeCell(second.ToString("D2", System.Globalization.CultureInfo.InvariantCulture)), "second")
                             </div>
                         </li>
                     }
@@ -163,14 +163,14 @@
                         <li class="@SemanticClass("popup.item", $"{PrefixCls}-time-panel-cell @isAmSelectedCls @disabledCls")" style="@SemanticStyle("popup.item")">
                             <div class="@(PrefixCls)-time-panel-cell-inner" @onclick="e => {if (!disabled && (isPM || Value is null)) if(Value is not null) OnSelectHour(Value.Value.AddHours(-12));
                                  else OnSelectTime(DateTime.Today); }">
-                                @System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.AMDesignator
+                                @RenderPickerCell(Value ?? DateTime.Today, RenderTimeCell(System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.AMDesignator), "meridiem")
                             </div>
                         </li>
 
                         <li class="@SemanticClass("popup.item", $"{PrefixCls}-time-panel-cell @isPmSelectedCls @disabledCls")" style="@SemanticStyle("popup.item")">
                             <div class="@(PrefixCls)-time-panel-cell-inner" @onclick="e => {if (!disabled && (!isPM || Value is null)) if(Value is not null) OnSelectHour(Value.Value.AddHours(12));
                                  else OnSelectTime(DateTime.Today.AddHours(12)); }">
-                                @System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.PMDesignator
+                                @RenderPickerCell((Value ?? DateTime.Today).AddHours(12), RenderTimeCell(System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.PMDesignator), "meridiem")
                             </div>
                         </li>
                     }

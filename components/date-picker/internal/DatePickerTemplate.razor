@@ -93,18 +93,7 @@
                                     }
                                     else
                                     {
-                                        @if (Picker == DatePickerType.Date && DateRender != null)
-                                        {
-                                            @(DateRender(currentColDate, DatePicker.CurrentDate))
-                                        }
-                                        else if (Picker == DatePickerType.Month && MonthCellRender != null)
-                                        {
-                                            @(MonthCellRender(currentColDate))
-                                        }
-                                        else
-                                        {
-                                            @RenderColValue(currentColDate)
-                                        }
+                                        @RenderPickerCell(currentColDate, RenderColValue(currentColDate))
                                     }
                                 </div>
                             </td>

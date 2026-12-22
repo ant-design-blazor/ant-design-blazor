@@ -83,6 +83,78 @@
     }
 
     [Fact]
+    public void Cell_render_receives_panel_context_and_replaces_the_default_cell_content()
+    {
+        JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
+        JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true)
+            .SetResult(new OverlayPosition());
+
+        var contexts = new List<DatePickerCellRenderContext>();
+        Func<DatePickerCellRenderContext, RenderFragment> cellRender = context =>
+        {
+            contexts.Add(context);
+            return builder =>
+            {
+                builder.OpenElement(0, "span");
+                builder.AddAttribute(1, "class", "custom-date-cell");
+                builder.AddContent(2, context.OriginNode);
+                builder.CloseElement();
+            };
+        };
+
+        var cut = Render<AntDesign.DatePicker<DateTime?>>(
+            @<DatePicker TValue="DateTime?" Open DefaultPickerValue="@(new DateTime(2024, 3, 1))" CellRender="cellRender" />);
+
+        cut.FindAll(".custom-date-cell").Should().HaveCount(42);
+        contexts.Count.Should().BeGreaterThanOrEqualTo(42);
+        Assert.All(contexts, context =>
+        {
+            Assert.Equal(DatePickerType.Date, context.Type);
+            Assert.Null(context.Range);
+            Assert.Null(context.SubType);
+            Assert.NotNull(context.OriginNode);
+            Assert.NotNull(context.Locale);
+        });
+    }
+
+    [Fact]
+    public void Cell_render_receives_range_endpoint_and_time_subtype_context()
+    {
+        JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
+        JSInterop.SetupVoid(JSInteropConstants.Focus, _ => true).SetVoidResult();
+        JSInterop.Setup<HtmlElement>(JSInteropConstants.GetDomInfo, _ => true).SetResult(new HtmlElement());
+        JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true)
+            .SetResult(new OverlayPosition());
+
+        var rangeContexts = new List<DatePickerCellRenderContext>();
+        Func<DatePickerCellRenderContext, RenderFragment> rangeRender = context =>
+        {
+            rangeContexts.Add(context);
+            return context.OriginNode;
+        };
+
+        Render<AntDesign.RangePicker<DateTime?[]>>(
+            @<RangePicker TValue="DateTime?[]" Open CellRender="rangeRender" />);
+
+        rangeContexts.Should().Contain(context => context.Range == "start");
+        rangeContexts.Should().Contain(context => context.Range == "end");
+
+        var timeContexts = new List<DatePickerCellRenderContext>();
+        Func<DatePickerCellRenderContext, RenderFragment> timeRender = context =>
+        {
+            timeContexts.Add(context);
+            return context.OriginNode;
+        };
+
+        Render<AntDesign.DatePicker<DateTime?>>(
+            @<DatePicker TValue="DateTime?" Open ShowTime="true" Format="HH:mm:ss" CellRender="timeRender" />);
+
+        timeContexts.Should().Contain(context => context.SubType == "hour" && context.Type == DatePickerType.Date);
+        timeContexts.Should().Contain(context => context.SubType == "minute");
+        timeContexts.Should().Contain(context => context.SubType == "second");
+    }
+
+    [Fact]
     public void Min_and_max_date_disable_dates_outside_the_allowed_range()
     {
         JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);

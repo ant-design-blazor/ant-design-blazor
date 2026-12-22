@@ -93,6 +93,9 @@ namespace AntDesign
         [Parameter]
         public Func<DateTime, DateTime, RenderFragment> DateRender { get; set; }
 
+        [Parameter]
+        public Func<DatePickerCellRenderContext, RenderFragment> CellRender { get; set; }
+
         /// <summary>
         /// for Calendar.MonthFullCellRender、DatePicker.MonthCellRender
         /// </summary>
@@ -144,6 +147,7 @@ namespace AntDesign
                 { "GetIndexValue", GetIndexValue },
                 { "DisabledDate", DisabledDate },
                 { "DateRender", DateRender },
+                { "CellRender", CellRender },
                 { "MonthCellRender", MonthCellRender },
                 { "CalendarDateRender", CalendarDateRender },
                 { "CalendarMonthCellRender", CalendarMonthCellRender },
@@ -158,6 +162,33 @@ namespace AntDesign
                 { "SecondStep", Math.Max(1, SecondStep) },
                 { "ShowWeek", ShowWeek} 
             };
+
+        protected RenderFragment RenderPickerCell(DateTime current, RenderFragment originNode, string subType = null)
+        {
+            if (!IsCalendar && CellRender is not null)
+            {
+                return CellRender(new DatePickerCellRenderContext(
+                    current,
+                    DatePicker?.CurrentDate ?? DateTime.Today,
+                    IsRange ? (PickerIndex == 0 ? "start" : "end") : null,
+                    Picker,
+                    Locale,
+                    subType,
+                    originNode)) ?? originNode;
+            }
+
+            if (subType is null && Picker == DatePickerType.Date && DateRender is not null)
+            {
+                return DateRender(current, DatePicker.CurrentDate);
+            }
+
+            if (subType is null && Picker == DatePickerType.Month && MonthCellRender is not null)
+            {
+                return MonthCellRender(current);
+            }
+
+            return originNode;
+        }
 
         protected static Dictionary<DatePickerType, string> PickerTypeMap = new()
         {

@@ -11,6 +11,8 @@ namespace AntDesign.Internal
 {
     public partial class DatePickerDatetimePanel<TValue> : DatePickerPanelBase<TValue>, IAsyncDisposable
     {
+        private static RenderFragment RenderTimeCell(string text) => builder => builder.AddContent(0, text);
+
         [Parameter]
         public bool ShowToday { get; set; } = true;
 

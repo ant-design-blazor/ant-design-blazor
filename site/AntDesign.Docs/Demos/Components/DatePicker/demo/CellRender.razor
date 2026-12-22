@@ -1,19 +1,18 @@
-﻿<DatePicker TValue="DateOnly?" Picker="DatePickerType.Date" DateRender="CustomRender"/>
+﻿<DatePicker TValue="DateOnly?" Picker="DatePickerType.Date" CellRender="CustomRender"/>
 <br />
-<RangePicker TValue="DateOnly?[]" Picker="DatePickerType.Date" DateRender="CustomRender" />
+<RangePicker TValue="DateOnly?[]" Picker="DatePickerType.Date" CellRender="CustomRender" />
 
 @code
 {
-    private Func<DateTime, DateTime, RenderFragment> CustomRender = (currentViewDate, today) =>
+    private static RenderFragment CustomRender(DatePickerCellRenderContext context)
     {
-        string style = "";
-        if (currentViewDate.Day == 1)
+        if (context.Type == DatePickerType.Date && context.Current.Day == 1)
         {
-            style = "border: 1px solid #1890ff; border-radius: 50%";
+            return @<span class="date-picker-cell-render-day-one" style="color:var(--ant-color-primary);font-weight:600;text-decoration:underline" title="@(context.Range ?? "single")">
+                @context.Current.Day
+            </span>;
         }
 
-        return @<div class="ant-picker-cell-inner" style="@style">
-            @currentViewDate.Day
-        </div>;
-    };
+        return context.OriginNode;
+    }
 }

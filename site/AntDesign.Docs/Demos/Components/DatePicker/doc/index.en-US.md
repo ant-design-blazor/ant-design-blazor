@@ -43,6 +43,7 @@ The following APIs are shared by DatePicker, YearPicker, MonthPicker, RangePicke
 | className | picker className | string | '' |  |
 | DateCalendar | .NET `Calendar` instance used for panel calculations, selection, and navigation | Calendar | `CultureInfo.Calendar` |  |
 | dateRender | custom rendering function for date cells | function(currentDate: moment, today: moment) => React.ReactNode | - |  |
+| CellRender | Customize date, month, year, quarter, decade and time cells. Return `OriginNode` to preserve the default cell content. | `Func<DatePickerCellRenderContext, RenderFragment>` | - | 5.4.0 |
 | disabled | determine whether the DatePicker is disabled | boolean | false |  |
 | disabledDate | specify the date that cannot be selected | (currentDate: moment) => boolean | - |  |
 | MinDate | Earliest selectable date; whole picker periods before it are disabled. | `DateTime?` | - | 5.14.0 |
