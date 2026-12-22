@@ -17,14 +17,15 @@ Props 生成在使用 AntDesign 的项目中按需启用。在应用的 `.csproj
 </ItemGroup>
 ```
 
-也可以按组件筛选；每个组件名或完整类型名添加一个 item：
+也可以按组件筛选。多个组件名之间可以使用逗号或分号分隔，也支持完整类型名：
 
 ```xml
 <ItemGroup>
-  <AntDesignComponentProps Include="Button" />
-  <AntDesignComponentProps Include="MyApp.Components.StatusCard" />
+  <AntDesignComponentProps Include="Button;Pagination,MyApp.Components.StatusCard" />
 </ItemGroup>
 ```
+
+也可以为每个组件单独添加一个 `AntDesignComponentProps` 项。
 
 不添加 `AntDesignComponentProps` 时不会生成组件 Props。生成类型位于使用方项目的生成源代码中。例如，AntDesign 的 `Button` 对应 `AntDesign.Generated.AntDesign.ButtonProps`；命名空间为 `MyApp.Components` 的组件会生成 `AntDesign.Generated.MyApp.Components.StatusCardProps`。
 

@@ -17,14 +17,15 @@ Props generation is opt-in in the consuming project. Add an `AntDesignComponentP
 </ItemGroup>
 ```
 
-To select components, add one item for each component name or fully qualified type name:
+To select multiple components, separate their names with a comma or semicolon. Fully qualified type names are also supported:
 
 ```xml
 <ItemGroup>
-  <AntDesignComponentProps Include="Button" />
-  <AntDesignComponentProps Include="MyApp.Components.StatusCard" />
+  <AntDesignComponentProps Include="Button;Pagination,MyApp.Components.StatusCard" />
 </ItemGroup>
 ```
+
+You can also add one `AntDesignComponentProps` item per component.
 
 Without an `AntDesignComponentProps` item, the generator emits no component props. Generated types are written into the consuming project's generated source. For example, AntDesign's `Button` props are in `AntDesign.Generated.AntDesign.ButtonProps`; a component in `MyApp.Components` gets `AntDesign.Generated.MyApp.Components.StatusCardProps`.
 

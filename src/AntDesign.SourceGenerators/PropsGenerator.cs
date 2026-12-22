@@ -24,7 +24,9 @@ public sealed class PropsGenerator : ISourceGenerator
         var selectedComponents = string.IsNullOrWhiteSpace(componentFilter) ||
             string.Equals(componentFilter.Trim(), "All", System.StringComparison.OrdinalIgnoreCase)
             ? null
-            : new HashSet<string>(componentFilter.Split(',').Select(name => name.Trim()).Where(name => name.Length > 0), System.StringComparer.Ordinal);
+            : new HashSet<string>(componentFilter.Split(new[] { ',', ';' }, System.StringSplitOptions.RemoveEmptyEntries)
+                .Select(name => name.Trim())
+                .Where(name => name.Length > 0), System.StringComparer.Ordinal);
 
         if (context.SyntaxReceiver is not Receiver receiver)
         {
