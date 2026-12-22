@@ -65,7 +65,14 @@
                         @{
                             if (props.ChildContent != null)
                             {
-                                @props.ChildContent
+                                if (props.ChildContent.Value.IsT0)
+                                {
+                                    @props.ChildContent.Value.AsT0
+                                }
+                                else
+                                {
+                                    @props.ChildContent.Value.AsT1
+                                }
                             }
                             else if (text.HasValue && text.Value.IsT0)
                             {

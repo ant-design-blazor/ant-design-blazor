@@ -23,6 +23,20 @@
   </ItemGroup>
 
   <ItemGroup>
+    <AntDesignComponentProps Include="All" />
+    <CompilerVisibleProperty Include="AntDesignComponentProps" />
+    <ProjectReference Include="..\..\src\AntDesign.SourceGenerators\AntDesign.SourceGenerators.csproj"
+                      ReferenceOutputAssembly="false" />
+    <Analyzer Include="..\..\src\AntDesign.SourceGenerators\bin\$(Configuration)\netstandard2.0\AntDesign.SourceGenerators.dll" />
+  </ItemGroup>
+
+  <Target Name="_SetAntDesignComponentPropsSelection" BeforeTargets="GenerateMSBuildEditorConfigFileCore">
+    <PropertyGroup>
+      <AntDesignComponentProps>@(AntDesignComponentProps, ',')</AntDesignComponentProps>
+    </PropertyGroup>
+  </Target>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\components\AntDesign.csproj" />
     <ProjectReference Include="..\AntDesign.TestKit\AntDesign.TestKit.csproj" />
   </ItemGroup>

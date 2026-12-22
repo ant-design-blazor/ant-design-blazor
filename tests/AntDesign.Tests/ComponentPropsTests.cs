@@ -31,7 +31,7 @@ namespace AntDesign.Tests
         public void Component_props_provider_applies_an_explicit_button_shape()
         {
             var buttonProps = new ComponentProps("AntDesign.Button");
-            buttonProps.SetValue(nameof(Button.Shape), ButtonShape.Circle);
+            buttonProps.SetValue("Shape", ButtonShape.Circle);
 
             var cut = RenderComponent<ComponentPropsProvider>(parameters => parameters
                 .Add(p => p.Props, new ComponentPropsCollection(buttonProps))
@@ -49,7 +49,7 @@ namespace AntDesign.Tests
         public void Component_props_provider_applies_an_inherited_parameter()
         {
             var cut = RenderComponent<ComponentPropsProvider>(parameters => parameters
-                .Add(p => p.Props, new ComponentPropsCollection(new InputProps<string> { Class = "inherited-class" }))
+                .Add(p => p.Props, new ComponentPropsCollection(new AntDesign.Generated.AntDesign.InputProps<string> { Class = "inherited-class" }))
                 .Add(p => p.ChildContent, builder =>
                 {
                     builder.OpenComponent<AntDesign.Input<string>>(0);
