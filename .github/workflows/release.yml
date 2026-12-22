@@ -51,7 +51,7 @@ jobs:
 
           mkdir -p preview-nupkgs publish
           dotnet pack site/AntDesign.Docs.MCP/AntDesign.Docs.MCP.csproj -c Release -o preview-nupkgs -p:PackageVersion=0.0.0-test
-          unzip -l preview-nupkgs/*.nupkg | grep -q 'data/.*\.json' || { echo "MCP package is missing generated data files" >&2; exit 1; }
+          unzip -l preview-nupkgs/AntDesign.Docs.MCP.0.0.0-test.nupkg | grep -q 'data/.*\.json' || { echo "MCP package is missing generated data files" >&2; exit 1; }
 
           dotnet pack components/AntDesign.csproj -c Release --no-build -o publish -p:PackageVersion=$VERSION -p:ContinuousIntegrationBuild=true
           dotnet pack src/AntDesign.Extensions.Localization/AntDesign.Extensions.Localization.csproj -c Release --no-build -o publish -p:PackageVersion=$VERSION -p:ContinuousIntegrationBuild=true
