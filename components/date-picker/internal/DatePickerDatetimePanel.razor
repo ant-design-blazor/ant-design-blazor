@@ -205,7 +205,7 @@
 
         @if (IsShowTime || Picker == DatePickerType.Time)
         {
-          @if (ShowNow)
+          @if (ShouldShowNow)
           {
             <button type="button" class="@(PrefixCls)-now" @onclick="OnNowClick">@Locale.Lang.Now</button>
           }

@@ -54,6 +54,7 @@ The following APIs are shared by DatePicker, YearPicker, MonthPicker, RangePicke
 | mode（TODO） | picker panel mode（[Cannot select year or month anymore?](/docs/react/faq#When-set-mode-to-DatePicker/RangePicker,-cannot-select-year-or-month-anymore?) | `time` \| `date` \| `month` \| `year` \| `decade` | - |  |
 | open | open state of picker | boolean | - |  |
 | NeedConfirm | Require clicking OK to apply the selected date | boolean | false |  |
+| ShowNow | Show the quick action for the current date/time; when omitted, the existing `ShowToday` default is preserved. | `bool?` | `ShowToday` | 4.4.0 |
 | Order | Automatically sort selected values for multiple and range pickers (5.14.0). | `bool` | true | 5.14.0 |
 | picker | Set picker type | `date` \| `week` \| `month` \| `quarter` (4.1.0) \| `year` | `date` |  |
 | placeholder | placeholder of date input | string\|RangePicker\[] | - |  |

@@ -41,7 +41,7 @@
                 };
 
     Dictionary<string, object> dateAttributes = new Dictionary<string, object>(attributes);
-    dateAttributes.Add("ShowToday", DatePicker.ShowToday && !separateConfirmFooter);
+    dateAttributes.Add("ShowToday", DatePicker.ResolvedShowNow && !separateConfirmFooter);
     dateAttributes.Add("ShowWeek", DatePicker.ShowWeek);
 
     Dictionary<string, object> dateTimeAttributes = new Dictionary<string, object>(dateAttributes);
@@ -58,6 +58,7 @@
     dateTimeAttributes.Add("ClassNames", DatePicker.ClassNames);
     dateTimeAttributes.Add("Styles", DatePicker.Styles);
     dateTimeAttributes.Add("IsShowTime", DatePicker.IsShowTime);
+    dateTimeAttributes.Add("ShowNow", DatePicker.ShowNow);
 }
 
 <CascadingValue Value=@DatePicker>

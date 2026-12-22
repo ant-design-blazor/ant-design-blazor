@@ -34,7 +34,7 @@
                                     <div class="@(PrefixCls)-footer-extra">@RenderExtraFooter</div>
                                 }
                                 <div class="@(PrefixCls)-ranges">
-                                    @if (ShowToday && Picker == DatePickerType.Date)
+                                    @if (ResolvedShowNow && Picker == DatePickerType.Date)
                                     {
                                         <button type="button" class="@(PrefixCls)-now" disabled="@IsDisabledDate(DateTime.Now)"
                                                 @onclick="OnNowClick">@Locale.Lang.Today</button>

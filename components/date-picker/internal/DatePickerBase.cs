@@ -188,6 +188,13 @@ namespace AntDesign
         [Parameter]
         public bool ShowToday { get; set; } = true;
 
+        /// <summary>Show the quick action that selects the current date or time.</summary>
+        [Parameter]
+        [PublicApi("4.4.0")]
+        public bool? ShowNow { get; set; }
+
+        internal bool ResolvedShowNow => ShowNow ?? ShowToday;
+
         /// <summary>
         /// The earliest selectable date. Dates before this value are disabled and the calendar cannot navigate to periods entirely before it.
         /// </summary>

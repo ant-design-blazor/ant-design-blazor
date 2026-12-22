@@ -59,6 +59,7 @@ cover: https://gw.alipayobjects.com/zos/alicdn/RT_USzA48/DatePicker.svg
 | mode（TODO） | 日期面板的状态（[设置后无法选择年份/月份？](/docs/react/faq#当我指定了-DatePicker/RangePicker-的-mode-属性后，点击后无法选择年份/月份？)） | `time` \| `date` \| `month` \| `year` \| `decade` | - |  |
 | open | 控制弹层是否展开 | boolean | - |  |
 | NeedConfirm | 需要点击确认按钮后才应用选择的日期 | boolean | false |  |
+| ShowNow | 显示选择当前日期/时间的快捷操作；未设置时沿用现有 `ShowToday` 默认行为。 | `bool?` | `ShowToday` | 4.4.0 |
 | Order | 多选和范围选择时是否自动对值排序（5.14.0）。 | `bool` | true | 5.14.0 |
 | picker | 设置选择器类型 | `date` \| `week` \| `month` \| `quarter` (4.1.0) \| `year` | `date` |  |
 | placeholder | 输入框提示文字 | string\|RangePicker\[] | - |  |

@@ -55,6 +55,34 @@
     }
 
     [Fact]
+    public void Show_now_false_hides_the_date_quick_action()
+    {
+        JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
+        JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true)
+            .SetResult(new OverlayPosition());
+
+        var cut = Render<AntDesign.DatePicker<DateTime?>>(
+            @<DatePicker TValue="DateTime?" Open ShowNow="false" />);
+
+        cut.FindAll(".ant-picker-now-btn").Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Show_now_true_displays_the_quick_action_for_a_range_with_time()
+    {
+        JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
+        JSInterop.SetupVoid(JSInteropConstants.Focus, _ => true).SetVoidResult();
+        JSInterop.Setup<HtmlElement>(JSInteropConstants.GetDomInfo, _ => true).SetResult(new HtmlElement());
+        JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true)
+            .SetResult(new OverlayPosition());
+
+        var cut = Render<RangePicker<DateTime?[]>>(
+            @<RangePicker TValue="DateTime?[]" Open ShowTime="true" ShowNow="true" />);
+
+        cut.FindAll(".ant-picker-now").Should().NotBeEmpty();
+    }
+
+    [Fact]
     public void Min_and_max_date_disable_dates_outside_the_allowed_range()
     {
         JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);

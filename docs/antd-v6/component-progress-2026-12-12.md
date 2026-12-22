@@ -218,6 +218,13 @@
 
 两种语言各 72 个组件，示例数按唯一示例 id 计数，含语义示例。API 列仅表示首屏锚点，Token 列按表格实际行数统计。上述四列的中英文结果一致。节点命中和固定高亮为英文浏览器记录（六个选择器、四个输入及浮层组件、Image、FloatButton、Carousel、Tag、Tour、Transfer、Menu、Tabs、Slider、Drawer、Modal、Spin、InputNumber、Skeleton、Splitter 和 Typography 包含双语条件状态复测），分母分别是预览中列出的节点数和抽测的预览数。多个预览重复使用同一节点时分别统计。未命中列出节点名，需切换状态或打开浮层进一步验证。表中 — 表示上游未要求独立预览。所有组件仍需完整 API、主题与视觉验收。
 
+## 2026-12-22 Cascader、语义预览检查与 DatePicker ShowNow
+
+- Cascader 默认 popup 宽度对齐 React 6.7.3 `popupMatchSelectWidth=false`：按全部列内容定宽并保证不小于触发器；显式 true、数值和嵌套 ConfigProvider 覆盖有回归测试。Cascader 定向测试 22/22，语义浏览器复测通过；已推送提交 `fe6274197`。
+- Semantic DOM 预览恢复稳定的内容列/item marker 类，供页面样式和验收器定位；语义验收器接受 light/default 主题属性的 `null` 表示，并容许 Modal 间距中的正常行内空白。英文 light 矩阵其余已运行组件均无错误；Upload 在连续全量导航时等待 WASM 接管超时，随后以独立浏览器重跑通过，验证 4 个语义节点、固定高亮和取消恢复。该轮未覆盖完整暗色/紧凑/RTL 矩阵。
+- 对照 React 6.7.3 补充公共 `ShowNow` 参数（4.4.0），通过共享日期基类控制纯日期的当前日期快捷项和日期/时间面板的 Now 操作；参数省略时保留 Blazor `ShowToday` 与现有范围默认行为。同步 React `Customize Panel` demo 的 `ShowNow=false`；5945 浏览器中实际打开该示例，确认自定义面板交互渲染且无页面异常。新增关闭日期快捷项、为带时间范围显式开启 Now 两项测试。DatePicker/RangePicker 定向测试 108/108 通过；.NET 11 文档 WebApp 增量构建 0 错误（45 条已有警告）。中英文 API 文档已更新，StyleGen 确认 `showNow` 映射为 `ShowNow`；生成清单未定位项从 350 降至 348，DatePicker 从 25 降至 24、TimePicker 从 8 降至 7（Cascader 参数同时消除一项）。
+- 后续继续按所有者核对 Form、Upload、Table 等高候选组件；完整 API 行为、四种主题、RTL、视觉矩阵和干净构建仍未完成，本阶段目标保持进行中。
+
 | 组件 | 示例数 | API | 预览节点命中 | 固定高亮抽测 | 组件 Token | 全局 Token | 后续复核 |
 | --- | ---: | --- | ---: | ---: | ---: | ---: | --- |
 | Affix | 6 | 有 | — | — | 0 | 0 | 逐例核对交互和样式 |

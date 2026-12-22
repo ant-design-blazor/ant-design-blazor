@@ -77,8 +77,11 @@ namespace AntDesign.Internal
         [Parameter]
         public EventCallback<bool> OnOpenChange { get; set; }
 
+        [Parameter]
+        public bool? ShowNow { get; set; }
+
         private bool ShowFooter => RenderExtraFooter != null || ShowRanges || ShowToday;
-        private bool ShowNow => !IsRange && (Ranges is null || Ranges.Count == 0) || Picker == DatePickerType.Time;
+        private bool ShouldShowNow => ShowNow ?? ((!IsRange && (Ranges is null || Ranges.Count == 0)) || Picker == DatePickerType.Time);
         private bool ShowRanges => IsShowTime || Picker == DatePickerType.Time || Ranges != null;
 
         private Dictionary<int, ElementReference> _hours = new();
