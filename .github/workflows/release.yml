@@ -6,7 +6,7 @@ on:
       - "*"
 
 jobs:
-  build-and-pack:
+  build:
     runs-on: ubuntu-latest
     if: github.repository_owner == 'ant-design-blazor'
     permissions:
@@ -32,12 +32,8 @@ jobs:
         with:
           node-version: "18.x"
 
-      - name: Build and pack release packages
-        id: pack
+      - name: Build and prepare release inputs
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          echo "Publishing version: ${VERSION}"
-
           npm ci
           dotnet restore
           dotnet build src/AntDesign.SourceGenerators/AntDesign.SourceGenerators.csproj -c Release --no-restore
@@ -49,7 +45,51 @@ jobs:
           dotnet run -c Release --no-build -f net11.0 --project site/AntDesign.Docs.Build.CLI/AntDesign.Docs.Build.CLI.csproj menu2json site/AntDesign.Docs/Demos site/AntDesign.Docs/wwwroot/docs site/AntDesign.Docs.MCP/data
           dotnet run -c Release --no-build -f net11.0 --project site/AntDesign.Docs.Build.CLI/AntDesign.Docs.Build.CLI.csproj docs2html site/AntDesign.Docs/wwwroot/docs site/AntDesign.Docs.MCP/data
 
+          mkdir -p build-artifacts/components/bin build-artifacts/src/AntDesign.SourceGenerators/bin build-artifacts/src/AntDesign.Extensions.Localization/bin build-artifacts/tests/AntDesign.TestKit/bin build-artifacts/site/AntDesign.Docs.MCP
+          cp -a components/bin/Release build-artifacts/components/bin/
+          cp -a src/AntDesign.SourceGenerators/bin/Release build-artifacts/src/AntDesign.SourceGenerators/bin/
+          cp -a src/AntDesign.Extensions.Localization/bin/Release build-artifacts/src/AntDesign.Extensions.Localization/bin/
+          cp -a tests/AntDesign.TestKit/bin/Release build-artifacts/tests/AntDesign.TestKit/bin/
+          cp -a site/AntDesign.Docs.MCP/data build-artifacts/site/AntDesign.Docs.MCP/
+
+      - name: Upload build outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-build-outputs
+          path: build-artifacts/
+          if-no-files-found: error
+          retention-days: 5
+
+  pack:
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.repository_owner == 'ant-design-blazor'
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Download build outputs
+        uses: actions/download-artifact@v4
+        with:
+          name: release-build-outputs
+          path: build-artifacts
+
+      - name: Restore package projects
+        run: dotnet restore AntDesign.sln
+
+      - name: Pack release packages
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          cp -a build-artifacts/. .
           mkdir -p preview-nupkgs publish
+
           dotnet pack site/AntDesign.Docs.MCP/AntDesign.Docs.MCP.csproj -c Release -o preview-nupkgs -p:PackageVersion=0.0.0-test
           unzip -l preview-nupkgs/AntDesign.Docs.MCP.0.0.0-test.nupkg | grep -q 'data/.*\.json' || { echo "MCP package is missing generated data files" >&2; exit 1; }
 
@@ -68,7 +108,7 @@ jobs:
 
   publish:
     runs-on: ubuntu-latest
-    needs: build-and-pack
+    needs: pack
     if: github.repository_owner == 'ant-design-blazor'
     permissions:
       contents: read
