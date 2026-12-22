@@ -14,7 +14,7 @@ AntDesign.Docs.MCP provides tools for AI coding to query component documentation
 
 ### Configuration
 
-Add the following to your editor's MCP configuration. Note: `dnx` requires .NET 10+.
+Add the following to your editor's MCP configuration. Note: `dnx` requires the .NET 10 SDK or later.
 
 ```json
 {
@@ -23,9 +23,7 @@ Add the following to your editor's MCP configuration. Note: `dnx` requires .NET 
       "type": "stdio",
       "command": "dnx",
       "args": [
-        "AntDesign.Docs.MCP@0.1.0",
-        "--add-source",
-        "${workspaceFolder}/nupkgs",
+        "AntDesign.Docs.MCP",
         "--yes"
       ]
     }
@@ -33,10 +31,10 @@ Add the following to your editor's MCP configuration. Note: `dnx` requires .NET 
 }
 ```
 
-If your environment does not have .NET 10 installed, you can install the dotnet tool first and use the dotnet tool configuration:
+Alternatively, install it as a global dotnet tool and use the dotnet tool configuration:
 
 ```bash
-dotnet tool install -g antdesign-docs-mcp
+dotnet tool install -g AntDesign.Docs.MCP
 ```
 
 ```json
@@ -44,12 +42,8 @@ dotnet tool install -g antdesign-docs-mcp
   "servers": {
     "AntDesign.Docs.MCP (dotnet tool)": {
       "type": "stdio",
-      "command": "dotnet",
-      "args": [
-        "tool",
-        "run",
-        "antdesign-docs-mcp"
-      ]
+      "command": "antdesign-docs-mcp",
+      "args": []
     }
   }
 }

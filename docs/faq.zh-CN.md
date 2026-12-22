@@ -19,7 +19,7 @@ title: 常见问题
 
 ### 如何修改 Ant Design 的默认主题？
 
-可以参考[定制主题](https://ant.design/docs/react/customize-theme)。
+可以参考[定制主题](docs/customize-theme)。
 
 ### 如何添加 `data-testid`、`aria-describedby` 等 HTML 属性？
 
@@ -62,7 +62,7 @@ DOM 组件从 `AntDomComponentBase` 继承统一的 `AdditionalAttributes` 捕�
 
 ### 为什么修改组件传入的对象或数组属性组件不会更新？
 
-Blazor 内部会对 Parameters 进行浅比较实现性能优化。当状态变更，你总是应该传递一个新的对象。具体请参考 [Blazor 的文档](https://docs.microsoft.com/zh-cn/aspnet/core/blazor/components/lifecycle?view=aspnetcore-3.1&WT.mc_id=DT-MVP-5003987#after-parameters-are-set-onparameterssetasync)
+Blazor 内部会对 Parameters 进行浅比较实现性能优化。当状态变更，你总是应该传递一个新的对象。具体请参考 [Blazor 的文档](https://learn.microsoft.com/zh-cn/aspnet/core/blazor/components/lifecycle?WT.mc_id=DT-MVP-5003987#after-parameters-are-set-onparameterssetasync)
 
 ### 当我设置了 `Input`/`Select` 等的 `value` 时它就无法修改了。
 
@@ -70,11 +70,11 @@ Blazor 内部会对 Parameters 进行浅比较实现性能优化。当状态变�
 
 ### 多个组件放一排时没有垂直对齐怎么办？
 
-尝试使用 [Space](https://antblazor.com/components/space) 组件来使他们对齐。
+尝试使用 [Space](https://antblazor.com/zh-CN/components/space) 组件来使他们对齐。
 
 ### AntDesign 覆盖了我的全局样式！
 
-是的，antd 在设计的时候就是用来开发一个完整的应用的，为了方便，我们覆盖了一些全局样式，现在还不能移除，想要了解更多请追踪 [这个 issue](https://github.com/ant-design/ant-design/issues/4331)，或者参考这个教程 [How to avoid modifying global styles?](/docs/react/customize-theme#How-to-avoid-modifying-global-styles)
+是的，antd 在设计的时候就是用来开发一个完整的应用的，为了方便，我们覆盖了一些全局样式，现在还不能移除，想要了解更多请追踪 [这个 issue](https://github.com/ant-design/ant-design/issues/4331)。
 
 ### AntDesign 在移动端体验不佳。
 

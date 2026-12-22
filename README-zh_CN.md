@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://yangshunjie.com/ant-design-blazor/">
+  <a href="https://antblazor.com/">
       <img src="https://raw.githubusercontent.com/ant-design-blazor/ant-design-blazor/master/logo.svg?sanitize=true">
   </a>
 </p>
@@ -32,7 +32,7 @@
 - 💕 支持基于 WebAssembly 的前端和基于 SignalR 的服务端 UI 即时交互。
 - 🎨 支持渐进式 Web 应用（PWA）
 - 🛡 使用 C# 构建，多范式静态语言带来高效的开发体验。
-- ⚙️ 支持 .NET Core 3.1 以上所有版本，可直接引用丰富的 .NET 类库。
+- ⚙️ 支持 .NET 10 / .NET 11，可直接引用丰富的 .NET 类库。
 - 🌍 数十个国际化语言支持。
 - 💴 基于 MIT 开源协议，.NET 基金会项目，商业应用免费。
 
@@ -41,40 +41,30 @@
 WebAssembly 静态托管页面示例
 
 - [文档站点](https://antblazor.com/)
-- [企业级仪表板](https://pro.antblazor.com/)
 
 ## 🖥 支持环境
 
-- 支持 .NET Core 3.1 / .NET 5 / .NET 6 / .NET 7 / .NET 8 / .NET 9。
+- 支持 .NET 10 / .NET 11。包中仍包含面向更早版本（最低 .NET Core 3.1）的构建，但这些运行时已停止官方支持。
 - 支持 WebAssembly 静态文件部署。
-- 支持主流 4 款现代浏览器，以及 Internet Explorer 11+（限 [Blazor Server](https://docs.microsoft.com/en-us/aspnet/core/blazor/supported-platforms?view=aspnetcore-3.1&WT.mc_id=DT-MVP-5003987)）。
-- 支持 [.NET MAUI](https://dotnet.microsoft.com/zh-cn/apps/maui?WT.mc_id=DT-MVP-5003987)、[WPF](https://docs.microsoft.com/en-us/aspnet/core/blazor/hybrid/tutorials/wpf?view=aspnetcore-6.0&WT.mc_id=DT-MVP-5003987)、[Windows Forms](https://docs.microsoft.com/en-us/aspnet/core/blazor/hybrid/tutorials/windows-forms?view=aspnetcore-6.0) 等 Blazor 混合客户端环境中。
-- 支持 [Electron](http://electron.atom.io/) 等基于 Web 标准的环境上。
-
-> 由于 [WebAssembly](https://webassembly.org) 的限制，Blazor WebAssembly 不支持 IE 浏览器，但 Blazor Server 支持 IE 11†。 详见[官网说明](https://docs.microsoft.com/en-us/aspnet/core/blazor/supported-platforms?view=aspnetcore-3.1&WT.mc_id=DT-MVP-5003987)。
-
-> 从 .NET 5 开始，Blazor 不再官方支持 IE 11。详见 [Blazor: Updated browser support](https://docs.microsoft.com/en-us/dotnet/core/compatibility/aspnet-core/5.0/blazor-browser-support-updated)。社区项目 [Blazor.Polyfill](https://github.com/Daddoon/Blazor.Polyfill) 提供了非官方支持。
+- 支持所有主流浏览器的当前版本，详见 [Blazor 支持的平台](https://learn.microsoft.com/zh-cn/aspnet/core/blazor/supported-platforms?WT.mc_id=DT-MVP-5003987)。
+- 支持 [.NET MAUI](https://dotnet.microsoft.com/zh-cn/apps/maui?WT.mc_id=DT-MVP-5003987)、[WPF](https://learn.microsoft.com/zh-cn/aspnet/core/blazor/hybrid/tutorials/wpf?WT.mc_id=DT-MVP-5003987)、[Windows Forms](https://learn.microsoft.com/zh-cn/aspnet/core/blazor/hybrid/tutorials/windows-forms?WT.mc_id=DT-MVP-5003987) 等 Blazor 混合客户端环境。
+- 支持 [Electron](https://www.electronjs.org/) 等基于 Web 标准的环境。
 
 ## 💿 当前版本
 
 - 正式发布： [![AntDesign](https://img.shields.io/nuget/v/AntDesign.svg?color=red&style=flat-square)](https://www.nuget.org/packages/AntDesign/)
-- 每日构建: [![AntDesign](https://img.shields.io/myget/ant-design-blazor/vpre/AntDesign?style=flat-square)](https://www.myget.org/feed/ant-design-blazor/package/nuget/AntDesign)
-
-  _[了解如何安装每日构建版本](docs/nightly-build.zh-CN.md)_
 
 ## 🎨 设计规范
 
-与 Ant Design 设计规范定期同步，你可以在线查看[同步日志](https://github.com/ant-design-blazor/ant-design-blazor/actions?query=workflow%3A%22Style+sync+Bot%22)。
+1.x 版本遵循 Ant Design 4.x 设计规范，因此你可以直接使用 antd 4.x 的自定义主题样式。
 
-因此，你可以直接使用在 Ant Design 中的自定义主题样式。
-
-**在 1.0 版本发布之前，我们将只同步 antd 4.x 的样式。**
+Ant Design v5 的样式可通过 [2.0 预览版](docs/2-0-preview.zh-CN.md)体验。
 
 ## 📦 安装
 
 ### 先决条件
 
-- 先安装 [.NET Core SDK](https://dotnet.microsoft.com/download/dotnet-core/3.1?WT.mc_id=DT-MVP-5003987) 3.1 以上版本，推荐 .NET 8。
+- 先安装 [.NET SDK](https://dotnet.microsoft.com/download?WT.mc_id=DT-MVP-5003987) 10.0 或更高版本。
 
 ### 选择一：从模板创建一个新项目 [![Pro 模板](https://img.shields.io/nuget/v/AntDesign.Templates?color=%23512bd4&label=Pro%20模板&style=flat-square)](https://github.com/ant-design-blazor/ant-design-pro-blazor)
 
@@ -85,7 +75,7 @@ WebAssembly 静态托管页面示例
 - 安装模板
 
   ```bash
-  $ dotnet new --install AntDesign.Templates
+  $ dotnet new install AntDesign.Templates
   ```
 
 - 从模板创建 Ant Design Blazor Pro 项目
@@ -132,8 +122,8 @@ WebAssembly 静态托管页面示例
 - 适当的位置引入 CSS 和 JS 文件。WebApp 项目在App.razor 中引入，WebAssembly 项目在 index.html 中引入
 
   ```html
-    <link href="_content/AntDesign/css/ant-design-blazor.css"   rel="stylesheet">
-    < src="_content/AntDesign/js/ant-design-blazor.js"></ script>
+    <link href="_content/AntDesign/css/ant-design-blazor.css" rel="stylesheet">
+    <script src="_content/AntDesign/js/ant-design-blazor.js"></script>
   ```
 
 - 为了动态地显示弹出组件，需要在 `App.razor` 中添加一个 `<AntContainer />` 组件。
@@ -165,20 +155,12 @@ WebAssembly 静态托管页面示例
 - 最后就可以在`.razor`组件中引用啦！
 
   ```razor
-  <Button Type="primary">Hello World!</Button>
+  <Button Type="@ButtonType.Primary">Hello World!</Button>
   ```
 
 ## 🔨  开发
 
-### Gitpod
-
-点击下方按钮，免费创建一个新的工作区用于开发。
-
-[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/#https://github.com/ant-design-blazor/ant-design-blazor)
-
-### 本地
-
-- 先安装 [.NET Core SDK](https://dotnet.microsoft.com/download/dotnet/9.0?WT.mc_id=DT-MVP-5003987) 9.0.100 以上版本
+- 先安装 [.NET SDK](https://dotnet.microsoft.com/download/dotnet/11.0?WT.mc_id=DT-MVP-5003987) 11.0.100 或更高版本
 - 安装 Node.js（只用于样式文件和互操作所需 TS 文件的构建）
 - 克隆到本地开发
 
@@ -192,26 +174,24 @@ WebAssembly 静态托管页面示例
 
 - 打开浏览器访问 https://localhost:5001 ，详情参考[本地开发文档](https://github.com/ant-design-blazor/ant-design-blazor/wiki)。
 
-  > 推荐使用 Visual Studio 2022 开发。
+  > 推荐使用 Visual Studio 2026（18.12 或更高版本）开发。
 
 ## 🔗 链接
 
 - [文档主页](https://antblazor.com)
 - [Ant Design Blazor 商业应用调查](https://wj.qq.com/s2/10306537/c332/)
-- [Blazor 官方文档](https://docs.microsoft.com/zh-cn/aspnet/core/blazor/?WT.mc_id=DT-MVP-5003987)
-- [MS Learn 平台 Blazor 教程](https://docs.microsoft.com/zh-cn/learn/modules/build-blazor-webassembly-visual-studio-code/?WT.mc_id=DT-MVP-5003987)
+- [Blazor 官方文档](https://learn.microsoft.com/zh-cn/aspnet/core/blazor/?WT.mc_id=DT-MVP-5003987)
+- [MS Learn 平台 Blazor 教程](https://learn.microsoft.com/zh-cn/training/modules/build-your-first-blazor-web-app/?WT.mc_id=DT-MVP-5003987)
 
 ## 🗺 开发路线
 
-查看[这个 issue](https://github.com/ant-design-blazor/ant-design-blazor/issues/21) 来了解我们在 1.0 版本的开发计划。
-
-另外也可以关注这个 [issue](https://github.com/ant-design-blazor/ant-design-blazor/issues/2870) 了解我们关于将来对 antd 5.0 适配的讨论和最新进展。
+可以关注这个 [issue](https://github.com/ant-design-blazor/ant-design-blazor/issues/4146) 了解 2.0 版本（Ant Design v5 样式）的最新进展。
 
 ## 🤝 如何贡献
 
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](https://github.com/ant-design-blazor/ant-design-blazor/pulls)
 
-如果你希望参与贡献，欢迎 [Pull Request](https://github.com/ant-design-blazor/ant-design-blazor/pulls)，或给我们 [报告 Bug](https://github.com/ant-design-blazor/ant-design-blazor/issues/new) 。
+如果你希望参与贡献，欢迎 [Pull Request](https://github.com/ant-design-blazor/ant-design-blazor/pulls)，或给我们 [报告 Bug](https://github.com/ant-design-blazor/ant-design-blazor/issues/new/choose) 。
 
 ## 💕 支持本项目
 

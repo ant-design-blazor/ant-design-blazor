@@ -6475,7 +6475,7 @@ No style当为true时，它用作纯字段控件
     </member>
     <member name="P:AntDesign.Icon.Rotate">
       <summary v="4eYRAl" i="0">
-旋转n度-在IE9中不起作用
+旋转n度
 </summary>
       <default value="0" />
     </member>
@@ -11546,21 +11546,18 @@ treeNode是否填充剩余的水平空间
       <summary v="3n9ogc" i="0">
 在开始整体上传之前将执行的钩子函数。
 如果返回false，将停止上传。
-警告: ie9不支持此功能。
 </summary>
     </member>
     <member name="P:AntDesign.Upload.BeforeAllUploadAsync">
       <summary v="3n9ogc" i="0">
 在开始整体上传之前将执行的钩子函数。
 如果返回false，将停止上传。
-警告: ie9不支持此功能。
 </summary>
     </member>
     <member name="P:AntDesign.Upload.BeforeUpload">
       <summary v="4MR3Id" i="0">
 将在上传每个文件之前执行的函数。
 如果返回false，将停止上传。
-警告: ie9不支持此功能。
 </summary>
     </member>
     <member name="P:AntDesign.Upload.ChildContent">
@@ -11607,7 +11604,7 @@ treeNode是否填充剩余的水平空间
     </member>
     <member name="P:AntDesign.Upload.Headers">
       <summary v="Mg2sA" i="0">
-设置请求标头，在ie10以上有效。
+设置请求标头。
 </summary>
     </member>
     <member name="P:AntDesign.Upload.ListType">
@@ -11628,7 +11625,7 @@ UI文本的区域设置
     </member>
     <member name="P:AntDesign.Upload.Multiple">
       <summary v="2Ow28w" i="0">
-是否支持选定的多个文件。支持IE10。
+是否支持选定的多个文件。
 当设置为true时，将允许按住Ctrl键选择多个文件
 </summary>
     </member>

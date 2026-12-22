@@ -1,6 +1,6 @@
-# Contributing to Ant Design
+# Contributing to Ant Design Blazor
 
-Want to contribute to Ant Design? There are a few things you need to know.
+Want to contribute to Ant Design Blazor? There are a few things you need to know.
 
 We wrote a **[contribution guide](https://antblazor.com/en-US/docs/contributing)** to help you get started.
 

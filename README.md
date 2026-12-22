@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://yangshunjie.com/ant-design-blazor/">
+  <a href="https://antblazor.com/">
     <img src="https://raw.githubusercontent.com/ant-design-blazor/ant-design-blazor/master/logo.svg?sanitize=true">
   </a>
 </p>
@@ -40,40 +40,30 @@ English | [简体中文](README-zh_CN.md)
 WebAssembly static hosting on:
 
 - [Document site](https://antblazor.com/)
-- [Enterprise system dashboard](https://pro.antblazor.com/)
 
 ## 🖥 Environment Support
 
-- Supports .NET Core 3.1 / .NET 5 / .NET 6 / .Net 7 / .NET 8 / .NET 9 .
+- Supports .NET 10 / .NET 11. The package still includes builds for earlier versions, back to .NET Core 3.1, but those runtimes are out of support.
 - Supports WebAssembly static file deployment.
-- Supports 4 major browsers engines, and Internet Explorer 11+ ([Blazor Server](https://docs.microsoft.com/en-us/aspnet/core/blazor/supported-platforms?view=aspnetcore-6.0&WT.mc_id=DT-MVP-5003987) only)
-- Supports [.NET MAUI](https://dotnet.microsoft.com/zh-cn/apps/maui?WT.mc_id=DT-MVP-5003987) / [WPF](https://docs.microsoft.com/en-us/aspnet/core/blazor/hybrid/tutorials/wpf?view=aspnetcore-6.0&WT.mc_id=DT-MVP-5003987) / [Windows Forms](https://docs.microsoft.com/en-us/aspnet/core/blazor/hybrid/tutorials/windows-forms?view=aspnetcore-6.0) and other Blazor Hybrid workloads.
-- Supports [Electron](http://electron.atom.io/) and other Web standards-based environments.
-
-> Due to [WebAssembly](https://webassembly.org) restriction, Blazor WebAssembly doesn't support IE browser, but Blazor Server supports IE 11† with additional polyfills. See [official documentation](https://docs.microsoft.com/en-us/aspnet/core/blazor/supported-platforms?view=aspnetcore-3.1&WT.mc_id=DT-MVP-5003987).
-
-> From .NET 5, IE 11 is no longer officially supported. See [Blazor: Updated browser support](https://docs.microsoft.com/en-us/dotnet/core/compatibility/aspnet-core/5.0/blazor-browser-support-updated). Unofficial support is provided by [Blazor.Polyfill](https://github.com/Daddoon/Blazor.Polyfill) community project.
+- Supports the current versions of all major browsers. See [Blazor supported platforms](https://learn.microsoft.com/en-us/aspnet/core/blazor/supported-platforms?WT.mc_id=DT-MVP-5003987).
+- Supports [.NET MAUI](https://dotnet.microsoft.com/en-us/apps/maui?WT.mc_id=DT-MVP-5003987) / [WPF](https://learn.microsoft.com/en-us/aspnet/core/blazor/hybrid/tutorials/wpf?WT.mc_id=DT-MVP-5003987) / [Windows Forms](https://learn.microsoft.com/en-us/aspnet/core/blazor/hybrid/tutorials/windows-forms?WT.mc_id=DT-MVP-5003987) and other Blazor Hybrid workloads.
+- Supports [Electron](https://www.electronjs.org/) and other Web standards-based environments.
 
 ## 💿 Current Version
 
 - Release: [![AntDesign](https://img.shields.io/nuget/v/AntDesign.svg?color=red&style=flat-square)](https://www.nuget.org/packages/AntDesign/)
-- Nightly: [![AntDesign](https://img.shields.io/myget/ant-design-blazor/vpre/AntDesign?style=flat-square)](https://www.myget.org/feed/ant-design-blazor/package/nuget/AntDesign)
-
-  _[Download our latest nightly builds](docs/nightly-build.en-US.md)_
 
 ## 🎨 Design Specification
 
-Regularly synchronize with Official Ant Design specifications, you can check the [sync logs](https://github.com/ant-design-blazor/ant-design-blazor/actions?query=workflow%3A%22Style+sync+Bot%22) online.
+The 1.x releases follow the Ant Design 4.x specification, so you can use the custom theme styles of antd 4.x directly.
 
-Therefore, you can use the custom theme styles of Ant Design directly.
-
-**Before the 1.0 release, we will only sync antd 4.x styles.**
+The Ant Design v5 styles are available in the [2.0 preview](docs/2-0-preview.en-US.md).
 
 ## 📦 Installation Guide
 
 ### Prerequirement
 
-- Install [.NET Core SDK](https://dotnet.microsoft.com/download/dotnet-core/3.1?WT.mc_id=DT-MVP-5003987) 3.1.300 or later, .NET 8 is even better.
+- Install the [.NET SDK](https://dotnet.microsoft.com/download?WT.mc_id=DT-MVP-5003987) 10.0 or later.
 
 ### Option 1: Create a new project from the dotnet new template [![AntDesign.Templates](https://img.shields.io/nuget/v/AntDesign.Templates?color=%23512bd4&label=Templates&style=flat-square)](https://github.com/ant-design-blazor/ant-design-pro-blazor)
 
@@ -84,7 +74,7 @@ We have provided the `dotnet new` template to create a [Boilerplate](https://git
 - Install the template
 
   ```bash
-  $ dotnet new --install AntDesign.Templates
+  $ dotnet new install AntDesign.Templates
   ```
 
 - Create the Boilerplate project with the template
@@ -169,15 +159,7 @@ Options for the template：
 
 ## 🔨 Development
 
-### Gitpod
-
-Click the button below to start a new workspace for development for free.
-
-[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/#https://github.com/ant-design-blazor/ant-design-blazor)
-
-### Local
-
-- Install [.NET Core SDK](https://dotnet.microsoft.com/download/dotnet/9.0?WT.mc_id=DT-MVP-5003987) 9.0.100 or later.
+- Install the [.NET SDK](https://dotnet.microsoft.com/download/dotnet/11.0?WT.mc_id=DT-MVP-5003987) 11.0.100 or later.
 - Install Node.js (only for building style files and interoperable TypeScript files)
 - Clone to local development
 
@@ -191,25 +173,23 @@ Click the button below to start a new workspace for development for free.
 
 - Visit https://localhost:5001 in your supported browser and check [local development documentation](https://github.com/ant-design-blazor/ant-design-blazor/wiki) for details.
 
-  > Visual Studio 2022 is recommended for development.
+  > Visual Studio 2026 (18.12 or later) is recommended for development.
 
 ## 🔗 Links
 
 - [Ant Design Blazor Documentation](https://antblazor.com)
-- [Official Blazor Documentation](https://docs.microsoft.com/en-us/aspnet/core/blazor/?WT.mc_id=DT-MVP-5003987)
-- [MS Learn for Blazor Tutorial](https://docs.microsoft.com/en-us/learn/modules/build-blazor-webassembly-visual-studio-code/?WT.mc_id=DT-MVP-5003987)
+- [Official Blazor Documentation](https://learn.microsoft.com/en-us/aspnet/core/blazor/?WT.mc_id=DT-MVP-5003987)
+- [MS Learn for Blazor Tutorial](https://learn.microsoft.com/en-us/training/modules/build-your-first-blazor-web-app/?WT.mc_id=DT-MVP-5003987)
 
 ## 🗺 Roadmap
 
-Check out this [issue](https://github.com/ant-design-blazor/ant-design-blazor/issues/21) to learn about our development plans for the 1.0 release.
-
-You can also find the [latest news](https://github.com/ant-design-blazor/ant-design-blazor/issues/2870) about the features we will implement in the future with antd5.0 style.
+Follow this [issue](https://github.com/ant-design-blazor/ant-design-blazor/issues/4146) for the progress of version 2.0, which brings the Ant Design v5 styles.
 
 ## 🤝 Contributing
 
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](https://github.com/ant-design-blazor/ant-design-blazor/pulls)
 
-If you would like to contribute, feel free to create a [Pull Request](https://github.com/ant-design-blazor/ant-design-blazor/pulls), or give us [Bug Report](https://github.com/ant-design-blazor/ant-design-blazor/issues/new).
+If you would like to contribute, feel free to create a [Pull Request](https://github.com/ant-design-blazor/ant-design-blazor/pulls), or give us [Bug Report](https://github.com/ant-design-blazor/ant-design-blazor/issues/new/choose).
 
 ## 💕 Donation
 

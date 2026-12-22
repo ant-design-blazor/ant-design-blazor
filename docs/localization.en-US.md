@@ -97,11 +97,11 @@ Or manually modify the csproj file as follows:
     }
     ```
 
-- To use a third-party Localization provider, or other configurations, refer to the [Official Documentation](https://learn.microsoft.com/zh-cn/aspnet/core/blazor/globalization-localization?view=aspnetcore-8.0&WT.mc_id=DT-MVP-5003987)。
+- To use a third-party Localization provider, or other configurations, refer to the [Official Documentation](https://learn.microsoft.com/en-us/aspnet/core/blazor/globalization-localization?WT.mc_id=DT-MVP-5003987)。
 
 ### Localization of form validation messages
 
-The default validator for the Form component is [ObjectGraphDataAnnotationsValidator](https://learn.microsoft.com/en-us/aspnet/core/blazor/forms/validation?view=aspnetcore-8.0&WT.mc_id=DT-MVP-5003987#nested-models-collection-types-and-complex-types), supports [DataAnnotations localization](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/localization/make-content-localizable?view=aspnetcore-8.0&WT.mc_id=DT-MVP-5003987#dataannotations-localization)。
+The default validator for the Form component is [ObjectGraphDataAnnotationsValidator](https://learn.microsoft.com/en-us/aspnet/core/blazor/forms/validation?WT.mc_id=DT-MVP-5003987), supports [DataAnnotations localization](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/localization/make-content-localizable?WT.mc_id=DT-MVP-5003987#dataannotations-localization)。
 
 Demo: [Form-localization ](https://antblazor.com/en-US/components/form#components-form-demo-localization)
 =

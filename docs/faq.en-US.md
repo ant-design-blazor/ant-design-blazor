@@ -5,7 +5,7 @@ title: FAQ
 
 Here are the frequently asked questions about Ant Design and Blazor that you should look up before you ask in the community or create a new issue. We also maintain a [FAQ issues label](https://github.com/ant-design-blazor/ant-design-blazor/labels/%F0%9F%8C%9F%20Q&A) for common github issues.
 
-If your question is style-related, please refer to the [list of frequently asked questions about Ant Design React](https://ant.design/docs/react/faq-cn)。
+If your question is style-related, please refer to the [list of frequently asked questions about Ant Design React](https://ant.design/docs/react/faq).
 
 ---
 
@@ -13,13 +13,13 @@ If your question is style-related, please refer to the [list of frequently asked
 
 This is related to the scrolling area of the overlay, which by default only scrolls with the body.
 
-Use `<Select PopupContainerSelector="#some-scroll-area">` ([API Documentation](https://antblazor.com/zh-CN/components/select#API)) to render the component into the scroll area ( where `#some-scroll-area` is the [CSS Selector](https://developer.mozilla.org/docs/Web/CSS/CSS_Selectors) of the scrolling element).
+Use `<Select PopupContainerSelector="#some-scroll-area">` ([API Documentation](https://antblazor.com/en-US/components/select#API)) to render the component into the scroll area ( where `#some-scroll-area` is the [CSS Selector](https://developer.mozilla.org/docs/Web/CSS/CSS_Selectors) of the scrolling element).
 
 And make sure that `#some-scroll-area` element is `position: relative` or `position: absolute`.
 
 ### How do I modify the default theme of Ant Design?
 
-See: [https://ant.design/docs/react/customize-theme](https://ant.design/docs/react/customize-theme)
+See: [Customize Theme](docs/customize-theme)
 
 ### How do I add HTML attributes such as `data-testid` or `aria-describedby`?
 
@@ -58,11 +58,11 @@ Dedicated parameters and component-managed attributes win collisions. Set `Class
 
 ### Why does modifying props in mutable way not trigger a component update?
 
-Blazor use shallow compare of props to optimize performance. You should always pass the new object when updating the state. Please ref [React's document](https://docs.microsoft.com/zh-cn/aspnet/core/blazor/components/lifecycle?view=aspnetcore-3.1&WT.mc_id=DT-MVP-5003987#after-parameters-are-set-onparameterssetasync)
+Blazor use shallow compare of props to optimize performance. You should always pass the new object when updating the state. Please refer to the [Blazor documentation](https://learn.microsoft.com/en-us/aspnet/core/blazor/components/lifecycle?WT.mc_id=DT-MVP-5003987#after-parameters-are-set-onparameterssetasync)
 
 ### Components are not vertically aligned when placed in single row.
 
-Try [Space](https://antblazor/components/space) component to make them aligned.
+Try [Space](https://antblazor.com/en-US/components/space) component to make them aligned.
 
 ### `antd` doesn't work well in mobile.
 
@@ -74,7 +74,7 @@ Try [Space](https://antblazor/components/space) component to make them aligned.
 
 ### Why is CSS isolation not working for Ant Design Blazor components
 
-Blazor applies scope attributes only to native HTML elements to enable CSS isolation. [Official documentation](https://docs.microsoft.com/zh-cn/aspnet/core/blazor/components/css-isolation?view=aspnetcore-5.0&WT.mc_id=DT-MVP-5003987#child-component-support)   
+Blazor applies scope attributes only to native HTML elements to enable CSS isolation. [Official documentation](https://learn.microsoft.com/en-us/aspnet/core/blazor/components/css-isolation?WT.mc_id=DT-MVP-5003987#child-component-support)   
 This does not include AntDesign Blazor components, thus these components need to be wrapped in a native HTML element to support CSS isolation.
 
 As you can see, the `<div>` is enclosing the `<Layout Class="layout">` which is an AntDesign Blazor component.
@@ -93,7 +93,7 @@ Now you can create a ".razor.css" file for that page and add your CSS for the "l
 }
 ```
 The `::deep` prefix has to be used on all the CSS for AntDesign Blazor components using CSS isolation.  
-If you get warnings like "`::deep` is not a valid pseudo-element." then you can ignore these. [See the documentation](https://docs.microsoft.com/en-us/aspnet/core/blazor/components/css-isolation?view=aspnetcore-5.0#child-component-support)
+If you get warnings like "`::deep` is not a valid pseudo-element." then you can ignore these. [See the documentation](https://learn.microsoft.com/en-us/aspnet/core/blazor/components/css-isolation?WT.mc_id=DT-MVP-5003987#child-component-support)
 
 ---
 

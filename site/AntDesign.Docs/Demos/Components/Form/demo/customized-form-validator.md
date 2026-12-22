@@ -11,7 +11,7 @@ title:
 
 注意：使用`<Validator>`元素设置验证器时，需要将Form内其他组件用`<ChildContent>`包起来。
 
-自定义验证组件开发见文档：[ASP.NET Core Blazor 窗体和验证 - 验证器组件](https://docs.microsoft.com/zh-cn/aspnet/core/blazor/forms-validation?view=aspnetcore-5.0&WT.mc_id=DT-MVP-5003987#validator-components)
+自定义验证组件开发见文档：[ASP.NET Core Blazor 窗体和验证 - 验证器组件](https://learn.microsoft.com/zh-cn/aspnet/core/blazor/forms/validation?WT.mc_id=DT-MVP-5003987)
 
 ## en-US
 
@@ -19,4 +19,4 @@ Setting a custom validator using the `Validator` property or the `<Validator>` e
 
 Note: When using the `<Validator>` element to set the validator, you need to wrap the other components within the Form with `<ChildContent>`.
 
-For custom validator development, reference the official Blazor documentation: [ASP.NET Core Blazor forms and validation - Validator components](https://docs.microsoft.com/en-US/aspnet/core/blazor/forms-validation?view=aspnetcore-5.0&WT.mc_id=DT-MVP-5003987#validator-components)
+For custom validator development, reference the official Blazor documentation: [ASP.NET Core Blazor forms and validation - Validator components](https://learn.microsoft.com/en-us/aspnet/core/blazor/forms/validation?WT.mc_id=DT-MVP-5003987)

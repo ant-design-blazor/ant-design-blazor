@@ -10,7 +10,7 @@ Hello everyone, we are very happy that the early 2.0 version for Ant Design v5 h
 <PackageReference Include="AntDesign" Version="2.0.0-nightly-*" />
 ```
 
-_import.razor:
+_Imports.razor:
 ```cs
 @using AntDesign
 @using CssInCSharp

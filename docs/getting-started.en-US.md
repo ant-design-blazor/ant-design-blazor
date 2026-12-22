@@ -5,7 +5,7 @@ title: Getting Started
 
 Ant Design of Blazor is dedicated to providing a **good development experience** for programmers.
 
-> Before delving into Ant Design Blazor, a good knowledge of [Blazor](https://docs.microsoft.com/en-us/aspnet/core/blazor/?WT.mc_id=DT-MVP-5003987) and [.NET Core](https://docs.microsoft.com/en-us/dotnet?WT.mc_id=DT-MVP-5003987) is needed.
+> Before delving into Ant Design Blazor, a good knowledge of [Blazor](https://learn.microsoft.com/en-us/aspnet/core/blazor/?WT.mc_id=DT-MVP-5003987) and [.NET](https://learn.microsoft.com/en-us/dotnet/?WT.mc_id=DT-MVP-5003987) is needed.
 
 ## First Local Development
 
@@ -15,11 +15,11 @@ Such features, together with packaging the production version, are covered in th
 
 ### Installation
 
-We strongly recommend to develop Blazor with the `.NET Core SDK`. You can install it from `https://dotnet.microsoft.com/download?WT.mc_id=DT-MVP-5003987`.
+You need the [.NET SDK](https://dotnet.microsoft.com/download?WT.mc_id=DT-MVP-5003987) 10.0 or later to develop with Blazor.
 
 ### Create a New Blazor WebAssembly Project
 
-A new project can be created using .NET Core SDK.
+A new project can be created using the .NET SDK.
 
 ```bash
 $ dotnet new blazorwasm -o PROJECT-NAME
@@ -38,7 +38,7 @@ $ dotnet run
 ### Building & Deployment
 
 ```bash
-$ dotnet publish -c release -o dist
+$ dotnet publish -c Release -o dist
 ```
 
 Entry files will be built and generated in `dist/wwwroot` directory, where we can deploy it to different environments.
@@ -51,14 +51,10 @@ $ dotnet add package AntDesign
 
 ### Register Dependencies
 
-Add dependency registration in `Startup.cs`.
+Register the services in `Program.cs`.
 
 ```cs
-public void ConfigureServices(IServiceCollection services)
-{
-  ...
-  services.AddAntDesign();
-}
+builder.Services.AddAntDesign();
 ```
 
 - Add namespace in `_Imports.razor`
@@ -84,7 +80,7 @@ public void ConfigureServices(IServiceCollection services)
   <AntContainer />   <-- add this component ✨
   ```
 
-- Finally, it can be referenced in the `.razor' component!
+- Finally, it can be referenced in the `.razor` component!
 
   ```html
   <Button Type="ButtonType.Primary">Hello World!</Button>
@@ -94,7 +90,7 @@ public void ConfigureServices(IServiceCollection services)
 
 Note: Currently, static and Auto modes do not support automatic import, please import manually.
 
-After version 0.17.0, AntDesign Blazor component library utilizes [`JavaScript Initializers`](https://learn.microsoft.com/en-us/aspnet/core/blazor/fundamentals/startup?view=aspnetcore-8.0#javascript-initializers) support automatic introduction of styles and scripts. CSS is introduced before the original `<link>` element of the page by default, and JS is introduced before all `<script>` elements by default. If you need to specify the location, simply add `<link antblazor-css>` or `<script antblazor-js></script>` to the specified location in `index.html`` or `App.razor`, and it will be automatically introduced before these two elements.
+After version 0.17.0, AntDesign Blazor component library utilizes [`JavaScript Initializers`](https://learn.microsoft.com/en-us/aspnet/core/blazor/fundamentals/startup#javascript-initializers) support automatic introduction of styles and scripts. CSS is introduced before the original `<link>` element of the page by default, and JS is introduced before all `<script>` elements by default. If you need to specify the location, simply add `<link antblazor-css>` or `<script antblazor-js></script>` to the specified location in `index.html`` or `App.razor`, and it will be automatically introduced before these two elements.
 
 ```html
   ...
