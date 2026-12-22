@@ -433,6 +433,13 @@ namespace AntDesign
         [Parameter]
         public RenderFragment RenderExtraFooter { get; set; }
 
+        /// <summary>Wrap the rendered date or time picker panel and its footer.</summary>
+        [Parameter]
+        [PublicApi("4.5.0")]
+        public RenderFragment<RenderFragment> PanelRender { get; set; }
+
+        protected RenderFragment RenderPanel(RenderFragment originPanel) => PanelRender?.Invoke(originPanel) ?? originPanel;
+
         /// <summary>
         /// Callback executed when clear is clicked
         /// </summary>

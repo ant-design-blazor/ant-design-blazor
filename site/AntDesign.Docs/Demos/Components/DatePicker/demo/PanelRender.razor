@@ -1,0 +1,26 @@
+<div class="date-panel-render-demo">
+    <DatePicker TValue="DateTime?" PanelRender="@WrapPanel" />
+    <RangePicker TValue="DateTime?[]" Placeholder="@_rangePlaceholder" PanelRender="@WrapPanel" />
+</div>
+
+<style>
+    .date-panel-render-demo {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 16px;
+    }
+
+    .date-panel-render-shell {
+        padding: 8px;
+        border: 1px dashed #1677ff;
+        border-radius: 12px;
+        background: var(--ant-color-bg-container);
+    }
+</style>
+
+@code {
+    private readonly string[] _rangePlaceholder = ["Start date", "End date"];
+
+    private RenderFragment WrapPanel(RenderFragment panel) => @<div class="date-panel-render-shell">@panel</div>;
+}

@@ -23,29 +23,7 @@
                     Trigger="new[] { Trigger.Click }">
         <Overlay>
             <div class="@SemanticPopupClass("popup.container", $"{PrefixCls}-panel-container {(Picker == DatePickerType.Time ? $"{PrefixCls}-time-panel-container" : $"{PrefixCls}-date-panel-container")}")" style="@SemanticPopupStyle("popup.container")" tabindex="-1" @onclick="@PickerClicked">
-                <div class="@(PrefixCls)-panel-layout">
-                    <div>
-                        <DatePickerPanelChooser TValue="TValue" DatePicker="@this" OnSelect="async (date, index) => await OnSelect(date, index)" />
-                        @if (NeedConfirm && !HasTimeInput)
-                        {
-                            <div class="@SemanticClass("popup.footer", $"{PrefixCls}-footer")" style="@SemanticStyle("popup.footer")">
-                                @if (RenderExtraFooter != null)
-                                {
-                                    <div class="@(PrefixCls)-footer-extra">@RenderExtraFooter</div>
-                                }
-                                <div class="@(PrefixCls)-ranges">
-                                    @if (ResolvedShowNow && Picker == DatePickerType.Date)
-                                    {
-                                        <button type="button" class="@(PrefixCls)-now" disabled="@IsDisabledDate(DateTime.Now)"
-                                                @onclick="OnNowClick">@Locale.Lang.Today</button>
-                                    }
-                                    <Button Class="@($"{PrefixCls}-ok")" Type="@ButtonType.Primary" Size="@ButtonSize.Small"
-                                            Disabled="@(GetIndexValue(0) == null)" OnClick="OnOkClick">@Locale.Lang.Ok</Button>
-                                </div>
-                            </div>
-                        }
-                    </div>
-                </div>
+                @RenderPanel(CreatePanelContent())
             </div>
         </Overlay>
         <Unbound>
@@ -144,3 +122,29 @@
         </Unbound>
     </OverlayTrigger>
 </CascadingValue>
+
+@code {
+    private RenderFragment CreatePanelContent() => @<div class="@(PrefixCls)-panel-layout">
+        <div>
+            <DatePickerPanelChooser TValue="TValue" DatePicker="@this" OnSelect="async (date, index) => await OnSelect(date, index)" />
+            @if (NeedConfirm && !HasTimeInput)
+            {
+                <div class="@SemanticClass("popup.footer", $"{PrefixCls}-footer")" style="@SemanticStyle("popup.footer")">
+                    @if (RenderExtraFooter != null)
+                    {
+                        <div class="@(PrefixCls)-footer-extra">@RenderExtraFooter</div>
+                    }
+                    <div class="@(PrefixCls)-ranges">
+                        @if (ResolvedShowNow && Picker == DatePickerType.Date)
+                        {
+                            <button type="button" class="@(PrefixCls)-now" disabled="@IsDisabledDate(DateTime.Now)"
+                                    @onclick="OnNowClick">@Locale.Lang.Today</button>
+                        }
+                        <Button Class="@($"{PrefixCls}-ok")" Type="@ButtonType.Primary" Size="@ButtonSize.Small"
+                                Disabled="@(GetIndexValue(0) == null)" OnClick="OnOkClick">@Locale.Lang.Ok</Button>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>;
+}

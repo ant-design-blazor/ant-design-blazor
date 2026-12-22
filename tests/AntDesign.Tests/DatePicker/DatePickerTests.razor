@@ -55,6 +55,31 @@
     }
 
     [Fact]
+    public void Panel_render_wraps_the_original_single_and_range_panels()
+    {
+        JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
+        JSInterop.SetupVoid(JSInteropConstants.Focus, _ => true).SetVoidResult();
+        JSInterop.Setup<HtmlElement>(JSInteropConstants.GetDomInfo, _ => true).SetResult(new HtmlElement());
+        JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true)
+            .SetResult(new OverlayPosition());
+        RenderFragment<RenderFragment> wrapPanel = panel => builder =>
+        {
+            builder.OpenElement(0, "section");
+            builder.AddAttribute(1, "class", "custom-panel-wrapper");
+            builder.AddContent(2, panel);
+            builder.CloseElement();
+        };
+
+        var datePicker = Render<AntDesign.DatePicker<DateTime?>>(
+            @<DatePicker TValue="DateTime?" Open PanelRender="wrapPanel" />);
+        datePicker.Find(".custom-panel-wrapper .ant-picker-panel").Should().NotBeNull();
+
+        var rangePicker = Render<AntDesign.RangePicker<DateTime?[]>>(
+            @<RangePicker TValue="DateTime?[]" Open PanelRender="wrapPanel" />);
+        rangePicker.FindAll(".custom-panel-wrapper .ant-picker-panel").Should().HaveCount(2);
+    }
+
+    [Fact]
     public void Show_now_false_hides_the_date_quick_action()
     {
         JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);

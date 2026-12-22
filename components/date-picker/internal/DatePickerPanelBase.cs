@@ -151,6 +151,7 @@ namespace AntDesign
                 { "DisabledDate", DisabledDate },
                 { "DateRender", DateRender },
                 { "CellRender", CellRender },
+                { "FullCellRender", FullCellRender },
                 { "MonthCellRender", MonthCellRender },
                 { "CalendarDateRender", CalendarDateRender },
                 { "CalendarMonthCellRender", CalendarMonthCellRender },
