@@ -76,10 +76,7 @@ public sealed class PropsGenerator : ISourceGenerator
                 continue;
             }
 
-            var sourceModel = component.Locations.Any(location => location.IsInSource)
-                ? context.Compilation.GetSemanticModel(component.Locations.First(location => location.IsInSource).SourceTree)
-                : null;
-            context.AddSource($"{component.ContainingNamespace.ToDisplayString().Replace('.', '_')}_{component.Name}_{component.Arity}.Props.g.cs", Source(sourceModel, component, propsName, properties));
+            context.AddSource($"{component.ContainingNamespace.ToDisplayString().Replace('.', '_')}_{component.Name}_{component.Arity}.Props.g.cs", Source(context.Compilation, component, propsName, properties));
         }
     }
 
@@ -133,7 +130,7 @@ public sealed class PropsGenerator : ISourceGenerator
         return false;
     }
 
-    private static string Source(SemanticModel model, INamedTypeSymbol component, string propsName, IEnumerable<IPropertySymbol> properties)
+    private static string Source(Compilation compilation, INamedTypeSymbol component, string propsName, IEnumerable<IPropertySymbol> properties)
     {
         var generatedNamespace = component.ContainingNamespace.IsGlobalNamespace
             ? "AntDesign.Generated"
@@ -157,12 +154,13 @@ public sealed class PropsGenerator : ISourceGenerator
         {
             var type = property.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
             var field = "_" + char.ToLowerInvariant(property.Name[0]) + property.Name.Substring(1);
-            var initializer = property.DeclaringSyntaxReferences
+            var declaration = property.DeclaringSyntaxReferences
                 .Select(reference => reference.GetSyntax())
                 .OfType<PropertyDeclarationSyntax>()
-                .Select(declaration => declaration.Initializer?.Value)
-                .FirstOrDefault(value => value is not null);
-            var defaultValue = model is null ? null : GetDefaultValueExpression(model, initializer);
+                .FirstOrDefault(propertyDeclaration => propertyDeclaration.Initializer is not null);
+            var defaultValue = declaration is null
+                ? null
+                : GetDefaultValueExpression(compilation.GetSemanticModel(declaration.SyntaxTree), declaration.Initializer.Value);
             if (defaultValue is null)
             {
                 defaultValue = "default!";

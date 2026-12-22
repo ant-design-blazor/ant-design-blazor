@@ -51,6 +51,13 @@ jobs:
           cp -a src/AntDesign.Extensions.Localization/bin/Release build-artifacts/src/AntDesign.Extensions.Localization/bin/
           cp -a tests/AntDesign.TestKit/bin/Release build-artifacts/tests/AntDesign.TestKit/bin/
           cp -a site/AntDesign.Docs.MCP/data build-artifacts/site/AntDesign.Docs.MCP/
+          for framework in components/obj/Release/*; do
+            if [ -f "$framework/AntDesign.xml" ]; then
+              framework_name="$(basename "$framework")"
+              mkdir -p "build-artifacts/components/obj/Release/$framework_name"
+              cp "$framework/AntDesign.xml" "build-artifacts/components/obj/Release/$framework_name/AntDesign.xml"
+            fi
+          done
 
       - name: Upload build outputs
         uses: actions/upload-artifact@v4
