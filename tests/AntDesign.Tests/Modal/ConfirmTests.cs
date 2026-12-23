@@ -125,6 +125,47 @@ namespace AntDesign.Tests.Modal
             (await ResultOf(result)).Should().Be(expected);
         }
 
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task ItShouldCallTheCurrentTemplateAfterReopening(bool closeByRef)
+        {
+            var created = 0;
+            var confirmed = 0;
+            var confirmRef = await _cut.InvokeAsync(() => _service.CreateConfirm<Feedback, Action, string>(new ConfirmOptions(), () => created++));
+            await _cut.InvokeAsync(() => confirmRef.UpdateConfigAsync());
+            _cut.FindComponent<Feedback>().Instance.OnOk = () => confirmed = 1;
+
+            await (closeByRef ? _cut.InvokeAsync(() => confirmRef.CloseAsync()) : Buttons[0].ClickAsync(new MouseEventArgs()));
+            ShouldBeRemoved();
+            confirmed = 0;
+            await _cut.InvokeAsync(() => confirmRef.OpenAsync());
+            created.Should().Be(2);
+            _cut.FindComponent<Feedback>().Instance.OnOk = () => confirmed = 2;
+            await Buttons[0].ClickAsync(new MouseEventArgs());
+
+            confirmed.Should().Be(2);
+        }
+
+        [Fact]
+        public async Task ItShouldCallTheCurrentTemplateAfterReopeningAModal()
+        {
+            var cut = RenderComponent<ModalContainer>();
+            var confirmed = 0;
+            var options = new ModalOptions { DestroyOnClose = true };
+            var modalRef = await cut.InvokeAsync(() => _service.CreateModal<Feedback, Action, string>(options, () => { }));
+            cut.FindComponent<Feedback>().Instance.OnOk = () => confirmed = 1;
+
+            await cut.Find(".ant-btn-primary").ClickAsync(new MouseEventArgs());
+            confirmed.Should().Be(1);
+            cut.WaitForAssertion(() => cut.FindComponents<Feedback>().Should().BeEmpty(), _timeout);
+            await cut.InvokeAsync(() => modalRef.OpenAsync());
+            cut.FindComponent<Feedback>().Instance.OnOk = () => confirmed = 2;
+            await cut.Find(".ant-btn-primary").ClickAsync(new MouseEventArgs());
+
+            confirmed.Should().Be(2);
+        }
+
         public class Feedback : FeedbackComponent<Action, string>
         {
             public Action OnOk { get; set; } = () => { };

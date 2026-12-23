@@ -128,5 +128,28 @@ namespace AntDesign.Tests.Modal
 
             cut.Markup.Should().NotContain("z-index");
         }
+
+        [Fact]
+        public async Task ItShouldInvokeOnCancelOfTheRef()
+        {
+            string? canceled = null;
+            string? confirmed = null;
+            var modalRef = Services.GetRequiredService<ModalService>().CreateModal<string>(new ModalOptions());
+            modalRef.OnCancel = result =>
+            {
+                canceled = result;
+                return Task.CompletedTask;
+            };
+            modalRef.OnOk = result =>
+            {
+                confirmed = result;
+                return Task.CompletedTask;
+            };
+
+            await modalRef.CancelAsync("result");
+
+            canceled.Should().Be("result");
+            confirmed.Should().BeNull();
+        }
     }
 }

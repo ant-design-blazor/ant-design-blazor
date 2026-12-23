@@ -57,6 +57,8 @@ namespace AntDesign
             confirmRef.Config.Visible = true;
             if (!_confirmRefs.Contains(confirmRef))
             {
+                // Reopening creates a new feedback component; do not retain the disposed template.
+                ((IFeedbackRef)confirmRef).ModalTemplate = null;
                 confirmRef.Config.BuildButtonsDefaultOptions();
                 _confirmRefs.Add(confirmRef);
             }
