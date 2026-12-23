@@ -283,4 +283,22 @@
         //Assert - verify the component handles the change correctly
         cut.Find("input").GetAttribute("placeholder").Should().Be(placeholder);
     }
+
+    [Fact]
+    public void Ok_button_removes_the_focused_state()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true)
+            .SetResult(new OverlayPosition());
+
+        DateTime? value = new DateTime(2024, 5, 10, 14, 30, 0);
+        var cut = Render(@<DatePicker TValue="DateTime?" @bind-Value="@value" ShowTime="true" />);
+        cut.Find("input").Click();
+        cut.WaitForElement(".ant-picker-ok button");
+        cut.Find(".ant-picker").ClassList.Should().Contain("ant-picker-focused");
+
+        cut.Find(".ant-picker-ok button").Click();
+
+        cut.WaitForAssertion(() => cut.Find(".ant-picker").ClassList.Should().NotContain("ant-picker-focused"));
+    }
 }
