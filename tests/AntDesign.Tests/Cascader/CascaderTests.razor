@@ -255,6 +255,73 @@
         cut.FindAll("li .ant-cascader-checkbox-checked").Should().BeEmpty();
     }
 
+    [Theory]
+    [InlineData("gate", "Jiangsu / Nanjing / Gate")]
+    [InlineData(null, null)]
+    public async Task Browsing_another_branch_does_not_change_the_label(string value, string label)
+    {
+        var expected = label == null ? Array.Empty<string>() : new[] { label };
+        var cut = Render<AntDesign.Cascader>(@<AntDesign.Cascader Options="@Cities()" Open="true" Placeholder="Select" Value="@value" />);
+        cut.WaitForState(() => cut.Instance.IsDropdownShown());
+        var items = MenuItems(cut);
+
+        await cut.InvokeAsync(() => cut.Find("li[data-path-key='Zhejiang']").Click());
+
+        MenuItems(cut).Should().Equal("Zhejiang", "Jiangsu", "Hangzhou");
+        Labels(cut).Should().Equal(expected);
+
+        await cut.InvokeAsync(() => cut.Instance.CloseAsync());
+
+        Labels(cut).Should().Equal(expected);
+        cut.FindAll(".ant-select-selection-placeholder").Should().HaveCount(label == null ? 1 : 0);
+        MenuItems(cut).Should().Equal(items);
+    }
+
+    [Fact]
+    public async Task Browsing_a_node_without_a_value_does_not_select_it()
+    {
+        var options = new[] { new CascaderNode { Label = "Group", Children = new[] { Node("Leaf") } } };
+        var cut = Render<AntDesign.Cascader>(@<AntDesign.Cascader Options="@options" Open="true" />);
+        cut.WaitForState(() => cut.Instance.IsDropdownShown());
+
+        await cut.InvokeAsync(() => cut.Find("li[data-path-key='Group']").Click());
+        MenuItems(cut).Should().Equal("Group", "Leaf");
+        await cut.InvokeAsync(() => cut.Instance.CloseAsync());
+        cut.Render();
+
+        Labels(cut).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Clicking_the_selected_leaf_again_keeps_the_label()
+    {
+        var changes = new List<string>();
+        var cut = Render<AntDesign.Cascader>(@<AntDesign.Cascader Options="@Cities()" Open="true" Value="gate" ValueChanged="changes.Add" />);
+        cut.WaitForState(() => cut.Instance.IsDropdownShown());
+
+        await cut.InvokeAsync(() => cut.Find("li[data-path-key='Gate']").Click());
+
+        Labels(cut).Should().Equal("Jiangsu / Nanjing / Gate");
+        cut.WaitForState(() => !cut.Instance.IsDropdownShown());
+        Labels(cut).Should().Equal("Jiangsu / Nanjing / Gate");
+        changes.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task ChangeOnSelect_clicking_the_selected_parent_again_keeps_the_label()
+    {
+        var changes = new List<string>();
+        var cut = Render<AntDesign.Cascader>(@<AntDesign.Cascader Options="@Cities()" Open="true" ChangeOnSelect ValueChanged="changes.Add" />);
+        cut.WaitForState(() => cut.Instance.IsDropdownShown());
+
+        await cut.InvokeAsync(() => cut.Find("li[data-path-key='Zhejiang']").Click());
+        Labels(cut).Should().Equal("Zhejiang");
+        await cut.InvokeAsync(() => cut.Find("li[data-path-key='Zhejiang']").Click());
+
+        Labels(cut).Should().Equal("Zhejiang");
+        changes.Should().Equal("zhejiang");
+    }
+
     private static CascaderNode[] Cities() => new[]
     {
         Node("Zhejiang", Node("Hangzhou", Node("West Lake"), Node("Xixi"))),

@@ -222,6 +222,12 @@ namespace AntDesign
         {
             if (!_isOnCascader)
             {
+                if (!Multiple)
+                {
+                    // Browsing does not change the value, so go back to its branch
+                    RefreshNodeValue(Value);
+                    RefreshDisplayText();
+                }
                 _renderNodes = _selectedNodes;
                 _searchValue = string.Empty;
             }
@@ -363,13 +369,13 @@ namespace AntDesign
         private readonly List<CascaderNode> _checkedLeafNodes = new();
         private readonly Dictionary<string, SelectOptionItem<string, string>> _triggerItems = new();
 
-        internal override bool HasValue => Multiple ? _checkedLeafNodes.Count > 0 : _selectedNodes.Count > 0;
+        internal override bool HasValue => Multiple ? _checkedLeafNodes.Count > 0 : !string.IsNullOrEmpty(_displayText);
 
         internal override List<SelectOptionItem<string, string>> GetOrderedSelectedItems()
         {
             IEnumerable<CascaderNode> nodes = Multiple
                 ? DisplayCheckedNodes
-                : _selectedNodes.LastOrDefault() is { } node ? [node] : [];
+                : HasValue ? [new CascaderNode { Value = Value, Label = _displayText }] : [];
             var currentKeys = new HashSet<string>();
             var result = new List<SelectOptionItem<string, string>>();
             foreach (var selectedNode in nodes)
@@ -381,7 +387,7 @@ namespace AntDesign
                     _triggerItems.Add(selectedNode.Value, item);
                 }
 
-                item.Label = Multiple ? selectedNode.Label : string.Join(" / ", _selectedNodes.OrderBy(x => x.Level).Select(x => x.Label));
+                item.Label = selectedNode.Label;
                 item.IsSelected = true;
                 result.Add(item);
             }
@@ -509,7 +515,7 @@ namespace AntDesign
 
                 _renderNodes = _selectedNodes;
 
-                if (ChangeOnSelect || !cascaderNode.HasChildren)
+                if (Value != cascaderNode.Value && (ChangeOnSelect || !cascaderNode.HasChildren))
                 {
                     SetValue(cascaderNode.Value);
                 }
@@ -687,7 +693,7 @@ namespace AntDesign
         /// <returns></returns>
         private CascaderNode GetNodeByValue(IEnumerable<CascaderNode> list, string value)
         {
-            if (list == null) return null;
+            if (list == null || value == null) return null;
 
             foreach (var node in list)
             {
