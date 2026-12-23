@@ -10,7 +10,7 @@ import * as path from 'path';
 
 import { buildConfig } from '../build-config';
 
-const lessPluginCleanCSS = require('less-plugin-clean-css');
+const lessPluginCleanCSS = require('./less-clean-css');
 const npmImportPlugin = require('less-plugin-npm-import');
 
 async function compileLess(
