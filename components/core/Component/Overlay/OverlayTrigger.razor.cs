@@ -265,6 +265,7 @@ namespace AntDesign.Internal
         protected IDomEventListener DomEventListener { get; set; }
 
         private bool _mouseInTrigger = false;
+        private bool _mouseLeftWhileShowing = false;
         private bool _mouseInOverlay = false;
         private bool _mouseUpInOverlay = false;
         private int _overlayMouseEnterCount = 0;
@@ -416,6 +417,7 @@ namespace AntDesign.Internal
             }
             else
             {
+                _mouseLeftWhileShowing = true;
                 _shouldRender = false;
             }
 
@@ -661,7 +663,15 @@ namespace AntDesign.Internal
             // Reset the enter/leave counter for a new overlay session
             _overlayMouseEnterCount = 0;
 
+            _mouseLeftWhileShowing = false;
             await _overlay.Show(overlayLeft, overlayTop);
+
+            // OnTriggerMouseLeave could not hide the overlay while the browser was still showing it
+            if (_mouseLeftWhileShowing && !_mouseInTrigger && IsContainTrigger(TriggerType.Hover))
+            {
+                _mouseLeftWhileShowing = false;
+                await Hide();
+            }
         }
 
         internal virtual async Task Hide(bool force = false)

@@ -72,6 +72,67 @@
         _log.Should().Equal(true, false, true);
     }
 
+    [Theory]
+    [InlineData("dropdown")]
+    [InlineData("tooltip")]
+    [InlineData("popover")]
+    [InlineData("popconfirm")]
+    public async Task Closes_when_the_mouse_left_before_the_browser_showed_it(string kind)
+    {
+        BrowserUpdatesPosition();
+        var (overlay, trigger) = RenderWrapped(kind);
+
+        var enter = Enter(trigger);
+        await WaitUntil(() => AddedOverlays == 1);
+        await Leave(trigger);
+        BrowserAddsOverlay();
+        await enter;
+
+        overlay.IsOverlayShow().Should().BeFalse();
+        _log.Should().Equal(true, false);
+    }
+
+    [Fact]
+    public async Task Stays_open_when_the_mouse_left_and_returned_before_the_browser_showed_it()
+    {
+        BrowserUpdatesPosition();
+        var (overlay, trigger) = RenderWrapped("dropdown");
+
+        var enter = Enter(trigger);
+        await WaitUntil(() => AddedOverlays == 1);
+        await Leave(trigger);
+        var enterAgain = Enter(trigger);
+        BrowserAddsOverlay();
+        await enter;
+        await enterAgain;
+
+        overlay.IsOverlayShow().Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Is_hidden_once_when_the_mouse_leaves_during_an_async_OnVisibleChange()
+    {
+        BrowserAnswersAtOnce();
+        var loading = new TaskCompletionSource<bool>();
+        Func<bool, Task> load = visible =>
+        {
+            Log(visible);
+            return visible ? loading.Task : Task.CompletedTask;
+        };
+        var cut = Render<Dropdown>(@<Dropdown OnVisibleChange="load"><Overlay>content</Overlay><ChildContent>trigger</ChildContent></Dropdown>);
+        var trigger = cut.Find("div");
+
+        var enter = Enter(trigger);
+        await WaitUntil(() => _log.Count == 1);
+        var leave = Leave(trigger);
+        loading.SetResult(true);
+        await enter;
+        await leave;
+
+        cut.Instance.IsOverlayShow().Should().BeFalse();
+        _log.Should().Equal(true, false);
+    }
+
     [Fact]
     public async Task Stays_open_when_the_mouse_moves_from_the_overlay_back_to_the_trigger()
     {
@@ -146,6 +207,23 @@
 
         await LeaveUnbound();
         await cut.Instance.MouseHandled();
+        cut.Instance.IsOverlayShow().Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task DropdownButton_closes_when_the_mouse_left_before_the_browser_showed_it()
+    {
+        BrowserUpdatesPosition();
+        var cut = RenderComponent<ProbeDropdownButton>(parameters => parameters
+            .Add(x => x.Overlay, builder => builder.AddContent(0, "content"))
+            .Add(x => x.ChildContent, builder => builder.AddContent(0, "trigger")));
+
+        await EnterUnbound();
+        await WaitUntil(() => AddedOverlays == 1);
+        await LeaveUnbound();
+        BrowserAddsOverlay();
+        await cut.Instance.MouseHandled();
+
         cut.Instance.IsOverlayShow().Should().BeFalse();
     }
 
