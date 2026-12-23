@@ -1,5 +1,5 @@
 {
-  "locale": "by-BY",
+  "locale": "be-BY",
   "Pagination": {
     "items_per_page": "/старонка",
     "jump_to": "Перайсці",
@@ -29,7 +29,7 @@
       "dayFormat": "d",
       "cellMeridiemFormat": "A",
       "monthBeforeYear": true,
-      "locale": "by_BY",
+      "locale": "be_BY",
       "today": "Сёння",
       "now": "Зараз",
       "backToToday": "Дадзеная дата",
@@ -82,7 +82,7 @@
       "dayFormat": "d",
       "cellMeridiemFormat": "A",
       "monthBeforeYear": true,
-      "locale": "by_BY",
+      "locale": "be_BY",
       "today": "Сёння",
       "now": "Зараз",
       "backToToday": "Дадзеная дата",

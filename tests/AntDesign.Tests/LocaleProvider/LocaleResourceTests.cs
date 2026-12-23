@@ -32,6 +32,13 @@ namespace AntDesign.Tests.LocaleProvider
 
         [Theory]
         [MemberData(nameof(LocaleNames))]
+        public void Locale_file_is_named_after_its_culture(string name)
+        {
+            Assert.Matches("^[a-z]{2,3}-[A-Z]{2}$", name);
+        }
+
+        [Theory]
+        [MemberData(nameof(LocaleNames))]
         public void Locale_file_has_all_texts(string name)
         {
             var locale = AntDesign.LocaleProvider.GetLocale(name);
@@ -79,6 +86,7 @@ namespace AntDesign.Tests.LocaleProvider
         }
 
         [Theory]
+        [InlineData("be-BY", "4 3 2024")]
         [InlineData("bn-BD", "4 3 2024")]
         [InlineData("fr-CA", "2024 03 04")]
         [InlineData("ga-IE", "4 3 2024")]
@@ -104,6 +112,28 @@ namespace AntDesign.Tests.LocaleProvider
                 // The separators depend on the ICU version.
                 Assert.Equal(expected, string.Join(" ", Regex.Matches(value!, "[A-Za-z0-9]+").Select(x => x.Value)));
             });
+        }
+
+        [Theory]
+        [InlineData("be-BY", "qaa", "Выберыце дату")]
+        [InlineData("by-BY", "qab", "Выберыце дату")]
+        [InlineData("lt-LT", "qac", "Pasirinkite datą")]
+        [InlineData("lt_LT", "qad", "Pasirinkite datą")]
+        public void Locale_is_found_by_the_culture_name_and_by_the_former_file_name(string name, string cultureWithoutLocale, string placeholder)
+        {
+            // Loaded locales are cached, so every case has a private-use culture that no other test loads.
+            var defaultLanguage = AntDesign.LocaleProvider.DefaultLanguage;
+            try
+            {
+                AntDesign.LocaleProvider.DefaultLanguage = name;
+
+                Assert.Equal(placeholder, AntDesign.LocaleProvider.GetLocale(cultureWithoutLocale).DatePicker.Lang.Placeholder);
+                Assert.Equal(placeholder, AntDesign.LocaleProvider.GetLocale(name).DatePicker.Lang.Placeholder);
+            }
+            finally
+            {
+                AntDesign.LocaleProvider.DefaultLanguage = defaultLanguage;
+            }
         }
 
         private static DateTime FormatAndParse(DateTime date, string format, CultureInfo culture)

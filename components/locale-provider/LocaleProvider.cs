@@ -72,6 +72,10 @@ namespace AntDesign
                 .Where(x => x.Success)
                 .ToDictionary(x => x.Groups[1].Value, x => x.Value);
 
+            // Former names of these files, still accepted by SetLocale and DefaultLanguage.
+            availableResources["by-BY"] = availableResources["be-BY"];
+            availableResources["lt_LT"] = availableResources["lt-LT"];
+
             foreach (var resource in availableResources.ToArray())
             {
                 var parentCultureName = GetParentCultureName(resource.Key);
