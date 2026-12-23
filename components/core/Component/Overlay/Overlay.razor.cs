@@ -126,7 +126,8 @@ namespace AntDesign.Internal
 
         protected override async Task OnParametersSetAsync()
         {
-            if (!_isOverlayShow && Trigger.Visible && !_preVisible)
+            // the first Show() needs a rendered trigger, see OnAfterRenderAsync
+            if (_afterFirstRender && !_isOverlayShow && Trigger.Visible && !_preVisible)
             {
                 await Show(_overlayLeft, _overlayTop);
             }
@@ -145,6 +146,11 @@ namespace AntDesign.Internal
             {
                 _afterFirstRender = true;
                 DomEventListener.AddShared<JsonElement>("window", "beforeunload", Reloading);
+
+                if (Trigger.Visible)
+                {
+                    await Show(_overlayLeft, _overlayTop);
+                }
             }
 
             if (_lastDisabledState != Trigger.Disabled)
