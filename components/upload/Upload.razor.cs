@@ -296,6 +296,8 @@ namespace AntDesign
             _dragHover = args.Type == "dragover";
         }
 
+        internal Task RefreshAsync() => InvokeStateHasChangedAsync();
+
         private async Task RemoveFile(UploadFileItem item)
         {
             var canRemove = OnRemove == null || await OnRemove.Invoke(item);

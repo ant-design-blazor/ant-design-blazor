@@ -188,7 +188,7 @@ namespace AntDesign.Internal
                 await Upload.FileListChanged.InvokeAsync(Upload.FileList);
             }
 
-            await InvokeAsync(StateHasChanged);
+            await Upload.RefreshAsync();
 
             if (!Upload.Defer)
             {
@@ -307,7 +307,7 @@ namespace AntDesign.Internal
             file.Response = returnData;
             _uploadInfo.File = file;
             await UploadChanged(id, 100);
-            await InvokeAsync(StateHasChanged);
+            await Upload.RefreshAsync();
             if (Upload.OnSingleCompleted.HasDelegate)
             {
                 await Upload.OnSingleCompleted.InvokeAsync(_uploadInfo);
@@ -333,7 +333,7 @@ namespace AntDesign.Internal
             file.Response = errorMessage;
 
             await UploadChanged(id, 100);
-            await InvokeAsync(StateHasChanged);
+            await Upload.RefreshAsync();
             if (Upload.OnSingleCompleted.HasDelegate)
             {
                 await Upload.OnSingleCompleted.InvokeAsync(_uploadInfo);
@@ -355,7 +355,7 @@ namespace AntDesign.Internal
             file.Percent = progress;
             _uploadInfo.File = file;
             _uploadInfo.FileList = Upload.FileList;
-            await InvokeAsync(StateHasChanged);
+            await Upload.RefreshAsync();
             if (Upload.OnChange.HasDelegate)
             {
                 await Upload.OnChange.InvokeAsync(_uploadInfo);

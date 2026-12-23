@@ -1,0 +1,45 @@
+﻿@using AntDesign.Internal
+@inherits AntDesignTestBase
+@code {
+    public UploadFilesTests()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+    }
+
+    private static readonly RenderFragment _button = @<button>Upload</button>;
+
+    private static string UrlOf(string name) => $"blob:{name}";
+
+    private Task SelectAsync(IRenderedFragment cut, params string[] names)
+        => SelectAsync(cut, names.Select(name => new UploadFileItem { FileName = name, Size = 1, ObjectURL = UrlOf(name) }).ToArray());
+
+    private Task SelectAsync(IRenderedFragment cut, params UploadFileItem[] files)
+    {
+        JSInterop.Setup<List<UploadFileItem>>(JSInteropConstants.GetFileInfo, _ => true).SetResult(files.ToList());
+        return cut.Find("input").ChangeAsync(new ChangeEventArgs { Value = "selected" });
+    }
+
+    private static UploadButton GetButton(IRenderedFragment cut) => cut.FindComponent<UploadButton>().Instance;
+
+    private static IEnumerable<string> ShownFiles(IRenderedFragment cut)
+        => cut.FindAll(".ant-upload-list-item-name").Select(x => x.TextContent.Trim());
+
+    [Fact]
+    public async Task List_follows_the_upload_without_any_callback()
+    {
+        var cut = Context.RenderComponent<AntDesign.Upload>(p => p.Add(x => x.Action, "/upload").Add(x => x.ChildContent, _button));
+
+        await SelectAsync(cut, "a.txt", "b.txt");
+        ShownFiles(cut).Should().Equal("a.txt", "b.txt");
+        cut.FindAll(".ant-upload-list-item-progress").Count.Should().Be(2);
+
+        await cut.InvokeAsync(() => GetButton(cut).UploadChanged(cut.Instance.FileList[0].Id, 30));
+        cut.FindComponents<Progress>()[0].Instance.Percent.Should().Be(30);
+
+        await cut.InvokeAsync(() => GetButton(cut).UploadSuccess(cut.Instance.FileList[0].Id, "{}"));
+        await cut.InvokeAsync(() => GetButton(cut).UploadError(cut.Instance.FileList[1].Id, "too large"));
+        cut.FindAll(".ant-upload-list-item-done .ant-upload-list-item-name").Single().TextContent.Should().Be("a.txt");
+        cut.FindAll(".ant-upload-list-item-error .ant-upload-list-item-name").Single().TextContent.Should().Be("b.txt");
+        cut.FindAll(".ant-upload-list-item-progress").Should().BeEmpty();
+    }
+}
