@@ -593,7 +593,7 @@ namespace AntDesign
 
             var propertyValue = _fieldValueGetter.Invoke(_fieldIdentifier.Model);
 
-            var validateMessages = Form?.Locale.DefaultValidateMessages ?? ConfigProvider?.Form?.ValidateMessages ?? new FormValidateErrorMessages();
+            var validateMessages = Form.ValidateMessages;
 
             foreach (var rule in _rules)
             {

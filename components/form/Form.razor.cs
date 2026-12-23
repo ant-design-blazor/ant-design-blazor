@@ -244,7 +244,7 @@ namespace AntDesign
         /// The localization options
         /// </summary>
         [Parameter]
-        public FormLocale Locale { get; set; } = LocaleProvider.CurrentLocale.Form;
+        public FormLocale Locale { get => _locale ?? _currentLocale; set => _locale = value; }
 
         [CascadingParameter(Name = "FormProvider")]
         private IFormProvider FormProvider { get; set; }
@@ -267,6 +267,8 @@ namespace AntDesign
         private TModel _model;
         private FormRulesValidator _rulesValidator;
         private bool _isModelBuildFromNull;
+        private readonly FormLocale _currentLocale = LocaleProvider.CurrentLocale.Form;
+        private FormLocale _locale;
 
         ColLayoutParam IForm.WrapperCol => WrapperCol;
 
@@ -284,6 +286,12 @@ namespace AntDesign
 
         FormValidateMode IForm.ValidateMode => ValidateMode;
         FormLocale IForm.Locale => Locale;
+
+        // The same order as in antd: the form itself, then ConfigProvider, then the language
+        FormValidateErrorMessages IForm.ValidateMessages => FormValidateErrorMessages.Merge(
+            _locale?.DefaultValidateMessages,
+            ConfigProvider?.Form?.ValidateMessages,
+            _currentLocale?.DefaultValidateMessages);
 
         private event Action<IForm> OnFinishEvent;
 
@@ -617,11 +625,7 @@ namespace AntDesign
         /// </summary>
         public EditContext EditContext => _editContext;
 
-        private bool UseLocaleValidateMessage => Locale.DefaultValidateMessages != null;
-
-        bool IForm.UseLocaleValidateMessage => UseLocaleValidateMessage;
-
-        private bool UseRulesValidator => UseLocaleValidateMessage && Validator == null;
+        private bool UseRulesValidator => Validator == null;
 
         private void BuildEditContext()
         {

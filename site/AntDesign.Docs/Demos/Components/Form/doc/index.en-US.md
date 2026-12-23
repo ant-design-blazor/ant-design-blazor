@@ -109,6 +109,8 @@ For the Form component's multiple validation Settings, such as the DataAnnotatio
 3. The validation configuration is implemented using the FormItem setting Rules, which are customized via the Message attribute in the FormValidationRule.
 4. Pass an error prompt template to a child component through the Form property in the ConfigProvider.
 
+A template is taken from the `Locale` of the Form first, then from the ConfigProvider, then from the current language. A template that is not set in one place is taken from the next one.
+
 
 Example of custom message templates for DataAnnotations:
 
