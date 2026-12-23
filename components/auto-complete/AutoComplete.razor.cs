@@ -562,7 +562,7 @@ namespace AntDesign
 
         protected override void Dispose(bool disposing)
         {
-            DomEventListener.RemoveResizeObserver(_overlayTrigger.RefBack.Current, UpdateWidth);
+            DomEventListener?.Dispose();
             base.Dispose(disposing);
         }
 
