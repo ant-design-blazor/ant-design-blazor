@@ -1436,8 +1436,10 @@ namespace AntDesign
 
         internal virtual bool IsDisabledDate(DateTime input)
         {
-            var disabledCurrentDate = (DisabledDate?.Invoke(input, new DatePickerDisabledDateInfo(null, Picker)) ?? false)
-                || (DisabledDateLegacy?.Invoke(input) ?? false);
+            bool IsDisabled(DateTime date) => (DisabledDate?.Invoke(date, new DatePickerDisabledDateInfo(null, Picker)) ?? false)
+                || (DisabledDateLegacy?.Invoke(date) ?? false);
+
+            var disabledCurrentDate = IsDisabled(input);
             if (!disabledCurrentDate)
             {
                 return false;
@@ -1456,7 +1458,7 @@ namespace AntDesign
             // This loop can be optimized so that if it is already available in the lower period, the current period is also available.
             for (var curr = currentPeriodStartDate; curr < currentPeriodEndDate; curr = curr.AddDays(1))
             {
-                if (!IsDisabledDate(curr))
+                if (!IsDisabled(curr))
                 {
                     return false;
                 }
