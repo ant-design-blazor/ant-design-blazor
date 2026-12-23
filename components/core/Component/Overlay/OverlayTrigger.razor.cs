@@ -301,6 +301,13 @@ namespace AntDesign.Internal
             _actualPlacement = PlacementType.Create(PlacementWithRTL);
         }
 
+        protected override void OnParametersSet()
+        {
+            // SetShouldRender(false) skips a render caused by an own event, never one requested by the parent
+            _shouldRender = true;
+            base.OnParametersSet();
+        }
+
         protected override void OnAfterRender(bool firstRender)
         {
             if (firstRender)
