@@ -27,6 +27,9 @@ namespace AntDesign
 
         private readonly string _prefixCls = "ant-form-item";
 
+        [Inject]
+        private IServiceProvider ServiceProvider { get; set; }
+
         [CascadingParameter(Name = "Form")]
         private IForm Form { get; set; }
 
@@ -250,6 +253,10 @@ namespace AntDesign
         private AntLabelAlignType? FormLabelAlign => LabelAlign ?? Form?.LabelAlign;
 
         private string DisplayName => Label ?? _propertyReflector?.DisplayName;
+
+        // An empty label only hides the label, the messages still need a name
+        private string FieldDisplayName => new[] { Label, _propertyReflector.DisplayName, _propertyReflector.PropertyName }
+            .FirstOrDefault(name => !string.IsNullOrEmpty(name)) ?? _fieldIdentifier.FieldName;
 
         private string[] ValidationMessages => _validationMessages.Length > 0 ? _validationMessages : string.IsNullOrEmpty(Help) ? [] : [Help];
 
@@ -614,10 +621,12 @@ namespace AntDesign
                     Rule = rule,
                     Value = propertyValue,
                     FieldName = _fieldIdentifier.FieldName,
-                    DisplayName = DisplayName ?? _propertyReflector.PropertyName,
+                    DisplayName = FieldDisplayName,
                     FieldType = _valueUnderlyingType,
                     ValidateMessages = validateMessages,
-                    Model = Form.Model
+                    Model = Form.Model,
+                    FieldOwner = _fieldIdentifier.Model,
+                    ServiceProvider = ServiceProvider
                 };
 
                 var result = FormValidateHelper.GetValidationResult(validationContext);
