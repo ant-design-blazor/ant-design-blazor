@@ -1,0 +1,118 @@
+@inherits OverlayTestBase
+@using AntDesign.Internal
+@using AntDesign.Tests.Overlay
+
+@code {
+    private static readonly Trigger[] _hover = { Trigger.Hover };
+    private static readonly Trigger[] _hoverAndClick = { Trigger.Hover, Trigger.Click };
+
+    private static readonly RenderFragment<ForwardRef> _link = context => @<a @ref="context.Current"><b>one</b><i>two</i></a>;
+
+    private readonly List<bool> _log = new();
+
+    private void Log(bool visible) => _log.Add(visible);
+
+    private (OverlayTrigger Overlay, IElement Trigger) RenderWrapped(string kind)
+    {
+        RenderFragment fragment = kind switch
+        {
+            "dropdown" => @<Dropdown OnVisibleChange="Log"><Overlay>content</Overlay><ChildContent>trigger</ChildContent></Dropdown>,
+            "tooltip" => @<Tooltip OnVisibleChange="Log" Title="content">trigger</Tooltip>,
+            "popover" => @<Popover OnVisibleChange="Log" Content="content"><ChildContent>trigger</ChildContent></Popover>,
+            _ => @<Popconfirm OnVisibleChange="Log" Title="content" Trigger="_hover">trigger</Popconfirm>
+        };
+
+        var cut = Render(fragment);
+
+        return kind switch
+        {
+            "dropdown" => (cut.FindComponent<Dropdown>().Instance, cut.Find("div")),
+            "tooltip" => (cut.FindComponent<Tooltip>().Instance, cut.Find("div")),
+            "popover" => (cut.FindComponent<Popover>().Instance, cut.Find("div")),
+            _ => (cut.FindComponent<Popconfirm>().Instance, cut.Find("div"))
+        };
+    }
+
+    [Fact]
+    public async Task Unbound_stays_open_when_the_mouse_moves_between_child_elements()
+    {
+        BrowserAnswersAtOnce();
+        var mouse = new List<string>();
+        var cut = RenderComponent<ProbeDropdown>(parameters => parameters
+            .Add(x => x.OnMouseEnter, () => mouse.Add("enter"))
+            .Add(x => x.OnMouseLeave, () => mouse.Add("leave"))
+            .Add(x => x.Overlay, builder => builder.AddContent(0, "content"))
+            .Add(x => x.Unbound, _link));
+        await EnterUnbound();
+        await cut.Instance.MouseHandled();
+        cut.Instance.IsOverlayShow().Should().BeTrue();
+
+        await MoveBetweenChildrenOfUnbound();
+        await cut.Instance.MouseHandled();
+        cut.Instance.IsOverlayShow().Should().BeTrue();
+        mouse.Should().Equal("enter");
+
+        await LeaveUnbound();
+        await cut.Instance.MouseHandled();
+        cut.Instance.IsOverlayShow().Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task DropdownButton_stays_open_when_the_mouse_moves_between_child_elements()
+    {
+        BrowserAnswersAtOnce();
+        var mouse = new List<string>();
+        var cut = RenderComponent<ProbeDropdownButton>(parameters => parameters
+            .Add(x => x.OnMouseEnter, () => mouse.Add("enter"))
+            .Add(x => x.OnMouseLeave, () => mouse.Add("leave"))
+            .Add(x => x.Overlay, builder => builder.AddContent(0, "content"))
+            .Add(x => x.ChildContent, builder => builder.AddContent(0, "trigger")));
+        await EnterUnbound();
+        await cut.Instance.MouseHandled();
+        cut.Instance.IsOverlayShow().Should().BeTrue();
+
+        await MoveBetweenChildrenOfUnbound();
+        await cut.Instance.MouseHandled();
+        cut.Instance.IsOverlayShow().Should().BeTrue();
+        mouse.Should().Equal("enter");
+
+        await LeaveUnbound();
+        await cut.Instance.MouseHandled();
+        cut.Instance.IsOverlayShow().Should().BeFalse();
+    }
+
+    // the handlers of an Unbound trigger are called from the script, so nobody returns their tasks
+    private class ProbeDropdown : Dropdown
+    {
+        private readonly List<Task> _tasks = new();
+
+        public Task MouseHandled() => Task.WhenAll(_tasks.ToArray());
+
+        protected override Task OnTriggerMouseEnter() => Track(base.OnTriggerMouseEnter());
+
+        protected override Task OnTriggerMouseLeave() => Track(base.OnTriggerMouseLeave());
+
+        private Task Track(Task task)
+        {
+            _tasks.Add(task);
+            return task;
+        }
+    }
+
+    private class ProbeDropdownButton : DropdownButton
+    {
+        private readonly List<Task> _tasks = new();
+
+        public Task MouseHandled() => Task.WhenAll(_tasks.ToArray());
+
+        protected override Task OnTriggerMouseEnter() => Track(base.OnTriggerMouseEnter());
+
+        protected override Task OnTriggerMouseLeave() => Track(base.OnTriggerMouseLeave());
+
+        private Task Track(Task task)
+        {
+            _tasks.Add(task);
+            return task;
+        }
+    }
+}

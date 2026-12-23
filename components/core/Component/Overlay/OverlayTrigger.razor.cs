@@ -329,8 +329,8 @@ namespace AntDesign.Internal
                     Ref = RefBack.Current;
 
                     DomEventListener.AddExclusive<JsonElement>(Ref, "click", OnUnboundClick);
-                    DomEventListener.AddExclusive<JsonElement>(Ref, "mouseover", OnUnboundMouseEnter);
-                    DomEventListener.AddExclusive<JsonElement>(Ref, "mouseout", OnUnboundMouseLeave);
+                    DomEventListener.AddExclusive<JsonElement>(Ref, "mouseenter", OnUnboundMouseEnter);
+                    DomEventListener.AddExclusive<JsonElement>(Ref, "mouseleave", OnUnboundMouseLeave);
                     DomEventListener.AddExclusive<JsonElement>(Ref, "focusin", OnUnboundFocusIn);
                     DomEventListener.AddExclusive<JsonElement>(Ref, "focusout", OnUnboundFocusOut);
 
