@@ -205,6 +205,56 @@
         cut.Instance.Focused.Should().BeTrue("the next search can be typed at once");
     }
 
+    [Fact]
+    public async Task Clear_button_clears_the_single_value()
+    {
+        var changes = new List<string>();
+        var selected = new List<CascaderNode[]>();
+        var cleared = 0;
+        var cut = Render<AntDesign.Cascader>(@<AntDesign.Cascader Options="@Cities()" AllowClear Placeholder="Select" Value="gate" ValueChanged="changes.Add" SelectedNodesChanged="selected.Add" OnClearSelected="() => cleared++" />);
+
+        await ClickClear(cut);
+
+        changes.Should().Equal("");
+        cleared.Should().Be(1);
+        selected.Should().ContainSingle().Which.Should().BeEmpty();
+        Labels(cut).Should().BeEmpty();
+        cut.Find(".ant-select-selection-placeholder").TextContent.Should().Be("Select");
+    }
+
+    [Fact]
+    public async Task Clear_button_clears_all_tags_and_the_search()
+    {
+        var changes = new List<IEnumerable<string>>();
+        var cut = Render<AntDesign.Cascader>(@<AntDesign.Cascader Options="@Cities()" Multiple ShowSearch AllowClear Open="true" SearchDebounceMilliseconds="0" DefaultValues="@(new[] { "west lake", "gate" })" ValuesChanged="changes.Add" />);
+        cut.WaitForState(() => cut.Instance.IsDropdownShown());
+        cut.FindAll("li .ant-cascader-checkbox-indeterminate").Should().HaveCount(2);
+        await cut.InvokeAsync(() => cut.Find("input[type=search]").Input("west"));
+
+        await ClickClear(cut);
+
+        changes.Should().ContainSingle().Which.Should().BeEmpty();
+        Labels(cut).Should().BeEmpty();
+        cut.Find("input[type=search]").GetAttribute("value").Should().BeNullOrEmpty();
+        MenuItems(cut).Should().Equal("Zhejiang", "Jiangsu");
+        cut.FindAll("li .ant-cascader-checkbox-indeterminate").Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Cross_removes_only_its_own_tag()
+    {
+        var changes = new List<IEnumerable<string>>();
+        var cut = Render<AntDesign.Cascader>(@<AntDesign.Cascader Options="@Cities()" Multiple Open="true" Values="@(new[] { "west lake", "xixi", "gate" })" ValuesChanged="changes.Add" />);
+        cut.WaitForState(() => cut.Instance.IsDropdownShown());
+        Labels(cut).Should().Equal("Zhejiang", "Gate");
+
+        await cut.InvokeAsync(() => cut.Find(".ant-select-selection-item-remove").MouseDown());
+
+        changes.Should().ContainSingle().Which.Should().Equal("gate");
+        Labels(cut).Should().Equal("Gate");
+        cut.FindAll("li .ant-cascader-checkbox-checked").Should().BeEmpty();
+    }
+
     private static CascaderNode[] Cities() => new[]
     {
         Node("Zhejiang", Node("Hangzhou", Node("West Lake"), Node("Xixi"))),
@@ -219,4 +269,12 @@
 
     private static string[] Labels(IRenderedFragment cut) =>
         cut.FindAll(".ant-select-selection-item").Select(x => x.TextContent.Trim()).ToArray();
+
+    private static Task ClickClear(IRenderedFragment cut)
+    {
+        cut.FindAll(".ant-select-clear").Should().ContainSingle();
+        // The click is handled by a JS event listener, so it cannot be raised from the markup
+        var icon = cut.FindComponent<SelectSuffixIcon<string, string>>();
+        return cut.InvokeAsync(() => icon.Instance.OnClearClick.InvokeAsync(new MouseEventArgs()));
+    }
 }

@@ -234,11 +234,11 @@ namespace AntDesign
         /// </summary>
         private async Task ClearSelected()
         {
+            ClearSearch();
             if (Multiple)
             {
                 ApplyCheckedValues(Array.Empty<string>());
                 await NotifyMultipleValueChanged();
-                _searchValue = string.Empty;
                 await this.FocusAsync(_inputRef);
                 return;
             }
@@ -248,7 +248,6 @@ namespace AntDesign
             _displayText = string.Empty;
             SetValue(string.Empty);
             _ = CloseAsync();
-            _searchValue = string.Empty;
             await this.FocusAsync(_inputRef);
         }
 
@@ -338,7 +337,8 @@ namespace AntDesign
         private async Task NotifyMultipleValueChanged()
         {
             var values = base.Values?.ToArray() ?? Array.Empty<string>();
-            if (ValuesChanged.HasDelegate)
+            // The setter of Values has already reported an empty selection
+            if (values.Length > 0 && ValuesChanged.HasDelegate)
                 await ValuesChanged.InvokeAsync(values);
             if (_initialized && SelectedNodesChanged.HasDelegate)
                 await SelectedNodesChanged.InvokeAsync(_checkedLeafNodes.ToArray());
@@ -772,6 +772,15 @@ namespace AntDesign
                 await OpenAsync();
             }
         }
+
+        protected override async Task OnInputClearClickAsync(MouseEventArgs e)
+        {
+            await ClearSelected();
+            await OnClearSelected.InvokeAsync(e);
+        }
+
+        protected override Task OnRemoveSelectedAsync(SelectOptionItem<string, string> selectOption)
+            => RemoveCheckedNode(GetNodeByValue(_nodelist, selectOption.Value));
 
         protected override async Task OnKeyUpAsync(KeyboardEventArgs e)
         {
