@@ -9,7 +9,7 @@
         }
         <div tabindex="-1" class=@($"{Config.PrefixCls}-wrap {Config.GetWrapClassNameExtended(this.Status)}") role="dialog"
              id=@($"{Config.PrefixCls}-wrap_{DialogWrapperId}")
-             @onmouseup="@EventUtil.AsNonRenderingEventHandler(OnMaskMouseUp)"
+             @onclick="@EventUtil.AsNonRenderingEventHandler(OnMaskClick)"
              @onmousedown="@EventUtil.AsNonRenderingEventHandler(OnMaskMouseDown)"
              @onkeydown="@(EventUtil.AsNonRenderingEventHandler<KeyboardEventArgs>(OnKeyDown))"
              style="@_wrapStyle">

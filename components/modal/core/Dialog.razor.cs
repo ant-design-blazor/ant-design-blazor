@@ -175,7 +175,7 @@ namespace AntDesign
             _dialogMouseDown = false;
         }
 
-        private async Task OnMaskMouseUp()
+        private async Task OnMaskClick()
         {
             if (Config.MaskClosable && !_dialogMouseDown)
             {
