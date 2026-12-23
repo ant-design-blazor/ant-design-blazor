@@ -1,0 +1,338 @@
+﻿@inherits PickerCloseTestBase
+
+@code {
+    private static readonly DateTime Afternoon = new(2024, 5, 10, 14, 30, 0);
+
+    private int _changes;
+    private int _clears;
+
+    private void OnChange<T>(DateTimeChangedEventArgs<T> args) => _changes++;
+
+    private void OnClear() => _clears++;
+
+    private IRenderedComponent<BoundParent<T>> RenderPicker<T>(T value, DatePickerType picker = DatePickerType.Date,
+        bool showTime = false, bool allowClear = true, bool changeOnClose = true, Func<DateTime, bool>? disabledDate = null)
+        => RenderBound<T>(value, parent =>
+            @<DatePicker TValue="T" Value="@parent.Value" ValueChanged="@parent.ValueChanged" Picker="@picker" ShowTime="@showTime"
+                         AllowClear="@allowClear" ChangeOnClose="@changeOnClose" DisabledDateLegacy="@disabledDate"
+                         OnChange="@((DateTimeChangedEventArgs<T> args) => OnChange(args))" OnClear="@OnClear" />);
+
+    [Theory]
+    [InlineData(DatePickerType.Date)]
+    [InlineData(DatePickerType.Month)]
+    [InlineData(DatePickerType.Quarter)]
+    [InlineData(DatePickerType.Year)]
+    public async Task Closing_without_a_selection_keeps_the_value(DatePickerType picker)
+    {
+        var cut = RenderPicker<DateTime?>(Afternoon, picker);
+
+        await OpenAsync(cut);
+        await ClickOutsideAsync(cut);
+
+        cut.Instance.Value.Should().Be(Afternoon);
+        (_changes, _clears).Should().Be((0, 0));
+    }
+
+    [Fact]
+    public async Task Closing_an_empty_picker_raises_no_events()
+    {
+        var cut = RenderPicker<DateTime?>(null);
+
+        await OpenAsync(cut);
+        await ClickOutsideAsync(cut);
+
+        cut.Instance.Value.Should().BeNull();
+        (_changes, _clears).Should().Be((0, 0));
+    }
+
+    [Theory]
+    [InlineData("Enter")]
+    [InlineData("Tab")]
+    [InlineData("Escape")]
+    [InlineData("ArrowUp")]
+    public async Task Closing_with_a_key_without_a_selection_keeps_the_value(string key)
+    {
+        var cut = RenderPicker<DateTime?>(Afternoon);
+
+        await OpenAsync(cut);
+        await PressAsync(cut, key);
+        await WaitUntilClosedAsync(cut);
+
+        cut.Instance.Value.Should().Be(Afternoon);
+        (_changes, _clears).Should().Be((0, 0));
+    }
+
+    [Fact]
+    public async Task Closing_keeps_the_offset_of_a_DateTimeOffset()
+    {
+        var expected = new DateTimeOffset(Afternoon, TimeSpan.FromHours(3));
+        var cut = RenderPicker<DateTimeOffset>(expected);
+
+        await OpenAsync(cut);
+        await ClickOutsideAsync(cut);
+
+        cut.Instance.Value.Should().Be(expected);
+        cut.Instance.Value.Offset.Should().Be(expected.Offset);
+        _changes.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Value_set_from_code_while_the_panel_is_open_is_kept()
+    {
+        var cut = RenderPicker<DateTime?>(Afternoon);
+
+        await OpenAsync(cut);
+        await cut.InvokeAsync(() => cut.Instance.SetValue(new DateTime(2023, 1, 2)));
+        Text(cut).Should().Be("2023-01-02");
+        await ClickOutsideAsync(cut);
+
+        cut.Instance.Value.Should().Be(new DateTime(2023, 1, 2));
+        Text(cut).Should().Be("2023-01-02");
+        _changes.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Picked_date_corrected_by_the_parent_is_not_saved_again_on_close()
+    {
+        var limit = new DateTime(2024, 5, 15);
+        var saved = new List<DateTime?>();
+        var cut = RenderBound<DateTime?>(Afternoon, parent =>
+            @<DatePicker TValue="DateTime?" Value="@parent.Value"
+                         ValueChanged="@((DateTime? value) => { saved.Add(value); parent.SetValue(limit); })" />);
+
+        await OpenAsync(cut);
+        await PickAsync(cut, "2024-05-20");
+        await WaitUntilClosedAsync(cut);
+
+        saved.Select(value => value?.Date).Should().Equal(new DateTime(2024, 5, 20));
+        Text(cut).Should().Be("2024-05-15");
+    }
+
+    [Fact]
+    public async Task Typed_disabled_date_is_dropped_on_close()
+    {
+        var cut = RenderPicker<DateTime?>(Afternoon, disabledDate: date => date.Day == 22);
+
+        await OpenAsync(cut);
+        await TypeAsync(cut, "");
+        await TypeAsync(cut, "2024-05-22");
+        await ClickOutsideAsync(cut);
+
+        cut.Instance.Value.Should().Be(Afternoon);
+        Text(cut).Should().Be("2024-05-10");
+        (_changes, _clears).Should().Be((0, 0));
+    }
+
+    [Theory]
+    [InlineData("2024-05-1")]
+    [InlineData("2024-")]
+    [InlineData("abc")]
+    public async Task Unfinished_text_is_dropped_on_close(string text)
+    {
+        var cut = RenderPicker<DateTime?>(Afternoon);
+
+        await OpenAsync(cut);
+        await TypeAsync(cut, text);
+        await ClickOutsideAsync(cut);
+
+        cut.Instance.Value.Should().Be(Afternoon);
+        Text(cut).Should().Be("2024-05-10");
+        (_changes, _clears).Should().Be((0, 0));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("Enter")]
+    [InlineData("Tab")]
+    [InlineData("ArrowUp")]
+    public async Task Typed_date_is_saved_on_close(string? key)
+    {
+        var cut = RenderPicker<DateTime?>(Afternoon);
+
+        await OpenAsync(cut);
+        await TypeAsync(cut, "2024-05-22");
+        await CloseAsync(cut, key);
+
+        cut.Instance.Value.Should().Be(new DateTime(2024, 5, 22));
+        Text(cut).Should().Be("2024-05-22");
+        (_changes, _clears).Should().Be((1, 0));
+    }
+
+    [Fact]
+    public async Task Typed_date_and_time_are_saved_on_close()
+    {
+        var cut = RenderPicker<DateTime?>(Afternoon, showTime: true);
+
+        await OpenAsync(cut);
+        await TypeAsync(cut, "2024-05-22 08:15:00");
+        await ClickOutsideAsync(cut);
+
+        cut.Instance.Value.Should().Be(new DateTime(2024, 5, 22, 8, 15, 0));
+        Text(cut).Should().Be("2024-05-22 08:15:00");
+        _changes.Should().Be(1);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("Enter")]
+    [InlineData("Tab")]
+    [InlineData("ArrowUp")]
+    public async Task Emptied_field_clears_the_value(string? key)
+    {
+        var cut = RenderPicker<DateTime?>(Afternoon);
+
+        await OpenAsync(cut);
+        await TypeAsync(cut, "");
+        await CloseAsync(cut, key);
+
+        cut.Instance.Value.Should().BeNull();
+        Text(cut).Should().BeEmpty();
+        _clears.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task Emptied_field_keeps_the_value_without_AllowClear()
+    {
+        var cut = RenderPicker<DateTime?>(Afternoon, allowClear: false);
+
+        await OpenAsync(cut);
+        await TypeAsync(cut, "");
+        await ClickOutsideAsync(cut);
+
+        cut.Instance.Value.Should().Be(Afternoon);
+        Text(cut).Should().Be("2024-05-10");
+        _changes.Should().Be(0);
+    }
+
+    [Theory]
+    [InlineData("2024-05-22")]
+    [InlineData("2024-05-1")]
+    [InlineData("")]
+    public async Task Escape_drops_the_typed_text(string text)
+    {
+        var cut = RenderPicker<DateTime?>(Afternoon);
+
+        await OpenAsync(cut);
+        await TypeAsync(cut, text);
+        await PressAsync(cut, "Escape");
+        await WaitUntilClosedAsync(cut);
+
+        cut.Instance.Value.Should().Be(Afternoon);
+        Text(cut).Should().Be("2024-05-10");
+        (_changes, _clears).Should().Be((0, 0));
+    }
+
+    [Theory]
+    [InlineData("2024-05-22")]
+    [InlineData("2024-05-1")]
+    [InlineData("")]
+    public async Task Typed_text_is_dropped_on_close_without_ChangeOnClose(string text)
+    {
+        var cut = RenderPicker<DateTime?>(Afternoon, changeOnClose: false);
+
+        await OpenAsync(cut);
+        await TypeAsync(cut, text);
+        await ClickOutsideAsync(cut);
+
+        cut.Instance.Value.Should().Be(Afternoon);
+        Text(cut).Should().Be("2024-05-10");
+        (_changes, _clears).Should().Be((0, 0));
+    }
+
+    [Fact]
+    public async Task Picked_date_and_time_are_saved_only_with_the_ok_button()
+    {
+        var cut = RenderPicker<DateTime?>(Afternoon, showTime: true);
+
+        await OpenAsync(cut);
+        await PickAsync(cut, "2024-05-20");
+        await ClickOutsideAsync(cut);
+
+        cut.Instance.Value.Should().Be(Afternoon);
+        Text(cut).Should().Be("2024-05-10 14:30:00");
+
+        await OpenAsync(cut);
+        await PickAsync(cut, "2024-05-20");
+        await ClickAsync(cut, ".ant-picker-ok button");
+        await WaitUntilClosedAsync(cut);
+
+        cut.Instance.Value.Should().Be(Afternoon.AddDays(10));
+        _changes.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task Unfinished_date_and_time_are_dropped_on_close()
+    {
+        var cut = RenderPicker<DateTime?>(Afternoon, showTime: true);
+
+        await OpenAsync(cut);
+        await TypeAsync(cut, "2024-05-10 14:3");
+        await ClickOutsideAsync(cut);
+
+        cut.Instance.Value.Should().Be(Afternoon);
+        Text(cut).Should().Be("2024-05-10 14:30:00");
+        (_changes, _clears).Should().Be((0, 0));
+    }
+
+#pragma warning disable BL0005, BL0006 // the test reads the render tree of a component that it creates itself
+    private class InputMarkup : AntDesign.Internal.DatePickerInput
+    {
+        public string?[] GetAttributesUpdatedByBrowser()
+        {
+            var builder = new Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder();
+            BuildRenderTree(builder);
+            var frames = builder.GetFrames();
+            return frames.Array.Take(frames.Count)
+                .Where(frame => frame.FrameType == Microsoft.AspNetCore.Components.RenderTree.RenderTreeFrameType.Attribute)
+                .Select(frame => (string?)frame.AttributeEventUpdatesAttributeName)
+                .Where(name => name is not null)
+                .ToArray();
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Input_lets_Blazor_replace_the_text_edited_in_the_browser(bool isRange)
+    {
+        // After a dropped edit the rendered value is the same as before the edit. Blazor writes it to
+        // the DOM again only when an event of the input reports the new text of the "value" attribute.
+        var input = new InputMarkup();
+        input.IsRange = isRange;
+
+        input.GetAttributesUpdatedByBrowser().Should().Equal("value");
+    }
+#pragma warning restore BL0005, BL0006
+
+#if NET6_0_OR_GREATER
+    [Fact]
+    public async Task DateOnly_and_TimeOnly_values_are_kept_on_close()
+    {
+        var datePicker = RenderPicker<DateOnly?>(new DateOnly(2024, 5, 10), DatePickerType.Month);
+        await OpenAsync(datePicker);
+        await ClickOutsideAsync(datePicker);
+        datePicker.Instance.Value.Should().Be(new DateOnly(2024, 5, 10));
+
+        var timePicker = RenderPicker<TimeOnly?>(new TimeOnly(14, 30, 15), DatePickerType.Time);
+        await TypeAsync(timePicker, "14:3");
+        await BlurAsync(timePicker);
+        timePicker.Instance.Value.Should().Be(new TimeOnly(14, 30, 15));
+        Text(timePicker).Should().Be("14:30:15");
+
+        _changes.Should().Be(0);
+    }
+#endif
+
+    private static async Task CloseAsync(IRenderedFragment cut, string? key)
+    {
+        if (key is null)
+        {
+            await ClickOutsideAsync(cut);
+            return;
+        }
+
+        await PressAsync(cut, key);
+        await BlurAsync(cut);
+        await WaitUntilClosedAsync(cut);
+    }
+}
