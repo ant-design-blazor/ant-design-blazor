@@ -68,8 +68,10 @@ namespace AntDesign
         private static readonly ConcurrentDictionary<Type, PropertyInfo[]> _columnRenderParameters = new();
         private readonly Dictionary<IColumn, RenderFragment> _registeredColumnRenderers = new();
 
-        private static TItem _fieldModel = typeof(TItem).IsInterface ? DispatchProxy.Create<TItem, TItemProxy>()
-            : !typeof(TItem).IsAbstract ? ExpressionActivator<TItem>.CreateInstance()
+        // Abstract types and arrays have no empty instance, the first row is used for them instead.
+        private TItem _fieldModel = typeof(TItem).IsInterface ? DispatchProxy.Create<TItem, TItemProxy>()
+            : typeof(TItem) == typeof(string) ? (TItem)(object)string.Empty
+            : !typeof(TItem).IsAbstract && !typeof(TItem).IsArray ? ExpressionActivator<TItem>.CreateInstance()
             ?? (TItem)RuntimeHelpers.GetUninitializedObject(typeof(TItem))
             : default;
 
