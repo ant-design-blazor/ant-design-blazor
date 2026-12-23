@@ -43,10 +43,14 @@ namespace AntDesign
                     return;
                 }
 
-                // set null, then clear the values
-                if (value is null && _lastValue is not null)
+                // The parent sets null: empty the picker without events, because the user has not cleared it
+                if (value is null)
                 {
-                    ClearValue();
+                    _value = IsNullable ? (TValue)(object)Array.CreateInstance(typeof(TValue).GetElementType(), 2) : default;
+                    _lastValue = default;
+                    _pickerStatus[0].Discard();
+                    _pickerStatus[1].Discard();
+                    Close();
                     return;
                 }
 
@@ -506,7 +510,6 @@ namespace AntDesign
             if (_value == null)
             {
                 _value = CreateInstance();
-                _lastValue = CreateInstance();
                 ValueChanged.InvokeAsync(_value);
             }
             else
