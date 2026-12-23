@@ -372,6 +372,8 @@ namespace AntDesign
                 }
             }
 
+            FormProvider?.RemoveForm(this);
+
             base.Dispose(disposing);
         }
 
