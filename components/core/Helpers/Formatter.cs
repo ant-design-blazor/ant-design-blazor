@@ -17,15 +17,6 @@ internal static partial class Formatter<[System.Diagnostics.CodeAnalysis.Dynamic
 internal static partial class Formatter<T>
 #endif
 {
-    // For run tests with another culture. Need to refactor this
-#pragma warning disable IDE1006 // 命名样式
-#if DEBUG
-    private static readonly CultureInfo CurrentCulture = CultureInfo.InvariantCulture;
-#else
-    private static readonly CultureInfo CurrentCulture = CultureInfo.CurrentCulture;
-#endif
-#pragma warning restore IDE1006 // 命名样式
-
     private static readonly Lazy<Func<T, string, string>> _formatFunc = new(GetFormatLambda, isThreadSafe: true);
 
     public static string Format(T source, string format)
@@ -59,7 +50,7 @@ internal static partial class Formatter<T>
         if (typeof(IFormattable).IsAssignableFrom(sourceType))
         {
             var method = typeof(IFormattable).GetMethod(nameof(ToString), [typeof(string), typeof(IFormatProvider)]);
-            body = Expression.Call(Expression.Convert(variable, sourceType), method, parsedFormatString, Expression.Constant(CurrentCulture));
+            body = Expression.Call(Expression.Convert(variable, sourceType), method, parsedFormatString, Expression.Property(null, typeof(CultureInfo), nameof(CultureInfo.CurrentCulture)));
         }
         else
         {
