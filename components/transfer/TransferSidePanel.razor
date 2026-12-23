@@ -19,7 +19,7 @@
         {
             <div class="ant-transfer-list-body-search-wrapper">
                 <CascadingValue TValue="AntDesign.Internal.IFormItem" Value="null" IsFixed>
-                    <AntDesign.Input Class="ant-transfer-list-search" Value="@SearchValue" ValueChanged="SearchAsync"
+                    <AntDesign.Input Class="ant-transfer-list-search" Value="@SearchValue" OnInput="e => SearchAsync(e.Value?.ToString())" OnClear="() => SearchAsync(string.Empty)"
                                      Placeholder="@SearchPlaceholder" AllowClear TValue="string">
                         <Prefix>
                             <Icon Type="search" />
@@ -104,7 +104,7 @@
                               Checked="SelectedKeys.Contains(key)" Disabled="@itemDisabled"
                               CheckedChange="@(EventCallback.Factory.Create<bool>(this, checkedState => SelectItemAsync(key, checkedState)))" />
                 }
-                <span class="ant-transfer-list-content-item-text" @onclick="@(Selectable && !itemDisabled ? () => SelectItemAsync(key, !SelectedKeys.Contains(key)) : null)">
+                <span class="ant-transfer-list-content-item-text" @onclick="() => Selectable && !itemDisabled ? SelectItemAsync(key, !SelectedKeys.Contains(key)) : Task.CompletedTask">
                     @if (ItemTemplate != null)
                     {
                         @ItemTemplate(item)
