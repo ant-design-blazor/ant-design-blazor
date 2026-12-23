@@ -43,8 +43,10 @@ namespace AntDesign
 
         private void OnLocationChanged(object sender, EventArgs e)
         {
-            _confirmRefs.RemoveAll(x => !x.Config.KeepOnRouteChange);
+            var removedRefs = _confirmRefs.FindAll(x => !x.Config.KeepOnRouteChange);
+            _confirmRefs.RemoveAll(removedRefs.Contains);
             InvokeStateHasChanged();
+            removedRefs.ForEach(x => x.SetClosed());
         }
 
         /// <summary>
@@ -89,6 +91,7 @@ namespace AntDesign
                 {
                     await confirmRef.OnClose.Invoke();
                 }
+                confirmRef.SetClosed();
             }
         }
 

@@ -4,6 +4,7 @@
 
 <DialogWrapper AdditionalAttributes="AdditionalAttributes" Visible="@Config.Visible"
                Config="@_dialogOptions"
+               OnAfterHide="@(() => OnRemove.InvokeAsync(ConfirmRef))"
                Style="@Config.Style"
                Class="@Class"
                Id="@Id"
@@ -47,7 +48,7 @@
                     {
                         if (props == null) return null;
                         id ??= "ant-blazor-" + Guid.NewGuid();
-                        var onClickEvent = new EventCallback<MouseEventArgs>(this, onClick);
+                        var onClickEvent = new EventCallback<MouseEventArgs>(this, (MouseEventArgs e) => ConfirmRef.HandleButtonAsync(() => onClick(e)));
                         Button innerBtnRef = null;
                         RenderFragment compontent = (@<Button @ref="@innerBtnRef"
                                                               OnClick="@onClickEvent"

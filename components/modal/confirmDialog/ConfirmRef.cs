@@ -16,6 +16,9 @@ namespace AntDesign
 
         internal TaskCompletionSource<ConfirmResult> TaskCompletionSource { get; set; }
 
+        private bool _isHandlingButton;
+        private bool _isClosedByButtonCallback;
+
         internal ConfirmRef(ConfirmOptions config)
         {
             Config = config;
@@ -25,6 +28,47 @@ namespace AntDesign
         {
             Config = config;
             Service = service;
+        }
+
+        /// <summary>
+        /// A pressed button sets the result itself, even if its callback closes the dialog or navigates away
+        /// </summary>
+        internal async Task HandleButtonAsync(Func<Task> onClick)
+        {
+            _isHandlingButton = true;
+            try
+            {
+                await onClick();
+            }
+            finally
+            {
+                _isHandlingButton = false;
+                if (_isClosedByButtonCallback)
+                {
+                    SetClosed();
+                }
+            }
+        }
+
+        /// <summary>
+        /// Complete the awaited task of a dialog that was closed without a button
+        /// </summary>
+        internal void SetClosed()
+        {
+            _isClosedByButtonCallback = _isHandlingButton;
+            if (!_isHandlingButton)
+            {
+                TaskCompletionSource?.TrySetResult(ConfirmResult.Cancel);
+            }
+        }
+
+        private protected override Task CloseWithOkAsync()
+        {
+            return _isHandlingButton ? CloseAsync() : HandleButtonAsync(async () =>
+            {
+                await CloseAsync();
+                TaskCompletionSource?.TrySetResult(ConfirmResult.OK);
+            });
         }
 
         #endregion
