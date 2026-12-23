@@ -33,6 +33,74 @@
         };
     }
 
+    [Theory]
+    [InlineData("dropdown")]
+    [InlineData("tooltip")]
+    [InlineData("popover")]
+    [InlineData("popconfirm")]
+    public async Task Stays_open_when_the_mouse_returns_before_it_is_hidden(string kind)
+    {
+        BrowserAnswersAtOnce();
+        var (overlay, trigger) = RenderWrapped(kind);
+        await Enter(trigger);
+        overlay.IsOverlayShow().Should().BeTrue();
+
+        await Together(() => Leave(trigger), () => Enter(trigger));
+
+        overlay.IsOverlayShow().Should().BeTrue();
+        _log.Should().Equal(true);
+    }
+
+    [Theory]
+    [InlineData("dropdown")]
+    [InlineData("tooltip")]
+    [InlineData("popover")]
+    [InlineData("popconfirm")]
+    public async Task Is_shown_again_when_the_mouse_returns_during_the_leave_animation(string kind)
+    {
+        BrowserAddsOverlay();
+        var (overlay, trigger) = RenderWrapped(kind);
+        await Enter(trigger);
+
+        var leave = Leave(trigger);
+        await WaitUntil(() => PositionUpdates == 1);
+        await Enter(trigger);
+        BrowserUpdatesPosition();
+        await leave;
+
+        overlay.IsOverlayShow().Should().BeTrue();
+        _log.Should().Equal(true, false, true);
+    }
+
+    [Fact]
+    public async Task Stays_open_when_the_mouse_moves_from_the_overlay_back_to_the_trigger()
+    {
+        BrowserAnswersAtOnce();
+        var cut = Render<Dropdown>(@<Dropdown><Overlay>content</Overlay><ChildContent>trigger</ChildContent></Dropdown>);
+        await Enter(cut.Find("div"));
+
+        await Together(() => Leave(cut.Find("div")), () => Enter(cut.Find(".ant-dropdown")));
+        cut.Instance.IsOverlayShow().Should().BeTrue();
+        await Together(() => Leave(cut.Find(".ant-dropdown")), () => Enter(cut.Find("div")));
+        cut.Instance.IsOverlayShow().Should().BeTrue();
+
+        await Leave(cut.Find("div"));
+        cut.Instance.IsOverlayShow().Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_click_closes_it_while_the_mouse_is_over_the_trigger()
+    {
+        BrowserAnswersAtOnce();
+        var cut = Render<Dropdown>(@<Dropdown Trigger="_hoverAndClick"><Overlay>content</Overlay><ChildContent>trigger</ChildContent></Dropdown>);
+        await Enter(cut.Find("div"));
+        cut.Instance.IsOverlayShow().Should().BeTrue();
+
+        await cut.Find("div").ClickAsync(new MouseEventArgs());
+
+        cut.Instance.IsOverlayShow().Should().BeFalse();
+    }
+
     [Fact]
     public async Task Unbound_stays_open_when_the_mouse_moves_between_child_elements()
     {

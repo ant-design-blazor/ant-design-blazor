@@ -238,6 +238,11 @@ namespace AntDesign.Internal
         internal TriggerType[] GetTriggerType() => _trigger;
 
         /// <summary>
+        /// The mouse keeps the overlay open. Not with Click or ContextMenu, they also close it while the mouse is over the trigger.
+        /// </summary>
+        internal bool IsHovered => _mouseInTrigger && IsContainTrigger(TriggerType.Hover) && !IsContainTrigger(TriggerType.Click) && !IsContainTrigger(TriggerType.ContextMenu);
+
+        /// <summary>
         /// ChildElement with ElementReference set to avoid wrapping div.
         /// </summary>
         [Parameter]

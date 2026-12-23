@@ -252,10 +252,10 @@ namespace AntDesign.Internal
             }
             await Task.Delay(HideMillisecondsDelay);
 
-            // if mouse is in overlay, don't hide
+            // if mouse is in overlay or came back to the hover trigger, don't hide
             // if there are children overlay is showing, don't hide
             // if trigger is set visible by outside and has no visible changed delegate, it means that the user is using visible to control show and hide, show don't hide by itself
-            if (!force && ((!IsContainTrigger(TriggerType.Click) && _mouseInOverlay) || _isPreventHide || (_childrenToShow.Count > 0) || (Trigger.Visible && !Trigger.VisibleChanged.HasDelegate)))
+            if (!force && ((!IsContainTrigger(TriggerType.Click) && _mouseInOverlay) || Trigger.IsHovered || _isPreventHide || (_childrenToShow.Count > 0) || (Trigger.Visible && !Trigger.VisibleChanged.HasDelegate)))
             {
                 return;
             }
@@ -291,6 +291,12 @@ namespace AntDesign.Internal
 
             if (OnHide.HasDelegate)
                 _ = OnHide.InvokeAsync(null);
+
+            // the mouse came back to the hover trigger during the leave animation
+            if (!force && !IsDisposed && Trigger.IsHovered)
+            {
+                await Trigger.Show();
+            }
         }
 
         internal void PreventHide(bool prevent)
