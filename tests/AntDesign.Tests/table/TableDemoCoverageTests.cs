@@ -494,10 +494,10 @@ namespace AntDesign.Tests.Table
         {
             // Virtualization, Ajax, AutoHeight.
             // bUnit 1.36's automatic Virtualize JS handler invokes the callback using the
-            // pre-.NET 11 signature. Stub initialization here because this test verifies the
+            // pre-.NET 11 signature. Stub all Virtualize calls here because this test verifies the
             // table's component configuration and column definitions, not browser scrolling.
-            // Match the call by identifier only because Virtualize's init arguments vary by target framework.
-            JSInterop.SetupVoid("Blazor._internal.Virtualize.init", _ => true)
+            // .NET 11 also calls refreshObservers after every re-render, so stubbing init alone is not enough.
+            JSInterop.SetupVoid(invocation => invocation.Identifier.StartsWith("Blazor._internal.Virtualize.", StringComparison.Ordinal))
                 .SetVoidResult();
 
             var cut = RenderTable(new[]
