@@ -91,6 +91,27 @@
     }
 
     [Fact]
+    public async Task Selected_files_with_the_same_name_are_all_sent()
+    {
+        var cut = Context.RenderComponent<AntDesign.Upload>(p => p.Add(x => x.Action, "/upload").Add(x => x.ChildContent, _button).Add(x => x.Directory, true));
+
+        await SelectAsync(cut,
+            new UploadFileItem { FileName = "readme.txt", ObjectURL = "blob:1" },
+            new UploadFileItem { FileName = "readme.txt", ObjectURL = "blob:2" });
+
+        SentFiles().SelectMany(x => x.Urls).Should().Equal("blob:1", "blob:2");
+        ShownFiles(cut).Should().Equal("readme.txt", "readme.txt");
+
+        // the same folder again replaces both files
+        await SelectAsync(cut,
+            new UploadFileItem { FileName = "readme.txt", ObjectURL = "blob:3" },
+            new UploadFileItem { FileName = "readme.txt", ObjectURL = "blob:4" });
+
+        cut.Instance.FileList.Select(x => x.ObjectURL).Should().Equal("blob:3", "blob:4");
+        cut.Instance.FileList.Select(x => x.Id).Should().OnlyHaveUniqueItems();
+    }
+
+    [Fact]
     public async Task List_follows_the_upload_without_any_callback()
     {
         var cut = Context.RenderComponent<AntDesign.Upload>(p => p.Add(x => x.Action, "/upload").Add(x => x.ChildContent, _button));

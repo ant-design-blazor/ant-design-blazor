@@ -180,7 +180,7 @@ namespace AntDesign.Internal
             for (var i = 0; i < flist.Count; i++)
             {
                 var fileItem = flist[i];
-                InitializeFileItem(fileItem, fileIds[i]);
+                InitializeFileItem(fileItem, fileIds[i], fileIds);
             }
 
             if (Upload.FileListChanged.HasDelegate)
@@ -225,14 +225,15 @@ namespace AntDesign.Internal
             return true;
         }
 
-        private void InitializeFileItem(UploadFileItem fileItem, string id)
+        private void InitializeFileItem(UploadFileItem fileItem, string id, List<string> selectedIds)
         {
             fileItem.Ext = System.IO.Path.GetExtension(fileItem.FileName);
             fileItem.Percent = 0;
             fileItem.State = Upload.Defer ? UploadState.Waiting : UploadState.Uploading;
             fileItem.Id = id;
 
-            var existingFile = Upload.FileList.FirstOrDefault(f => f.FileName == fileItem.FileName);
+            // two selected files can have the same name, for example in different folders
+            var existingFile = Upload.FileList.FirstOrDefault(f => f.FileName == fileItem.FileName && !selectedIds.Contains(f.Id));
             if (existingFile != null)
             {
                 // Update existing file properties
