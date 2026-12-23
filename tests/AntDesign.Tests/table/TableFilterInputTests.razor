@@ -60,6 +60,21 @@
         ConfirmShouldLeave(cut, "2");
     }
 
+    [Fact]
+    public void Value_of_an_active_filter_can_be_cleared()
+    {
+        var rows = new List<Row> { new() { Id = 1 }, new() { Id = 2 } };
+        var filters = new[] { new TableFilter(null, 2, true, TableFilterCompareOperator.Equals, TableFilterCondition.And) };
+        var cut = OpenFilter(@<PropertyColumn TItem="Row" TProp="int" Property="c => c.Id" Filterable DefaultFilters="filters" />, rows);
+        ConfirmShouldLeave(cut, "2");
+
+        var input = cut.FindComponent<AntDesign.InputNumber<int?>>();
+        cut.InvokeAsync(() => input.Instance.ValueChanged.InvokeAsync(null));
+        cut.FindComponent<Table<Row>>().SetParametersAndRender(p => p.Add(x => x.DataSource, rows));
+
+        ConfirmShouldLeave(cut, "1", "2");
+    }
+
 #if NET6_0_OR_GREATER
     private static readonly DateOnly _today = DateOnly.FromDateTime(DateTime.Today);
 

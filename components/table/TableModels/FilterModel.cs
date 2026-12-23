@@ -132,7 +132,8 @@ namespace AntDesign.TableModels
                 }
             }
 
-            return Expression.Lambda<Func<TItem, bool>>(lambda, sourceExpression);
+            // The value of an active filter can be cleared before the filter is confirmed, no condition is left then
+            return Expression.Lambda<Func<TItem, bool>>(lambda ?? Expression.Constant(true), sourceExpression);
         }
 
         void ITableFilterModel.BuildGetFieldExpression<TItem>()
