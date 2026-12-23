@@ -33,7 +33,7 @@ cover: https://gw.alipayobjects.com/zos/antfincdn/rcBNhLBrKbE/Statistic.svg
 
 | 参数 | 说明 | 类型 | 默认值 | 版本 |
 | --- | --- | --- | --- | --- |
-| Format | 格式化倒计时展示，参考 [TimeSpan](https://docs.microsoft.com/zh-cn/dotnet/standard/base-types/custom-timespan-format-strings?WT.mc_id=DT-MVP-5003987) | string | @"hh\:mm\:ss" |  |
+| Format | 格式化倒计时展示，参考 [TimeSpan](https://learn.microsoft.com/zh-cn/dotnet/standard/base-types/custom-timespan-format-strings?WT.mc_id=DT-MVP-5003987) | string | @"hh\:mm\:ss" |  |
 | OnFinish | 倒计时完成时触发 | () => void | - |  |
 | Prefix | 设置数值的前缀 | string \| RenderFragment | - |  |
 | Suffix | 设置数值的后缀 | string \| RenderFragment | - |  |

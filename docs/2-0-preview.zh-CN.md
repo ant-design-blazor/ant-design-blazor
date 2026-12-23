@@ -12,7 +12,7 @@ title: 2.0 预览版（antd v5）
 <PackageReference Include="AntDesign" Version="2.0.0-nightly-*" />
 ```
 
-_import.razor:
+_Imports.razor:
 
 ```cs
 @using AntDesign

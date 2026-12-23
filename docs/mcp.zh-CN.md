@@ -14,7 +14,7 @@ AntDesign.Docs.MCP 为 AI Coding 工具提供用于查询组件文档和示例�
 
 ### 配置方式
 
-在编程工具的 mcp 配置文件中添加以下配置即可。注意：`dnx` 需要 .NET 10+。
+在编程工具的 mcp 配置文件中添加以下配置即可。注意：`dnx` 需要 .NET 10 SDK 或更高版本。
 
 ```json
 {
@@ -23,9 +23,7 @@ AntDesign.Docs.MCP 为 AI Coding 工具提供用于查询组件文档和示例�
       "type": "stdio",
       "command": "dnx",
       "args": [
-        "AntDesign.Docs.MCP@0.1.0",
-        "--add-source",
-        "${workspaceFolder}/nupkgs",
+        "AntDesign.Docs.MCP",
         "--yes"
       ]
     }
@@ -33,10 +31,10 @@ AntDesign.Docs.MCP 为 AI Coding 工具提供用于查询组件文档和示例�
 }
 ```
 
-如果你当前的环境没有安装 .NET 10, 可用先以 dotnet tool 方式安装，再用以下配置：
+也可以先以 dotnet 全局工具的方式安装，再用以下配置：
 
 ```bash
-dotnet tool install -g antdesign-docs-mcp
+dotnet tool install -g AntDesign.Docs.MCP
 ```
 
 ```json
@@ -44,12 +42,8 @@ dotnet tool install -g antdesign-docs-mcp
   "servers": {
     "AntDesign.Docs.MCP (dotnet tool)": {
       "type": "stdio",
-      "command": "dotnet",
-      "args": [
-        "tool",
-        "run",
-        "antdesign-docs-mcp"
-      ]
+      "command": "antdesign-docs-mcp",
+      "args": []
     }
   }
 }

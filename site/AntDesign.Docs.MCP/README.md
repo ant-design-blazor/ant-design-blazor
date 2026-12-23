@@ -4,7 +4,7 @@ AntDesign.Docs.MCP is an MCP (Model Context Protocol) server that exposes tools 
 
 The MCP server is built as a self-contained application and does not require the .NET runtime to be installed on the target machine.
 However, since it is self-contained, it must be built for each target platform separately.
-By default, the template is configured to build for:
+The project is configured to build for:
 * `win-x64`
 * `win-arm64`
 * `osx-arm64`
@@ -15,8 +15,6 @@ By default, the template is configured to build for:
 If your users require more platforms to be supported, update the list of runtime identifiers in the project's `<RuntimeIdentifiers />` element.
 
 See [aka.ms/nuget/mcp/guide](https://aka.ms/nuget/mcp/guide) for the full guide.
-
-Please note that this template is currently in an early preview stage. If you have feedback, please take a [brief survey](http://aka.ms/dotnet-mcp-template-survey).
 
 ## Features
 
@@ -73,7 +71,7 @@ VS Code example (`.vscode/mcp.json`) is included in this repository for convenie
 ## Installation & usage
 
 Prerequisites:
-- .NET SDK 10 (preview) is required for `dnx` based flows. For local development `dotnet run` works with .NET 8+.
+- .NET 10 SDK or later is required for `dnx` based flows. Building and running from source requires the .NET 11 SDK.
 
 From source (development):
 1. Run the server directly for development:
@@ -87,7 +85,7 @@ Pack and test NuGet-based flow locally:
 ```bash
 dotnet pack -c Release -o nupkgs
 # In VS Code, update .vscode/mcp.json to point to your local nupkgs source (already provided in this repo)
-# Or run using dnx (requires .NET 10 with dnx):
+# Or run using dnx (requires the .NET 10 SDK or later):
 dnx AntDesign.Docs.MCP@0.1.0 --add-source ${workspaceFolder}/nupkgs --yes
 ```
 
@@ -97,7 +95,7 @@ Install as a dotnet global tool (optional):
 # global install from local feed
 dotnet tool install -g AntDesign.Docs.MCP --add-source ${PWD}/nupkgs --version 0.1.0
 # run it
-dotnet tool run andesign-docs-mcp
+antdesign-docs-mcp component list
 ```
 
 VS Code configuration (example `.vscode/mcp.json`):
@@ -113,19 +111,18 @@ VS Code configuration (example `.vscode/mcp.json`):
     "AntDesign.Docs.MCP (nuget/dnx)": {
       "type": "stdio",
       "command": "dnx",
-      "args": [ "AntDesign.Docs.MCP@0.1.0", "--add-source", "${workspaceFolder}/nupkgs", "--yes" ]
+      "args": [ "AntDesign.Docs.MCP", "--yes" ]
     },
     "AntDesign.Docs.MCP (dotnet tool)": {
       "type": "stdio",
-      "command": "dotnet",
-      "args": [ "tool", "run", "antdesign-docs-mcp" ]
+      "command": "antdesign-docs-mcp",
+      "args": []
     }
   }
 }
 ```
 
 Notes:
-- `dnx` is only available in .NET 10+ SDKs; if you don't have .NET 10 installed, use the local `dotnet run` flow.
 - If you publish to NuGet.org, update `.mcp/server.json` with accurate `package` metadata and inputs before publishing.
 
 CLI commands (local tool)
@@ -150,6 +147,6 @@ A sample GitHub Actions workflow `.github/workflows/publish-mcp.yml` is included
 .NET MCP servers use the [ModelContextProtocol](https://www.nuget.org/packages/ModelContextProtocol) C# SDK. For more information about MCP:
 
 - [Official Documentation](https://modelcontextprotocol.io/)
-- [Protocol Specification](https://spec.modelcontextprotocol.io/)
+- [Protocol Specification](https://modelcontextprotocol.io/specification)
 - [GitHub Organization](https://github.com/modelcontextprotocol)
-- [MCP C# SDK](https://modelcontextprotocol.github.io/csharp-sdk)
+- [MCP C# SDK](https://csharp.sdk.modelcontextprotocol.io/)

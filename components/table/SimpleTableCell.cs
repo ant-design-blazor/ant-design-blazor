@@ -4,7 +4,7 @@
 
 namespace AntDesign
 {
-    public class TableCell : ActionColumn
+    public partial class TableCell : ActionColumn
     {
     }
 }

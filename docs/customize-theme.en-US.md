@@ -32,7 +32,7 @@ There are some major variables below, all less variables could be found in [Defa
 
 ## How to do it
 
-We will use [modifyVars](http://lesscss.org/usage/#using-less-in-the-browser-modify-variables) provided by less.js to override the default values of the variables, You can use this [example](https://github.com/ant-design/create-react-app-antd) as a live playground. We now introduce some popular way to do it depends on different workflow.
+We will use [modifyVars](http://lesscss.org/usage/#using-less-in-the-browser-modify-variables) provided by less.js to override the default values of the variables, and we now introduce the ways to do it.
 
 ## Theme Customization Methods
 
@@ -119,7 +119,7 @@ This method is particularly useful when you need to:
 - Make runtime theme adjustments
 - Support user-customizable themes
 
-Note: The CSS Variables method provides better browser compatibility and easier runtime modifications, while the Gulp compilation method might be preferred for static themes or when you need to support older browsers.
+Note: The CSS Variables method makes runtime modifications easier, while the Gulp compilation method might be preferred for static themes.
 
 ## Official Themes 🌈
 

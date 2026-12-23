@@ -12,4 +12,3 @@ title:
 ## en-US
 
 You can select and upload a whole directory.
-he thumbnail can be shown. `IE8/9` do not support local thumbnail show. Please use `thumbUrl` instead.

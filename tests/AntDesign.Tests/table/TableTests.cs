@@ -158,45 +158,57 @@ namespace AntDesign.Tests.Table
         }
 
         [Fact]
-        public void Cascaded_pagination_props_override_the_table_internal_pagination()
+        public void Summary_cells_with_colspan_do_not_change_table_column_layout()
         {
-            var props = new PaginationProps
+            var persons = new[]
             {
-                ShowQuickJumper = true,
-                ShowSizeChanger = true,
+                new Person { Id = 1, Name = "John", Surname = "Smith" },
             };
 
-            JSInterop.Setup<DomRect>(JSInteropConstants.GetBoundingClientRect, _ => true)
-                .SetResult(new DomRect());
-
-            var cut = Context.RenderComponent<CascadingValue<PaginationProps>>(parameters => parameters
-                .Add(p => p.Value, props)
-                .Add(p => p.ChildContent, builder =>
+            var cut = Context.RenderComponent<Table<Person>>(parameters => parameters
+                .Add(table => table.DataSource, persons)
+                .Add(table => table.HidePagination, true)
+                .Add(table => table.ExpandTemplate, _ => (RenderFragment)(builder => builder.AddContent(0, "Expanded")))
+                .Add(table => table.ChildContent, person => builder =>
                 {
-                    builder.OpenComponent<Table<Person>>(0);
-                    builder.AddAttribute(1, nameof(Table<Person>.DataSource), new[]
+                    builder.OpenComponent<Column<string>>(0);
+                    builder.AddAttribute(1, nameof(Column<string>.Field), person.Name);
+                    builder.CloseComponent();
+
+                    builder.OpenComponent<Column<string>>(2);
+                    builder.AddAttribute(3, nameof(Column<string>.Field), person.Surname);
+                    builder.CloseComponent();
+
+                    builder.OpenComponent<SummaryRow>(4);
+                    builder.AddAttribute(5, nameof(SummaryRow.ChildContent), (RenderFragment)(summaryBuilder =>
                     {
-                        new Person { Id = 1, Name = "John", Surname = "Smith" },
-                        new Person { Id = 2, Name = "Jane", Surname = "Doe" },
-                    });
-                    builder.AddAttribute(2, nameof(Table<Person>.PageSize), 20);
-                    builder.AddAttribute(3, nameof(Table<Person>.ChildContent), (RenderFragment<Person>)(_ => builder => { }));
+                        summaryBuilder.OpenComponent<SummaryCell>(0);
+                        summaryBuilder.AddAttribute(1, nameof(SummaryCell.ChildContent), (RenderFragment)(cellBuilder => cellBuilder.AddContent(0, "Total")));
+                        summaryBuilder.CloseComponent();
+
+                        summaryBuilder.OpenComponent<SummaryCell>(2);
+                        summaryBuilder.AddAttribute(3, nameof(SummaryCell.ColSpan), 2);
+                        summaryBuilder.AddAttribute(4, nameof(SummaryCell.ChildContent), (RenderFragment)(cellBuilder => cellBuilder.AddContent(0, "Combined")));
+                        summaryBuilder.CloseComponent();
+                    }));
                     builder.CloseComponent();
                 }));
 
-            var pagination = cut.FindComponent<Pagination>().Instance;
-            Assert.Same(props, pagination.CascadingPaginationProps);
-            Assert.True(pagination.ShowQuickJumper);
-            Assert.True(pagination.ShowSizeChanger);
-            Assert.Equal(20, pagination.PageSize);
+            Assert.Equal(3, cut.FindAll("thead th").Count);
+            var summaryCells = cut.FindAll("tfoot td");
+            Assert.Equal(3, summaryCells.Count);
+            Assert.Equal("", summaryCells[0].TextContent.Trim());
+            Assert.Equal("Total", summaryCells[1].TextContent.Trim());
+            Assert.Equal("Combined", summaryCells[2].TextContent.Trim());
+            Assert.Equal("2", summaryCells[2].GetAttribute("colspan"));
         }
 
         [Fact]
         public void Cascaded_props_collection_targets_each_table_pagination_by_key()
         {
-            var props = new ComponentPropsCollection(new PaginationProps { ShowQuickJumper = true })
+            var props = new ComponentPropsCollection(CreatePaginationProps(showQuickJumper: true))
             {
-                [Table<Person>.BottomPaginationId] = new PaginationProps { ShowSizeChanger = true },
+                [Table<Person>.BottomPaginationId] = CreatePaginationProps(showSizeChanger: true),
             };
 
             JSInterop.Setup<DomRect>(JSInteropConstants.GetBoundingClientRect, _ => true)
@@ -228,11 +240,11 @@ namespace AntDesign.Tests.Table
                 .SetResult(new DomRect());
 
             var cut = Context.RenderComponent<ComponentPropsProvider>(parameters => parameters
-                .Add(p => p.Props, new ComponentPropsCollection(new PaginationProps { ShowQuickJumper = true }))
+                .Add(p => p.Props, new ComponentPropsCollection(CreatePaginationProps(showQuickJumper: true)))
                 .Add(p => p.ChildContent, builder =>
                 {
                     builder.OpenComponent<ComponentPropsProvider>(0);
-                    builder.AddAttribute(1, nameof(ComponentPropsProvider.Props), new ComponentPropsCollection { [Table<Person>.BottomPaginationId] = new PaginationProps { ShowSizeChanger = true } });
+                    builder.AddAttribute(1, nameof(ComponentPropsProvider.Props), new ComponentPropsCollection { [Table<Person>.BottomPaginationId] = CreatePaginationProps(showSizeChanger: true) });
                     builder.AddAttribute(2, nameof(ComponentPropsProvider.ChildContent), (RenderFragment)(childBuilder =>
                     {
                         childBuilder.OpenComponent<Table<Person>>(0);
@@ -249,6 +261,21 @@ namespace AntDesign.Tests.Table
             Assert.False(paginations[0].Instance.ShowSizeChanger);
             Assert.True(paginations[1].Instance.ShowQuickJumper);
             Assert.True(paginations[1].Instance.ShowSizeChanger);
+        }
+
+        private static ComponentProps CreatePaginationProps(bool showQuickJumper = false, bool showSizeChanger = false)
+        {
+            var props = new PaginationTestProps();
+            if (showQuickJumper) props.SetValue("ShowQuickJumper", true);
+            if (showSizeChanger) props.SetValue("ShowSizeChanger", true);
+            return props;
+        }
+
+        private sealed class PaginationTestProps : ComponentProps
+        {
+            public PaginationTestProps() : base("AntDesign.Pagination")
+            {
+            }
         }
 
         [Fact]

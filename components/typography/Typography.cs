@@ -4,7 +4,7 @@
 
 namespace AntDesign
 {
-    public class Typography : TypographyBase
+    public partial class Typography : TypographyBase
     {
         protected override string HtmlType => "article";
     }

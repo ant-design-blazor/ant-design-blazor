@@ -45,7 +45,7 @@ namespace AntDesign
         public bool Spin { get; set; }
 
         /// <summary>
-        /// Rotate by n degrees - does not work in IE9
+        /// Rotate by n degrees
         /// </summary>
         /// <default value="0" />
         [Parameter]

@@ -20,6 +20,6 @@ Semantic vector graphics. Before use icons。
 | Class | class Name of Icon |string         | -         |
 | Style   | Style properties of icon, like fontSize and color| Css propertities         |
 | Spin | Rotate icon with animation | boolean         |-       |
-| Rotate |Rotate by n degrees (not working in IE9)| int  | -  |
+| Rotate |Rotate by n degrees| int  | -  |
 | TwoToneColor |Only supports the two-tone icon. Specify the primary color.| string  | -  |
 | Component |The component used for the root node.|   | -  |

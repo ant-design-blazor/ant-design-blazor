@@ -9,7 +9,7 @@ namespace AntDesign
     /// <summary>
     /// <inheritdoc/>
     /// </summary>
-    public class Text : TypographyBase
+    public partial class Text : TypographyBase
     {
         protected override string HtmlType => "span";
 

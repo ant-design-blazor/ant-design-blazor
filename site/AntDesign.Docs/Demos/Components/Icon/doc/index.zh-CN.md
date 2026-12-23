@@ -26,6 +26,6 @@ cover: https://gw.alipayobjects.com/zos/alicdn/rrwbSt3FQ/Icon.svg
 | ClassName | 设置图标的样式名 |string         | -         |
 | Style   | 设置图标的样式，例如 fontSize 和 color| Css propertities         |
 | Spin | 是否有旋转动画 | boolean         |-       |
-| Rotate |图标旋转角度（IE9 无效）| int  | -  |
+| Rotate |图标旋转角度| int  | -  |
 | TwoToneColor |仅适用双色图标。设置双色图标的主要颜色| string  | -  |
 | Component |控制如何渲染图标，通常是一个渲染根标签为 <svg> 的 React 组件|   | -  |

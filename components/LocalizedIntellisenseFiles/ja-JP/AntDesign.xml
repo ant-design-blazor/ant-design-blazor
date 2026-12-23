@@ -6464,7 +6464,7 @@ Aria-label属性の値を設定します。
     </member>
     <member name="P:AntDesign.Icon.Rotate">
       <summary v="4eYRAl" i="0">
-N度回転-IE9では動作しません
+N度回転
 </summary>
       <default value="0" />
     </member>
@@ -11535,21 +11535,18 @@ URLのアップロード
       <summary v="3n9ogc" i="0">
 全体的なアップロードを開始する前に実行されるフック機能。
 Falseが返された場合、アップロードは停止されます。
-警告: この機能はIE9ではサポートされていません。
 </summary>
     </member>
     <member name="P:AntDesign.Upload.BeforeAllUploadAsync">
       <summary v="3n9ogc" i="0">
 全体的なアップロードを開始する前に実行されるフック機能。
 Falseが返された場合、アップロードは停止されます。
-警告: この機能はIE9ではサポートされていません。
 </summary>
     </member>
     <member name="P:AntDesign.Upload.BeforeUpload">
       <summary v="4MR3Id" i="0">
 各ファイルをアップロードする前に実行される関数。
 Falseが返された場合、アップロードは停止されます。
-警告: この機能はIE9ではサポートされていません。
 </summary>
     </member>
     <member name="P:AntDesign.Upload.ChildContent">
@@ -11596,7 +11593,7 @@ Falseが返された場合、アップロードは停止されます。
     </member>
     <member name="P:AntDesign.Upload.Headers">
       <summary v="Mg2sA" i="0">
-IE10より上で有効なリクエストヘッダーを設定します。
+リクエストヘッダーを設定します。
 </summary>
     </member>
     <member name="P:AntDesign.Upload.ListType">
@@ -11617,7 +11614,7 @@ UIテキスト用ロケール
     </member>
     <member name="P:AntDesign.Upload.Multiple">
       <summary v="2Ow28w" i="0">
-選択した複数のファイルをサポートするかどうか。 サポートされるIE10。
+選択した複数のファイルをサポートするかどうか。
 Trueに設定すると、Ctrlキーを押しながら複数のファイルを選択できます。
 </summary>
     </member>

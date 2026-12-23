@@ -1,0 +1,11 @@
+<Project>
+  <ItemGroup>
+    <CompilerVisibleProperty Include="AntDesignComponentProps" />
+  </ItemGroup>
+
+  <Target Name="_SetAntDesignComponentPropsSelection" BeforeTargets="GenerateMSBuildEditorConfigFileCore">
+    <PropertyGroup>
+      <AntDesignComponentProps>@(AntDesignComponentProps, ',')</AntDesignComponentProps>
+    </PropertyGroup>
+  </Target>
+</Project>

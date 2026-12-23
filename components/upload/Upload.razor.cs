@@ -38,7 +38,6 @@ namespace AntDesign
         /// <summary>
         /// Function which will be executed before uploading each file. 
         /// Uploading will be stopped if false is returned.
-        /// Warning：This function is not supported in IE9.
         /// </summary>
         [Parameter]
         public Func<UploadFileItem, bool> BeforeUpload { get; set; }
@@ -46,7 +45,6 @@ namespace AntDesign
         /// <summary>
         /// Hook function which will be executed before starting the overall upload.
         /// Uploading will be stopped if false is returned.
-        /// Warning：This function is not supported in IE9.
         /// </summary>
         [Parameter]
         public Func<List<UploadFileItem>, Task<bool>> BeforeAllUploadAsync { get; set; }
@@ -54,7 +52,6 @@ namespace AntDesign
         /// <summary>
         /// Hook function which will be executed before starting the overall upload.
         /// Uploading will be stopped if false is returned.
-        /// Warning：This function is not supported in IE9.
         /// </summary>
         [Parameter]
         public Func<List<UploadFileItem>, bool> BeforeAllUpload { get; set; }
@@ -99,7 +96,7 @@ namespace AntDesign
         public bool Directory { get; set; }
 
         /// <summary>
-        /// Whether to support selected multiple file. IE10+ supported. 
+        /// Whether to support selected multiple file.
         /// When set to true, will allow selecting multiple files with holding down Ctrl key
         /// </summary>
         [Parameter]
@@ -162,7 +159,7 @@ namespace AntDesign
         public List<UploadFileItem> DefaultFileList { get; set; } = new List<UploadFileItem>();
 
         /// <summary>
-        /// Set request headers, valid above IE10.
+        /// Set request headers.
         /// </summary>
         [Parameter]
         public Dictionary<string, string> Headers { get; set; }

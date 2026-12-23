@@ -23,7 +23,7 @@
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <DocumentationFile>./LocalizedIntellisenseFiles/$(AssemblyName).xml</DocumentationFile>
+    <DocumentationFile>$(BaseIntermediateOutputPath)$(Configuration)/$(TargetFramework)/$(AssemblyName).xml</DocumentationFile>
   </PropertyGroup>
 
   <ItemGroup>
@@ -36,6 +36,7 @@
     <None Include="logo.png" Pack="true" PackagePath="" />
 
     <Content Include="AntDesign.targets" PackagePath="build\$(PackageId).targets" />
+    <Content Include="AntDesign.ComponentProps.targets" PackagePath="build\AntDesign.ComponentProps.targets" />
   </ItemGroup>
 
   <ItemGroup>
@@ -103,8 +104,8 @@
   </ItemGroup>
 
   <ItemGroup Condition="$(TargetFramework) == 'net11.0'">
-    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="11.0.0-rc.3.26522.148" />
-    <PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="11.0.100-rc.3.26522.148">
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="11.0.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="11.0.100">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
@@ -115,9 +116,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <CompilerVisibleProperty Include="AntDesignComponentProps" />
     <ProjectReference Include="..\src\AntDesign.SourceGenerators\AntDesign.SourceGenerators.csproj"
-                      OutputItemType="Analyzer"
                       ReferenceOutputAssembly="false" />
+    <Analyzer Include="..\src\AntDesign.SourceGenerators\bin\$(Configuration)\netstandard2.0\AntDesign.SourceGenerators.dll" />
     <None Include="..\src\AntDesign.SourceGenerators\bin\$(Configuration)\netstandard2.0\AntDesign.SourceGenerators.dll"
           Pack="true"
           PackagePath="analyzers/dotnet/cs"

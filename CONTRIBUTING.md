@@ -49,19 +49,19 @@ and help you to craft the change so that it is successfully accepted into the pr
 
 Before you submit an issue, please search the issue tracker as there might be existing related issues for your problem and the discussion might inform you about workarounds readily available.
 
-We want to fix all the issues as soon as possible, but before fixing a bug we need to reproduce and confirm it. In order to reproduce bugs we will systematically ask you to provide a minimal reproduction scenario using http://plnkr.co. Having a live, reproducible scenario gives us wealth of important information without going back & forth to you with additional questions like:
+We want to fix all the issues as soon as possible, but before fixing a bug we need to reproduce and confirm it. In order to reproduce bugs we will systematically ask you to provide a minimal reproduction project hosted in a GitHub repository. Having a reproducible scenario gives us wealth of important information without going back & forth to you with additional questions like:
 
 - version of ant-design-blazor being used
 - 3rd-party libraries and their versions
 - and most importantly - a use-case that fails
 
-A minimal reproduce scenario using http://plnkr.co/ allows us to quickly confirm a bug (or point out a coding problem) as well as confirming that we are fixing the right problem. If plunker is not a suitable way to demonstrate the problem (for example, issues related to our npm packaging), please create a standalone git repository demonstrating the problem.
+A minimal reproduction project allows us to quickly confirm a bug (or point out a coding problem) as well as confirming that we are fixing the right problem. Create a new Blazor project from the template of your choice and add only the code required to show the issue.
 
-We will be insisting on a minimal reproduce scenario in order to save maintainers time and ultimately be able to fix more bugs. Interestingly, from our experience, users often find coding problems themselves while preparing a minimal plunk. We understand that sometimes it might be hard to extract essential bits of code from a larger code-base but we really need to isolate the problem before we fix it.
+We will be insisting on a minimal reproduce scenario in order to save maintainers time and ultimately be able to fix more bugs. Interestingly, from our experience, users often find coding problems themselves while preparing a minimal reproduction. We understand that sometimes it might be hard to extract essential bits of code from a larger code-base but we really need to isolate the problem before we fix it.
 
 Unfortunately we are not able to investigate / fix bugs without a minimal reproduction, so if we don't hear back from you we will close your issue that doesn't have enough info to be reproduced.
 
-You can file new issues by filling out our [new issue form](https://github.com/ant-design-blazor/ant-design-blazor/issues/new).
+You can file new issues by filling out our [new issue form](https://github.com/ant-design-blazor/ant-design-blazor/issues/new/choose).
 
 
 ### <a name="submit-pr"></a> Submitting a Pull Request (PR)
@@ -77,7 +77,7 @@ Before you submit your Pull Request (PR), consider the following guidelines:
 
 * Create your patch, **including appropriate test cases**.
 * Follow our [Coding Rules](#rules).
-* Run the full ant-design-blazor test suite <!-- , as described in the [developer documentation][dev-doc] -->, and ensure that all tests pass.
+* Run the full ant-design-blazor test suite and ensure that all tests pass.
 * Commit your changes using a descriptive commit message that follows our
   [commit message conventions](#commit). Adherence to these conventions
   is necessary because release notes are automatically generated from these messages.
@@ -168,12 +168,12 @@ Footer should also contain a [closing reference to an issue](https://help.github
 Samples: (even more [samples](https://github.com/ant-design-blazor/ant-design-blazor/commits/master))
 
 ```
-docs(changelog): update change log to beta.5
+docs(changelog): update change log to 1.6.2
 ```
 ```
-fix(release): need to depend on latest rxjs and zone.js
+fix(module:select): prevent duplicate selected tag keys
 
-The version in our package.json gets copied to the one we publish, and users need the latest of these.
+Tags rendered with the same key throw an exception when the selected items are updated.
 ```
 
 ### Revert
@@ -182,8 +182,8 @@ If the commit reverts a previous commit, it should begin with `revert: `, follow
 ### Type
 Must be one of the following:
 
-* **build**: Changes that affect the build system or external dependencies (example scopes: gulp, broccoli, npm)
-* **ci**: Changes to our CI configuration files and scripts (example scopes: Travis, Circle, BrowserStack, SauceLabs)
+* **build**: Changes that affect the build system or external dependencies (example scopes: gulp, npm, nuget)
+* **ci**: Changes to our CI configuration files and scripts (example scopes: release, nightly)
 * **docs**: Documentation only changes
 * **feat**: A new feature
 * **fix**: A bug fix
@@ -204,9 +204,9 @@ The following are some examples:
 
 There are currently a few exceptions to the "use module name" rule:
 
-* **packaging**: used for changes that change the npm package layout, e.g. public path changes, package.json changes, d.ts file/format changes, changes to bundles, etc.
+* **packaging**: used for changes that change the NuGet package layout, e.g. target frameworks, package metadata, static web assets, changes to bundles, etc.
 * **changelog**: used for updating the release notes in CHANGELOG.md
-* **showcase**: used for docs-app (ng.ant.design) related changes within the showcase / directory of the repo
+* **showcase**: used for documentation site (antblazor.com) related changes within the /site directory of the repo
 * none/empty string: useful for `style`, `test` and `refactor` changes that are done across all packages (e.g. `style: add missing semicolons`)
 
 ### Subject
@@ -231,7 +231,5 @@ A detailed explanation can be found in this [document][commit-message-format].
 
 [coc]: https://github.com/ant-design-blazor/ant-design-blazor/blob/master/CODE_OF_CONDUCT.md
 [commit-message-format]: https://docs.google.com/document/d/1QrDFcIiPjSLDn3EL15IJygNPiHORgU1_OOAqWjiDU5Y/edit#
-[dev-doc]: https://github.com/ant-design-blazor/ant-design-blazor/blob/master/docs/DEVELOPER.md
 [github]: https://github.com/ant-design-blazor/ant-design-blazor
 [discord]: https://discord.com/invite/jqu3Xeq
-[plunker]: http://plnkr.co/edit
