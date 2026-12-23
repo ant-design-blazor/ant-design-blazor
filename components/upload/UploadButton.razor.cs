@@ -137,7 +137,7 @@ namespace AntDesign.Internal
             if (Upload?.Trigger == UploadTrigger.Click)
                 await JSRuntime.InvokeVoidAsync(JSInteropConstants.AddFileClickEventListener, _btn);
             else
-                await JSRuntime.InvokeVoidAsync(JSInteropConstants.AddPasteEventListener, _btn, _file, _currentInstance);
+                await JSRuntime.InvokeVoidAsync(JSInteropConstants.AddPasteEventListener, _btn, _currentInstance);
         }
 
         private async Task RemoveEventListener()

@@ -7,6 +7,8 @@ type Part = { name: string, value: any };
 describe('uploadHelper', () => {
   const originals = { FormData: global['FormData'], XMLHttpRequest: global['XMLHttpRequest'], createObjectURL: window.URL.createObjectURL };
   let requests: Part[][];
+  let pasted: any[];
+  let instance: any;
 
   before(() => {
     // jsdom has no object urls, and the requests are only recorded
@@ -32,6 +34,12 @@ describe('uploadHelper', () => {
 
   beforeEach(() => {
     requests = [];
+    pasted = [];
+    instance = {
+      invokeMethodAsync: async (method: string, files: any[]) => {
+        if (method === 'OnPasteResult') pasted.push(...files);
+      }
+    };
   });
 
   const file = (name: string, content: string = name): File => new window['File']([content], name, { type: 'text/plain' });
@@ -39,7 +47,7 @@ describe('uploadHelper', () => {
   const sentFiles = () => requests.map(parts => parts.filter(x => x.name === 'file').map(x => x.value.name));
 
   const upload = (objectURLs: string[], fileIds: string[]) => uploadHelper.uploadFile({
-    objectURLs, fileIds, instance: null, url: '/upload', name: 'file', method: 'post', data: null, headers: null
+    objectURLs, fileIds, instance, url: '/upload', name: 'file', method: 'post', data: null, headers: null
   });
 
   describe('uploadFile', () => {
@@ -68,6 +76,59 @@ describe('uploadHelper', () => {
 
       expect(sentFiles()).to.eql([['a.txt', 'b.txt']]);
       expect(requests[0].filter(x => x.name === 'file_id').map(x => x.value)).to.eql(['id-a', 'id-b']);
+    });
+  });
+
+  describe('paste', () => {
+    let element: HTMLElement;
+
+    beforeEach(() => {
+      element = document.createElement('span');
+      element.innerHTML = '<textarea></textarea><input type="file">';
+    });
+
+    const paste = (...files: File[]) => {
+      const e = new window['Event']('paste', { bubbles: true, cancelable: true });
+      const items: any[] = files.map(x => ({ kind: 'file', getAsFile: () => x }));
+      if (!items.length) items.push({ kind: 'string' });
+      Object.defineProperty(e, 'clipboardData', { value: { items } });
+      element.querySelector('textarea').dispatchEvent(e);
+      return e;
+    };
+
+    it('should send the file of every paste once', () => {
+      uploadHelper.addPasteEventListener(element, instance);
+
+      paste(file('a.txt'));
+      paste(file('b.txt'));
+      pasted.forEach((x, i) => upload([x.objectURL], [`id-${i}`]));
+
+      expect(sentFiles()).to.eql([['a.txt'], ['b.txt']]);
+    });
+
+    it('should not prevent pasting of text', () => {
+      uploadHelper.addPasteEventListener(element, instance);
+
+      expect(paste().defaultPrevented).to.equal(false);
+      expect(paste(file('a.txt')).defaultPrevented).to.equal(true);
+    });
+
+    it('should ignore files after the listener was removed', () => {
+      uploadHelper.addPasteEventListener(element, instance);
+      uploadHelper.removePasteEventListener(element);
+
+      expect(paste(file('a.txt')).defaultPrevented).to.equal(false);
+      expect(pasted).to.eql([]);
+    });
+
+    it('should pass a file once after the listener was removed and added again', () => {
+      uploadHelper.addPasteEventListener(element, instance);
+      uploadHelper.removePasteEventListener(element);
+      uploadHelper.addPasteEventListener(element, instance);
+
+      paste(file('a.txt'));
+
+      expect(pasted.map(x => x.fileName)).to.eql(['a.txt']);
     });
   });
 });

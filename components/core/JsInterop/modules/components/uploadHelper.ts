@@ -42,30 +42,13 @@ export class uploadHelper {
     btn.removeEventListener("click", uploadHelper.fileClickEvent);
   }
 
-  static addPasteEventListener(element: HTMLElement, input: HTMLInputElement, instance: any) {
-    const inputTarget = element.querySelector("input");
-    const textareaTarget = element.querySelector("textarea");
-    
-    if (inputTarget && inputTarget.addEventListener) {
-      inputTarget.addEventListener("paste", (e: ClipboardEvent) => uploadHelper.handlePaste(e, input, instance));
-    }
-    
-    if (textareaTarget && textareaTarget.addEventListener) {
-      textareaTarget.addEventListener("paste", (e: ClipboardEvent) => uploadHelper.handlePaste(e, input, instance));
-    }
+  // the paste event bubbles from the input or textarea inside the element
+  static addPasteEventListener(element: HTMLElement, instance: any) {
+    element.onpaste = (e: ClipboardEvent) => uploadHelper.handlePaste(e, instance);
   }
 
   static removePasteEventListener(element: HTMLElement) {
-    const inputTarget = element.querySelector("input");
-    const textareaTarget = element.querySelector("textarea");
-    
-    if (inputTarget) {
-      inputTarget.removeEventListener("paste", uploadHelper.handlePaste as any);
-    }
-    
-    if (textareaTarget) {
-      textareaTarget.removeEventListener("paste", uploadHelper.handlePaste as any);
-    }
+    element.onpaste = null;
   }
 
   private static fileClickEvent(e: MouseEvent) {
@@ -78,8 +61,7 @@ export class uploadHelper {
     element.click();
   }
 
-  private static async handlePaste(e: ClipboardEvent, input: HTMLInputElement, instance: any) {
-    e.preventDefault();
+  private static async handlePaste(e: ClipboardEvent, instance: any) {
     const items = e.clipboardData?.items;
     if (!items) return;
 
@@ -95,14 +77,7 @@ export class uploadHelper {
     }
 
     if (files.length > 0) {
-      const target = e.target as any;
-      if (!target.dataTransfer) {
-        target.dataTransfer = new DataTransfer();
-      }
-      const dataTransfer = target.dataTransfer as DataTransfer;
-      files.forEach(file => dataTransfer.items.add(file));
-      input.files = dataTransfer.files;
-
+      e.preventDefault();
       const fileInfo = files.map(file => ({
         fileName: file.name,
         size: file.size,
