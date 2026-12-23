@@ -285,6 +285,23 @@
     }
 
     [Fact]
+    public void MonthPicker_returns_the_first_day_of_the_month_without_time()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true)
+            .SetResult(new OverlayPosition());
+
+        DateTime? value = new DateTime(2024, 5, 10, 14, 30, 0);
+        var cut = Render(@<MonthPicker TValue="DateTime?" @bind-Value="@value" />);
+        cut.Find("input").Click();
+        cut.WaitForElement(".ant-picker-month-panel");
+
+        cut.FindAll("td.ant-picker-cell").Single(cell => cell.TextContent.Trim() == "Aug").Click();
+
+        cut.WaitForAssertion(() => value.Should().Be(new DateTime(2024, 8, 1)));
+    }
+
+    [Fact]
     public void Ok_button_removes_the_focused_state()
     {
         JSInterop.Mode = JSRuntimeMode.Loose;
