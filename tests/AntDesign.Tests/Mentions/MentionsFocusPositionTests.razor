@@ -1,0 +1,58 @@
+﻿@using AntDesign.Internal
+@using AntDesign.Core.JsInterop.Modules.Components
+@inherits AntDesignTestBase
+@code {
+    public MentionsFocusPositionTests()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        JSInterop.Setup<double[]>(JSInteropConstants.GetCursorXY, _ => true).SetResult(new[] { 1d, 1d });
+        JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true).SetResult(new OverlayPosition());
+    }
+
+    private void SetFocusPosition(int position)
+        => JSInterop.Setup<int>(JSInteropConstants.GetProp, _ => true).SetResult(position);
+
+    private IRenderedComponent<AntDesign.Mentions> RenderMentions()
+        => Render<AntDesign.Mentions>(
+            @<AntDesign.Mentions>
+                <MentionsOption Value="anna">Anna</MentionsOption>
+                <MentionsOption Value="bob">Bob</MentionsOption>
+            </AntDesign.Mentions>);
+
+    [Fact]
+    public async Task Options_are_found_when_the_browser_is_ahead_of_the_value()
+    {
+        var cut = RenderMentions();
+        SetFocusPosition(5);
+
+        await cut.Find("textarea").InputAsync(new ChangeEventArgs { Value = "@an" });
+
+        cut.WaitForAssertion(() => cut.FindAll(".ant-mentions-dropdown-menu-item").Select(x => x.TextContent.Trim()).Should().Equal("Anna"));
+    }
+
+    [Fact]
+    public async Task Option_is_inserted_when_the_browser_is_ahead_of_the_value()
+    {
+        var cut = RenderMentions();
+        SetFocusPosition(6);
+        await cut.Find("textarea").InputAsync(new ChangeEventArgs { Value = "hi @an" });
+
+        SetFocusPosition(8);
+        await cut.InvokeAsync(() => cut.Instance.EnterOption());
+
+        cut.Instance.Value.Should().Be("hi @anna ");
+    }
+
+    // for example a chat clears the message as soon as it was sent
+    [Fact]
+    public async Task Value_can_be_cleared_while_the_user_types()
+    {
+        var cut = RenderMentions();
+        cut.SetParametersAndRender(p => p.Add(x => x.ValueChanged, (string _) => cut.SetParametersAndRender(q => q.Add(x => x.Value, null))));
+        SetFocusPosition(1);
+
+        await cut.Find("textarea").InputAsync(new ChangeEventArgs { Value = "@" });
+
+        cut.Instance.Value.Should().BeNull();
+    }
+}
