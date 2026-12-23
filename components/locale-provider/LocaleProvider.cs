@@ -12,9 +12,11 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
+using System.Threading;
 using AntDesign.Locales;
 
 namespace AntDesign
@@ -143,14 +145,14 @@ namespace AntDesign
 
             if (culture != null)
             {
-                // Do NOT set CultureInfo.DefaultThreadCurrentUICulture here: it is a process-wide static
-                // default shared by all threads/execution contexts. In Blazor Server, each browser tab
-                // runs on its own circuit but shares the same process, so mutating this static would leak
-                // the language change from one user's circuit into every other user's circuit.
-                // CurrentCulture/CurrentUICulture flow with the ExecutionContext of the current circuit,
-                // so setting them here only affects the calling circuit.
+                // These last until the end of the current event, request or startup code.
                 CultureInfo.CurrentCulture = culture;
                 CultureInfo.CurrentUICulture = culture;
+
+                if (CanSetDefaultCulture())
+                {
+                    CultureInfo.DefaultThreadCurrentUICulture = culture;
+                }
             }
 
             if (locale != null)
@@ -158,6 +160,18 @@ namespace AntDesign
                 locale.SetCultureInfo(cultureName);
                 _localeCache.AddOrUpdate(cultureName, locale, (name, original) => locale);
             }
+        }
+
+        /// <summary>
+        /// The default culture is shared by the whole process, so in Blazor Server a request or a circuit must not
+        /// change it: the language of one user would leak to all others. It can only be set in WebAssembly, which has
+        /// a single user, and by the startup code, which runs on the main thread. Requests run on the thread pool,
+        /// circuits have a synchronization context.
+        /// </summary>
+        private static bool CanSetDefaultCulture()
+        {
+            return RuntimeInformation.IsOSPlatform(OSPlatform.Create("BROWSER"))
+                || (SynchronizationContext.Current is null && !Thread.CurrentThread.IsThreadPoolThread);
         }
 
         private static bool TryGetSpecifiedLocale(string cultureName, out Locale locale)
