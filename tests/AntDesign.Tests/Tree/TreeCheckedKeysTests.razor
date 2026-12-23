@@ -1,0 +1,102 @@
+@inherits AntDesignTestBase
+
+@code {
+    private class Item
+    {
+        public Item(string key, params Item[] children)
+        {
+            Key = key;
+            Children = children;
+        }
+
+        public string Key { get; }
+
+        public Item[] Children { get; }
+    }
+
+    private static readonly Item[] _data = { new("a", new Item("a1"), new Item("a2")), new("b") };
+
+    private IRenderedComponent<Tree<Item>> RenderCheckableTree(string[]? checkedKeys, Action<string[]> onChanged) =>
+        RenderComponent<Tree<Item>>(p => p
+            .Add(x => x.DataSource, _data)
+            .Add(x => x.Checkable, true)
+            .Add(x => x.DefaultExpandAll, true)
+            .Add(x => x.KeyExpression, node => node.DataItem.Key)
+            .Add(x => x.TitleExpression, node => node.DataItem.Key)
+            .Add(x => x.ChildrenExpression, node => node.DataItem.Children)
+            .Add(x => x.CheckedKeys, checkedKeys)
+            .Add(x => x.CheckedKeysChanged, onChanged));
+
+    private static string[] CheckedNodes(IRenderedComponent<Tree<Item>> cut) =>
+        cut.FindComponents<TreeNode<Item>>().Where(x => x.Instance.Checked).Select(x => x.Instance.Key).ToArray();
+
+    [Fact]
+    public void Keys_that_are_not_in_the_tree_are_ignored()
+    {
+        string[]? bound = null;
+        var cut = RenderCheckableTree(new[] { "b" }, keys => bound = keys);
+
+        cut.SetParametersAndRender(p => p.Add(x => x.CheckedKeys, new[] { "deleted", "a1" }));
+
+        CheckedNodes(cut).Should().Equal("a1");
+        bound.Should().Equal("a1");
+    }
+
+    [Fact]
+    public void Keys_that_are_not_in_the_tree_survive_a_render_of_the_parent()
+    {
+        var saved = new[] { "a1", "deleted" };
+        var cut = RenderCheckableTree(saved, _ => { });
+
+        cut.SetParametersAndRender(p => p.Add(x => x.CheckedKeys, saved));
+
+        CheckedNodes(cut).Should().Equal("a1");
+    }
+
+    [Fact]
+    public void Handler_that_keeps_only_the_leaves_does_not_loop()
+    {
+        var stored = Array.Empty<string>();
+        var calls = 0;
+        IRenderedComponent<Tree<Item>>? cut = null;
+        cut = RenderCheckableTree(stored, keys =>
+        {
+            // The guard ends the loop, otherwise a failed test would never finish
+            if (++calls > 20)
+            {
+                return;
+            }
+
+            stored = keys.Where(key => key.Length > 1).ToArray();
+            cut!.SetParametersAndRender(p => p.Add(x => x.CheckedKeys, stored));
+        });
+
+        cut.FindAll(".ant-tree-checkbox")[0].Click();
+
+        calls.Should().BeLessThan(3);
+        stored.Should().Equal("a1", "a2");
+        CheckedNodes(cut).Should().Equal("a", "a1", "a2");
+
+        cut.FindAll(".ant-tree-checkbox")[1].Click();
+
+        calls.Should().BeLessThan(5);
+        stored.Should().Equal("a2");
+        CheckedNodes(cut).Should().Equal("a2");
+    }
+
+    [Fact]
+    public void Keys_added_by_the_cascade_are_reported_to_the_parent()
+    {
+        string[]? bound = null;
+        var cut = RenderCheckableTree(Array.Empty<string>(), keys => bound = keys);
+
+        cut.SetParametersAndRender(p => p.Add(x => x.CheckedKeys, new[] { "a1", "a2" }));
+
+        bound.Should().Equal("a", "a1", "a2");
+
+        bound = null;
+        cut.SetParametersAndRender(p => p.Add(x => x.CheckedKeys, new[] { "a" }));
+
+        bound.Should().Equal("a", "a1", "a2");
+    }
+}
