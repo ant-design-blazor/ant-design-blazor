@@ -199,6 +199,7 @@ namespace AntDesign.Internal
         public async Task StartUpload(List<string> fileIds)
         {
             var files = Upload.FileList.Where(f => fileIds.Contains(f.Id)).ToList();
+            files = await SkipRejectedFiles(files);
 
             if (Upload.BatchUpload)
             {
@@ -210,6 +211,23 @@ namespace AntDesign.Internal
             }
 
             await JSRuntime.InvokeVoidAsync(JSInteropConstants.ClearFile, _file);
+        }
+
+        private async Task<List<UploadFileItem>> SkipRejectedFiles(List<UploadFileItem> files)
+        {
+            files.ForEach(f => f.IsRejected = Upload.BeforeUpload?.Invoke(f) == false);
+
+            var rejectedFiles = files.Where(f => f.IsRejected).ToList();
+            if (rejectedFiles.Count == 0)
+            {
+                return files;
+            }
+
+            // BeforeUpload can have set another state itself, for example Fail
+            rejectedFiles.Where(f => f.State == UploadState.Uploading).ForEach(f => f.State = UploadState.Waiting);
+            await Upload.FileListChanged.InvokeAsync(Upload.FileList);
+            await Upload.RefreshAsync();
+            return files.Except(rejectedFiles).ToList();
         }
 
         private async Task<bool> ValidateFiles(List<UploadFileItem> files)
@@ -244,6 +262,7 @@ namespace AntDesign.Internal
                 existingFile.ObjectURL = fileItem.ObjectURL;
                 existingFile.Size = fileItem.Size;
                 existingFile.Type = fileItem.Type;
+                existingFile.IsRejected = false;
             }
             else
             {
@@ -276,11 +295,6 @@ namespace AntDesign.Internal
         {
             foreach (var fileItem in files)
             {
-                if (Upload.BeforeUpload != null && !Upload.BeforeUpload.Invoke(fileItem))
-                {
-                    await JSRuntime.InvokeVoidAsync(JSInteropConstants.ClearFile, _file);
-                    return;
-                }
                 if (Upload.Defer)
                 {
                     fileItem.State = UploadState.Uploading;
@@ -320,7 +334,7 @@ namespace AntDesign.Internal
             {
                 await Upload.OnSingleCompleted.InvokeAsync(_uploadInfo);
             }
-            if (Upload.OnCompleted.HasDelegate && Upload.FileList.All(x => (x.State.Equals(UploadState.Success) || x.State.Equals(UploadState.Fail))))
+            if (Upload.OnCompleted.HasDelegate && Upload.FileList.All(x => x.IsRejected || x.State.Equals(UploadState.Success) || x.State.Equals(UploadState.Fail)))
             {
                 await Upload.OnCompleted.InvokeAsync(_uploadInfo);
             }
@@ -346,7 +360,7 @@ namespace AntDesign.Internal
             {
                 await Upload.OnSingleCompleted.InvokeAsync(_uploadInfo);
             }
-            if (Upload.OnCompleted.HasDelegate && Upload.FileList.All(x => (x.State.Equals(UploadState.Success) || x.State.Equals(UploadState.Fail))))
+            if (Upload.OnCompleted.HasDelegate && Upload.FileList.All(x => x.IsRejected || x.State.Equals(UploadState.Success) || x.State.Equals(UploadState.Fail)))
             {
                 await Upload.OnCompleted.InvokeAsync(_uploadInfo);
             }

@@ -36,8 +36,8 @@ namespace AntDesign
     public partial class Upload : AntDomComponentBase
     {
         /// <summary>
-        /// Function which will be executed before uploading each file. 
-        /// Uploading will be stopped if false is returned.
+        /// Function which will be executed before uploading each file.
+        /// If false is returned, the file stays in the list, but is not uploaded.
         /// </summary>
         [Parameter]
         public Func<UploadFileItem, bool> BeforeUpload { get; set; }
