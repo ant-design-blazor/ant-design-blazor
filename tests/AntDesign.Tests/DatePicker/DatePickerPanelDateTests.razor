@@ -1,0 +1,50 @@
+@using AntDesign.Core.JsInterop.Modules.Components
+@inherits AntDesignTestBase
+
+@code {
+    public DatePickerPanelDateTests()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true)
+            .SetResult(new OverlayPosition());
+    }
+
+    [Fact]
+    public void Date_callbacks_receive_dates_without_the_time_of_the_value()
+    {
+        DateTime? value = new DateTime(2024, 5, 10, 14, 35, 0);
+        var disabledDates = new List<DateTime>();
+        var renderedDates = new List<DateTime>();
+        Func<DateTime, DatePickerDisabledDateInfo, bool> afterMay10 = (date, _) =>
+        {
+            disabledDates.Add(date);
+            return date > new DateTime(2024, 5, 10);
+        };
+        Func<DateTime, DateTime, RenderFragment> dateRender = (date, _) =>
+        {
+            renderedDates.Add(date);
+            return @<span>@date.Day</span>;
+        };
+        var cut = Render(@<DatePicker TValue="DateTime?" @bind-Value="@value" DisabledDate="@afterMay10" DateRender="@dateRender" />);
+
+        cut.Find("input").Click();
+
+        cut.WaitForElement("td[title='2024-05-10']").ClassList.Should().NotContain("ant-picker-cell-disabled");
+        cut.Find("td[title='2024-05-11']").ClassList.Should().Contain("ant-picker-cell-disabled");
+        disabledDates.Should().NotBeEmpty().And.OnlyContain(date => date.TimeOfDay == TimeSpan.Zero);
+        renderedDates.Should().NotBeEmpty().And.OnlyContain(date => date.TimeOfDay == TimeSpan.Zero);
+    }
+
+    [Fact]
+    public void MonthPicker_returns_the_first_day_of_the_month_without_time()
+    {
+        DateTime? value = new DateTime(2024, 5, 10, 14, 30, 0);
+        var cut = Render(@<MonthPicker TValue="DateTime?" @bind-Value="@value" />);
+        cut.Find("input").Click();
+        cut.WaitForElement(".ant-picker-month-panel");
+
+        cut.FindAll("td.ant-picker-cell").Single(cell => cell.TextContent.Trim() == "Aug").Click();
+
+        cut.WaitForAssertion(() => value.Should().Be(new DateTime(2024, 8, 1)));
+    }
+}
