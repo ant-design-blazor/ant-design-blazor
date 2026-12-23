@@ -198,13 +198,15 @@ namespace AntDesign.Internal
 
         public async Task StartUpload(List<string> fileIds)
         {
+            var files = Upload.FileList.Where(f => fileIds.Contains(f.Id)).ToList();
+
             if (Upload.BatchUpload)
             {
-                await UploadFilesBatch(fileIds);
+                await UploadFilesBatch(files);
             }
             else
             {
-                await UploadFilesSequentially(fileIds);
+                await UploadFilesSequentially(files);
             }
 
             await JSRuntime.InvokeVoidAsync(JSInteropConstants.ClearFile, _file);
@@ -238,6 +240,9 @@ namespace AntDesign.Internal
                 existingFile.Percent = fileItem.Percent;
                 existingFile.State = fileItem.State;
                 existingFile.Id = fileItem.Id;
+                existingFile.ObjectURL = fileItem.ObjectURL;
+                existingFile.Size = fileItem.Size;
+                existingFile.Type = fileItem.Type;
             }
             else
             {
@@ -245,15 +250,19 @@ namespace AntDesign.Internal
             }
         }
 
-        private async Task UploadFilesBatch(List<string> fileIds)
+        private async Task UploadFilesBatch(List<UploadFileItem> files)
         {
+            if (files.Count == 0)
+            {
+                return;
+            }
+
             await JSRuntime.InvokeVoidAsync(JSInteropConstants.UploadFile, new
             {
-                element = _file,
-                index = -1,
+                objectURLs = files.Select(f => f.ObjectURL),
                 data = Data,
                 headers = Headers,
-                fileIds = fileIds,
+                fileIds = files.Select(f => f.Id),
                 url = Action,
                 name = Name,
                 instance = _currentInstance,
@@ -262,11 +271,10 @@ namespace AntDesign.Internal
             });
         }
 
-        private async Task UploadFilesSequentially(List<string> fileIds)
+        private async Task UploadFilesSequentially(List<UploadFileItem> files)
         {
-            for (var i = 0; i < fileIds.Count; i++)
+            foreach (var fileItem in files)
             {
-                var fileItem = Upload.FileList.First(f => f.Id == fileIds[i]);
                 if (Upload.BeforeUpload != null && !Upload.BeforeUpload.Invoke(fileItem))
                 {
                     await JSRuntime.InvokeVoidAsync(JSInteropConstants.ClearFile, _file);
@@ -278,11 +286,10 @@ namespace AntDesign.Internal
                 }
                 await JSRuntime.InvokeVoidAsync(JSInteropConstants.UploadFile, new
                 {
-                    element = _file,
-                    index = i,
+                    objectURLs = new[] { fileItem.ObjectURL },
                     data = Data,
                     headers = Headers,
-                    fileIds = new[] { fileIds[i] },
+                    fileIds = new[] { fileItem.Id },
                     url = Action,
                     name = Name,
                     instance = _currentInstance,

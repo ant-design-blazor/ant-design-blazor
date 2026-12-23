@@ -17,8 +17,7 @@ const CALLBACK_METHODS = {
 } as const;
 
 interface UploadConfig {
-  element: HTMLInputElement;
-  index: number;
+  objectURLs: string[];
   data: any;
   headers: any;
   fileIds: string[];
@@ -30,6 +29,9 @@ interface UploadConfig {
 }
 
 export class uploadHelper {
+  // the input only keeps the last selection, so the files are found by their object url, which is never revoked
+  private static files = new Map<string, File>();
+
   static addFileClickEventListener(btn: HTMLElement) {
     if (btn.addEventListener) {
       btn.addEventListener("click", uploadHelper.fileClickEvent);
@@ -143,12 +145,13 @@ export class uploadHelper {
     } else if (window.webkitURL != undefined) {
       url = window.webkitURL.createObjectURL(file);
     }
+    uploadHelper.files.set(url, file);
     return url;
   }
 
-  static uploadFile({ element, index, data, headers, fileIds, url, name, instance, method, withCredentials }: UploadConfig) {
+  static uploadFile({ objectURLs, data, headers, fileIds, url, name, instance, method, withCredentials }: UploadConfig) {
     const formData = new FormData();
-    const files = index === -1 ? Array.from(element.files) : [element.files[index]];
+    const files = objectURLs.map(objectURL => uploadHelper.files.get(objectURL));
 
     files.forEach((file, i) => {
       formData.append(name, file);
