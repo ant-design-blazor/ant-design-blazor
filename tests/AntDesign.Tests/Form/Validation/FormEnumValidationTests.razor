@@ -1,0 +1,81 @@
+@inherits AntDesignTestBase
+@using System.ComponentModel.DataAnnotations
+@code {
+    enum Color { Red, Green, Blue }
+
+    [Flags]
+    enum Access { Read = 1, Write = 2 }
+
+    class Model
+    {
+        [Required]
+        public IEnumerable<Color> Colors { get; set; }
+
+        [Required]
+        public Color Color { get; set; }
+
+        [Required]
+        public Access Access { get; set; }
+    }
+
+    readonly Model _model = new();
+
+    public FormEnumValidationTests()
+    {
+        // EnumSelect needs more of the JS side than this test is about
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        JSInterop.Setup<DomRect>(JSInteropConstants.GetBoundingClientRect, _ => true).SetResult(new DomRect());
+        JSInterop.Setup<HtmlElement>(JSInteropConstants.GetDomInfo, _ => true).SetResult(new HtmlElement());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Required_multiple_enum_selection(bool asList)
+    {
+        var colors = new[] { Color.Red, Color.Blue };
+        _model.Colors = asList ? colors.ToList() : colors;
+        Assert.Equal("", await SubmitColorsAsync());
+
+        _model.Colors = null;
+        Assert.Equal("Please enter Colors", await SubmitColorsAsync());
+
+        _model.Colors = new[] { Color.Red, (Color)9 };
+        Assert.Equal("Colors must be one of [Red,Green,Blue]", await SubmitColorsAsync());
+    }
+
+    private Task<string> SubmitColorsAsync()
+        => SubmitAsync(@<FormItem><EnumSelect TEnum="Color" Mode="SelectMode.Multiple" @bind-Values="_model.Colors" /></FormItem>);
+
+    [Theory]
+    [InlineData((int)Access.Read, "")]
+    [InlineData((int)(Access.Read | Access.Write), "")]
+    [InlineData(4, "Access must be one of [Read,Write]")]
+    [InlineData(5, "Access must be one of [Read,Write]")]
+    public async Task Combination_of_flags(int value, string expected)
+    {
+        _model.Access = (Access)value;
+
+        Assert.Equal(expected, await SubmitAsync(@<FormItem><EnumSelect TEnum="Access" @bind-Value="_model.Access" /></FormItem>));
+    }
+
+    [Fact]
+    public async Task Undefined_enum_value_is_still_invalid()
+    {
+        _model.Color = (Color)9;
+
+        Assert.Equal("Color must be one of [Red,Green,Blue]", await SubmitAsync(@<FormItem><EnumSelect TEnum="Color" @bind-Value="_model.Color" /></FormItem>));
+    }
+
+    private async Task<string> SubmitAsync(RenderFragment item)
+    {
+        var finished = false;
+        var cut = Render(@<AntDesign.Form TModel="Model" Model="_model" OnFinish="@(() => finished = true)">@item</AntDesign.Form>);
+
+        await cut.Find("form").SubmitAsync();
+
+        var errors = cut.FindAll(".ant-form-item-explain-error").Select(x => x.TextContent.Trim()).ToArray();
+        Assert.Equal(errors.Length == 0, finished);
+        return string.Join("|", errors);
+    }
+}

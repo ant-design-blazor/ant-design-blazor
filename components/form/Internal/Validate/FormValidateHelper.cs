@@ -496,7 +496,8 @@ namespace AntDesign.Internal.Form.Validate
 
             if (values.Length > 0)
             {
-                var attribute = new OneOfAttribute(values, labels)
+                var isFlags = rule.OneOf == null && rule.Enum.IsDefined(typeof(FlagsAttribute), false);
+                var attribute = new OneOfAttribute(values, labels, isFlags)
                 {
                     ErrorMessage = ReplaceEnum(validationContext.ValidateMessages.Enum)
                 };
