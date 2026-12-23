@@ -1,0 +1,125 @@
+@using AntDesign.Core.JsInterop.Modules.Components
+@inherits AntDesignTestBase
+
+@code {
+    public TableFilterInputTests()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        JSInterop.Setup<DomRect>(JSInteropConstants.GetBoundingClientRect, _ => true).SetResult(new DomRect());
+        JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true).SetResult(new OverlayPosition());
+        JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.UpdateOverlayPosition, _ => true).SetResult(new OverlayPosition());
+    }
+
+    [Flags]
+    private enum Permissions { Read = 1, Write = 2, Delete = 4 }
+
+    private class Row
+    {
+        public int Id { get; set; }
+
+        public Permissions Permissions { get; set; }
+
+#if NET6_0_OR_GREATER
+        public DateOnly Date { get; set; }
+
+        public DateOnly? OptionalDate { get; set; }
+
+        public TimeOnly Time { get; set; }
+#endif
+    }
+
+    private IRenderedFragment OpenFilter(RenderFragment column, List<Row> rows)
+    {
+        var cut = Render(
+            @<Table TItem="Row" DataSource="rows" RowKey="x => x.Id">
+                <PropertyColumn TItem="Row" TProp="int" Property="c => c.Id" />
+                @column
+            </Table>);
+
+        cut.InvokeAsync(() => cut.Find(".ant-table-filter-trigger").Click());
+        cut.WaitForElement(".ant-table-filter-dropdown-btns");
+        return cut;
+    }
+
+    private static void ConfirmShouldLeave(IRenderedFragment cut, params string[] ids)
+    {
+        cut.InvokeAsync(() => cut.FindAll(".ant-table-filter-dropdown-btns button").Last().Click());
+
+        cut.WaitForAssertion(() => cut.FindAll("tr.ant-table-row").Select(x => x.QuerySelector("td")!.TextContent.Trim()).Should().Equal(ids));
+    }
+
+    [Fact]
+    public void Flags_enum_column_can_be_filtered()
+    {
+        var rows = new List<Row> { new() { Id = 1, Permissions = Permissions.Read }, new() { Id = 2, Permissions = Permissions.Write } };
+        var cut = OpenFilter(@<PropertyColumn TItem="Row" TProp="Permissions" Property="c => c.Permissions" Filterable />, rows);
+
+        ConfirmShouldLeave(cut, "1", "2");
+
+        cut.FindAll(".ant-select-item-option").Single(x => x.TextContent.Trim() == "Write").Click();
+        ConfirmShouldLeave(cut, "2");
+    }
+
+#if NET6_0_OR_GREATER
+    private static readonly DateOnly _today = DateOnly.FromDateTime(DateTime.Today);
+
+    private static readonly List<Row> _rows = new()
+    {
+        new() { Id = 1, Date = _today.AddMonths(-3), Time = new TimeOnly(8, 0) },
+        new() { Id = 2, Date = _today, OptionalDate = _today, Time = new TimeOnly(17, 30) },
+        new() { Id = 3, Date = _today.AddMonths(3), OptionalDate = _today.AddMonths(3), Time = new TimeOnly(23, 0) },
+    };
+
+    [Fact]
+    public void DateOnly_column_can_be_filtered()
+    {
+        var cut = OpenFilter(@<PropertyColumn TItem="Row" TProp="DateOnly" Property="c => c.Date" Filterable />, _rows);
+
+        ConfirmShouldLeave(cut, "1", "2", "3");
+
+        SelectToday(cut);
+        ConfirmShouldLeave(cut, "2");
+    }
+
+    [Fact]
+    public void Nullable_DateOnly_column_can_be_filtered()
+    {
+        var cut = OpenFilter(@<PropertyColumn TItem="Row" TProp="DateOnly?" Property="c => c.OptionalDate" Filterable />, _rows);
+
+        ConfirmShouldLeave(cut, "1", "2", "3");
+
+        SelectToday(cut);
+        ConfirmShouldLeave(cut, "2");
+    }
+
+    private static void SelectToday(IRenderedFragment cut)
+    {
+        cut.Find(".ant-table-filter-dropdown .ant-picker input").Click();
+        cut.WaitForElement("a.ant-picker-today-btn").Click();
+    }
+
+    [Fact]
+    public void TimeOnly_column_can_be_filtered()
+    {
+        var cut = OpenFilter(@<PropertyColumn TItem="Row" TProp="TimeOnly" Property="c => c.Time" Filterable />, _rows);
+
+        ConfirmShouldLeave(cut, "1", "2", "3");
+
+        var picker = cut.FindComponent<DatePicker<TimeOnly?>>();
+        cut.InvokeAsync(() => picker.Instance.ValueChanged.InvokeAsync(new TimeOnly(17, 30)));
+        ConfirmShouldLeave(cut, "2");
+    }
+
+    [Fact]
+    public void Default_range_of_a_DateOnly_column_is_shown()
+    {
+        var range = new[] { _today, _today.AddMonths(4) };
+        var filters = new[] { new TableFilter(null, range, true, TableFilterCompareOperator.Between, TableFilterCondition.And) };
+        var cut = OpenFilter(@<PropertyColumn TItem="Row" TProp="DateOnly" Property="c => c.Date" Filterable DefaultFilters="filters" />, _rows);
+
+        cut.FindAll(".ant-table-filter-dropdown .ant-picker input").Select(x => x.GetAttribute("value"))
+            .Should().Equal(range.Select(x => x.ToString("yyyy-MM-dd")));
+        ConfirmShouldLeave(cut, "2", "3");
+    }
+#endif
+}
