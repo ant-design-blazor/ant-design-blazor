@@ -15,20 +15,20 @@ title: 贡献指南
 
 ## Bugs
 
-我们使用 [GitHub Issues](https://github.com/ant-design-blazor/ant-design-blazor/issues) 来做 bug 追踪。 如果你想要你发现的 bug 被快速解决，最好的办法就是通过我们提供的 [issue 小助手](https://ng.ant.design/issue-helper/#/zh) 来提 issue。
+我们使用 [GitHub Issues](https://github.com/ant-design-blazor/ant-design-blazor/issues) 来做 bug 追踪。 如果你想要你发现的 bug 被快速解决，最好的办法就是在[新建 issue 页面](https://github.com/ant-design-blazor/ant-design-blazor/issues/new/choose)按照 Bug 报告模板来提 issue。
 
 在你报告一个 bug 之前，请先确保已经搜索过已有的 issue 和阅读了我们的 [常见问题](docs/faq)。
 
 ## 新增功能
 
-如果你有改进我们的 API 或者新增功能的想法，我们同样推荐你使用我们提供的 [issue 小助手](https://ng.ant.design/issue-helper/#/zh) 来新建一个添加新功能的 issue。
+如果你有改进我们的 API 或者新增功能的想法，我们同样推荐你在[新建 issue 页面](https://github.com/ant-design-blazor/ant-design-blazor/issues/new/choose)按照功能请求模板来新建一个添加新功能的 issue。
 
 ## 第一次贡献
 
 如果你还不清楚怎么在 GitHub 上提 Pull Request ，可以阅读下面这些文章来学习：
 
 * [如何为开源做贡献](https://opensource.guide/zh-cn/how-to-contribute/)
-* [第一次参与开源](https://github.com/firstcontributions/first-contributions/blob/master/translations/README.chs.md)
+* [第一次参与开源](https://github.com/firstcontributions/first-contributions/blob/main/docs/translations/README.zh-cn.md)
 
 为了能帮助你开始你的第一次尝试，我们用 [Good First Issue](https://github.com/ant-design-blazor/ant-design-blazor/labels/good%20first%20issue) 标记了一些比较比较容易修复的 bug 和小功能。这些 issue 可以很好地做为你的首次尝试。
 
@@ -64,11 +64,11 @@ Ant Design Blazor 团队会关注所有的 Pull Request，我们会 review 以�
 
 ## 开发流程
 
-在你 clone 了 `ant-design-blazor`  的代码并且使用 `dotnet restore` 安装完依赖后，你还可以运行下面几个常用的命令：
+在你 clone 了 `ant-design-blazor`  的代码并且使用 `npm install` 安装完依赖后，你还可以运行下面几个常用的命令：
 
-* `dotnet run` 在本地运行 `ant-design-blazor` 的网站。
-* `dotnet build` 检查代码风格。
+* `npm start` 在本地运行 `ant-design-blazor` 的网站。
+* `dotnet build` 构建解决方案并检查代码风格。
 * `dotnet test` 运行测试。
-* `dotnet publish -c release -o publish` 构建 `ant-design-blazor` 到 `publish` 目录。
+* `dotnet pack components/AntDesign.csproj -c Release -o publish` 打包 `AntDesign` NuGet 包到 `publish` 目录。
 
-如果在开发过程中遇到问题，可查看 GitHub 上的[开发指南](https://github.com/ant-design-blazor/ant-design-blazor/wiki/%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97)。
+如果在开发过程中遇到问题，可查看 GitHub 上的 [Wiki](https://github.com/ant-design-blazor/ant-design-blazor/wiki)。

@@ -115,7 +115,7 @@ document.documentElement.style.setProperty("--ant-primary-color", "#1DA57A");
 - 运行时调整主题
 - 支持用户自定义主题
 
-注意：CSS 变量方法提供了更好的浏览器兼容性和更容易的运行时修改，而 Gulp 编译方法更适合静态主题或需要支持较旧浏览器的场景。
+注意：CSS 变量方法更便于在运行时修改主题，而 Gulp 编译方法更适合静态主题。
 
 ## 官方主题 🌈
 

@@ -33,7 +33,7 @@ Display statistic number.
 
 | Property | Description | Type | Default | Version |
 | --- | --- | --- | --- | --- |
-| Format | Format as [TimeSpan](https://docs.microsoft.com/zh-cn/dotnet/standard/base-types/custom-timespan-format-strings?WT.mc_id=DT-MVP-5003987) | string | @"hh\:mm\:ss" |  |
+| Format | Format as [TimeSpan](https://learn.microsoft.com/en-us/dotnet/standard/base-types/custom-timespan-format-strings?WT.mc_id=DT-MVP-5003987) | string | @"hh\:mm\:ss" |  |
 | OnFinish | Trigger when time's up | () => void | - |  |
 | Prefix | prefix node of value | string \| ReactNode | - |  |
 | Suffix | suffix node of value | string \| ReactNode | - |  |

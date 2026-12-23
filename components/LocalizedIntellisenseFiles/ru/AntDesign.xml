@@ -6468,7 +6468,7 @@ OnClick событие для значка
     </member>
     <member name="P:AntDesign.Icon.Rotate">
       <summary v="4eYRAl" i="0">
-Поворот на n градусов-не работает в IE9
+Поворот на n градусов
 </summary>
       <default value="0" />
     </member>
@@ -11539,21 +11539,18 @@ Callback выполняется, когда пользователь редак�
       <summary v="3n9ogc" i="0">
 Функция крюка, которая будет выполнена перед началом общей загрузки.
 Загрузка будет остановлена, если будет возвращен false.
-Предупреждение: эта функция не поддерживается в IE9.
 </summary>
     </member>
     <member name="P:AntDesign.Upload.BeforeAllUploadAsync">
       <summary v="3n9ogc" i="0">
 Функция крюка, которая будет выполнена перед началом общей загрузки.
 Загрузка будет остановлена, если будет возвращен false.
-Предупреждение: эта функция не поддерживается в IE9.
 </summary>
     </member>
     <member name="P:AntDesign.Upload.BeforeUpload">
       <summary v="4MR3Id" i="0">
 Функция, которая будет выполняться перед загрузкой каждого файла.
 Загрузка будет остановлена, если будет возвращен false.
-Предупреждение: эта функция не поддерживается в IE9.
 </summary>
     </member>
     <member name="P:AntDesign.Upload.ChildContent">
@@ -11600,7 +11597,7 @@ Callback выполняется, когда пользователь редак�
     </member>
     <member name="P:AntDesign.Upload.Headers">
       <summary v="Mg2sA" i="0">
-Установите заголовки запроса, допустимые выше IE10.
+Установите заголовки запроса.
 </summary>
     </member>
     <member name="P:AntDesign.Upload.ListType">
@@ -11621,7 +11618,7 @@ HTTP метод запроса на загрузку
     </member>
     <member name="P:AntDesign.Upload.Multiple">
       <summary v="2Ow28w" i="0">
-Поддерживать ли выбранный несколько файлов. IE10 поддерживается.
+Поддерживать ли выбранный несколько файлов.
 Если установлено значение true, позволит выбрать несколько файлов, удерживая нажатой клавишу Ctrl.
 </summary>
     </member>

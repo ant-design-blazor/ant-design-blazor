@@ -5,18 +5,18 @@ title: 快速上手
 
 Ant Design of Blazor 致力于提供给程序员**愉悦**的开发体验。
 
-> 在开始之前，推荐先学习 [Blazor](https://docs.microsoft.com/zh-cn/aspnet/core/blazor/?WT.mc_id=DT-MVP-5003987) 和 [.Net Core](https://docs.microsoft.com/zh-cn/dotnet?WT.mc_id=DT-MVP-5003987)，并正确安装和配置了 [.NET Core SDK](https://dotnet.microsoft.com/download?WT.mc_id=DT-MVP-5003987) 3.1.300 或以上。官方指南假设你已了解关于 HTML、CSS 和 JavaScript 的初级知识，并且已经完全掌握了 Blazor 的正确开发方式。如果你刚开始学习.NET 或者 Blazor，将 UI 框架作为你的第一步可能不是最好的主意。
+> 在开始之前，推荐先学习 [Blazor](https://learn.microsoft.com/zh-cn/aspnet/core/blazor/?WT.mc_id=DT-MVP-5003987) 和 [.NET](https://learn.microsoft.com/zh-cn/dotnet/?WT.mc_id=DT-MVP-5003987)，并正确安装和配置了 [.NET SDK](https://dotnet.microsoft.com/download?WT.mc_id=DT-MVP-5003987) 10.0 或以上。官方指南假设你已了解关于 HTML、CSS 和 JavaScript 的初级知识，并且已经完全掌握了 Blazor 的正确开发方式。如果你刚开始学习.NET 或者 Blazor，将 UI 框架作为你的第一步可能不是最好的主意。
 
 
 ## 第一个本地实例
 
 实际项目开发中，你会需要对 C# 代码的构建、调试、代理、打包部署等一系列工程化的需求。
-我们强烈建议使用官方的 Visual Studio 2022 或者 VS Code 进行开发，下面我们用一个简单的实例来说明。
+我们强烈建议使用官方的 Visual Studio 2026 或者 VS Code 进行开发，下面我们用一个简单的实例来说明。
 
 
 ### 创建一个 Blazor WebAssembly 项目
 
-> 在创建项目之前，请确保 `.NET Core SDK 8.0.100+` 已被成功安装。
+> 在创建项目之前，请确保 `.NET SDK 10.0.100+` 已被成功安装。
 
 执行以下命令，`dotnet cli` 会在当前目录下新建一个名称为 `PROJECT-NAME` 的文件夹，并自动安装好相应依赖。
 
@@ -35,7 +35,7 @@ $ dotnet run
 ### 构建和部署
 
 ```bash
-$ dotnet publish -c release -o dist
+$ dotnet publish -c Release -o dist
 ```
 
 入口文件会构建到 `dist/wwwroot` 目录中，你可以自由部署到不同环境中进行引用。
@@ -49,14 +49,10 @@ $ dotnet add package AntDesign
 
 ### 注册依赖
 
-在 `Startup.cs` 文件中注册 AntDesign 服务
+在 `Program.cs` 文件中注册 AntDesign 服务
 
 ```cs
-public void ConfigureServices(IServiceCollection services)
-{
-  ...
-  services.AddAntDesign();
-}
+builder.Services.AddAntDesign();
 ```
 
 - 在 `_Imports.razor` 中加入命名空间
@@ -92,7 +88,7 @@ public void ConfigureServices(IServiceCollection services)
 
 注意：目前 静态 和 Auto 模式不支持自动引入，请手动引入。
 
-自 0.17.0 本版开始，AntDesign Blazor 组件库利用 [`JavaScript initializers`](https://learn.microsoft.com/en-us/aspnet/core/blazor/fundamentals/startup?view=aspnetcore-8.0#javascript-initializers) 支持自动引入样式和脚本。其中 CSS 默认引入到 页面原有 `<link>` 元素的之前，而 JS 默认引入到所有 `<script>` 元素之前。如果需要指定位置，只需在 html 或者 App.razor 中指定位置加入 `<link  antblazor-css>` 或 `<script antblazor-js></script>`，会自动引入到这两个元素之前。
+自 0.17.0 本版开始，AntDesign Blazor 组件库利用 [`JavaScript initializers`](https://learn.microsoft.com/en-us/aspnet/core/blazor/fundamentals/startup#javascript-initializers) 支持自动引入样式和脚本。其中 CSS 默认引入到 页面原有 `<link>` 元素的之前，而 JS 默认引入到所有 `<script>` 元素之前。如果需要指定位置，只需在 html 或者 App.razor 中指定位置加入 `<link  antblazor-css>` 或 `<script antblazor-js></script>`，会自动引入到这两个元素之前。
 
 ```html
   ...

@@ -15,13 +15,13 @@ All work on ant-design-blazor happens directly on [GitHub](https://github.com/an
 
 ## Bugs
 
-We are using [GitHub Issues](https://github.com/ant-design-blazor/ant-design-blazor/issues) for bug tracing. The best way to get your bug fixed is using our [issue helper](https://ng.ant.design/issue-helper/#/en).
+We are using [GitHub Issues](https://github.com/ant-design-blazor/ant-design-blazor/issues) for bug tracing. The best way to get your bug fixed is to fill out the bug report template on the [new issue page](https://github.com/ant-design-blazor/ant-design-blazor/issues/new/choose).
 
 Before you reporting a bug, please make sure you've searched exists issues, and read our [FAQ](docs/faq).
 
 ## Proposing a Change
 
-If you intend to change the public API or introduce new feature, we also recommend use our [issue helper](https://ng.ant.design/issue-helper/#/en) to create a feature request issue.
+If you intend to change the public API or introduce new feature, we also recommend creating a feature request on the [new issue page](https://github.com/ant-design-blazor/ant-design-blazor/issues/new/choose).
 
 ## Your First Pull Request
 
@@ -65,10 +65,10 @@ The core team is monitoring for pull requests. We will review your pull request 
 
 After cloning `ant-design-blazor` and running `npm install` to fetch its dependencies, you can run the following commands:
 
-* `dotnet run` runs ant-design-blazor website locally.
-* `dotnet build` checks the code style.
+* `npm start` runs ant-design-blazor website locally.
+* `dotnet build` builds the solution and checks the code style.
 * `dotnet test` runs the complete test suite.
-* `dotnet publish -c release -o publish` creates build of `ant-design-blazor`.
+* `dotnet pack components/AntDesign.csproj -c Release -o publish` creates the `AntDesign` NuGet package in the `publish` directory.
 
-If you running into problems while developing ant-design-blazor, you can refer to our [developement guide](https://github.com/ant-design-blazor/ant-design-blazor/wiki/Development-Guide) on GitHub.
+If you run into problems while developing ant-design-blazor, you can refer to our [wiki](https://github.com/ant-design-blazor/ant-design-blazor/wiki) on GitHub.
 

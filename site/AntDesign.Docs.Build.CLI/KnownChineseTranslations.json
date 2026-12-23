@@ -269,8 +269,8 @@
   "Semantic vector graphics. Before use icons。": {
     "Translated": "语义矢量图形。使用图标前。"
   },
-  "Rotate by n degrees - does not work in IE9": {
-    "Translated": "旋转 n 度 - 在 IE9 中不起作用"
+  "Rotate by n degrees": {
+    "Translated": "旋转 n 度"
   },
   "Which theme of icon - 'fill' | 'outline' | 'twotone';": {
     "Translated": "图标的哪个主题 - 'fill' | '大纲' | '双色';"
@@ -686,20 +686,20 @@
   "<p>Upload file by selecting or dragging.</p><h2>When To Use</h2><p>Uploading is the process of publishing information (web pages, text, pictures, video, etc.) to a remote server via a web page or upload tool.</p><ul><li>When you need to upload one or more files.</li><li>When you need to show the process of uploading.</li><li>When you need to upload files by dragging and dropping.</li></ul>": {
     "Translated": "<p>通过选择或拖动上传文件。</p><h2>何时使用</h2><p>上传是将信息（网页、文本、图片、视频等）发布到远程的过程</p><ul><li>当您需要上传一个或多个文件时。</li><li>当您需要显示上传过程时。</li> <li>当您需要通过拖放方式上传文件时。</li></ul>"
   },
-  "Function which will be executed before uploading each file. Uploading will be stopped if false is returned. Warning：This function is not supported in IE9.": {
-    "Translated": "在上传每个文件之前将执行的功能。如果返回 false，将停止上传。警告：IE9不支持该功能。"
+  "Function which will be executed before uploading each file. Uploading will be stopped if false is returned.": {
+    "Translated": "在上传每个文件之前将执行的功能。如果返回 false，将停止上传。"
   },
-  "Hook function which will be executed before starting the overall upload. Uploading will be stopped if false is returned. Warning：This function is not supported in IE9.": {
-    "Translated": "在开始整体上传之前执行的挂钩函数。如果返回 false，将停止上传。警告：IE9不支持该功能。"
+  "Hook function which will be executed before starting the overall upload. Uploading will be stopped if false is returned.": {
+    "Translated": "在开始整体上传之前执行的挂钩函数。如果返回 false，将停止上传。"
   },
-  "Whether to support selected multiple file. IE10+ supported. When set to true, will allow selecting multiple files with holding down Ctrl key": {
-    "Translated": "是否支持选择多个文件。支持 IE10+。设置为 true 时，将允许按住 Ctrl 键选择多个文件"
+  "Whether to support selected multiple file. When set to true, will allow selecting multiple files with holding down Ctrl key": {
+    "Translated": "是否支持选择多个文件。设置为 true 时，将允许按住 Ctrl 键选择多个文件"
   },
   "File types that can be accepted. See <see href=\"https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/file#accept\">input's accept attribute</see>": {
     "Translated": "可以接受的文件类型。请参阅<see href=\"https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/file#accept\">输入的接受属性</see>"
   },
-  "Set request headers, valid above IE10.": {
-    "Translated": "设置请求头，IE10以上有效。"
+  "Set request headers.": {
+    "Translated": "设置请求头。"
   },
   "<p>Wrap Affix around another component to make it stick the viewport.</p><h2>When To Use</h2><ul><li>On longer web pages, its helpful for some content to stick to the viewport. This is common for menus and actions.</li><li>Please note that Affix should not cover other content on the page, especially when the size of the viewport is small.</li></ul><p><strong>Important</strong>: Children of <code>Affix</code> must not have the property <code>position: absolute</code>, but you can set <code>position: absolute</code> on <code>Affix</code> itself</p>": {
     "Translated": "<p>将 Affix 包裹在另一个组件周围，使其粘附在视口上。</p><h2>何时使用</h2><ul><li>在较长的网页上，它有助于某些内容粘附在视口上.这对于菜单和操作很常见。</li><li>请注意，Affix 不应覆盖页面上的其他内容，尤其是当视口尺寸较小时。</li></ul><p> strong>重要</strong>：<code>Affix</code> 的子级不能具有属性<code>position: absolute</code>，但您可以在 <code>position: absolute</code> 上设置 <code>position: absolute</code> code>Affix</code> 本身</p>"
