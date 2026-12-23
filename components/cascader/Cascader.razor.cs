@@ -141,13 +141,12 @@ namespace AntDesign
         private bool _isOnCascader;
         private SelectedTypeEnum _selectedType;
 
-        private bool _showClearIcon;
         private string _displayText;
         private bool _initialized;
-        private string _searchValue;
-        private ElementReference _inputRef;
 
         private bool _focused;
+
+        internal override bool IsSearchEnabled => ShowSearch;
 
         protected override string OverlayClassName => "ant-cascader-dropdown";
 
@@ -260,13 +259,13 @@ namespace AntDesign
         private void NodeOnClick(CascaderNode node)
         {
             if (node.Disabled) return;
-            _searchValue = string.Empty;
             if (Multiple)
             {
                 if (node.HasChildren)
                     SetSelectedNode(node, SelectedTypeEnum.Click);
                 return;
             }
+            ClearSearch();
             SetSelectedNode(node, SelectedTypeEnum.Click);
         }
 
@@ -276,8 +275,11 @@ namespace AntDesign
                 return;
 
             SetNodeChecked(node, isChecked);
+            if (AutoClearSearchValue)
+                ClearSearch();
             await InvokeAsync(StateHasChanged);
             RefreshComponentState();
+            FocusIfInSearch();
         }
 
         internal RenderFragment RenderCheckbox(CascaderNode node, bool isChecked, bool isIndeterminate) => builder =>
@@ -296,6 +298,22 @@ namespace AntDesign
                 checkboxBuilder.CloseComponent();
             }));
             builder.CloseComponent();
+        };
+
+        private RenderFragment HighlightKeyword(string label) => builder =>
+        {
+            var start = 0;
+            int index;
+            while (!string.IsNullOrEmpty(_searchValue) && (index = label.IndexOf(_searchValue, start, StringComparison.OrdinalIgnoreCase)) >= 0)
+            {
+                builder.AddContent(0, label.Substring(start, index - start));
+                builder.OpenElement(1, "span");
+                builder.AddAttribute(2, "class", "ant-cascader-menu-item-keyword");
+                builder.AddContent(3, label.Substring(index, _searchValue.Length));
+                builder.CloseElement();
+                start = index + _searchValue.Length;
+            }
+            builder.AddContent(4, label.Substring(start));
         };
 
         private void SetNodeChecked(CascaderNode node, bool isChecked)
@@ -464,23 +482,6 @@ namespace AntDesign
             if (!node.HasChildren) return;
 
             SetSelectedNode(node, SelectedTypeEnum.Hover);
-        }
-
-        private void OnSearchInput(ChangeEventArgs e)
-        {
-            _searchValue = e.Value?.ToString();
-        }
-
-        private void OnSearchKeyUp(KeyboardEventArgs e)
-        {
-            if (string.IsNullOrEmpty(_searchValue))
-            {
-                _showClearIcon = false;
-                return;
-            }
-
-            _matchList = _searchList.Where(x => x.Label.Contains(_searchValue, StringComparison.OrdinalIgnoreCase));
-            _showClearIcon = true;
         }
 
         /// <summary>
@@ -752,6 +753,8 @@ namespace AntDesign
             if (visible)
             {
                 InputOnToggle();
+                OnOverlayShow();
+                FocusIfInSearch();
             }
             else
             {
@@ -759,15 +762,15 @@ namespace AntDesign
             }
         }
 
-        protected override Task OnInputAsync(ChangeEventArgs e)
+        protected override async Task OnInputAsync(ChangeEventArgs e)
         {
-            if (Multiple && e?.Value is string value)
+            _searchValue = e.Value?.ToString();
+            _matchList = _searchList.Where(x => x.Label.Contains(_searchValue, StringComparison.OrdinalIgnoreCase));
+            if (!IsDropdownShown())
             {
-                var node = GetNodeByValue(_nodelist, value);
-                return node == null ? Task.CompletedTask : RemoveCheckedNode(node);
+                await Task.Yield(); // Render first, so that the input shows the text when the dropdown opens
+                await OpenAsync();
             }
-
-            return ClearSelected();
         }
 
         protected override async Task OnKeyUpAsync(KeyboardEventArgs e)
@@ -785,9 +788,6 @@ namespace AntDesign
                     break;
                 case "ArrowRight":
                     ActiveChildNode();
-                    break;
-                default:
-                    OnSearchKeyUp(e);
                     break;
             }
 

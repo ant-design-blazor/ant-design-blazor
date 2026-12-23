@@ -1,7 +1,15 @@
 ﻿@using AntDesign.Core.JsInterop.Modules.Components
+@using AntDesign.Select.Internal
 @inherits AntDesignTestBase
 
 @code{
+
+    public CascaderTests()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        JSInterop.Setup<OverlayPosition>("AntDesign.interop.domInfoHelper.getOverlayPosition", _ => true).SetResult(new OverlayPosition());
+        JSInterop.Setup<OverlayPosition>("AntDesign.interop.overlayHelper.addOverlayToContainer", _ => true).SetResult(new OverlayPosition());
+    }
 
     [Theory]
     [InlineData(InputSize.Large, "lg")]
@@ -112,4 +120,103 @@
         cut.FindAll(".ant-cascader-checkbox-checked").Should().NotBeEmpty();
         cut.Find(".ant-select-selection-item-content").TextContent.Should().Be("Bamboo");
     }
+
+    [Fact]
+    public async Task Search_filters_the_list_while_typing_and_keeps_the_value()
+    {
+        var changes = new List<string>();
+        var cut = Render<AntDesign.Cascader>(@<AntDesign.Cascader Options="@Cities()" ShowSearch Open="true" SearchDebounceMilliseconds="0" Value="gate" ValueChanged="changes.Add" />);
+        cut.WaitForState(() => cut.Instance.IsDropdownShown());
+        cut.Find("input").HasAttribute("readonly").Should().BeFalse();
+        cut.Instance.Focused.Should().BeTrue("the text can be typed at once");
+
+        await cut.InvokeAsync(() => cut.Find("input").Input("LAKE"));
+
+        MenuItems(cut).Should().Equal("Zhejiang / Hangzhou / West Lake", "Jiangsu / Nanjing / Lake Xuanwu");
+        cut.Find("input").GetAttribute("value").Should().Be("LAKE");
+        changes.Should().BeEmpty();
+
+        await cut.InvokeAsync(() => cut.Find("input").Input(""));
+
+        MenuItems(cut).Should().StartWith(new[] { "Zhejiang", "Jiangsu" });
+    }
+
+    [Fact]
+    public async Task Search_highlights_every_match_and_encodes_the_label()
+    {
+        var options = new[] { Node("<b>R&D</b>", Node("<i>b</i>")) };
+        var cut = Render<AntDesign.Cascader>(@<AntDesign.Cascader Options="@options" ShowSearch Open="true" SearchDebounceMilliseconds="0" />);
+        cut.WaitForState(() => cut.Instance.IsDropdownShown());
+
+        await cut.InvokeAsync(() => cut.Find("input").Input("B"));
+
+        MenuItems(cut).Should().Equal("<b>R&D</b> / <i>b</i>");
+        cut.FindAll(".ant-cascader-menu b, .ant-cascader-menu i").Should().BeEmpty();
+        cut.FindAll(".ant-cascader-menu-item-keyword").Select(x => x.TextContent).Should().Equal("b", "b", "b");
+    }
+
+    [Fact]
+    public async Task Choosing_a_search_result_sets_the_value_and_ends_the_search()
+    {
+        var changes = new List<string>();
+        var cut = Render<AntDesign.Cascader>(@<AntDesign.Cascader Options="@Cities()" ShowSearch Open="true" SearchDebounceMilliseconds="0" Value="gate" ValueChanged="changes.Add" />);
+        cut.WaitForState(() => cut.Instance.IsDropdownShown());
+        await cut.InvokeAsync(() => cut.Find("input").Input("west"));
+
+        await cut.InvokeAsync(() => cut.Find("li").Click());
+
+        changes.Should().Equal("west lake");
+        Labels(cut).Should().Equal("Zhejiang / Hangzhou / West Lake");
+        cut.Find("input").GetAttribute("value").Should().BeNullOrEmpty();
+        cut.WaitForState(() => !cut.Instance.IsDropdownShown());
+        MenuItems(cut).Should().Equal("Zhejiang", "Jiangsu", "Hangzhou", "West Lake", "Xixi");
+    }
+
+    [Fact]
+    public async Task Typing_opens_the_closed_dropdown_with_the_search_result()
+    {
+        var cut = Render<AntDesign.Cascader>(@<AntDesign.Cascader Options="@Cities()" ShowSearch SearchDebounceMilliseconds="0" Value="gate" />);
+
+        await cut.InvokeAsync(() => cut.Find("input").Input("west"));
+
+        cut.WaitForAssertion(() => cut.Find("input").GetAttribute("value").Should().Be("west"));
+        cut.Instance.IsDropdownShown().Should().BeTrue();
+        MenuItems(cut).Should().Equal("Zhejiang / Hangzhou / West Lake");
+        Labels(cut).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Checking_a_search_result_adds_the_value_and_ends_the_search()
+    {
+        IEnumerable<string> values = new[] { "gate" };
+        var cut = Render<AntDesign.Cascader>(@<AntDesign.Cascader Options="@Cities()" Multiple ShowSearch Open="true" SearchDebounceMilliseconds="0" Values="@values" ValuesChanged="x => values = x" />);
+        cut.WaitForState(() => cut.Instance.IsDropdownShown());
+        await cut.InvokeAsync(() => cut.Find("input[type=search]").Input("west"));
+        MenuItems(cut).Should().Equal("Zhejiang / Hangzhou / West Lake");
+        await cut.InvokeAsync(() => cut.FindComponent<SelectContent<string, string>>().Instance.OnBlur.InvokeAsync(new FocusEventArgs()));
+        cut.Instance.Focused.Should().BeFalse();
+
+        await cut.InvokeAsync(() => cut.Find("li input").Change(true));
+
+        values.Should().BeEquivalentTo("gate", "west lake");
+        Labels(cut).Should().BeEquivalentTo("Gate", "West Lake");
+        cut.Find("input[type=search]").GetAttribute("value").Should().BeNullOrEmpty();
+        MenuItems(cut).Should().Equal("Zhejiang", "Jiangsu");
+        cut.Instance.Focused.Should().BeTrue("the next search can be typed at once");
+    }
+
+    private static CascaderNode[] Cities() => new[]
+    {
+        Node("Zhejiang", Node("Hangzhou", Node("West Lake"), Node("Xixi"))),
+        Node("Jiangsu", Node("Nanjing", Node("Gate"), Node("Lake Xuanwu")))
+    };
+
+    private static CascaderNode Node(string label, params CascaderNode[] children) =>
+        new() { Label = label, Value = label.ToLowerInvariant(), Children = children };
+
+    private static string[] MenuItems(IRenderedFragment cut) =>
+        cut.FindAll(".ant-cascader-menu-item-content").Select(x => x.TextContent.Trim()).ToArray();
+
+    private static string[] Labels(IRenderedFragment cut) =>
+        cut.FindAll(".ant-select-selection-item").Select(x => x.TextContent.Trim()).ToArray();
 }
