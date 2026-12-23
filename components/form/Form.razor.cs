@@ -161,7 +161,7 @@ namespace AntDesign
                     return;
                 }
 
-                if (!(_model?.Equals(value) ?? false))
+                if (!ReferenceEquals(_model, value))
                 {
                     var wasNull = _model is null;
                     _model = value;
