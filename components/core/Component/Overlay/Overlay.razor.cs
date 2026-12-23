@@ -185,6 +185,10 @@ namespace AntDesign.Internal
                     await JsInvokeAsync(JSInteropConstants.OverlayComponentHelper.DeleteOverlayFromContainer, Ref.Id);
                 });
             }
+            if (disposing)
+            {
+                ParentTrigger?.GetOverlayComponent()?.RemoveVisibleChild(this);
+            }
             DomEventListener?.Dispose();
             base.Dispose(disposing);
         }
@@ -461,7 +465,8 @@ namespace AntDesign.Internal
 
         private async Task UpdateParentOverlayState(bool visible)
         {
-            if (ParentTrigger == null)
+            // a removed overlay must not register itself in the parent again
+            if (ParentTrigger == null || (visible && IsDisposed))
             {
                 return;
             }
