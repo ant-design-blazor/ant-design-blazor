@@ -25,8 +25,8 @@
       "rangeQuarterPlaceholder": [ "Квартал пачатку", "Квартал заканчэння" ],
       "rangeMonthPlaceholder": [ "Месяц пачатку", "Месяц заканчэння" ],
       "rangeWeekPlaceholder": [ "Тыдзень пачаку", "Тыдзень заканчэння" ],
-      "yearFormat": "YYYY",
-      "dayFormat": "D",
+      "yearFormat": "yyyy",
+      "dayFormat": "d",
       "cellMeridiemFormat": "A",
       "monthBeforeYear": true,
       "locale": "by_BY",
@@ -44,9 +44,9 @@
       "yearSelect": "Выбраць год",
       "decadeSelect": "Выбраць дзесяцігоддзе",
 
-      "dateFormat": "D-M-YYYY",
+      "dateFormat": "d-M-yyyy",
 
-      "dateTimeFormat": "D-M-YYYY HH:mm:ss",
+      "dateTimeFormat": "d-M-yyyy HH:mm:ss",
 
       "previousMonth": "Папярэдні месяц (PageUp)",
       "nextMonth": "Наступны месяц (PageDown)",
@@ -78,8 +78,8 @@
       "rangeQuarterPlaceholder": [ "Квартал пачатку", "Квартал заканчэння" ],
       "rangeMonthPlaceholder": [ "Месяц пачатку", "Месяц заканчэння" ],
       "rangeWeekPlaceholder": [ "Тыдзень пачаку", "Тыдзень заканчэння" ],
-      "yearFormat": "YYYY",
-      "dayFormat": "D",
+      "yearFormat": "yyyy",
+      "dayFormat": "d",
       "cellMeridiemFormat": "A",
       "monthBeforeYear": true,
       "locale": "by_BY",
@@ -97,9 +97,9 @@
       "yearSelect": "Выбраць год",
       "decadeSelect": "Выбраць дзесяцігоддзе",
 
-      "dateFormat": "D-M-YYYY",
+      "dateFormat": "d-M-yyyy",
 
-      "dateTimeFormat": "D-M-YYYY HH:mm:ss",
+      "dateTimeFormat": "d-M-yyyy HH:mm:ss",
 
       "previousMonth": "Папярэдні месяц (PageUp)",
       "nextMonth": "Наступны месяц (PageDown)",

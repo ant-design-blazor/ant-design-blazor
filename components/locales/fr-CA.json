@@ -24,7 +24,7 @@
       "rangeYearPlaceholder": [ "Année de début", "Année de fin" ],
       "rangeMonthPlaceholder": [ "Mois de début", "Mois de fin" ],
       "rangeWeekPlaceholder": [ "Semaine de début", "Semaine de fin" ],
-      "yearFormat": "YYYY",
+      "yearFormat": "yyyy",
       "cellMeridiemFormat": "A",
       "monthBeforeYear": true,
       "locale": "fr_CA",
@@ -41,9 +41,9 @@
       "yearSelect": "Choisissez une année",
       "decadeSelect": "Choisissez une décennie",
 
-      "dateFormat": "DD/MM/YYYY",
-      "dayFormat": "DD",
-      "dateTimeFormat": "DD/MM/YYYY HH:mm:ss",
+      "dateFormat": "yyyy-MM-dd",
+      "dayFormat": "dd",
+      "dateTimeFormat": "yyyy-MM-dd HH:mm:ss",
 
       "previousMonth": "Mois précédent (PageUp)",
       "nextMonth": "Mois suivant (PageDown)",
@@ -74,7 +74,7 @@
       "rangeYearPlaceholder": [ "Année de début", "Année de fin" ],
       "rangeMonthPlaceholder": [ "Mois de début", "Mois de fin" ],
       "rangeWeekPlaceholder": [ "Semaine de début", "Semaine de fin" ],
-      "yearFormat": "YYYY",
+      "yearFormat": "yyyy",
       "cellMeridiemFormat": "A",
       "monthBeforeYear": true,
       "locale": "fr_CA",
@@ -91,9 +91,9 @@
       "yearSelect": "Choisissez une année",
       "decadeSelect": "Choisissez une décennie",
 
-      "dateFormat": "DD/MM/YYYY",
-      "dayFormat": "DD",
-      "dateTimeFormat": "DD/MM/YYYY HH:mm:ss",
+      "dateFormat": "yyyy-MM-dd",
+      "dayFormat": "dd",
+      "dateTimeFormat": "yyyy-MM-dd HH:mm:ss",
 
       "previousMonth": "Mois précédent (PageUp)",
       "nextMonth": "Mois suivant (PageDown)",

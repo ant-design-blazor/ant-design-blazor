@@ -19,6 +19,11 @@ namespace AntDesign.Tests.LocaleProvider
     {
         private static readonly string[] _knownFormPlaceholders = { "label", "enum", "type", "len", "min", "max", "pattern" };
 
+        public LocaleResourceTests()
+        {
+            JSInterop.Mode = JSRuntimeMode.Loose;
+        }
+
         public static IEnumerable<object[]> LocaleNames => typeof(AntDesign.LocaleProvider).Assembly
             .GetManifestResourceNames()
             .Select(x => Regex.Match(x, @"\.locales\.(.+)\.json$"))
@@ -36,6 +41,31 @@ namespace AntDesign.Tests.LocaleProvider
 
         [Theory]
         [MemberData(nameof(LocaleNames))]
+        public void Locale_file_uses_dotnet_date_formats(string name)
+        {
+            var locale = AntDesign.LocaleProvider.GetLocale(name);
+            var date = new DateTime(2024, 12, 31, 13, 45, 59);
+
+            foreach (var lang in new[] { locale.DatePicker.Lang, locale.Calendar.Lang })
+            {
+                var formats = new[]
+                {
+                    lang.DateFormat, lang.DateTimeFormat, lang.DateTimeFormat12Hour, lang.YearFormat, lang.YearMonthFormat,
+                    lang.MonthFormat, lang.DayFormat, lang.TimeFormat, lang.TimeFormat12Hour,
+                };
+
+                // Letters of moment.js formats, such as YYYY and DD, are shown as they are by .NET.
+                Assert.All(formats, x => Assert.DoesNotMatch("[A-Za-z-[yMdHhmst]]", x));
+                Assert.All(formats, x => Assert.DoesNotMatch(@"([-/.])\1", x));
+                Assert.StartsWith(lang.DateFormat, lang.DateTimeFormat);
+
+                Assert.Equal(date.Date, FormatAndParse(date, lang.DateFormat, locale.CurrentCulture));
+                Assert.Equal(date, FormatAndParse(date, lang.DateTimeFormat, locale.CurrentCulture));
+            }
+        }
+
+        [Theory]
+        [MemberData(nameof(LocaleNames))]
         public void Locale_file_uses_known_placeholders(string name)
         {
             var locale = AntDesign.LocaleProvider.GetLocale(name);
@@ -46,6 +76,39 @@ namespace AntDesign.Tests.LocaleProvider
 
             Assert.Empty(unknown);
             Assert.Contains("{time}", locale.Draft.RecoveryContent);
+        }
+
+        [Theory]
+        [InlineData("bn-BD", "4 3 2024")]
+        [InlineData("fr-CA", "2024 03 04")]
+        [InlineData("ga-IE", "4 3 2024")]
+        [InlineData("gl-ES", "4 3 2024")]
+        [InlineData("kk-KZ", "4 3 2024")]
+        [InlineData("km-KH", "2024 3 4")]
+        [InlineData("kmr-IQ", "4 3 2024")]
+        [InlineData("lt-LT", "2024 03 04")]
+        [InlineData("ml-IN", "4 3 2024")]
+        [InlineData("si-LK", "2024 3 4")]
+        [InlineData("tk-TM", "4 3 2024")]
+        [InlineData("ur-PK", "4 3 2024")]
+        [InlineData("uz-UZ", "04 03 2024")]
+        [InlineData("zh-HK", "2024 3 4")]
+        [InlineData("zh-MO", "2024 3 4")]
+        public void DatePicker_shows_the_date(string cultureName, string expected)
+        {
+            WithCulture(cultureName, () =>
+            {
+                var cut = RenderComponent<DatePicker<DateTime?>>(p => p.Add(x => x.Value, new DateTime(2024, 3, 4)));
+                var value = cut.Find("input").GetAttribute("value");
+
+                // The separators depend on the ICU version.
+                Assert.Equal(expected, string.Join(" ", Regex.Matches(value!, "[A-Za-z0-9]+").Select(x => x.Value)));
+            });
+        }
+
+        private static DateTime FormatAndParse(DateTime date, string format, CultureInfo culture)
+        {
+            return DateTime.ParseExact(date.ToString(format, culture), format, culture);
         }
 
         private static IEnumerable<(string Path, string? Text)> GetTexts(object locale, string path)
@@ -65,6 +128,22 @@ namespace AntDesign.Tests.LocaleProvider
                         yield return text;
                     }
                 }
+            }
+        }
+
+        private static void WithCulture(string cultureName, Action action)
+        {
+            var culture = CultureInfo.CurrentCulture;
+            var uiCulture = CultureInfo.CurrentUICulture;
+            try
+            {
+                CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(cultureName);
+                action();
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = culture;
+                CultureInfo.CurrentUICulture = uiCulture;
             }
         }
     }

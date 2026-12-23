@@ -24,7 +24,7 @@
       "rangeYearPlaceholder": [ "Pradžios metai", "Pabaigos metai" ],
       "rangeMonthPlaceholder": [ "Pradžios mėnesis", "Pabaigos mėnesis" ],
       "rangeWeekPlaceholder": [ "Pradžios savaitė", "Pabaigos savaitė" ],
-      "yearFormat": "YYYY",
+      "yearFormat": "yyyy",
       "cellMeridiemFormat": "A",
       "monthBeforeYear": true,
       "locale": "lt_LT",
@@ -42,9 +42,9 @@
       "yearSelect": "Pasirinkti metus",
       "decadeSelect": "Pasirinkti dešimtmetį",
 
-      "dateFormat": "YYYY-MM-DD",
-      "dayFormat": "DD",
-      "dateTimeFormat": "YYYY-MM-DD HH:MM:SS",
+      "dateFormat": "yyyy-MM-dd",
+      "dayFormat": "dd",
+      "dateTimeFormat": "yyyy-MM-dd HH:mm:ss",
 
       "previousMonth": "Buvęs mėnesis (PageUp)",
       "nextMonth": "Kitas mėnesis (PageDown)",
@@ -75,7 +75,7 @@
       "rangeYearPlaceholder": [ "Pradžios metai", "Pabaigos metai" ],
       "rangeMonthPlaceholder": [ "Pradžios mėnesis", "Pabaigos mėnesis" ],
       "rangeWeekPlaceholder": [ "Pradžios savaitė", "Pabaigos savaitė" ],
-      "yearFormat": "YYYY",
+      "yearFormat": "yyyy",
       "cellMeridiemFormat": "A",
       "monthBeforeYear": true,
       "locale": "lt_LT",
@@ -93,9 +93,9 @@
       "yearSelect": "Pasirinkti metus",
       "decadeSelect": "Pasirinkti dešimtmetį",
 
-      "dateFormat": "YYYY-MM-DD",
-      "dayFormat": "DD",
-      "dateTimeFormat": "YYYY-MM-DD HH:MM:SS",
+      "dateFormat": "yyyy-MM-dd",
+      "dayFormat": "dd",
+      "dateTimeFormat": "yyyy-MM-dd HH:mm:ss",
 
       "previousMonth": "Buvęs mėnesis (PageUp)",
       "nextMonth": "Kitas mėnesis (PageDown)",
