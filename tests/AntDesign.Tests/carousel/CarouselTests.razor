@@ -1,0 +1,55 @@
+@using System.Reflection
+@using System.Threading
+@inherits AntDesignTestBase
+@code {
+    public CarouselTests()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        JSInterop.Setup<DomRect>(JSInteropConstants.GetBoundingClientRect, _ => true).SetResult(new DomRect { Width = 100, Height = 100 });
+    }
+
+    // The timer queue is static: a running timer keeps the carousel and its page in memory after the circuit is closed.
+    [Fact]
+    public void Autoplay_timer_is_stopped_when_the_carousel_is_removed()
+    {
+        var cut = RenderComponent<Carousel>(p => p
+            .Add(x => x.Autoplay, TimeSpan.FromMinutes(1))
+            .AddChildContent<CarouselSlick>());
+        var timer = GetField<Timer>(cut.Instance, "_timer");
+        Assert.True(IsRunning(timer));
+
+        DisposeComponents();
+
+        Assert.False(IsRunning(timer));
+    }
+
+    [Fact]
+    public void Swipe_reference_is_released_when_the_carousel_is_removed()
+    {
+        var cut = RenderComponent<Carousel>(p => p
+            .Add(x => x.EnableSwipe, true)
+            .AddChildContent<CarouselSlick>());
+        var reference = GetField<DotNetObjectReference<Carousel>>(cut.Instance, "_dotNetHelper");
+        Assert.Same(cut.Instance, reference.Value);
+
+        DisposeComponents();
+
+        Assert.Throws<ObjectDisposedException>(() => reference.Value);
+    }
+
+    private static T GetField<T>(Carousel carousel, string name)
+        => (T)typeof(Carousel).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(carousel)!;
+
+    // A disposed timer returns false or throws, depending on the runtime.
+    private static bool IsRunning(Timer timer)
+    {
+        try
+        {
+            return timer.Change(TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1));
+        }
+        catch (ObjectDisposedException)
+        {
+            return false;
+        }
+    }
+}
