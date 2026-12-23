@@ -14,7 +14,7 @@ namespace AntDesign
         {
             new() { PropertyType = IsDate, CompareOperator = op => op == TableFilterCompareOperator.Between, InputKind = AdvancedFilterValueInputKind.RangePicker },
             new() { PropertyType = IsDate, InputKind = AdvancedFilterValueInputKind.DatePicker },
-            new() { PropertyType = field => field.UnderlyingType == typeof(bool), InputKind = AdvancedFilterValueInputKind.Switch },
+            new() { PropertyType = field => field.UnderlyingType == typeof(bool), InputKind = AdvancedFilterValueInputKind.Radio },
             new() { PropertyType = field => field.UnderlyingType.IsEnum, InputKind = AdvancedFilterValueInputKind.EnumSelect },
             new() { PropertyType = field => field.UnderlyingType.IsNumericType(), InputKind = AdvancedFilterValueInputKind.Number },
             new() { PropertyType = field => field.UnderlyingType == typeof(string), InputKind = AdvancedFilterValueInputKind.Text },

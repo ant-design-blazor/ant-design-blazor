@@ -3,33 +3,20 @@
 
 <Space Direction="SpaceDirection.Vertical" Style="width: 100%;">
     <SpaceItem>
-        <Alert
-        Message="Condition grouping with AND/OR nesting. Example: (Category = Electronics AND Price < 500) OR (InStock = true AND Stock > 20)"
-        Type="AlertType.Info" ShowIcon="true" />
-    </SpaceItem>
-    <SpaceItem>
-        <Card Title="Advanced Filter with Grouping" Size="@CardSize.Small">
-
-            <Body>
-                <AdvancedFilter TItem="Order" @ref="filterRef" ShowHeader="true" AllowGroup="true"
-                                OnFilterChanged="@OnFilterChanged" />
-            </Body>
+        <Card Style="width: 100%; min-width: 0;">
+            <AdvancedFilter TItem="Order" @ref="filterRef" ShowHeader="true" AllowGroup="true"
+                            OnFilterChanged="@OnFilterChanged" />
         </Card>
     </SpaceItem>
     <SpaceItem>
-        <Card Title="Filtered Orders" Size="@CardSize.Small">
-
-            <Body>
-                <Table TItem="Order" DataSource="@_filteredData" HidePagination>
-                    <Column @bind-Field="@context.OrderId" Title="Order ID" Width="100px" />
-                    <Column @bind-Field="@context.CustomerName" Title="Customer" />
-                    <Column @bind-Field="@context.Status" Title="Status" />
-                    <Column @bind-Field="@context.Amount" Title="Amount" Format="C" />
-                    <Column @bind-Field="@context.Quantity" Title="Qty" />
-                    <Column @bind-Field="@context.OrderDate" Title="Order Date" Format="yyyy-MM-dd" />
-                </Table>
-            </Body>
-        </Card>
+        <AntList TItem="Order" DataSource="@_filteredData">
+            <ChildContent Context="order">
+                <ListItem>
+                    <ListItemMeta Title="@($"Order {order.OrderId} · {order.CustomerName}")"
+                                  Description="@($"{order.Status} · {order.Amount:C} · Qty {order.Quantity} · {order.OrderDate:yyyy-MM-dd}")" />
+                </ListItem>
+            </ChildContent>
+        </AntList>
     </SpaceItem>
 </Space>
 

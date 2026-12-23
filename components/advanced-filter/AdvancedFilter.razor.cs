@@ -18,6 +18,10 @@ namespace AntDesign
         [Parameter]
         public IReadOnlyList<FilterFieldDescriptor> Fields { get; set; }
 
+        /// <summary>Table whose column filters and cell templates should be reused by this filter.</summary>
+        [Parameter]
+        public Table<TItem> Table { get; set; }
+
         /// <summary>
         /// The current filter expression, built from user-defined conditions.
         /// </summary>

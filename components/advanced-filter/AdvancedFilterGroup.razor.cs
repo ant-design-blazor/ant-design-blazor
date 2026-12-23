@@ -7,13 +7,16 @@ using Microsoft.AspNetCore.Components;
 
 namespace AntDesign
 {
-    public partial class AdvancedFilterGroup : AntDomComponentBase
+    public partial class AdvancedFilterGroup<TItem> : AntDomComponentBase
     {
         [Parameter]
         public IReadOnlyList<FilterFieldDescriptor> Fields { get; set; }
 
         [Parameter]
         public IReadOnlyDictionary<string, FilterFieldDescriptor> FieldMap { get; set; }
+
+        [Parameter]
+        public Table<TItem> Table { get; set; }
 
         [Parameter]
         public FilterConditionNode Node { get; set; }

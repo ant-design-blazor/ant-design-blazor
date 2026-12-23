@@ -6,23 +6,27 @@
     <div class="@ClassMapper.Class" style="@Style" id="@Id">
         @if (ShowHeader)
         {
-            <Space Align="SpaceAlign.Center" Style="margin-bottom: 8px;">
+            var matchingParts = (Locale.Matching ?? string.Empty).Split(new[] { "{0}" }, 2, StringSplitOptions.None);
+            <Space Align="SpaceAlign.Center" Size='@("0px")' Style="margin-bottom: 8px;">
                 <SpaceItem>
-                    <span>@Locale.MatchingPrefix</span>
+                    <span>@matchingParts[0]</span>
                 </SpaceItem>
                 <SpaceItem>
                     <Select TItem="TableFilterCondition" TItemValue="TableFilterCondition"
-                            Value="@_rootNode.LogicalOperator" ValueChanged="@OnLogicalOperatorChanged" Style="width: 80px;"
+                            Value="@_rootNode.LogicalOperator" ValueChanged="@OnLogicalOperatorChanged" Style="width: auto;"
                             Bordered="@false">
                         <SelectOption TItem="TableFilterCondition" TItemValue="TableFilterCondition"
-                                      Value="TableFilterCondition.And" Label="@FilterOptionsLocale.And" />
+                                      Value="TableFilterCondition.And" Label="@Locale.MatchingAll" />
                         <SelectOption TItem="TableFilterCondition" TItemValue="TableFilterCondition"
-                                      Value="TableFilterCondition.Or" Label="@FilterOptionsLocale.Or" />
+                                      Value="TableFilterCondition.Or" Label="@Locale.MatchingAny" />
                     </Select>
                 </SpaceItem>
-                <SpaceItem>
-                    <span>@Locale.MatchingSuffix</span>
-                </SpaceItem>
+                @if (matchingParts.Length > 1)
+                {
+                    <SpaceItem>
+                        <span>@matchingParts[1]</span>
+                    </SpaceItem>
+                }
             </Space>
         }
 
@@ -31,13 +35,13 @@
             var node = child;
             if (node.NodeType == FilterNodeType.Condition)
             {
-                <AdvancedFilterCondition Fields="@_fieldList" FieldMap="@_fieldMap" Node="@node" InputResolver="@InputResolver"
+            <AdvancedFilterCondition TItem="TItem" Fields="@_fieldList" FieldMap="@_fieldMap" Table="@Table" Node="@node" InputResolver="@InputResolver"
                                          FilterOptionsLocale="@FilterOptionsLocale" OnChanged="@OnConditionChanged"
                                          OnRemove="@(() => RemoveNode(node))" />
             }
             else
             {
-                <AdvancedFilterGroup Fields="@_fieldList" FieldMap="@_fieldMap" Node="@node" InputResolver="@InputResolver"
+                <AdvancedFilterGroup TItem="TItem" Fields="@_fieldList" FieldMap="@_fieldMap" Table="@Table" Node="@node" InputResolver="@InputResolver"
                                      FilterOptionsLocale="@FilterOptionsLocale" OnChanged="@OnConditionChanged"
                                      OnRemoveGroup="@(() => RemoveNode(node))" />
             }

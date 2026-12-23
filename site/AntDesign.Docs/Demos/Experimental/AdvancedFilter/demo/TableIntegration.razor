@@ -3,73 +3,33 @@
 @using System.ComponentModel.DataAnnotations
 @using AntDesign.TableModels
 
-<Space Direction="SpaceDirection.Vertical" Style="width: 100%;">
-    <SpaceItem>
-        <Alert
-        Message="Import native Table filter state into AdvancedFilter. Table filters and AdvancedFilter share TableFilterCompareOperator, TableFilterCondition, TableFilterInputRenderOptions, and IFieldFilterType."
-        Type="AlertType.Info" ShowIcon="true" />
-    </SpaceItem>
-    <SpaceItem>
-        <Card Title="Native Table Filter Source" Size="@CardSize.Small">
-
-            <Body>
-                <Space Direction="SpaceDirection.Vertical" Style="width: 100%;">
-                    <SpaceItem>
-                        <Space>
-                            <SpaceItem>
-                                <Button Type="@ButtonType.Primary" OnClick="@ImportTableFilters">Import Table
-                                    Filters</Button>
-                                </SpaceItem>
-                                <SpaceItem>
-                                    <Button OnClick="@ClearAdvancedFilter">Clear Advanced Filter</Button>
-                                </SpaceItem>
-                            </Space>
-                        </SpaceItem>
-                        <SpaceItem>
-                            <Table TItem="Employee" @ref="_table" DataSource="@_allData" HidePagination>
-                                <PropertyColumn Property="employee => employee.Name" Title="Name" Filterable />
-                                <PropertyColumn Property="employee => employee.Department" Title="Department" Filterable />
-                                <PropertyColumn Property="employee => employee.Salary" Title="Salary" Format="C"
-                                                Filterable />
-                                <PropertyColumn Property="employee => employee.IsActive" Title="Active" Filterable />
-                                <PropertyColumn Property="employee => employee.JoinDate" Title="Join Date"
-                                                Format="yyyy-MM-dd" Filterable />
-                            </Table>
-                        </SpaceItem>
-                    </Space>
-                </Body>
-            </Card>
+<div style="display: flex; flex-direction: column; gap: 16px; width: 100%; min-width: 0;">
+    <Space>
+        <SpaceItem>
+            <Button Type="@ButtonType.Primary" OnClick="@ImportTableFilters">Import Table Filters</Button>
         </SpaceItem>
         <SpaceItem>
-            <Card Title="Advanced Filter" Size="@CardSize.Small">
-
-                <Body>
-                    <AdvancedFilter TItem="Employee" @ref="filterRef" Fields="@_fields" ConditionNode="@_advancedNode"
-                                    ConditionNodeChanged="@OnAdvancedConditionChanged" ShowHeader="true" AllowGroup="true"
-                                    OnFilterChanged="@OnFilterChanged" />
-                </Body>
-            </Card>
-        </SpaceItem>
-        <SpaceItem>
-            <Card Title="Employees" Size="@CardSize.Small">
-
-                <Body>
-                    <Table TItem="Employee" DataSource="@_filteredData" HidePagination>
-                        <Column @bind-Field="@context.Id" Title="ID" Width="80px" />
-                        <Column @bind-Field="@context.Name" Title="Name" />
-                        <Column @bind-Field="@context.Department" Title="Department" />
-                        <Column @bind-Field="@context.Salary" Title="Salary" Format="C" />
-                        <Column @bind-Field="@context.IsActive" Title="Active" />
-                        <Column @bind-Field="@context.JoinDate" Title="Join Date" Format="yyyy-MM-dd" />
-                    </Table>
-                </Body>
-            </Card>
+            <Button OnClick="@ClearAdvancedFilter">Clear Advanced Filter</Button>
         </SpaceItem>
     </Space>
+    <Card Style="width: 100%; min-width: 0;">
+        <AdvancedFilter TItem="Employee" @ref="filterRef" Table="@_table" Fields="@_fields" ConditionNode="@_advancedNode"
+                        ConditionNodeChanged="@OnAdvancedConditionChanged" ShowHeader="true" AllowGroup="true"
+                        OnFilterChanged="@OnFilterChanged" />
+    </Card>
+    <Table TItem="Employee" @ref="_table" DataSource="@_filteredData" HidePagination>
+        <PropertyColumn Property="employee => employee.Name" Title="Name" Filterable />
+        <PropertyColumn Property="employee => employee.Department" Title="Department" Filterable />
+        <PropertyColumn Property="employee => employee.Salary" Title="Salary" Format="C" Filterable />
+        <PropertyColumn Property="employee => employee.Status" Title="Active Status" Filterable CellRender="@RenderStatusCell" />
+        <PropertyColumn Property="employee => employee.JoinDate" Title="Join Date" Format="yyyy-MM-dd" Filterable />
+    </Table>
+</div>
 
 @code {
     private AdvancedFilter<Employee> filterRef;
     private Table<Employee> _table;
+    private bool _tableReferencePublished;
     private IReadOnlyList<FilterFieldDescriptor> _fields;
     private FilterConditionNode _advancedNode;
     private List<Employee> _allData;
@@ -77,6 +37,12 @@
 
     public class Employee
     {
+        public enum EmployeeStatus
+        {
+            Inactive,
+            Active,
+        }
+
         public int Id { get; set; }
 
         [Display(Name = "Employee Name")]
@@ -88,11 +54,13 @@
         public decimal Salary { get; set; }
 
         [Display(Name = "Active Status")]
-        public bool IsActive { get; set; }
+        public EmployeeStatus Status { get; set; }
 
         [Display(Name = "Join Date")]
         public DateTime JoinDate { get; set; }
     }
+
+    private RenderFragment<CellData<Employee.EmployeeStatus>> RenderStatusCell => cell => @<Tag Color="@(cell.FieldValue == Employee.EmployeeStatus.Active ? TagColor.Success : TagColor.Default)">@cell.FieldValue</Tag>;
 
     protected override void OnInitialized()
     {
@@ -101,21 +69,31 @@
 
         _allData = new List<Employee>
         {
-            new() { Id = 1, Name = "John Smith", Department = "Engineering", Salary = 95000m, IsActive = true, JoinDate = new
+            new() { Id = 1, Name = "John Smith", Department = "Engineering", Salary = 95000m, Status = Employee.EmployeeStatus.Active, JoinDate = new
 DateTime(2022, 3, 15) },
-            new() { Id = 2, Name = "Sarah Johnson", Department = "Marketing", Salary = 75000m, IsActive = true, JoinDate = new
+            new() { Id = 2, Name = "Sarah Johnson", Department = "Marketing", Salary = 75000m, Status = Employee.EmployeeStatus.Active, JoinDate = new
 DateTime(2021, 6, 20) },
-            new() { Id = 3, Name = "Mike Chen", Department = "Engineering", Salary = 105000m, IsActive = true, JoinDate = new
+            new() { Id = 3, Name = "Mike Chen", Department = "Engineering", Salary = 105000m, Status = Employee.EmployeeStatus.Active, JoinDate = new
 DateTime(2020, 1, 10) },
-            new() { Id = 4, Name = "Lisa Anderson", Department = "HR", Salary = 70000m, IsActive = false, JoinDate = new
+            new() { Id = 4, Name = "Lisa Anderson", Department = "HR", Salary = 70000m, Status = Employee.EmployeeStatus.Inactive, JoinDate = new
 DateTime(2023, 8, 5) },
-            new() { Id = 5, Name = "Tom Wilson", Department = "Sales", Salary = 65000m, IsActive = true, JoinDate = new
+            new() { Id = 5, Name = "Tom Wilson", Department = "Sales", Salary = 65000m, Status = Employee.EmployeeStatus.Active, JoinDate = new
 DateTime(2022, 11, 1) },
-            new() { Id = 6, Name = "Emma Davis", Department = "Engineering", Salary = 110000m, IsActive = true, JoinDate = new
+            new() { Id = 6, Name = "Emma Davis", Department = "Engineering", Salary = 110000m, Status = Employee.EmployeeStatus.Active, JoinDate = new
 DateTime(2019, 5, 22) },
         };
 
         _filteredData = new List<Employee>(_allData);
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        base.OnAfterRender(firstRender);
+        if (!_tableReferencePublished && _table != null)
+        {
+            _tableReferencePublished = true;
+            StateHasChanged();
+        }
     }
 
     private void ImportTableFilters()

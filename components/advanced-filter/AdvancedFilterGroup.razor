@@ -1,5 +1,6 @@
 @namespace AntDesign
 @inherits AntDomComponentBase
+@typeparam TItem
 
 <div style="border: 1px solid #d9d9d9; border-radius: 6px; padding: 8px 12px; margin-bottom: 4px; background: #fafafa;">
     <Space Align="SpaceAlign.Center" Style="margin-bottom: 4px;">
@@ -22,12 +23,12 @@
         var node = child;
         if (node.NodeType == FilterNodeType.Condition)
         {
-            <AdvancedFilterCondition Fields="@Fields" FieldMap="@FieldMap" Node="@node" InputResolver="@InputResolver"
+            <AdvancedFilterCondition TItem="TItem" Fields="@Fields" FieldMap="@FieldMap" Table="@Table" Node="@node" InputResolver="@InputResolver"
                                      FilterOptionsLocale="@FilterOptionsLocale" OnChanged="@OnChanged" OnRemove="@(() => RemoveChild(node))" />
         }
         else
         {
-            <AdvancedFilterGroup Fields="@Fields" FieldMap="@FieldMap" Node="@node" FilterOptionsLocale="@FilterOptionsLocale"
+            <AdvancedFilterGroup TItem="TItem" Fields="@Fields" FieldMap="@FieldMap" Table="@Table" Node="@node" FilterOptionsLocale="@FilterOptionsLocale"
                                  InputResolver="@InputResolver" OnChanged="@OnChanged" OnRemoveGroup="@(() => RemoveChild(node))" />
         }
     }

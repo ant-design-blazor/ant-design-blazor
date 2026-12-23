@@ -7,13 +7,16 @@ using Microsoft.AspNetCore.Components;
 
 namespace AntDesign
 {
-    public partial class AdvancedFilterCondition : AntDomComponentBase
+    public partial class AdvancedFilterCondition<TItem> : AntDomComponentBase
     {
         [Parameter]
         public IReadOnlyList<FilterFieldDescriptor> Fields { get; set; }
 
         [Parameter]
         public IReadOnlyDictionary<string, FilterFieldDescriptor> FieldMap { get; set; }
+
+        [Parameter]
+        public Table<TItem> Table { get; set; }
 
         [Parameter]
         public FilterConditionNode Node { get; set; }
@@ -75,14 +78,27 @@ namespace AntDesign
                 FilterCompareOperator = Node?.CompareOperator ?? TableFilterCompareOperator.Equals,
             };
 
-            var inputKind = (InputResolver ?? new AdvancedFilterInputResolver()).Resolve(_currentField, _tableFilter.FilterCompareOperator);
+            var tableOptions = Table?.GetAdvancedFilterOptions(_currentField?.PropertyName);
+            var options = tableOptions?.Count > 0 ? tableOptions : _currentField?.ValueOptions;
+            if (options?.Count is not > 0 && _currentField?.UnderlyingType == typeof(bool))
+            {
+                options = new[]
+                {
+                    new AdvancedFilterOption { Label = FilterOptionsLocale.True, Value = true },
+                    new AdvancedFilterOption { Label = FilterOptionsLocale.False, Value = false },
+                };
+            }
+            var inputKind = tableOptions?.Count > 0 || _currentField?.ValueOptions?.Count > 0
+                ? AdvancedFilterValueInputKind.Select
+                : (InputResolver ?? new AdvancedFilterInputResolver()).Resolve(_currentField, _tableFilter.FilterCompareOperator);
             _inputContext = new AdvancedFilterInputContext
             {
                 Field = _currentField,
                 Node = Node,
                 InputKind = inputKind,
                 TableFilter = _tableFilter,
-                Options = _currentField?.ValueOptions,
+                Options = options,
+                OptionTemplate = option => Table?.RenderAdvancedFilterValue(_currentField?.PropertyName, option.Value),
                 Attributes = _currentField?.FilterType?.InputAttributes ?? new(),
                 ValueChanged = OnValueChanged,
                 Confirm = () => _ = OnChanged.InvokeAsync(null),

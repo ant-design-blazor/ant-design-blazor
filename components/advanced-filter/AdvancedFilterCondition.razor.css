@@ -1,0 +1,68 @@
+.advanced-filter-condition {
+    display: grid;
+    grid-template-columns: 265px max-content minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin-bottom: 8px;
+}
+
+.advanced-filter-condition-field,
+.advanced-filter-condition-operator,
+.advanced-filter-condition-value {
+    min-width: 0;
+}
+
+.advanced-filter-condition-field ::deep .ant-select,
+.advanced-filter-condition-operator ::deep .ant-select {
+    width: max-content !important;
+    max-width: 100%;
+}
+
+.advanced-filter-condition-value ::deep .ant-input,
+.advanced-filter-condition-value ::deep .ant-input-number,
+.advanced-filter-condition-value ::deep .ant-picker,
+.advanced-filter-condition-value ::deep .ant-select {
+    width: 100%;
+}
+
+.advanced-filter-condition-remove {
+    grid-column: 4;
+    justify-self: end;
+}
+
+@container (max-width: 640px) {
+    .advanced-filter-condition {
+        grid-template-columns: minmax(56px, 40%) minmax(60px, max-content) minmax(52px, 1fr) auto;
+        gap: 6px;
+    }
+
+    .advanced-filter-condition-field,
+    .advanced-filter-condition-operator,
+    .advanced-filter-condition-value {
+        grid-column: auto;
+        min-width: 0;
+    }
+
+    .advanced-filter-condition-remove {
+        grid-column: 4;
+    }
+}
+
+@media (max-width: 768px) {
+    .advanced-filter-condition {
+        grid-template-columns: minmax(56px, 40%) minmax(60px, max-content) minmax(52px, 1fr) auto;
+        gap: 6px;
+    }
+
+    .advanced-filter-condition-field,
+    .advanced-filter-condition-operator,
+    .advanced-filter-condition-value {
+        grid-column: auto;
+        min-width: 0;
+    }
+
+    .advanced-filter-condition-remove {
+        grid-column: 4;
+    }
+}

@@ -4,33 +4,20 @@
 
 <Space Direction="SpaceDirection.Vertical" Style="width: 100%;">
     <SpaceItem>
-        <Alert
-        Message="This demo shows filtering on enum types (Priority, Status), booleans (IsUrgent), and dates (DueDate)"
-        Type="AlertType.Info" ShowIcon="true" />
-    </SpaceItem>
-    <SpaceItem>
-        <Card Title="Task Filter" Size="@CardSize.Small">
-
-            <Body>
-                <AdvancedFilter TItem="TaskItem" @ref="filterRef" ShowHeader="true" AllowGroup="true"
-                                OnFilterChanged="@OnFilterChanged" />
-            </Body>
+        <Card Style="width: 100%; min-width: 0;">
+            <AdvancedFilter TItem="TaskItem" @ref="filterRef" ShowHeader="true" AllowGroup="true"
+                            OnFilterChanged="@OnFilterChanged" />
         </Card>
     </SpaceItem>
     <SpaceItem>
-        <Card Title="Tasks" Size="@CardSize.Small">
-
-            <Body>
-                <Table TItem="TaskItem" DataSource="@_filteredData" HidePagination>
-                    <Column @bind-Field="@context.Id" Title="ID" Width="80px" />
-                    <Column @bind-Field="@context.Title" Title="Title" />
-                    <Column @bind-Field="@context.Priority" Title="Priority" />
-                    <Column @bind-Field="@context.Status" Title="Status" />
-                    <Column @bind-Field="@context.IsUrgent" Title="Urgent" />
-                    <Column @bind-Field="@context.DueDate" Title="Due Date" Format="yyyy-MM-dd" />
-                </Table>
-            </Body>
-        </Card>
+        <AntList TItem="TaskItem" DataSource="@_filteredData">
+            <ChildContent Context="task">
+                <ListItem>
+                    <ListItemMeta Title="@task.Title"
+                                  Description="@($"{task.Priority} · {task.Status} · {(task.IsUrgent ? "Urgent" : "Normal")} · Due {task.DueDate:yyyy-MM-dd}")" />
+                </ListItem>
+            </ChildContent>
+        </AntList>
     </SpaceItem>
 </Space>
 

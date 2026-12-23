@@ -1,4 +1,5 @@
 @namespace AntDesign
+@using AntDesign.Select
 @using System.Linq
 @using AntDesign.Filters
 
@@ -8,9 +9,35 @@
 }
 else if (Context?.InputKind == AdvancedFilterValueInputKind.Select && Context.Options?.Count > 0)
 {
-    <Select TItem="AdvancedFilterOption" TItemValue="object" DataSource="@Context.Options" Value="@Context.Value"
-            ValueChanged="@OnSingleValueChanged" ValueName="@nameof(AdvancedFilterOption.Value)"
-            LabelName="@nameof(AdvancedFilterOption.Label)" Style="min-width: 160px;" />
+    <Select TItem="AdvancedFilterOption" TItemValue="object" Mode="@SelectMode.Multiple"
+            DataSource="@Context.Options" Values="@MultipleValue" ValuesChanged="@OnMultipleValueChanged"
+            ValueName="@nameof(AdvancedFilterOption.Value)" LabelName="@nameof(AdvancedFilterOption.Label)"
+            AllowClear>
+        <LabelTemplate Context="option">
+            <LabelTemplateItem TItem="AdvancedFilterOption" TItemValue="object" Context="option">
+                <LabelTemplateItemContent Context="selectedOption">
+                    @if (Context.OptionTemplate?.Invoke(selectedOption) is RenderFragment selectedTemplate)
+                    {
+                        @selectedTemplate
+                    }
+                    else
+                    {
+                        @selectedOption.Label
+                    }
+                </LabelTemplateItemContent>
+            </LabelTemplateItem>
+        </LabelTemplate>
+        <ItemTemplate Context="option">
+            @if (Context.OptionTemplate?.Invoke(option) is RenderFragment itemTemplate)
+            {
+                @itemTemplate
+            }
+            else
+            {
+                @option.Label
+            }
+        </ItemTemplate>
+    </Select>
 }
 else if (Context?.InputKind == AdvancedFilterValueInputKind.Radio && Context.Options?.Count > 0)
 {
@@ -19,7 +46,7 @@ else if (Context?.InputKind == AdvancedFilterValueInputKind.Radio && Context.Opt
 else if (Context?.InputKind == AdvancedFilterValueInputKind.Checkbox && Context.Options?.Count > 0)
 {
     <CheckboxGroup TValue="object" Options="@CheckboxOptions" Value="@CheckboxValue"
-                   ValueChanged="@OnMultipleValueChanged" />
+                   ValueChanged="@OnCheckboxValueChanged" />
 }
 else if (Context?.Field?.FilterType?.FilterInput != null)
 {
@@ -40,13 +67,24 @@ else if (Context?.Field?.FilterType?.FilterInput != null)
 
     private object[] CheckboxValue => Context.Value as object[] ?? [];
 
+    private void OnMultipleValueChanged(IEnumerable<object> value)
+    {
+        Context.Value = value?.ToArray() ?? Array.Empty<object>();
+    }
+
     private void OnSingleValueChanged(object value)
     {
         Context.Value = value;
     }
 
-    private void OnMultipleValueChanged(object[] value)
+    private void OnCheckboxValueChanged(object[] value)
     {
         Context.Value = value;
     }
+
+    private IEnumerable<object> MultipleValue => Context.Value is IEnumerable<object> values
+        ? values
+        : Context.Value == null
+            ? Array.Empty<object>()
+            : new[] { Context.Value };
 }

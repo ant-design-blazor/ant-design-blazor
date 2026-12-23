@@ -5,6 +5,7 @@
 using System;
 using System.Collections.Generic;
 using AntDesign.Filters;
+using Microsoft.AspNetCore.Components;
 
 namespace AntDesign
 {
@@ -19,6 +20,8 @@ namespace AntDesign
         public TableFilter TableFilter { get; set; }
 
         public IReadOnlyList<AdvancedFilterOption> Options { get; set; }
+
+        public RenderFragment<AdvancedFilterOption> OptionTemplate { get; set; }
 
         public Dictionary<string, object> Attributes { get; set; }
 

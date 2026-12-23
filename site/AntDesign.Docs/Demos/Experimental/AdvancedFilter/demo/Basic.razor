@@ -3,33 +3,21 @@
 
 <Space Direction="SpaceDirection.Vertical" Style="width: 100%;">
     <SpaceItem>
-        <Alert Message="Advanced Filter - Auto-resolves properties from Product type" Type="AlertType.Info"
-               ShowIcon="true" />
-    </SpaceItem>
-    <SpaceItem>
-        <Card Title="Filter Conditions" Size="@CardSize.Small">
-
-            <Body>
-                <AdvancedFilter TItem="Product" @ref="filterRef" ShowHeader="true" AllowGroup="true"
-                                OnFilterChanged="@OnFilterChanged" />
-            </Body>
+        <Card Style="width: 100%; min-width: 0;">
+            <AdvancedFilter TItem="Product" @ref="filterRef" ShowHeader="true" AllowGroup="true"
+                            OnFilterChanged="@OnFilterChanged" />
         </Card>
     </SpaceItem>
     <SpaceItem>
-        <Card Title="Filtered Results" Size="@CardSize.Small">
-
-            <Body>
-                <Table TItem="Product" DataSource="@_filteredData" HidePagination>
-                    <Column @bind-Field="@context.Id" Title="ID" Width="80px" />
-                    <Column @bind-Field="@context.Name" Title="Product Name" />
-                    <Column @bind-Field="@context.Category" Title="Category" />
-                    <Column @bind-Field="@context.Price" Title="Price" Format="C" />
-                    <Column @bind-Field="@context.Stock" Title="Stock" />
-                    <Column @bind-Field="@context.InStock" Title="In Stock" />
-                    <Column @bind-Field="@context.CreatedAt" Title="Created" Format="yyyy-MM-dd" />
-                </Table>
-            </Body>
-        </Card>
+        <Table TItem="Product" DataSource="@_filteredData" HidePagination>
+            <Column @bind-Field="@context.Id" Title="ID" Width="80px" />
+            <Column @bind-Field="@context.Name" Title="Product Name" />
+            <Column @bind-Field="@context.Category" Title="Category" />
+            <Column @bind-Field="@context.Price" Title="Price" Format="C" />
+            <Column @bind-Field="@context.Stock" Title="Stock" />
+            <Column @bind-Field="@context.InStock" Title="In Stock" />
+            <Column @bind-Field="@context.CreatedAt" Title="Created" Format="yyyy-MM-dd" />
+        </Table>
     </SpaceItem>
 </Space>
 

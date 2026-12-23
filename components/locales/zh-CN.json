@@ -155,8 +155,9 @@
     }
   },
   "AdvancedFilter": {
-    "matchingPrefix": "匹配",
-    "matchingSuffix": "个条件",
+    "matching": "匹配{0}条件",
+    "matchingAll": "全部",
+    "matchingAny": "任意",
     "addCondition": "添加条件",
     "addGroup": "添加条件组",
     "clearAll": "清空全部",

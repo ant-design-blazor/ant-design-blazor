@@ -10,9 +10,11 @@ namespace AntDesign
 
         public new FilterOptionsLocale FilterOptions { get; set; }
 
-        public string MatchingPrefix { get; set; } = "Matching";
+        public string Matching { get; set; } = "Matching {0} of the conditions";
 
-        public string MatchingSuffix { get; set; } = "of the conditions";
+        public string MatchingAll { get; set; } = "all";
+
+        public string MatchingAny { get; set; } = "any";
 
         public string AddCondition { get; set; } = "Add Condition";
 

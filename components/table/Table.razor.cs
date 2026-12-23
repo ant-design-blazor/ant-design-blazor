@@ -413,6 +413,25 @@ namespace AntDesign
 
         protected ColumnContext ColumnContext { get; set; }
 
+        internal IReadOnlyList<AdvancedFilterOption> GetAdvancedFilterOptions(string fieldName)
+        {
+            var column = ColumnContext?.HeaderColumns?.OfType<IFieldColumn>()
+                .FirstOrDefault(candidate => candidate.FieldName == fieldName) as IColumnFilterTemplate;
+            return column?.GetFilterOptions(DataSource?.Cast<object>() ?? Enumerable.Empty<object>())
+                ?? Array.Empty<AdvancedFilterOption>();
+        }
+
+        internal RenderFragment RenderAdvancedFilterValue(string fieldName, object value)
+        {
+            var column = ColumnContext?.HeaderColumns?.OfType<IFieldColumn>()
+                .FirstOrDefault(candidate => candidate.FieldName == fieldName) as IColumnFilterTemplate;
+            if (column == null)
+                return null;
+
+            var item = DataSource?.Cast<object>().FirstOrDefault(candidate => Equals(column.GetFieldValue(candidate), value));
+            return column.RenderFilterValue(item, value);
+        }
+
         private IEnumerable<TItem> _showItems;
 
         private IEnumerable<TItem> _dataSource;

@@ -159,8 +159,9 @@
     }
   },
   "AdvancedFilter": {
-    "matchingPrefix": "Matching",
-    "matchingSuffix": "of the conditions",
+    "matching": "Matching {0} of the conditions",
+    "matchingAll": "all",
+    "matchingAny": "any",
     "addCondition": "Add Condition",
     "addGroup": "Add Group",
     "clearAll": "Clear All",

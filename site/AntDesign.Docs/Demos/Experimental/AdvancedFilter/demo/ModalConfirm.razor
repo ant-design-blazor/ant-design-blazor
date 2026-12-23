@@ -4,11 +4,6 @@
 
 <Space Direction="SpaceDirection.Vertical" Style="width: 100%;">
     <SpaceItem>
-        <Alert
-        Message="Edit filters in a Modal. The table updates only after OK, and the applied condition model is saved to localStorage for reload restore."
-        Type="AlertType.Info" ShowIcon="true" />
-    </SpaceItem>
-    <SpaceItem>
         <Space>
             <SpaceItem>
                 <Button Type="@ButtonType.Primary" OnClick="@OpenFilterModal">Open Filter Modal</Button>
@@ -25,27 +20,22 @@
         </Space>
     </SpaceItem>
     <SpaceItem>
-        <Card Title="Applied Condition JSON" Size="@CardSize.Small">
-
-            <Body>
+        <section style="width: 100%; min-width: 0;">
+            <h4>Applied Condition JSON</h4>
                 <pre style="white-space: pre-wrap; margin: 0;">@(_savedJson ?? "No saved condition")</pre>
-            </Body>
-        </Card>
+            </section>
     </SpaceItem>
     <SpaceItem>
-        <Card Title="Filtered Tickets" Size="@CardSize.Small">
-
-            <Body>
-                <Table TItem="Ticket" DataSource="@_filteredData" HidePagination>
-                    <Column @bind-Field="@context.Id" Title="ID" Width="80px" />
-                    <Column @bind-Field="@context.Title" Title="Title" />
-                    <Column @bind-Field="@context.Department" Title="Department" />
-                    <Column @bind-Field="@context.Priority" Title="Priority" />
-                    <Column @bind-Field="@context.IsOpen" Title="Open" />
-                    <Column @bind-Field="@context.CreatedAt" Title="Created" Format="yyyy-MM-dd" />
-                </Table>
-            </Body>
-        </Card>
+        <section style="width: 100%; min-width: 0;">
+                <AntList TItem="Ticket" DataSource="@_filteredData">
+                    <ChildContent Context="ticket">
+                        <ListItem>
+                            <ListItemMeta Title="@ticket.Title"
+                                          Description="@($"{ticket.Department} · {ticket.Priority} · {(ticket.IsOpen ? "Open" : "Closed")} · {ticket.CreatedAt:yyyy-MM-dd}")" />
+                        </ListItem>
+                    </ChildContent>
+                </AntList>
+            </section>
     </SpaceItem>
 </Space>
 
@@ -53,8 +43,10 @@
        Width="760">
     @if (_draftNode != null)
     {
-        <AdvancedFilter TItem="Ticket" @ref="_draftFilterRef" Fields="@_fields" ConditionNode="@_draftNode"
-                        ConditionNodeChanged="@OnDraftConditionChanged" ShowHeader="true" AllowGroup="true" />
+        <Card Style="width: 100%; min-width: 0;">
+            <AdvancedFilter TItem="Ticket" @ref="_draftFilterRef" Fields="@_fields" ConditionNode="@_draftNode"
+                            ConditionNodeChanged="@OnDraftConditionChanged" ShowHeader="true" AllowGroup="true" />
+        </Card>
     }
 </Modal>
 

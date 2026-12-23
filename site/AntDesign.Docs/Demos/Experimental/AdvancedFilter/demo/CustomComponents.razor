@@ -3,33 +3,24 @@
 
 <Space Direction="SpaceDirection.Vertical" Style="width: 100%;">
     <SpaceItem>
-        <Alert
-        Message="Configure finite-value fields with Radio or Checkbox, and use CustomInput to plug in Cascader, TreeSelect, or domain-specific inputs."
-        Type="AlertType.Info" ShowIcon="true" />
-    </SpaceItem>
-    <SpaceItem>
-        <Card Title="Configurable Field Inputs" Size="@CardSize.Small">
-
-            <Body>
+        <Card Style="width: 100%; min-width: 0;">
                 <AdvancedFilter TItem="Product" Fields="@_fields" ShowHeader="true" AllowGroup="true"
                                 OnFilterChanged="@OnFilterChanged" />
-            </Body>
         </Card>
     </SpaceItem>
     <SpaceItem>
-        <Card Title="Filtered Products" Size="@CardSize.Small">
-
-            <Body>
-                <Table TItem="Product" DataSource="@_filteredData" HidePagination>
-                    <Column @bind-Field="@context.Id" Title="ID" Width="80px" />
-                    <Column @bind-Field="@context.Name" Title="Name" />
-                    <Column @bind-Field="@context.Category" Title="Category" />
-                    <Column @bind-Field="@context.Channel" Title="Channel" />
-                    <Column @bind-Field="@context.Location" Title="Location" />
-                    <Column @bind-Field="@context.CreatedAt" Title="Created" Format="yyyy-MM-dd" />
-                </Table>
-            </Body>
-        </Card>
+        <Tree TItem="string" DefaultExpandAll>
+            @foreach (var category in _filteredData.GroupBy(product => product.Category))
+            {
+                <TreeNode Title="@category.Key" Key="@category.Key">
+                    @foreach (var product in category)
+                    {
+                        <TreeNode Title="@($"{product.Name} · {product.Channel} · {product.Location}")"
+                                  Key="@($"product-{product.Id}")" />
+                    }
+                </TreeNode>
+            }
+        </Tree>
     </SpaceItem>
 </Space>
 
