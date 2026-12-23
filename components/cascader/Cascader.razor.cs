@@ -283,7 +283,7 @@ namespace AntDesign
         internal RenderFragment RenderCheckbox(CascaderNode node, bool isChecked, bool isIndeterminate) => builder =>
         {
             builder.OpenComponent<CascadingValue<string>>(0);
-            builder.AddAttribute(1, nameof(CascadingValue<string>.Name), "PrefixCls");
+            builder.AddAttribute(1, nameof(CascadingValue<string>.Name), "CheckboxPrefixCls");
             builder.AddAttribute(2, nameof(CascadingValue<string>.Value), "ant-cascader-checkbox");
             builder.AddAttribute(3, nameof(CascadingValue<string>.IsFixed), true);
             builder.AddAttribute(4, nameof(CascadingValue<string>.ChildContent), (RenderFragment)(checkboxBuilder =>
