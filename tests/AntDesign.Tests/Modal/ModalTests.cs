@@ -71,5 +71,62 @@ namespace AntDesign.Tests.Modal
                 }
             }
         }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void ItShouldFollowWidthAndStyle(bool reopen)
+        {
+            var cut = RenderComponent<AntDesign.Modal>(parameters => parameters
+                .Add(x => x.Visible, true)
+                .Add(x => x.Width, 520d)
+                .Add(x => x.Style, "top: 20px"));
+            cut.Find(".ant-modal").GetAttribute("style").Should().Contain("width:520px").And.Contain("top: 20px");
+
+            if (reopen)
+            {
+                cut.SetParametersAndRender(parameters => parameters.Add(x => x.Visible, false));
+            }
+            cut.SetParametersAndRender(parameters => parameters
+                .Add(x => x.Visible, true)
+                .Add(x => x.Width, 900d)
+                .Add(x => x.Style, "top: 60px"));
+
+            cut.Find(".ant-modal").GetAttribute("style").Should().Contain("width:900px").And.Contain("top: 60px");
+        }
+
+        [Fact]
+        public async Task ItShouldFollowTheWidthOfTheServiceOptions()
+        {
+            var cut = RenderComponent<ModalContainer>();
+            var service = Services.GetRequiredService<ModalService>();
+            var modalRef = await cut.InvokeAsync(() => service.CreateModal(new ModalOptions { Width = 520d }));
+            cut.Find(".ant-modal").GetAttribute("style").Should().Contain("width:520px");
+
+            modalRef.Config.Width = 900d;
+            await cut.InvokeAsync(() => modalRef.UpdateConfigAsync());
+
+            cut.Find(".ant-modal").GetAttribute("style").Should().Contain("width:900px");
+        }
+
+        [Fact]
+        public void ItShouldPutTheZIndexOnTheMaskAndTheDialog()
+        {
+            var cut = RenderComponent<AntDesign.Modal>(parameters => parameters
+                .Add(x => x.Visible, true)
+                .Add(x => x.ZIndex, 2000)
+                .Add(x => x.MaskStyle, "opacity: 0.5"));
+
+            cut.Find(".ant-modal-mask").GetAttribute("style").Should().Contain("z-index:2000;").And.Contain("opacity: 0.5");
+            cut.Find(".ant-modal-wrap").GetAttribute("style").Should().Contain("z-index:2000;");
+        }
+
+        [Fact]
+        public void ItShouldLeaveTheDefaultZIndexToTheStyleSheet()
+        {
+            var cut = RenderComponent<AntDesign.Modal>(parameters => parameters.Add(x => x.Visible, true));
+
+            cut.Markup.Should().NotContain("z-index");
+        }
     }
 }

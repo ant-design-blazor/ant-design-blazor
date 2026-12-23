@@ -60,7 +60,6 @@ class Dragger {
   private _options: any;
   private _state: DraggerState;
   private _isFirst: boolean = true;
-  private _style: string | null = null;
 
   constructor(
     trigger: HTMLElement,
@@ -119,10 +118,6 @@ class Dragger {
 
     if (this._isFirst) {
       state.bound = getBoundPosition(this._container, this._draggedInContainer);
-      if (!this._style) {
-        this._style = this._container.getAttribute("style");
-      }
-
       this._isFirst = false;
     }
 
@@ -191,10 +186,8 @@ class Dragger {
   }
 
   resetContainerStyle() {
-    if (this._style !== null) {
-      this._isFirst = true;
-      this._container.setAttribute("style", this._style);
-    }
+    this._isFirst = true;
+    this._container.style.translate = "";
   }
 }
 
