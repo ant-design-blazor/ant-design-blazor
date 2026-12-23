@@ -49,6 +49,26 @@ namespace AntDesign.Tests.Modal
             _cut.WaitForAssertion(() => _cut.FindComponents<Confirm>().Should().BeEmpty(), _timeout);
         }
 
+        [Theory]
+        [InlineData(ConfirmButtons.OK, "OK")]
+        [InlineData(ConfirmButtons.OKCancel, "OK", "Cancel")]
+        [InlineData(ConfirmButtons.YesNo, "Yes", "No")]
+        [InlineData(ConfirmButtons.YesNoCancel, "Yes", "No", "Cancel")]
+        [InlineData(ConfirmButtons.RetryCancel, "Retry", "Cancel")]
+        [InlineData(ConfirmButtons.AbortRetryIgnore, "Abort", "Retry", "Ignore")]
+        public async Task ItShouldShowTheTextsOfTheButtons(ConfirmButtons buttons, params string[] texts)
+        {
+            await OpenAsync(() => Services.GetRequiredService<IConfirmService>().Show("content", "title", buttons));
+
+            Buttons.Select(x => x.TextContent.Trim()).Should().Equal(texts);
+        }
+
+        [Fact]
+        public void ItShouldNotUseLatinLettersInTheUkrainianNo()
+        {
+            AntDesign.LocaleProvider.GetLocale("uk-UA").Confirm.NoText.Should().Be("\u041d\u0456");
+        }
+
         [Fact]
         public async Task ItShouldCompleteWhenAllDialogsAreDestroyed()
         {
