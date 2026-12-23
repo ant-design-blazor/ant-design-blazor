@@ -13,7 +13,6 @@
     "next_3": "3 páginas siguientes"
   },
   "DatePicker": {
-    "firstDayOfWeek": "Sunday",
     "lang": {
       "placeholder": "Seleccionar fecha",
       "yearPlaceholder": "Seleccionar año",

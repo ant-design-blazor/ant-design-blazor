@@ -115,6 +115,14 @@ namespace AntDesign.Tests.LocaleProvider
         }
 
         [Theory]
+        [InlineData("es-ES")]
+        [InlineData("eu-ES")]
+        public void Week_starts_on_Monday_in_Spain(string name)
+        {
+            Assert.Equal(DayOfWeek.Monday, AntDesign.LocaleProvider.GetLocale(name).DatePicker.FirstDayOfWeek);
+        }
+
+        [Theory]
         [InlineData("be-BY", "qaa", "Выберыце дату")]
         [InlineData("by-BY", "qab", "Выберыце дату")]
         [InlineData("lt-LT", "qac", "Pasirinkite datą")]
