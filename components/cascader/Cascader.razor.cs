@@ -404,23 +404,19 @@ namespace AntDesign
         {
             var valueSet = new HashSet<string>(values ?? Enumerable.Empty<string>());
             _checkedLeafNodes.Clear();
-            foreach (var leaf in GetCheckableLeavesFrom(_nodelist))
-            {
-                if (valueSet.Contains(leaf.Value))
-                    _checkedLeafNodes.Add(leaf);
-            }
-            base.Values = _checkedLeafNodes.Select(x => x.Value).ToArray();
+            _checkedLeafNodes.AddRange(GetLeaves(_nodelist).Where(x => valueSet.Contains(x.Value)));
+            // Not limited to the found leaves, because Options can be loaded later than the values
+            base.Values = values;
         }
 
-        private IEnumerable<CascaderNode> GetCheckableLeavesFrom(IEnumerable<CascaderNode> nodes)
-        {
-            foreach (var node in nodes ?? Enumerable.Empty<CascaderNode>())
-                foreach (var leaf in GetCheckableLeaves(node))
-                    yield return leaf;
-        }
+        private static IEnumerable<CascaderNode> GetLeaves(IEnumerable<CascaderNode> nodes) =>
+            nodes.SelectMany(x => x.HasChildren ? GetLeaves(x.Children) : new[] { x });
 
         private bool IsNodeChecked(CascaderNode node)
         {
+            if (!node.HasChildren)
+                return _checkedLeafNodes.Any(x => x.Value == node.Value);
+
             var leaves = GetCheckableLeaves(node).ToArray();
             return leaves.Length > 0 && leaves.All(x => _checkedLeafNodes.Any(y => y.Value == x.Value));
         }

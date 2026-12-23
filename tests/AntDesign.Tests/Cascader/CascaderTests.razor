@@ -322,6 +322,73 @@
         changes.Should().Equal("zhejiang");
     }
 
+    [Fact]
+    public void Values_are_kept_until_the_options_are_loaded()
+    {
+        var changes = new List<IEnumerable<string>>();
+        var values = new[] { "gate", "west lake" };
+        var cut = Render<AntDesign.Cascader>(@<AntDesign.Cascader Options="@(Array.Empty<CascaderNode>())" Multiple Values="@values" ValuesChanged="changes.Add" />);
+
+        cut.SetParametersAndRender(p => p.Add(x => x.Options, Cities()));
+
+        cut.Instance.Values.Should().Equal(values);
+        changes.Should().BeEmpty();
+        Labels(cut).Should().BeEquivalentTo("Gate", "West Lake");
+    }
+
+    [Fact]
+    public void Multiple_without_values_does_not_report_a_change_at_start()
+    {
+        var changes = new List<IEnumerable<string>>();
+
+        Render<AntDesign.Cascader>(@<AntDesign.Cascader Options="@Cities()" Multiple Values="null" ValuesChanged="changes.Add" />);
+
+        changes.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Value_without_an_option_is_kept_when_another_one_changes()
+    {
+        IEnumerable<string> values = new[] { "unknown", "gate" };
+        var cut = Render<AntDesign.Cascader>(@<AntDesign.Cascader Options="@Cities()" Multiple Open="true" Values="@values" ValuesChanged="x => values = x" />);
+        cut.WaitForState(() => cut.Instance.IsDropdownShown());
+
+        await cut.InvokeAsync(() => cut.Find("li[data-path-key='Zhejiang'] input").Change(true));
+        values.Should().BeEquivalentTo("unknown", "gate", "west lake", "xixi");
+
+        await cut.InvokeAsync(() => cut.Find("li[data-path-key='Zhejiang'] input").Change(false));
+        values.Should().BeEquivalentTo("unknown", "gate");
+    }
+
+    [Theory]
+    [InlineData(true, false, CascaderCheckedStrategy.ShowParent)]
+    [InlineData(true, false, CascaderCheckedStrategy.ShowChild)]
+    [InlineData(false, true, CascaderCheckedStrategy.ShowParent)]
+    [InlineData(false, true, CascaderCheckedStrategy.ShowAll)]
+    public async Task Selected_disabled_leaf_is_shown_and_kept(bool disabled, bool disableCheckbox, CascaderCheckedStrategy strategy)
+    {
+        var options = new[] { Node("Zhejiang", Node("West Lake"), Node("Xixi"), Node("Qiandao")) };
+        var leaf = options[0].Children.First();
+        leaf.Disabled = disabled;
+        leaf.DisableCheckbox = disableCheckbox;
+        IEnumerable<string> values = new[] { "west lake" };
+        var cut = Render<AntDesign.Cascader>(@<AntDesign.Cascader Options="@options" Multiple Open="true" ShowCheckedStrategy="@strategy" Values="@values" ValuesChanged="x => values = x" />);
+        cut.WaitForState(() => cut.Instance.IsDropdownShown());
+        Labels(cut).Should().Equal("West Lake");
+
+        await cut.InvokeAsync(() => cut.Find("li[data-path-key='Zhejiang']").Click());
+        cut.FindAll("li[data-path-key='West Lake'] .ant-cascader-checkbox-checked").Should().ContainSingle();
+
+        await cut.InvokeAsync(() => cut.Find("li[data-path-key='Xixi'] input").Change(true));
+        values.Should().BeEquivalentTo("west lake", "xixi");
+        Labels(cut).Should().Equal("West Lake", "Xixi");
+
+        await cut.InvokeAsync(() => cut.Find("li[data-path-key='Zhejiang'] input").Change(true));
+        await cut.InvokeAsync(() => cut.Find("li[data-path-key='Zhejiang'] input").Change(false));
+        values.Should().Equal("west lake");
+        Labels(cut).Should().Equal("West Lake");
+    }
+
     private static CascaderNode[] Cities() => new[]
     {
         Node("Zhejiang", Node("Hangzhou", Node("West Lake"), Node("Xixi"))),
