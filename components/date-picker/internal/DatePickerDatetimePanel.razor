@@ -241,7 +241,7 @@
             </li>
           }
           <li class="@(PrefixCls)-ok">
-            <Button Type="@ButtonType.Primary" Disabled="_isOkDisabled" Size="@ButtonSize.Small" OnClick="OnOkClick">
+            <Button Type="@ButtonType.Primary" Disabled="_isOkDisabled" Size="@ButtonSize.Small" OnClick="OnOkClick" OnClickStopPropagation="true">
               @Locale.Lang.Ok
             </Button>
           </li>
