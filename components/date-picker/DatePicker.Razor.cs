@@ -312,12 +312,6 @@ namespace AntDesign
             OnClear.InvokeAsync(null);
             OnClearClick.InvokeAsync(null);
 
-            OnChange.InvokeAsync(new DateTimeChangedEventArgs<TValue>
-            {
-                Date = Value,
-                DateString = GetInputValue(0)
-            });
-
             _dropDown.SetShouldRender(true);
 
             OnChange.InvokeAsync(new DateTimeChangedEventArgs<TValue>

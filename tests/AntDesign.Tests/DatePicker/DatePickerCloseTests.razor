@@ -177,7 +177,7 @@
     [InlineData("Enter")]
     [InlineData("Tab")]
     [InlineData("ArrowUp")]
-    public async Task Emptied_field_clears_the_value(string? key)
+    public async Task Emptied_field_clears_the_value_once(string? key)
     {
         var cut = RenderPicker<DateTime?>(Afternoon);
 
@@ -187,7 +187,7 @@
 
         cut.Instance.Value.Should().BeNull();
         Text(cut).Should().BeEmpty();
-        _clears.Should().Be(1);
+        (_changes, _clears).Should().Be((1, 1));
     }
 
     [Fact]
@@ -303,6 +303,17 @@
         input.GetAttributesUpdatedByBrowser().Should().Equal("value");
     }
 #pragma warning restore BL0005, BL0006
+
+    [Fact]
+    public async Task Clear_button_raises_OnChange_once()
+    {
+        var cut = RenderPicker<DateTime?>(Afternoon);
+
+        await ClickAsync(cut, ".ant-picker-clear");
+
+        cut.Instance.Value.Should().BeNull();
+        (_changes, _clears).Should().Be((1, 1));
+    }
 
 #if NET6_0_OR_GREATER
     [Fact]
