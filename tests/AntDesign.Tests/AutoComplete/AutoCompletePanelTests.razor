@@ -19,6 +19,10 @@
 
     private readonly RenderFragment _optionsInTemplate = @<AutoCompleteOption Value='"one"' Label="one" />;
 
+    private static RenderFragment Input(bool search) => search
+        ? @<AutoCompleteSearch />
+        : @<AutoCompleteInput TValue="string" />;
+
     // the input gets the focus event from js
     private static Task FocusAsync<TOption>(IRenderedComponent<AutoComplete<TOption>> cut)
         => cut.InvokeAsync(() => ((IAutoCompleteRef)cut.Instance).InputFocus(new FocusEventArgs()));
@@ -134,6 +138,111 @@
         await FocusAsync(cut);
 
         await PanelShouldStayClosedAsync(cut);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Value_set_by_code_does_not_open_the_list(bool search)
+    {
+        var cut = Context.RenderComponent<AutoComplete<string>>(p => p.Add(x => x.Options, _options).Add(x => x.ChildContent, Input(search)));
+
+        cut.FindComponent<Input<string>>().SetParametersAndRender(p => p.Add(x => x.Value, "two"));
+
+        await PanelShouldStayClosedAsync(cut);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Value_set_by_code_does_not_open_the_list_after_the_input_lost_the_focus(bool search)
+    {
+        var cut = Context.RenderComponent<AutoComplete<string>>(p => p.Add(x => x.Options, _options).Add(x => x.ChildContent, Input(search)));
+        await FocusAsync(cut);
+        await PressAsync(cut, "Tab");
+        WaitForPanel(cut, opened: false);
+        await cut.Find("input").BlurAsync(new FocusEventArgs());
+
+        cut.FindComponent<Input<string>>().SetParametersAndRender(p => p.Add(x => x.Value, "two"));
+
+        await PanelShouldStayClosedAsync(cut);
+    }
+
+    // an input with AutoFocus has the focus, but there was no focus event
+    [Fact]
+    public async Task Typing_opens_the_list_without_a_focus_event()
+    {
+        RenderFragment input = @<AutoCompleteInput TValue="string" AutoFocus DebounceMilliseconds="0" />;
+        var cut = Context.RenderComponent<AutoComplete<string>>(p => p.Add(x => x.Options, _options).Add(x => x.ChildContent, input));
+        await PanelShouldStayClosedAsync(cut);
+
+        await cut.Find("input").InputAsync(new ChangeEventArgs { Value = "o" });
+        await cut.Find("input").KeyUpAsync(new KeyboardEventArgs { Key = "o" });
+
+        WaitForPanel(cut, opened: true);
+    }
+
+    [Theory]
+    [InlineData("Escape")]
+    [InlineData("Tab")]
+    [InlineData("Backspace")]
+    [InlineData("Shift")]
+    [InlineData("Control")]
+    [InlineData("Alt")]
+    public async Task Key_does_not_open_the_list_again(string key)
+    {
+        var cut = Context.RenderComponent<AutoComplete<string>>(p => p.Add(x => x.Options, _options));
+        await FocusAsync(cut);
+        await PressAsync(cut, "Enter");
+        WaitForPanel(cut, opened: false);
+
+        await PressAsync(cut, key);
+
+        await PanelShouldStayClosedAsync(cut);
+    }
+
+    // Chrome clears an input of the type search on Escape
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Escape_that_clears_the_text_does_not_open_the_list_again(bool closed)
+    {
+        var cut = Context.RenderComponent<AutoComplete<string>>(p => p.Add(x => x.Options, _options).Add(x => x.Value, "one").Add(x => x.DebounceMilliseconds, 0));
+        await FocusAsync(cut);
+        WaitForPanel(cut, opened: true);
+        if (closed)
+        {
+            await PressAsync(cut, "Enter");
+            WaitForPanel(cut, opened: false);
+        }
+
+        await PressAsync(cut, "Escape");
+        await cut.Find("input").InputAsync(new ChangeEventArgs { Value = "" });
+        await cut.Find("input").KeyUpAsync(new KeyboardEventArgs { Key = "Escape" });
+
+        cut.Instance.Value.Should().BeNullOrEmpty();
+        await PanelShouldStayClosedAsync(cut);
+
+        await cut.Find("input").InputAsync(new ChangeEventArgs { Value = "t" });
+        await cut.Find("input").KeyUpAsync(new KeyboardEventArgs { Key = "t" });
+
+        WaitForPanel(cut, opened: true);
+    }
+
+    [Theory]
+    [InlineData("a")]
+    [InlineData("ArrowDown")]
+    [InlineData("Enter")]
+    public async Task Key_opens_the_list_again(string key)
+    {
+        var cut = Context.RenderComponent<AutoComplete<string>>(p => p.Add(x => x.Options, _options));
+        await FocusAsync(cut);
+        await PressAsync(cut, "Enter");
+        WaitForPanel(cut, opened: false);
+
+        await PressAsync(cut, key);
+
+        WaitForPanel(cut, opened: true);
     }
 
     [Fact]

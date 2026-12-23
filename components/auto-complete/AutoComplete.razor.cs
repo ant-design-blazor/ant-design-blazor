@@ -283,6 +283,8 @@ namespace AntDesign
 
         async Task IAutoCompleteRef.InputInput(ChangeEventArgs args)
         {
+            // typing means that the input has the focus, there is no focus event with AutoFocus
+            _isFocused |= !string.IsNullOrEmpty(args.Value?.ToString());
             if (OnInput.HasDelegate) await OnInput.InvokeAsync(args);
         }
 
@@ -297,6 +299,12 @@ namespace AntDesign
         {
             var key = args.Key;
 
+            if (key == "Escape")
+            {
+                // Chrome also clears a search input on Escape, that change must not open the list again
+                _isFocused = false;
+            }
+
             if (this._isOpened)
             {
                 if (key == "Escape" || key == "Tab")
@@ -308,7 +316,8 @@ namespace AntDesign
                     await SetSelectedItem(GetActiveItem());
                 }
             }
-            else if (!IsOptionsZero)
+            // these keys do not open the list in antd either
+            else if (!IsOptionsZero && key is not ("Escape" or "Tab" or "Backspace" or "Shift" or "Control" or "Alt" or "Meta" or "CapsLock" or "ContextMenu"))
             {
                 await this.OpenPanel();
             }
@@ -480,8 +489,8 @@ namespace AntDesign
                 {
                     await ClosePanel();
                 }
-                // if options count > 0 then open overlay
-                else if (!IsOptionsZero && !_overlayTrigger.IsOverlayShow())
+                // if options count > 0 then open overlay, unless the value was changed by code
+                else if (_isFocused && !IsOptionsZero && !_overlayTrigger.IsOverlayShow())
                 {
                     await OpenPanel();
                 }
