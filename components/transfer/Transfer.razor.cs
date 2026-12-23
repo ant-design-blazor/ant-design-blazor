@@ -200,6 +200,7 @@ namespace AntDesign
             }
 
             await base.SetParametersAsync(parameters);
+            DataSource ??= Array.Empty<TransferItem>();
 
             _selectedKeysControlled = hasSelectedKeys;
 
