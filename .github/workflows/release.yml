@@ -1,20 +1,19 @@
 name: Release
 
-env:
-  NUGET_API_KEY: ${{secrets.NUGET_API_KEY}}
-
 on:
   push:
     tags:
       - "*"
 
 jobs:
-  release-and-publish-package:
+  build:
     runs-on: ubuntu-latest
     if: github.repository_owner == 'ant-design-blazor'
+    permissions:
+      contents: read
 
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
 
       - name: Setup .NET SDKs
         uses: actions/setup-dotnet@v4
@@ -28,27 +27,112 @@ jobs:
             9.0.x
             10.0.x
             11.0.x
-          include-prerelease: true
 
-      - uses: actions/setup-node@v1
+      - uses: actions/setup-node@v4
         with:
           node-version: "18.x"
 
-      - name: Package and publish to Nuget📦
-        id: pack
+      - name: Build and prepare release inputs
         run: |
-          VERSION=`git describe --tags`
-          echo "Publishing Version: ${VERSION}"
-          npm install
-          dotnet build
-          dotnet pack components/AntDesign.csproj /p:PackageVersion=$VERSION /p:ContinuousIntegrationBuild=true -c Release -o publish
-          dotnet pack src/AntDesign.Extensions.Localization/AntDesign.Extensions.Localization.csproj /p:PackageVersion=$VERSION /p:ContinuousIntegrationBuild=true -c Release -o publish
-          dotnet pack tests/AntDesign.TestKit/AntDesign.TestKit.csproj /p:PackageVersion=$VERSION /p:ContinuousIntegrationBuild=true -c Release -o publish
-          dotnet nuget push 'publish/*.nupkg' -s https://api.nuget.org/v3/index.json -k $NUGET_API_KEY --skip-duplicate
+          npm ci
+          dotnet restore
+          dotnet build src/AntDesign.SourceGenerators/AntDesign.SourceGenerators.csproj -c Release --no-restore
+          dotnet build -c Release --no-restore
 
-      - name: Upload package artifact
+          mkdir -p site/AntDesign.Docs.MCP/data site/AntDesign.Docs/wwwroot/docs
+          cp -r docs/* site/AntDesign.Docs/wwwroot/docs/
+          dotnet run -c Release --no-build -f net11.0 --project site/AntDesign.Docs.Build.CLI/AntDesign.Docs.Build.CLI.csproj demo2json site/AntDesign.Docs/Demos site/AntDesign.Docs.MCP/data
+          dotnet run -c Release --no-build -f net11.0 --project site/AntDesign.Docs.Build.CLI/AntDesign.Docs.Build.CLI.csproj menu2json site/AntDesign.Docs/Demos site/AntDesign.Docs/wwwroot/docs site/AntDesign.Docs.MCP/data
+          dotnet run -c Release --no-build -f net11.0 --project site/AntDesign.Docs.Build.CLI/AntDesign.Docs.Build.CLI.csproj docs2html site/AntDesign.Docs/wwwroot/docs site/AntDesign.Docs.MCP/data
+
+          mkdir -p build-artifacts/components/bin build-artifacts/src/AntDesign.SourceGenerators/bin build-artifacts/src/AntDesign.Extensions.Localization/bin build-artifacts/tests/AntDesign.TestKit/bin build-artifacts/site/AntDesign.Docs.MCP
+          cp -a components/bin/Release build-artifacts/components/bin/
+          cp -a src/AntDesign.SourceGenerators/bin/Release build-artifacts/src/AntDesign.SourceGenerators/bin/
+          cp -a src/AntDesign.Extensions.Localization/bin/Release build-artifacts/src/AntDesign.Extensions.Localization/bin/
+          cp -a tests/AntDesign.TestKit/bin/Release build-artifacts/tests/AntDesign.TestKit/bin/
+          cp -a site/AntDesign.Docs.MCP/data build-artifacts/site/AntDesign.Docs.MCP/
+          for framework in components/obj/Release/*; do
+            if [ -f "$framework/AntDesign.xml" ]; then
+              framework_name="$(basename "$framework")"
+              mkdir -p "build-artifacts/components/obj/Release/$framework_name"
+              cp "$framework/AntDesign.xml" "build-artifacts/components/obj/Release/$framework_name/AntDesign.xml"
+            fi
+          done
+
+      - name: Upload build outputs
         uses: actions/upload-artifact@v4
         with:
-          name: package
-          path: publish/
+          name: release-build-outputs
+          path: build-artifacts/
+          if-no-files-found: error
           retention-days: 5
+
+  pack:
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.repository_owner == 'ant-design-blazor'
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Download build outputs
+        uses: actions/download-artifact@v4
+        with:
+          name: release-build-outputs
+          path: build-artifacts
+
+      - name: Restore package projects
+        run: dotnet restore AntDesign.sln
+
+      - name: Pack release packages
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          cp -a build-artifacts/. .
+          mkdir -p preview-nupkgs publish
+
+          dotnet pack site/AntDesign.Docs.MCP/AntDesign.Docs.MCP.csproj -c Release -o preview-nupkgs -p:PackageVersion=0.0.0-test
+          unzip -l preview-nupkgs/AntDesign.Docs.MCP.0.0.0-test.nupkg | grep -q 'data/.*\.json' || { echo "MCP package is missing generated data files" >&2; exit 1; }
+
+          dotnet pack components/AntDesign.csproj -c Release --no-build -o publish -p:PackageVersion=$VERSION -p:ContinuousIntegrationBuild=true
+          dotnet pack src/AntDesign.Extensions.Localization/AntDesign.Extensions.Localization.csproj -c Release --no-build -o publish -p:PackageVersion=$VERSION -p:ContinuousIntegrationBuild=true
+          dotnet pack tests/AntDesign.TestKit/AntDesign.TestKit.csproj -c Release --no-build -o publish -p:PackageVersion=$VERSION -p:ContinuousIntegrationBuild=true
+          dotnet pack site/AntDesign.Docs.MCP/AntDesign.Docs.MCP.csproj -c Release -o publish -p:PackageVersion=$VERSION -p:ContinuousIntegrationBuild=true
+
+      - name: Upload release packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: nuget-packages
+          path: publish/*.nupkg
+          if-no-files-found: error
+          retention-days: 5
+
+  publish:
+    runs-on: ubuntu-latest
+    needs: pack
+    if: github.repository_owner == 'ant-design-blazor'
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Download release packages
+        uses: actions/download-artifact@v4
+        with:
+          name: nuget-packages
+          path: publish
+
+      - name: NuGet login (OIDC)
+        id: nuget-login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Publish packages to NuGet
+        run: dotnet nuget push 'publish/*.nupkg' --source https://api.nuget.org/v3/index.json --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" --skip-duplicate
