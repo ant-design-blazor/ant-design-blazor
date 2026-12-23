@@ -65,7 +65,7 @@
     "placeholder": "Roghnaigh am",
     "rangePlaceholder": [ "Am tosaigh", "Am deiridh" ]
   },
-  "Calendar" {
+  "Calendar": {
     "lang": {
       "placeholder": "Roghnaigh dáta",
       "yearPlaceholder": "Roghnaigh bliain",

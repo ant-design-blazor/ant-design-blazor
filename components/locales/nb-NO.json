@@ -76,6 +76,7 @@
   "Pagination": {
     "items_per_page": "/ side",
     "jump_to": "Gå til side",
+    "jump_to_confirm": "bekreft",
     "page": "",
     "prev_page": "Forrige side",
     "next_page": "Neste side",

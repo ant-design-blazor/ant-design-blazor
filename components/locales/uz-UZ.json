@@ -205,7 +205,8 @@
       "number": {
         "len": "${label} ${len}ga teng bo'lishi kerak",
         "min": "${label} ${min} dan katta yoki teng bo'lishi kerak",
-        "max": "${label} ${max} dan kam yoki unga teng bo'lishi kerak"
+        "max": "${label} ${max} dan kam yoki unga teng bo'lishi kerak",
+        "range": "${label} ${min} va ${max} orasida bo'lishi kerak"
       },
       "array": {
         "len": "${label} elementlari soni ${len} ga teng bo'lishi kerak",

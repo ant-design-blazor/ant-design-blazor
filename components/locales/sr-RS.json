@@ -3,6 +3,7 @@
   "Pagination": {
     "items_per_page": "/ strani",
     "jump_to": "Idi na",
+    "jump_to_confirm": "potvrdi",
     "page": "",
     "prev_page": "Prethodna strana",
     "next_page": "Sledeća strana",

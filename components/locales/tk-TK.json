@@ -211,7 +211,8 @@
       "number": {
         "len": "${label} meýdan ${len} simwol bolmaly",
         "min": "${label} meýdany ${min} simwoldan az bolmaly däl",
-        "max": "${label} meýdany ${max} simwoldan köp bolmaly däl"
+        "max": "${label} meýdany ${max} simwoldan köp bolmaly däl",
+        "range": "${label} meýdany ${min} we ${max} aralykda bolmaly"
       },
       "array": {
         "len": "${label} meýdanynyň elementleriniň sany ${len} deň bolmaly",
