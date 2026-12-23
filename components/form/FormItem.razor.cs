@@ -154,9 +154,7 @@ namespace AntDesign
         [Parameter]
         public bool NoStyle { get; set; } = false;
 
-        private bool _isRequiredByValidationRuleOrAttribute;
-
-        private bool IsRequired => _isRequiredByValidationRuleOrAttribute || Required || ParentFormItem?.IsRequired == true;
+        private bool IsRequired => IsRequiredByValidationRuleOrAttribute || Required || ParentFormItem?.IsRequired == true;
 
         bool IFormItem.IsRequired => IsRequired;
 
@@ -276,8 +274,6 @@ namespace AntDesign
 
         private Action<string[]> _onValidated = _ => { };
 
-        private IEnumerable<FormValidationRule> _rules;
-
         RenderFragment IFormItem.FeedbackIcon => IsShowIcon ? builder =>
         {
             builder.OpenElement(1, "span");
@@ -311,8 +307,6 @@ namespace AntDesign
                 ValidateStatus = FormValidateStatus.Error;
             }
 
-            SetInternalIsRequired();
-
             SetEventHandlers();
         }
 
@@ -334,23 +328,22 @@ namespace AntDesign
                 ;
         }
 
-        private void SetRules()
+        // Not cached, because `Rules` and `Required` may change at any time
+        private IEnumerable<FormValidationRule> GetRules()
         {
-            if (Form == null)
-            {
-                return;
-            }
-            _rules = Form.ValidateMode switch
+            IEnumerable<FormValidationRule> rules = Form.ValidateMode switch
             {
                 FormValidateMode.Default => GetRulesFromAttributes(),
                 FormValidateMode.Rules => Rules ?? [],
                 _ => [.. GetRulesFromAttributes(), .. Rules ?? []]
             };
 
-            if (Required && !_rules.Any(rule => rule.Required == true || rule.ValidationAttribute is RequiredAttribute))
+            if (Required && !rules.Any(rule => rule.Required == true || rule.ValidationAttribute is RequiredAttribute))
             {
-                _rules = [.. _rules, new FormValidationRule { Required = true }];
+                rules = [.. rules, new FormValidationRule { Required = true }];
             }
+
+            return rules;
         }
 
         private void SetEventHandlers()
@@ -367,28 +360,9 @@ namespace AntDesign
             CurrentEditContext.OnValidationStateChanged += _validationStateChangedHandler;
         }
 
-        private void SetInternalIsRequired()
-        {
-            if (Form is null)
-            {
-                return;
-            }
-            var isRequired = false;
-
-            if (Form.ValidateMode.IsIn(FormValidateMode.Default, FormValidateMode.Complex)
-                && _propertyReflector?.RequiredAttribute != null)
-            {
-                isRequired = true;
-            }
-
-            if (Form.ValidateMode.IsIn(FormValidateMode.Rules, FormValidateMode.Complex)
-                 && Rules != null && Rules.Any(rule => rule.Required == true))
-            {
-                isRequired = true;
-            }
-
-            _isRequiredByValidationRuleOrAttribute = isRequired;
-        }
+        private bool IsRequiredByValidationRuleOrAttribute
+            => (Form.ValidateMode.IsIn(FormValidateMode.Default, FormValidateMode.Complex) && _propertyReflector?.RequiredAttribute != null)
+            || (Form.ValidateMode.IsIn(FormValidateMode.Rules, FormValidateMode.Complex) && Rules?.Any(rule => rule.Required == true) == true);
 
         private Dictionary<string, object> GetLabelColAttributes()
         {
@@ -524,9 +498,6 @@ namespace AntDesign
 
             _fieldValueGetter = _propertyReflector?.GetValueDelegate;
 
-            SetInternalIsRequired();
-            SetRules();
-
             StateHasChanged();
         }
 
@@ -568,7 +539,6 @@ namespace AntDesign
             _fieldValueGetter = _propertyReflector?.GetValueDelegate;
             _valueUnderlyingType = THelper.GetUnderlyingType(_propertyReflector.PropertyInfo.PropertyType);
             _fieldIdentifier = new FieldIdentifier(Form.Model, Name);
-            SetRules();
         }
 
         IEnumerable<ValidationResult> IFormItem.ValidateFieldWithRules()
@@ -586,12 +556,14 @@ namespace AntDesign
                 return [];
             }
 
-            if (_rules?.Any() != true)
+            if (_fieldValueGetter == null)
             {
                 return [];
             }
 
-            if (_fieldValueGetter == null)
+            var rules = GetRules();
+
+            if (!rules.Any())
             {
                 return [];
             }
@@ -602,7 +574,7 @@ namespace AntDesign
 
             var validateMessages = Form.ValidateMessages;
 
-            foreach (var rule in _rules)
+            foreach (var rule in rules)
             {
 #if NET11_0_OR_GREATER
                 if (rule.ValidationAttribute is AsyncValidationAttribute)
@@ -610,11 +582,6 @@ namespace AntDesign
                     continue;
                 }
 #endif
-
-                if (rule.Required == true && !IsRequired)
-                {
-                    continue;
-                }
 
                 var validationContext = new FormValidationContext()
                 {
