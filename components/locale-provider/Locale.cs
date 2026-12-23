@@ -15,7 +15,15 @@ namespace AntDesign.Locales
         internal void SetCultureInfo(string cultureName)
         {
             LocaleName = cultureName;
-            _currentCulture = new(cultureName);
+            try
+            {
+                _currentCulture = new(cultureName);
+            }
+            catch (CultureNotFoundException)
+            {
+                // There are no cultures with InvariantGlobalization, which is the default in Alpine images.
+                _currentCulture = new(string.Empty);
+            }
             this.DatePicker.GetCultureInfo = () => _currentCulture;
             this.DatePicker.Lang.GetCultureInfo = () => _currentCulture;
         }

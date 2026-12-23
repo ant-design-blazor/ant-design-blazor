@@ -144,6 +144,20 @@ namespace AntDesign.Tests.LocaleProvider
             }
         }
 
+        [Fact]
+        public void Locale_works_when_its_culture_cannot_be_created()
+        {
+            // With InvariantGlobalization, which cannot be switched on for a single test, "en-US" throws the same exception as this name.
+            const string Name = "no culture";
+            Assert.Throws<CultureNotFoundException>(() => new CultureInfo(Name));
+
+            var locale = AntDesign.LocaleProvider.GetLocale(Name);
+
+            Assert.Equal("Select date", locale.DatePicker.Lang.Placeholder);
+            Assert.Equal(CultureInfo.InvariantCulture, locale.CurrentCulture);
+            Assert.False(locale.CurrentCulture.IsReadOnly);
+        }
+
         private static DateTime FormatAndParse(DateTime date, string format, CultureInfo culture)
         {
             return DateTime.ParseExact(date.ToString(format, culture), format, culture);
