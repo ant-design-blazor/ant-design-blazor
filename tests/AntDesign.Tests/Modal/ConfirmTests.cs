@@ -146,6 +146,39 @@ namespace AntDesign.Tests.Modal
         }
 
         [Theory]
+        [InlineData(0)]
+        [InlineData(1)]
+        public async Task ItShouldNotBeLoadingWhenTheSameOptionsAreShownAgain(int button)
+        {
+            var clicks = 0;
+            Task OnClick(ModalClosingEventArgs args)
+            {
+                clicks++;
+                return Task.CompletedTask;
+            }
+            var options = new ConfirmOptions { OnOk = OnClick, OnCancel = OnClick };
+
+            for (var i = 1; i <= 2; i++)
+            {
+                var result = await OpenAsync(() => _service.ConfirmAsync(options));
+                _cut.FindAll(".ant-btn-loading").Should().BeEmpty();
+                await Buttons[button].ClickAsync(new MouseEventArgs());
+                (await ResultOf(result)).Should().Be(button == 0);
+                clicks.Should().Be(i);
+            }
+        }
+
+        [Fact]
+        public async Task ItShouldUseTheClassNameAndZIndexOfTheOptions()
+        {
+            await OpenAsync(() => _service.InfoAsync(new ConfirmOptions { ClassName = "my-confirm", ZIndex = 2000 }));
+
+            _cut.FindAll(".ant-modal-confirm.ant-modal-confirm-info.my-confirm").Should().HaveCount(1);
+            _cut.Find(".ant-modal-mask").GetAttribute("style").Should().Contain("z-index:2000;");
+            _cut.Find(".ant-modal-wrap").GetAttribute("style").Should().Contain("z-index:2000;");
+        }
+
+        [Theory]
         [InlineData(false)]
         [InlineData(true)]
         public async Task ItShouldCallTheCurrentTemplateAfterReopening(bool closeByRef)

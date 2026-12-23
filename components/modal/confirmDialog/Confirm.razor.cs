@@ -67,7 +67,7 @@ namespace AntDesign
                 DestroyOnClose = true
             };
 
-            config.ClassName = "ant-modal-confirm ant-modal-confirm-" + confirmOptions.ConfirmType;
+            config.ClassName = $"ant-modal-confirm ant-modal-confirm-{confirmOptions.ConfirmType} {confirmOptions.ClassName}".TrimEnd();
             config.Title = null;
             config.CloseIcon = null;
             config.OnClosed = Close;
@@ -151,6 +151,7 @@ namespace AntDesign
             else
             {
                 await Close();
+                Config.OkButtonProps.Loading = false;
                 ConfirmRef.TaskCompletionSource?.TrySetResult(confirmResult);
             }
         }
@@ -178,6 +179,10 @@ namespace AntDesign
             else
             {
                 await Close();
+                if (Config.CancelButtonProps != null)
+                {
+                    Config.CancelButtonProps.Loading = false;
+                }
                 ConfirmRef.TaskCompletionSource?.TrySetResult(confirmResult);
             }
         }
