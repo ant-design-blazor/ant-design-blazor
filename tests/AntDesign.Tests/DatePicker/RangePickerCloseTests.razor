@@ -12,11 +12,11 @@
     private void OnClear() => _clears++;
 
     private IRenderedComponent<BoundParent<DateTime?[]>> RenderPicker(DateTime? start, DateTime? end, bool changeOnClose = true,
-        bool allowClear = true, bool showTime = false, bool[]? disabled = null,
+        bool allowClear = true, bool showTime = false, bool[]? disabled = null, Dictionary<string, DateTime?[]>? ranges = null,
         Func<DateTime, DatePickerDisabledDateInfo, bool>? disabledDate = null)
         => RenderBound<DateTime?[]>(new[] { start, end }, parent =>
             @<RangePicker TValue="DateTime?[]" Value="@parent.Value" ValueChanged="@parent.ValueChanged" ChangeOnClose="@changeOnClose"
-                          AllowClear="@allowClear" ShowTime="@showTime" Disabled="@(disabled ?? new[] { false, false })"
+                          AllowClear="@allowClear" ShowTime="@showTime" Disabled="@(disabled ?? new[] { false, false })" Ranges="@ranges"
                           DisabledDate="@disabledDate" OnChange="@OnChange" OnClear="@OnClear" />);
 
     private static void ShouldShow(IRenderedFragment cut, string start, string end)
@@ -294,5 +294,50 @@
 
         ShouldShow(cut, "2024-05-01", "2024-05-02");
         _changes.Should().Be(changes);
+    }
+
+    [Fact]
+    public async Task Preset_replaces_the_range_and_stays_unchanged()
+    {
+        var ranges = new Dictionary<string, DateTime?[]> { ["May"] = new DateTime?[] { Start, End } };
+        var cut = RenderPicker(new DateTime(2020, 1, 1), new DateTime(2020, 1, 2), ranges: ranges);
+
+        await OpenAsync(cut);
+        await TriggerAsync(cut, ".ant-picker-preset", "onmouseover");
+        await ClickAsync(cut, ".ant-picker-preset .ant-tag");
+        await TriggerAsync(cut, ".ant-picker-preset", "onmouseout");
+        await WaitUntilClosedAsync(cut);
+
+        cut.Instance.Value.Should().Equal(Start, End);
+        ShouldShow(cut, "2024-05-10", "2024-05-20");
+        _changes.Should().Be(1);
+
+        await OpenAsync(cut);
+        await PickAsync(cut, "2024-05-12");
+        await PickAsync(cut, "2024-05-15");
+        await WaitUntilClosedAsync(cut);
+        ranges["May"].Should().Equal(Start, End);
+
+        await ClickAsync(cut, ".ant-picker-clear");
+        cut.Instance.Value.Should().OnlyContain(date => date == null);
+        ranges["May"].Should().Equal(Start, End);
+    }
+
+    [Fact]
+    public async Task Hovering_a_preset_keeps_the_unfinished_selection()
+    {
+        var ranges = new Dictionary<string, DateTime?[]> { ["May"] = new DateTime?[] { Day(1), Day(2) } };
+        var cut = RenderPicker(Start, End, ranges: ranges);
+
+        await OpenAsync(cut);
+        await PickAsync(cut, "2024-05-22");
+        await TriggerAsync(cut, ".ant-picker-preset", "onmouseover");
+        ShouldShow(cut, "2024-05-01", "2024-05-02");
+        await TriggerAsync(cut, ".ant-picker-preset", "onmouseout");
+        Text(cut, 0).Should().Be("2024-05-22");
+        await PickAsync(cut, "2024-05-28");
+        await WaitUntilClosedAsync(cut);
+
+        cut.Instance.Value.Should().Equal(Day(22), Day(28));
     }
 }

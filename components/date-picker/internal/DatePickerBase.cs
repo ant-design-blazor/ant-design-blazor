@@ -25,7 +25,7 @@ namespace AntDesign
         DateTime? IDatePicker.HoverDateTime { get; set; }
         bool IDatePicker.IsRangeSelectionActive => HasActiveRangeSelection;
         protected virtual bool HasActiveRangeSelection => true;
-        private TValue _swpValue;
+        private (DateTime? Start, DateTime? End) _selectionBeforeHover;
 
         internal const int START_PICKER_INDEX = 0;
         internal const int END_PICKER_INDEX = 0;
@@ -907,21 +907,25 @@ namespace AntDesign
 
         internal void OnRangeItemOver(DateTime?[] range)
         {
-            _swpValue = Value;
+            _selectionBeforeHover = (_pickerStatus[0].SelectedValue, _pickerStatus[1].SelectedValue);
             _pickerStatus[0].SelectedValue = range[0];
             _pickerStatus[1].SelectedValue = range[1];
         }
 
         internal void OnRangeItemOut(DateTime?[] range)
         {
-            var orginalValue = DataConversionExtensions.Convert<TValue, DateTime?[]>(_swpValue);
-            _pickerStatus[0].SelectedValue = orginalValue[0];
-            _pickerStatus[1].SelectedValue = orginalValue[1];
+            _pickerStatus[0].SelectedValue = _selectionBeforeHover.Start;
+            _pickerStatus[1].SelectedValue = _selectionBeforeHover.End;
         }
 
         internal void OnRangeItemClicked(DateTime?[] range)
         {
-            CurrentValue = DataConversionExtensions.Convert<DateTime?[], TValue>(range);
+            _selectionBeforeHover = default;
+            _pickerStatus[0].Discard();
+            _pickerStatus[1].Discard();
+
+            // The picker changes its value array in place, so it must not share the array with the preset.
+            CurrentValue = DataConversionExtensions.Convert<DateTime?[], TValue>((DateTime?[])range.Clone());
             InvokeOnChange();
             Close();
         }
