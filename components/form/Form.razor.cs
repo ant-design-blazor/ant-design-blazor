@@ -398,6 +398,8 @@ namespace AntDesign
             this.ClassMapper.Clear()
                 .Add(_prefixCls)
                 .Get(() => $"{_prefixCls}-{Layout.ToString().ToLowerInvariant()}")
+                .If($"{_prefixCls}-small", () => Size == FormSize.Small)
+                .If($"{_prefixCls}-large", () => Size == FormSize.Large)
                 .If($"{_prefixCls}-rtl", () => RTL)
                ;
         }
