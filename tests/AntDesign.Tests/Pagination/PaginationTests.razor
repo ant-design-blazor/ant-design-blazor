@@ -1,4 +1,5 @@
-﻿@inherits AntDesignTestBase
+﻿@namespace AntDesign.Tests
+@inherits AntDesignTestBase
 @code {
     private static readonly OneOf<Func<PaginationTotalContext, string>, RenderFragment<PaginationTotalContext>> ShowTotalRange =
         new Func<PaginationTotalContext, string>(context => $"{context.Range.from}-{context.Range.to} of {context.Total}");
