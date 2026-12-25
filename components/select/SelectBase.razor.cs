@@ -412,7 +412,7 @@ namespace AntDesign
         ///     Returns whether the user can input a pattern to search matched items
         /// </summary>
         /// <returns>true if search is enabled</returns>
-        internal bool IsSearchEnabled => EnableSearch || Mode == SelectMode.Tags;
+        internal virtual bool IsSearchEnabled => EnableSearch || Mode == SelectMode.Tags;
 
         /// <summary>
         ///     Sorted list of SelectOptionItems
@@ -1096,7 +1096,7 @@ namespace AntDesign
         ///     Set the IsSelected and IsHidden properties for all items to False. It updates the overlay position if
         ///     the SelectMode is Tags or Multiple. Invoke the OnClearSelected Action. Set the Value(s) to default.
         /// </summary>
-        protected async Task OnInputClearClickAsync(MouseEventArgs _)
+        protected virtual async Task OnInputClearClickAsync(MouseEventArgs _)
         {
             if (Mode == SelectMode.Default)
             {

@@ -141,13 +141,12 @@ namespace AntDesign
         private bool _isOnCascader;
         private SelectedTypeEnum _selectedType;
 
-        private bool _showClearIcon;
         private string _displayText;
         private bool _initialized;
-        private string _searchValue;
-        private ElementReference _inputRef;
 
         private bool _focused;
+
+        internal override bool IsSearchEnabled => ShowSearch;
 
         protected override string OverlayClassName => "ant-cascader-dropdown";
 
@@ -223,6 +222,12 @@ namespace AntDesign
         {
             if (!_isOnCascader)
             {
+                if (!Multiple)
+                {
+                    // Browsing does not change the value, so go back to its branch
+                    RefreshNodeValue(Value);
+                    RefreshDisplayText();
+                }
                 _renderNodes = _selectedNodes;
                 _searchValue = string.Empty;
             }
@@ -235,11 +240,11 @@ namespace AntDesign
         /// </summary>
         private async Task ClearSelected()
         {
+            ClearSearch();
             if (Multiple)
             {
                 ApplyCheckedValues(Array.Empty<string>());
                 await NotifyMultipleValueChanged();
-                _searchValue = string.Empty;
                 await this.FocusAsync(_inputRef);
                 return;
             }
@@ -249,7 +254,6 @@ namespace AntDesign
             _displayText = string.Empty;
             SetValue(string.Empty);
             _ = CloseAsync();
-            _searchValue = string.Empty;
             await this.FocusAsync(_inputRef);
         }
 
@@ -260,13 +264,13 @@ namespace AntDesign
         private void NodeOnClick(CascaderNode node)
         {
             if (node.Disabled) return;
-            _searchValue = string.Empty;
             if (Multiple)
             {
                 if (node.HasChildren)
                     SetSelectedNode(node, SelectedTypeEnum.Click);
                 return;
             }
+            ClearSearch();
             SetSelectedNode(node, SelectedTypeEnum.Click);
         }
 
@@ -276,8 +280,11 @@ namespace AntDesign
                 return;
 
             SetNodeChecked(node, isChecked);
+            if (AutoClearSearchValue)
+                ClearSearch();
             await InvokeAsync(StateHasChanged);
             RefreshComponentState();
+            FocusIfInSearch();
         }
 
         internal RenderFragment RenderCheckbox(CascaderNode node, bool isChecked, bool isIndeterminate) => builder =>
@@ -296,6 +303,22 @@ namespace AntDesign
                 checkboxBuilder.CloseComponent();
             }));
             builder.CloseComponent();
+        };
+
+        private RenderFragment HighlightKeyword(string label) => builder =>
+        {
+            var start = 0;
+            int index;
+            while (!string.IsNullOrEmpty(_searchValue) && (index = label.IndexOf(_searchValue, start, StringComparison.OrdinalIgnoreCase)) >= 0)
+            {
+                builder.AddContent(0, label.Substring(start, index - start));
+                builder.OpenElement(1, "span");
+                builder.AddAttribute(2, "class", "ant-cascader-menu-item-keyword");
+                builder.AddContent(3, label.Substring(index, _searchValue.Length));
+                builder.CloseElement();
+                start = index + _searchValue.Length;
+            }
+            builder.AddContent(4, label.Substring(start));
         };
 
         private void SetNodeChecked(CascaderNode node, bool isChecked)
@@ -320,7 +343,8 @@ namespace AntDesign
         private async Task NotifyMultipleValueChanged()
         {
             var values = base.Values?.ToArray() ?? Array.Empty<string>();
-            if (ValuesChanged.HasDelegate)
+            // The setter of Values has already reported an empty selection
+            if (values.Length > 0 && ValuesChanged.HasDelegate)
                 await ValuesChanged.InvokeAsync(values);
             if (_initialized && SelectedNodesChanged.HasDelegate)
                 await SelectedNodesChanged.InvokeAsync(_checkedLeafNodes.ToArray());
@@ -345,13 +369,13 @@ namespace AntDesign
         private readonly List<CascaderNode> _checkedLeafNodes = new();
         private readonly Dictionary<string, SelectOptionItem<string, string>> _triggerItems = new();
 
-        internal override bool HasValue => Multiple ? _checkedLeafNodes.Count > 0 : _selectedNodes.Count > 0;
+        internal override bool HasValue => Multiple ? _checkedLeafNodes.Count > 0 : !string.IsNullOrEmpty(_displayText);
 
         internal override List<SelectOptionItem<string, string>> GetOrderedSelectedItems()
         {
             IEnumerable<CascaderNode> nodes = Multiple
                 ? DisplayCheckedNodes
-                : _selectedNodes.LastOrDefault() is { } node ? [node] : [];
+                : HasValue ? [new CascaderNode { Value = Value, Label = _displayText }] : [];
             var currentKeys = new HashSet<string>();
             var result = new List<SelectOptionItem<string, string>>();
             foreach (var selectedNode in nodes)
@@ -363,7 +387,7 @@ namespace AntDesign
                     _triggerItems.Add(selectedNode.Value, item);
                 }
 
-                item.Label = Multiple ? selectedNode.Label : string.Join(" / ", _selectedNodes.OrderBy(x => x.Level).Select(x => x.Label));
+                item.Label = selectedNode.Label;
                 item.IsSelected = true;
                 result.Add(item);
             }
@@ -380,23 +404,19 @@ namespace AntDesign
         {
             var valueSet = new HashSet<string>(values ?? Enumerable.Empty<string>());
             _checkedLeafNodes.Clear();
-            foreach (var leaf in GetCheckableLeavesFrom(_nodelist))
-            {
-                if (valueSet.Contains(leaf.Value))
-                    _checkedLeafNodes.Add(leaf);
-            }
-            base.Values = _checkedLeafNodes.Select(x => x.Value).ToArray();
+            _checkedLeafNodes.AddRange(GetLeaves(_nodelist).Where(x => valueSet.Contains(x.Value)));
+            // Not limited to the found leaves, because Options can be loaded later than the values
+            base.Values = values;
         }
 
-        private IEnumerable<CascaderNode> GetCheckableLeavesFrom(IEnumerable<CascaderNode> nodes)
-        {
-            foreach (var node in nodes ?? Enumerable.Empty<CascaderNode>())
-                foreach (var leaf in GetCheckableLeaves(node))
-                    yield return leaf;
-        }
+        private static IEnumerable<CascaderNode> GetLeaves(IEnumerable<CascaderNode> nodes) =>
+            nodes.SelectMany(x => x.HasChildren ? GetLeaves(x.Children) : new[] { x });
 
         private bool IsNodeChecked(CascaderNode node)
         {
+            if (!node.HasChildren)
+                return _checkedLeafNodes.Any(x => x.Value == node.Value);
+
             var leaves = GetCheckableLeaves(node).ToArray();
             return leaves.Length > 0 && leaves.All(x => _checkedLeafNodes.Any(y => y.Value == x.Value));
         }
@@ -466,23 +486,6 @@ namespace AntDesign
             SetSelectedNode(node, SelectedTypeEnum.Hover);
         }
 
-        private void OnSearchInput(ChangeEventArgs e)
-        {
-            _searchValue = e.Value?.ToString();
-        }
-
-        private void OnSearchKeyUp(KeyboardEventArgs e)
-        {
-            if (string.IsNullOrEmpty(_searchValue))
-            {
-                _showClearIcon = false;
-                return;
-            }
-
-            _matchList = _searchList.Where(x => x.Label.Contains(_searchValue, StringComparison.OrdinalIgnoreCase));
-            _showClearIcon = true;
-        }
-
         /// <summary>
         /// Selected nodes
         /// </summary>
@@ -508,7 +511,7 @@ namespace AntDesign
 
                 _renderNodes = _selectedNodes;
 
-                if (ChangeOnSelect || !cascaderNode.HasChildren)
+                if (Value != cascaderNode.Value && (ChangeOnSelect || !cascaderNode.HasChildren))
                 {
                     SetValue(cascaderNode.Value);
                 }
@@ -686,7 +689,7 @@ namespace AntDesign
         /// <returns></returns>
         private CascaderNode GetNodeByValue(IEnumerable<CascaderNode> list, string value)
         {
-            if (list == null) return null;
+            if (list == null || value == null) return null;
 
             foreach (var node in list)
             {
@@ -752,6 +755,8 @@ namespace AntDesign
             if (visible)
             {
                 InputOnToggle();
+                OnOverlayShow();
+                FocusIfInSearch();
             }
             else
             {
@@ -759,16 +764,25 @@ namespace AntDesign
             }
         }
 
-        protected override Task OnInputAsync(ChangeEventArgs e)
+        protected override async Task OnInputAsync(ChangeEventArgs e)
         {
-            if (Multiple && e?.Value is string value)
+            _searchValue = e.Value?.ToString();
+            _matchList = _searchList.Where(x => x.Label.Contains(_searchValue, StringComparison.OrdinalIgnoreCase));
+            if (!IsDropdownShown())
             {
-                var node = GetNodeByValue(_nodelist, value);
-                return node == null ? Task.CompletedTask : RemoveCheckedNode(node);
+                await Task.Yield(); // Render first, so that the input shows the text when the dropdown opens
+                await OpenAsync();
             }
-
-            return ClearSelected();
         }
+
+        protected override async Task OnInputClearClickAsync(MouseEventArgs e)
+        {
+            await ClearSelected();
+            await OnClearSelected.InvokeAsync(e);
+        }
+
+        protected override Task OnRemoveSelectedAsync(SelectOptionItem<string, string> selectOption)
+            => RemoveCheckedNode(GetNodeByValue(_nodelist, selectOption.Value));
 
         protected override async Task OnKeyUpAsync(KeyboardEventArgs e)
         {
@@ -785,9 +799,6 @@ namespace AntDesign
                     break;
                 case "ArrowRight":
                     ActiveChildNode();
-                    break;
-                default:
-                    OnSearchKeyUp(e);
                     break;
             }
 
