@@ -157,7 +157,7 @@ namespace AntDesign
         /// Do not propagate events when button is clicked.
         /// </summary>
         [Parameter]
-        public bool OnClickStopPropagation { get; set; } = true;
+        public bool OnClickStopPropagation { get; set; }
 
         /// <summary>
         /// Can set button shape: `circle` | `round` or `null` (default, which is rectangle).
