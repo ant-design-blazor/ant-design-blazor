@@ -705,6 +705,15 @@ namespace AntDesign
         [Parameter]
         public Func<TreeNode<TItem>, bool> SelectableExpression { get; set; }
 
+        /// <summary>
+        /// Set node row attributes, including event handlers such as <c>onmouseenter</c> and <c>onmouseleave</c>.
+        /// </summary>
+        /// <remarks>
+        /// <c>class</c> and <c>style</c> are added to those of the node. Other attributes set directly on a <see cref="TreeNode{TItem}"/> take precedence.
+        /// </remarks>
+        [Parameter]
+        public Func<TreeNode<TItem>, Dictionary<string, object>> OnNode { get; set; }
+
         #endregion DataBind
 
         #region Event
@@ -854,6 +863,9 @@ namespace AntDesign
                 newExpandedKeys = null;
             UpdateKeysByDataSource(parameters, ref newSelectedKeys, ref newCheckedKeys, ref newExpandedKeys);
 
+            // Also refresh when OnNode is being cleared, so that its previous result is removed.
+            _refreshNodeRows = OnNode != null || parameters.GetValueOrDefault<Func<TreeNode<TItem>, Dictionary<string, object>>>(nameof(OnNode)) != null;
+
             await base.SetParametersAsync(parameters);
 
             if (newExpandedKeys != null)
@@ -893,6 +905,23 @@ namespace AntDesign
                     UpdateCheckedKeys();
                 }
             }
+        }
+
+        private bool _refreshNodeRows;
+
+        /// <summary>
+        /// Blazor skips nodes whose own parameters are unchanged immutable values (e.g. string items),
+        /// but the result of <see cref="OnNode"/> may depend on state captured by the caller.
+        /// Called while the content is rendering, so that removed nodes are disposed before their queued render.
+        /// Descendants are rendered through the cascading parent node.
+        /// </summary>
+        private void RefreshNodeRows()
+        {
+            if (!_refreshNodeRows)
+                return;
+
+            _refreshNodeRows = false;
+            ChildNodes.ForEach(node => node.RefreshRow());
         }
 
         private bool _updateAllKeysAfterRender = true;

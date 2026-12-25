@@ -4,8 +4,9 @@
 
 @if (RealDisplay)
 {
+    var (rowAttributes, rowClass, rowStyle) = GetRowAttributes();
     <CascadingValue Value="this" Name="SelfNode">
-        <div @attributes="AdditionalAttributes" @key="NodeId" class="@ClassMapper.Class" style="@Style">
+        <div @attributes="rowAttributes" @key="NodeId" class="@rowClass" style="@rowStyle">
 
             <TreeIndent TreeLevel="@TreeLevel" TItem="TItem"></TreeIndent>
 

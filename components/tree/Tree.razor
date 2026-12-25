@@ -6,6 +6,7 @@
     <div class="ant-tree-list">
         <div class="ant-tree-list-holder-inner">
             <CascadingValue Value="this" Name="Tree" IsFixed="@true">
+                @{ RefreshNodeRows(); }
                 @if (DataSource != null)
                 {
                     foreach (var item in DataSource)

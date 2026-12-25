@@ -136,4 +136,135 @@
         tree.Instance.AllNodes.Should().HaveCount(6, "Tree should have 6 nodes");
     }
 
+    private static List<Item> NestedData() => new()
+    {
+        new Item("Parent") { Children = new() { new Item("Child") { Children = new() { new Item("Grandchild") } } } },
+        new Item("Sibling"),
+    };
+
+    [Fact] // Issue: #4363
+    public void OnNode_sets_attributes_on_every_DataSource_node_row()
+    {
+        var cut = Render<Tree<Item>>(@<Tree TItem="Item" DataSource="NestedData()" DefaultExpandAll
+            TitleExpression="node => node.DataItem.Name"
+            ChildrenExpression="node => node.DataItem.Children"
+            OnNode="@(node => new() { ["data-name"] = node.DataItem.Name })" />);
+
+        cut.FindAll(".ant-tree-treenode").Select(row => row.GetAttribute("data-name"))
+            .Should().Equal("Parent", "Child", "Grandchild", "Sibling");
+    }
+
+    [Fact] // Issue: #4363
+    public void OnNode_event_handlers_fire_from_root_and_nested_rows()
+    {
+        var events = new List<string>();
+        var cut = Render<Tree<Item>>(@<Tree TItem="Item" DataSource="NestedData()" DefaultExpandAll
+            TitleExpression="node => node.DataItem.Name"
+            ChildrenExpression="node => node.DataItem.Children"
+            OnNode="@(node => new()
+            {
+                ["onmouseenter"] = EventCallback.Factory.Create<MouseEventArgs>(this, () => events.Add("enter " + node.DataItem.Name)),
+                ["onmouseleave"] = EventCallback.Factory.Create<MouseEventArgs>(this, () => events.Add("leave " + node.DataItem.Name)),
+            })" />);
+
+        foreach (var index in new[] { 0, 2 })
+        {
+            cut.FindAll(".ant-tree-treenode")[index].TriggerEvent("onmouseenter", new MouseEventArgs());
+            cut.FindAll(".ant-tree-treenode")[index].TriggerEvent("onmouseleave", new MouseEventArgs());
+        }
+
+        events.Should().Equal("enter Parent", "leave Parent", "enter Grandchild", "leave Grandchild");
+    }
+
+    [Fact] // Issue: #4363
+    public void OnNode_keeps_classes_styles_and_attributes_of_the_node()
+    {
+        var cut = Render<Tree<Item>>(@<Tree TItem="Item"
+            OnNode="@(_ => new() { ["class"] = "from-tree", ["style"] = "color: red", ["role"] = "tree-row", ["data-tree"] = "yes" })">
+            <TreeNode TItem="Item" Key="own" Title="own" Class="own" Style="margin: 0" role="node-row" data-node="yes" />
+            <TreeNode TItem="Item" Key="plain" Title="plain" />
+        </Tree>);
+
+        var rows = cut.FindAll(".ant-tree-treenode");
+        rows[0].ClassList.Should().Contain(new[] { "ant-tree-treenode", "own", "from-tree" });
+        rows[0].GetAttribute("style").Should().Be("color: red;margin: 0;");
+        rows[0].GetAttribute("data-node").Should().Be("yes");
+        rows[0].GetAttribute("role").Should().Be("node-row");
+        rows[0].GetAttribute("data-tree").Should().Be("yes");
+        rows[1].ClassList.Should().Contain(new[] { "ant-tree-treenode", "from-tree" });
+        rows[1].GetAttribute("style").Should().Be("color: red;");
+        rows[1].GetAttribute("role").Should().Be("tree-row");
+    }
+
+    [Fact] // Issue: #4363
+    public void OnNode_returning_null_leaves_the_rows_unchanged()
+    {
+        var data = NestedData();
+        RenderFragment Rows(Func<TreeNode<Item>, Dictionary<string, object>> onNode) => @<Tree TItem="Item" DataSource="data"
+            DefaultExpandAll TitleExpression="node => node.DataItem.Name"
+            ChildrenExpression="node => node.DataItem.Children" OnNode="onNode" />;
+        var invoked = 0;
+
+        var without = Render(Rows(null));
+        var withNull = Render(Rows(_ => { invoked++; return null; }));
+
+        invoked.Should().BeGreaterThan(0);
+        withNull.FindAll(".ant-tree-treenode").Select(RowAttributes)
+            .Should().Equal(without.FindAll(".ant-tree-treenode").Select(RowAttributes));
+
+        static string RowAttributes(AngleSharp.Dom.IElement row) => string.Join("|", row.Attributes
+            .Where(attribute => !attribute.Name.StartsWith("blazor:"))
+            .Select(attribute => $"{attribute.Name}={attribute.Value}"));
+    }
+
+    [Fact] // Issue: #4363
+    public void OnNode_result_is_refreshed_when_the_tree_renders_again()
+    {
+        // string items are immutable, so Blazor does not render their nodes again on its own
+        var data = new[] { "a", "b" };
+        var active = "a";
+        Func<TreeNode<string>, Dictionary<string, object>> onNode = node => new() { ["data-active"] = node.DataItem == active ? "yes" : "no" };
+        var cut = RenderComponent<Tree<string>>(parameters => parameters
+            .Add(tree => tree.DataSource, data)
+            .Add(tree => tree.DefaultExpandAll, true)
+            .Add(tree => tree.ChildrenExpression, node => node.DataItem == "a" ? new[] { "a1" } : Array.Empty<string>())
+            .Add(tree => tree.OnNode, onNode));
+        IEnumerable<string> States() => cut.FindAll(".ant-tree-treenode").Select(row => row.GetAttribute("data-active"));
+        States().Should().Equal("yes", "no", "no");
+
+        active = "b";
+        cut.SetParametersAndRender(parameters => parameters.Add(tree => tree.OnNode, onNode));
+        States().Should().Equal("no", "no", "yes");
+
+        active = "a1";
+        cut.SetParametersAndRender(parameters => parameters.Add(tree => tree.OnNode, onNode));
+        States().Should().Equal("no", "yes", "no");
+
+        cut.SetParametersAndRender(parameters => parameters.Add(tree => tree.OnNode, null));
+        States().Should().Equal(null, null, null);
+    }
+
+    [Fact] // Issue: #4363
+    public void OnNode_is_called_once_per_remaining_node_when_the_DataSource_changes()
+    {
+        var names = new List<string>();
+        Func<TreeNode<Item>, Dictionary<string, object>> onNode = node =>
+        {
+            names.Add(node.DataItem.Name);
+            return new() { ["data-name"] = node.DataItem.Name };
+        };
+        var data = NestedData();
+        var cut = RenderComponent<Tree<Item>>(parameters => parameters
+            .Add(tree => tree.DataSource, data)
+            .Add(tree => tree.DefaultExpandAll, true)
+            .Add(tree => tree.TitleExpression, node => node.DataItem.Name)
+            .Add(tree => tree.ChildrenExpression, node => node.DataItem.Children)
+            .Add(tree => tree.OnNode, onNode));
+
+        names.Clear();
+        cut.SetParametersAndRender(parameters => parameters.Add(tree => tree.DataSource, data.Take(1).ToList()));
+
+        cut.FindAll(".ant-tree-treenode").Should().HaveCount(3);
+        names.Should().Equal("Parent", "Child", "Grandchild");
+    }
 }
