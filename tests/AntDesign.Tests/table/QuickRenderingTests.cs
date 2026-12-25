@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Components;
 using System;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -172,7 +173,7 @@ namespace AntDesign.Tests.Table
         }
 
         [Fact]
-        public void Quick_mode_reuses_registered_columns_for_headers_and_colgroups()
+        public async Task Quick_mode_reuses_registered_columns_for_headers_and_colgroups()
         {
             var cut = Context.RenderComponent<Table<Person>>(parameters => parameters
                 .Add(table => table.DataSource, People)
@@ -206,7 +207,9 @@ namespace AntDesign.Tests.Table
             Assert.Contains("Edit", cut.Markup);
             Assert.Equal(3, cut.FindAll(".ant-checkbox-input").Count);
 
-            cut.Find("thead .ant-checkbox-input").Change(true);
+            // The table renders once more in the background after it has loaded the data.
+            // Outside the dispatcher, Change can return before that render is finished and the event is handled.
+            await cut.InvokeAsync(() => cut.Find("thead .ant-checkbox-input").Change(true));
 
             Assert.Equal(2, cut.FindAll("tbody tr.ant-table-row-selected").Count);
         }
