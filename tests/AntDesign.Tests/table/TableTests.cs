@@ -300,7 +300,16 @@ namespace AntDesign.Tests.Table
             cut.WaitForAssertion(() => Assert.Contains("ant-dropdown-open", cut.Find(".ant-table-filter-trigger").ClassList));
         }
 
-        private IRenderedComponent<Table<Person>> CreateFilterableTable(bool closeOnOutsideClick = true)
+        [Fact]
+        public void Filter_dropdown_renders_styled_checkboxes()
+        {
+            var cut = CreateFilterableTable(filters: new[] { new TableFilter<string> { Text = "John", Value = "John" } });
+            cut.Find(".ant-table-filter-trigger").Click();
+
+            cut.WaitForElement(".ant-table-filter-dropdown .ant-checkbox > input.ant-checkbox-input");
+        }
+
+        private IRenderedComponent<Table<Person>> CreateFilterableTable(bool closeOnOutsideClick = true, TableFilter<string>[]? filters = null)
         {
             var persons = new[] { new Person { Id = 1, Name = "John", Surname = "Smith" } };
             JSInterop.SetupVoid("AntDesign.interop.styleHelper.addCls", _ => true);
@@ -315,11 +324,16 @@ namespace AntDesign.Tests.Table
                 .Add(q => q.DataSource, persons)
                 .Add(q => q.ChildContent, _ => builder =>
                 {
-                    new ComponentParameterCollectionBuilder<Column<string>>()
+                    var column = new ComponentParameterCollectionBuilder<Column<string>>()
                         .Add(q => q.Field, "Name")
                         .Add(q => q.Filterable, true)
-                        .Add(q => q.FilterDropdownAutoClose, closeOnOutsideClick)
-                        .Build()
+                        .Add(q => q.FilterDropdownAutoClose, closeOnOutsideClick);
+                    if (filters != null)
+                    {
+                        column.Add(q => q.Filters, filters);
+                    }
+
+                    column.Build()
                         .ToRenderFragment<Column<string>>()(builder);
                 }));
         }
