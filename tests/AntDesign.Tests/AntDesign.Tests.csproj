@@ -24,6 +24,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\components\AntDesign.csproj" />
+    <ProjectReference Include="..\..\src\AntDesign.SourceGenerators\AntDesign.SourceGenerators.csproj" />
     <ProjectReference Include="..\AntDesign.TestKit\AntDesign.TestKit.csproj" />
   </ItemGroup>
 </Project>

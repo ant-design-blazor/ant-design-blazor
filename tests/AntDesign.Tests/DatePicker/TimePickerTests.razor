@@ -57,4 +57,40 @@
         $"{cut.Instance.Value:HH:mm:ss}".Should().Be(inputAsString);
     }
 #endif
+
+    [Fact]
+    public void Panel_stays_open_while_a_time_is_typed()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true)
+            .SetResult(new OverlayPosition());
+
+        DateTime? value = null;
+        var cut = Render(@<TimePicker TValue="DateTime?" @bind-Value="@value" />);
+        cut.Find("input").Click();
+        cut.WaitForElement(".ant-picker-time-panel");
+
+        cut.Find("input").Input("15:04:05");
+
+        cut.WaitForAssertion(() => cut.FindAll(".ant-picker-time-panel-cell-selected")
+            .Select(cell => cell.TextContent.Trim()).Should().Equal("15", "4", "5"));
+    }
+
+#if NET6_0_OR_GREATER
+    [Fact]
+    public void TimeOnly_value_is_selected_in_the_panel()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true)
+            .SetResult(new OverlayPosition());
+
+        TimeOnly? value = new TimeOnly(15, 4, 5);
+        var cut = Render(@<TimePicker TValue="TimeOnly?" @bind-Value="@value" />);
+
+        cut.Find("input").Click();
+
+        cut.WaitForAssertion(() => cut.FindAll(".ant-picker-time-panel-cell-selected")
+            .Select(cell => cell.TextContent.Trim()).Should().Equal("15", "4", "5"));
+    }
+#endif
 }

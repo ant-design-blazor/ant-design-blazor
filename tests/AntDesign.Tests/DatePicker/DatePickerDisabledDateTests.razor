@@ -1,0 +1,29 @@
+@using AntDesign.Core.JsInterop.Modules.Components
+@inherits AntDesignTestBase
+
+@code {
+    public DatePickerDisabledDateTests()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true)
+            .SetResult(new OverlayPosition());
+    }
+
+    [Theory]
+    [InlineData(".ant-picker-month-btn", "Apr", "May")]
+    [InlineData(".ant-picker-year-btn", "2023", "2024")]
+    public void Period_panel_disables_only_fully_disabled_periods(string titleButton, string disabledPeriod, string enabledPeriod)
+    {
+        DateTime? value = new DateTime(2024, 5, 20);
+        Func<DateTime, DatePickerDisabledDateInfo, bool> beforeMay15 = (date, _) => date < new DateTime(2024, 5, 15);
+        var cut = Render(@<DatePicker TValue="DateTime?" @bind-Value="@value" DisabledDate="@beforeMay15" />);
+        cut.Find("input").Click();
+        cut.WaitForElement(titleButton);
+
+        cut.Find(titleButton).Click();
+
+        IElement Cell(string text) => cut.FindAll("td.ant-picker-cell").Single(cell => cell.TextContent.Trim() == text);
+        cut.WaitForAssertion(() => Cell(disabledPeriod).ClassList.Should().Contain("ant-picker-cell-disabled"));
+        Cell(enabledPeriod).ClassList.Should().NotContain("ant-picker-cell-disabled");
+    }
+}

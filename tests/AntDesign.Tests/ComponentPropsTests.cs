@@ -2,6 +2,9 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
+using System;
+using System.Linq;
+using System.Reflection;
 using Bunit;
 using FluentAssertions;
 using Microsoft.AspNetCore.Components;
@@ -60,6 +63,16 @@ namespace AntDesign.Tests
                 }));
 
             cut.Find("input").ClassList.Should().Contain("inherited-class");
+        }
+
+        [Fact]
+        public void Source_generator_runs_on_the_compiler_of_the_first_net6_sdk()
+        {
+            // An SDK with an older compiler than the one referenced here skips the generator with warning CS9057.
+            var compiler = Assembly.Load("AntDesign.SourceGenerators").GetReferencedAssemblies()
+                .Single(assembly => assembly.Name == "Microsoft.CodeAnalysis");
+
+            compiler.Version.Should().BeLessOrEqualTo(new Version(4, 0, 0, 0));
         }
     }
 }
