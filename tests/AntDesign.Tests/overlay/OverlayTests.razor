@@ -1,4 +1,5 @@
 @inherits AntDesignTestBase
+@using AntDesign.Core.JsInterop.Modules.Components
 @using Bunit
 
 @code {
@@ -9,5 +10,30 @@
         var overlay = new AntDesign.Internal.Overlay();
 
         Assert.NotNull(overlay);
+    }
+
+    [Theory]
+    [InlineData("popconfirm")]
+    [InlineData("popover")]
+    [InlineData("dropdown")]
+    public void Click_on_a_wrapped_button_opens_the_overlay(string kind)
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true)
+            .SetResult(new OverlayPosition());
+
+        var click = new[] { Trigger.Click };
+        RenderFragment fragment = kind switch
+        {
+            "popconfirm" => @<Popconfirm Title="Overlay text"><Button Class="target">Open</Button></Popconfirm>,
+            "popover" => @<Popover Content="Overlay text" Trigger="@click"><Button Class="target">Open</Button></Popover>,
+            _ => @<Dropdown Trigger="@click"><Overlay>Overlay text</Overlay><ChildContent><Button Class="target">Open</Button></ChildContent></Dropdown>
+        };
+        var cut = Render(fragment);
+        cut.Markup.Should().NotContain("Overlay text");
+
+        cut.Find("button.target").Click();
+
+        cut.WaitForAssertion(() => cut.Markup.Should().Contain("Overlay text"));
     }
 }
