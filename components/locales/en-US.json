@@ -158,6 +158,15 @@
       "between": "Between"
     }
   },
+  "AdvancedFilter": {
+    "matching": "Matching {0} of the conditions",
+    "matchingAll": "all",
+    "matchingAny": "any",
+    "addCondition": "Add Condition",
+    "addGroup": "Add Group",
+    "clearAll": "Clear All",
+    "selectField": "Select field"
+  },
   "Modal": {
     "okText": "OK",
     "cancelText": "Cancel"
