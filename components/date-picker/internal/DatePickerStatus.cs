@@ -11,5 +11,17 @@ namespace AntDesign.Internal
         public DatePickerType? InitPicker { get; set; } = null;
         public bool IsValueSelected { get; set; }
         public DateTime? SelectedValue { get; set; }
+
+        /// <summary>
+        /// The user typed or picked <see cref="SelectedValue"/>, but it is not saved yet.
+        /// When <see cref="SelectedValue"/> is null, the user emptied the field.
+        /// </summary>
+        public bool IsUnsaved { get; set; }
+
+        public void Discard()
+        {
+            SelectedValue = null;
+            IsUnsaved = false;
+        }
     }
 }
