@@ -238,6 +238,11 @@ namespace AntDesign.Internal
         internal TriggerType[] GetTriggerType() => _trigger;
 
         /// <summary>
+        /// The mouse keeps the overlay open. Not with Click or ContextMenu, they also close it while the mouse is over the trigger.
+        /// </summary>
+        internal bool IsHovered => _mouseInTrigger && IsContainTrigger(TriggerType.Hover) && !IsContainTrigger(TriggerType.Click) && !IsContainTrigger(TriggerType.ContextMenu);
+
+        /// <summary>
         /// ChildElement with ElementReference set to avoid wrapping div.
         /// </summary>
         [Parameter]
@@ -260,6 +265,7 @@ namespace AntDesign.Internal
         protected IDomEventListener DomEventListener { get; set; }
 
         private bool _mouseInTrigger = false;
+        private bool _mouseLeftWhileShowing = false;
         private bool _mouseInOverlay = false;
         private bool _mouseUpInOverlay = false;
         private int _overlayMouseEnterCount = 0;
@@ -301,6 +307,13 @@ namespace AntDesign.Internal
             _actualPlacement = PlacementType.Create(PlacementWithRTL);
         }
 
+        protected override void OnParametersSet()
+        {
+            // SetShouldRender(false) skips a render caused by an own event, never one requested by the parent
+            _shouldRender = true;
+            base.OnParametersSet();
+        }
+
         protected override void OnAfterRender(bool firstRender)
         {
             if (firstRender)
@@ -322,8 +335,8 @@ namespace AntDesign.Internal
                     Ref = RefBack.Current;
 
                     DomEventListener.AddExclusive<JsonElement>(Ref, "click", OnUnboundClick);
-                    DomEventListener.AddExclusive<JsonElement>(Ref, "mouseover", OnUnboundMouseEnter);
-                    DomEventListener.AddExclusive<JsonElement>(Ref, "mouseout", OnUnboundMouseLeave);
+                    DomEventListener.AddExclusive<JsonElement>(Ref, "mouseenter", OnUnboundMouseEnter);
+                    DomEventListener.AddExclusive<JsonElement>(Ref, "mouseleave", OnUnboundMouseLeave);
                     DomEventListener.AddExclusive<JsonElement>(Ref, "focusin", OnUnboundFocusIn);
                     DomEventListener.AddExclusive<JsonElement>(Ref, "focusout", OnUnboundFocusOut);
 
@@ -404,6 +417,7 @@ namespace AntDesign.Internal
             }
             else
             {
+                _mouseLeftWhileShowing = true;
                 _shouldRender = false;
             }
 
@@ -649,7 +663,15 @@ namespace AntDesign.Internal
             // Reset the enter/leave counter for a new overlay session
             _overlayMouseEnterCount = 0;
 
+            _mouseLeftWhileShowing = false;
             await _overlay.Show(overlayLeft, overlayTop);
+
+            // OnTriggerMouseLeave could not hide the overlay while the browser was still showing it
+            if (_mouseLeftWhileShowing && !_mouseInTrigger && IsContainTrigger(TriggerType.Hover))
+            {
+                _mouseLeftWhileShowing = false;
+                await Hide();
+            }
         }
 
         internal virtual async Task Hide(bool force = false)

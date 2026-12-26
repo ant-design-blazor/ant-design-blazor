@@ -1,0 +1,97 @@
+@inherits OverlayTestBase
+@using System.Runtime.ExceptionServices
+@using AntDesign.Internal
+@using AntDesign.Tests.Overlay
+@using Microsoft.AspNetCore.Components.RenderTree
+@using Microsoft.Extensions.Logging.Abstractions
+
+@code {
+    private static readonly Trigger[] _none = { Trigger.None };
+    private static readonly string[] _items = { "one", "two" };
+    private static readonly string[] _openKeys = { "sub" };
+
+    private RenderFragment InitiallyVisible(string kind) => kind switch
+    {
+        "popover" => @<Popover Visible="true" Trigger="_none" Content="content"><ChildContent>trigger</ChildContent></Popover>,
+        "tooltip" => @<Tooltip Visible="true" Title="content">trigger</Tooltip>,
+        "dropdown" => @<Dropdown Visible="true"><Overlay>content</Overlay><ChildContent>trigger</ChildContent></Dropdown>,
+        "select" => @<Select TItem="string" TItemValue="string" DataSource="_items" Open="true" />,
+        _ => @<DatePicker TValue="DateTime?" Open="true" />
+    };
+
+    [Theory]
+    [InlineData("popover")]
+    [InlineData("tooltip")]
+    [InlineData("dropdown")]
+    [InlineData("select")]
+    [InlineData("datepicker")]
+    public async Task Is_added_to_the_page_after_the_first_render(string kind)
+    {
+        BrowserAnswersAtOnce();
+        JSInterop.Setup<DomRect>(JSInteropConstants.GetBoundingClientRect, _ => true).SetResult(new DomRect());
+        using var server = new ServerRenderer(Services);
+
+        await server.RenderAsync(InitiallyVisible(kind));
+        AddedOverlays.Should().Be(0, "the browser has not rendered the trigger yet");
+        server.BrowserRendersFirstBatch();
+
+        await WaitUntil(() => AddedOverlays == 1);
+    }
+
+    [Fact]
+    public async Task Collapsed_menu_opens_a_default_open_submenu_on_hover_only()
+    {
+        BrowserAnswersAtOnce();
+        JSInterop.Setup<HtmlElement>(JSInteropConstants.GetFirstChildDomInfo, _ => true).SetResult(new HtmlElement());
+
+        var cut = Render(@<Sider Collapsed="true"><Menu Mode="MenuMode.Inline" DefaultOpenKeys="_openKeys"><SubMenu Key="sub" Title="sub menu"><MenuItem Key="item">item</MenuItem></SubMenu></Menu></Sider>);
+        var submenu = cut.FindComponent<SubMenuTrigger>();
+        await cut.InvokeAsync(() => { });
+        submenu.Instance.IsOverlayShow().Should().BeFalse();
+        AddedOverlays.Should().Be(0);
+
+        await Enter(submenu.Find("li"));
+        submenu.Instance.IsOverlayShow().Should().BeTrue();
+        await Leave(submenu.Find("li"));
+        submenu.Instance.IsOverlayShow().Should().BeFalse();
+    }
+
+    // bUnit renders at once. Blazor Server calls OnAfterRender only when the browser has answered.
+    private sealed class ServerRenderer : Renderer
+    {
+        private readonly TaskCompletionSource<bool> _firstBatch = new();
+
+        public ServerRenderer(IServiceProvider services) : base(services, NullLoggerFactory.Instance)
+        {
+        }
+
+        public override Dispatcher Dispatcher { get; } = Dispatcher.CreateDefault();
+
+        public async Task RenderAsync(RenderFragment fragment)
+        {
+            await Dispatcher.InvokeAsync(() =>
+            {
+                var id = AssignRootComponentId(new Host(fragment));
+                _ = RenderRootComponentAsync(id);
+            });
+
+            // everything that the first render has queued runs before this
+            await Dispatcher.InvokeAsync(() => { });
+        }
+
+        public void BrowserRendersFirstBatch() => _firstBatch.SetResult(true);
+
+        protected override Task UpdateDisplayAsync(in RenderBatch renderBatch) => _firstBatch.Task;
+
+        protected override void HandleException(Exception exception) => ExceptionDispatchInfo.Capture(exception).Throw();
+    }
+
+    private sealed class Host : ComponentBase
+    {
+        private readonly RenderFragment _fragment;
+
+        public Host(RenderFragment fragment) => _fragment = fragment;
+
+        protected override void BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder builder) => _fragment(builder);
+    }
+}

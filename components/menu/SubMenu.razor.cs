@@ -204,7 +204,7 @@ namespace AntDesign
 
             RootMenu?.AddSubmenu(this);
 
-            if (RootMenu.DefaultOpenKeys.Contains(Key))
+            if (!RootMenu.InlineCollapsed && RootMenu.DefaultOpenKeys.Contains(Key))
                 IsOpen = true;
 
             _overlayVisible = IsOpen;
