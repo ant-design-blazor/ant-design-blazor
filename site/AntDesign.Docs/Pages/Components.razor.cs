@@ -130,7 +130,7 @@ namespace AntDesign.Docs.Pages
                     var subPath = current.Children[0].Type == "menuItem" ? current.Children[0].Url : current.Children[0].Children[0].Url;
                     if (current != null)
                     {
-                        NavigationManager.NavigateTo($"/{CurrentLanguage}/{subPath}");
+                        NavigationManager.NavigateTo($"{CurrentLanguage}/{subPath}");
                     }
                 }
             }
