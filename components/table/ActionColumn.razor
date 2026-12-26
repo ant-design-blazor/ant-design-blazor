@@ -63,7 +63,7 @@ else if (!IsHeader && GetRowSpan(RowData) != 0 && GetColSpan(RowData) != 0)
     {
         var rowSpan = GetRowSpan(rowData);
         var colSpan = GetColSpan(rowData);
-        if (Hidden || rowSpan == 0 || colSpan == 0)
+        if (Hidden || rowSpan == 0 || colSpan == 0 || rowData.IsGrouping)
         {
             return;
         }

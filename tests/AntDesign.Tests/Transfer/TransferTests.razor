@@ -1,0 +1,30 @@
+@inherits AntDesignTestBase
+
+@code {
+    [Fact]
+    public void Null_data_source_is_rendered_as_an_empty_list_until_the_data_arrives()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        static string[] Titles(IRenderedFragment cut, int panel) => cut.FindAll(".ant-transfer-list")[panel]
+            .QuerySelectorAll(".ant-transfer-list-content-item-text").Select(x => x.TextContent.Trim()).ToArray();
+
+        var cut = RenderComponent<Transfer>(p => p
+            .Add(x => x.DataSource, null)
+            .Add(x => x.ShowSearch, true)
+            .Add(x => x.TargetKeys, new[] { "2" })
+            .Add(x => x.SelectedKeys, new[] { "1" }));
+
+        cut.FindAll(".ant-transfer-list-body-not-found").Count.Should().Be(2);
+
+        cut.SetParametersAndRender(p => p
+            .Add(x => x.DataSource, new[] { new TransferItem { Key = "1", Title = "One" }, new TransferItem { Key = "2", Title = "Two" } }));
+
+        Titles(cut, 0).Should().Equal("One");
+        Titles(cut, 1).Should().Equal("Two");
+        cut.FindAll(".ant-transfer-list-header-selected").Select(x => x.TextContent.Trim()).Should().Equal("1/1 item", "1 item");
+
+        cut.SetParametersAndRender(p => p.Add(x => x.DataSource, null));
+
+        cut.FindAll(".ant-transfer-list-body-not-found").Count.Should().Be(2);
+    }
+}

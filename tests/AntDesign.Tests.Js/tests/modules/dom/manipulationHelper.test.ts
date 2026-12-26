@@ -1,4 +1,5 @@
 ﻿import { manipulationHelper } from "../../../../../components/core/JsInterop/modules/dom/manipulationHelper";
+import { FocusBehavior } from "../../../../../components/core/JsInterop/modules/enums";
 import { expect } from "chai";
 import { JSDOM } from 'jsdom';
 import { Guid } from "../../domInit";
@@ -64,6 +65,38 @@ describe("domManipulationHelper", () => {
     
     //assert
     expect(document.body.getAttribute("class")).to.equal(attributes.class);
+  });
+
+  describe("focus", () => {
+    const addInput = (type: string, value: string) => {
+      const input = document.createElement("input");
+      input.type = type;
+      input.value = value;
+      document.body.appendChild(input);
+      return input;
+    };
+
+    afterEach(() => document.body.querySelectorAll("input").forEach(input => input.remove()));
+
+    ["number", "email"].forEach(type =>
+      [FocusBehavior.FocusAtLast, FocusBehavior.FocusAtFirst, FocusBehavior.FocusAndSelectAll].forEach(behavior =>
+        it(`should focus an input of type ${type} with FocusBehavior.${FocusBehavior[behavior]}`, () => {
+          const input = addInput(type, type === "number" ? "12" : "a@b.c");
+
+          manipulationHelper.focus(input, false, behavior);
+
+          expect(document.activeElement).to.equal(input);
+        })));
+
+    it("should put the cursor where the behavior asks for", () => {
+      const input = addInput("text", "abc");
+
+      manipulationHelper.focus(input, false, FocusBehavior.FocusAtFirst);
+      expect([input.selectionStart, input.selectionEnd]).to.deep.equal([0, 0]);
+
+      manipulationHelper.focus(input, false, FocusBehavior.FocusAtLast);
+      expect([input.selectionStart, input.selectionEnd]).to.deep.equal([3, 3]);
+    });
   });
 
   describe("parseNumericValue", () => {

@@ -112,6 +112,22 @@
     }
 
     [Fact]
+    public async Task ItShouldDisplayOptionsReturnedFromLoadOptionsLater()
+    {
+        SetupJavascript();
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var loading = new TaskCompletionSource<IEnumerable<MentionsDynamicOption>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var systemUnderTest = GetLoadOptionsRenderSystemUnderTest((value, _) => loading.Task);
+
+        var input = systemUnderTest.Find("textarea").InputAsync(new ChangeEventArgs { Value = "@" });
+        loading.SetResult(new[] { new MentionsDynamicOption { Display = @<span>User Name 1</span>, Value = "username1" } });
+        await input;
+
+        systemUnderTest.WaitForAssertion(() =>
+            systemUnderTest.Find(".ant-mentions-dropdown-menu-item").TextContent.Trim().Should().Be("User Name 1"));
+    }
+
+    [Fact]
     public async Task ItShouldDisplayOptionsWithValueContainingSearchValueWhenUserTypesForStaticOptions()
     {
         var testEntry = "anoth";
