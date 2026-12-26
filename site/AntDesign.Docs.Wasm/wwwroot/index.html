@@ -222,27 +222,6 @@
     </script>
     <script src="js/docs-shell.js"></script>
     <script>
-        (() => {
-            const supportedCultures = ["en-US", "zh-CN"];
-            if (supportedCultures.includes(navigator.language)) {
-                return;
-            }
-
-            Object.defineProperty(navigator, "language", { configurable: true, value: "en-US" });
-            Object.defineProperty(navigator, "languages", { configurable: true, value: ["en-US"] });
-
-            const dateTimeFormat = Intl.DateTimeFormat;
-            Intl.DateTimeFormat = new Proxy(dateTimeFormat, {
-                apply(target, thisArg, args) {
-                    return Reflect.apply(target, thisArg, args.length === 0 ? ["en-US"] : args);
-                },
-                construct(target, args, newTarget) {
-                    return Reflect.construct(target, args.length === 0 ? ["en-US"] : args, newTarget);
-                }
-            });
-        })();
-    </script>
-    <script>
         function loadDocsScript(src, attributes) {
             return new Promise((resolve, reject) => {
                 const script = document.createElement('script');
