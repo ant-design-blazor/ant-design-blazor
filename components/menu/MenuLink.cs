@@ -14,6 +14,7 @@ namespace AntDesign
         private const string DefaultActiveClass = "active";
         private bool _isActive;
         private string _hrefAbsolute;
+        private string _href;
         private string _class;
 
         /// <summary>
@@ -83,7 +84,14 @@ namespace AntDesign
             }
 
             // Update computed state
-            _hrefAbsolute = Href == null ? null : NavigationManger.ToAbsoluteUri(Href).AbsoluteUri;
+            _href = Href;
+            if (_href != null && (_href.StartsWith("en-US/", System.StringComparison.OrdinalIgnoreCase)
+                                  || _href.StartsWith("zh-CN/", System.StringComparison.OrdinalIgnoreCase)))
+            {
+                _href = $"/{_href}";
+            }
+
+            _hrefAbsolute = _href == null ? null : NavigationManger.ToAbsoluteUri(_href).AbsoluteUri;
 
             if (MenuItem.FirstRun)
             {
@@ -136,7 +144,7 @@ namespace AntDesign
             {
                 builder.OpenElement(0, "a");
                 builder.AddMultipleAttributes(1, GetAdditionalAttributes(Attributes));
-                builder.AddAttribute(2, "href", Href);
+                builder.AddAttribute(2, "href", _href);
                 builder.AddAttribute(3, "class", ClassMapper.Class);
                 builder.AddAttribute(4, "style", Style);
 
