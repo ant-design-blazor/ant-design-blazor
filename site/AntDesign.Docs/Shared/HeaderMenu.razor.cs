@@ -49,7 +49,7 @@ namespace AntDesign.Docs.Shared
         {
             var currentUrl = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
             var newUrl = currentUrl.IndexOf('/') > 0 ? currentUrl.Substring(currentUrl.IndexOf('/') + 1) : currentUrl;
-            NavigationManager.NavigateTo($"{language}/{newUrl}");
+            NavigationManager.NavigateTo($"/{language}/{newUrl}");
         }
 
         protected override async Task OnAfterRenderAsync(bool firstRender)

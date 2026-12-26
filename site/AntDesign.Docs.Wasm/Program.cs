@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for more information.
 
 using System;
-using System.Globalization;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components.Web;
@@ -19,14 +18,6 @@ namespace AntDesign.Docs.Wasm
     {
         public static async Task Main(string[] args)
         {
-            var currentCultureName = CultureInfo.CurrentCulture.Name;
-            if (!string.Equals(currentCultureName, "en-US", StringComparison.OrdinalIgnoreCase)
-                && !string.Equals(currentCultureName, "zh-CN", StringComparison.OrdinalIgnoreCase))
-            {
-                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
-                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
-            }
-
             var builder = WebAssemblyHostBuilder.CreateDefault(args);
             builder.RootComponents.Add<App>("app");
             builder.RootComponents.Add<HeadOutlet>("head::after");
