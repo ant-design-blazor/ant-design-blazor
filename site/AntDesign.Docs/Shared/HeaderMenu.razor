@@ -6,14 +6,14 @@
 <Menu Mode="@(IsMobile?MenuMode.Inline: MenuMode.Horizontal)" Id="nav" Class="menu-site">
     @foreach (var item in _menuItems.OrderBy(x => x.Order))
     {
-        <MenuItem Class="ant-menu-item-only-child" Key="@item.Url" RouterLink="@($"/{CurrentLanguage}/{item.Url}")" RouterMatch="NavLinkMatch.Prefix">
+        <MenuItem Class="ant-menu-item-only-child" Key="@item.Url" RouterLink="@($"{CurrentLanguage}/{item.Url}")" RouterMatch="NavLinkMatch.Prefix">
             <span>@item.Title</span>
         </MenuItem>
     }
 
     @if (CurrentLanguage == "zh-CN")
     {
-       <MenuItem Class="ant-menu-item-only-child" RouterLink="@($"/{CurrentLanguage}/support")">支持 & 服务</MenuItem>
+       <MenuItem Class="ant-menu-item-only-child" RouterLink="@($"{CurrentLanguage}/support")">支持 & 服务</MenuItem>
     }
 
     <MenuItem Class="ant-menu-item-only-child" RouterLink="@($"https://x.antblazor.com/{CurrentLanguage}")">AI</MenuItem>

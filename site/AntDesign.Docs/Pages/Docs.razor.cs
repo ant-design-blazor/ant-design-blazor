@@ -61,7 +61,7 @@ namespace AntDesign.Docs.Pages
                     var hostEnvironment = Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT");
                     if (hostEnvironment != "Prerendering")
                     {
-                        NavigationManager.NavigateTo($"/{CurrentLanguage}/{current.Children[0].Url}");
+                        NavigationManager.NavigateTo($"{CurrentLanguage}/{current.Children[0].Url}");
                     }
                 }
             }
