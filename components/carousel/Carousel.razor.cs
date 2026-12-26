@@ -228,6 +228,8 @@ namespace AntDesign
 
         protected override void Dispose(bool disposing)
         {
+            _timer?.Dispose();
+            _dotNetHelper?.Dispose();
             DomEventListener?.Dispose();
             _slicks.Clear();
             base.Dispose(disposing);

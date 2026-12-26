@@ -180,7 +180,8 @@ namespace AntDesign
 
         private static void AddClonedLocale(string cultureName, ref Locale locale)
         {
-            locale = locale with { };
+            // SetCultureInfo writes to DatePicker, so the copy must not share it with the original.
+            locale = locale with { DatePicker = locale.DatePicker.Clone() };
             locale.SetCultureInfo(cultureName);
             _localeCache.TryAdd(cultureName, locale);
         }

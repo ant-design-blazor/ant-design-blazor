@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -15,7 +16,7 @@ namespace AntDesign
     public partial class GenerateColumns<TItem> : ComponentBase
     {
         private static readonly PropertyInfo[] _typeProperties = typeof(TItem).GetProperties();
-        private static readonly Dictionary<(string PropertyName, Type PropertyType), ColumnTypeInfo> _columnTypeCache = new();
+        private static readonly ConcurrentDictionary<(string PropertyName, Type PropertyType), ColumnTypeInfo> _columnTypeCache = new();
 
         private class ColumnTypeInfo
         {

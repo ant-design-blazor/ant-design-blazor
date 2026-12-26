@@ -223,7 +223,7 @@
         var realSize = (CssSizeLength)((table as ITable).ScrollBarWidth);
         return @<colgroup>
                 <CascadingValue Name="IsColGroup" Value="true" IsFixed>
-                @if (_fieldModel is not null)
+                @if (table._fieldModel is not null)
                 {
                     @if (table.Quick)
                     {
@@ -231,7 +231,7 @@
                     }
                     else
                     {
-                        @table.ChildContent(_fieldModel)
+                        @table.ChildContent(table._fieldModel)
                     }
                 }
                 </CascadingValue>
