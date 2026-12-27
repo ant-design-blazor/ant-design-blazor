@@ -1,16 +1,8 @@
 ﻿@using System.Globalization
 @using AntDesign.Core.JsInterop.Modules.Components
-@using Xunit.Abstractions
 @inherits AntDesignTestBase
 
 @code {
-    private readonly ITestOutputHelper _testOutputHelper;
-
-    public DatePickerTests(ITestOutputHelper testOutputHelper)
-    {
-        _testOutputHelper = testOutputHelper;
-    }
-
     [Theory]
     [MemberData(nameof(DatePickerTestData.Data), MemberType = typeof(DatePickerTestData))]
     public void DefaultValue_applied_to_value<T>(T defaultValue)
@@ -25,7 +17,7 @@
     }
 
     [Fact]
-    public async Task Picker_is_focused_on_value()
+    public void Picker_is_focused_on_value()
     {
         //Arrange
         JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
@@ -42,18 +34,19 @@
         //Act
         var input = cut.Find("input");
         input.Click();
-        //Task.Delay will force to wait for overlay to render the picker panel
-        await Task.Delay(1);
         //Assert
-        cut.WaitForAssertion(() => cut.Find("button.ant-picker-month-btn").TextContent.Trim().Should().Be(expectedMonth));
-        cut.Find("button.ant-picker-year-btn").TextContent.Trim().Should().Be(value.Year.ToString());
-        var selectedCell = cut.Find("td.ant-picker-cell-selected");
-        selectedCell.GetAttribute("title").Should().Be(expectedAsString);
-        selectedCell.Children[0].TextContent.Trim().Should().Be(value.Day.ToString());
+        cut.WaitForAssertion(() =>
+        {
+            cut.Find("button.ant-picker-month-btn").TextContent.Trim().Should().Be(expectedMonth);
+            cut.Find("button.ant-picker-year-btn").TextContent.Trim().Should().Be(value.Year.ToString());
+            var selectedCell = cut.Find("td.ant-picker-cell-selected");
+            selectedCell.GetAttribute("title").Should().Be(expectedAsString);
+            selectedCell.Children[0].TextContent.Trim().Should().Be(value.Day.ToString());
+        });
     }
 
     [Fact]
-    public async Task Picker_uses_adjusted_placement_for_open_animation()
+    public void Picker_uses_adjusted_placement_for_open_animation()
     {
         //Arrange
         JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
@@ -67,7 +60,6 @@
 
         //Act
         cut.Find("input").Click();
-        await Task.Delay(1);
 
         //Assert
         cut.WaitForAssertion(() =>
@@ -94,7 +86,6 @@
 
         var cut = Render<AntDesign.DatePicker<DateTime>>(@<DatePicker TValue="DateTime" />);
         cut.Find("input").Click();
-        await Task.Delay(1);
         cut.WaitForAssertion(() => cut.Find(".ant-picker-dropdown").ClassList.Should().Contain("ant-picker-dropdown-placement-bottomLeft"));
 
         var hideTask = cut.InvokeAsync(async () => await cut.FindComponent<AntDesign.Internal.Overlay>().Instance.Hide(true));
@@ -130,40 +121,22 @@
         var input = cut.Find("input");
         input.Click();
 
-        //Task.Delay will force to wait for overlay to render the picker panel
-        await Task.Delay(1);
-
         //Assert
-        cut.WaitForAssertion(() => cut.Find("button.ant-picker-month-btn").TextContent.Trim().Should().Be(expectedMonth));
-        cut.Find("button.ant-picker-year-btn").TextContent.Trim().Should().Be(value.Year.ToString());
-        var selectedCell = cut.Find("td.ant-picker-cell-selected");
-        selectedCell.GetAttribute("title").Should().Be(value.ToString(LocaleProvider.GetCurrentLocale().DatePicker.DateLocale.DateFormat));
-        selectedCell.Children[0].TextContent.Trim().Should().Be(value.Day.ToString());
-
-        var dateCells = cut.FindAll("td.ant-picker-cell");
+        cut.WaitForAssertion(() =>
+        {
+            cut.Find("button.ant-picker-month-btn").TextContent.Trim().Should().Be(expectedMonth);
+            cut.Find("button.ant-picker-year-btn").TextContent.Trim().Should().Be(value.Year.ToString());
+            var selectedCell = cut.Find("td.ant-picker-cell-selected");
+            selectedCell.GetAttribute("title").Should().Be(value.ToString(LocaleProvider.GetCurrentLocale().DatePicker.DateLocale.DateFormat));
+            selectedCell.Children[0].TextContent.Trim().Should().Be(value.Day.ToString());
+        });
 
         var dateToSelect = new DateTime(2023, 2, 1).ToString(dateTimeFormat, Culture);
 
-        var firstCellInNextMonth = dateCells.First(x => x.GetAttribute("title") == dateToSelect);
-        firstCellInNextMonth.Click();
+        // The cell is found and clicked inside the dispatcher, so that no render can replace its event handler in between
+        await cut.InvokeAsync(() => cut.FindAll("td.ant-picker-cell").First(x => x.GetAttribute("title") == dateToSelect).Click());
 
-        await Task.Delay(1);
-
-        /*
-         * Here, there occasionally occurs a test failure.
-         * I've run the test thousands of times across various operating systems without encountering any failures,
-         * yet it does fail in the CI environment.
-         * I completely fail to understand why this is happening.
-         * Given that this test is so straightforward, I've modified the test here to issue a warning instead,
-         * hoping that future maintainers can address and fix this test issue.
-         * TODO: Investigate and fix this issue.
-         */
-        // input.GetAttribute("value").Should().Be(dateToSelect);
-        if (input.GetAttribute("value") is var inputValue && inputValue != dateToSelect)
-        {
-            _testOutputHelper.WriteLine($"Test failed: Expected value: {dateToSelect}, Actual value: {inputValue}");
-            _testOutputHelper.WriteLine("This test is known to fail occasionally. Please investigate and fix this test.");
-        }
+        cut.WaitForAssertion(() => cut.Find("input").GetAttribute("value").Should().Be(dateToSelect));
     }
 
     [Theory]
@@ -252,7 +225,7 @@
     }
 
     [Fact]
-    public async Task Overlay_Should_Refresh_When_Placeholder_Changes_NET10()
+    public void Overlay_Should_Refresh_When_Placeholder_Changes_NET10()
     {
         // This test verifies that in .NET 10, when the placeholder changes,
         // the overlay component is properly refreshed via RefreshComponentState()
@@ -274,18 +247,18 @@
         // Open overlay
         var input = cut.Find("input");
         input.Click();
-        await Task.Delay(1);
+        cut.WaitForElement("button.ant-picker-month-btn");
         
         // Change placeholder
         placeholder = "New Placeholder";
         cut.SetParametersAndRender(parameters => parameters.Add(p => p.Placeholder, placeholder));
         
         //Assert - verify the component handles the change correctly
-        cut.Find("input").GetAttribute("placeholder").Should().Be(placeholder);
+        cut.WaitForAssertion(() => cut.Find("input").GetAttribute("placeholder").Should().Be(placeholder));
     }
 
     [Fact]
-    public void Ok_button_removes_the_focused_state()
+    public async Task Ok_button_removes_the_focused_state()
     {
         JSInterop.Mode = JSRuntimeMode.Loose;
         JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true)
@@ -295,9 +268,9 @@
         var cut = Render(@<DatePicker TValue="DateTime?" @bind-Value="@value" ShowTime="true" />);
         cut.Find("input").Click();
         cut.WaitForElement(".ant-picker-ok button");
-        cut.Find(".ant-picker").ClassList.Should().Contain("ant-picker-focused");
+        cut.WaitForAssertion(() => cut.Find(".ant-picker").ClassList.Should().Contain("ant-picker-focused"));
 
-        cut.Find(".ant-picker-ok button").Click();
+        await cut.InvokeAsync(() => cut.Find(".ant-picker-ok button").Click());
 
         cut.WaitForAssertion(() => cut.Find(".ant-picker").ClassList.Should().NotContain("ant-picker-focused"));
     }

@@ -282,7 +282,7 @@ namespace AntDesign.Tests.Table
         public async Task Filter_dropdown_closes_on_outside_click_by_default()
         {
             var cut = CreateFilterableTable();
-            cut.Find(".ant-table-filter-trigger").Click();
+            await OpenFilterDropdownAsync(cut);
 
             await cut.InvokeAsync(() => cut.FindComponent<AntDesign.Dropdown>().Instance.OnMaskClick.InvokeAsync());
 
@@ -293,7 +293,7 @@ namespace AntDesign.Tests.Table
         public async Task Filter_dropdown_can_remain_open_on_outside_click()
         {
             var cut = CreateFilterableTable(closeOnOutsideClick: false);
-            cut.Find(".ant-table-filter-trigger").Click();
+            await OpenFilterDropdownAsync(cut);
 
             await cut.InvokeAsync(() => cut.FindComponent<AntDesign.Dropdown>().Instance.OnMaskClick.InvokeAsync());
 
@@ -301,18 +301,27 @@ namespace AntDesign.Tests.Table
         }
 
         [Fact]
-        public void Filter_dropdown_renders_styled_checkboxes()
+        public async Task Filter_dropdown_renders_styled_checkboxes()
         {
             var cut = CreateFilterableTable(filters: new[] { new TableFilter<string> { Text = "John", Value = "John" } });
-            cut.Find(".ant-table-filter-trigger").Click();
+            await OpenFilterDropdownAsync(cut);
 
             cut.WaitForElement(".ant-table-filter-dropdown .ant-checkbox > input.ant-checkbox-input");
+        }
+
+        // The table renders again in the background after it was loaded. The trigger is found and clicked inside the dispatcher,
+        // so that no render can replace its event handler in between.
+        private static async Task OpenFilterDropdownAsync(IRenderedComponent<Table<Person>> cut)
+        {
+            await cut.InvokeAsync(() => cut.Find(".ant-table-filter-trigger").Click());
+            cut.WaitForState(() => cut.FindComponent<AntDesign.Internal.Overlay>().Instance.IsPopup());
         }
 
         private IRenderedComponent<Table<Person>> CreateFilterableTable(bool closeOnOutsideClick = true, TableFilter<string>[]? filters = null)
         {
             var persons = new[] { new Person { Id = 1, Name = "John", Surname = "Smith" } };
             JSInterop.SetupVoid("AntDesign.interop.styleHelper.addCls", _ => true);
+            JSInterop.SetupVoid(JSInteropConstants.Focus, _ => true);
             JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true)
                 .SetResult(new OverlayPosition());
             JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.UpdateOverlayPosition, _ => true)

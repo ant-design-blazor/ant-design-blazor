@@ -108,10 +108,16 @@
     }
 
 
+    private static async Task SearchAsync(IRenderedComponent<AntDesign.Select<Person, Person>> cut, string text)
+    {
+        await cut.InvokeAsync(() => cut.Find("input[type=search]").Input(text));
+        cut.WaitForState(() => cut.Instance.IsDropdownShown());
+    }
+
     [Theory]
     [InlineData(SelectMode.Default)]
     [InlineData(SelectMode.Multiple)]
-    public void Will_not_show_selected_items_on_search_when_hide_selected_is_true(SelectMode mode)
+    public async Task Will_not_show_selected_items_on_search_when_hide_selected_is_true(SelectMode mode)
     {
         JSInterop.SetupVoid("AntDesign.interop.eventHelper.addPreventKeys", _ => true);
         JSInterop.SetupVoid("AntDesign.interop.domManipulationHelper.focus", _ => true);
@@ -153,18 +159,21 @@
             </AntDesign.Select>
     );
 
-        cut.Find("input[type=search]").Input("John");
-        cut.Find(".ant-select-item-option").Click();
-        cut.WaitForState(() => itemsChanged);
-        cut.Find("input[type=search]").Input("John");
-        cut.WaitForState(() => itemsChanged);
+        await SearchAsync(cut, "John");
+        await cut.InvokeAsync(() => cut.Find(".ant-select-item-option").Click());
+        await Wait.UntilAsync(() => itemsChanged);
+        if (mode == SelectMode.Default)
+        {
+            cut.WaitForState(() => !cut.Instance.IsDropdownShown());
+        }
+        await SearchAsync(cut, "John");
 
         // All items should be hidden because there is only 1 John and it is selected, but HideSelected is true
-        cut.FindAll(".ant-select-item-option").Where(x => !x.Attributes["style"]?.Value?.Trim()?.Contains("display:none") ?? true).Count().Should().Be(0);
+        cut.WaitForAssertion(() => cut.FindAll(".ant-select-item-option").Where(x => !x.Attributes["style"]?.Value?.Trim()?.Contains("display:none") ?? true).Count().Should().Be(0));
     }
 
     [Fact]
-    public void Multiple_will_not_show_selected_items_when_clearing_search_when_hide_selected_is_true()
+    public async Task Multiple_will_not_show_selected_items_when_clearing_search_when_hide_selected_is_true()
     {
         JSInterop.SetupVoid("AntDesign.interop.eventHelper.addPreventKeys", _ => true);
         JSInterop.SetupVoid("AntDesign.interop.domManipulationHelper.focus", _ => true);
@@ -205,14 +214,13 @@
             </AntDesign.Select>
             );
 
-        cut.Find("input[type=search]").Input("John");
-        cut.Find(".ant-select-item-option").Click();
-        cut.WaitForState(() => itemsChanged);
-        cut.Find("input[type=search]").Input(string.Empty);
-        cut.WaitForState(() => itemsChanged);
+        await SearchAsync(cut, "John");
+        await cut.InvokeAsync(() => cut.Find(".ant-select-item-option").Click());
+        await Wait.UntilAsync(() => itemsChanged);
+        await SearchAsync(cut, string.Empty);
 
         // All items except John should be visible because John is selected and HideSelected is true
-        cut.FindAll(".ant-select-item-option").Where(x => !x.Attributes["style"]?.Value?.Trim()?.Contains("display:none") ?? true).Count().Should().Be(3);
+        cut.WaitForAssertion(() => cut.FindAll(".ant-select-item-option").Where(x => !x.Attributes["style"]?.Value?.Trim()?.Contains("display:none") ?? true).Count().Should().Be(3));
     }
 
     [Fact]
