@@ -32,7 +32,7 @@ namespace AntDesign
     /// <typeparam name="TData">
     /// The type of a property of the TItem objec. 
     /// </typeparam>
-    public partial class Column<TData> : ColumnBase, IFieldColumn, IColumnInternal<TData>, IQuickRenderColumn
+    public partial class Column<TData> : ColumnBase, IFieldColumn, IColumnInternal<TData>, IQuickRenderColumn, IColumnFilterTemplate
     {
         [CascadingParameter(Name = "AntDesign.Column.Blocked")]
         internal bool Blocked { get; set; }
@@ -261,6 +261,55 @@ namespace AntDesign
         /// </summary>
         [Parameter]
         public virtual RenderFragment<CellData<TData>> CellRender { get; set; }
+
+        object IColumnFilterTemplate.GetFieldValue(object item)
+        {
+            return GetFieldExpression?.Compile().DynamicInvoke(item);
+        }
+
+        IReadOnlyList<AdvancedFilterOption> IColumnFilterTemplate.GetFilterOptions(IEnumerable<object> items)
+        {
+            var filters = DefaultFilters?.ToList() ?? Filters?.Cast<TableFilter>().ToList();
+            if (filters?.Count is not > 0)
+            {
+                var valueType = Nullable.GetUnderlyingType(typeof(TData)) ?? typeof(TData);
+                return valueType.IsEnum
+                    ? Enum.GetValues(valueType).Cast<object>()
+                        .Select(value => new AdvancedFilterOption { Value = value, Label = value.ToString() })
+                        .ToList()
+                    : Array.Empty<AdvancedFilterOption>();
+            }
+
+            IEnumerable<(object Value, string Text)> values = filters.Select(filter => (Value: filter.Value, Text: filter.Text));
+
+            return values.Select(option => new AdvancedFilterOption { Value = option.Value, Label = option.Text ?? option.Value?.ToString() })
+                .ToList();
+        }
+
+        RenderFragment IColumnFilterTemplate.RenderFilterValue(object item, object value)
+        {
+            if (CellRender == null)
+                return null;
+
+            var rowData = CreateFilterRowData(item);
+            var fieldValue = value == null
+                ? default
+                : value is TData typedValue
+                    ? typedValue
+                    : (TData)Convert.ChangeType(value, Nullable.GetUnderlyingType(typeof(TData)) ?? typeof(TData));
+            return CellRender(new CellData<TData>(rowData, fieldValue, Format));
+        }
+
+        private RowData CreateFilterRowData(object item)
+        {
+            if (item == null || Table == null || ItemType == null)
+                return null;
+
+            var dataItemType = typeof(TableDataItem<>).MakeGenericType(ItemType);
+            var dataItem = Activator.CreateInstance(dataItemType, item, Table);
+            var rowDataType = typeof(RowData<>).MakeGenericType(ItemType);
+            return (RowData)Activator.CreateInstance(rowDataType, dataItem);
+        }
 
         private TableFilterType _columnFilterType;
         private IFieldFilterType _fieldFilterType;

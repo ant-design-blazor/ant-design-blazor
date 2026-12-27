@@ -1,0 +1,50 @@
+@namespace AntDesign
+@using AntDesign.Select
+@using AntDesign.Filters
+@inherits AntDomComponentBase
+@typeparam TItem
+
+<div class="advanced-filter-condition">
+    <div class="advanced-filter-condition-field">
+        <Select TItem="FilterFieldDescriptor" TItemValue="string" DataSource="@Fields" Value="@Node.PropertyName"
+                ValueChanged="@OnPropertyChanged" ValueName="@nameof(FilterFieldDescriptor.PropertyName)"
+                LabelName="@nameof(FilterFieldDescriptor.DisplayName)"
+                Placeholder="@(_locale?.SelectField ?? "Select field")" Bordered>
+        </Select>
+    </div>
+
+    @if (_currentField != null)
+    {
+        <div class="advanced-filter-condition-operator">
+            <Select TItem="TableFilterCompareOperator" TItemValue="TableFilterCompareOperator" Value="@Node.CompareOperator"
+                    ValueChanged="@OnOperatorChanged" DataSource="@_currentField.FilterType.SupportedCompareOperators"
+                    DropdownMatchSelectWidth="@("max-content")"
+                    >
+                <LabelTemplate Context="op">
+                    <LabelTemplateItem TItem="TableFilterCompareOperator" TItemValue="TableFilterCompareOperator"
+                                       Context="op">
+                        <LabelTemplateItemContent Context="item">
+                            @FilterOptionsLocale.Operator(item)
+                        </LabelTemplateItemContent>
+                    </LabelTemplateItem>
+                </LabelTemplate>
+                <ItemTemplate Context="op">
+                    @FilterOptionsLocale.Operator(op)
+                </ItemTemplate>
+            </Select>
+        </div>
+
+        @if (!IsUnaryOperator(Node.CompareOperator) && _inputContext != null)
+        {
+            <div class="advanced-filter-condition-value">
+                <AdvancedFilterValueInput Context="@_inputContext" />
+            </div>
+        }
+    }
+
+    <div class="advanced-filter-condition-remove">
+        <Button Type="@ButtonType.Text" OnClick="@(() => OnRemove.InvokeAsync(null))">
+            <Icon Type="@IconType.Fill.CloseCircle" />
+        </Button>
+    </div>
+</div>

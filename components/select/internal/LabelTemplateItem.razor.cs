@@ -39,6 +39,11 @@ namespace AntDesign.Select
 
         protected override void OnInitialized()
         {
+            if (string.IsNullOrWhiteSpace(RemoveIconClass))
+            {
+                RemoveIconClass = "ant-select-selection-item-remove";
+            }
+
             if (ParentSelect.Mode == SelectMode.Default
                 && string.IsNullOrWhiteSpace(Class)
                 && string.IsNullOrWhiteSpace(ContentStyle))
