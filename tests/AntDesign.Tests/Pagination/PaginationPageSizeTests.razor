@@ -1,0 +1,77 @@
+@namespace AntDesign.Tests
+@inherits AntDesignTestBase
+
+@code {
+    public PaginationPageSizeTests()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        JSInterop.Setup<DomRect>(JSInteropConstants.GetBoundingClientRect, _ => true).SetResult(new DomRect());
+    }
+
+    private static string SizeChangerText(IRenderedFragment cut) =>
+        cut.Find(".ant-pagination-options-size-changer .ant-select-selection-item").TextContent.Trim();
+
+    [Theory]
+    [InlineData(15)]
+    [InlineData(25)]
+    [InlineData(20)]
+    public void PageSize_can_be_changed_to_any_value_after_the_first_render(int pageSize)
+    {
+        var changes = new List<(int Page, int PageSize)>();
+        var cut = RenderComponent<Pagination>(p => p
+            .Add(x => x.Total, 100)
+            .Add(x => x.PageSize, 10)
+            .Add(x => x.OnChange, (PaginationEventArgs e) => changes.Add((e.Page, e.PageSize))));
+
+        cut.SetParametersAndRender(p => p.Add(x => x.PageSize, pageSize));
+
+        SizeChangerText(cut).Should().Be($"{pageSize} / page");
+        cut.FindAll("li.ant-pagination-item").Last().TextContent.Trim().Should().Be(Math.Ceiling(100d / pageSize).ToString());
+
+        cut.SetParametersAndRender(p => p.Add(x => x.PageSize, 10));
+
+        SizeChangerText(cut).Should().Be("10 / page");
+        changes.Should().BeEmpty("the parent sets the page size, not the user");
+    }
+
+    [Fact]
+    public void Size_changer_still_works_after_PageSize_left_the_options()
+    {
+        var changes = new List<(int Page, int PageSize)>();
+        var cut = RenderComponent<Pagination>(p => p
+            .Add(x => x.Total, 100)
+            .Add(x => x.PageSize, 10)
+            .Add(x => x.OnChange, (PaginationEventArgs e) => changes.Add((e.Page, e.PageSize))));
+        cut.SetParametersAndRender(p => p.Add(x => x.PageSize, 15));
+
+        cut.FindAll(".ant-select-item-option").Select(x => x.TextContent.Trim())
+            .Should().Equal("10 / page", "15 / page", "20 / page", "50 / page", "100 / page");
+        cut.FindAll(".ant-select-item-option")[2].Click();
+
+        changes.Should().Equal((1, 20));
+        SizeChangerText(cut).Should().Be("20 / page");
+    }
+
+    private record Row(int Id);
+
+    [Theory]
+    [InlineData(15)]
+    [InlineData(25)]
+    public void Table_PageSize_can_be_changed_to_any_value_after_the_first_render(int pageSize)
+    {
+        var rows = Enumerable.Range(1, 60).Select(i => new Row(i)).ToList();
+        var changes = new List<int>();
+        RenderFragment<Row> columns = row => @<PropertyColumn TItem="Row" TProp="int" Property="c => c.Id" />;
+        var cut = RenderComponent<Table<Row>>(p => p
+            .Add(x => x.DataSource, rows)
+            .Add(x => x.PageSize, 10)
+            .Add(x => x.PageSizeChanged, (int size) => changes.Add(size))
+            .Add(x => x.ChildContent, columns));
+
+        cut.SetParametersAndRender(p => p.Add(x => x.PageSize, pageSize));
+
+        cut.WaitForAssertion(() => cut.FindAll("tr.ant-table-row").Count.Should().Be(pageSize));
+        SizeChangerText(cut).Should().Be($"{pageSize} / page");
+        changes.Should().BeEmpty();
+    }
+}

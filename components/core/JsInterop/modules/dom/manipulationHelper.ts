@@ -284,11 +284,12 @@ export class manipulationHelper {
         case enums.FocusBehavior.FocusAndSelectAll:
           dom.select();
           break;
+        // selectionStart is null for the types that do not support selection (number, email, ...)
         case enums.FocusBehavior.FocusAtFirst:
-          dom.setSelectionRange(0, 0);
+          if (dom.selectionStart !== null) dom.setSelectionRange(0, 0);
           break;
         case enums.FocusBehavior.FocusAtLast:
-          dom.setSelectionRange(-1, -1);
+          if (dom.selectionStart !== null) dom.setSelectionRange(-1, -1);
           break;
       }
     }

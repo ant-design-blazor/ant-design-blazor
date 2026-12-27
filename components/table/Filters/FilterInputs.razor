@@ -28,17 +28,19 @@
     {
         if (filter.FilterCompareOperator == TableFilterCompareOperator.Between)
         {
-            return @<RangePicker Value="(TData[])filter.Value" TValue="TData[]" ValueChanged="value => filter.Value = value"
+            // The range of a default filter may hold the non-nullable type of the column
+            var range = filter.Value as TData[] ?? (filter.Value as Array)?.Cast<TData>().ToArray();
+            return @<RangePicker Value="range" TValue="TData[]" ValueChanged="value => filter.Value = value"
                     @attributes="filter.Attributes" />;
         }
-        return @<DatePicker Value="(TData)filter.Value" TValue="TData" ValueChanged="value => filter.Value = value"
+        return @<DatePicker Value="@(filter.Value is TData value ? value : default)" TValue="TData" ValueChanged="value => filter.Value = value"
                     @attributes="filter.Attributes" />;
     };
 
     public RenderFragment<TableFilterInputRenderOptions> GetEnumInput<TData>() => filter =>
         @<text>
             <EnumSelect TEnum="TData" Mode="@SelectMode.Multiple"
-                Value="(TData)filter.Value"
+                Value="@(filter.Value is TData value ? value : default)"
                 DropdownMatchSelectWidth="@false"
                 ValueChanged="value => filter.Value = value"
                 @attributes="filter.Attributes" />
