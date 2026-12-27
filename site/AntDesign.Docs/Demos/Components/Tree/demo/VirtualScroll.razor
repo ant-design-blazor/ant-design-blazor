@@ -1,5 +1,14 @@
-﻿<h3>VirtualScroll</h3>
+<Tree TItem="Node" DataSource="_roots" EnableVirtualization DefaultExpandAll Checkable
+      Style="height: 280px; overflow-y: auto;"
+      KeyExpression="node => node.DataItem.Name"
+      TitleExpression="node => node.DataItem.Name"
+      ChildrenExpression="node => node.DataItem.Children" />
 
 @code {
+    private record Node(string Name, Node[] Children = null);
 
+    private readonly Node[] _roots = Enumerable.Range(1, 100)
+        .Select(i => new Node($"Group {i}", Enumerable.Range(1, 10)
+            .Select(j => new Node($"Branch {i}-{j}", Enumerable.Range(1, 10)
+                .Select(k => new Node($"Leaf {i}-{j}-{k}")).ToArray())).ToArray())).ToArray();
 }

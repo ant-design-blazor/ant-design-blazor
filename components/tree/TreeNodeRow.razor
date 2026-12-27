@@ -1,0 +1,25 @@
+@namespace AntDesign
+@typeparam TItem
+
+<CascadingValue Value="Node" Name="SelfNode">
+    <div @attributes="Node.AdditionalAttributes" class="@Node.NodeClass" style="@Node.Style">
+        <TreeIndent TreeLevel="@Node.TreeLevel" TItem="TItem" />
+
+        @if (Node.TreeComponent.ShowExpand)
+        {
+            <TreeNodeSwitcher OnSwitcherClick="@(() => Node.Expand(!Node.Expanded))" TItem="TItem" />
+        }
+
+        @if (Node.Checkable)
+        {
+            <TreeNodeCheckbox OnCheckBoxClick="@(args => Node.OnCheckBoxClick(args))" TItem="TItem" />
+        }
+
+        <TreeNodeTitle TItem="TItem" />
+    </div>
+</CascadingValue>
+
+@code {
+    [Parameter]
+    public TreeNode<TItem> Node { get; set; }
+}

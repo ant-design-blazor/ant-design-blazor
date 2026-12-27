@@ -21,7 +21,7 @@ namespace AntDesign
         /// Tree
         /// </summary>
         [CascadingParameter(Name = "Tree")]
-        private Tree<TItem> TreeComponent { get; set; }
+        internal Tree<TItem> TreeComponent { get; set; }
 
         /// <summary>
         /// Parent Node
@@ -56,17 +56,8 @@ namespace AntDesign
         /// </summary>
         internal bool IsLastNode()
         {
-            if (ParentNode is not null)
-            {
-                var nodeIndex = ParentNode.ChildNodes.IndexOf(this);
-                return nodeIndex == ParentNode.ChildNodes.Count - 1;
-
-            }
-            else
-            {
-                var nodeIndex = TreeComponent.ChildNodes.IndexOf(this);
-                return nodeIndex == TreeComponent.ChildNodes.Count - 1;
-            }
+            var siblings = GetSiblingNodes();
+            return siblings.Count > 0 && siblings[siblings.Count - 1] == this;
         }
 
         /// <summary>
@@ -258,7 +249,7 @@ namespace AntDesign
             }
             if (SelectedChanged.HasDelegate)
                 SelectedChanged.InvokeAsync(_actualSelected);
-            StateHasChanged();
+            RefreshNode();
             return;
         }
 
@@ -279,7 +270,7 @@ namespace AntDesign
             set
             {
                 _dragTarget = value;
-                StateHasChanged();
+                RefreshNode();
             }
         }
 
@@ -296,7 +287,7 @@ namespace AntDesign
         {
             if (DragTargetBottom == value) return;
             DragTargetBottom = value;
-            StateHasChanged();
+            RefreshNode();
         }
 
         /// <summary>
@@ -312,7 +303,7 @@ namespace AntDesign
             if (ParentNode == null) return;
             if (ParentNode.TargetContainer == value) return;
             ParentNode.TargetContainer = value;
-            ParentNode.StateHasChanged();
+            ParentNode.RefreshNode();
         }
 
         /// <summary>
@@ -365,7 +356,7 @@ namespace AntDesign
             {
                 if (_isLeaf == value) return;
                 _isLeaf = value;
-                StateHasChanged();
+                RefreshNode();
             }
         }
 
@@ -394,7 +385,7 @@ namespace AntDesign
         {
             await DoExpand(expanded);
             await TreeComponent?.UpdateExpandedKeys();
-            StateHasChanged();
+            if (!_dataBound) StateHasChanged();
         }
 
         internal async Task DoExpand(bool expanded)
@@ -404,6 +395,7 @@ namespace AntDesign
                 return;
             }
             _actualExpanded = expanded;
+            if (_dataBound) TreeComponent.RefreshDataNodes();
             if (ExpandedChanged.HasDelegate)
             {
                 await ExpandedChanged.InvokeAsync(_actualExpanded);
@@ -455,14 +447,13 @@ namespace AntDesign
             }
         }
 
-        /// <summary>
-        /// Nodes switch
-        /// </summary>
-        /// <param name="args"></param>
         /// <returns></returns>
-        private void OnSwitcherClick(MouseEventArgs args)
+        private void RefreshNode()
         {
-            _ = Expand(!_actualExpanded);
+            if (_dataBound)
+                TreeComponent.RefreshDataNodes();
+            else
+                StateHasChanged();
         }
 
         internal void SetLoading(bool loading)
@@ -600,14 +591,14 @@ namespace AntDesign
                 SetChildChecked(this, check, isManual);
                 ParentNode?.UpdateCheckState();
             }
-            StateHasChanged();
+            RefreshNode();
             return true;
         }
 
         internal void DoCheckAllChildren()
         {
             SetChildChecked(this, true, true, true);
-            StateHasChanged();
+            RefreshNode();
         }
 
         /// <summary>
@@ -623,7 +614,7 @@ namespace AntDesign
         internal void DoUnCheckAllChildren()
         {
             SetChildChecked(this, false, true, true);
-            StateHasChanged();
+            RefreshNode();
         }
 
         /// <summary>
@@ -745,7 +736,7 @@ namespace AntDesign
                 ParentNode.UpdateCheckState(Indeterminate);
 
             if (ParentNode == null)
-                StateHasChanged();
+                RefreshNode();
         }
 
         private void NotifyCheckedChanged()
@@ -1060,7 +1051,6 @@ namespace AntDesign
 
         protected override void OnInitialized()
         {
-            SetTreeNodeClassMapper();
             if (ParentNode != null)
                 ParentNode.AddNode(this);
             else
@@ -1069,7 +1059,45 @@ namespace AntDesign
             }
 
             TreeComponent.AddNode(this);
+            InitializeState();
+            base.OnInitialized();
+        }
 
+        // Data-bound nodes outlive the rows mounted by Virtualize.
+        private readonly bool _dataBound;
+        private bool _classMapperInitialized;
+
+        internal string NodeClass
+        {
+            get
+            {
+                if (!_classMapperInitialized)
+                {
+                    SetTreeNodeClassMapper();
+                    _classMapperInitialized = true;
+                }
+                return ClassMapper.Class;
+            }
+        }
+
+        internal TreeNode(Tree<TItem> tree, TreeNode<TItem> parent, TItem item) : this()
+        {
+            TreeComponent = tree;
+            ParentNode = parent;
+            DataItem = item;
+            _dataBound = true;
+        }
+
+        internal void UpdateDataItem(TItem item)
+        {
+            DataItem = item;
+            ChildNodes.Clear();
+        }
+
+        internal void UpdateLeaf() => _isLeaf = !HasChildNodes;
+
+        internal void InitializeState()
+        {
             // Expand
             var isExpanded = false;
             if (_expanded)
@@ -1100,12 +1128,11 @@ namespace AntDesign
             {
                 var isChecked = false;
                 var checkedKeys = TreeComponent.CachedCheckedKeys ?? TreeComponent.DefaultCheckedKeys;
-                var ancestorKeys = GetAncestorKeys();
                 if (_checked)
                 {
                     isChecked = true;
                 }
-                else if (!TreeComponent.CheckStrictly && (checkedKeys != null) && ancestorKeys.Any(k => checkedKeys.Contains(k)))
+                else if (!TreeComponent.CheckStrictly && (checkedKeys != null) && GetAncestorKeys().Any(k => checkedKeys.Contains(k)))
                 {
                     isChecked = true;
                 }
@@ -1114,7 +1141,8 @@ namespace AntDesign
                     if (checkedKeys != null)
                         isChecked = checkedKeys.Any(k => k == Key);
                 }
-                DoCheck(isChecked, false, false);
+                if (!_dataBound || checkedKeys != null || isChecked || ParentNode?.Checked == true)
+                    DoCheck(isChecked, false, false);
             }
 
             if (TreeComponent.SelectableExpression != null)
@@ -1138,7 +1166,6 @@ namespace AntDesign
 
             if (TreeComponent.DraggableExpression != null)
                 Draggable = TreeComponent.DraggableExpression(this);
-            base.OnInitialized();
         }
 
         private IEnumerable<string> GetAncestorKeys()

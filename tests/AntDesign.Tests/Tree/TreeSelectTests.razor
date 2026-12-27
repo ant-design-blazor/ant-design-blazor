@@ -32,9 +32,9 @@
                         Values="values" ValuesChanged="newValues => values = newValues.ToArray()"
                         OnSelectedItemsChanged="items => selectedItems = items.ToArray()" />);
         cut.Render();
-        var nodes = cut.FindComponents<TreeNode<CheckItem>>();
-        var parent = nodes.Single(node => node.Instance.DataItem.Value == 2);
-        var other = nodes.Single(node => node.Instance.DataItem.Value == 1);
+        var nodes = cut.FindComponents<TreeNodeRow<CheckItem>>();
+        var parent = nodes.Single(node => node.Instance.Node.DataItem.Value == 2);
+        var other = nodes.Single(node => node.Instance.Node.DataItem.Value == 1);
         await other.InvokeAsync(() => other.Find(".ant-tree-checkbox").Click());
         await parent.InvokeAsync(() => parent.Find(".ant-tree-checkbox").Click());
 
@@ -45,7 +45,7 @@
 
         if (!strictly)
         {
-            var child = nodes.Single(node => node.Instance.DataItem.Value == 3);
+            var child = nodes.Single(node => node.Instance.Node.DataItem.Value == 3);
             await child.InvokeAsync(() => child.Find(".ant-tree-checkbox").Click());
             cut.WaitForAssertion(() => values.Should().Equal(1, 4, 5));
             selectedItems.Select(item => item.Value).Should().Equal(1, 4, 5);

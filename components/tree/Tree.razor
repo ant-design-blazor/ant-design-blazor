@@ -8,20 +8,29 @@
             <CascadingValue Value="this" Name="Tree" IsFixed="@true">
                 @if (DataSource != null)
                 {
-                    foreach (var item in DataSource)
-                    {
-                        <TreeNode DataItem="@item" @key="item.GetHashCode()"></TreeNode>
-				    }
+                    @RenderDataNodes()
                 }
-                else if (ChildContent!=null)
-				{
-					@ChildContent
-				}
-				else
-				{
-                    @Nodes
+                else
+                {
+                    @(ChildContent ?? Nodes)
                 }
             </CascadingValue>
         </div>
     </div>
 </div>
+
+@code {
+    private RenderFragment RenderDataNodes()
+    {
+        RenderFragment<TreeNode<TItem>> row = node => @<TreeNodeRow @key="node" Node="node" />;
+        var nodes = GetVisibleNodes();
+#if NET5_0_OR_GREATER
+        if (EnableVirtualization)
+        {
+            return @<Microsoft.AspNetCore.Components.Web.Virtualization.Virtualize TItem="TreeNode<TItem>"
+                        Items="nodes.ToList()" ItemSize="28" OverscanCount="10" ItemContent="row" />;
+        }
+#endif
+        return nodes.ForeachLoop(row);
+    }
+}

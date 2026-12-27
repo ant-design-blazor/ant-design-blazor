@@ -3,6 +3,63 @@
 @code {
 
     [Fact]
+    public void Data_rows_follow_expansion_in_depth_first_order()
+    {
+        var data = new[] { new Item("A") { Children = { new Item("B") { Children = { new Item("C") } } } }, new Item("D") };
+        var cut = Render<Tree<Item>>(@<Tree TItem="Item" DataSource="data" Checkable
+            TitleExpression="node => node.DataItem.Name" KeyExpression="node => node.DataItem.Name"
+            ChildrenExpression="node => node.DataItem.Children" />);
+        string[] Titles() => cut.FindAll(".ant-tree-title").Select(x => x.TextContent.Trim()).ToArray();
+
+        Titles().Should().Equal("A", "D");
+        cut.Find(".ant-tree-switcher").Click();
+        Titles().Should().Equal("A", "B", "D");
+        cut.FindAll(".ant-tree-switcher")[1].Click();
+        Titles().Should().Equal("A", "B", "C", "D");
+        cut.FindAll(".ant-tree-checkbox")[2].Click();
+        cut.Find(".ant-tree-switcher").Click();
+        Titles().Should().Equal("A", "D");
+        cut.Instance.GetNode("C").Checked.Should().BeTrue();
+        cut.Find(".ant-tree-switcher").Click();
+        Titles().Should().Equal("A", "B", "C", "D");
+        cut.FindAll(".ant-tree-checkbox-checked").Count.Should().Be(3);
+    }
+
+    [Fact]
+    public void Search_shows_the_path_to_a_collapsed_match_and_tracks_data_changes()
+    {
+        var root = new Item("root") { Children = { new Item("match"), new Item("other") } };
+        var data = new[] { root };
+        var cut = Render<Tree<Item>>(@<Tree TItem="Item" DataSource="data" HideUnmatched SearchValue="match"
+            TitleExpression="node => node.DataItem.Name" ChildrenExpression="node => node.DataItem.Children" />);
+
+        cut.FindAll(".ant-tree-title").Select(x => x.TextContent.Trim()).Should().Equal("root", "match");
+        root.Children.RemoveAt(0);
+        cut.SetParametersAndRender(p => p.Add(x => x.DataSource, data));
+        cut.FindAll(".ant-tree-treenode").Should().BeEmpty();
+        cut.SetParametersAndRender(p => p.Add(x => x.SearchValue, ""));
+        cut.FindAll(".ant-tree-title").Select(x => x.TextContent.Trim()).Should().Equal("root", "other");
+    }
+
+    [Fact]
+    public void Virtualization_only_mounts_a_window_and_keeps_all_nodes()
+    {
+#if NET11_0_OR_GREATER
+        // bUnit 1.x uses the pre-.NET 11 Virtualize spacer callback signature.
+        JSInterop.SetupVoid(invocation => invocation.Identifier.Contains("Virtualize")).SetVoidResult();
+#endif
+        var data = Enumerable.Range(0, 500).Select(i => new Item(i.ToString())).ToArray();
+        var cut = Render<Tree<Item>>(@<Tree TItem="Item" DataSource="data" EnableVirtualization
+            KeyExpression="node => node.DataItem.Name" />);
+        var list = cut.FindComponent<Microsoft.AspNetCore.Components.Web.Virtualization.Virtualize<TreeNode<Item>>>();
+        list.Instance.Items!.Count.Should().Be(500);
+        cut.FindAll(".ant-tree-treenode").Count.Should().BeLessThan(500);
+        cut.Instance.GetNode("499").DataItem.Should().BeSameAs(data[499]);
+        cut.SetParametersAndRender(p => p.Add(x => x.EnableVirtualization, false));
+        cut.FindAll(".ant-tree-treenode").Count.Should().Be(500);
+    }
+
+    [Fact]
     public void DisabledCheckboxExpression_DisablesMatchingNodeOnly()
     {
         var data = new List<Item> { new("Public"), new("Secret") };
@@ -13,9 +70,9 @@
             TitleExpression="node => node.DataItem.Name"
             DisabledCheckboxExpression="disableSecret" />);
 
-        var nodes = cut.FindComponents<TreeNode<Item>>();
-        nodes.Single(x => x.Instance.DataItem.Name == "Secret").Instance.DisableCheckbox.Should().BeTrue();
-        nodes.Single(x => x.Instance.DataItem.Name == "Public").Instance.DisableCheckbox.Should().BeFalse();
+        var nodes = cut.Instance.AllNodes;
+        nodes.Single(x => x.DataItem.Name == "Secret").DisableCheckbox.Should().BeTrue();
+        nodes.Single(x => x.DataItem.Name == "Public").DisableCheckbox.Should().BeFalse();
     }
 
     record Item(string Name)
@@ -33,13 +90,13 @@
         };
 
         var cut = Render<Tree<Item>>(@<Tree TItem="Item" DataSource="data" />);
-        var firstItem = cut.FindComponent<TreeNode<Item>>();
+        var firstItem = cut.Instance.AllNodes.First();
 
-        var firstItemIndex = data.IndexOf(firstItem.Instance.DataItem) + 1;
-        firstItem.Instance.MoveDown();
+        var firstItemIndex = data.IndexOf(firstItem.DataItem) + 1;
+        firstItem.MoveDown();
 
-        var resultList = firstItem.Instance.GetParentChildDataItems();
-        resultList.Should().HaveElementAt(firstItemIndex, firstItem.Instance.DataItem, "DataSource should be mutated");
+        var resultList = firstItem.GetParentChildDataItems();
+        resultList.Should().HaveElementAt(firstItemIndex, firstItem.DataItem, "DataSource should be mutated");
     }
 
     [Fact]
@@ -52,10 +109,10 @@
         };
 
         var cut = Render<Tree<Item>>(@<Tree TItem="Item" DataSource="data" />);
-        var firstItem = cut.FindComponent<TreeNode<Item>>();
-        firstItem.Instance.Remove();
+        var firstItem = cut.Instance.AllNodes.First();
+        firstItem.Remove();
 
-        data.Should().NotContain(firstItem.Instance.DataItem, "Item should be removed in DataSource");
+        data.Should().NotContain(firstItem.DataItem, "Item should be removed in DataSource");
     }
 
     [Fact]
@@ -79,14 +136,14 @@
                            ChildrenExpression="node => node.DataItem.Children">
             </Tree>);
 
-        var treeNodes = cut.FindComponents<TreeNode<Item>>();
-        var childComponent = treeNodes.First(component => component.Instance.DataItem.Name.Equals("Child 1-1"));
+        var treeNodes = cut.Instance.AllNodes;
+        var childNode = treeNodes.First(component => component.DataItem.Name.Equals("Child 1-1"));
 
-        var childItemIndex = data[0].Children.IndexOf(childComponent.Instance.DataItem) + 1;
-        childComponent.Instance.MoveDown();
+        var childItemIndex = data[0].Children.IndexOf(childNode.DataItem) + 1;
+        childNode.MoveDown();
 
-        var resultList = childComponent.Instance.GetParentChildDataItems();
-        resultList.Should().HaveElementAt(childItemIndex, childComponent.Instance.DataItem, "DataSource should be mutated");
+        var resultList = childNode.GetParentChildDataItems();
+        resultList.Should().HaveElementAt(childItemIndex, childNode.DataItem, "DataSource should be mutated");
     }
 
     [Fact]
@@ -110,11 +167,11 @@
                            ChildrenExpression="node => node.DataItem.Children">
             </Tree>);
 
-        var treeNodes = cut.FindComponents<TreeNode<Item>>();
-        var childComponent = treeNodes.First(component => component.Instance.DataItem.Name.Equals("Child 1-2"));
-        childComponent.Instance.Remove();
+        var treeNodes = cut.Instance.AllNodes;
+        var childNode = treeNodes.First(component => component.DataItem.Name.Equals("Child 1-2"));
+        childNode.Remove();
 
-        data[0].Children.Should().NotContain(childComponent.Instance.DataItem, "Item should be removed in DataSource");
+        data[0].Children.Should().NotContain(childNode.DataItem, "Item should be removed in DataSource");
     }
 
     [Fact]
