@@ -145,10 +145,11 @@
     [Fact] // Issue: #4363
     public void OnNode_sets_attributes_on_every_DataSource_node_row()
     {
+        Func<TreeNode<Item>, Dictionary<string, object>> onNode = node => new() { ["data-name"] = node.DataItem.Name };
         var cut = Render<Tree<Item>>(@<Tree TItem="Item" DataSource="NestedData()" DefaultExpandAll
             TitleExpression="node => node.DataItem.Name"
             ChildrenExpression="node => node.DataItem.Children"
-            OnNode="@(node => new() { ["data-name"] = node.DataItem.Name })" />);
+            OnNode="onNode" />);
 
         cut.FindAll(".ant-tree-treenode").Select(row => row.GetAttribute("data-name"))
             .Should().Equal("Parent", "Child", "Grandchild", "Sibling");
@@ -158,14 +159,15 @@
     public void OnNode_event_handlers_fire_from_root_and_nested_rows()
     {
         var events = new List<string>();
+        Func<TreeNode<Item>, Dictionary<string, object>> onNode = node => new()
+        {
+            ["onmouseenter"] = EventCallback.Factory.Create<MouseEventArgs>(this, () => events.Add("enter " + node.DataItem.Name)),
+            ["onmouseleave"] = EventCallback.Factory.Create<MouseEventArgs>(this, () => events.Add("leave " + node.DataItem.Name)),
+        };
         var cut = Render<Tree<Item>>(@<Tree TItem="Item" DataSource="NestedData()" DefaultExpandAll
             TitleExpression="node => node.DataItem.Name"
             ChildrenExpression="node => node.DataItem.Children"
-            OnNode="@(node => new()
-            {
-                ["onmouseenter"] = EventCallback.Factory.Create<MouseEventArgs>(this, () => events.Add("enter " + node.DataItem.Name)),
-                ["onmouseleave"] = EventCallback.Factory.Create<MouseEventArgs>(this, () => events.Add("leave " + node.DataItem.Name)),
-            })" />);
+            OnNode="onNode" />);
 
         foreach (var index in new[] { 0, 2 })
         {
@@ -179,8 +181,8 @@
     [Fact] // Issue: #4363
     public void OnNode_keeps_classes_styles_and_attributes_of_the_node()
     {
-        var cut = Render<Tree<Item>>(@<Tree TItem="Item"
-            OnNode="@(_ => new() { ["class"] = "from-tree", ["style"] = "color: red", ["role"] = "tree-row", ["data-tree"] = "yes" })">
+        Func<TreeNode<Item>, Dictionary<string, object>> onNode = _ => new() { ["class"] = "from-tree", ["style"] = "color: red", ["role"] = "tree-row", ["data-tree"] = "yes" };
+        var cut = Render<Tree<Item>>(@<Tree TItem="Item" OnNode="onNode">
             <TreeNode TItem="Item" Key="own" Title="own" Class="own" Style="margin: 0" role="node-row" data-node="yes" />
             <TreeNode TItem="Item" Key="plain" Title="plain" />
         </Tree>);
