@@ -1,4 +1,4 @@
-<Tree TItem="Node" DataSource="_roots" EnableVirtualization DefaultExpandAll Checkable
+<Tree TItem="Node" DataSource="_roots" EnableVirtualization DefaultExpandAll Checkable data-node-count="@NodeCount"
       Style="height: 280px; overflow-y: auto;"
       KeyExpression="node => node.DataItem.Name"
       TitleExpression="node => node.DataItem.Name"
@@ -6,6 +6,9 @@
 
 @code {
     private record Node(string Name, Node[] Children = null);
+
+    private int NodeCount => _roots.Sum(CountNodes);
+    private static int CountNodes(Node node) => 1 + (node.Children?.Sum(CountNodes) ?? 0);
 
     private readonly Node[] _roots = Enumerable.Range(1, 100)
         .Select(i => new Node($"Group {i}", Enumerable.Range(1, 10)

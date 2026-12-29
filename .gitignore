@@ -366,3 +366,6 @@ components/LocalizedIntellisenseFiles/AntDesign.xml
 .DS_Store
 package-lock.json
 /site/AntDesign.Docs.MCP/data
+
+playwright-report/
+test-results/

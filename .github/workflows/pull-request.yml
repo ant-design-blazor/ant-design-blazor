@@ -145,6 +145,31 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  test-browser:
+    name: Tree virtualization browser test
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v1
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+          dotnet-quality: ga
+
+      - uses: actions/setup-node@v1
+        with:
+          node-version: "18.x"
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Test Tree virtualization in Chromium
+        run: npm run test:e2e:tree
+
   test-javascript:
     name: Lint and JavaScript tests
     needs: build
