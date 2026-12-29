@@ -152,8 +152,11 @@
     }
     
     [Fact]
-    public void Select_Must_Set_SelectedValue_After_Select_In_DropDown()
+    public async Task Select_Must_Set_SelectedValue_After_Select_In_DropDown()
     {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true).SetResult(new OverlayPosition());
+
         var dataSource = new PersonNullable[]
         {
             new("1", "test"),
@@ -164,23 +167,21 @@
             @<AntDesign.Select TItem="PersonNullable" TItemValue="string" DataSource="@dataSource"
                                LabelName="@nameof(PersonNullable.Name)"
                                ValueName="@nameof(PersonNullable.Id)"
+                               EnableSearch
+                               SearchDebounceMilliseconds="0"
                                AllowClear>
             </AntDesign.Select>);
-        cut.Render();
         
         // Act
-        var input = cut.Find("input");
-        input.Input("t");
-        cut.WaitForElements("div.ant-select-item-option-content");
-        var dropDownItems = cut.FindAll("div.ant-select-item-option-content");
-        var firstItem = dropDownItems.First();
-        firstItem.Click();
+        await cut.InvokeAsync(() => cut.FindComponent<AntDesign.Internal.OverlayTrigger>().Instance.Show());
+        cut.WaitForState(() => cut.Instance.IsDropdownShown());
+        await cut.InvokeAsync(() => cut.Find("input").Input("t"));
+        cut.WaitForAssertion(() => cut.Find("input").GetAttribute("value").Should().Be("t"));
+        await cut.InvokeAsync(() => cut.Find("div.ant-select-item-option-content").Click());
         
-        // Arrange
-        cut.WaitForElement("span.ant-select-selection-item");
-        var selectedLabel = cut.Find("span.ant-select-selection-item");
-        selectedLabel.GetAttribute("title").Should().Be("test");
-        input.GetAttribute("value").Should().BeEmpty();
+        // Assert
+        cut.WaitForAssertion(() => cut.Find("span.ant-select-selection-item").GetAttribute("title").Should().Be("test"));
+        cut.Find("input").GetAttribute("value").Should().BeEmpty();
     }
 
     [Fact] // Issue: #4824

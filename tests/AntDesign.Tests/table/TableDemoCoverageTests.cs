@@ -175,8 +175,8 @@ namespace AntDesign.Tests.Table
                 PropertyColumn("Age", item => item.Age),
             });
 
-            Assert.Equal("2", cut.Find("thead th").GetAttribute("colspan"));
-            Assert.Equal("2", cut.Find("tbody td").GetAttribute("rowspan"));
+            cut.WaitForAssertion(() => Assert.Equal("2", cut.Find("thead th").GetAttribute("colspan")));
+            cut.WaitForAssertion(() => Assert.Equal("2", cut.Find("tbody td").GetAttribute("rowspan")));
         }
 
         [Fact]
@@ -382,14 +382,14 @@ namespace AntDesign.Tests.Table
 
             Assert.Contains("Group A", cut.Markup);
             Assert.Contains("Group B", cut.Markup);
-            Assert.Contains("Grouped field", cut.Find("thead").TextContent);
+            cut.WaitForAssertion(() => Assert.Contains("Grouped field", cut.Find("thead").TextContent));
             Assert.Contains("A", cut.Markup);
             Assert.Contains("B", cut.Markup);
             await cut.InvokeAsync(() => cut.FindAll("tbody tr.ant-table-row")
                 .First(row => row.TextContent.Contains("Group B"))
                 .QuerySelector(".ant-table-row-expand-icon")
                 .Click());
-            Assert.Contains("Charlie", cut.Markup);
+            cut.WaitForAssertion(() => Assert.Contains("Charlie", cut.Markup));
         }
 
         [Fact]
@@ -437,8 +437,8 @@ namespace AntDesign.Tests.Table
 
             Assert.Contains("ant-table-filter-trigger", cut.Markup);
             Assert.NotNull(cut.FindComponent<Column<string>>().Instance.FilterDropdown);
-            await cut.Find(".ant-table-filter-trigger").ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
-            Assert.Contains("ant-dropdown-open", cut.Find(".ant-table-filter-trigger").ClassList);
+            await cut.InvokeAsync(() => cut.Find(".ant-table-filter-trigger").Click());
+            cut.WaitForAssertion(() => Assert.Contains("ant-dropdown-open", cut.Find(".ant-table-filter-trigger").ClassList));
         }
 
         [Fact]

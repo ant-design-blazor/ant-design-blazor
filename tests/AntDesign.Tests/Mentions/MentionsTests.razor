@@ -11,6 +11,7 @@
         JSInterop.Setup<int>("AntDesign.interop.mentionsHelper.getProp", _ => true).SetResult(1);
         JSInterop.Setup<Double[]>("AntDesign.interop.mentionsHelper.setPopShowFlag", _ => true).SetResult(new[] { 1d, 1d });
         JSInterop.Setup<Double[]>("AntDesign.interop.mentionsHelper.getCursorXY", _ => true).SetResult(new[] { 1d, 1d });
+        JSInterop.Setup<OverlayPosition>("AntDesign.interop.overlayHelper.addOverlayToContainer", _ => true).SetResult(new OverlayPosition());
     }
 
 
@@ -97,7 +98,7 @@
 
         systemUnderTest.MarkupMatches(@"
             <div class=""ant-mentions"">
-                <textarea value="""" class=""rc-textarea"" rows=""3""></textarea>
+                <textarea value=""@username"" class=""rc-textarea"" rows=""3""></textarea>
             </div>
             <div class:ignore style:ignore>
                 <ul class:ignore>
@@ -149,7 +150,7 @@
 
         systemUnderTest.MarkupMatches(@"
             <div class=""ant-mentions"">
-                <textarea value="""" class=""rc-textarea"" rows=""3""></textarea>
+                <textarea value=""@anoth"" class=""rc-textarea"" rows=""3""></textarea>
             </div>
             <div class:ignore style:ignore>
                 <ul class:ignore>
