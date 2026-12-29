@@ -3,19 +3,8 @@
 @code {
     class Model
     {
-        [CountingRequired]
+        [Required]
         public DateTime?[] Range { get; set; }
-    }
-
-    class CountingRequiredAttribute : RequiredAttribute
-    {
-        public static int Count;
-
-        public override bool IsValid(object value)
-        {
-            System.Threading.Interlocked.Increment(ref Count);
-            return base.IsValid(value);
-        }
     }
 
     [Fact]
@@ -50,22 +39,7 @@
         // Act: clear the picker (simulate user clearing the range)
         await cut.InvokeAsync(() => picker.Instance.ClearValue(-1));
 
-        // Poll for validation to run (avoid throwing immediately to capture diagnostics)
-        var success = false;
-        string[] msgs = [];
-        for (int i = 0; i < 20; i++)
-        {
-            msgs = cut.Instance.EditContext.GetValidationMessages(cut.Instance.EditContext.Field("Range")).ToArray();
-            if (CountingRequiredAttribute.Count > 0 || msgs.Length > 0 || picker.Instance.ValidationMessages.Length > 0)
-            {
-                success = true;
-                break;
-            }
-
-            await Task.Delay(50);
-        }
-
-        success.Should().BeTrue($"Validation should have run. Diagnostics: RequiredCount={CountingRequiredAttribute.Count}, EditContextMsgs=[{string.Join(",", msgs)}], PickerMsgs=[{string.Join(",", picker.Instance.ValidationMessages)}]");
+        await Wait.UntilAsync(() => picker.Instance.ValidationMessages.Length > 0, "clearing the range should validate it");
     }
 
     [Fact]
@@ -97,21 +71,7 @@
         // Act: clear the picker
         await cut.InvokeAsync(() => picker.Instance.ClearValue(-1));
 
-        // Poll for validation and capture diagnostics
-        var success = false;
-        string[] msgs = [];
-        for (int i = 0; i < 20; i++)
-        {
-            msgs = cut.Instance.EditContext.GetValidationMessages(cut.Instance.EditContext.Field("Range")).ToArray();
-            if (msgs.Length == 1 || picker.Instance.ValidationMessages.Length == 1)
-            {
-                success = true;
-                break;
-            }
-            await Task.Delay(50);
-        }
-
-        success.Should().BeTrue($"Validation should have run. Diagnostics: RequiredCount={CountingRequiredAttribute.Count}, EditContextMsgs=[{string.Join(",", msgs)}], PickerMsgs=[{string.Join(",", picker.Instance.ValidationMessages)}]");
+        await Wait.UntilAsync(() => picker.Instance.ValidationMessages.Length > 0, "clearing the range should validate it");
 
         picker.Instance.ValidationMessages.Should().ContainSingle()
             .And.Contain("Please enter Range");
@@ -148,19 +108,7 @@
         // Act
         await cut.InvokeAsync(() => picker.Instance.ClearValue(-1));
 
-        // Poll for the OnValidationRequested callback count
-        var success = false;
-        for (int i = 0; i < 20; i++)
-        {
-            if (validationRequestedCount == 1)
-            {
-                success = true;
-                break;
-            }
-            await Task.Delay(50);
-        }
-
-        success.Should().BeTrue($"OnValidationRequested should have been called once. Count={validationRequestedCount}");
+        await Wait.UntilAsync(() => validationRequestedCount > 0, "clearing the range should request a validation");
         validationRequestedCount.Should().Be(1);
     }
 
@@ -193,21 +141,7 @@
         // Act: call Validate on form (no ClearValue)
         await cut.InvokeAsync(() => cut.Instance.Validate());
 
-        // Poll for validation and capture diagnostics
-        var success = false;
-        string[] msgs = [];
-        for (int i = 0; i < 20; i++)
-        {
-            msgs = cut.Instance.EditContext.GetValidationMessages(cut.Instance.EditContext.Field("Range")).ToArray();
-            if (msgs.Length == 1 || picker.Instance.ValidationMessages.Length == 1)
-            {
-                success = true;
-                break;
-            }
-            await Task.Delay(50);
-        }
-
-        success.Should().BeTrue($"Validation should have run. Diagnostics: RequiredCount={CountingRequiredAttribute.Count}, EditContextMsgs=[{string.Join(",", msgs)}], PickerMsgs=[{string.Join(",", picker.Instance.ValidationMessages)}]");
+        await Wait.UntilAsync(() => picker.Instance.ValidationMessages.Length > 0, "the form was validated");
 
         picker.Instance.ValidationMessages.Should().ContainSingle()
             .And.Contain("Please enter Range");

@@ -4,6 +4,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 using AntDesign.Core.Extensions;
@@ -96,7 +97,7 @@ public class DomEventListener(IJSRuntime jsRuntime, DomEventSubscriptionStore do
                         return;
 
                     var jsonOpt = JsonSerializerHelper.DefaultOptions;
-                    foreach (var subscription in tempList)
+                    foreach (var subscription in GetActiveSubscriptions(tempList))
                     {
                         var tP = JsonSerializer.Deserialize(p, subscription.Type, jsonOpt);
                         subscription.Delegate.DynamicInvoke(tP);
@@ -129,7 +130,7 @@ public class DomEventListener(IJSRuntime jsRuntime, DomEventSubscriptionStore do
                         return;
 
                     var jsonOpt = JsonSerializerHelper.DefaultOptions;
-                    foreach (var subscription in tempList)
+                    foreach (var subscription in GetActiveSubscriptions(tempList))
                     {
                         var tP = JsonSerializer.Deserialize(p, subscription.Type, jsonOpt);
                         if (subscription.IsAsync)
@@ -229,7 +230,7 @@ public class DomEventListener(IJSRuntime jsRuntime, DomEventSubscriptionStore do
                 {
                     await jsRuntime.InvokeVoidAsync(JSInteropConstants.ObserverConstants.Resize.Create, key.ToString(), DotNetObjectReference.Create(new Invoker<string>((p) =>
                     {
-                        foreach (var subscription in subscriptions)
+                        foreach (var subscription in GetActiveSubscriptions(subscriptions))
                         {
                             var tP = JsonSerializer.Deserialize(p, subscription.Type);
                             subscription.Delegate.DynamicInvoke(tP);
@@ -265,7 +266,7 @@ public class DomEventListener(IJSRuntime jsRuntime, DomEventSubscriptionStore do
                 {
                     await jsRuntime.InvokeVoidAsync(JSInteropConstants.ObserverConstants.Resize.Create, key.ToString(), DotNetObjectReference.Create(new AsyncInvoker<string>(async (p) =>
                     {
-                        foreach (var subscription in subscriptions)
+                        foreach (var subscription in GetActiveSubscriptions(subscriptions))
                         {
                             var tP = JsonSerializer.Deserialize(p, subscription.Type);
                             if (subscription.IsAsync)
@@ -383,6 +384,10 @@ public class DomEventListener(IJSRuntime jsRuntime, DomEventSubscriptionStore do
     }
 
     #endregion EventListenerToFirstChild
+
+    // A callback can unsubscribe itself or other subscribers while the event is being handled.
+    private static IEnumerable<DomEventSubscription> GetActiveSubscriptions(List<DomEventSubscription> subscriptions)
+        => subscriptions.ToArray().Where(subscriptions.Contains);
 
     public void Dispose()
     {

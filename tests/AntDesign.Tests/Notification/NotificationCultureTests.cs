@@ -32,16 +32,12 @@ namespace AntDesign.Tests.Notification
                 var service = Services.GetRequiredService<INotificationService>();
                 service.Config(new NotificationGlobalConfig { Top = 24.5, Bottom = 16.25 });
 
-                // Open completes only when the notification closes, so don't wait for it
-                await cut.InvokeAsync(() =>
+                await cut.InvokeAsync(() => service.Open(new NotificationConfig
                 {
-                    _ = service.Open(new NotificationConfig
-                    {
-                        Message = "Test",
-                        Placement = placement,
-                        Duration = 0
-                    });
-                });
+                    Message = "Test",
+                    Placement = placement,
+                    Duration = 0
+                }));
 
                 cut.WaitForAssertion(() => cut.Markup.Should().Contain(expectedStyle));
             }

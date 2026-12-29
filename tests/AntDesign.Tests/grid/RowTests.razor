@@ -1,0 +1,37 @@
+@inherits AntDesignTestBase
+@code {
+    [Fact]
+    public async Task Rows_after_a_row_removed_in_OnBreakpoint_receive_the_new_breakpoint()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        JSInterop.Setup<Window>(JSInteropConstants.GetWindow, _ => true).SetResult(new Window { InnerWidth = 1300 });
+        var domEventService = new DomEventService(JSInterop.JSRuntime);
+        Services.AddTransient<IDomEventListener>(_ => domEventService.CreateDomEventListerner());
+
+        var cut = RenderComponent<ResponsivePage>();
+        Assert.Contains("margin-left: -24px", cut.Find("#last .ant-row").GetAttribute("style"));
+
+        var resize = JSInterop.Invocations[JSInteropConstants.AddDomEventListener]
+            .SelectMany(x => x.Arguments).OfType<DotNetObjectReference<Invoker<string>>>().Single().Value;
+        await cut.InvokeAsync(() => resize.Invoke("{\"innerWidth\":600}"));
+
+        Assert.Empty(cut.FindAll("#desktop"));
+        Assert.Contains("margin-left: -4px", cut.Find("#last .ant-row").GetAttribute("style"));
+    }
+
+    public class ResponsivePage : ComponentBase
+    {
+        private readonly Dictionary<string, int> _gutter = new() { ["xs"] = 8, ["sm"] = 8, ["md"] = 8, ["lg"] = 48, ["xl"] = 48, ["xxl"] = 48 };
+        private bool _isMobile;
+
+        protected override void BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder)
+        {
+            <Row OnBreakpoint="@((BreakpointType breakpoint) => { _isMobile = breakpoint < BreakpointType.Lg; })" />
+            @if (!_isMobile)
+            {
+                <div id="desktop"><Row /></div>
+            }
+            <div id="last"><Row Gutter="_gutter" /></div>
+        }
+    }
+}

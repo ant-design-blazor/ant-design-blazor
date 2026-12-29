@@ -40,19 +40,18 @@
         var input = cut.Find("input.ant-select-selection-search-input");        
         //Act
         await cut.InvokeAsync(() => input.Input("A"));
-        await cut.InvokeAsync(() => cut.WaitForState(() => cut.Instance.ActiveOption is not null));
-        input.KeyUp("ENTER");
-        input.Input("B");
-        await cut.InvokeAsync(() => cut.WaitForState(() => cut.Instance.ActiveOption.Value == "B"));
-        input.KeyUp("ENTER");
-        input.Input("C");		
-        await cut.InvokeAsync(() => cut.WaitForState(() => cut.Instance.ActiveOption.Value == "C"));
-        input.KeyUp("ENTER");        
+        cut.WaitForState(() => cut.Instance.ActiveOption is not null);
+        await cut.InvokeAsync(() => input.KeyUp("ENTER"));
+        await cut.InvokeAsync(() => input.Input("B"));
+        cut.WaitForState(() => cut.Instance.ActiveOption.Value == "B");
+        await cut.InvokeAsync(() => input.KeyUp("ENTER"));
+        await cut.InvokeAsync(() => input.Input("C"));
+        cut.WaitForState(() => cut.Instance.ActiveOption.Value == "C");
+        await cut.InvokeAsync(() => input.KeyUp("ENTER"));
         //Assert
-        var addedTags = cut.FindAll("span.ant-select-selection-item-content")
-            .Where(d => d.TextContent.Trim() == "B");
-        addedTags.Should().HaveCount(1);
-        cut.WaitForAssertion(() => cut.Instance.SelectedOptionItems.Should().HaveCount(3));        
+        cut.WaitForAssertion(() => cut.FindAll("span.ant-select-selection-item-content")
+            .Select(x => x.TextContent.Trim()).Should().Equal("A", "B", "C"));
+        cut.Instance.SelectedOptionItems.Should().HaveCount(3);
     }
 
     [Fact]
@@ -111,12 +110,12 @@
         var input = systemUnderTest.Find("input.ant-select-selection-search-input");
 
         await systemUnderTest.InvokeAsync(() => input.Input("Tag1"));
-        await systemUnderTest.InvokeAsync(() => systemUnderTest.WaitForState(() => systemUnderTest.Instance.ActiveOption is not null));
-        input.KeyUp("ENTER");
+        systemUnderTest.WaitForState(() => systemUnderTest.Instance.ActiveOption is not null);
+        await systemUnderTest.InvokeAsync(() => input.KeyUp("ENTER"));
 
-        input.Input("Tag2");
-        await systemUnderTest.InvokeAsync(() => systemUnderTest.WaitForState(() => systemUnderTest.Instance.ActiveOption.Value.Equals("Tag2")));
-        input.KeyUp("ENTER");
+        await systemUnderTest.InvokeAsync(() => input.Input("Tag2"));
+        systemUnderTest.WaitForState(() => systemUnderTest.Instance.ActiveOption.Value.Equals("Tag2"));
+        await systemUnderTest.InvokeAsync(() => input.KeyUp("ENTER"));
         systemUnderTest.WaitForAssertion(() => systemUnderTest.FindAll("span.ant-select-selection-item-content")
             .Select(x => x.TextContent.Trim())
             .Should()
@@ -148,8 +147,8 @@
         var input = cut.Find("input.ant-select-selection-search-input");
 
         await cut.InvokeAsync(() => input.Input("Tag1"));
-        await cut.InvokeAsync(() => cut.WaitForState(() => cut.Instance.ActiveOption?.Value == "Tag1"));
-        input.KeyUp("ENTER");
+        cut.WaitForState(() => cut.Instance.ActiveOption?.Value == "Tag1");
+        await cut.InvokeAsync(() => input.KeyUp("ENTER"));
         cut.WaitForAssertion(() => cut.Instance.SelectedOptionItems.Should().HaveCount(1));
 
         await cut.InvokeAsync(() => cut.Find(".ant-select-selection-item-remove").MouseDown());
@@ -172,8 +171,8 @@
         var input = cut.Find("input.ant-select-selection-search-input");
 
         await cut.InvokeAsync(() => input.Input("Tag1"));
-        await cut.InvokeAsync(() => cut.WaitForState(() => cut.Instance.ActiveOption?.Value == "Tag1"));
-        input.KeyUp("ENTER");
+        cut.WaitForState(() => cut.Instance.ActiveOption?.Value == "Tag1");
+        await cut.InvokeAsync(() => input.KeyUp("ENTER"));
         cut.WaitForAssertion(() => cut.Instance.SelectedOptionItems.Should().HaveCount(1));
 
         dataSource.Add("Server result");
@@ -197,8 +196,8 @@
         var input = cut.Find("input.ant-select-selection-search-input");
 
         await cut.InvokeAsync(() => input.Input("42"));
-        await cut.InvokeAsync(() => cut.WaitForState(() => cut.Instance.ActiveOption?.Value == 42));
-        input.KeyUp("ENTER");
+        cut.WaitForState(() => cut.Instance.ActiveOption?.Value == 42);
+        await cut.InvokeAsync(() => input.KeyUp("ENTER"));
         cut.WaitForAssertion(() => cut.Instance.SelectedOptionItems.Should().ContainKey(42));
 
         dataSource.Add(new Person(42, "Forty two"));
