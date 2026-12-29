@@ -25,7 +25,7 @@ namespace AntDesign
         DateTime? IDatePicker.HoverDateTime { get; set; }
         bool IDatePicker.IsRangeSelectionActive => HasActiveRangeSelection;
         protected virtual bool HasActiveRangeSelection => true;
-        private TValue _swpValue;
+        private (DateTime? Start, DateTime? End) _selectionBeforeHover;
 
         internal const int START_PICKER_INDEX = 0;
         internal const int END_PICKER_INDEX = 0;
@@ -693,6 +693,9 @@ namespace AntDesign
                 }
             }
 
+            _pickerStatus[index].SelectedValue = null;
+            _pickerStatus[index].IsUnsaved = string.IsNullOrEmpty(newValue);
+
             if (FormatAnalyzer.TryPickerStringConvert(newValue, out DateTime parsedValue, Mask))
             {
                 if (IsDisabledDate(parsedValue))
@@ -701,6 +704,7 @@ namespace AntDesign
                 }
 
                 _pickerStatus[index].SelectedValue = InternalConvert.SetKind<TValue>(parsedValue);
+                _pickerStatus[index].IsUnsaved = true;
                 ChangePickerValue(parsedValue, index);
 
                 if (hasMask)
@@ -721,10 +725,6 @@ namespace AntDesign
                 _pickerStatus[index].SelectedValue = InternalConvert.SetKind<TValue>(dateWithDefaultTime);
                 ChangePickerValue(dateWithDefaultTime, index);
                 ChangeValue(dateWithDefaultTime, index);
-            }
-            else
-            {
-                _pickerStatus[index].SelectedValue = null;
             }
         }
 
@@ -809,6 +809,7 @@ namespace AntDesign
             if (isInitialPickerType)
             {
                 _pickerStatus[index].SelectedValue = date;
+                _pickerStatus[index].IsUnsaved = true;
 
                 if (IsRange)
                 {
@@ -817,20 +818,18 @@ namespace AntDesign
                         var otherIndex = Math.Abs(index - 1);
                         if (_pickerStatus[otherIndex].SelectedValue is DateTime otherDate)
                         {
-                            if (IsValidRange(date, index))
-                            {
-                                ChangeValue(date, index, false);
-                                ChangeValue(otherDate, otherIndex, true);
-                            }
-                            else
+                            if (!IsValidRange(date, index))
                             {
                                 var (orderedStart, orderedEnd) = OrderRangeDates(date, otherDate, Picker);
 
                                 _pickerStatus[0].SelectedValue = orderedStart;
                                 _pickerStatus[1].SelectedValue = orderedEnd;
-                                ChangeValue(orderedStart, 0, false);
-                                ChangeValue(orderedEnd, 1, true);
                             }
+
+                            var dates = new[] { _pickerStatus[0].SelectedValue.Value, _pickerStatus[1].SelectedValue.Value };
+                            var (first, second) = GetRangeSaveOrder();
+                            ChangeValue(dates[first], first, false);
+                            ChangeValue(dates[second], second, true);
                         }
                     }
                 }
@@ -908,21 +907,25 @@ namespace AntDesign
 
         internal void OnRangeItemOver(DateTime?[] range)
         {
-            _swpValue = Value;
+            _selectionBeforeHover = (_pickerStatus[0].SelectedValue, _pickerStatus[1].SelectedValue);
             _pickerStatus[0].SelectedValue = range[0];
             _pickerStatus[1].SelectedValue = range[1];
         }
 
         internal void OnRangeItemOut(DateTime?[] range)
         {
-            var orginalValue = DataConversionExtensions.Convert<TValue, DateTime?[]>(_swpValue);
-            _pickerStatus[0].SelectedValue = orginalValue[0];
-            _pickerStatus[1].SelectedValue = orginalValue[1];
+            _pickerStatus[0].SelectedValue = _selectionBeforeHover.Start;
+            _pickerStatus[1].SelectedValue = _selectionBeforeHover.End;
         }
 
         internal void OnRangeItemClicked(DateTime?[] range)
         {
-            CurrentValue = DataConversionExtensions.Convert<DateTime?[], TValue>(range);
+            _selectionBeforeHover = default;
+            _pickerStatus[0].Discard();
+            _pickerStatus[1].Discard();
+
+            // The picker changes its value array in place, so it must not share the array with the preset.
+            CurrentValue = DataConversionExtensions.Convert<DateTime?[], TValue>((DateTime?[])range.Clone());
             InvokeOnChange();
             Close();
         }
@@ -1330,47 +1333,52 @@ namespace AntDesign
         {
             var index = GetOnFocusPickerIndex();
 
-            if (!visible && ChangeOnClose && !HasTimeInput)
-            {
-                if (_pickerStatus[index].SelectedValue is not null)
-                {
-                    ChangeValue(_pickerStatus[index].SelectedValue.Value, index);
-                }
-                else
-                {
-                    ClearValue(index);
-                }
-
-                _duringManualInput = false;
-            }
-            else if (!visible && HasTimeInput)
+            if (!visible)
             {
                 // Time selection is provisional until the user clicks OK.
-                // Discard it when the panel closes so the input falls back to
+                if (ChangeOnClose && !HasTimeInput)
+                {
+                    SaveOnClose(index);
+                }
+
+                // Discard everything that is not saved, so the inputs fall back to
                 // the last committed value.
-                _pickerStatus[index].SelectedValue = null;
+                _duringManualInput = false;
+                _pickerStatus[0].Discard();
+                _pickerStatus[1].Discard();
+
+                if (IsRange)
+                {
+                    ResetPlaceholder();
+                }
             }
-            else
+            else if (IsRange && !_duringManualInput)
             {
                 _pickerStatus[index].SelectedValue = GetIndexValue(index);
             }
 
-            if (IsRange)
-            {
-                // don't reset the other one on close
-                //_pickerStatus[Math.Abs(index - 1)].SelectedValue = null;
+            OverlayVisibleChanged?.Invoke(this, visible);
+        }
 
-                if (!visible)
-                {
-                    ResetPlaceholder();
-                }
-                else
-                {
-                    _pickerStatus[index].SelectedValue = GetIndexValue(index);
-                }
+        /// <summary>
+        /// Save the date that the user typed or picked, or clear the value if the user emptied the field.
+        /// </summary>
+        /// <param name="index">Index of the focused input</param>
+        internal virtual void SaveOnClose(int index)
+        {
+            if (!_pickerStatus[index].IsUnsaved)
+            {
+                return;
             }
 
-            OverlayVisibleChanged?.Invoke(this, visible);
+            if (_pickerStatus[index].SelectedValue is DateTime date)
+            {
+                ChangeValue(date, index, false);
+            }
+            else if (AllowClear && GetIndexValue(index) is not null)
+            {
+                ClearValue(index, false);
+            }
         }
 
         protected void SetDisabledTime()
@@ -1409,6 +1417,17 @@ namespace AntDesign
             return DateHelper.FormatDateByPicker(first, picker) <= DateHelper.FormatDateByPicker(second, picker)
                 ? (first, second)
                 : (second, first);
+        }
+
+        /// <summary>
+        /// The ends of a range are saved one after the other, and the parent can render in between.
+        /// The start goes first, unless it is later than the saved end, because <see cref="SortValue"/> would swap them.
+        /// </summary>
+        internal (int First, int Second) GetRangeSaveOrder()
+        {
+            var savedEnd = InternalConvert.ToDateTime((Value as Array)?.GetValue(1));
+
+            return _pickerStatus[0].SelectedValue > savedEnd ? (1, 0) : (0, 1);
         }
 
         protected bool IsValidRange(DateTime newValue, int newValueIndex)

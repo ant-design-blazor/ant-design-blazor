@@ -11,6 +11,7 @@
         JSInterop.Setup<int>("AntDesign.interop.mentionsHelper.getProp", _ => true).SetResult(1);
         JSInterop.Setup<Double[]>("AntDesign.interop.mentionsHelper.setPopShowFlag", _ => true).SetResult(new[] { 1d, 1d });
         JSInterop.Setup<Double[]>("AntDesign.interop.mentionsHelper.getCursorXY", _ => true).SetResult(new[] { 1d, 1d });
+        JSInterop.Setup<OverlayPosition>("AntDesign.interop.overlayHelper.addOverlayToContainer", _ => true).SetResult(new OverlayPosition());
     }
 
 
@@ -97,7 +98,7 @@
 
         systemUnderTest.MarkupMatches(@"
             <div class=""ant-mentions"">
-                <textarea value="""" class=""rc-textarea"" rows=""3""></textarea>
+                <textarea value=""@username"" class=""rc-textarea"" rows=""3""></textarea>
             </div>
             <div class:ignore style:ignore>
                 <ul class:ignore>
@@ -109,6 +110,22 @@
                     </li>
                 </ul>
             </div>");
+    }
+
+    [Fact]
+    public async Task ItShouldDisplayOptionsReturnedFromLoadOptionsLater()
+    {
+        SetupJavascript();
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var loading = new TaskCompletionSource<IEnumerable<MentionsDynamicOption>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var systemUnderTest = GetLoadOptionsRenderSystemUnderTest((value, _) => loading.Task);
+
+        var input = systemUnderTest.Find("textarea").InputAsync(new ChangeEventArgs { Value = "@" });
+        loading.SetResult(new[] { new MentionsDynamicOption { Display = @<span>User Name 1</span>, Value = "username1" } });
+        await input;
+
+        systemUnderTest.WaitForAssertion(() =>
+            systemUnderTest.Find(".ant-mentions-dropdown-menu-item").TextContent.Trim().Should().Be("User Name 1"));
     }
 
     [Fact]
@@ -133,7 +150,7 @@
 
         systemUnderTest.MarkupMatches(@"
             <div class=""ant-mentions"">
-                <textarea value="""" class=""rc-textarea"" rows=""3""></textarea>
+                <textarea value=""@anoth"" class=""rc-textarea"" rows=""3""></textarea>
             </div>
             <div class:ignore style:ignore>
                 <ul class:ignore>

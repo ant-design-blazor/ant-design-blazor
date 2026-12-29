@@ -151,8 +151,8 @@ namespace AntDesign
 
         protected override void Dispose(bool disposing)
         {
-            Parent._children.Remove(this);
-            Parent.ResetChildrenSteps();
+            Parent?._children.Remove(this);
+            Parent?.ResetChildrenSteps();
             base.Dispose(disposing);
         }
 

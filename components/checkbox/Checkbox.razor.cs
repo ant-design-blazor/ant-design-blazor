@@ -102,7 +102,7 @@ namespace AntDesign
 
         protected ClassMapper ClassMapperLabel { get; } = new ClassMapper();
 
-        [CascadingParameter(Name = "PrefixCls")]
+        [CascadingParameter(Name = "CheckboxPrefixCls")]
         public string PrefixCls { get; set; } = "ant-checkbox";
 
         protected void SetClass()

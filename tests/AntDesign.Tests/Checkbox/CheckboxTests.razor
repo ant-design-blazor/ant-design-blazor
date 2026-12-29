@@ -1,4 +1,5 @@
-﻿@inherits AntDesignTestBase
+﻿@using AntDesign.Core.JsInterop.Modules.Components
+@inherits AntDesignTestBase
 @code {
 	[Fact]
 	public void Renders_basic_checkbox()
@@ -102,5 +103,22 @@
 		var cut = Render(@<Checkbox @bind-Value=isChecked OnChange="onChangeHandler">Test</Checkbox>);
 	        //Assert		
 		handlerExecuted.Should().BeFalse();
+	}
+
+	[Fact]
+	public void Keeps_its_own_classes_inside_a_dropdown()
+	{
+		JSInterop.Mode = JSRuntimeMode.Loose;
+		JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true)
+			.SetResult(new OverlayPosition());
+		var cut = Render(
+			@<Dropdown Trigger="@(new[] { Trigger.Click })">
+				<Overlay><Checkbox>Test</Checkbox></Overlay>
+				<ChildContent><a id="trigger">Open</a></ChildContent>
+			</Dropdown>);
+
+		cut.Find("#trigger").Click();
+
+		cut.WaitForElement("label.ant-checkbox-wrapper > span.ant-checkbox > input.ant-checkbox-input");
 	}
 }

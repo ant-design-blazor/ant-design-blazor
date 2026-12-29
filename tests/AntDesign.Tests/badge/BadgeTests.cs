@@ -2,7 +2,9 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
+using System;
 using System.Linq;
+using System.Threading.Tasks;
 using Bunit;
 using FluentAssertions;
 using Xunit;
@@ -11,12 +13,14 @@ namespace AntDesign.Tests.Badge
 {
     public class BadgeTests : AntDesignTestBase
     {
-        [Fact]
-        public void ItShouldRenderNumberProperly()
-        {
-            var systemUnderTest = RenderComponent<AntDesign.Badge>(parameters => parameters.Add(x => x.Count, 25));
+        // The enter animation ends after 200 ms. The markup is compared inside the dispatcher, so that the badge cannot end it before.
+        private Task ShouldRenderAsync(Action<ComponentParameterCollectionBuilder<AntDesign.Badge>> parameters, string expected)
+            => Renderer.Dispatcher.InvokeAsync(() => RenderComponent(parameters).MarkupMatches(expected));
 
-            systemUnderTest.MarkupMatches(@"<span class=""ant-badge ant-badge-not-a-wrapper"" id:ignore>
+        [Fact]
+        public async Task ItShouldRenderNumberProperly()
+        {
+            await ShouldRenderAsync(parameters => parameters.Add(x => x.Count, 25), @"<span class=""ant-badge ant-badge-not-a-wrapper"" id:ignore>
                 <sup class=""ant-scroll-number ant-badge-count ant-badge-multiple-words ant-badge-zoom-enter ant-badge-zoom-enter-active""
                     style="""" title=""25"">
                     <span class=""ant-scroll-number-only"" style=""transform: translateY(-200%)"">
@@ -90,14 +94,11 @@ namespace AntDesign.Tests.Badge
         }
 
         [Fact]
-        public void ItShouldRenderZeroWhenToldTo()
+        public async Task ItShouldRenderZeroWhenToldTo()
         {
-            var systemUnderTest = RenderComponent<AntDesign.Badge>(parameters => parameters
+            await ShouldRenderAsync(parameters => parameters
                 .Add(x => x.Count, 0)
-                .Add(x => x.ShowZero, true)
-            );
-
-            systemUnderTest.MarkupMatches(@"<span class=""ant-badge ant-badge-not-a-wrapper"" id:ignore>
+                .Add(x => x.ShowZero, true), @"<span class=""ant-badge ant-badge-not-a-wrapper"" id:ignore>
                 <sup class=""ant-scroll-number ant-badge-count ant-badge-zoom-enter ant-badge-zoom-enter-active""
                     style="""" title=""0"">
                     0
@@ -106,11 +107,9 @@ namespace AntDesign.Tests.Badge
         }
 
         [Fact]
-        public void ItShouldRenderOverflowOver99ByDefault()
+        public async Task ItShouldRenderOverflowOver99ByDefault()
         {
-            var systemUnderTest = RenderComponent<AntDesign.Badge>(parameters => parameters.Add(x => x.Count, 100));
-
-            systemUnderTest.MarkupMatches(@"<span class=""ant-badge ant-badge-not-a-wrapper"" id:ignore>
+            await ShouldRenderAsync(parameters => parameters.Add(x => x.Count, 100), @"<span class=""ant-badge ant-badge-not-a-wrapper"" id:ignore>
                 <sup class=""ant-scroll-number ant-badge-count ant-badge-multiple-words ant-badge-zoom-enter ant-badge-zoom-enter-active ant-badge-count-overflow""
                     style="""" title=""100"">
                     99+
@@ -119,13 +118,11 @@ namespace AntDesign.Tests.Badge
         }
 
         [Fact]
-        public void ItShouldRenderOverflowOverGivenNumber()
+        public async Task ItShouldRenderOverflowOverGivenNumber()
         {
-            var systemUnderTest = RenderComponent<AntDesign.Badge>(parameters => parameters
+            await ShouldRenderAsync(parameters => parameters
                 .Add(x => x.Count, 500)
-                .Add(x => x.OverflowCount, 475));
-
-            systemUnderTest.MarkupMatches(@"<span class=""ant-badge ant-badge-not-a-wrapper"" id:ignore>
+                .Add(x => x.OverflowCount, 475), @"<span class=""ant-badge ant-badge-not-a-wrapper"" id:ignore>
                 <sup class=""ant-scroll-number ant-badge-count ant-badge-multiple-words ant-badge-zoom-enter ant-badge-zoom-enter-active ant-badge-count-overflow""
                     style="""" title=""500"">
                     475+
@@ -134,13 +131,11 @@ namespace AntDesign.Tests.Badge
         }
 
         [Fact]
-        public void ItShouldRenderNumberBelowOverflowOverGivenNumber()
+        public async Task ItShouldRenderNumberBelowOverflowOverGivenNumber()
         {
-            var systemUnderTest = RenderComponent<AntDesign.Badge>(parameters => parameters
+            await ShouldRenderAsync(parameters => parameters
                 .Add(x => x.Count, 474)
-                .Add(x => x.OverflowCount, 475));
-
-            systemUnderTest.MarkupMatches(@"<span class=""ant-badge ant-badge-not-a-wrapper"" id:ignore>
+                .Add(x => x.OverflowCount, 475), @"<span class=""ant-badge ant-badge-not-a-wrapper"" id:ignore>
                 <sup class=""ant-scroll-number ant-badge-count ant-badge-multiple-words ant-badge-zoom-enter ant-badge-zoom-enter-active""
                     style="""" title=""474"">
                     <span class=""ant-scroll-number-only"" style=""transform: translateY(-400%)"">
@@ -184,13 +179,11 @@ namespace AntDesign.Tests.Badge
         }
 
         [Fact]
-        public void ItShouldRenderJustDotWhenToldTo()
+        public async Task ItShouldRenderJustDotWhenToldTo()
         {
-            var systemUnderTest = RenderComponent<AntDesign.Badge>(parameters => parameters
+            await ShouldRenderAsync(parameters => parameters
                 .Add(x => x.Count, 25)
-                .Add(x => x.Dot, true));
-
-            systemUnderTest.MarkupMatches(@"<span class=""ant-badge ant-badge-not-a-wrapper"" id:ignore>
+                .Add(x => x.Dot, true), @"<span class=""ant-badge ant-badge-not-a-wrapper"" id:ignore>
                 <sup class=""ant-scroll-number ant-badge-dot ant-badge-multiple-words ant-badge-zoom-enter ant-badge-zoom-enter-active""
                     style="""" title=""25"">
                 </sup>
@@ -208,14 +201,12 @@ namespace AntDesign.Tests.Badge
         }
 
         [Fact]
-        public void ItShouldRenderDotAtZeroWhenToldTo()
+        public async Task ItShouldRenderDotAtZeroWhenToldTo()
         {
-            var systemUnderTest = RenderComponent<AntDesign.Badge>(parameters => parameters
+            await ShouldRenderAsync(parameters => parameters
                 .Add(x => x.Count, 0)
                 .Add(x => x.Dot, true)
-                .Add(x => x.ShowZero, true));
-
-            systemUnderTest.MarkupMatches(@"<span class=""ant-badge ant-badge-not-a-wrapper"" id:ignore>
+                .Add(x => x.ShowZero, true), @"<span class=""ant-badge ant-badge-not-a-wrapper"" id:ignore>
                 <sup class=""ant-scroll-number ant-badge-dot ant-badge-zoom-enter ant-badge-zoom-enter-active""
                     style="""" title=""0"">
                 </sup></span>");
@@ -281,13 +272,11 @@ namespace AntDesign.Tests.Badge
         }
 
         [Fact]
-        public void ItShouldProperlyWrapChildContent()
+        public async Task ItShouldProperlyWrapChildContent()
         {
-            var systemUnderTest = RenderComponent<AntDesign.Badge>(parameters => parameters
+            await ShouldRenderAsync(parameters => parameters
                 .Add(x => x.Count, 25)
-                .AddChildContent("<button>Test Button</button>"));
-
-            systemUnderTest.MarkupMatches(@"<span class=""ant-badge"" id:ignore>
+                .AddChildContent("<button>Test Button</button>"), @"<span class=""ant-badge"" id:ignore>
                 <button>Test Button</button>
                 <sup class=""ant-scroll-number ant-badge-count ant-badge-multiple-words ant-badge-zoom-enter ant-badge-zoom-enter-active""
                     style="""" title=""25"">

@@ -23,7 +23,7 @@ namespace AntDesign
         public static DateTime CreateDate(System.Globalization.Calendar calendar, int year, int month, int day, DateTime source)
         {
             day = Math.Min(day, calendar.GetDaysInMonth(year, month));
-            return calendar.ToDateTime(year, month, day, source.Hour, source.Minute, source.Second, source.Millisecond);
+            return calendar.ToDateTime(year, month, day, 0, 0, 0, 0);
         }
 
         public static DateTime CombineNewDate(DateTime date, System.Globalization.Calendar calendar, int? year = null, int? month = null, int? day = null,

@@ -1,0 +1,169 @@
+@using AntDesign.TableModels
+@inherits AntDesignTestBase
+
+@code {
+    public TableGroupingTests()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+    }
+
+    private enum Status { Draft = 1, Active = 2, Closed = 3 }
+
+    private class Row
+    {
+        public int Id { get; set; }
+
+        public string? Name { get; set; }
+
+        public int Number { get; set; }
+
+        public int? Parent { get; set; }
+
+        public Status Status { get; set; }
+
+        public DateTime Time { get; set; }
+    }
+
+    private static string[] Groups(IRenderedFragment cut) =>
+        cut.FindAll("tr.ant-table-row-grouping").Select(x => x.TextContent.Trim()).ToArray();
+
+    private static string[] Rows(IRenderedFragment cut) =>
+        cut.FindAll("tr.ant-table-row:not(.ant-table-row-grouping)").Select(x => x.QuerySelectorAll("td").Last().TextContent.Trim()).ToArray();
+
+    // The table renders once more after every load, so the button has to be found inside the dispatcher
+    private static void Expand(IRenderedFragment cut, int index = 0) =>
+        cut.InvokeAsync(() => cut.FindAll("button.ant-table-row-expand-icon")[index].Click());
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Rows_without_a_value_form_their_own_group(bool quick)
+    {
+        var items = new List<Row> { new() { Id = 101, Name = "x" }, new() { Id = 102 }, new() { Id = 103 } };
+        var cut = Render(
+            @<Table TItem="Row" DataSource="items" Quick="quick" RowKey="x => x.Id">
+                <PropertyColumn TItem="Row" TProp="string" Property="c => c.Name" Grouping />
+                <PropertyColumn TItem="Row" TProp="int" Property="c => c.Id" />
+            </Table>);
+
+        Groups(cut).Should().Equal("x", "");
+
+        Expand(cut, 1);
+
+        cut.WaitForAssertion(() => Rows(cut).Should().Equal("102", "103"));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Consecutive_numbers_form_separate_groups(bool quick)
+    {
+        var items = Enumerable.Range(1, 3).Select(i => new Row { Id = 100 + i, Number = i }).ToList();
+        var cut = Render(
+            @<Table TItem="Row" DataSource="items" Quick="quick" RowKey="x => x.Id">
+                <PropertyColumn TItem="Row" TProp="int" Property="c => c.Number" Grouping />
+                <PropertyColumn TItem="Row" TProp="int" Property="c => c.Id" />
+            </Table>);
+
+        Groups(cut).Should().Equal("1", "2", "3");
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Enum_values_form_separate_groups(bool quick)
+    {
+        var items = new[] { Status.Draft, Status.Active, Status.Closed }.Select((x, i) => new Row { Id = 100 + i, Status = x }).ToList();
+        var cut = Render(
+            @<Table TItem="Row" DataSource="items" Quick="quick" RowKey="x => x.Id">
+                <PropertyColumn TItem="Row" TProp="Status" Property="c => c.Status" Grouping />
+                <PropertyColumn TItem="Row" TProp="int" Property="c => c.Id" />
+            </Table>);
+
+        Groups(cut).Should().Equal("Draft", "Active", "Closed");
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Values_with_the_same_text_form_separate_groups(bool quick)
+    {
+        var time = new DateTime(2026, 1, 2, 3, 4, 5);
+        var items = new List<Row> { new() { Id = 101, Time = time }, new() { Id = 102, Time = time.AddMilliseconds(1) } };
+        var cut = Render(
+            @<Table TItem="Row" DataSource="items" Quick="quick" RowKey="x => x.Id">
+                <PropertyColumn TItem="Row" TProp="DateTime" Property="c => c.Time" Grouping />
+                <PropertyColumn TItem="Row" TProp="int" Property="c => c.Id" />
+            </Table>);
+
+        Groups(cut).Length.Should().Be(2);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Group_never_takes_the_place_of_one_of_its_rows(bool quick)
+    {
+        RowData<Row>? group = null;
+        Func<RowData<Row>, Dictionary<string, object>?> onRow = row =>
+        {
+            group = row;
+            return null;
+        };
+        var items = new List<Row> { new() { Id = 2, Number = 3 } };
+        var cut = Render(
+            @<Table TItem="Row" DataSource="items" Quick="quick" RowKey="x => x.Id" OnRow="onRow">
+                <PropertyColumn TItem="Row" TProp="int" Property="c => c.Number" Grouping />
+                <PropertyColumn TItem="Row" TProp="int" Property="c => c.Id" />
+            </Table>);
+
+        // The rows are not expanded here: a group that contains itself would be rendered without an end
+        group!.IsGrouping.Should().BeTrue();
+        group.Children.Values.Select(x => x.Data?.Id).Should().Equal(2);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Group_with_the_value_of_another_level_keeps_its_own_rows(bool quick)
+    {
+        var items = new List<Row> { new() { Id = 101, Number = 1, Parent = 2 }, new() { Id = 102, Number = 2, Parent = 5 } };
+        var cut = Render(
+            @<Table TItem="Row" DataSource="items" Quick="quick" RowKey="x => x.Id">
+                <PropertyColumn TItem="Row" TProp="int" Property="c => c.Number" Grouping />
+                <PropertyColumn TItem="Row" TProp="int?" Property="c => c.Parent" Grouping />
+                <PropertyColumn TItem="Row" TProp="int" Property="c => c.Id" />
+            </Table>);
+
+        Expand(cut);
+        cut.WaitForAssertion(() => Groups(cut).Should().Equal("1", "2", "2"));
+        Expand(cut, 1);
+
+        cut.WaitForAssertion(() => Rows(cut).Should().Equal("101"));
+        Groups(cut).Should().Equal("1", "2", "2");
+    }
+
+#if NET6_0_OR_GREATER // Razor does not know the context of a template when it targets .NET 5
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Action_column_is_rendered_only_for_data_rows(bool quick)
+    {
+        var items = new List<Row> { new() { Id = 101, Name = "x" } };
+        var cut = Render(
+            @<Table TItem="Row" DataSource="items" Quick="quick" RowKey="x => x.Id">
+                <PropertyColumn TItem="Row" TProp="string" Property="c => c.Name" Grouping />
+                <PropertyColumn TItem="Row" TProp="int" Property="c => c.Id" />
+                <ActionColumn><a href="/edit/@context.Id">Edit</a></ActionColumn>
+                <ActionColumn><CellRender Context="cell"><a href="/delete/@(((RowData<Row>)cell.RowData).Data.Id)">Delete</a></CellRender></ActionColumn>
+            </Table>);
+
+        Groups(cut).Should().Equal("x");
+
+        Expand(cut);
+
+        cut.WaitForAssertion(() =>
+            cut.FindAll("tbody a").Select(x => x.GetAttribute("href")).Should().Equal("/edit/101", "/delete/101"));
+    }
+#endif
+}

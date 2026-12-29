@@ -1,0 +1,343 @@
+﻿@inherits PickerCloseTestBase
+
+@code {
+    private static readonly DateTime Start = new(2024, 5, 10);
+    private static readonly DateTime End = new(2024, 5, 20);
+
+    private int _changes;
+    private int _clears;
+
+    private void OnChange(DateRangeChangedEventArgs<DateTime?[]> args) => _changes++;
+
+    private void OnClear() => _clears++;
+
+    private IRenderedComponent<BoundParent<DateTime?[]>> RenderPicker(DateTime? start, DateTime? end, bool changeOnClose = true,
+        bool allowClear = true, bool showTime = false, bool[]? disabled = null, Dictionary<string, DateTime?[]>? ranges = null,
+        Func<DateTime, DatePickerDisabledDateInfo, bool>? disabledDate = null)
+        => RenderBound<DateTime?[]>(new[] { start, end }, parent =>
+            @<RangePicker TValue="DateTime?[]" Value="@parent.Value" ValueChanged="@parent.ValueChanged" ChangeOnClose="@changeOnClose"
+                          AllowClear="@allowClear" ShowTime="@showTime" Disabled="@(disabled ?? new[] { false, false })" Ranges="@ranges"
+                          DisabledDate="@disabledDate" OnChange="@OnChange" OnClear="@OnClear" />);
+
+    private static void ShouldShow(IRenderedFragment cut, string start, string end)
+        => (Text(cut, 0), Text(cut, 1)).Should().Be((start, end));
+
+    private static DateTime Day(int day) => new(2024, 5, day);
+
+    [Fact]
+    public async Task Closing_without_a_selection_keeps_the_range()
+    {
+        var cut = RenderPicker(Start.AddHours(9), End.AddHours(18));
+
+        foreach (var index in new[] { 0, 1 })
+        {
+            await OpenAsync(cut, index);
+            await ClickOutsideAsync(cut, index);
+        }
+
+        cut.Instance.Value.Should().Equal(Start.AddHours(9), End.AddHours(18));
+        (_changes, _clears).Should().Be((0, 0));
+    }
+
+    [Theory]
+    [InlineData("Enter")]
+    [InlineData("Tab")]
+    public async Task Leaving_the_inputs_with_a_key_keeps_the_range(string key)
+    {
+        var cut = RenderPicker(Start.AddHours(9), End.AddHours(18));
+
+        await OpenAsync(cut);
+        await PressAsync(cut, key);
+        await FocusAsync(cut, 1);
+        await PressAsync(cut, key, 1);
+        await BlurAsync(cut, 1);
+        await WaitUntilClosedAsync(cut);
+
+        cut.Instance.Value.Should().Equal(Start.AddHours(9), End.AddHours(18));
+        (_changes, _clears).Should().Be((0, 0));
+    }
+
+    [Fact]
+    public async Task Closing_an_empty_picker_raises_no_events()
+    {
+        var cut = RenderPicker(null, null);
+
+        await OpenAsync(cut);
+        await ClickOutsideAsync(cut);
+
+        cut.Instance.Value.Should().OnlyContain(date => date == null);
+        (_changes, _clears).Should().Be((0, 0));
+    }
+
+    [Fact]
+    public async Task New_start_after_the_end_is_dropped_on_close()
+    {
+        var cut = RenderPicker(Start, End);
+
+        await OpenAsync(cut);
+        await PickAsync(cut, "2024-05-25");
+        await ClickOutsideAsync(cut, 1);
+
+        cut.Instance.Value.Should().Equal(Start, End);
+        ShouldShow(cut, "2024-05-10", "2024-05-20");
+        (_changes, _clears).Should().Be((0, 0));
+    }
+
+    [Theory]
+    [InlineData(0, "2024-05-05", 5, 20)]
+    [InlineData(1, "2024-05-25", 10, 25)]
+    public async Task One_new_end_of_a_valid_range_is_saved_on_close(int index, string picked, int expectedStart, int expectedEnd)
+    {
+        var cut = RenderPicker(Start, End);
+
+        await OpenAsync(cut, index);
+        await PickAsync(cut, picked);
+        await ClickOutsideAsync(cut, 1 - index);
+
+        cut.Instance.Value.Should().Equal(Day(expectedStart), Day(expectedEnd));
+        ShouldShow(cut, $"2024-05-{expectedStart:00}", $"2024-05-{expectedEnd:00}");
+        (_changes, _clears).Should().Be((1, 0));
+    }
+
+    [Fact]
+    public async Task First_date_of_an_empty_range_is_dropped_on_close()
+    {
+        var cut = RenderPicker(null, null);
+
+        await OpenAsync(cut);
+        await PickAsync(cut, $"{DateTime.Today:yyyy-MM}-10");
+        await ClickOutsideAsync(cut, 1);
+
+        cut.Instance.Value.Should().OnlyContain(date => date == null);
+        ShouldShow(cut, "", "");
+        (_changes, _clears).Should().Be((0, 0));
+    }
+
+    [Fact]
+    public async Task New_start_is_dropped_when_DisabledDate_rejects_the_range()
+    {
+        var cut = RenderPicker(Start, Day(16),
+            disabledDate: (date, info) => info.From is DateTime from && Math.Abs((date.Date - from.Date).TotalDays) >= 7);
+
+        await OpenAsync(cut);
+        await PickAsync(cut, "2024-05-01");
+        await ClickOutsideAsync(cut, 1);
+
+        cut.Instance.Value.Should().Equal(Start, Day(16));
+        ShouldShow(cut, "2024-05-10", "2024-05-16");
+        _changes.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task New_end_is_saved_when_the_kept_start_is_disabled()
+    {
+        var cut = RenderPicker(Start, End, disabledDate: (date, _) => date < Day(15));
+
+        await OpenAsync(cut, 1);
+        await PickAsync(cut, "2024-05-25");
+        await ClickOutsideAsync(cut, 0);
+
+        cut.Instance.Value.Should().Equal(Start, Day(25));
+    }
+
+    [Fact]
+    public async Task Start_can_be_picked_when_the_end_is_disabled()
+    {
+        var cut = RenderPicker(Start, End, disabled: new[] { false, true });
+
+        await OpenAsync(cut);
+        await PickAsync(cut, "2024-05-05");
+        await ClickOutsideAsync(cut);
+
+        cut.Instance.Value.Should().Equal(Day(5), End);
+        ShouldShow(cut, "2024-05-05", "2024-05-20");
+    }
+
+    [Fact]
+    public async Task Start_can_be_picked_when_the_end_is_disabled_and_empty()
+    {
+        var cut = RenderPicker(null, null, disabled: new[] { false, true });
+
+        await OpenAsync(cut);
+        await PickAsync(cut, $"{DateTime.Today:yyyy-MM}-10");
+        await ClickOutsideAsync(cut);
+
+        cut.Instance.Value.Should().Contain(date => date != null && date.Value.Day == 10);
+    }
+
+    [Fact]
+    public async Task Unfinished_selection_is_dropped_on_close_without_ChangeOnClose()
+    {
+        var cut = RenderPicker(Start, End, changeOnClose: false);
+
+        await OpenAsync(cut);
+        await PickAsync(cut, "2024-05-05");
+        await ClickOutsideAsync(cut, 1);
+
+        cut.Instance.Value.Should().Equal(Start, End);
+        ShouldShow(cut, "2024-05-10", "2024-05-20");
+        _changes.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Unconfirmed_date_and_time_are_dropped_on_close()
+    {
+        var cut = RenderPicker(Start, End, showTime: true);
+
+        await OpenAsync(cut);
+        await PickAsync(cut, "2024-05-05");
+        Text(cut, 0).Should().Be("2024-05-05 00:00:00");
+        await FocusAsync(cut, 1);
+        await ClickOutsideAsync(cut, 1);
+
+        cut.Instance.Value.Should().Equal(Start, End);
+        ShouldShow(cut, "2024-05-10 00:00:00", "2024-05-20 00:00:00");
+        _changes.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Escape_drops_an_unfinished_selection()
+    {
+        var cut = RenderPicker(Start, End);
+
+        await OpenAsync(cut);
+        await PickAsync(cut, "2024-05-05");
+        await PressAsync(cut, "Escape", 1);
+        await WaitUntilClosedAsync(cut);
+
+        cut.Instance.Value.Should().Equal(Start, End);
+        ShouldShow(cut, "2024-05-10", "2024-05-20");
+        _changes.Should().Be(0);
+    }
+
+    [Theory]
+    [InlineData("2024-05-05", 5)]
+    [InlineData("2024-05-25", 10)]
+    [InlineData("2024-05-1", 10)]
+    public async Task Typed_start_is_saved_on_close_when_the_range_is_valid(string text, int expectedStart)
+    {
+        var cut = RenderPicker(Start, End);
+
+        await OpenAsync(cut);
+        await TypeAsync(cut, text);
+        await ClickOutsideAsync(cut);
+
+        cut.Instance.Value.Should().Equal(Day(expectedStart), End);
+        ShouldShow(cut, $"2024-05-{expectedStart:00}", "2024-05-20");
+        _clears.Should().Be(0);
+    }
+
+    [Theory]
+    [InlineData(5, 7)]
+    [InlineData(12, 18)]
+    [InlineData(25, 28)]
+    public async Task Typed_range_is_saved_on_close(int start, int end)
+    {
+        var cut = RenderPicker(Start, End);
+
+        await OpenAsync(cut);
+        await TypeAsync(cut, $"2024-05-{start:00}");
+        await FocusAsync(cut, 1);
+        await TypeAsync(cut, $"2024-05-{end:00}", 1);
+        await ClickOutsideAsync(cut, 1);
+
+        cut.Instance.Value.Should().Equal(Day(start), Day(end));
+        ShouldShow(cut, $"2024-05-{start:00}", $"2024-05-{end:00}");
+        _clears.Should().Be(0);
+    }
+
+    [Theory]
+    [InlineData("2024-05-25", 25)]
+    [InlineData("", null)]
+    public async Task Typed_end_is_saved_when_a_key_closes_the_panel(string text, int? expectedEnd)
+    {
+        var cut = RenderPicker(Start, End);
+
+        await OpenAsync(cut, 1);
+        await TypeAsync(cut, text, 1);
+        await PressAsync(cut, "ArrowUp", 1);
+        await WaitUntilClosedAsync(cut);
+
+        cut.Instance.Value.Should().Equal(Start, expectedEnd is null ? null : Day(expectedEnd.Value));
+        Text(cut, 0).Should().Be("2024-05-10");
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Emptied_start_is_cleared_only_with_AllowClear(bool allowClear)
+    {
+        var cut = RenderPicker(Start, End, allowClear: allowClear);
+
+        await OpenAsync(cut);
+        await TypeAsync(cut, "");
+        await ClickOutsideAsync(cut);
+
+        cut.Instance.Value.Should().Equal(allowClear ? null : Start, End);
+        ShouldShow(cut, allowClear ? "" : "2024-05-10", "2024-05-20");
+        _clears.Should().Be(allowClear ? 1 : 0);
+    }
+
+    [Fact]
+    public async Task Value_set_from_code_after_a_selection_is_shown()
+    {
+        var cut = RenderPicker(Start, End);
+
+        await OpenAsync(cut);
+        await PickAsync(cut, "2024-05-12");
+        await PickAsync(cut, "2024-05-15");
+        await WaitUntilClosedAsync(cut);
+        ShouldShow(cut, "2024-05-12", "2024-05-15");
+        var changes = _changes;
+
+        await cut.InvokeAsync(() => cut.Instance.SetValue(new DateTime?[] { Day(1), Day(2) }));
+
+        ShouldShow(cut, "2024-05-01", "2024-05-02");
+        _changes.Should().Be(changes);
+    }
+
+    [Fact]
+    public async Task Preset_replaces_the_range_and_stays_unchanged()
+    {
+        var ranges = new Dictionary<string, DateTime?[]> { ["May"] = new DateTime?[] { Start, End } };
+        var cut = RenderPicker(new DateTime(2020, 1, 1), new DateTime(2020, 1, 2), ranges: ranges);
+
+        await OpenAsync(cut);
+        await TriggerAsync(cut, ".ant-picker-preset", "onmouseover");
+        await ClickAsync(cut, ".ant-picker-preset .ant-tag");
+        await TriggerAsync(cut, ".ant-picker-preset", "onmouseout");
+        await WaitUntilClosedAsync(cut);
+
+        cut.Instance.Value.Should().Equal(Start, End);
+        ShouldShow(cut, "2024-05-10", "2024-05-20");
+        _changes.Should().Be(1);
+
+        await OpenAsync(cut);
+        await PickAsync(cut, "2024-05-12");
+        await PickAsync(cut, "2024-05-15");
+        await WaitUntilClosedAsync(cut);
+        ranges["May"].Should().Equal(Start, End);
+
+        await ClickAsync(cut, ".ant-picker-clear");
+        cut.Instance.Value.Should().OnlyContain(date => date == null);
+        ranges["May"].Should().Equal(Start, End);
+    }
+
+    [Fact]
+    public async Task Hovering_a_preset_keeps_the_unfinished_selection()
+    {
+        var ranges = new Dictionary<string, DateTime?[]> { ["May"] = new DateTime?[] { Day(1), Day(2) } };
+        var cut = RenderPicker(Start, End, ranges: ranges);
+
+        await OpenAsync(cut);
+        await PickAsync(cut, "2024-05-22");
+        await TriggerAsync(cut, ".ant-picker-preset", "onmouseover");
+        ShouldShow(cut, "2024-05-01", "2024-05-02");
+        await TriggerAsync(cut, ".ant-picker-preset", "onmouseout");
+        Text(cut, 0).Should().Be("2024-05-22");
+        await PickAsync(cut, "2024-05-28");
+        await WaitUntilClosedAsync(cut);
+
+        cut.Instance.Value.Should().Equal(Day(22), Day(28));
+    }
+}

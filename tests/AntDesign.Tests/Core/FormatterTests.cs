@@ -4,6 +4,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using AntDesign.Core.Helpers;
 using Xunit;
 
@@ -15,9 +16,23 @@ namespace AntDesign.Tests.Core
         [MemberData(nameof(Format_values_seeds))]
         public void Format_values<T>(T value, string format, string expected)
         {
+            CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+
             var result = Formatter<T>.Format(value, format);
 
             Assert.Equal(expected, result);
+        }
+
+        [Fact]
+        public void Format_uses_the_culture_of_every_caller()
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
+            Assert.Equal("1,234.50", Formatter<decimal>.Format(1234.5m, "N2"));
+            Assert.Equal("23 December", Formatter<DateTime>.Format(new DateTime(2026, 12, 23), "d MMMM"));
+
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
+            Assert.Equal("1.234,50", Formatter<decimal>.Format(1234.5m, "N2"));
+            Assert.Equal("23 Dezember", Formatter<DateTime>.Format(new DateTime(2026, 12, 23), "d MMMM"));
         }
 
         public static IEnumerable<object[]> Format_values_seeds => new List<object[]>

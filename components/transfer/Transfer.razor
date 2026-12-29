@@ -3,7 +3,7 @@
 @using OneOf
 @inherits AntDomComponentBase
 
-<div class="@RootClass" @ref="Ref" style="@Style" id="@Id">
+<div @attributes="AdditionalAttributes" class="@RootClass" @ref="Ref" style="@Style" id="@Id">
     <TransferSidePanel TItem="TransferItem" DataSource="_leftDataSource" Direction="TransferDirection.Left"
                        Title="@(Titles[0] == "" ? null : Titles[0])" SelectedKeys="_sourceSelectedKeys"
                        TargetKeys="_targetKeys" ChildContent="ChildContent"

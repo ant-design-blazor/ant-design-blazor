@@ -177,13 +177,13 @@ namespace AntDesign.Tests.Alert
         {
             var systemUnderTest = RenderComponent<AntDesign.Alert>(parameters => parameters.Add(x => x.Closable, true));
 
-            await systemUnderTest.InvokeAsync(() => systemUnderTest.Find("button.ant-alert-close-icon").Click());
+            // The alert is removed after 350 ms. The classes are checked inside the dispatcher, so that it cannot be removed before.
+            await systemUnderTest.InvokeAsync(() =>
+            {
+                systemUnderTest.Find("button.ant-alert-close-icon").Click();
 
-            systemUnderTest.WaitForAssertion(() => systemUnderTest.Find("div.ant-alert-motion").Should().NotBeNull());
-
-            systemUnderTest.WaitForAssertion(() => systemUnderTest.Find("div.ant-alert-motion-leave").Should().NotBeNull());
-
-            systemUnderTest.WaitForAssertion(() => systemUnderTest.Find("div.ant-alert-motion-leave-active").Should().NotBeNull());
+                systemUnderTest.Find("div.ant-alert").ClassList.Should().Contain(new[] { "ant-alert-motion", "ant-alert-motion-leave", "ant-alert-motion-leave-active" });
+            });
         }
 
         [Fact]

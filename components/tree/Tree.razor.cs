@@ -485,6 +485,7 @@ namespace AntDesign
         public bool CheckStrictly { get; set; }
 
         private string[] _checkedKeys = [];
+        private string[] _checkedKeysParameter;
 
         /// <summary>
         /// Checked  keys
@@ -504,9 +505,11 @@ namespace AntDesign
         [Parameter]
         public EventCallback<string[]> CheckedKeysChanged { get; set; }
 
-        internal void UpdateCheckedKeys()
+        internal void UpdateCheckedKeys(string[] reportedKeys = null)
         {
             _checkedKeys = _allNodes.Where(r => r.Checked).Select(r => r.Key).ToArray();
+            // Reporting the same keys again would never end if the parent stores only some of them
+            if (reportedKeys?.SequenceEqual(_checkedKeys) == true) return;
             if (CheckedKeysChanged.HasDelegate) CheckedKeysChanged.InvokeAsync(_checkedKeys);
         }
 
@@ -862,6 +865,8 @@ namespace AntDesign
             if (!parameters.IsParameterChanged(nameof(ExpandedKeys), ExpandedKeys, out var newExpandedKeys))
                 newExpandedKeys = null;
             UpdateKeysByDataSource(parameters, ref newSelectedKeys, ref newCheckedKeys, ref newExpandedKeys);
+            var reportedCheckedKeys = parameters.IsParameterChanged(nameof(CheckedKeys), _checkedKeysParameter) ? null : CheckedKeys;
+            _checkedKeysParameter = parameters.GetValueOrDefault<string[]>(nameof(CheckedKeys));
 
             // Also refresh when OnNode is being cleared, so that its previous result is removed.
             _refreshNodeRows = OnNode != null || parameters.GetValueOrDefault<Func<TreeNode<TItem>, Dictionary<string, object>>>(nameof(OnNode)) != null;
@@ -901,8 +906,8 @@ namespace AntDesign
                 else
                 {
                     _allNodes.ForEach(n => n.DoCheck(false, true, false));
-                    newCheckedKeys.ForEach(key => _allNodes.Where(n => n.Key == key).First()?.DoCheck(true, false, false));
-                    UpdateCheckedKeys();
+                    newCheckedKeys.ForEach(key => GetNode(key)?.DoCheck(true, false, false));
+                    UpdateCheckedKeys(reportedCheckedKeys);
                 }
             }
         }

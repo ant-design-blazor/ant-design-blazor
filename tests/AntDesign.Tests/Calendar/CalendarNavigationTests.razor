@@ -25,4 +25,19 @@
         cut.FindAll(".ant-select-item-option").Single(option => option.TextContent.Trim() == "Aug").Click();
         cut.WaitForAssertion(() => cut.Instance.Value.Month.Should().Be(8));
     }
+
+    [Fact]
+    public void DateCellRender_receives_dates_without_the_time_of_the_value()
+    {
+        var dates = new List<DateTime>();
+        Func<DateTime, RenderFragment> dateCellRender = date =>
+        {
+            dates.Add(date);
+            return @<span>@date.Day</span>;
+        };
+
+        Render(@<Calendar Value="@(new DateTime(2024, 5, 10, 14, 35, 0))" DateCellRender="@dateCellRender" />);
+
+        dates.Should().NotBeEmpty().And.OnlyContain(date => date.TimeOfDay == TimeSpan.Zero);
+    }
 }

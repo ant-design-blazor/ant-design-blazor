@@ -1,0 +1,145 @@
+@using AntDesign.Core.JsInterop.Modules.Components
+@inherits AntDesignTestBase
+
+@code {
+    public TableFilterInputTests()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        JSInterop.Setup<DomRect>(JSInteropConstants.GetBoundingClientRect, _ => true).SetResult(new DomRect());
+        JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true).SetResult(new OverlayPosition());
+        JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.UpdateOverlayPosition, _ => true).SetResult(new OverlayPosition());
+    }
+
+    [Flags]
+    private enum Permissions { Read = 1, Write = 2, Delete = 4 }
+
+    private class Row
+    {
+        public int Id { get; set; }
+
+        public Permissions Permissions { get; set; }
+
+#if NET6_0_OR_GREATER
+        public DateOnly Date { get; set; }
+
+        public DateOnly? OptionalDate { get; set; }
+
+        public TimeOnly Time { get; set; }
+#endif
+    }
+
+    // The table renders again in the background after every load. An element is found and clicked inside the dispatcher,
+    // so that no render can replace its event handler in between.
+    private static Task ClickAsync(IRenderedFragment cut, Func<IElement> find) => cut.InvokeAsync(() => find().ClickAsync(new MouseEventArgs()));
+
+    private async Task<IRenderedFragment> OpenFilterAsync(RenderFragment column, List<Row> rows)
+    {
+        var cut = Render(
+            @<Table TItem="Row" DataSource="rows" RowKey="x => x.Id">
+                <PropertyColumn TItem="Row" TProp="int" Property="c => c.Id" />
+                @column
+            </Table>);
+
+        await ClickAsync(cut, () => cut.Find(".ant-table-filter-trigger"));
+        cut.WaitForElement(".ant-table-filter-dropdown-btns");
+        return cut;
+    }
+
+    private static async Task ConfirmShouldLeaveAsync(IRenderedFragment cut, params string[] ids)
+    {
+        await ClickAsync(cut, () => cut.FindAll(".ant-table-filter-dropdown-btns button").Last());
+
+        cut.WaitForAssertion(() => cut.FindAll("tr.ant-table-row").Select(x => x.QuerySelector("td")!.TextContent.Trim()).Should().Equal(ids));
+    }
+
+    [Fact]
+    public async Task Flags_enum_column_can_be_filtered()
+    {
+        var rows = new List<Row> { new() { Id = 1, Permissions = Permissions.Read }, new() { Id = 2, Permissions = Permissions.Write } };
+        var cut = await OpenFilterAsync(@<PropertyColumn TItem="Row" TProp="Permissions" Property="c => c.Permissions" Filterable />, rows);
+
+        await ConfirmShouldLeaveAsync(cut, "1", "2");
+
+        await ClickAsync(cut, () => cut.FindAll(".ant-select-item-option").Single(x => x.TextContent.Trim() == "Write"));
+        await ConfirmShouldLeaveAsync(cut, "2");
+    }
+
+    [Fact]
+    public async Task Value_of_an_active_filter_can_be_cleared()
+    {
+        var rows = new List<Row> { new() { Id = 1 }, new() { Id = 2 } };
+        var filters = new[] { new TableFilter(null, 2, true, TableFilterCompareOperator.Equals, TableFilterCondition.And) };
+        var cut = await OpenFilterAsync(@<PropertyColumn TItem="Row" TProp="int" Property="c => c.Id" Filterable DefaultFilters="filters" />, rows);
+        await ConfirmShouldLeaveAsync(cut, "2");
+
+        var input = cut.FindComponent<AntDesign.InputNumber<int?>>();
+        await cut.InvokeAsync(() => input.Instance.ValueChanged.InvokeAsync(null));
+        cut.FindComponent<Table<Row>>().SetParametersAndRender(p => p.Add(x => x.DataSource, rows));
+
+        await ConfirmShouldLeaveAsync(cut, "1", "2");
+    }
+
+#if NET6_0_OR_GREATER
+    private static readonly DateOnly _today = DateOnly.FromDateTime(DateTime.Today);
+
+    private static readonly List<Row> _rows = new()
+    {
+        new() { Id = 1, Date = _today.AddMonths(-3), Time = new TimeOnly(8, 0) },
+        new() { Id = 2, Date = _today, OptionalDate = _today, Time = new TimeOnly(17, 30) },
+        new() { Id = 3, Date = _today.AddMonths(3), OptionalDate = _today.AddMonths(3), Time = new TimeOnly(23, 0) },
+    };
+
+    [Fact]
+    public async Task DateOnly_column_can_be_filtered()
+    {
+        var cut = await OpenFilterAsync(@<PropertyColumn TItem="Row" TProp="DateOnly" Property="c => c.Date" Filterable />, _rows);
+
+        await ConfirmShouldLeaveAsync(cut, "1", "2", "3");
+
+        await SelectTodayAsync(cut);
+        await ConfirmShouldLeaveAsync(cut, "2");
+    }
+
+    [Fact]
+    public async Task Nullable_DateOnly_column_can_be_filtered()
+    {
+        var cut = await OpenFilterAsync(@<PropertyColumn TItem="Row" TProp="DateOnly?" Property="c => c.OptionalDate" Filterable />, _rows);
+
+        await ConfirmShouldLeaveAsync(cut, "1", "2", "3");
+
+        await SelectTodayAsync(cut);
+        await ConfirmShouldLeaveAsync(cut, "2");
+    }
+
+    private static async Task SelectTodayAsync(IRenderedFragment cut)
+    {
+        await ClickAsync(cut, () => cut.Find(".ant-table-filter-dropdown .ant-picker input"));
+        cut.WaitForElement("a.ant-picker-today-btn");
+        await ClickAsync(cut, () => cut.Find("a.ant-picker-today-btn"));
+    }
+
+    [Fact]
+    public async Task TimeOnly_column_can_be_filtered()
+    {
+        var cut = await OpenFilterAsync(@<PropertyColumn TItem="Row" TProp="TimeOnly" Property="c => c.Time" Filterable />, _rows);
+
+        await ConfirmShouldLeaveAsync(cut, "1", "2", "3");
+
+        var picker = cut.FindComponent<DatePicker<TimeOnly?>>();
+        await cut.InvokeAsync(() => picker.Instance.ValueChanged.InvokeAsync(new TimeOnly(17, 30)));
+        await ConfirmShouldLeaveAsync(cut, "2");
+    }
+
+    [Fact]
+    public async Task Default_range_of_a_DateOnly_column_is_shown()
+    {
+        var range = new[] { _today, _today.AddMonths(4) };
+        var filters = new[] { new TableFilter(null, range, true, TableFilterCompareOperator.Between, TableFilterCondition.And) };
+        var cut = await OpenFilterAsync(@<PropertyColumn TItem="Row" TProp="DateOnly" Property="c => c.Date" Filterable DefaultFilters="filters" />, _rows);
+
+        cut.FindAll(".ant-table-filter-dropdown .ant-picker input").Select(x => x.GetAttribute("value"))
+            .Should().Equal(range.Select(x => x.ToString("yyyy-MM-dd")));
+        await ConfirmShouldLeaveAsync(cut, "2", "3");
+    }
+#endif
+}

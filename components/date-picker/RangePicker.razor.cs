@@ -131,7 +131,7 @@ namespace AntDesign
 
             foreach (var status in _pickerStatus)
             {
-                status.SelectedValue = null;
+                status.Discard();
                 status.IsValueSelected = false;
             }
         }
@@ -441,6 +441,8 @@ namespace AntDesign
                 }
                 else if (isEscape && isOverlayShown)
                 {
+                    _pickerStatus[0].Discard();
+                    _pickerStatus[1].Discard();
                     Close();
                     await Js.FocusAsync(input.Ref);
                 }
@@ -478,7 +480,7 @@ namespace AntDesign
                 {
                     await OnSelect(_pickerStatus[index].SelectedValue.Value, index);
                 }
-                else if (AllowClear)
+                else if (AllowClear && _pickerStatus[index].IsUnsaved)
                 {
                     ClearValue(index);
                 }
@@ -594,8 +596,51 @@ namespace AntDesign
             return outValue == null;
         }
 
+        internal override void SaveOnClose(int index)
+        {
+            if (_pickerStatus[index].SelectedValue is null)
+            {
+                base.SaveOnClose(index);
+            }
+
+            // The focus moves to the other input after a pick, so the date to save can belong to either of them
+            var (first, second) = GetRangeSaveOrder();
+            SaveValidDate(first);
+            SaveValidDate(second);
+
+            void SaveValidDate(int i)
+            {
+                if (_pickerStatus[i].SelectedValue is DateTime date
+                    && (Value is null || GetValue(i) != date)
+                    && IsValidWithOtherEnd(date, i))
+                {
+                    base.SaveOnClose(i);
+                }
+            }
+        }
+
+        /// <summary>
+        /// One new end is saved together with the other one, which stays as it is. As in antd v4, an invalid range is dropped.
+        /// </summary>
+        private bool IsValidWithOtherEnd(DateTime date, int index)
+        {
+            var otherIndex = Math.Abs(index - 1);
+
+            if (GetIndexValue(otherIndex) is not DateTime otherDate)
+            {
+                return IsDisabled(otherIndex);
+            }
+
+            // DisabledDate can limit the range by its first picked date
+            bool IsDisabledFrom(DateTime? from) => DisabledDate?.Invoke(otherDate, new DatePickerDisabledDateInfo(from, Picker)) == true;
+
+            return IsValidRange(date, index) && (IsDisabledFrom(null) || !IsDisabledFrom(date));
+        }
+
         internal override void ChangeValue(DateTime value, int index = 0, bool closeDropdown = true)
         {
+            _pickerStatus[index].IsUnsaved = false;
+
             if (IsDisabledDate(value))
             {
                 return;
@@ -737,7 +782,7 @@ namespace AntDesign
                     array.SetValue(default, i);
                 }
 
-                _pickerStatus[i].SelectedValue = null;
+                _pickerStatus[i].Discard();
                 _pickerStatus[i].IsValueSelected = false;
                 PickerValues[i] = _pickerValuesAfterInit[i];
                 ResetPlaceholder(i);

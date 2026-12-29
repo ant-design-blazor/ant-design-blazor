@@ -64,8 +64,8 @@ internal static class InternalFieldFilterTypeResolver
             _ when underlyingType == typeof(ulong)    => new NumberFieldFilterType<ulong>(),
             _ when underlyingType == typeof(DateTime) => new DateTimeFieldFilterType(),
 #if NET6_0_OR_GREATER
-            _ when underlyingType == typeof(DateOnly) => new DateTimeFieldFilterType<DateOnly>(),
-            _ when underlyingType == typeof(TimeOnly) => new DateTimeFieldFilterType<TimeOnly>() { InputAttributes = { [nameof(DatePicker<TimeOnly>.Picker)] = DatePickerType.Time } },
+            _ when underlyingType == typeof(DateOnly) => new DateTimeFieldFilterType<DateOnly?>(),
+            _ when underlyingType == typeof(TimeOnly) => new DateTimeFieldFilterType<TimeOnly?>() { InputAttributes = { [nameof(DatePicker<TimeOnly?>.Picker)] = DatePickerType.Time } },
 #endif
             _ when underlyingType == typeof(string)   => new StringFieldFilterType(),
             _ when underlyingType == typeof(Guid)     => new GuidFieldFilterType(),

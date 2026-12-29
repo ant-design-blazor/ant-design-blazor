@@ -26,7 +26,7 @@ namespace AntDesign
         private bool _showProgressDot;
         private RenderFragment _progressDot;
 
-        internal List<Step> _children;
+        internal readonly List<Step> _children = [];
 
         /// <summary>
         /// Current step index, zero based
@@ -144,11 +144,6 @@ namespace AntDesign
 
         internal void ResetChildrenSteps()
         {
-            if (_children == null)
-            {
-                return;
-            }
-
             for (int i = 0; i < _children.Count; i++)
             {
                 _children[i].GroupStatus = this.Status;
@@ -169,7 +164,6 @@ namespace AntDesign
 
         internal void AddStep(Step step)
         {
-            this._children ??= new List<Step>();
             this._children.Add(step);
             step.Index = _children.Count - 1;
 
