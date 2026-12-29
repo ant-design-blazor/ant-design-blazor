@@ -92,15 +92,15 @@ namespace AntDesign
         {
             Debug.Assert(config != null);
             config = Extend(config);
-            if (_maxCount > 0)
+            if (_maxCount > 0 && !_configDict.ContainsKey(config.Key))
             {
                 var count = _configDict.Count;
                 if (count >= _maxCount)
                 {
-                    var removeConfig = _configDict.First().Value;
+                    var removeConfig = _configDict.Values.OrderBy(x => x.Order).First();
                     var firstKey = removeConfig.Key;
 
-                    removeConfig.Cts.Cancel();
+                    removeConfig.Cts?.Cancel();
                     _configDict.TryRemove(firstKey, out _);
                 }
             }
@@ -132,19 +132,20 @@ namespace AntDesign
 
                 var task = Task.Delay(TimeSpan.FromSeconds(config.Duration.Value), cts.Token);
 
-                return task.ContinueWith((result) =>
+                return task.ContinueWith((result) => InvokeAsync(() =>
                 {
                     if (!cts.IsCancellationRequested)
                     {
                         RemoveItem(config);
                     }
-                }, TaskScheduler.Current);
+                }), TaskScheduler.Current).Unwrap();
             }
             else
             {
+                // The caller closes the message by starting the task
                 return new Task(() =>
                 {
-                    RemoveItem(config);
+                    InvokeAsync(() => { RemoveItem(config); });
                 });
             }
         }
