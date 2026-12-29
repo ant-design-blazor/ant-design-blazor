@@ -150,9 +150,7 @@ namespace AntDesign
             }
 
             config.NotificationType = NotificationType.Warning;
-            await Open(config);
-
-            return null;
+            return await Open(config);
         }
 
         /// <summary>
