@@ -4,6 +4,7 @@
 
 using System;
 using System.Globalization;
+using AntDesign.Core.JsInterop.Modules.Components;
 using AntDesign.JsInterop;
 using Bunit;
 using Microsoft.AspNetCore.Components;
@@ -30,8 +31,10 @@ namespace AntDesign.Tests
             //Needed for Tests using Overlay
             Services.AddScoped<DomEventService>(sp => new TestDomEventService(Context.JSInterop.JSRuntime, MockedDomEventListener));
             JSInterop.SetupVoid(JSInteropConstants.OverlayComponentHelper.DeleteOverlayFromContainer, _ => true);
+            JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.UpdateOverlayPosition, _ => true).SetResult(new OverlayPosition());
             JSInterop.SetupVoid("AntDesign.interop.tableHelper.bindTableScroll", _ => true);
             JSInterop.SetupVoid("AntDesign.interop.domManipulationHelper.blur", _ => true);
+            JSInterop.SetupVoid("AntDesign.interop.domManipulationHelper.scrollTo", _ => true).SetVoidResult();
             JSInterop.SetupVoid("AntDesign.interop.domManipulationHelper.smoothScrollTo", _ => true);
 
             // Provide a default getWindow stub so layout components calling into domInfoHelper.getWindow do not fail in tests

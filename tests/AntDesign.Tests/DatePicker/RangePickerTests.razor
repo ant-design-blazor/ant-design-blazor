@@ -626,22 +626,24 @@
             (@<RangePicker @bind-Value="range" ChangeOnClose Format="@format" />  );
 
         //Act
-        var input = cut.FindAll("input");
-        input[0].Click();
-        await input[0].InputAsync(new ChangeEventArgs { Value = startValueAsString });
-        input[0].Blur();
+        // The panel opens in the background and renders the picker again. An input is found and used inside the dispatcher,
+        // so that no render can replace its event handlers in between.
+        await cut.InvokeAsync(() => cut.FindAll("input")[0].Click());
+        cut.WaitForElement(".ant-picker-panel-container");
+        await cut.InvokeAsync(() => cut.FindAll("input")[0].Input(startValueAsString));
+        await cut.InvokeAsync(() => cut.FindAll("input")[0].Blur());
         
-        input[1].Click();
-        await input[1].InputAsync(new ChangeEventArgs { Value = endValueAsString });
-        input[1].Blur();
+        await cut.InvokeAsync(() => cut.FindAll("input")[1].Click());
+        await cut.InvokeAsync(() => cut.FindAll("input")[1].Input(endValueAsString));
+        await cut.InvokeAsync(() => cut.FindAll("input")[1].Blur());
 
         //Assert
         cut.WaitForState(() =>
         {
-            input = cut.FindAll("input");
+            var input = cut.FindAll("input");
             return input[0].GetAttribute("value") == startValueAsString &&
                    input[1].GetAttribute("value") == endValueAsString;
-        }, TimeSpan.FromSeconds(2));
+        });
         
         cut.WaitForAssertion(() =>
         {

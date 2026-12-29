@@ -4,6 +4,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Linq.Expressions;
 using AntDesign.TableModels;
 using Bunit;
@@ -46,10 +47,11 @@ namespace AntDesign.Tests.Table
         }
 
         private string RenderGroupTitle<TItem>(TItem item, RenderFragment<TItem> columns)
+            // The table renders again in the background. FindAll returns the element itself, Find one that every render replaces.
             => RenderComponent<Table<TItem>>(parameters => parameters
                 .Add(x => x.DataSource, new[] { item })
                 .Add(x => x.GroupTitleTemplate, (GroupResult<TItem> group) => builder => builder.AddMarkupContent(0, $"<span class=\"group\">{group.Key}</span>"))
-                .Add(x => x.ChildContent, columns)).Find(".group").TextContent;
+                .Add(x => x.ChildContent, columns)).FindAll(".group").Single().TextContent;
 
         private class Page
         {

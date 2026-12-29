@@ -29,21 +29,24 @@
 
         cut.Find("input").Click();
 
-        cut.WaitForElement("td[title='2024-05-10']").ClassList.Should().NotContain("ant-picker-cell-disabled");
-        cut.Find("td[title='2024-05-11']").ClassList.Should().Contain("ant-picker-cell-disabled");
-        disabledDates.Should().NotBeEmpty().And.OnlyContain(date => date.TimeOfDay == TimeSpan.Zero);
-        renderedDates.Should().NotBeEmpty().And.OnlyContain(date => date.TimeOfDay == TimeSpan.Zero);
+        cut.WaitForAssertion(() =>
+        {
+            cut.Find("td[title='2024-05-10']").ClassList.Should().NotContain("ant-picker-cell-disabled");
+            cut.Find("td[title='2024-05-11']").ClassList.Should().Contain("ant-picker-cell-disabled");
+            disabledDates.Should().NotBeEmpty().And.OnlyContain(date => date.TimeOfDay == TimeSpan.Zero);
+            renderedDates.Should().NotBeEmpty().And.OnlyContain(date => date.TimeOfDay == TimeSpan.Zero);
+        });
     }
 
     [Fact]
-    public void MonthPicker_returns_the_first_day_of_the_month_without_time()
+    public async Task MonthPicker_returns_the_first_day_of_the_month_without_time()
     {
         DateTime? value = new DateTime(2024, 5, 10, 14, 30, 0);
         var cut = Render(@<MonthPicker TValue="DateTime?" @bind-Value="@value" />);
         cut.Find("input").Click();
         cut.WaitForElement(".ant-picker-month-panel");
 
-        cut.FindAll("td.ant-picker-cell").Single(cell => cell.TextContent.Trim() == "Aug").Click();
+        await cut.InvokeAsync(() => cut.FindAll("td.ant-picker-cell").Single(cell => cell.TextContent.Trim() == "Aug").Click());
 
         cut.WaitForAssertion(() => value.Should().Be(new DateTime(2024, 8, 1)));
     }
