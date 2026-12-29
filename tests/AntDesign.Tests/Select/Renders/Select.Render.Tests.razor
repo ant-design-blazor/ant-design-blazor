@@ -124,7 +124,7 @@
     }
 
     [Fact]
-    public async Task EnumSelect_AllowClear_Multiple_value_change_keeps_selected_items()
+    public void EnumSelect_AllowClear_Multiple_value_change_keeps_selected_items()
     {
         // Arrange
         Fruits value = Fruits.Apple;
@@ -140,23 +140,8 @@
         value |= Fruits.Pear;
         cut.SetParametersAndRender(parameters => parameters.Add(p => p.Value, value));
 
-        // Wait a short while for the UI to reflect the combined flags and ignore potential default 'None' tag
-        await cut.InvokeAsync(async () =>
-        {
-            for (int i = 0; i < 50; i++)
-            {
-                var sel = cut.FindAll("span.ant-select-selection-item-content").Select(x => x.TextContent.Trim()).Where(t => t != "None").ToArray();
-                if (sel.Contains("Apple") && sel.Contains("Pear"))
-                {
-                    return;
-                }
-                await Task.Delay(20);
-            }
-        });
-
-        // Assert - at least the two expected selected items are rendered (excluding default 'None')
-        var selected = cut.FindAll("span.ant-select-selection-item-content").Select(x => x.TextContent.Trim()).Where(t => t != "None").ToArray();
-        selected.Should().Contain(new[] { "Apple", "Pear" });
+        // Assert - at least the two expected selected items are rendered
+        cut.WaitForAssertion(() => cut.FindAll("span.ant-select-selection-item-content").Select(x => x.TextContent.Trim()).Should().Contain(new[] { "Apple", "Pear" }));
     }
 
     [Fact]
@@ -213,28 +198,10 @@
         // The remove control handles 'onmousedown' rather than 'onclick' in the component,
         // and removing a tag will re-render the component and change the DOM. Re-query the
         // remove control and trigger the event until there are no more tags left.
-        while (true)
-        {
-            var remove = cut.FindAll("span.ant-select-selection-item-remove").FirstOrDefault();
-            if (remove == null)
-            {
-                break;
-            }
-
-            // Use InvokeAsync and await to ensure the DOM updates complete before continuing
-            // (prevents UnknownEventHandlerIdException and timing races with bound value updates).
-            await cut.InvokeAsync(() => remove.TriggerEvent("onmousedown", new MouseEventArgs()));
-            // Slight delay to allow Blazor to process the event and update bound values/DOM
-            await Task.Delay(1);
-        }
+        await RemoveAllTagsAsync(cut);
 
         // Assert - Value should be cleared (default) and no tags rendered
-        // Allow some time for the bound value to be updated via ValueChanged callbacks
-        // and for the UI to reflect the cleared state.
-        await Task.Delay(5);
-
         value.Should().BeNull();
-        cut.FindAll("span.ant-select-selection-item-content").Should().BeEmpty();
     }
 
     [Fact]
@@ -254,39 +221,10 @@
 
         // Act - remove tags via the remove control (handles 'onmousedown') as the
         // clear button relies on a DOM event listener that isn't present in bUnit.
-        while (true)
-        {
-            var remove = cut.FindAll("span.ant-select-selection-item-remove").FirstOrDefault();
-            if (remove == null)
-            {
-                break;
-            }
-
-            await cut.InvokeAsync(() => remove.TriggerEvent("onmousedown", new MouseEventArgs()));
-            await Task.Delay(1);
-        }
-
-        // Confirm cleared UI/state. Allow for 'None' default tag, so ignore it in the asserts.
-        await cut.InvokeAsync(async () =>
-        {
-            for (int i = 0; i < 50; i++)
-            {
-                var sel = cut.FindAll("span.ant-select-selection-item-content").Select(x => x.TextContent.Trim()).Where(t => t != "None").ToArray();
-                if (!sel.Any() && value == null)
-                {
-                    break;
-                }
-                await Task.Delay(20);
-            }
-        });
-
-        var afterClear = cut.FindAll("span.ant-select-selection-item-content").Select(x => x.TextContent.Trim()).Where(t => t != "None");
-        afterClear.Should().BeEmpty();
+        await RemoveAllTagsAsync(cut);
         value.Should().BeNull();
 
         // Act - simulate selecting 'Apple' by updating the bound value
-        // Wait briefly to ensure the clear operation fully settled
-        await Task.Delay(5);
         value = Fruits.Apple;
         cut.SetParametersAndRender(parameters => parameters.Add(p => p.Value, value));
 
@@ -296,5 +234,18 @@
         // The UI may briefly show duplicate tag nodes in bUnit; ensure the unique
         // set of labels contains only Apple.
 		selectedAfter.Select(x => x.TextContent.Trim()).Where(t => t != "None").Distinct().Should().ContainSingle("Apple");
+    }
+
+    // Each removal renders the tags again. The remove control is found and used inside the dispatcher,
+    // so that no render can replace its event handler in between.
+    private static async Task RemoveAllTagsAsync(IRenderedFragment cut)
+    {
+        for (var count = cut.FindAll("span.ant-select-selection-item-remove").Count; count > 0; count--)
+        {
+            await cut.InvokeAsync(() => cut.Find("span.ant-select-selection-item-remove").TriggerEventAsync("onmousedown", new MouseEventArgs()));
+            cut.WaitForAssertion(() => cut.FindAll("span.ant-select-selection-item-remove").Count.Should().BeLessThan(count));
+        }
+
+        cut.FindAll("span.ant-select-selection-item-content").Should().BeEmpty();
     }
 }

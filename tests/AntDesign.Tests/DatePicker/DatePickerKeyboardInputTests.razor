@@ -4,7 +4,20 @@
 @inherits AntDesignTestBase
 
 @code {
-    
+    public DatePickerKeyboardInputTests()
+    {
+        JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true)
+            .SetResult(new OverlayPosition());
+    }
+
+    // A key can open the panel, which renders the picker again in the background. The input is found and used inside the
+    // dispatcher, so that no render can replace it in between.
+    private static Task TypeAndPressAsync(IRenderedFragment cut, string text, string key) => cut.InvokeAsync(() =>
+    {
+        cut.Find("input").Input(text);
+        cut.Find("input").KeyDown(key);
+    });
+
     [Theory]
     [MemberData(nameof(DatePickerKeyboardTestData.KeyedInputs), MemberType = typeof(DatePickerKeyboardTestData))]
     public void Key_applies_input_to_value<T>(string key, T value, T defaultValue, T expectedValue, string format, bool showTime) where T : struct, IFormattable
@@ -73,7 +86,7 @@
 
     [Theory]
     [MemberData(nameof(DatePickerKeyboardTestData.InvalidKeyedInputs), MemberType = typeof(DatePickerKeyboardTestData))]
-    public void Entering_wrong_date_reverts_to_default<T>(T value, T defaultValue, string format, string keyedInput) where T : struct, IFormattable
+    public async Task Entering_wrong_date_reverts_to_default<T>(T value, T defaultValue, string format, string keyedInput) where T : struct, IFormattable
     {
         //Arrange
         JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
@@ -84,18 +97,16 @@
 			@<DatePicker @bind-Value="@value" DefaultValue="@defaultValue" />
         );
         //Act
-        var input = cut.Find("input");
-        input.Input(keyedInput);
-        input.KeyDown("ENTER");
+        await TypeAndPressAsync(cut, keyedInput, "ENTER");
         //Assert
         cut.Instance.Value.Should().Be(defaultValue);
         value.Should().Be(defaultValue);
-        input.GetAttribute("value").Should().Be(defaultValueAsString);
+        cut.WaitForAssertion(() => cut.Find("input").GetAttribute("value").Should().Be(defaultValueAsString));
     }
 
     [Theory]
     [MemberData(nameof(DatePickerKeyboardTestData.InvalidKeyedInputs), MemberType = typeof(DatePickerKeyboardTestData))]
-    public void Entering_wrong_date_reverts_to_initial<T>(T value, T defaultValue, string format, string keyedInput) where T : struct, IFormattable
+    public async Task Entering_wrong_date_reverts_to_initial<T>(T value, T defaultValue, string format, string keyedInput) where T : struct, IFormattable
     {
         //Arrange
         JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
@@ -103,12 +114,10 @@
 
         var cut = Render<AntDesign.DatePicker<T>>(@<DatePicker @bind-Value="@value" />);
         //Act
-        var input = cut.Find("input");
-        input.Input(keyedInput);
-        input.KeyDown("ENTER");
+        await TypeAndPressAsync(cut, keyedInput, "ENTER");
         //Assert
         cut.Instance.Value.Should().Be(value);
-        input.GetAttribute("value").Should().Be(value.ToString(format, null));
+        cut.WaitForAssertion(() => cut.Find("input").GetAttribute("value").Should().Be(value.ToString(format, null)));
     }
 
     [Theory]
@@ -126,26 +135,27 @@
         string expectedValueAsString = expectedValue.ToString(format, null);
         var cut = Render<AntDesign.DatePicker<T>>(@<DatePicker @bind-Value="@value" />);
         //Act
-        var input = cut.Find("input");
-        input.Click();
-        //Task.Delay will force to wait for overlay to render the picker panel
-        await Task.Delay(1);
-        input.Input(expectedValueAsString);
+        await cut.InvokeAsync(() => cut.Find("input").Click());
+        cut.WaitForElement("button.ant-picker-month-btn");
+        await cut.InvokeAsync(() => cut.Find("input").Input(expectedValueAsString));
         //Assert
 
         var expected = AntDesign.Internal.InternalConvert.ToDateTime(expectedValue)!.Value;
 
         string expectedMonth = cut.Instance.CultureInfo.DateTimeFormat.GetAbbreviatedMonthName(expected.Month);
-        cut.WaitForAssertion(() => cut.Find("button.ant-picker-month-btn").TextContent.Trim().Should().Be(expectedMonth));
-        cut.Find("button.ant-picker-year-btn").TextContent.Trim().Should().Be(expected.Year.ToString());
-        var selectedCell = cut.Find("td.ant-picker-cell-selected");
-        selectedCell.GetAttribute("title").Should().Be(expectedValueAsString);
-        selectedCell.Children[0].TextContent.Trim().Should().Be(expected.Day.ToString());
+        cut.WaitForAssertion(() =>
+        {
+            cut.Find("button.ant-picker-month-btn").TextContent.Trim().Should().Be(expectedMonth);
+            cut.Find("button.ant-picker-year-btn").TextContent.Trim().Should().Be(expected.Year.ToString());
+            var selectedCell = cut.Find("td.ant-picker-cell-selected");
+            selectedCell.GetAttribute("title").Should().Be(expectedValueAsString);
+            selectedCell.Children[0].TextContent.Trim().Should().Be(expected.Day.ToString());
+        });
     }
 
     [Theory]
     [MemberData(nameof(DatePickerKeyboardTestData.KeyedInputs), MemberType = typeof(DatePickerKeyboardTestData))]
-    public void Key_does_not_apply_input_to_value_when_disabledDate_is_set<T>(string key, T value, T defaultValue, T maxValue, string format, bool showTime) where T : struct, IFormattable
+    public async Task Key_does_not_apply_input_to_value_when_disabledDate_is_set<T>(string key, T value, T defaultValue, T maxValue, string format, bool showTime) where T : struct, IFormattable
     {
         //Arrange
         JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
@@ -165,13 +175,11 @@
 			@<DatePicker @bind-Value="@value" DisabledDate="(date, info)=>date<=dateTimeMax" DefaultValue="@defaultValue" ShowTime="showTime" />
         );
         //Act
-        var input = cut.Find("input");
-        input.Input(inputValue);
-        input.KeyDown(key);
+        await TypeAndPressAsync(cut, inputValue, key);
         //Assert
         cut.Instance.Value.Should().Be(defaultValue);
         value.Should().Be(defaultValue);
-        input.GetAttribute("value").Should().Be(Format(defaultValue));
+        cut.WaitForAssertion(() => cut.Find("input").GetAttribute("value").Should().Be(Format(defaultValue)));
     }
 
 
