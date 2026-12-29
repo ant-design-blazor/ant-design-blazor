@@ -165,11 +165,5 @@ namespace AntDesign
             Dispose(true);
             GC.SuppressFinalize(this);
         }
-
-        ~AntComponentBase()
-        {
-            // Finalizer calls Dispose(false)
-            Dispose(false);
-        }
     }
 }

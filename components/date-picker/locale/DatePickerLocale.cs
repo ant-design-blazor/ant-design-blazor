@@ -22,6 +22,13 @@ namespace AntDesign
         public TimePickerLocale TimePickerLocale { get; set; } = new();
 
         internal Func<CultureInfo> GetCultureInfo { get; set; } = () => null;
+
+        internal DatePickerLocale Clone()
+        {
+            var locale = (DatePickerLocale)MemberwiseClone();
+            locale.Lang = Lang.Clone();
+            return locale;
+        }
     }
 
     public class DateLocale
@@ -91,5 +98,7 @@ namespace AntDesign
 
         public string TimeFormat12Hour { get; set; } = "hh:mm:ss tt";
         public string DateTimeFormat12Hour { get; set; } = "yyyy-MM-dd hh:mm:ss tt";
+
+        internal DateLocale Clone() => (DateLocale)MemberwiseClone();
     }
 }

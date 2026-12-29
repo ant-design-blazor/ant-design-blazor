@@ -388,7 +388,7 @@ namespace AntDesign
 
                 try
                 {
-                    var options = await LoadOptions.Invoke(searchValue, _cancellationTokenSource.Token).ConfigureAwait(false);
+                    var options = await LoadOptions.Invoke(searchValue, _cancellationTokenSource.Token);
                     SetOptionsToShow(options);
                 }
                 catch (OperationCanceledException)
