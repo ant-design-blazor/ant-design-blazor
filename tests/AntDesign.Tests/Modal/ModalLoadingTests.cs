@@ -44,14 +44,17 @@ namespace AntDesign.Tests.Modal
             var feedback = cut.FindComponent<LoadingFeedback>().Instance;
             feedback.UseSetConfirmLoading = useSetConfirmLoading;
 
+            // The button is found and clicked inside the dispatcher, so that no render can replace it in between
+            Task ClickOkAsync() => cut.InvokeAsync(() => cut.Find(".ant-modal-footer .ant-btn-primary").ClickAsync(new MouseEventArgs()));
+
             for (var attempt = 0; attempt < 3; attempt++)
             {
-                var confirmation = cut.Find(".ant-modal-footer .ant-btn-primary").ClickAsync(new MouseEventArgs());
+                var confirmation = ClickOkAsync();
                 try
                 {
                     cut.WaitForAssertion(() => cut.FindAll(".ant-modal-footer .ant-btn-loading").Should()
                         .HaveCount(1, "confirmation attempt {0} should show loading", attempt + 1));
-                    await cut.Find(".ant-modal-footer .ant-btn-primary").ClickAsync(new MouseEventArgs());
+                    await ClickOkAsync();
                     feedback.ConfirmationCount.Should().Be(attempt + 1, "loading should prevent duplicate confirmations");
                 }
                 finally
@@ -66,7 +69,7 @@ namespace AntDesign.Tests.Modal
             }
 
             feedback.CancelClose = false;
-            var finalConfirmation = cut.Find(".ant-modal-footer .ant-btn-primary").ClickAsync(new MouseEventArgs());
+            var finalConfirmation = ClickOkAsync();
             await cut.InvokeAsync(feedback.CompleteConfirmation);
             await finalConfirmation;
             modalRef.Config.Visible.Should().BeFalse();
