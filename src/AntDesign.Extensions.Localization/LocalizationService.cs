@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using System.Globalization;
+using System.Runtime.InteropServices;
 
 namespace AntDesign.Extensions.Localization
 {
@@ -22,14 +23,30 @@ namespace AntDesign.Extensions.Localization
             }
 
             _currentCulture = culture;
-            // Do NOT set CultureInfo.DefaultThreadCurrentCulture/DefaultThreadCurrentUICulture: they are
-            // process-wide static defaults. This service is scoped per circuit in Blazor Server, so
-            // mutating those statics here would leak the language change into every other user's circuit.
             CultureInfo.CurrentUICulture = culture;
+
+            // The current culture lasts until the end of the current event, request or startup code.
+            if (CanSetDefaultCulture())
+            {
+                CultureInfo.DefaultThreadCurrentCulture = culture;
+                CultureInfo.DefaultThreadCurrentUICulture = culture;
+            }
 
             // A localizer may have been created before the route selected its locale. Notify on every
             // explicit SetLanguage call so it can rebind even when the service already has this culture.
             LanguageChanged?.Invoke(this, culture);
+        }
+
+        /// <summary>
+        /// The default culture is shared by the whole process, so in Blazor Server a request or a circuit must not
+        /// change it: the language of one user would leak to all others. It can only be set in WebAssembly, which has
+        /// a single user, and by the startup code, which runs on the main thread. Requests run on the thread pool,
+        /// circuits have a synchronization context.
+        /// </summary>
+        private static bool CanSetDefaultCulture()
+        {
+            return RuntimeInformation.IsOSPlatform(OSPlatform.Create("BROWSER"))
+                || (SynchronizationContext.Current is null && !Thread.CurrentThread.IsThreadPoolThread);
         }
     }
 }

@@ -17,6 +17,8 @@ global.document = window.document;
 global.window = global.document.defaultView;
 global.Node = window.Node;
 global.HTMLElement = window.HTMLElement;
+global.HTMLInputElement = window.HTMLInputElement;
+global.HTMLTextAreaElement = window.HTMLTextAreaElement;
 global.getComputedStyle = window.getComputedStyle;
 
 export class Guid {

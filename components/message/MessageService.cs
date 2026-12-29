@@ -117,6 +117,7 @@ namespace AntDesign
             if (content.IsT2)
             {
                 config = content.AsT2;
+                config.Duration = duration ?? config.Duration;
             }
             else
             {
@@ -133,11 +134,11 @@ namespace AntDesign
 
                 config.Content = configContent;
                 config.Duration = duration;
+            }
 
-                if (onClose != null)
-                {
-                    config.OnClose += onClose;
-                }
+            if (onClose != null)
+            {
+                config.OnClose += onClose;
             }
 
             config.Type = type;
