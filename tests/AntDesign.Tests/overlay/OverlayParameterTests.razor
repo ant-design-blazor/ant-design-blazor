@@ -1,0 +1,74 @@
+@inherits OverlayTestBase
+@using AntDesign.Internal
+@using AntDesign.Tests.Overlay
+
+@code {
+    private static readonly Trigger[] _click = { Trigger.Click };
+    private static readonly Trigger[] _none = { Trigger.None };
+
+    [Fact]
+    public async Task Unbound_trigger_follows_its_parent_after_the_mouse_passed_over_it()
+    {
+        var text = "before";
+        RenderFragment<ForwardRef> link = context => @<a @ref="context.Current">@text</a>;
+        var cut = RenderComponent<Dropdown>(parameters => parameters
+            .Add(x => x.Trigger, _click)
+            .Add(x => x.Overlay, builder => builder.AddContent(0, "content"))
+            .Add(x => x.Unbound, link));
+
+        await EnterUnbound();
+        await LeaveUnbound();
+        text = "after";
+        cut.SetParametersAndRender(parameters => parameters.Add(x => x.Trigger, _click));
+
+        cut.Markup.Should().Contain("after").And.NotContain("before");
+    }
+
+    [Fact]
+    public async Task Title_of_an_open_Unbound_Tooltip_follows_its_parent()
+    {
+        BrowserAnswersAtOnce();
+        RenderFragment<ForwardRef> link = context => @<a @ref="context.Current">trigger</a>;
+        var cut = RenderComponent<Tooltip>(parameters => parameters
+            .Add(x => x.Title, "Copy")
+            .Add(x => x.Unbound, link));
+
+        await EnterUnbound();
+        await WaitUntil(() => cut.Instance.IsOverlayShow());
+        cut.SetParametersAndRender(parameters => parameters.Add(x => x.Title, "Copied"));
+
+        cut.Find(".ant-tooltip-inner").TextContent.Trim().Should().Be("Copied");
+    }
+
+    [Fact]
+    public async Task Visible_false_closes_an_overlay_that_was_opened_with_Visible_true()
+    {
+        BrowserAnswersAtOnce();
+        var log = new List<bool>();
+        var cut = RenderComponent<Popover>(parameters => parameters
+            .Add(x => x.Trigger, _none)
+            .Add(x => x.Content, "content")
+            .Add(x => x.OnVisibleChange, (bool visible) => log.Add(visible))
+            .AddChildContent("trigger"));
+
+        cut.SetParametersAndRender(parameters => parameters.Add(x => x.Visible, true));
+        await WaitUntil(() => log.Count == 1);
+        cut.SetParametersAndRender(parameters => parameters.Add(x => x.Visible, false));
+        await WaitUntil(() => log.Count == 2);
+
+        log.Should().Equal(true, false);
+        cut.Instance.IsOverlayShow().Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task DatePicker_follows_Disabled_after_the_mouse_passed_over_it()
+    {
+        var cut = RenderComponent<DatePicker<DateTime?>>(parameters => parameters.Add(x => x.Disabled, false));
+
+        await EnterUnbound();
+        await LeaveUnbound();
+        cut.SetParametersAndRender(parameters => parameters.Add(x => x.Disabled, true));
+
+        cut.Find("input").HasAttribute("disabled").Should().BeTrue();
+    }
+}

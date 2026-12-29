@@ -126,7 +126,8 @@ namespace AntDesign.Internal
 
         protected override async Task OnParametersSetAsync()
         {
-            if (!_isOverlayShow && Trigger.Visible && !_preVisible)
+            // the first Show() needs a rendered trigger, see OnAfterRenderAsync
+            if (_afterFirstRender && !_isOverlayShow && Trigger.Visible && !_preVisible)
             {
                 await Show(_overlayLeft, _overlayTop);
             }
@@ -145,6 +146,11 @@ namespace AntDesign.Internal
             {
                 _afterFirstRender = true;
                 DomEventListener.AddShared<JsonElement>("window", "beforeunload", Reloading);
+
+                if (Trigger.Visible)
+                {
+                    await Show(_overlayLeft, _overlayTop);
+                }
             }
 
             if (_lastDisabledState != Trigger.Disabled)
@@ -184,6 +190,10 @@ namespace AntDesign.Internal
                     await Task.Delay(100);
                     await JsInvokeAsync(JSInteropConstants.OverlayComponentHelper.DeleteOverlayFromContainer, Ref.Id);
                 });
+            }
+            if (disposing)
+            {
+                ParentTrigger?.GetOverlayComponent()?.RemoveVisibleChild(this);
             }
             DomEventListener?.Dispose();
             base.Dispose(disposing);
@@ -248,10 +258,10 @@ namespace AntDesign.Internal
             }
             await Task.Delay(HideMillisecondsDelay);
 
-            // if mouse is in overlay, don't hide
+            // if mouse is in overlay or came back to the hover trigger, don't hide
             // if there are children overlay is showing, don't hide
             // if trigger is set visible by outside and has no visible changed delegate, it means that the user is using visible to control show and hide, show don't hide by itself
-            if (!force && ((!IsContainTrigger(TriggerType.Click) && _mouseInOverlay) || _isPreventHide || (_childrenToShow.Count > 0) || (Trigger.Visible && !Trigger.VisibleChanged.HasDelegate)))
+            if (!force && ((!IsContainTrigger(TriggerType.Click) && _mouseInOverlay) || Trigger.IsHovered || _isPreventHide || (_childrenToShow.Count > 0) || (Trigger.Visible && !Trigger.VisibleChanged.HasDelegate)))
             {
                 return;
             }
@@ -287,6 +297,12 @@ namespace AntDesign.Internal
 
             if (OnHide.HasDelegate)
                 _ = OnHide.InvokeAsync(null);
+
+            // the mouse came back to the hover trigger during the leave animation
+            if (!force && !IsDisposed && Trigger.IsHovered)
+            {
+                await Trigger.Show();
+            }
         }
 
         internal void PreventHide(bool prevent)
@@ -461,7 +477,8 @@ namespace AntDesign.Internal
 
         private async Task UpdateParentOverlayState(bool visible)
         {
-            if (ParentTrigger == null)
+            // a removed overlay must not register itself in the parent again
+            if (ParentTrigger == null || (visible && IsDisposed))
             {
                 return;
             }
