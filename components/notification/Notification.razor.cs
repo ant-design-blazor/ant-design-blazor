@@ -248,20 +248,17 @@ namespace AntDesign
 
                 var task = Task.Delay(TimeSpan.FromSeconds(option.Duration.Value), cts.Token);
 
-                return task.ContinueWith((result) =>
+                return task.ContinueWith((result) => InvokeAsync(() =>
                 {
                     if (!cts.IsCancellationRequested)
                     {
                         RemoveItem(option);
                     }
-                }, TaskScheduler.Current);
+                }), TaskScheduler.Current).Unwrap();
             }
             else
             {
-                return new Task(() =>
-                {
-                    RemoveItem(option);
-                });
+                return Task.CompletedTask;
             }
         }
 
@@ -275,7 +272,7 @@ namespace AntDesign
 
                 option.InvokeOnClose();
 
-                Task.Delay(500).ContinueWith((result) =>
+                Task.Delay(500).ContinueWith((result) => InvokeAsync(() =>
                 {
                     Debug.Assert(option.Placement != null, "option.Placement != null");
                     if (_configDict.TryGetValue(option.Placement.Value, out var configList))
@@ -289,8 +286,8 @@ namespace AntDesign
                     }
 
                     //when next notification item fade out or add new notice item, item will toggle StateHasChanged
-                    InvokeAsync(StateHasChanged);
-                });
+                    StateHasChanged();
+                }));
             }
 
             return Task.CompletedTask;
@@ -300,6 +297,7 @@ namespace AntDesign
         {
             _configDict.Clear();
             _configKeyDict.Clear();
+            InvokeAsync(StateHasChanged);
         }
 
         private async Task CloseAsync(string key)
