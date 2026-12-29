@@ -153,7 +153,7 @@ namespace AntDesign
 
             if (!_dropDown.IsOverlayShow())
             {
-                _pickerStatus[0].SelectedValue = null;
+                _pickerStatus[0].Discard();
             }
 
             await Task.Yield();
@@ -183,6 +183,7 @@ namespace AntDesign
 
                 if (isEscape && isOverlayShown)
                 {
+                    _pickerStatus[0].Discard();
                     Close();
                     await Js.FocusAsync(_inputStart.Ref);
                 }
@@ -260,6 +261,7 @@ namespace AntDesign
             }
 
             UseDefaultPickerValue[0] = false;
+            _pickerStatus[0].IsUnsaved = false;
 
             if (closeDropdown && !IsShowTime && Picker != DatePickerType.Time)
             {
@@ -306,7 +308,7 @@ namespace AntDesign
             if (closeDropdown)
                 Close();
 
-            _pickerStatus[index].SelectedValue = null;
+            _pickerStatus[index].Discard();
             OnClear.InvokeAsync(null);
             OnClearClick.InvokeAsync(null);
 

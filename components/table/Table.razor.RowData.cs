@@ -62,7 +62,7 @@ namespace AntDesign
             }
         }
 
-        private RowData<TItem> GetGroupRowData(GroupResult<TItem> grouping, int index, int level, Dictionary<int, RowData<TItem>> rowCache = null)
+        private RowData<TItem> GetGroupRowData(GroupResult<TItem> grouping, int index, int level, Dictionary<int, RowData<TItem>> rowCache = null, int parentHashCode = 0)
         {
             int rowIndex = index + 1;
 
@@ -71,14 +71,14 @@ namespace AntDesign
                 rowIndex += PageSize * (PageIndex - 1);
             }
 
-            var hashCode = grouping.Key.GetHashCode() ^ rowIndex;
+            var hashCode = HashCode.Combine(parentHashCode, grouping.Key, rowIndex);
             rowCache ??= _rootRowDataCache;
 
             if (!rowCache.TryGetValue(hashCode, out var groupRowData) || groupRowData == null)
             {
                 groupRowData = new RowData<TItem>()
                 {
-                    Key = grouping.Key.ToString(),
+                    Key = hashCode.ToString(),
                     IsGrouping = true,
                     RowIndex = rowIndex,
                     Level = level,
@@ -95,7 +95,7 @@ namespace AntDesign
             groupRowData.Children = grouping.Children.SelectMany(x =>
                     x.Key == null
                         ? x.Items.Select((data, index) => GetRowData(data, index + rowIndex, level + 1, rowCache))
-                        : [GetGroupRowData(x, index + rowIndex, level + 1, rowCache)])
+                        : [GetGroupRowData(x, index + rowIndex, level + 1, rowCache, hashCode)])
                 .ToDictionary(x => x.Data != null ? GetHashCode(x.Data) : x.GroupResult.GetHashCode(), x => x);
 
             return groupRowData;

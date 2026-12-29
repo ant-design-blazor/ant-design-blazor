@@ -108,13 +108,12 @@
                 {
                   ["onclick"] = cascader._callbackFactory.Create(cascader, e => cascader.NodeOnClick(node)),
                 };
-            var label = node.Label.Replace(cascader._searchValue, $"<span class=\"ant-cascader-menu-item-keyword\">{cascader._searchValue}</span>");
             <li class="ant-cascader-menu-item @activeClass @disabledClass" title="@node.Label" role="menuitemcheckbox" aria-checked="@isChecked" @attributes="events">
               @if (cascader.Multiple)
               {
                 @cascader.RenderCheckbox(node, isChecked, isIndeterminate)
               }
-              <div class="ant-cascader-menu-item-content">@((MarkupString)label)</div>
+              <div class="ant-cascader-menu-item-content">@cascader.HighlightKeyword(node.Label)</div>
             </li>
           }
         </Template>;

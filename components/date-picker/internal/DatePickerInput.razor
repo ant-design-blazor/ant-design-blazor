@@ -12,7 +12,7 @@
                @oninput="OnInput"
                @onfocus="Onfocus"
                @onblur="OnBlur"
-               value="@(PreviewValue ?? Value ?? string.Empty)"
+               @bind-value="DisplayValue"
                maxlength="@(Mask?.Length ?? ushort.MaxValue)"
                size="@HtmlInputSize"
                disabled="@Disabled"
@@ -60,7 +60,7 @@ else
                @oninput="OnInput"
                @onfocus="Onfocus"
                @onblur="OnBlur"
-               value="@(PreviewValue ?? Value ?? string.Empty)"
+               @bind-value="DisplayValue"
                maxlength="@(Mask?.Length ?? ushort.MaxValue)"
                size="@HtmlInputSize"
                disabled="@Disabled"
@@ -98,6 +98,14 @@ else
 
 
     internal bool IsOnFocused { get; set; } = false;
+
+    // OnInput handles the typed text. The binding only tells Blazor that the browser has changed it,
+    // otherwise a dropped edit stays in the field, because the rendered value is the same as before.
+    private string DisplayValue
+    {
+        get => PreviewValue ?? Value ?? string.Empty;
+        set { }
+    }
 
     internal bool ShowClear()
     {

@@ -47,7 +47,7 @@ namespace AntDesign
 
                     item.href = "{{theme}}";
 
-                    """.Replace("{{theme}}", theme.Value);
+                    """.Replace("{{theme}}", (theme ?? GlobalTheme.Light).Value);
 
             await _jS.InvokeVoidAsync("eval", js);
         }
