@@ -90,7 +90,7 @@ namespace AntDesign.Tests.DatePicker
 
         protected static async Task WaitUntilClosedAsync(IRenderedFragment cut)
         {
-            cut.WaitForState(() => !IsOpen(cut), TimeSpan.FromSeconds(5));
+            cut.WaitForState(() => !IsOpen(cut));
 
             // The overlay is marked as closed just before the picker handles it
             await cut.InvokeAsync(() => { });

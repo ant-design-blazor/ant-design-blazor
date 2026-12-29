@@ -27,9 +27,9 @@
             @<TimePicker TValue="TimeOnly?" Open="true" Format="HH:mm:ss"
                          HourStep="2" MinuteStep="15" SecondStep="20" />);
 
-        await cut.Find("input").ClickAsync(new MouseEventArgs());
+        await cut.InvokeAsync(() => cut.Find("input").Click());
 
-        var columns = cut.FindAll(".ant-picker-time-panel-column");
+        var columns = cut.WaitForElements(".ant-picker-time-panel-column", 3);
         columns[0].QuerySelectorAll("li").Should().HaveCount(12);
         columns[1].QuerySelectorAll("li").Should().HaveCount(4);
         columns[2].QuerySelectorAll("li").Should().HaveCount(3);
@@ -59,7 +59,7 @@
 #endif
 
     [Fact]
-    public void Panel_stays_open_while_a_time_is_typed()
+    public async Task Panel_stays_open_while_a_time_is_typed()
     {
         JSInterop.Mode = JSRuntimeMode.Loose;
         JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true)
@@ -70,7 +70,7 @@
         cut.Find("input").Click();
         cut.WaitForElement(".ant-picker-time-panel");
 
-        cut.Find("input").Input("15:04:05");
+        await cut.InvokeAsync(() => cut.Find("input").Input("15:04:05"));
 
         cut.WaitForAssertion(() => cut.FindAll(".ant-picker-time-panel-cell-selected")
             .Select(cell => cell.TextContent.Trim()).Should().Equal("15", "4", "5"));

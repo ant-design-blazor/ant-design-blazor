@@ -1,0 +1,86 @@
+@inherits OverlayTestBase
+@using AntDesign.Internal
+@using AntDesign.Tests.Overlay
+
+@code {
+    private static readonly Trigger[] _click = { Trigger.Click };
+    private static readonly Trigger[] _hover = { Trigger.Hover };
+
+    private bool _hasChild = true;
+
+    private IRenderedComponent<Popover> RenderParent(Trigger[] trigger, RenderFragment child)
+    {
+        return Render<Popover>(@<Popover Trigger="trigger" Title="parent"><ContentTemplate>@if (_hasChild) { @child }</ContentTemplate><ChildContent>trigger</ChildContent></Popover>);
+    }
+
+    private Task RemoveChild(IRenderedComponent<Popover> parent)
+    {
+        _hasChild = false;
+        return parent.InvokeAsync(() => parent.Instance.GetOverlayComponent().RefreshComponentState());
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Parent_closes_after_its_open_child_overlay_was_removed(bool click)
+    {
+        BrowserAnswersAtOnce();
+        var parent = RenderParent(click ? _click : _hover, @<Tooltip Title="child">child trigger</Tooltip>);
+        await Open(parent, click);
+        var child = parent.FindComponent<Tooltip>();
+        await Enter(child.Find("div"));
+        child.Instance.IsOverlayShow().Should().BeTrue();
+
+        await RemoveChild(parent);
+        parent.FindComponents<Tooltip>().Should().BeEmpty();
+        await Close(parent, click);
+
+        parent.Instance.IsOverlayShow().Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Parent_closes_after_its_child_overlay_was_removed_before_it_was_shown()
+    {
+        BrowserAnswersAtOnce();
+        var parent = RenderParent(_click, @<Tooltip Title="child">child trigger</Tooltip>);
+        await Open(parent, true);
+        var child = parent.FindComponent<Tooltip>();
+
+        await Together(() => Enter(child.Find("div")), () => RemoveChild(parent));
+        await Close(parent, true);
+
+        parent.Instance.IsOverlayShow().Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Hover_parent_closes_when_its_child_overlay_was_removed_while_it_was_closing()
+    {
+        BrowserAddsOverlay();
+        var parent = RenderParent(_hover, @<Popover Title="child"><ChildContent>child trigger</ChildContent></Popover>);
+        await Open(parent, false);
+        var child = parent.FindComponents<Popover>()[0];
+        await Enter(child.Find("div"));
+        child.Instance.IsOverlayShow().Should().BeTrue();
+        await Leave(parent.Find("div"));
+
+        var leave = Leave(child.Find("div"));
+        await WaitUntil(() => PositionUpdates == 1);
+        await RemoveChild(parent);
+        BrowserUpdatesPosition();
+        await leave;
+
+        parent.Instance.IsOverlayShow().Should().BeFalse();
+    }
+
+    private static Task Open(IRenderedComponent<Popover> parent, bool click)
+    {
+        var trigger = parent.Find("div");
+        return click ? trigger.ClickAsync(new MouseEventArgs()) : Enter(trigger);
+    }
+
+    private static Task Close(IRenderedComponent<Popover> parent, bool click)
+    {
+        var trigger = parent.Find("div");
+        return click ? trigger.ClickAsync(new MouseEventArgs()) : Leave(trigger);
+    }
+}

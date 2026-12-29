@@ -196,9 +196,7 @@
 		cut.Find("input").Input("newValue");
 		cut.Find("input").KeyUp(String.Empty);
 		//Assert		
-		await Task.Delay(debounce+100);		
-
-		cut.Instance.Value.Should().Be("newValue");
+		await Wait.UntilAsync(() => cut.Instance.Value == "newValue");
 	} 
 
     [Fact]
@@ -227,10 +225,7 @@
         cut.Find("input").Input("newValue");
         cut.Find("input").KeyUp(String.Empty);
         //Assert
-        await Task.Delay(300);
-
-        value.Should().Be("newValue");
-        cut.Instance.Value.Should().Be("newValue");
+        await Wait.UntilAsync(() => value == "newValue" && cut.Instance.Value == "newValue");
     }
 
     [Fact]
