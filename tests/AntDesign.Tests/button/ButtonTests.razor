@@ -19,28 +19,29 @@
     }
 
     [Fact]
-    public void Link_animation_when_cliked_using_primary_mouse_button()
+    public async Task Link_animation_when_cliked_using_primary_mouse_button()
     {
         var cut = Render<Button>(@<Button Type="@ButtonType.Default"/>
     );
+        await MouseUpShouldStartAnimationAsync(cut);
+    }
+
+    // The animation ends after 500 ms. The markup is compared inside the dispatcher, so that the button cannot end it before.
+    private static Task MouseUpShouldStartAnimationAsync(IRenderedComponent<Button> cut) => cut.InvokeAsync(() =>
+    {
         cut.Find("button").MouseUp(new MouseEventArgs 
         {
             Button = 0
         });
         cut.MarkupMatches(@<button class="ant-btn ant-btn-default" id:ignore type="button" ant-click-animating-without-extra-node="true"></button>);
-    }
+    });
 
     [Fact]
     public async Task Button_animation_when_cliked_end_after_some_time()
     {
         var cut = Render<Button>(@<Button Type="@ButtonType.Default"/>);
-        cut.Find("button").MouseUp(new MouseEventArgs 
-        {
-            Button = 0
-        });
-        cut.MarkupMatches(@<button class="ant-btn ant-btn-default" id:ignore type="button" ant-click-animating-without-extra-node="true"></button>);
-        await Task.Delay(550);
-        cut.MarkupMatches(@<button class="ant-btn ant-btn-default" id:ignore type="button" ant-click-animating-without-extra-node="false"></button>); 
+        await MouseUpShouldStartAnimationAsync(cut);
+        cut.WaitForAssertion(() => cut.MarkupMatches(@<button class="ant-btn ant-btn-default" id:ignore type="button" ant-click-animating-without-extra-node="false"></button>));
     }
 
     class Model
