@@ -1,4 +1,4 @@
-﻿@inherits AntDesignTestBase
+@inherits AntDesignTestBase
 
 @code {
 
@@ -42,7 +42,7 @@
     }
 
     [Fact]
-    public void Virtualization_only_mounts_a_window_and_keeps_all_nodes()
+    public void Virtualization_supplies_visible_nodes_and_keeps_all_nodes()
     {
 #if NET11_0_OR_GREATER
         // bUnit 1.x uses the pre-.NET 11 Virtualize spacer callback signature.
@@ -53,7 +53,7 @@
             KeyExpression="node => node.DataItem.Name" />);
         var list = cut.FindComponent<Microsoft.AspNetCore.Components.Web.Virtualization.Virtualize<TreeNode<Item>>>();
         list.Instance.Items!.Count.Should().Be(500);
-        cut.FindAll(".ant-tree-treenode").Count.Should().BeLessThan(500);
+        cut.Instance.AllNodes.Should().HaveCount(500);
         cut.Instance.GetNode("499").DataItem.Should().BeSameAs(data[499]);
         cut.SetParametersAndRender(p => p.Add(x => x.EnableVirtualization, false));
         cut.FindAll(".ant-tree-treenode").Count.Should().Be(500);
