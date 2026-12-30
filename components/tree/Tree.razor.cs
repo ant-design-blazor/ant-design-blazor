@@ -191,6 +191,12 @@ namespace AntDesign
         internal void AddNode(TreeNode<TItem> treeNode)
         {
             _allNodes.Add(treeNode);
+            NotifyNodesChanged();
+        }
+
+        private void NotifyNodesChanged()
+        {
+            if (_nodeHasChanged) return;
             _nodeHasChanged = true;
             CallAfterRender(() =>
             {
@@ -210,16 +216,7 @@ namespace AntDesign
         internal void RemoveNode(TreeNode<TItem> treeNode)
         {
             _allNodes.Remove(treeNode);
-            _nodeHasChanged = true;
-            CallAfterRender(() =>
-            {
-                if (_nodeHasChanged)
-                {
-                    _nodeHasChanged = false;
-                    TreeSelect?.UpdateValueAfterDataSourceChanged();
-                }
-                return Task.CompletedTask;
-            });
+            NotifyNodesChanged();
         }
         #endregion Node
 
@@ -571,7 +568,7 @@ namespace AntDesign
                 if (value != _searchValue)
                 {
                     _searchValue = value;
-                    SearchNodes();
+                    _searchChanged = true;
                 }
             }
         }
@@ -597,11 +594,13 @@ namespace AntDesign
         [Parameter]
         public bool HideUnmatched { get; set; }
 
+        private bool _searchChanged;
+
         private void SearchNodes()
         {
             if (string.IsNullOrWhiteSpace(_searchValue))
             {
-                _allNodes.ForEach(m => { _ = m.Expand(true); m.Matched = false; m.Hidden = false; });
+                _allNodes.ForEach(m => { _ = m.DoExpand(true); m.Matched = false; m.Hidden = false; });
                 return;
             }
 
@@ -624,10 +623,9 @@ namespace AntDesign
             {
                 exceptList?.ForEach(m =>
                 {
-                    _ = m.Expand(false);
+                    _ = m.DoExpand(false);
                     m.Matched = false;
-                    if (HideUnmatched)
-                        m.Hidden = true;
+                    m.Hidden = HideUnmatched;
                 });
 
                 foreach (TreeNode<TItem> matchedNode in searchDatas)
@@ -642,7 +640,7 @@ namespace AntDesign
                 var expand = DefaultExpandAll && string.IsNullOrWhiteSpace(_searchValue);
                 allList.ForEach(m =>
                 {
-                    _ = m.Expand(expand);
+                    _ = m.DoExpand(expand);
                     m.Matched = false;
                     m.Hidden = hide;
                 });
@@ -846,6 +844,20 @@ namespace AntDesign
         {
             SetClassMapper();
             base.OnInitialized();
+        }
+
+        protected override void OnParametersSet()
+        {
+            base.OnParametersSet();
+            if (DataSource != null || _dataNodes.Count > 0)
+                SyncDataNodes();
+
+            if (_searchChanged)
+            {
+                _searchChanged = false;
+                SearchNodes();
+                _ = UpdateExpandedKeys();
+            }
         }
 
         public override async Task SetParametersAsync(ParameterView parameters)
@@ -1097,12 +1109,13 @@ namespace AntDesign
 
         internal async Task OnNodeExpand(TreeNode<TItem> node, bool expanded, MouseEventArgs args)
         {
-            var expandedKeys = _allNodes.Where(x => x.Expanded).Select(x => x.Key).ToArray();
+            var expandedKeys = OnExpand.HasDelegate ? _allNodes.Where(x => x.Expanded).Select(x => x.Key).ToArray() : null;
             if (OnNodeLoadDelayAsync.HasDelegate && expanded == true)
             {
                 node.SetLoading(true);
                 await OnNodeLoadDelayAsync.InvokeAsync(new TreeEventArgs<TItem>(this, node, args));
                 node.SetLoading(false);
+                if (DataSource != null && !_syncing) SyncDataNodes();
                 StateHasChanged();
             }
 

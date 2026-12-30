@@ -28,7 +28,7 @@
             .Add(x => x.CheckedKeysChanged, onChanged));
 
     private static string[] CheckedNodes(IRenderedComponent<Tree<Item>> cut) =>
-        cut.FindComponents<TreeNode<Item>>().Where(x => x.Instance.Checked).Select(x => x.Instance.Key).ToArray();
+        cut.Instance.AllNodes.Where(x => x.Checked).Select(x => x.Key).ToArray();
 
     [Fact]
     public void Keys_that_are_not_in_the_tree_are_ignored()
