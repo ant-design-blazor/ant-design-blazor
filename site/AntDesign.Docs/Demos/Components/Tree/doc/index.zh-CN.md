@@ -49,6 +49,7 @@ cover: https://gw.alipayobjects.com/zos/alicdn/Xh-oWqg9k/Tree.svg
 | DisabledExpression  |  指定一个返回禁用节点的方法 | Func  |   |   |
 | CheckableExpression  |  指定一个返回可勾选节点的方法 | Func  |   |   |
 | SelectableExpression  |  指定一个返回可选择节点的方法 | Func  |   |   |
+| OnNode | 设置节点行的属性，包括 `onmouseenter`、`onmouseleave` 等事件 | Func\<TreeNode\<TItem\>, Dictionary\<string, object\>\> | null |   |
 | DefaultExpandAll  |  默认展开所有节点 |  boolean  | false  |   |
 | DefaultExpandParent  |  默认展开顶级父节点 | boolean  | false  |   |
 | DefaultExpandedKeys  |  默认展开的节点 | string[]  | null |   |

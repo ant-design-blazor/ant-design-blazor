@@ -342,6 +342,49 @@ namespace AntDesign
                 .If("ant-tree-treenode-leaf-last", () => IsLastNode());
         }
 
+        /// <summary>
+        /// Combines the attributes returned by <see cref="Tree{TItem}.OnNode"/> with the node's own ones.
+        /// Classes and styles are joined; for any other attribute the one set directly on the node wins.
+        /// </summary>
+        private (IReadOnlyDictionary<string, object> Attributes, string Class, string Style) GetRowAttributes()
+        {
+            var nodeAttributes = TreeComponent.OnNode?.Invoke(this);
+            if (nodeAttributes == null || nodeAttributes.Count == 0)
+                return (AdditionalAttributes, ClassMapper.Class, Style);
+
+            var attributes = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
+            foreach (var (name, value) in nodeAttributes)
+            {
+                attributes[name] = value;
+            }
+
+            var rowClass = ClassMapper.Class;
+            if (attributes.Remove("class", out var classValue) && !string.IsNullOrWhiteSpace(classValue?.ToString()))
+                rowClass = $"{rowClass} {classValue.ToString().Trim()}";
+
+            var rowStyle = Style;
+            if (attributes.Remove("style", out var styleValue) && !string.IsNullOrWhiteSpace(styleValue?.ToString()))
+            {
+                // The node's own style comes last so that it wins on conflicting properties.
+                rowStyle = $"{styleValue.ToString().Trim().TrimEnd(';')};{Style}";
+            }
+
+            if (AdditionalAttributes != null)
+            {
+                foreach (var (name, value) in AdditionalAttributes)
+                {
+                    attributes[name] = value;
+                }
+            }
+
+            return (attributes, rowClass, rowStyle);
+        }
+
+        /// <summary>
+        /// Renders the node again so that its row reflects the current result of <see cref="Tree{TItem}.OnNode"/>
+        /// </summary>
+        internal void RefreshRow() => StateHasChanged();
+
         #endregion TreeNode
 
         #region Switcher

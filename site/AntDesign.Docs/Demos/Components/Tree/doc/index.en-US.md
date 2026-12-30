@@ -48,6 +48,7 @@ Almost anything can be represented in a tree structure. Examples include directo
 | DisabledExpression  |  Specifies a method to return a disabled node | Func  |   |   |
 | CheckableExpression  |  Specifies a method to return a checkable node | Func  |   |   |
 | SelectableExpression  |  Specifies a method to return a selectable node | Func  |   |   |
+| OnNode | Set attributes on the node row, including event handlers such as `onmouseenter` and `onmouseleave` | Func\<TreeNode\<TItem\>, Dictionary\<string, object\>\> | null |   |
 | DefaultExpandAll  |  All tree nodes are expanded by default |  boolean  | false  |   |
 | DefaultExpandParent  |  The parent node is expanded by default | boolean  | false  |   |
 | DefaultExpandedKeys  |  Expand the specified tree nodes by default | string[]  | null |   |
