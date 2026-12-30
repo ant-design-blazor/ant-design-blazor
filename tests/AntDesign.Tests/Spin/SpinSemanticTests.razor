@@ -14,6 +14,21 @@
     }
 
     [Fact]
+    public void Spin_forwards_unmatched_dom_attributes_to_its_root()
+    {
+        var cut = Context.RenderComponent<AntDesign.Spin>(parameters => parameters
+            .Add(x => x.AdditionalAttributes, new Dictionary<string, object>
+            {
+                ["data-testid"] = "page-spinner",
+                ["aria-label"] = "Loading page",
+            }));
+
+        var root = cut.Find(".ant-spin");
+        Assert.Equal("page-spinner", root.GetAttribute("data-testid"));
+        Assert.Equal("Loading page", root.GetAttribute("aria-label"));
+    }
+
+    [Fact]
     public void Nested_spin_applies_semantic_classes_styles_and_tip_alias()
     {
         var classNames = new Dictionary<string, string>

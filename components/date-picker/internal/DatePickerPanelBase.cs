@@ -99,6 +99,11 @@ namespace AntDesign
         [Parameter]
         public Func<DatePickerCellRenderContext, RenderFragment> FullCellRender { get; set; }
 
+        [Parameter] public RenderFragment PrevIcon { get; set; }
+        [Parameter] public RenderFragment NextIcon { get; set; }
+        [Parameter] public RenderFragment SuperPrevIcon { get; set; }
+        [Parameter] public RenderFragment SuperNextIcon { get; set; }
+
         /// <summary>
         /// for Calendar.MonthFullCellRender、DatePicker.MonthCellRender
         /// </summary>
@@ -152,6 +157,10 @@ namespace AntDesign
                 { "DateRender", DateRender },
                 { "CellRender", CellRender },
                 { "FullCellRender", FullCellRender },
+                { "PrevIcon", PrevIcon },
+                { "NextIcon", NextIcon },
+                { "SuperPrevIcon", SuperPrevIcon },
+                { "SuperNextIcon", SuperNextIcon },
                 { "MonthCellRender", MonthCellRender },
                 { "CalendarDateRender", CalendarDateRender },
                 { "CalendarMonthCellRender", CalendarMonthCellRender },

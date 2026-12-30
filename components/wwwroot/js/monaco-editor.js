@@ -6,7 +6,11 @@ function loadScript(src) {
     return new Promise((resolve, reject) => {
         const existing = [...document.scripts].find(script => script.src === src);
         if (existing) {
-            if (existing.dataset.ready === "true") resolve();
+            // The docs host can preload Monaco's AMD loader before a demo opens.
+            // In that case its load event has already fired and this module would
+            // otherwise wait forever for an event that will never fire again.
+            if (existing.dataset.ready === "true"
+                || (src.endsWith("/loader.min.js") && typeof window.require?.config === "function")) resolve();
             else {
                 existing.addEventListener("load", resolve, { once: true });
                 existing.addEventListener("error", reject, { once: true });

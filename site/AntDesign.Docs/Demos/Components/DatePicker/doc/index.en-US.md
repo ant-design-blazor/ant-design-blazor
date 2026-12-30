@@ -45,6 +45,8 @@ The following APIs are shared by DatePicker, YearPicker, MonthPicker, RangePicke
 | dateRender | custom rendering function for date cells | function(currentDate: moment, today: moment) => React.ReactNode | - |  |
 | CellRender | Customize date, month, year, quarter, decade and time cells. Return `OriginNode` to preserve the default cell content. | `Func<DatePickerCellRenderContext, RenderFragment>` | - | 5.4.0 |
 | PanelRender | Wrap the rendered date or time picker panel and footer while retaining the original panel fragment. | `RenderFragment<RenderFragment>` | - | 4.5.0 |
+| PrevIcon / NextIcon | Customize the previous- and next-month header controls. | `RenderFragment` | Default chevrons | 4.17.0 |
+| SuperPrevIcon / SuperNextIcon | Customize the previous- and next-year header controls. | `RenderFragment` | Default double chevrons | 4.17.0 |
 | disabled | determine whether the DatePicker is disabled | boolean | false |  |
 | disabledDate | specify the date that cannot be selected | (currentDate: moment) => boolean | - |  |
 | MinDate | Earliest selectable date; whole picker periods before it are disabled. | `DateTime?` | - | 5.14.0 |

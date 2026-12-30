@@ -421,6 +421,26 @@ namespace AntDesign
         [Parameter]
         public RenderFragment SuffixIcon { get; set; }
 
+        /// <summary>Custom content for the previous-month panel control.</summary>
+        [Parameter]
+        [PublicApi("4.17.0")]
+        public RenderFragment PrevIcon { get; set; }
+
+        /// <summary>Custom content for the next-month panel control.</summary>
+        [Parameter]
+        [PublicApi("4.17.0")]
+        public RenderFragment NextIcon { get; set; }
+
+        /// <summary>Custom content for the previous-year panel control.</summary>
+        [Parameter]
+        [PublicApi("4.17.0")]
+        public RenderFragment SuperPrevIcon { get; set; }
+
+        /// <summary>Custom content for the next-year panel control.</summary>
+        [Parameter]
+        [PublicApi("4.17.0")]
+        public RenderFragment SuperNextIcon { get; set; }
+
         /// <summary>
         /// Range selection presets to allow the user to select a range with one button click
         /// </summary>

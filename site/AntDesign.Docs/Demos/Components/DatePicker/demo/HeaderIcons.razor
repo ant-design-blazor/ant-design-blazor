@@ -1,0 +1,25 @@
+<DatePicker TValue="DateTime?"
+            Open
+            DefaultPickerValue="@(new DateTime(2026, 12, 1))"
+            PrevIcon="@PreviousMonth"
+            NextIcon="@NextMonth"
+            SuperPrevIcon="@PreviousYear"
+            SuperNextIcon="@NextYear" />
+
+@code {
+    private RenderFragment PreviousMonth => @<span class="custom-picker-icon">‹</span>;
+    private RenderFragment NextMonth => @<span class="custom-picker-icon">›</span>;
+    private RenderFragment PreviousYear => @<span class="custom-picker-icon">«</span>;
+    private RenderFragment NextYear => @<span class="custom-picker-icon">»</span>;
+}
+
+<style>
+    .custom-picker-icon {
+        display: inline-block;
+        min-width: 1em;
+        font-size: 20px;
+        font-weight: 600;
+        line-height: 1;
+        text-align: center;
+    }
+</style>

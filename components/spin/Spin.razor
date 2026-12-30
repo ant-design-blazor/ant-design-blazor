@@ -1,7 +1,7 @@
 ﻿@namespace AntDesign
 @inherits AntDomComponentBase
 
-<div class="@RootClass" id="@Id" style="@RootStyle" aria-live="polite" aria-busy="@_isLoading.ToString().ToLowerInvariant()" @ref="Ref">
+<div @attributes="AdditionalAttributes" class="@RootClass" id="@Id" style="@RootStyle" aria-live="polite" aria-busy="@_isLoading.ToString().ToLowerInvariant()" @ref="Ref">
     @if (_isLoading)
     {
         @if (Simple)

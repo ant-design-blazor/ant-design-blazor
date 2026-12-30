@@ -80,6 +80,29 @@
     }
 
     [Fact]
+    public void Custom_header_icons_replace_only_their_corresponding_default_icons()
+    {
+        JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);
+        JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true)
+            .SetResult(new OverlayPosition());
+        RenderFragment previousMonth = @<span class="custom-prev-month">PM</span>;
+        RenderFragment nextMonth = @<span class="custom-next-month">NM</span>;
+        RenderFragment previousYear = @<span class="custom-prev-year">PY</span>;
+        RenderFragment nextYear = @<span class="custom-next-year">NY</span>;
+
+        var cut = Render<AntDesign.DatePicker<DateTime?>>(
+            @<DatePicker TValue="DateTime?" Open PrevIcon="previousMonth" NextIcon="nextMonth"
+                         SuperPrevIcon="previousYear" SuperNextIcon="nextYear" />);
+
+        cut.Find(".ant-picker-header-prev-btn .custom-prev-month").TextContent.Should().Be("PM");
+        cut.Find(".ant-picker-header-next-btn .custom-next-month").TextContent.Should().Be("NM");
+        cut.Find(".ant-picker-header-super-prev-btn .custom-prev-year").TextContent.Should().Be("PY");
+        cut.Find(".ant-picker-header-super-next-btn .custom-next-year").TextContent.Should().Be("NY");
+        cut.FindAll(".ant-picker-prev-icon, .ant-picker-next-icon, .ant-picker-super-prev-icon, .ant-picker-super-next-icon")
+            .Should().BeEmpty();
+    }
+
+    [Fact]
     public void Show_now_false_hides_the_date_quick_action()
     {
         JSInterop.SetupVoid(JSInteropConstants.AddPreventKeys, _ => true);

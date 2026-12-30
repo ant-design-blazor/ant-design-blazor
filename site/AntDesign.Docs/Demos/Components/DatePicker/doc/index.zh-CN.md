@@ -50,6 +50,8 @@ cover: https://gw.alipayobjects.com/zos/alicdn/RT_USzA48/DatePicker.svg
 | dateRender | 自定义日期单元格的内容 | function(currentDate: moment, today: moment) => React.ReactNode | - |  |
 | CellRender | 自定义日期、月份、年份、季度、年代及时间单元格。返回 `OriginNode` 可保留默认内容。 | `Func<DatePickerCellRenderContext, RenderFragment>` | - | 5.4.0 |
 | PanelRender | 在保留原面板片段的同时包装日期或时间选择面板及其底部内容。 | `RenderFragment<RenderFragment>` | - | 4.5.0 |
+| PrevIcon / NextIcon | 自定义面板标题栏的上个月和下个月按钮图标。 | `RenderFragment` | 默认箭头 | 4.17.0 |
+| SuperPrevIcon / SuperNextIcon | 自定义面板标题栏的上一年和下一年按钮图标。 | `RenderFragment` | 默认双箭头 | 4.17.0 |
 | disabled | 禁用 | boolean | false |  |
 | disabledDate | 不可选择的日期 | (currentDate: moment) => boolean | 无 |  |
 | MinDate | 最早可选日期；完全早于该日期的面板周期均不可选。 | `DateTime?` | - | 5.14.0 |

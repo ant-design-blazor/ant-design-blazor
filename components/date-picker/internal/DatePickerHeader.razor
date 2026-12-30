@@ -6,14 +6,28 @@
     @if (ShowSuperPreChange)
     {
         <button type="button" aria-label="@AccessibleLabel(Locale.Lang.PreviousYear)" tabindex="-1" class="@(PrefixCls)-header-super-prev-btn" @onclick="e => ChangePickerYearValue(-SuperChangeDateInterval)">
-            <span class="@(PrefixCls)-super-prev-icon"></span>
+            @if (SuperPrevIcon is null)
+            {
+                <span class="@(PrefixCls)-super-prev-icon"></span>
+            }
+            else
+            {
+                @SuperPrevIcon
+            }
         </button>
     }
 
     @if (ShowPreChange)
     {
         <button type="button" aria-label="@AccessibleLabel(Locale.Lang.PreviousMonth)" tabindex="-1" class="@(PrefixCls)-header-prev-btn" @onclick="e => ChangePickerMonthValue(-ChangeDateInterval)">
-            <span class="@(PrefixCls)-prev-icon"></span>
+            @if (PrevIcon is null)
+            {
+                <span class="@(PrefixCls)-prev-icon"></span>
+            }
+            else
+            {
+                @PrevIcon
+            }
         </button>
     }
 
@@ -77,13 +91,27 @@
     @if (ShowNextChange)
     {
         <button type="button" aria-label="@AccessibleLabel(Locale.Lang.NextMonth)" tabindex="-1" class="@(PrefixCls)-header-next-btn" @onclick="e => ChangePickerMonthValue(ChangeDateInterval)">
-            <span class="@(PrefixCls)-next-icon"></span>
+            @if (NextIcon is null)
+            {
+                <span class="@(PrefixCls)-next-icon"></span>
+            }
+            else
+            {
+                @NextIcon
+            }
         </button>
     }
     @if (ShowSuperNextChange)
     {
         <button type="button" aria-label="@AccessibleLabel(Locale.Lang.NextYear)" tabindex="-1" class="@(PrefixCls)-header-super-next-btn" @onclick="e => ChangePickerYearValue(SuperChangeDateInterval)">
-            <span class="@(PrefixCls)-super-next-icon"></span>
+            @if (SuperNextIcon is null)
+            {
+                <span class="@(PrefixCls)-super-next-icon"></span>
+            }
+            else
+            {
+                @SuperNextIcon
+            }
         </button>
     }
 </div>
