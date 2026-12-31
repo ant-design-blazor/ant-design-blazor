@@ -2,11 +2,15 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
+using System;
+using System.Linq;
+
 namespace AntDesign
 {
     public class FormValidateErrorMessages
     {
         private static readonly string _typeTemplate = "'{0}' is not a valid {1}";
+        private static readonly FormValidateErrorMessages _builtIn = new();
 
         /// <summary>
         /// Default generic validation error message
@@ -96,6 +100,63 @@ namespace AntDesign
         {
             Mismatch = "'{0}' does not match pattern {1}",
         };
+
+        /// <summary>
+        /// Take each message from the first source that sets it. Without such a source, the built-in message is used.
+        /// </summary>
+        internal static FormValidateErrorMessages Merge(params FormValidateErrorMessages[] sources)
+        {
+            return new()
+            {
+                Default = Pick(x => x.Default),
+                Required = Pick(x => x.Required),
+                Enum = Pick(x => x.Enum),
+                Whitespace = Pick(x => x.Whitespace),
+                Date = new()
+                {
+                    Format = Pick(x => x.Date?.Format),
+                    Parse = Pick(x => x.Date?.Parse),
+                    Invalid = Pick(x => x.Date?.Invalid),
+                },
+                Types = new()
+                {
+                    String = Pick(x => x.Types?.String),
+                    Array = Pick(x => x.Types?.Array),
+                    Object = Pick(x => x.Types?.Object),
+                    Number = Pick(x => x.Types?.Number),
+                    Date = Pick(x => x.Types?.Date),
+                    Boolean = Pick(x => x.Types?.Boolean),
+                    Integer = Pick(x => x.Types?.Integer),
+                    Float = Pick(x => x.Types?.Float),
+                    Regexp = Pick(x => x.Types?.Regexp),
+                    Email = Pick(x => x.Types?.Email),
+                    Url = Pick(x => x.Types?.Url),
+                },
+                String = PickCompare(x => x.String),
+                Number = PickCompare(x => x.Number),
+                Array = PickCompare(x => x.Array),
+                Pattern = new() { Mismatch = Pick(x => x.Pattern?.Mismatch) },
+            };
+
+            CompareMessage PickCompare(Func<FormValidateErrorMessages, CompareMessage> getMessages) => new()
+            {
+                Len = Pick(x => getMessages(x)?.Len),
+                Min = Pick(x => getMessages(x)?.Min),
+                Max = Pick(x => getMessages(x)?.Max),
+                Range = Pick(x => getMessages(x)?.Range),
+            };
+
+            // A new instance is filled with the built-in messages, so such a message counts as not set
+            string Pick(Func<FormValidateErrorMessages, string> getMessage)
+            {
+                var builtIn = getMessage(_builtIn);
+
+                return sources
+                    .Where(source => source != null)
+                    .Select(getMessage)
+                    .FirstOrDefault(message => message != null && message != builtIn) ?? builtIn;
+            }
+        }
 
         internal string GetTypeMessage(FormFieldType type)
         {

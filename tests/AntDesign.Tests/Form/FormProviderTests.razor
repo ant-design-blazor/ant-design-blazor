@@ -1,0 +1,76 @@
+@inherits AntDesignTestBase
+@code {
+    class Model
+    {
+        public string Name { get; set; }
+    }
+
+    readonly Model _model = new();
+    readonly List<string> _finished = new();
+    IReadOnlyDictionary<string, IForm> _forms;
+    FormProvider _provider;
+    bool _show = true;
+    bool _other;
+
+    [Fact]
+    public async Task Form_can_be_opened_again()
+    {
+        var cut = RenderProvider(@<text>@if (_show) { @NamedForm("profile") }</text>);
+
+        for (var i = 0; i < 2; i++)
+        {
+            _show = false;
+            cut.Render();
+            Assert.Null(_provider.GetForm("profile"));
+
+            _show = true;
+            cut.Render();
+            Assert.NotNull(_provider.GetForm("profile"));
+        }
+
+        await cut.Find("form").SubmitAsync();
+        Assert.Equal(new[] { "profile" }, _finished);
+    }
+
+    [Fact]
+    public async Task Form_without_a_name_raises_OnFormFinish()
+    {
+        var cut = RenderProvider(@<text>@NamedForm(null) @NamedForm("profile")</text>);
+
+        await cut.FindAll("form")[0].SubmitAsync();
+
+        Assert.Equal(new string[] { null }, _finished);
+        Assert.Equal(new[] { "profile" }, _forms.Keys);
+    }
+
+    [Fact]
+    public async Task Form_replaced_by_another_one_with_the_same_name()
+    {
+        var cut = RenderProvider(@<text>@if (_other) { <div>@NamedForm("profile")</div> } else { @NamedForm("profile") }</text>);
+        var first = _provider.GetForm("profile");
+
+        _other = true;
+        cut.Render();
+
+        var second = _provider.GetForm("profile");
+        Assert.NotNull(second);
+        Assert.NotSame(first, second);
+
+        await cut.Find("form").SubmitAsync();
+        Assert.Same(second, _forms["profile"]);
+    }
+
+    private IRenderedComponent<FormProvider> RenderProvider(RenderFragment content) => Render<FormProvider>(
+        @<FormProvider @ref="_provider" OnFormFinish="OnFormFinish">@content</FormProvider>);
+
+    private void OnFormFinish(FormProviderFinishEventArgs args)
+    {
+        _finished.Add(args.FinishForm.Name);
+        _forms = args.Forms;
+    }
+
+    private RenderFragment NamedForm(string name) =>
+        @<AntDesign.Form TModel="Model" Name="@name" Model="_model">
+            <FormItem><Input TValue="string" @bind-Value="_model.Name" /></FormItem>
+        </AntDesign.Form>;
+}
