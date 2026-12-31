@@ -43,8 +43,10 @@ namespace AntDesign
 
         private void OnLocationChanged(object sender, EventArgs e)
         {
-            _confirmRefs.RemoveAll(x => !x.Config.KeepOnRouteChange);
+            var removedRefs = _confirmRefs.FindAll(x => !x.Config.KeepOnRouteChange);
+            _confirmRefs.RemoveAll(removedRefs.Contains);
             InvokeStateHasChanged();
+            removedRefs.ForEach(x => x.SetClosed());
         }
 
         /// <summary>
@@ -55,6 +57,8 @@ namespace AntDesign
             confirmRef.Config.Visible = true;
             if (!_confirmRefs.Contains(confirmRef))
             {
+                // Reopening creates a new feedback component; do not retain the disposed template.
+                ((IFeedbackRef)confirmRef).ModalTemplate = null;
                 confirmRef.Config.BuildButtonsDefaultOptions();
                 _confirmRefs.Add(confirmRef);
             }
@@ -89,6 +93,7 @@ namespace AntDesign
                 {
                     await confirmRef.OnClose.Invoke();
                 }
+                confirmRef.SetClosed();
             }
         }
 

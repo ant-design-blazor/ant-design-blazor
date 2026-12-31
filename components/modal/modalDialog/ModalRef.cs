@@ -97,7 +97,7 @@ namespace AntDesign
         /// <inheritdoc />
         public async Task CancelAsync(TResult result)
         {
-            await (OnOk?.Invoke(result) ?? Task.CompletedTask);
+            await (OnCancel?.Invoke(result) ?? Task.CompletedTask);
         }
     }
 }

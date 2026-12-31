@@ -5,14 +5,14 @@
     <div class="@($"{Config.PrefixCls}-root {(Visible?$"{Config.PrefixCls}-open":"")}")">
         @if (Config.Mask)
         {
-            <div class=@($"{Config.PrefixCls}-mask {GetMaskClsName()}") style="@Config.MaskStyle"></div>
+            <div class=@($"{Config.PrefixCls}-mask {GetMaskClsName()}") style="@WithZIndex(Config.MaskStyle)"></div>
         }
         <div tabindex="-1" class=@($"{Config.PrefixCls}-wrap {Config.GetWrapClassNameExtended(this.Status)}") role="dialog"
              id=@($"{Config.PrefixCls}-wrap_{DialogWrapperId}")
-             @onmouseup="@EventUtil.AsNonRenderingEventHandler(OnMaskMouseUp)"
+             @onclick="@EventUtil.AsNonRenderingEventHandler(OnMaskClick)"
              @onmousedown="@EventUtil.AsNonRenderingEventHandler(OnMaskMouseDown)"
              @onkeydown="@(EventUtil.AsNonRenderingEventHandler<KeyboardEventArgs>(OnKeyDown))"
-             style="@_wrapStyle">
+             style="@WithZIndex(_wrapStyle)">
             <div @attributes="AdditionalAttributes" @ref="@_modal" role="document"
                  class=@($"{Config.PrefixCls} {GetModalClsName()}")
                  @onclick:stopPropagation

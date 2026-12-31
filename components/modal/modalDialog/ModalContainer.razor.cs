@@ -38,6 +38,8 @@ namespace AntDesign
         {
             if (!_modalRefs.Contains(modalRef))
             {
+                // Reopening creates a new feedback component; do not retain the disposed template.
+                ((IFeedbackRef)modalRef).ModalTemplate = null;
                 _modalRefs.Add(modalRef);
             }
 

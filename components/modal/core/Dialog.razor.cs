@@ -85,22 +85,11 @@ namespace AntDesign
             return Config.Footer.Value.AsT1 is not null;
         }
 
-        private string _modalStyle = null;
-
         /// <summary>
         /// ant-modal style
         /// </summary>
         /// <returns></returns>
         private string GetStyle()
-        {
-            if (_modalStyle == null)
-            {
-                _modalStyle = CalcModalStyle();
-            }
-            return _modalStyle;
-        }
-
-        private string CalcModalStyle()
         {
             string style;
             if (Status == ModalStatus.Default)
@@ -122,6 +111,9 @@ namespace AntDesign
             }
             return style + Style + ";";
         }
+
+        // The style sheet already sets the default z-index of 1000
+        private string WithZIndex(string style) => Config.ZIndex == 1000 ? style : $"z-index:{Config.ZIndex};{style}";
 
         private string GetBodyStyle()
         {
@@ -175,7 +167,7 @@ namespace AntDesign
             _dialogMouseDown = false;
         }
 
-        private async Task OnMaskMouseUp()
+        private async Task OnMaskClick()
         {
             if (Config.MaskClosable && !_dialogMouseDown)
             {
@@ -284,7 +276,6 @@ namespace AntDesign
         {
             Status = modalStatus;
             _wrapStyle = CalcWrapStyle();
-            _modalStyle = CalcModalStyle();
         }
 
         #region control show and hide class name and style

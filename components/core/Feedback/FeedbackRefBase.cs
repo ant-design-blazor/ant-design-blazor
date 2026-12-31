@@ -63,7 +63,7 @@ namespace AntDesign
         /// <returns></returns>
         public async Task OkAsync(ModalClosingEventArgs e)
         {
-            await CloseAsync();
+            await CloseWithOkAsync();
             if (OnOk != null)
             {
                 await OnOk();
@@ -82,5 +82,7 @@ namespace AntDesign
                 await OnCancel();
             }
         }
+
+        private protected virtual Task CloseWithOkAsync() => CloseAsync();
     }
 }
