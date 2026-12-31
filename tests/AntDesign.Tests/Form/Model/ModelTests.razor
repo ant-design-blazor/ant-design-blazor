@@ -31,4 +31,27 @@
 		_model.Name.Should().Be("newValue");
 	}
 #endif
+
+    record Person
+    {
+        public string Name { get; set; }
+    }
+
+    [Fact]
+    public void Form_uses_a_new_model_that_equals_the_old_one()
+    {
+        var first = new Person { Name = "same" };
+        var second = new Person { Name = "same" };
+        var cut = Render<AntDesign.Form<Person>>(
+            @<AntDesign.Form TModel="Person" Model="first">
+                <FormItem><Input TValue="string" @bind-Value="context.Name" /></FormItem>
+            </AntDesign.Form>);
+
+        cut.SetParametersAndRender(parameters => parameters.Add(x => x.Model, second));
+        cut.Find("input").Input("changed");
+        cut.Find("input").Change("changed");
+
+        Assert.Equal("same", first.Name);
+        Assert.Equal("changed", second.Name);
+    }
 }

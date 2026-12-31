@@ -110,6 +110,8 @@ Rules 支持接收 FormValidationRule[] 进行配置
 3. 利用在 FormItem 设置 Rules 实现验证配置的，通过 FormValidationRule 中的 Message 属性来自定义。
 4. 通过 ConfigProvider 中的 Form 属性来给子组件传递错误提示模板。
 
+模板的查找顺序：先使用 Form 的 `Locale`，其次是 ConfigProvider，最后是当前语言。某一处未设置的模板会从下一处获取。
+
 DataAnnotations 自定义消息模板示例：
 
 ```csharp

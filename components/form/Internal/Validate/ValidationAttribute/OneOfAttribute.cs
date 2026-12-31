@@ -3,13 +3,15 @@
 // See the LICENSE file in the project root for more information.
 
 using System;
+using System.Collections;
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
+using System.Linq;
 using System.Text.Json;
 
 namespace AntDesign.Internal.Form.Validate;
 
-internal sealed class OneOfAttribute(object[] values, string[] enumOptions = null) : ValidationAttribute
+internal sealed class OneOfAttribute(object[] values, string[] enumOptions = null, bool isFlags = false) : ValidationAttribute
 {
     internal object[] Values { get; set; } = values;
 
@@ -28,11 +30,6 @@ internal sealed class OneOfAttribute(object[] values, string[] enumOptions = nul
             return true;
         }
 
-        if (value is Array)
-        {
-            return false;
-        }
-
         foreach (var v in Values)
         {
             if (v.Equals(value))
@@ -41,6 +38,18 @@ internal sealed class OneOfAttribute(object[] values, string[] enumOptions = nul
             }
         }
 
-        return false;
+        if (value is IEnumerable items and not string)
+        {
+            return items.Cast<object>().All(IsValid);
+        }
+
+        return isFlags && value is Enum && IsFlagsCombination(value);
+    }
+
+    // A value that cannot be built from the declared flags is printed as a number
+    private static bool IsFlagsCombination(object value)
+    {
+        var text = value.ToString();
+        return !char.IsDigit(text[0]) && text[0] != '-';
     }
 }

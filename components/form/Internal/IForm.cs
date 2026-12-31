@@ -22,7 +22,7 @@ namespace AntDesign
 
         internal FormSize Size { get; }
 
-        internal bool UseLocaleValidateMessage { get; }
+        internal FormValidateErrorMessages ValidateMessages { get; }
 
         internal void AddFormItem(IFormItem formItem);
 

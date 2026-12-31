@@ -1,0 +1,59 @@
+@inherits AntDesignTestBase
+@using System.ComponentModel.DataAnnotations
+@code {
+    class Model
+    {
+        [Required]
+        public string Name { get; set; } = "name";
+    }
+
+    readonly Model _model = new();
+    string _placeholder;
+
+#if NET8_0_OR_GREATER // before .NET 8 the inputs do not use the EditContext of a plain EditForm
+    [Fact]
+    public void Input_in_EditForm_validates_after_the_parent_was_rendered_again()
+    {
+        var cut = Render<EditForm>(
+            @<EditForm Model="_model">
+                <DataAnnotationsValidator />
+                <Input TValue="string" @bind-Value="_model.Name" />
+                <ValidationMessage TValue="string" For="@(() => _model.Name)" />
+            </EditForm>);
+        cut.Render();
+
+        cut.Find("input").Input("");
+        cut.Find("input").Change("");
+
+        Assert.Single(cut.FindAll(".validation-message"));
+    }
+#endif
+
+    [Fact]
+    public void Input_without_an_expression_is_rendered_once_per_validation()
+    {
+        AntDesign.Form<Model> form = null;
+        var cut = Render<AntDesign.Form<Model>>(
+            @<AntDesign.Form TModel="Model" @ref="form" Model="_model">
+                <Input TValue="string" Value="@_model.Name" Placeholder="@_placeholder" />
+            </AntDesign.Form>);
+        var input = cut.FindComponent<Input<string>>();
+        var expected = RendersPerValidation();
+
+        for (var i = 0; i < 5; i++)
+        {
+            // Without a changed parameter the input would not be rendered with the form
+            _placeholder = $"{i}";
+            cut.Render();
+        }
+
+        Assert.Equal(expected, RendersPerValidation());
+
+        int RendersPerValidation()
+        {
+            var before = input.RenderCount;
+            cut.InvokeAsync(() => form.EditContext.NotifyValidationStateChanged());
+            return input.RenderCount - before;
+        }
+    }
+}
