@@ -46,6 +46,19 @@
         input.Find("input").GetAttribute("value").Should().Be("test");
     }
 
+    [Theory]
+    [InlineData(null, "")]
+    [InlineData(FormSize.Default, "")]
+    [InlineData(FormSize.Small, "ant-form-small")]
+    [InlineData(FormSize.Large, "ant-form-large")]
+    public void Size_sets_the_class_of_the_form(FormSize? size, string expected)
+    {
+        var cut = Render(@<Form TModel="Model" Model="new Model()" Size="size"><Input @bind-Value="context.Text" /></Form>);
+
+        var sizeClasses = cut.Find("form").ClassList.Where(x => x is "ant-form-small" or "ant-form-large");
+        Assert.Equal(expected, string.Join(" ", sizeClasses));
+    }
+
     public class Model
     {
         /// <summary>
