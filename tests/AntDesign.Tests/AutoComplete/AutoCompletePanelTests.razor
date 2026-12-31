@@ -1,0 +1,260 @@
+﻿@using AntDesign.Internal
+@using AntDesign.Core.JsInterop.Modules.Components
+@inherits AntDesignTestBase
+@code {
+    public AutoCompletePanelTests()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        JSInterop.Setup<HtmlElement>(JSInteropConstants.GetDomInfo, _ => true).SetResult(new HtmlElement());
+        JSInterop.Setup<OverlayPosition>(JSInteropConstants.OverlayComponentHelper.AddOverlayToContainer, _ => true).SetResult(new OverlayPosition());
+    }
+
+    // a model without ToString(), so all the labels are the same
+    private class Book
+    {
+        public string Title { get; set; }
+    }
+
+    private static readonly string[] _options = { "one", "two" };
+
+    private readonly RenderFragment _optionsInTemplate = @<AutoCompleteOption Value='"one"' Label="one" />;
+
+    private static RenderFragment Input(bool search) => search
+        ? @<AutoCompleteSearch />
+        : @<AutoCompleteInput TValue="string" />;
+
+    // the input gets the focus event from js
+    private static Task FocusAsync<TOption>(IRenderedComponent<AutoComplete<TOption>> cut)
+        => cut.InvokeAsync(() => ((IAutoCompleteRef)cut.Instance).InputFocus(new FocusEventArgs()));
+
+    private static Task PressAsync(IRenderedFragment cut, string key)
+        => cut.Find("input").KeyDownAsync(new KeyboardEventArgs { Key = key });
+
+    private static bool IsOpened(IRenderedFragment cut)
+        => cut.FindComponent<OverlayTrigger>().Instance.IsOverlayShow();
+
+    // showing and hiding are animated
+    private static void WaitForPanel(IRenderedFragment cut, bool opened)
+        => cut.WaitForAssertion(() => IsOpened(cut).Should().Be(opened));
+
+    private static async Task PanelShouldStayClosedAsync(IRenderedFragment cut)
+    {
+        await Task.Delay(100);
+        IsOpened(cut).Should().BeFalse();
+    }
+
+    private static IEnumerable<string> ShownOptions(IRenderedFragment cut)
+        => cut.FindAll(".ant-select-item-option").Select(x => x.TextContent.Trim());
+
+    [Fact]
+    public async Task New_options_with_the_same_labels_are_shown()
+    {
+        RenderFragment<AutoCompleteDataItem<Book>> template = item => @<AutoCompleteOption Value="@item.Value.Title" />;
+        var cut = Context.RenderComponent<AutoComplete<Book>>(p => p
+            .Add(x => x.Options, new[] { new Book { Title = "a1" }, new Book { Title = "a2" } })
+            .Add(x => x.OptionTemplate, template));
+        await FocusAsync(cut);
+        ShownOptions(cut).Should().Equal("a1", "a2");
+
+        cut.SetParametersAndRender(p => p.Add(x => x.Options, new[] { new Book { Title = "b1" }, new Book { Title = "b2" } }));
+
+        ShownOptions(cut).Should().Equal("b1", "b2");
+    }
+
+    [Fact]
+    public async Task Selecting_returns_the_new_option_with_the_same_label()
+    {
+        AutoCompleteOption selected = null;
+        var oldBook = new Book { Title = "old" };
+        var newBook = new Book { Title = "new" };
+        var cut = Context.RenderComponent<AutoComplete<Book>>(p => p
+            .Add(x => x.Options, new[] { oldBook })
+            .Add(x => x.OnSelectionChange, (AutoCompleteOption option) => selected = option));
+        await FocusAsync(cut);
+
+        cut.SetParametersAndRender(p => p.Add(x => x.Options, new[] { newBook }));
+        await cut.Find(".ant-select-item-option").ClickAsync(new MouseEventArgs());
+
+        selected.Value.Should().BeSameAs(newBook);
+    }
+
+    [Fact]
+    public async Task Option_can_be_enabled_while_the_list_is_open()
+    {
+        var cut = Context.RenderComponent<AutoComplete<string>>(p => p
+            .Add(x => x.OptionDataItems, new[] { new AutoCompleteDataItem<string>("one", "one") { IsDisabled = true } }));
+        await FocusAsync(cut);
+        cut.FindAll(".ant-select-item-option-disabled").Count.Should().Be(1);
+
+        cut.SetParametersAndRender(p => p.Add(x => x.OptionDataItems, new[] { new AutoCompleteDataItem<string>("one", "one") }));
+
+        cut.FindAll(".ant-select-item-option-disabled").Count.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task New_options_with_the_same_labels_do_not_open_a_closed_list()
+    {
+        var cut = Context.RenderComponent<AutoComplete<string>>(p => p.Add(x => x.Options, _options));
+        await FocusAsync(cut);
+        await PressAsync(cut, "Escape");
+        WaitForPanel(cut, opened: false);
+
+        cut.SetParametersAndRender(p => p.Add(x => x.Options, _options.ToList()));
+
+        await PanelShouldStayClosedAsync(cut);
+    }
+
+    [Fact]
+    public async Task List_with_OverlayTemplate_opens_on_focus()
+    {
+        var cut = Context.RenderComponent<AutoComplete<string>>(p => p.Add(x => x.OverlayTemplate, _optionsInTemplate));
+
+        await FocusAsync(cut);
+
+        WaitForPanel(cut, opened: true);
+        ShownOptions(cut).Should().Equal("one");
+    }
+
+    [Fact]
+    public async Task Option_of_OverlayTemplate_can_be_selected_with_the_keyboard()
+    {
+        var cut = Context.RenderComponent<AutoComplete<string>>(p => p.Add(x => x.OverlayTemplate, _optionsInTemplate));
+        await FocusAsync(cut);
+
+        await PressAsync(cut, "ArrowDown");
+        await PressAsync(cut, "Enter");
+
+        cut.Instance.Value.Should().Be("one");
+        WaitForPanel(cut, opened: false);
+    }
+
+    [Fact]
+    public async Task List_with_OverlayTemplate_stays_closed_when_Options_are_empty()
+    {
+        var cut = Context.RenderComponent<AutoComplete<string>>(p => p
+            .Add(x => x.Options, Array.Empty<string>())
+            .Add(x => x.OverlayTemplate, _optionsInTemplate));
+
+        await FocusAsync(cut);
+
+        await PanelShouldStayClosedAsync(cut);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Value_set_by_code_does_not_open_the_list(bool search)
+    {
+        var cut = Context.RenderComponent<AutoComplete<string>>(p => p.Add(x => x.Options, _options).Add(x => x.ChildContent, Input(search)));
+
+        cut.FindComponent<Input<string>>().SetParametersAndRender(p => p.Add(x => x.Value, "two"));
+
+        await PanelShouldStayClosedAsync(cut);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Value_set_by_code_does_not_open_the_list_after_the_input_lost_the_focus(bool search)
+    {
+        var cut = Context.RenderComponent<AutoComplete<string>>(p => p.Add(x => x.Options, _options).Add(x => x.ChildContent, Input(search)));
+        await FocusAsync(cut);
+        await PressAsync(cut, "Tab");
+        WaitForPanel(cut, opened: false);
+        await cut.Find("input").BlurAsync(new FocusEventArgs());
+
+        cut.FindComponent<Input<string>>().SetParametersAndRender(p => p.Add(x => x.Value, "two"));
+
+        await PanelShouldStayClosedAsync(cut);
+    }
+
+    // an input with AutoFocus has the focus, but there was no focus event
+    [Fact]
+    public async Task Typing_opens_the_list_without_a_focus_event()
+    {
+        RenderFragment input = @<AutoCompleteInput TValue="string" AutoFocus DebounceMilliseconds="0" />;
+        var cut = Context.RenderComponent<AutoComplete<string>>(p => p.Add(x => x.Options, _options).Add(x => x.ChildContent, input));
+        await PanelShouldStayClosedAsync(cut);
+
+        await cut.Find("input").InputAsync(new ChangeEventArgs { Value = "o" });
+        await cut.Find("input").KeyUpAsync(new KeyboardEventArgs { Key = "o" });
+
+        WaitForPanel(cut, opened: true);
+    }
+
+    [Theory]
+    [InlineData("Escape")]
+    [InlineData("Tab")]
+    [InlineData("Backspace")]
+    [InlineData("Shift")]
+    [InlineData("Control")]
+    [InlineData("Alt")]
+    public async Task Key_does_not_open_the_list_again(string key)
+    {
+        var cut = Context.RenderComponent<AutoComplete<string>>(p => p.Add(x => x.Options, _options));
+        await FocusAsync(cut);
+        await PressAsync(cut, "Enter");
+        WaitForPanel(cut, opened: false);
+
+        await PressAsync(cut, key);
+
+        await PanelShouldStayClosedAsync(cut);
+    }
+
+    // Chrome clears an input of the type search on Escape
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Escape_that_clears_the_text_does_not_open_the_list_again(bool closed)
+    {
+        var cut = Context.RenderComponent<AutoComplete<string>>(p => p.Add(x => x.Options, _options).Add(x => x.Value, "one").Add(x => x.DebounceMilliseconds, 0));
+        await FocusAsync(cut);
+        WaitForPanel(cut, opened: true);
+        if (closed)
+        {
+            await PressAsync(cut, "Enter");
+            WaitForPanel(cut, opened: false);
+        }
+
+        await PressAsync(cut, "Escape");
+        await cut.Find("input").InputAsync(new ChangeEventArgs { Value = "" });
+        await cut.Find("input").KeyUpAsync(new KeyboardEventArgs { Key = "Escape" });
+
+        cut.Instance.Value.Should().BeNullOrEmpty();
+        await PanelShouldStayClosedAsync(cut);
+
+        await cut.Find("input").InputAsync(new ChangeEventArgs { Value = "t" });
+        await cut.Find("input").KeyUpAsync(new KeyboardEventArgs { Key = "t" });
+
+        WaitForPanel(cut, opened: true);
+    }
+
+    [Theory]
+    [InlineData("a")]
+    [InlineData("ArrowDown")]
+    [InlineData("Enter")]
+    public async Task Key_opens_the_list_again(string key)
+    {
+        var cut = Context.RenderComponent<AutoComplete<string>>(p => p.Add(x => x.Options, _options));
+        await FocusAsync(cut);
+        await PressAsync(cut, "Enter");
+        WaitForPanel(cut, opened: false);
+
+        await PressAsync(cut, key);
+
+        WaitForPanel(cut, opened: true);
+    }
+
+    [Fact]
+    public async Task OptionDataItems_can_be_null_until_they_are_loaded()
+    {
+        var cut = Context.RenderComponent<AutoComplete<string>>(p => p.Add(x => x.OptionDataItems, null));
+        await FocusAsync(cut);
+        await PanelShouldStayClosedAsync(cut);
+
+        cut.SetParametersAndRender(p => p.Add(x => x.OptionDataItems, new[] { new AutoCompleteDataItem<string>("one", "one") }));
+
+        WaitForPanel(cut, opened: true);
+        ShownOptions(cut).Should().Equal("one");
+    }
+}

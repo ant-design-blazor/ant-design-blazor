@@ -50,6 +50,16 @@ namespace AntDesign.Tests.Overlay
         /// <summary>An overlay asks for the position right before its leave animation.</summary>
         protected int PositionUpdates => _update.Invocations.Count;
 
+        /// <summary>The place inside the trigger that the last position update asked for, empty for the placement of the trigger.</summary>
+        protected (int? Left, int? Top) LastUpdatedCoordinates
+        {
+            get
+            {
+                var arguments = _update.Invocations.Last().Arguments;
+                return ((int?)arguments[12], (int?)arguments[11]);
+            }
+        }
+
         /// <summary>Runs all actions before any continuation of a delay can run, then waits for their tasks.</summary>
         protected Task Together(params Func<Task>[] actions)
         {

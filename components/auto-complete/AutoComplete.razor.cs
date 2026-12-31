@@ -116,7 +116,7 @@ namespace AntDesign
             }
             set
             {
-                _optionDataItems = value.ToList();
+                _optionDataItems = value?.ToList() ?? new List<AutoCompleteDataItem<TOption>>();
                 // immediately refresh when the underlying data items change
                 UpdateFilteredOptions();
             }
@@ -239,11 +239,12 @@ namespace AntDesign
         object IAutoCompleteRef.SelectedValue { get => _selectedValue; set => _selectedValue = value; }
         object IAutoCompleteRef.ActiveValue { get => _activeValue; set => _activeValue = value; }
 
-        private bool _isOptionsZero = true;
+        // with OverlayTemplate only the template knows its options, unless Options are set too
+        private bool IsOptionsZero => _filteredOptions.Count == 0 && (OverlayTemplate == null || Options != null);
 
         private IAutoCompleteInput _inputComponent;
 
-        private IList<AutoCompleteDataItem<TOption>> _filteredOptions;
+        private IList<AutoCompleteDataItem<TOption>> _filteredOptions = new List<AutoCompleteDataItem<TOption>>();
         // cache of the last computed labels to avoid unnecessary UI updates
         private string[] _lastFilteredLabels = Array.Empty<string>();
 
@@ -268,7 +269,7 @@ namespace AntDesign
         async Task IAutoCompleteRef.InputFocus(FocusEventArgs e)
         {
             _isFocused = true;
-            if (!_isOptionsZero)
+            if (!IsOptionsZero)
             {
                 await this.OpenPanel();
             }
@@ -282,6 +283,8 @@ namespace AntDesign
 
         async Task IAutoCompleteRef.InputInput(ChangeEventArgs args)
         {
+            // typing means that the input has the focus, there is no focus event with AutoFocus
+            _isFocused |= !string.IsNullOrEmpty(args.Value?.ToString());
             if (OnInput.HasDelegate) await OnInput.InvokeAsync(args);
         }
 
@@ -296,6 +299,12 @@ namespace AntDesign
         {
             var key = args.Key;
 
+            if (key == "Escape")
+            {
+                // Chrome also clears a search input on Escape, that change must not open the list again
+                _isFocused = false;
+            }
+
             if (this._isOpened)
             {
                 if (key == "Escape" || key == "Tab")
@@ -307,7 +316,8 @@ namespace AntDesign
                     await SetSelectedItem(GetActiveItem());
                 }
             }
-            else if (!_isOptionsZero)
+            // these keys do not open the list in antd either
+            else if (!IsOptionsZero && key is not ("Escape" or "Tab" or "Backspace" or "Shift" or "Control" or "Alt" or "Meta" or "CapsLock" or "ContextMenu"))
             {
                 await this.OpenPanel();
             }
@@ -323,12 +333,6 @@ namespace AntDesign
         }
 
         #endregion 子控件触发事件 / Child controls trigger events
-
-        protected override void OnInitialized()
-        {
-            _isOptionsZero = Options?.Any() != true;
-            base.OnInitialized();
-        }
 
         protected override async Task OnFirstAfterRenderAsync()
         {
@@ -453,33 +457,26 @@ namespace AntDesign
 
         private void UpdateFilteredOptions()
         {
-            var newList = GetOptionItems();
+            _filteredOptions = GetOptionItems();
 
-            // quick equality check by comparing labels; ensures we only update
-            // UI when actual contents change. avoids unnecessary renders when the
-            // data source is reassigned with the same items, or when input value
-            // is set programmatically to the same string.
-            var newLabels = newList.Select(x => x.Label).ToArray();
-            if (_lastFilteredLabels.SequenceEqual(newLabels))
+            // quick equality check by comparing labels; ensures that the list is
+            // not opened again when the data source is reassigned with the same
+            // items, or when input value is set programmatically to the same string.
+            var newLabels = _filteredOptions.Select(x => x.Label).ToArray();
+            if (!_lastFilteredLabels.SequenceEqual(newLabels))
             {
-                // still update state flags in case IsOptionsZero changed
-                _isOptionsZero = newLabels.Length == 0;
-                return;
+                _lastFilteredLabels = newLabels;
+
+                if (_isFocused && !IsOptionsZero)
+                {
+                    _ = OpenPanel();
+                }
+
+                StateHasChanged();
             }
 
-            _filteredOptions = newList;
-            _isOptionsZero = _filteredOptions.Count == 0;
-            _lastFilteredLabels = newLabels;
-
-            if (_isFocused && !_isOptionsZero)
-            {
-                _ = OpenPanel();
-            }
-
-            // only render when content actually changed
-            StateHasChanged();
-
-            // refresh overlay component so the DOM reflects the new items
+            // refresh overlay component so the DOM reflects the new items, which
+            // can differ in more than the label
             _overlayTrigger?.GetOverlayComponent()?.RefreshComponentState();
         }
 
@@ -488,12 +485,12 @@ namespace AntDesign
             if (_overlayTrigger != null)
             {
                 // if options count == 0 then close overlay
-                if (_isOptionsZero && _overlayTrigger.IsOverlayShow())
+                if (IsOptionsZero && _overlayTrigger.IsOverlayShow())
                 {
                     await ClosePanel();
                 }
-                // if options count > 0 then open overlay
-                else if (!_isOptionsZero && !_overlayTrigger.IsOverlayShow())
+                // if options count > 0 then open overlay, unless the value was changed by code
+                else if (_isFocused && !IsOptionsZero && !_overlayTrigger.IsOverlayShow())
                 {
                     await OpenPanel();
                 }

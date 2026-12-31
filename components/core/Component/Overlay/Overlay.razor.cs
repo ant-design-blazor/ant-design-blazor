@@ -175,8 +175,6 @@ namespace AntDesign.Internal
                 //await Show(_overlayLeft, _overlayTop);
 
                 _isWaitForOverlayFirstRender = false;
-                _overlayLeft = null;
-                _overlayTop = null;
             }
             await base.OnAfterRenderAsync(firstRender);
         }
@@ -285,6 +283,8 @@ namespace AntDesign.Internal
             await Task.Delay(WaitForHideAnimMilliseconds);
             _isOverlayShow = false;
             _isOverlayHiding = false;
+            _overlayLeft = null;
+            _overlayTop = null;
 
             await Trigger.OnVisibleChange.InvokeAsync(false);
 

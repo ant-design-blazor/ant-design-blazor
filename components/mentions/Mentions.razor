@@ -30,14 +30,7 @@
             <div class="@ClassMapper.Class">
                 @if (TextareaTemplate == null)
                 {
-                    <textarea @attributes="GetAdditionalAttributes(Attributes)" value="@Value"
-                          @ref="context.Current"
-                          @onkeydown="OnKeyDown"
-                          @oninput="OnInput"
-                          style="@Style"
-                          class="rc-textarea"
-                          placeholder="@Placeholder"
-                          rows="@Rows" />
+                    @RenderTextarea(context)
                 }
                 else
                 {

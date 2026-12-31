@@ -46,6 +46,13 @@ namespace AntDesign
             await base.OnFocusAsync(e);
         }
 
+        internal override async Task OnBlurAsync(FocusEventArgs e)
+        {
+            if (Component != null) await Component?.InputBlur(e);
+
+            await base.OnBlurAsync(e);
+        }
+
         protected override async Task OnKeyDownAsync(KeyboardEventArgs args)
         {
             await base.OnKeyDownAsync(args);

@@ -268,6 +268,23 @@ namespace AntDesign
             }
         }
 
+        private RenderFragment RenderTextarea(ForwardRef refBack) => builder =>
+        {
+            builder.OpenElement(0, "textarea");
+            builder.AddMultipleAttributes(1, GetAdditionalAttributes(Attributes));
+            builder.AddAttribute(2, "onkeydown", EventCallback.Factory.Create<KeyboardEventArgs>(this, OnKeyDown));
+            builder.AddAttribute(3, "style", Style);
+            builder.AddAttribute(4, "class", "rc-textarea");
+            builder.AddAttribute(5, "placeholder", Placeholder);
+            builder.AddAttribute(6, "rows", Rows);
+            builder.AddAttribute(7, "value", Value);
+            builder.AddAttribute(8, "oninput", EventCallback.Factory.Create<ChangeEventArgs>(this, OnInput));
+            // without this a late render overwrites the characters typed after the event was sent
+            builder.SetUpdatesAttributeName("value");
+            builder.AddElementReferenceCapture(9, element => refBack.Current = element);
+            builder.CloseElement();
+        };
+
         private async Task OnKeyDown(KeyboardEventArgs args)
         {
             if (args.Key == "Escape")
@@ -284,7 +301,7 @@ namespace AntDesign
 
             try
             {
-                var focusPosition = await JS.InvokeAsync<int>(JSInteropConstants.GetProp, _overlayTrigger.Ref, "selectionStart");
+                var focusPosition = await GetFocusPosition();
                 if (focusPosition == 0)
                 {
                     await HideOverlay();
@@ -344,6 +361,14 @@ namespace AntDesign
             }
         }
 
+        private async Task<int> GetFocusPosition()
+        {
+            var position = await JS.InvokeAsync<int>(JSInteropConstants.GetProp, _overlayTrigger.Ref, "selectionStart");
+
+            // the text in the browser is longer than the value when the user types on, or when ValueChanged has cleared it
+            return Math.Min(position, Value?.Length ?? 0);
+        }
+
         private async Task LoadItems(string searchValue)
         {
             if (OnSearch.HasDelegate)
@@ -398,7 +423,7 @@ namespace AntDesign
         {
             try
             {
-                var focusPosition = await JS.InvokeAsync<int>(JSInteropConstants.GetProp, _overlayTrigger.Ref, "selectionStart");
+                var focusPosition = await GetFocusPosition();
                 var lastPrefixIndex = Value.AsSpan(0, focusPosition).LastIndexOf(_currentPrefix);
                 var preText = lastPrefixIndex >= 0
                     ? Value.AsSpan(0, lastPrefixIndex)
