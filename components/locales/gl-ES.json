@@ -17,8 +17,8 @@
     "lang": {
       "placeholder": "Escolla data",
       "rangePlaceholder": [ "Data inicial", "Data final" ],
-      "yearFormat": "YYYY",
-      "dayFormat": "D",
+      "yearFormat": "yyyy",
+      "dayFormat": "d",
       "cellMeridiemFormat": "A",
       "monthBeforeYear": true,
       "locale": "gl_ES",
@@ -35,9 +35,9 @@
       "yearSelect": "Elexir un año",
       "decadeSelect": "Elexir unha década",
 
-      "dateFormat": "D/M/YYYY",
+      "dateFormat": "d/M/yyyy",
 
-      "dateTimeFormat": "D/M/YYYY HH:mm:ss",
+      "dateTimeFormat": "d/M/yyyy HH:mm:ss",
 
       "previousMonth": "Mes anterior (PageUp)",
       "nextMonth": "Mes seguinte (PageDown)",
@@ -59,8 +59,8 @@
     "lang": {
       "placeholder": "Escolla data",
       "rangePlaceholder": [ "Data inicial", "Data final" ],
-      "yearFormat": "YYYY",
-      "dayFormat": "D",
+      "yearFormat": "yyyy",
+      "dayFormat": "d",
       "cellMeridiemFormat": "A",
       "monthBeforeYear": true,
       "locale": "gl_ES",
@@ -77,9 +77,9 @@
       "yearSelect": "Elexir un año",
       "decadeSelect": "Elexir unha década",
 
-      "dateFormat": "D/M/YYYY",
+      "dateFormat": "d/M/yyyy",
 
-      "dateTimeFormat": "D/M/YYYY HH:mm:ss",
+      "dateTimeFormat": "d/M/yyyy HH:mm:ss",
 
       "previousMonth": "Mes anterior (PageUp)",
       "nextMonth": "Mes seguinte (PageDown)",

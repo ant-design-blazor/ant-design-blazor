@@ -65,7 +65,7 @@
       "decadeSelect": "Επιλογή δεκαετίας",
       "yearFormat": "yyyy",
       "dateFormat": "dd/MM/yy",
-      "dayFormat": "D",
+      "dayFormat": "d",
       "dateTimeFormat": "dd/MM/yy HH:mm:ss",
       "monthBeforeYear": true,
       "previousMonth": "Προηγούμενος μήνας (PageUp)",

@@ -25,7 +25,7 @@
       "rangeMonthPlaceholder": [ "開始月份", "結束月份" ],
       "rangeQuarterPlaceholder": [ "開始季度", "結束季度" ],
       "rangeWeekPlaceholder": [ "開始周", "結束周" ],
-      "dayFormat": "D",
+      "dayFormat": "d",
       "cellMeridiemFormat": "A",
       "locale": "zh_TW",
 
@@ -44,10 +44,10 @@
       "monthSelect": "選擇月份",
       "yearSelect": "選擇年份",
       "decadeSelect": "選擇年代",
-      "yearFormat": "YYYY年",
+      "yearFormat": "yyyy年",
 
-      "dateFormat": "YYYY年M月D日",
-      "dateTimeFormat": "YYYY年M月D日 HH時mm分ss秒",
+      "dateFormat": "yyyy年M月d日",
+      "dateTimeFormat": "yyyy年M月d日 HH時mm分ss秒",
       "previousYear": "上一年 (Control鍵加左方向鍵)",
       "nextYear": "下一年 (Control鍵加右方向鍵)",
       "previousDecade": "上一年代",
@@ -55,7 +55,7 @@
       "previousCentury": "上一世紀",
       "nextCentury": "下一世紀",
 
-      "cellDateFormat": "D",
+      "cellDateFormat": "d",
       "monthBeforeYear": false
     },
     "timePickerLocale": {
@@ -77,7 +77,7 @@
       "rangeMonthPlaceholder": [ "開始月份", "結束月份" ],
       "rangeQuarterPlaceholder": [ "開始季度", "結束季度" ],
       "rangeWeekPlaceholder": [ "開始周", "結束周" ],
-      "dayFormat": "D",
+      "dayFormat": "d",
       "cellMeridiemFormat": "A",
       "locale": "zh_TW",
 
@@ -96,10 +96,10 @@
       "monthSelect": "選擇月份",
       "yearSelect": "選擇年份",
       "decadeSelect": "選擇年代",
-      "yearFormat": "YYYY年",
+      "yearFormat": "yyyy年",
 
-      "dateFormat": "YYYY年M月D日",
-      "dateTimeFormat": "YYYY年M月D日 HH時mm分ss秒",
+      "dateFormat": "yyyy年M月d日",
+      "dateTimeFormat": "yyyy年M月d日 HH時mm分ss秒",
       "previousYear": "上一年 (Control鍵加左方向鍵)",
       "nextYear": "下一年 (Control鍵加右方向鍵)",
       "previousDecade": "上一年代",
@@ -107,7 +107,7 @@
       "previousCentury": "上一世紀",
       "nextCentury": "下一世紀",
 
-      "cellDateFormat": "D",
+      "cellDateFormat": "d",
       "monthBeforeYear": false
     },
     "timePickerLocale": {

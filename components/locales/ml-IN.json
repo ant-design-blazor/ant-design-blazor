@@ -24,8 +24,8 @@
       "rangeYearPlaceholder": [ "ആരംഭ വർഷം", "അവസാന വർഷം" ],
       "rangeMonthPlaceholder": [ "ആരംഭ മാസം", "അവസാന മാസം" ],
       "rangeWeekPlaceholder": [ "ആരംഭ വാരം", "അവസാന വാരം" ],
-      "yearFormat": "YYYY",
-      "dayFormat": "D",
+      "yearFormat": "yyyy",
+      "dayFormat": "d",
       "cellMeridiemFormat": "A",
       "monthBeforeYear": true,
       "locale": "ml_IN",
@@ -43,9 +43,9 @@
       "yearSelect": "വർഷം തിരഞ്ഞെടുക്കുക",
       "decadeSelect": "ദശാബ്ദം തിരഞ്ഞെടുക്കുക",
 
-      "dateFormat": "M/D/YYYY",
+      "dateFormat": "d/M/yyyy",
 
-      "dateTimeFormat": "M/D/YYYY HH:mm:ss",
+      "dateTimeFormat": "d/M/yyyy HH:mm:ss",
 
       "previousMonth": "കഴിഞ്ഞ മാസം (PageUp)",
       "nextMonth": "അടുത്ത മാസം (PageDown)",
@@ -76,8 +76,8 @@
       "rangeYearPlaceholder": [ "ആരംഭ വർഷം", "അവസാന വർഷം" ],
       "rangeMonthPlaceholder": [ "ആരംഭ മാസം", "അവസാന മാസം" ],
       "rangeWeekPlaceholder": [ "ആരംഭ വാരം", "അവസാന വാരം" ],
-      "yearFormat": "YYYY",
-      "dayFormat": "D",
+      "yearFormat": "yyyy",
+      "dayFormat": "d",
       "cellMeridiemFormat": "A",
       "monthBeforeYear": true,
       "locale": "ml_IN",
@@ -95,9 +95,9 @@
       "yearSelect": "വർഷം തിരഞ്ഞെടുക്കുക",
       "decadeSelect": "ദശാബ്ദം തിരഞ്ഞെടുക്കുക",
 
-      "dateFormat": "M/D/YYYY",
+      "dateFormat": "d/M/yyyy",
 
-      "dateTimeFormat": "M/D/YYYY HH:mm:ss",
+      "dateTimeFormat": "d/M/yyyy HH:mm:ss",
 
       "previousMonth": "കഴിഞ്ഞ മാസം (PageUp)",
       "nextMonth": "അടുത്ത മാസം (PageDown)",

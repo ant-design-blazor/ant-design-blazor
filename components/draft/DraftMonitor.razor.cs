@@ -196,7 +196,7 @@ namespace AntDesign
             {
                 var content = Locale.RecoveryContent;
                 var savedTime = draft.SavedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
-                content = content.Replace("${time}", savedTime);
+                content = content.Replace("${time}", savedTime).Replace("{time}", savedTime);
                 confirmOptions.Content = content;
             }
 
