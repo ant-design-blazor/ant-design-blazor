@@ -46,6 +46,9 @@ namespace AntDesign
         /// </summary>
         public UploadState State { get; set; }
 
+        // the last BeforeUpload returned false, so the file waits in the list without an upload
+        internal bool IsRejected { get; set; }
+
         /// <summary>
         /// Size of the file
         /// </summary>

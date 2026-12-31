@@ -1,0 +1,239 @@
+﻿@using AntDesign.Internal
+@inherits AntDesignTestBase
+@code {
+    public UploadFilesTests()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+    }
+
+    private static readonly RenderFragment _button = @<button>Upload</button>;
+
+    private static string UrlOf(string name) => $"blob:{name}";
+
+    private Task SelectAsync(IRenderedFragment cut, params string[] names)
+        => SelectAsync(cut, names.Select(name => new UploadFileItem { FileName = name, Size = 1, ObjectURL = UrlOf(name) }).ToArray());
+
+    private Task SelectAsync(IRenderedFragment cut, params UploadFileItem[] files)
+    {
+        JSInterop.Setup<List<UploadFileItem>>(JSInteropConstants.GetFileInfo, _ => true).SetResult(files.ToList());
+        return cut.Find("input").ChangeAsync(new ChangeEventArgs { Value = "selected" });
+    }
+
+    private static Task RemoveAsync(IRenderedFragment cut, int index)
+        => cut.FindAll(".ant-upload-list-item-card-actions-btn")[index].ClickAsync(new MouseEventArgs());
+
+    // one item per request
+    private List<(string[] Urls, string[] Ids)> SentFiles()
+        => JSInterop.Invocations[JSInteropConstants.UploadFile].Select(x => (Get(x.Arguments[0], "objectURLs"), Get(x.Arguments[0], "fileIds"))).ToList();
+
+    private static string[] Get(object request, string property)
+        => ((IEnumerable<string>)request.GetType().GetProperty(property).GetValue(request)).ToArray();
+
+    private static UploadButton GetButton(IRenderedFragment cut) => cut.FindComponent<UploadButton>().Instance;
+
+    private static IEnumerable<string> ShownFiles(IRenderedFragment cut)
+        => cut.FindAll(".ant-upload-list-item-name").Select(x => x.TextContent.Trim());
+
+    [Fact]
+    public async Task Defer_sends_the_file_that_is_left_after_another_was_removed()
+    {
+        var cut = Context.RenderComponent<AntDesign.Upload>(p => p.Add(x => x.Action, "/upload").Add(x => x.ChildContent, _button).Add(x => x.Defer, true));
+        await SelectAsync(cut, "a.txt", "b.txt");
+        await RemoveAsync(cut, 0);
+
+        await cut.InvokeAsync(() => cut.Instance.StartUpload());
+
+        SentFiles().Single().Urls.Should().Equal(UrlOf("b.txt"));
+        SentFiles().Single().Ids.Should().Equal(cut.Instance.FileList.Single().Id);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Defer_sends_the_files_of_all_selections(bool batch)
+    {
+        var cut = Context.RenderComponent<AntDesign.Upload>(p => p.Add(x => x.Action, "/upload").Add(x => x.ChildContent, _button).Add(x => x.Defer, true).Add(x => x.BatchUpload, batch));
+        await SelectAsync(cut, "a.txt");
+        await SelectAsync(cut, "b.txt");
+
+        await cut.InvokeAsync(() => cut.Instance.StartUpload());
+
+        SentFiles().Count.Should().Be(batch ? 1 : 2);
+        SentFiles().SelectMany(x => x.Urls).Should().Equal(UrlOf("a.txt"), UrlOf("b.txt"));
+        SentFiles().SelectMany(x => x.Ids).Should().Equal(cut.Instance.FileList.Select(x => x.Id));
+    }
+
+    [Fact]
+    public async Task File_that_replaces_another_with_the_same_name_is_sent_and_shown()
+    {
+        var cut = Context.RenderComponent<AntDesign.Upload>(p => p.Add(x => x.Action, "/upload").Add(x => x.ChildContent, _button).Add(x => x.Defer, true));
+        await SelectAsync(cut, new UploadFileItem { FileName = "a.png", Size = 1, Type = "image/png", ObjectURL = "blob:1" });
+        await SelectAsync(cut, new UploadFileItem { FileName = "a.png", Size = 2, Type = "image/webp", ObjectURL = "blob:2" });
+
+        await cut.InvokeAsync(() => cut.Instance.StartUpload());
+
+        SentFiles().Single().Urls.Should().Equal("blob:2");
+        var file = cut.Instance.FileList.Single();
+        file.ObjectURL.Should().Be("blob:2");
+        file.Size.Should().Be(2);
+        file.Type.Should().Be("image/webp");
+    }
+
+    [Fact]
+    public async Task File_removed_from_the_list_by_FileListChanged_is_not_sent()
+    {
+        var cut = Context.RenderComponent<AntDesign.Upload>(p => p.Add(x => x.Action, "/upload").Add(x => x.ChildContent, _button));
+        cut.SetParametersAndRender(p => p.Add(x => x.FileListChanged, (List<UploadFileItem> files) => { files.RemoveAt(0); }));
+
+        await SelectAsync(cut, "a.txt", "b.txt");
+
+        SentFiles().Single().Urls.Should().Equal(UrlOf("b.txt"));
+    }
+
+    [Fact]
+    public async Task Selected_files_with_the_same_name_are_all_sent()
+    {
+        var cut = Context.RenderComponent<AntDesign.Upload>(p => p.Add(x => x.Action, "/upload").Add(x => x.ChildContent, _button).Add(x => x.Directory, true));
+
+        await SelectAsync(cut,
+            new UploadFileItem { FileName = "readme.txt", ObjectURL = "blob:1" },
+            new UploadFileItem { FileName = "readme.txt", ObjectURL = "blob:2" });
+
+        SentFiles().SelectMany(x => x.Urls).Should().Equal("blob:1", "blob:2");
+        ShownFiles(cut).Should().Equal("readme.txt", "readme.txt");
+
+        // the same folder again replaces both files
+        await SelectAsync(cut,
+            new UploadFileItem { FileName = "readme.txt", ObjectURL = "blob:3" },
+            new UploadFileItem { FileName = "readme.txt", ObjectURL = "blob:4" });
+
+        cut.Instance.FileList.Select(x => x.ObjectURL).Should().Equal("blob:3", "blob:4");
+        cut.Instance.FileList.Select(x => x.Id).Should().OnlyHaveUniqueItems();
+    }
+
+    [Fact]
+    public async Task List_follows_the_upload_without_any_callback()
+    {
+        var cut = Context.RenderComponent<AntDesign.Upload>(p => p.Add(x => x.Action, "/upload").Add(x => x.ChildContent, _button));
+
+        await SelectAsync(cut, "a.txt", "b.txt");
+        ShownFiles(cut).Should().Equal("a.txt", "b.txt");
+        cut.FindAll(".ant-upload-list-item-progress").Count.Should().Be(2);
+
+        await cut.InvokeAsync(() => GetButton(cut).UploadChanged(cut.Instance.FileList[0].Id, 30));
+        cut.FindComponents<Progress>()[0].Instance.Percent.Should().Be(30);
+
+        await cut.InvokeAsync(() => GetButton(cut).UploadSuccess(cut.Instance.FileList[0].Id, "{}"));
+        await cut.InvokeAsync(() => GetButton(cut).UploadError(cut.Instance.FileList[1].Id, "too large"));
+        cut.FindAll(".ant-upload-list-item-done .ant-upload-list-item-name").Single().TextContent.Should().Be("a.txt");
+        cut.FindAll(".ant-upload-list-item-error .ant-upload-list-item-name").Single().TextContent.Should().Be("b.txt");
+        cut.FindAll(".ant-upload-list-item-progress").Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task Only_the_file_rejected_by_BeforeUpload_is_not_sent(bool batch, bool defer)
+    {
+        var completed = 0;
+        var cut = Context.RenderComponent<AntDesign.Upload>(p => p
+            .Add(x => x.Action, "/upload")
+            .Add(x => x.ChildContent, _button)
+            .Add(x => x.BatchUpload, batch)
+            .Add(x => x.Defer, defer)
+            .Add(x => x.BeforeUpload, (UploadFileItem file) => !file.FileName.EndsWith(".exe"))
+            .Add(x => x.OnCompleted, (UploadInfo _) => { completed++; }));
+
+        await SelectAsync(cut, "a.txt", "bad.exe", "b.txt");
+        await cut.InvokeAsync(() => cut.Instance.StartUpload());
+
+        SentFiles().SelectMany(x => x.Urls).Should().Equal(UrlOf("a.txt"), UrlOf("b.txt"));
+        ShownFiles(cut).Should().Equal("a.txt", "bad.exe", "b.txt");
+
+        foreach (var file in cut.Instance.FileList.Where(x => x.FileName != "bad.exe").ToList())
+        {
+            await cut.InvokeAsync(() => GetButton(cut).UploadSuccess(file.Id, "{}"));
+        }
+        completed.Should().Be(1);
+        cut.FindAll(".ant-upload-list-item-progress").Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Rejected_file_is_checked_again_by_the_next_deferred_start(bool batch)
+    {
+        var allowed = false;
+        var cut = Context.RenderComponent<AntDesign.Upload>(p => p
+            .Add(x => x.Action, "/upload")
+            .Add(x => x.ChildContent, _button)
+            .Add(x => x.BatchUpload, batch)
+            .Add(x => x.Defer, true)
+            .Add(x => x.BeforeUpload, (UploadFileItem _) => allowed));
+        await SelectAsync(cut, "a.txt");
+
+        await cut.InvokeAsync(() => cut.Instance.StartUpload());
+        await cut.InvokeAsync(() => cut.Instance.StartUpload());
+        SentFiles().Should().BeEmpty();
+        ShownFiles(cut).Should().Equal("a.txt");
+
+        allowed = true;
+        await cut.InvokeAsync(() => cut.Instance.StartUpload());
+        SentFiles().Single().Urls.Should().Equal(UrlOf("a.txt"));
+    }
+
+    [Fact]
+    public async Task State_set_by_BeforeUpload_is_kept()
+    {
+        var cut = Context.RenderComponent<AntDesign.Upload>(p => p
+            .Add(x => x.Action, "/upload")
+            .Add(x => x.ChildContent, _button)
+            .Add(x => x.BeforeUpload, (UploadFileItem file) =>
+            {
+                file.State = UploadState.Fail;
+                return false;
+            }));
+
+        await SelectAsync(cut, "a.txt");
+
+        cut.FindAll(".ant-upload-list-item-error").Count.Should().Be(1);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Nothing_is_sent_when_BeforeUpload_rejects_all_files(bool batch)
+    {
+        List<UploadState> states = null;
+        var cut = Context.RenderComponent<AntDesign.Upload>(p => p
+            .Add(x => x.Action, "/upload")
+            .Add(x => x.ChildContent, _button)
+            .Add(x => x.BatchUpload, batch)
+            .Add(x => x.BeforeUpload, (UploadFileItem _) => false)
+            .Add(x => x.FileListChanged, (List<UploadFileItem> files) => { states = files.Select(x => x.State).ToList(); }));
+
+        await SelectAsync(cut, "a.txt", "b.txt");
+
+        SentFiles().Should().BeEmpty();
+        ShownFiles(cut).Should().Equal("a.txt", "b.txt");
+        cut.FindAll(".ant-upload-list-item-progress").Should().BeEmpty();
+        states.Should().NotContain(UploadState.Uploading);
+    }
+
+    [Fact]
+    public async Task BeforeUpload_can_remove_the_rejected_file_itself()
+    {
+        IRenderedComponent<AntDesign.Upload> cut = null;
+        cut = Context.RenderComponent<AntDesign.Upload>(p => p
+            .Add(x => x.Action, "/upload")
+            .Add(x => x.ChildContent, _button)
+            .Add(x => x.BeforeUpload, (UploadFileItem file) => file.FileName == "a.txt" || !cut.Instance.FileList.Remove(file)));
+
+        await SelectAsync(cut, "bad.exe", "a.txt");
+
+        SentFiles().Single().Urls.Should().Equal(UrlOf("a.txt"));
+        ShownFiles(cut).Should().Equal("a.txt");
+    }
+}

@@ -137,7 +137,7 @@ namespace AntDesign.Internal
             if (Upload?.Trigger == UploadTrigger.Click)
                 await JSRuntime.InvokeVoidAsync(JSInteropConstants.AddFileClickEventListener, _btn);
             else
-                await JSRuntime.InvokeVoidAsync(JSInteropConstants.AddPasteEventListener, _btn, _file, _currentInstance);
+                await JSRuntime.InvokeVoidAsync(JSInteropConstants.AddPasteEventListener, _btn, _currentInstance);
         }
 
         private async Task RemoveEventListener()
@@ -180,7 +180,7 @@ namespace AntDesign.Internal
             for (var i = 0; i < flist.Count; i++)
             {
                 var fileItem = flist[i];
-                InitializeFileItem(fileItem, fileIds[i]);
+                InitializeFileItem(fileItem, fileIds[i], fileIds);
             }
 
             if (Upload.FileListChanged.HasDelegate)
@@ -188,7 +188,7 @@ namespace AntDesign.Internal
                 await Upload.FileListChanged.InvokeAsync(Upload.FileList);
             }
 
-            await InvokeAsync(StateHasChanged);
+            await Upload.RefreshAsync();
 
             if (!Upload.Defer)
             {
@@ -198,16 +198,36 @@ namespace AntDesign.Internal
 
         public async Task StartUpload(List<string> fileIds)
         {
+            var files = Upload.FileList.Where(f => fileIds.Contains(f.Id)).ToList();
+            files = await SkipRejectedFiles(files);
+
             if (Upload.BatchUpload)
             {
-                await UploadFilesBatch(fileIds);
+                await UploadFilesBatch(files);
             }
             else
             {
-                await UploadFilesSequentially(fileIds);
+                await UploadFilesSequentially(files);
             }
 
             await JSRuntime.InvokeVoidAsync(JSInteropConstants.ClearFile, _file);
+        }
+
+        private async Task<List<UploadFileItem>> SkipRejectedFiles(List<UploadFileItem> files)
+        {
+            files.ForEach(f => f.IsRejected = Upload.BeforeUpload?.Invoke(f) == false);
+
+            var rejectedFiles = files.Where(f => f.IsRejected).ToList();
+            if (rejectedFiles.Count == 0)
+            {
+                return files;
+            }
+
+            // BeforeUpload can have set another state itself, for example Fail
+            rejectedFiles.Where(f => f.State == UploadState.Uploading).ForEach(f => f.State = UploadState.Waiting);
+            await Upload.FileListChanged.InvokeAsync(Upload.FileList);
+            await Upload.RefreshAsync();
+            return files.Except(rejectedFiles).ToList();
         }
 
         private async Task<bool> ValidateFiles(List<UploadFileItem> files)
@@ -223,14 +243,15 @@ namespace AntDesign.Internal
             return true;
         }
 
-        private void InitializeFileItem(UploadFileItem fileItem, string id)
+        private void InitializeFileItem(UploadFileItem fileItem, string id, List<string> selectedIds)
         {
             fileItem.Ext = System.IO.Path.GetExtension(fileItem.FileName);
             fileItem.Percent = 0;
             fileItem.State = Upload.Defer ? UploadState.Waiting : UploadState.Uploading;
             fileItem.Id = id;
 
-            var existingFile = Upload.FileList.FirstOrDefault(f => f.FileName == fileItem.FileName);
+            // two selected files can have the same name, for example in different folders
+            var existingFile = Upload.FileList.FirstOrDefault(f => f.FileName == fileItem.FileName && !selectedIds.Contains(f.Id));
             if (existingFile != null)
             {
                 // Update existing file properties
@@ -238,6 +259,10 @@ namespace AntDesign.Internal
                 existingFile.Percent = fileItem.Percent;
                 existingFile.State = fileItem.State;
                 existingFile.Id = fileItem.Id;
+                existingFile.ObjectURL = fileItem.ObjectURL;
+                existingFile.Size = fileItem.Size;
+                existingFile.Type = fileItem.Type;
+                existingFile.IsRejected = false;
             }
             else
             {
@@ -245,15 +270,19 @@ namespace AntDesign.Internal
             }
         }
 
-        private async Task UploadFilesBatch(List<string> fileIds)
+        private async Task UploadFilesBatch(List<UploadFileItem> files)
         {
+            if (files.Count == 0)
+            {
+                return;
+            }
+
             await JSRuntime.InvokeVoidAsync(JSInteropConstants.UploadFile, new
             {
-                element = _file,
-                index = -1,
+                objectURLs = files.Select(f => f.ObjectURL),
                 data = Data,
                 headers = Headers,
-                fileIds = fileIds,
+                fileIds = files.Select(f => f.Id),
                 url = Action,
                 name = Name,
                 instance = _currentInstance,
@@ -262,27 +291,20 @@ namespace AntDesign.Internal
             });
         }
 
-        private async Task UploadFilesSequentially(List<string> fileIds)
+        private async Task UploadFilesSequentially(List<UploadFileItem> files)
         {
-            for (var i = 0; i < fileIds.Count; i++)
+            foreach (var fileItem in files)
             {
-                var fileItem = Upload.FileList.First(f => f.Id == fileIds[i]);
-                if (Upload.BeforeUpload != null && !Upload.BeforeUpload.Invoke(fileItem))
-                {
-                    await JSRuntime.InvokeVoidAsync(JSInteropConstants.ClearFile, _file);
-                    return;
-                }
                 if (Upload.Defer)
                 {
                     fileItem.State = UploadState.Uploading;
                 }
                 await JSRuntime.InvokeVoidAsync(JSInteropConstants.UploadFile, new
                 {
-                    element = _file,
-                    index = i,
+                    objectURLs = new[] { fileItem.ObjectURL },
                     data = Data,
                     headers = Headers,
-                    fileIds = new[] { fileIds[i] },
+                    fileIds = new[] { fileItem.Id },
                     url = Action,
                     name = Name,
                     instance = _currentInstance,
@@ -307,12 +329,12 @@ namespace AntDesign.Internal
             file.Response = returnData;
             _uploadInfo.File = file;
             await UploadChanged(id, 100);
-            await InvokeAsync(StateHasChanged);
+            await Upload.RefreshAsync();
             if (Upload.OnSingleCompleted.HasDelegate)
             {
                 await Upload.OnSingleCompleted.InvokeAsync(_uploadInfo);
             }
-            if (Upload.OnCompleted.HasDelegate && Upload.FileList.All(x => (x.State.Equals(UploadState.Success) || x.State.Equals(UploadState.Fail))))
+            if (Upload.OnCompleted.HasDelegate && Upload.FileList.All(x => x.IsRejected || x.State.Equals(UploadState.Success) || x.State.Equals(UploadState.Fail)))
             {
                 await Upload.OnCompleted.InvokeAsync(_uploadInfo);
             }
@@ -333,12 +355,12 @@ namespace AntDesign.Internal
             file.Response = errorMessage;
 
             await UploadChanged(id, 100);
-            await InvokeAsync(StateHasChanged);
+            await Upload.RefreshAsync();
             if (Upload.OnSingleCompleted.HasDelegate)
             {
                 await Upload.OnSingleCompleted.InvokeAsync(_uploadInfo);
             }
-            if (Upload.OnCompleted.HasDelegate && Upload.FileList.All(x => (x.State.Equals(UploadState.Success) || x.State.Equals(UploadState.Fail))))
+            if (Upload.OnCompleted.HasDelegate && Upload.FileList.All(x => x.IsRejected || x.State.Equals(UploadState.Success) || x.State.Equals(UploadState.Fail)))
             {
                 await Upload.OnCompleted.InvokeAsync(_uploadInfo);
             }
@@ -355,7 +377,7 @@ namespace AntDesign.Internal
             file.Percent = progress;
             _uploadInfo.File = file;
             _uploadInfo.FileList = Upload.FileList;
-            await InvokeAsync(StateHasChanged);
+            await Upload.RefreshAsync();
             if (Upload.OnChange.HasDelegate)
             {
                 await Upload.OnChange.InvokeAsync(_uploadInfo);
