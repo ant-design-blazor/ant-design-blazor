@@ -45,17 +45,14 @@ namespace AntDesign
 
         /// <summary>
         /// Gets or sets a function that selects the direction token for a placement.
-        /// Leave classes receive the reverse placement.
+        /// Enter and leave classes receive the same adjusted placement so the overlay
+        /// animates toward and away from the same anchor edge.
         /// </summary>
         public Func<Placement, string> DirectionFactory { get; set; }
 
         internal string GetEnterClass(Placement placement) => BuildClass(placement, Enter);
 
-        internal string GetLeaveClass(Placement placement)
-        {
-            var reversePlacement = PlacementType.Create(placement).GetReverseType().Placement;
-            return BuildClass(reversePlacement, Leave);
-        }
+        internal string GetLeaveClass(Placement placement) => BuildClass(placement, Leave);
 
         private string BuildClass(Placement placement, string phase)
         {

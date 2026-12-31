@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using System.Collections.Generic;
+using System.Linq;
 using AntDesign.Internal;
 using Microsoft.AspNetCore.Components;
 
@@ -20,16 +21,24 @@ namespace AntDesign
 
         void IFormProvider.AddForm(IForm form)
         {
-            _forms.Add(form.Name, form);
+            if (!string.IsNullOrEmpty(form.Name))
+            {
+                _forms[form.Name] = form;
+            }
 
             form.OnFinishEvent += OnFinish;
         }
 
         void IFormProvider.RemoveForm(IForm form)
         {
-            _forms.Remove(form.Name);
+            // Look for the instance, another form may already use the name
+            var name = _forms.FirstOrDefault(x => x.Value == form).Key;
+            if (name != null)
+            {
+                _forms.Remove(name);
+            }
 
-            form.OnFinishEvent += OnFinish;
+            form.OnFinishEvent -= OnFinish;
         }
 
         private void OnFinish(IForm form)

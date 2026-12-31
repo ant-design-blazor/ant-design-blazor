@@ -16,5 +16,10 @@ namespace AntDesign
         public Type FieldType { get; set; }
 
         public object Model { get; set; }
+
+        // The object with the field, for a nested property it is not the Model
+        internal object FieldOwner { get; set; }
+
+        internal IServiceProvider ServiceProvider { get; set; }
     }
 }

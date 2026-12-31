@@ -441,6 +441,7 @@ namespace AntDesign
                 _nullableUnderlyingType = Nullable.GetUnderlyingType(typeof(TValue));
 
                 EditContext.OnValidationStateChanged += _validationStateChangedHandler;
+                _hasInitializedParameters = true;
 
                 if (ValueExpression != null)
                 {
@@ -456,14 +457,8 @@ namespace AntDesign
                 {
                     FieldIdentifier = new FieldIdentifier(Form.Model, FormItem.Name);
                 }
-                else
-                {
-                    return base.SetParametersAsync(ParameterView.Empty);
-                }
-
-                _hasInitializedParameters = true;
             }
-            else if (Form?.EditContext != EditContext)
+            else if (Form?.EditContext != null && Form.EditContext != EditContext)
             {
                 // Not the first run
 
@@ -471,7 +466,7 @@ namespace AntDesign
                 //already have all events transferred from original EditContext. The
                 //transfer is done in Form.BuildEditContext() method. State is lost
                 //though.
-                EditContext = Form?.EditContext;
+                EditContext = Form.EditContext;
             }
 
             // For derived components, retain the usual lifecycle with OnInit/OnParametersSet/etc.

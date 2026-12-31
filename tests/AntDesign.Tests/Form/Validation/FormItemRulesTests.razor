@@ -1,0 +1,62 @@
+@inherits AntDesignTestBase
+@code {
+    class Model
+    {
+        public string Name { get; set; }
+    }
+
+    readonly Model _model = new();
+    AntDesign.Form<Model> _form;
+    bool _required;
+    FormValidationRule[] _rules;
+
+    [Fact]
+    public async Task Required_can_be_switched()
+    {
+        var cut = RenderForm();
+        Assert.True(await _form.ValidateAsync());
+
+        _required = true;
+        cut.Render();
+        Assert.False(await _form.ValidateAsync());
+
+        _required = false;
+        cut.Render();
+        Assert.True(await _form.ValidateAsync());
+    }
+
+    [Fact]
+    public async Task Changed_rules_are_used()
+    {
+        _model.Name = "abc";
+        _rules = new[] { new FormValidationRule { Max = 10 } };
+        var cut = RenderForm();
+        Assert.True(await _form.ValidateAsync());
+
+        _rules = new[] { new FormValidationRule { Max = 2 } };
+        cut.Render();
+        Assert.False(await _form.ValidateAsync());
+
+        _rules = null;
+        cut.Render();
+        Assert.True(await _form.ValidateAsync());
+    }
+
+    [Fact]
+    public async Task Required_rule_added_later_validates_and_marks_the_label()
+    {
+        var cut = RenderForm();
+        Assert.Empty(cut.FindAll(".ant-form-item-required"));
+
+        _rules = new[] { new FormValidationRule { Required = true } };
+        cut.Render();
+
+        Assert.Single(cut.FindAll(".ant-form-item-required"));
+        Assert.False(await _form.ValidateAsync());
+    }
+
+    private IRenderedComponent<AntDesign.Form<Model>> RenderForm() => Render<AntDesign.Form<Model>>(
+        @<AntDesign.Form TModel="Model" @ref="_form" Model="_model">
+            <FormItem Label="Name" Required="_required" Rules="_rules"><Input TValue="string" @bind-Value="_model.Name" /></FormItem>
+        </AntDesign.Form>);
+}

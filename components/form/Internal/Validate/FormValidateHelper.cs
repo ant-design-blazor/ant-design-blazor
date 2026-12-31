@@ -53,10 +53,10 @@ namespace AntDesign.Internal.Form.Validate
 
             var attribute = validationContext.Rule.ValidationAttribute;
 
-            attribute.ErrorMessage = attribute switch
+            var template = attribute switch
             {
                 // if user has set the ErrorMessage, we will use it directly
-                { ErrorMessage.Length: > 0 } or { ErrorMessageResourceName: not null } => attribute.ErrorMessage,
+                { ErrorMessage.Length: > 0 } or { ErrorMessageResourceName: not null } => null,
                 RequiredAttribute => ReplaceLabel(templates.Required),
                 RangeAttribute => ReplaceLength(compareMessage.Range, max: 2),
                 MinLengthAttribute => ReplaceLength(compareMessage.Min),
@@ -68,8 +68,15 @@ namespace AntDesign.Internal.Form.Validate
             LengthAttribute => ReplaceLength(compareMessage.Range, min: 1, max: 2),
 #endif
                 CompareAttribute => ReplaceLabel(templates.Default),
-                _ => attribute.ErrorMessage,
+                RegularExpressionAttribute => ReplacePattern(templates.Pattern.Mismatch),
+                _ => null,
             };
+
+            // Setting null would remove the default message of the attribute, and formatting it would throw
+            if (template != null)
+            {
+                attribute.ErrorMessage = template;
+            }
 
             return IsValid(validationContext.Rule.ValidationAttribute, validationContext, out result);
         }
@@ -360,7 +367,9 @@ namespace AntDesign.Internal.Form.Validate
                     Rule = validationContext.Rule.DefaultField,
                     FieldName = validationContext.FieldName,
                     FieldType = validationContext.FieldType,
-                    Model = validationContext.Model
+                    Model = validationContext.Model,
+                    FieldOwner = validationContext.FieldOwner,
+                    ServiceProvider = validationContext.ServiceProvider
                 };
 
                 int index = 0;
@@ -401,7 +410,9 @@ namespace AntDesign.Internal.Form.Validate
                 DisplayName = validationContext.DisplayName,
                 FieldName = validationContext.FieldName,
                 FieldType = validationContext.FieldType,
-                Model = validationContext.Model
+                Model = validationContext.Model,
+                FieldOwner = validationContext.FieldOwner,
+                ServiceProvider = validationContext.ServiceProvider
             };
 
             var arrValues = validationContext.Value as Array;
@@ -485,7 +496,8 @@ namespace AntDesign.Internal.Form.Validate
 
             if (values.Length > 0)
             {
-                var attribute = new OneOfAttribute(values, labels)
+                var isFlags = rule.OneOf == null && rule.Enum.IsDefined(typeof(FlagsAttribute), false);
+                var attribute = new OneOfAttribute(values, labels, isFlags)
                 {
                     ErrorMessage = ReplaceEnum(validationContext.ValidateMessages.Enum)
                 };
@@ -513,18 +525,25 @@ namespace AntDesign.Internal.Form.Validate
                 validationContext.Value = null;
             }
 
-            result = validationAttribute?.GetValidationResult(validationContext.Value, new ValidationContext(validationContext.Model));
+            var attributeContext = new ValidationContext(validationContext.FieldOwner ?? validationContext.Model, validationContext.ServiceProvider, null)
+            {
+                MemberName = validationContext.FieldName,
+                DisplayName = validationContext.DisplayName
+            };
+
+            result = validationAttribute?.GetValidationResult(validationContext.Value, attributeContext);
             if (result == null)
             {
                 return true;
             }
 
+            var errorMessage = result.ErrorMessage;
+
             if (validationContext.Rule.Message != null)
             {
                 validationAttribute.ErrorMessage = validationContext.Rule.Message;
+                errorMessage = validationAttribute.FormatErrorMessage(validationContext.DisplayName);
             }
-
-            var errorMessage = validationAttribute.FormatErrorMessage(validationContext.DisplayName);
 
             result = new ValidationResult(errorMessage, [validationContext.FieldName]);
 
