@@ -1,0 +1,128 @@
+@inherits AntDesignTestBase
+@using System.ComponentModel.DataAnnotations
+@code {
+    class EvenAttribute : ValidationAttribute
+    {
+        public override bool IsValid(object value) => value is int number && number % 2 == 0;
+    }
+
+    class ConstructorTextAttribute : ValidationAttribute
+    {
+        public ConstructorTextAttribute() : base("{0} from the constructor") { }
+
+        public override bool IsValid(object value) => false;
+    }
+
+    class OwnResultAttribute : ValidationAttribute
+    {
+        protected override ValidationResult IsValid(object value, ValidationContext context)
+            => new ValidationResult($"own text of {context.MemberName} in {context.ObjectType.Name}");
+    }
+
+    class NeedsServiceAttribute : ValidationAttribute
+    {
+        protected override ValidationResult IsValid(object value, ValidationContext context)
+            => context.GetService(typeof(NavigationManager)) != null ? ValidationResult.Success : new ValidationResult("no service");
+    }
+
+    class Account
+    {
+        public string Password { get; set; }
+
+        [Compare(nameof(Password))]
+        public string Confirmation { get; set; }
+
+        [OwnResult]
+        public string Own { get; set; }
+    }
+
+    class Model
+    {
+        [RegularExpression("^[0-9]+$")]
+        public string Digits { get; set; } = "abc";
+
+        [RegularExpression("^[0-9]+$", ErrorMessage = "only digits in {0}")]
+        public string DigitsWithMessage { get; set; } = "abc";
+
+        [Even]
+        public int Even { get; set; } = 1;
+
+        [ConstructorText]
+        public string ConstructorText { get; set; }
+
+        [NeedsService]
+        public string NeedsService { get; set; }
+
+        public string Text { get; set; }
+
+        [Required]
+        public string Name { get; set; }
+
+        public Account Account { get; set; } = new();
+    }
+
+    readonly Model _model = new();
+
+    [Fact]
+    public async Task RegularExpression_without_a_message()
+        => Assert.Equal("Digits does not match the pattern ^[0-9]+$", await SubmitAsync(@<FormItem><Input TValue="string" @bind-Value="_model.Digits" /></FormItem>));
+
+    [Fact]
+    public async Task RegularExpression_with_a_message()
+        => Assert.Equal("only digits in DigitsWithMessage", await SubmitAsync(@<FormItem><Input TValue="string" @bind-Value="_model.DigitsWithMessage" /></FormItem>));
+
+    [Fact]
+    public async Task Custom_attribute_without_a_message()
+        => Assert.Equal("The field Even is invalid.", await SubmitAsync(@<FormItem><AntDesign.InputNumber TValue="int" @bind-Value="_model.Even" /></FormItem>));
+
+    [Fact]
+    public async Task Custom_attribute_with_a_message_in_the_constructor()
+        => Assert.Equal("ConstructorText from the constructor", await SubmitAsync(@<FormItem><Input TValue="string" @bind-Value="_model.ConstructorText" /></FormItem>));
+
+    [Fact]
+    public async Task Custom_attribute_keeps_its_result_and_knows_the_field()
+        => Assert.Equal("own text of Own in Account", await SubmitAsync(@<FormItem><Input TValue="string" @bind-Value="_model.Account.Own" /></FormItem>));
+
+    [Fact]
+    public async Task Message_of_the_rule_replaces_the_result_of_the_attribute()
+    {
+        var rules = new[] { new FormValidationRule { ValidationAttribute = new OwnResultAttribute(), Message = "rule text of {0}" } };
+
+        Assert.Equal("rule text of Text", await SubmitAsync(@<FormItem Rules="rules"><Input TValue="string" @bind-Value="_model.Text" /></FormItem>));
+    }
+
+    [Fact]
+    public async Task Custom_attribute_can_use_services()
+        => Assert.Equal("", await SubmitAsync(@<FormItem><Input TValue="string" @bind-Value="_model.NeedsService" /></FormItem>));
+
+    [Theory]
+    [InlineData("secret", "")]
+    [InlineData("other", "Field validation error Confirmation")]
+    public async Task Compare_in_a_nested_object(string confirmation, string expected)
+    {
+        _model.Account = new Account { Password = "secret", Confirmation = confirmation };
+
+        Assert.Equal(expected, await SubmitAsync(@<FormItem><Input TValue="string" @bind-Value="_model.Account.Confirmation" /></FormItem>));
+    }
+
+    [Fact]
+    public async Task Empty_label_keeps_the_name_in_the_message()
+    {
+        Assert.Equal("Please enter Name", await SubmitAsync(@<FormItem Label=""><Input TValue="string" @bind-Value="_model.Name" /></FormItem>));
+
+        var rules = new[] { new FormValidationRule { Required = true, Message = "{0} is missing" } };
+        Assert.Equal("Text is missing", await SubmitAsync(@<FormItem Label="" Rules="rules"><Input TValue="string" @bind-Value="_model.Text" /></FormItem>));
+    }
+
+    private async Task<string> SubmitAsync(RenderFragment item)
+    {
+        var finished = false;
+        var cut = Render(@<AntDesign.Form TModel="Model" Model="_model" OnFinish="@(() => finished = true)">@item</AntDesign.Form>);
+
+        await cut.Find("form").SubmitAsync();
+
+        var errors = cut.FindAll(".ant-form-item-explain-error").Select(x => x.TextContent.Trim()).ToArray();
+        Assert.Equal(errors.Length == 0, finished);
+        return string.Join("|", errors);
+    }
+}
