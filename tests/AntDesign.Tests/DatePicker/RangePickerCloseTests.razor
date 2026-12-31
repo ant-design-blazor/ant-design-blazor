@@ -1,4 +1,5 @@
-﻿@inherits PickerCloseTestBase
+﻿@using Microsoft.AspNetCore.Components.Rendering
+@inherits PickerCloseTestBase
 
 @code {
     private static readonly DateTime Start = new(2024, 5, 10);
@@ -339,5 +340,81 @@
         await WaitUntilClosedAsync(cut);
 
         cut.Instance.Value.Should().Equal(Day(22), Day(28));
+    }
+
+    [Fact]
+    public async Task Null_from_the_parent_empties_the_picker_without_events()
+    {
+        var cut = RenderPicker(Start, End);
+        var previous = cut.Instance.Value;
+
+        await cut.InvokeAsync(() => cut.Instance.SetValue(null!));
+
+        ShouldShow(cut, "", "");
+        cut.Instance.Value.Should().BeNull();
+        (_changes, _clears).Should().Be((0, 0));
+        previous.Should().Equal(Start, End);
+
+        await OpenAsync(cut);
+        await PickAsync(cut, "2024-05-12");
+        await PickAsync(cut, "2024-05-15");
+        await WaitUntilClosedAsync(cut);
+
+        cut.Instance.Value.Should().Equal(Day(12), Day(15));
+        ShouldShow(cut, "2024-05-12", "2024-05-15");
+    }
+
+    [Fact]
+    public async Task Clear_button_empties_a_range_of_non_nullable_dates()
+    {
+        var changes = 0;
+        var cut = RenderBound<DateTime[]>(new[] { Start, End }, parent =>
+            @<RangePicker TValue="DateTime[]" Value="@parent.Value" ValueChanged="@parent.ValueChanged"
+                          OnChange="@((DateRangeChangedEventArgs<DateTime[]> _) => { changes++; })" />);
+
+        await ClickAsync(cut, ".ant-picker-clear");
+
+        cut.Instance.Value.Should().BeNull();
+        ShouldShow(cut, "", "");
+        changes.Should().Be(1);
+    }
+
+    /// <summary>Keeps a null range and renders the picker again after each OnChange. Removes the picker after a few renders, so a render loop cannot run forever.</summary>
+    private class OneWayNullParent : ComponentBase
+    {
+        private const int MaxRenders = 20;
+
+        public int Renders { get; private set; }
+
+        public void Refresh() => StateHasChanged();
+
+        protected override void BuildRenderTree(RenderTreeBuilder builder)
+        {
+            if (++Renders > MaxRenders)
+            {
+                return;
+            }
+
+            builder.OpenComponent<RangePicker<DateTime?[]>>(0);
+            builder.AddAttribute(1, "Value", (DateTime?[]?)null);
+            builder.AddAttribute(2, "OnChange", EventCallback.Factory.Create<DateRangeChangedEventArgs<DateTime?[]>>(this, () => { }));
+            builder.AddAttribute(3, "DisabledDate", (Func<DateTime, DatePickerDisabledDateInfo, bool>)((_, _) => false));
+            builder.CloseComponent();
+        }
+    }
+
+    [Fact]
+    public async Task One_way_null_value_does_not_render_endlessly()
+    {
+        var cut = RenderComponent<OneWayNullParent>();
+
+        await cut.InvokeAsync(() => cut.Instance.Refresh());
+
+        cut.Instance.Renders.Should().Be(2);
+
+        await OpenAsync(cut);
+        await PickAsync(cut, $"{DateTime.Today:yyyy-MM}-10");
+        await cut.InvokeAsync(() => cut.Instance.Refresh());
+        Text(cut).Should().Be($"{DateTime.Today:yyyy-MM}-10");
     }
 }

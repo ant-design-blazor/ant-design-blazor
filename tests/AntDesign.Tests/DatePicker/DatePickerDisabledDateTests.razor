@@ -26,4 +26,23 @@
         cut.WaitForAssertion(() => Cell(disabledPeriod).ClassList.Should().Contain("ant-picker-cell-disabled"));
         Cell(enabledPeriod).ClassList.Should().NotContain("ant-picker-cell-disabled");
     }
+
+    [Theory]
+    [InlineData(".ant-picker-month-btn", "Apr", "May", "2024-05-31")]
+    [InlineData(".ant-picker-year-btn", "2023", "2024", "2024-12-31")]
+    public void Period_with_only_its_last_day_enabled_is_not_disabled(string titleButton, string disabledPeriod, string enabledPeriod, string enabledDate)
+    {
+        DateTime? value = new DateTime(2024, 5, 20);
+        var enabled = DateTime.Parse(enabledDate, System.Globalization.CultureInfo.InvariantCulture);
+        Func<DateTime, DatePickerDisabledDateInfo, bool> allExceptOneDay = (date, _) => date.Date != enabled;
+        var cut = Render(@<DatePicker TValue="DateTime?" @bind-Value="@value" DisabledDate="@allExceptOneDay" />);
+        cut.Find("input").Click();
+        cut.WaitForElement(titleButton);
+
+        cut.Find(titleButton).Click();
+
+        IElement Cell(string text) => cut.FindAll("td.ant-picker-cell").Single(cell => cell.TextContent.Trim() == text);
+        cut.WaitForAssertion(() => Cell(disabledPeriod).ClassList.Should().Contain("ant-picker-cell-disabled"));
+        Cell(enabledPeriod).ClassList.Should().NotContain("ant-picker-cell-disabled");
+    }
 }

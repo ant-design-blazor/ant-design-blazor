@@ -1475,7 +1475,7 @@ namespace AntDesign
             var currentPeriodEndDate = DateHelper.GetNextStartDateOfPeriod(input, Picker).AddDays(-1);
 
             // This loop can be optimized so that if it is already available in the lower period, the current period is also available.
-            for (var curr = currentPeriodStartDate; curr < currentPeriodEndDate; curr = curr.AddDays(1))
+            for (var curr = currentPeriodStartDate; curr <= currentPeriodEndDate; curr = curr.AddDays(1))
             {
                 if (!IsDisabled(curr))
                 {
