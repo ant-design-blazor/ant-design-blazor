@@ -19,13 +19,9 @@
         {
             <FormRulesValidator @ref="_rulesValidator" />
         }
-        else if (Validate != null)
-        {
-            @Validator
-        }
         else
         {
-            <DataAnnotationsValidator />
+            @Validator
         }
         <CascadingValue Value="this" Name="Form" TValue="IForm" IsFixed="@true">
             @if (Size.HasValue)

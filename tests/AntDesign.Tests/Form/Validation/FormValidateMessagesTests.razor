@@ -1,0 +1,127 @@
+@inherits AntDesignTestBase
+@using System.ComponentModel.DataAnnotations
+@using System.Globalization
+@using AntDesign.Form.Locale
+@code {
+    class Model
+    {
+        [Required]
+        public string Name { get; set; }
+
+        [Range(1, 5)]
+        public int Age { get; set; } = 9;
+    }
+
+    readonly Model _model = new();
+    int _finished;
+    int _failed;
+
+    public static IEnumerable<object[]> Cultures => typeof(LocaleProvider).Assembly.GetManifestResourceNames()
+        .Where(x => x.Contains(".locales.") && x.EndsWith(".json"))
+        .Select(x => x[(x.IndexOf(".locales.") + ".locales.".Length)..^".json".Length].Replace('_', '-'))
+        // ga-IE.json is not a valid JSON file, no component can be rendered in this culture
+        .Where(x => x != "ga-IE")
+        .Append("fr")
+        .Select(x => new object[] { x });
+
+    [Theory]
+    [MemberData(nameof(Cultures))]
+    public Task Validation_runs_in_every_culture(string cultureName) => InCulture(cultureName, async () =>
+    {
+        var errors = await SubmitAsync();
+
+        Assert.Equal((0, 1), (_finished, _failed));
+        Assert.Equal(2, errors.Length);
+        Assert.Contains("Name", errors[0]);
+        Assert.Contains("Age", errors[1]);
+        Assert.Contains("1", errors[1]);
+        Assert.Contains("5", errors[1]);
+    });
+
+    [Fact]
+    public async Task Messages_of_ConfigProvider_are_used()
+    {
+        var errors = await SubmitAsync(config: new FormConfig { ValidateMessages = new() { Required = "config {0}" } });
+
+        Assert.Equal("config Name", errors[0]);
+    }
+
+    [Fact]
+    public async Task Messages_of_the_form_are_stronger_than_ConfigProvider()
+    {
+        var errors = await SubmitAsync(
+            config: new FormConfig { ValidateMessages = new() { Required = "config {0}" } },
+            locale: new FormLocale { DefaultValidateMessages = new() { Required = "form {0}" } });
+
+        Assert.Equal("form Name", errors[0]);
+    }
+
+    [Fact]
+    public async Task Message_that_the_form_does_not_set_comes_from_ConfigProvider()
+    {
+        var errors = await SubmitAsync(
+            config: new FormConfig { ValidateMessages = new() { Number = new() { Range = "config {0} ${min}-${max}" } } },
+            locale: new FormLocale { DefaultValidateMessages = new() { Required = "form {0}" } });
+
+        Assert.Equal(new[] { "form Name", "config Age 1-5" }, errors);
+    }
+
+    [Fact]
+    public Task Message_that_ConfigProvider_does_not_set_comes_from_the_language() => InCulture("de-DE", async () =>
+    {
+        var errors = await SubmitAsync(config: new FormConfig { ValidateMessages = new() { Required = "config {0}" } });
+
+        var german = LocaleProvider.GetLocale("de-DE").Form.DefaultValidateMessages.Number.Range;
+        Assert.Equal(new[] { "config Name", german.Replace("${label}", "Age").Replace("${min}", "1").Replace("${max}", "5") }, errors);
+    });
+
+    [Fact]
+    public async Task Form_locale_without_messages_validates()
+    {
+        var errors = await SubmitAsync(locale: new FormLocale());
+
+        Assert.Equal((0, 1), (_finished, _failed));
+        Assert.Equal(2, errors.Length);
+    }
+
+    private async Task<string[]> SubmitAsync(FormConfig config = null, FormLocale locale = null)
+    {
+        RenderFragment items =
+            @<text>
+                <FormItem><Input TValue="string" @bind-Value="_model.Name" /></FormItem>
+                <FormItem><AntDesign.InputNumber TValue="int" @bind-Value="_model.Age" /></FormItem>
+            </text>;
+        var cut = Render(
+            @<ConfigProvider Form="config">
+                @if (locale == null)
+                {
+                    <AntDesign.Form TModel="Model" Model="_model" OnFinish="@(() => _finished++)" OnFinishFailed="@(() => _failed++)">@items</AntDesign.Form>
+                }
+                else
+                {
+                    <AntDesign.Form TModel="Model" Model="_model" Locale="locale" OnFinish="@(() => _finished++)" OnFinishFailed="@(() => _failed++)">@items</AntDesign.Form>
+                }
+            </ConfigProvider>);
+
+        await cut.Find("form").SubmitAsync();
+
+        return cut.FindAll(".ant-form-item-explain-error").Select(x => x.TextContent.Trim()).ToArray();
+    }
+
+    // The base class switches to en-US, so a test has to switch after it
+    private static async Task InCulture(string cultureName, Func<Task> test)
+    {
+        var previous = (CultureInfo.CurrentCulture, CultureInfo.CurrentUICulture);
+        try
+        {
+            LocaleProvider.SetLocale(cultureName);
+            Assert.Equal(cultureName, LocaleProvider.CurrentLocale.LocaleName);
+
+            await test();
+        }
+        finally
+        {
+            (CultureInfo.CurrentCulture, CultureInfo.CurrentUICulture) = previous;
+        }
+    }
+}
