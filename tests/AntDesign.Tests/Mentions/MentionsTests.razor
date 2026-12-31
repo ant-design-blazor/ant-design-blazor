@@ -271,6 +271,29 @@
         JSInterop.VerifyInvoke("AntDesign.interop.mentionsHelper.setPopShowFlag", 2);
     }
 
+    [Theory]
+    [InlineData("a")]
+    [InlineData("a @x")]
+    public async Task ItShouldKeepTheListAtTheCursorWhileItIsHidden(string textWithoutMatch)
+    {
+        const string updatePosition = "AntDesign.interop.overlayHelper.updateOverlayPosition";
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        SetupJavascript();
+        JSInterop.Setup<double[]>("AntDesign.interop.mentionsHelper.getCursorXY", _ => true).SetResult(new[] { 30d, 40d });
+        JSInterop.Setup<int>("AntDesign.interop.mentionsHelper.getProp", _ => true).SetResult(4);
+        var systemUnderTest = GetStandardRenderSystemUnderTest();
+
+        Task Input(string value) => systemUnderTest.InvokeAsync(() =>
+            systemUnderTest.Find("textarea").InputAsync(new ChangeEventArgs { Value = value }));
+
+        await Input("a @t");
+        await Input(textWithoutMatch);
+
+        systemUnderTest.Find(".ant-mentions-dropdown").ClassList.Should().Contain("ant-mentions-dropdown-hidden");
+        var arguments = JSInterop.Invocations[updatePosition].Should().ContainSingle().Subject.Arguments;
+        arguments.Skip(11).Should().Equal(40, 30);
+    }
+
     [Fact]
     public async Task ItShouldDisplayDifferentOptionsForDifferentPrefixes()
     {

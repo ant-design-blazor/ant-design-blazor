@@ -1,0 +1,61 @@
+@inherits OverlayTestBase
+@using AntDesign.Internal
+@using AntDesign.Tests.Overlay
+
+@code {
+    private static readonly Trigger[] _contextMenu = { Trigger.ContextMenu };
+
+    private IRenderedComponent<Dropdown> RenderContextMenu()
+    {
+        BrowserAnswersAtOnce();
+        return RenderComponent<Dropdown>(parameters => parameters
+            .Add(x => x.Trigger, _contextMenu)
+            .Add(x => x.Overlay, builder => builder.AddContent(0, "content"))
+            .Add(x => x.VisibleChanged, (bool _) => { })
+            .AddChildContent("trigger"));
+    }
+
+    private static Task RightClick(IRenderedComponent<Dropdown> cut, int x, int y)
+    {
+        return cut.InvokeAsync(() => cut.Find("div").TriggerEventAsync("oncontextmenu", new MouseEventArgs { OffsetX = x, OffsetY = y }));
+    }
+
+    [Fact]
+    public async Task Context_menu_stays_where_it_was_opened_while_it_is_hidden()
+    {
+        var cut = RenderContextMenu();
+        await RightClick(cut, 30, 40);
+
+        await cut.InvokeAsync(() => cut.Instance.Close());
+
+        cut.Instance.IsOverlayShow().Should().BeFalse();
+        PositionUpdates.Should().Be(1);
+        LastUpdatedCoordinates.Should().Be((30, 40));
+    }
+
+    [Fact]
+    public async Task Context_menu_moves_to_the_next_click()
+    {
+        var cut = RenderContextMenu();
+        await RightClick(cut, 30, 40);
+        await cut.InvokeAsync(() => cut.Instance.Close());
+
+        await RightClick(cut, 50, 60);
+
+        cut.Instance.IsOverlayShow().Should().BeTrue();
+        LastUpdatedCoordinates.Should().Be((50, 60));
+    }
+
+    [Fact]
+    public async Task Overlay_opened_with_Visible_does_not_use_the_place_of_an_earlier_click()
+    {
+        var cut = RenderContextMenu();
+        await RightClick(cut, 30, 40);
+        await cut.InvokeAsync(() => cut.Instance.Close());
+
+        cut.SetParametersAndRender(parameters => parameters.Add(x => x.Visible, true));
+        await WaitUntil(() => cut.Instance.IsOverlayShow());
+
+        LastUpdatedCoordinates.Should().Be((null, null));
+    }
+}
